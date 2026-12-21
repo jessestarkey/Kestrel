@@ -1,0 +1,89 @@
+# The alternate site and alternate telecommunications. RC-3.4.1 and RC-3.4.2, under the
+# CP's Section 6.
+#
+# The CP's Section 6 states the arrangements. This file holds what a check can hold them
+# to: the site's separation from the data center by failure domain, the facility
+# agreement's terms, what is staged there against the recovery objectives, what could make
+# the site unreachable and the answer to each, and each circuit's agreement. The circuits'
+# carriers, paths, and meet-me points are the network design's, in
+# infra/network/hybrid-connectivity.yaml, and are not repeated here. check_alternate.py
+# holds this file to that design, the backup coverage baseline, the contingency plan
+# register, and the CP.
+#
+# NOTIONAL: KESTREL is fictional. The facility, carriers, and agreements are invented,
+# and each agreement's delivery is recorded under evidence/RC-3.4.1 and evidence/RC-3.4.2.
+
+owner: Platform Team
+review: Periodic (Annual)
+
+# RC-3.4.1. The site, and why no single event reaches both it and the data center.
+# Separation is judged by shared failure domains, not by distance alone. A shared domain
+# must name what keeps it from taking both sites at once.
+site:
+  host: The parent organization
+  distance_miles: 260
+  separation:
+    - { domain: Regional hazard, data_center: The data center's region, alternate_site: A region over 250 miles away, shared: false }
+    - { domain: Electric utility and substation, data_center: Utility A, alternate_site: Utility B, shared: false }
+    - { domain: Circuit carrier, data_center: "Carrier A and Carrier B", alternate_site: Carrier A, shared: true,
+        mitigation: "The data center keeps Carrier B's circuit when Carrier A fails, and the recovery spokes in US Gov Arizona need no carrier of KESTREL's" }
+    - { domain: DISN meet-me point, data_center: "Meet-me point 1 and Meet-me point 2", alternate_site: Meet-me point 2, shared: true,
+        mitigation: "The data center keeps its circuit through Meet-me point 1 when Meet-me point 2 fails" }
+    - { domain: Cloud provider control plane, data_center: None, alternate_site: None, shared: false }
+    - { domain: Administrative credentials, data_center: The directory forest and CyberArk, alternate_site: The same forest's standby controllers and the standby vault, shared: true,
+        mitigation: "The break-glass accounts and the HSM card sets work with the directory down, and every backup set keeps a compliance-mode copy no credential can remove" }
+
+# RC-3.4.1. The facility agreement. Only the roster's fallback authority may activate it.
+agreement:
+  id: FA-KESTREL-01
+  delivery: evidence/RC-3.4.1/delivery-facility-agreement.md
+  activation_roster_role: Authority to declare fallback and activate the alternate site
+  activated_by: [Program manager, Chief engineer]
+  services_running_hours: 4
+  work_seats_hours: 24
+  work_seats: { Platform Team: 6, Tier 0 administrators: 2, IT Operations: 2 }
+  priority: KESTREL's priority access in an area-wide emergency, ahead of the parent organization's own non-essential tenants
+  review: Periodic (Annual)
+
+# RC-3.4.1. What is staged at the site, by the coverage baseline's system name. Every
+# four-hour system in a data center segment is staged here, so the site runs it rather
+# than arranges it. Every one-day system restores into a recovery spoke in US Gov
+# Arizona. Each standby works with the primary identity platform down.
+staged:
+  - { system: Identity provider and directory, standby: Two standby domain controllers, replicating continuously }
+  - { system: Data center DNS, standby: Directory-integrated DNS on the standby domain controllers }
+  - { system: PKI and HSMs, standby: An issuing certificate authority and the second nShield HSM, with the escrowed keys }
+  - { system: Backup key manager, standby: The KeyControl node, replicating continuously }
+  - { system: Privileged access platform, standby: The CyberArk standby vault }
+  - { system: Firewall rule base, standby: The alternate site firewall pair, loaded from the rule base in the source repository }
+  - { system: Backup repository, standby: The hardened repository and the object-locked bucket }
+also_staged:
+  - Two privileged access workstations
+  - Printed copies of this plan, its call tree, and the manual procedures
+  - Sealed break-glass credentials in the site's safe, retrieved under the break-glass procedure
+# The four-hour systems in cloud segments, which recover in US Gov Arizona instead.
+cloud_recovery: Each spoke's recovery vault and recovery spoke in US Gov Arizona, rebuilt by OpenTofu
+one_day_recovery: Recovery spokes in US Gov Arizona, the data lake first, each mission team's zone in its own spoke
+
+# RC-3.4.1. What could make the site unreachable during an area-wide event, and the answer.
+accessibility:
+  - { event: A DISN outage covering the region, answer: The one-day services restore into the recovery spokes in US Gov Arizona, managed from the cloud }
+  - { event: The parent organization's own emergency taking the facility first, answer: The agreement's priority access, and the recovery spokes if the facility is closed }
+  - { event: A travel restriction keeping staff away, answer: Remote administration from the privileged access workstations at the operating sites, and the recovery spokes }
+
+# RC-3.4.2. Each circuit's agreement. building_entry is the entry the carrier's records
+# show, not the order form. Every circuit is enrolled in the Telecommunications Service
+# Priority program before it is needed, and each carrier keeps its own contingency plan.
+circuits:
+  - { id: dc-a, building_entry: North entry vault, priority: TSP restoration and provisioning, contingency_plan: on file, delivery: evidence/RC-3.4.2/delivery-carrier-agreements.md }
+  - { id: dc-b, building_entry: South entry vault, priority: TSP restoration and provisioning, contingency_plan: on file, delivery: evidence/RC-3.4.2/delivery-carrier-agreements.md }
+  - { id: alt-a, building_entry: Alternate site main entry, priority: TSP restoration and provisioning, contingency_plan: on file, delivery: evidence/RC-3.4.2/delivery-carrier-agreements.md }
+disa: { delivery: evidence/RC-3.4.2/delivery-disa-circuits.md, provides: DISN transport through the access point's meet-me points, and each circuit's TSP request }
+# Path diversity is re-verified against the carriers' records after any provider change.
+reverify_on: [a carrier change, a circuit move, a carrier's notice of a reroute]
+
+# RC-3.4.2. The circuit-level failover test, distinct from the yearly site exercise.
+failover:
+  data_center: { cadence: Periodic (Quarterly), team: IT Operations, with the Platform Team, first: 2029-01,
+                 test: Production traffic moves from one data center circuit to the other and runs there for a full business day }
+  alternate_site: { cadence: Periodic (Annual), test: The yearly failover exercise carries the alternate site's traffic over alt-a }

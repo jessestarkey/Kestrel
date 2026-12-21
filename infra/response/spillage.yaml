@@ -1,0 +1,177 @@
+# Classified data spillage response. RS-3.5.1 to RS-3.5.4, under IRP Section 6.
+#
+# A spill is classified information found on a KESTREL system. This file holds where its
+# copies can travel and what each owning team does about each copy. Every store in the data
+# catalog (infra/catalog/stores.yaml) belongs to one copy class here, or is excluded with
+# the reason no spilled content can reach it. feeds names the classes a copy flows into,
+# so spill_trace.py walks from where a spill landed to every place a copy can have
+# reached. check_spillage.py holds this file to the data catalog, the backup immutability
+# register, the containment register, and IRP Section 6.
+#
+# The classification of the spilled content is the original classification authority's
+# to decide. Until it does, scoping and sanitization assume the highest classification the
+# finder reported. The PSO directs the sanitization method for classified content, and
+# this file records the method KESTREL proposes to the PSO for each kind of media.
+#
+# NOTIONAL: KESTREL is fictional. Methods follow NIST SP 800-88 Rev. 2's clear, purge, and
+# destroy, with the PSO's direction for classified content recorded as a Notional delivery
+# under evidence/RS-3.5.3.
+
+owner: Security Team (ISSM)
+# The likeliest ways a spill arrives, and the class each lands in first.
+arrivals:
+  - { path: A high-to-low product carrying classified content past the cross domain gateway, detection: Cross domain possible spillage, lands_in: data-lake }
+  - { path: Classified text pasted into a language model prompt, detection: The analyst or the assistant's user reports it, lands_in: prompt-and-security-logs }
+  - { path: A person saving or mailing classified content to a KESTREL system, detection: The finder reports it, lands_in: collaboration }
+
+# RS-3.5.1. Every place a copy can reach. sanitize is the method proposed to the PSO:
+#   cryptographic-erase  destroy the only key the copy is encrypted under (a purge
+#                        technique under NIST SP 800-88 Rev. 2), after moving clean content
+#                        to a new key
+#   purge                delete the content and every version, then purge the media
+#   destroy              physically destroy the media, the default for flash-backed media
+#                        holding classified content
+# Every class suspends access and stops replication before anything is sanitized
+# (RS-3.5.2), and names the clean replacement its people keep working from (RS-3.5.3).
+copy_classes:
+  - id: data-lake
+    what: Collection, products, and finished reports in the data lake zones, and prior collection at the media intake station
+    stores: [kestrel-mt1-data-lake, kestrel-mt2-data-lake, kestrel-shared-reports, prior-collection]
+    owner: Data Team
+    traced_by: OpenMetadata lineage and the objects' labels, from the product the gateway quarantined
+    feeds: [training, report-index, backups, collaboration]
+    stop_replication: Suspend the zone's replication to the alternate site and the ingest and release pipelines for the affected prefixes
+    suspend: A deny statement on the affected prefixes in the zone's bucket policy, and the zone readers' sessions revoked
+    media: disk
+    sanitize: purge
+    replacement: Analysts keep working from the zone's unaffected prefixes, and the storage nodes' spares replace any drive the PSO orders destroyed
+  - id: training
+    what: Training snapshots in the ML training zone and the ML Dev/Test workspace that read an affected record
+    stores: [kestrel-ml-training, aml-training]
+    owner: ML Team
+    traced_by: model_lineage.py forward from each affected record, through infra/catalog/snapshots.yaml
+    feeds: [models, backups]
+    stop_replication: Hold the snapshot job and every training run that reads an affected snapshot
+    suspend: Protection on the affected snapshot branches, and the ML Team's training identities denied the affected prefixes
+    media: disk
+    sanitize: purge
+    replacement: New snapshots built without the affected records
+  - id: models
+    what: Every model version trained on an affected snapshot, and the foundation model deployment's fine-tuning files
+    stores: [model-registry, foundation-model]
+    owner: ML Team
+    traced_by: model_lineage.py forward, which follows base models to every derived version
+    feeds: [onboard-models, backups]
+    stop_replication: Block each affected version in Artifactory, so no pipeline or station pulls it again
+    suspend: The version's serving endpoints scaled to zero
+    media: cloud
+    sanitize: cryptographic-erase
+    replacement: The last certified version that no affected snapshot reaches, or the use case's manual procedure until one is certified
+  - id: onboard-models
+    what: Onboard models and recordings on the aircraft's storage modules and the ground control stations
+    stores: [fleet-storage-modules]
+    owner: Fleet Operations
+    traced_by: Each aircraft's load record against the affected model versions
+    feeds: [data-lake]
+    stop_replication: Hold the affected modules from ingest, and hold each aircraft on the ground at its next recovery, never in flight
+    suspend: The aircraft tagged as held under the fleet runbook, off the ground network
+    media: flash
+    sanitize: destroy
+    replacement: Spare storage modules from the bench, loaded with the last certified package
+  - id: report-index
+    what: Index entries and embeddings of affected reports, and the analyst portal's copies
+    stores: [report-index, portal-database]
+    owner: Mission Team 1
+    traced_by: The report index's source identifiers for every affected report
+    feeds: [prompt-and-security-logs, backups]
+    stop_replication: Stop the indexer from reading the affected reports
+    suspend: The assistant's retrieval filtered to exclude the affected entries, and the portal records locked
+    media: cloud
+    sanitize: cryptographic-erase
+    replacement: The index rebuilt from unaffected reports under a new key, before the old key is destroyed
+  - id: prompt-and-security-logs
+    what: Prompt and response logs, the security monitoring platform's indexes, the security export, and the CSSP's retained telemetry
+    stores: [security-monitoring, security-export]
+    owner: Security Team
+    traced_by: A Splunk search for the incident's markers across every index, by time window and source
+    feeds: [backups]
+    stop_replication: Pause the forward of the affected sources to the CSSP, and ask the CSSP to hold its retained copy under its service agreement
+    suspend: Search access to the affected buckets limited to the ISSM
+    media: disk
+    sanitize: purge
+    replacement: The affected buckets rebuilt from unaffected events, so detection continues on every other source
+  - id: collaboration
+    what: Mailboxes, Teams chats, Confluence pages and attachments, service desk tickets, the source repository, and the evidence repository
+    stores: [confluence-database, confluence-shared-home, service-desk, source-repository, evidence-repository, aci-agent-tools]
+    owner: IT Operations
+    traced_by: A Microsoft Purview content search, and each platform's own search, for the incident's markers
+    feeds: [endpoints, backups]
+    stop_replication: Stop synchronization clients and mail forwarding for the affected accounts
+    suspend: The affected mailboxes and accounts suspended, not deleted, so the exposure record survives
+    media: cloud
+    sanitize: cryptographic-erase
+    replacement: New mailboxes and spaces for affected people, under the same roles
+  - id: endpoints
+    what: Caches on the VDI session hosts and privileged access workstations, which hold no records by design but may still cache a file a user opened
+    stores: [endpoints]
+    owner: IT Operations
+    traced_by: Defender for Endpoint's file and process timeline for the affected accounts
+    feeds: []
+    stop_replication: Isolate the device from the network, keeping it powered for the trace
+    suspend: The device held in IT Operations' custody
+    media: flash
+    sanitize: destroy
+    replacement: A fresh desktop from the VDI pool, or a spare privileged access workstation, issued the same day
+  - id: backups
+    what: Every backup copy at the data center, the alternate site, and US Gov Arizona
+    stores: [backup-store]
+    owner: Platform Team
+    traced_by: The Veeam restore point catalog for every system an affected class names
+    feeds: []
+    stop_replication: Pause the copy jobs for the affected systems, so no new restore point carries the spill off site
+    suspend: Restores from affected restore points blocked by the Backup Administrator
+    media: disk
+    # A locked copy cannot be deleted, so its backup set's key is destroyed under the KMP.
+    sanitize: cryptographic-erase
+    replacement: A new backup set under a new key, taken after the source is sanitized
+    locked_copies: key-destruction
+# The IL6 baselines and the IL6 enclave's own copies sit outside KESTREL's boundary. The
+# enclave's security office sanitizes them, and the ISSM reports the spill to it.
+outside:
+  - { what: IL6 baselines and the high side's copies of a high-to-low product, owner: The IL6 enclave's security office, reported_by: ISSM }
+  - { what: The CSSP's retained telemetry, owner: The CSSP, reported_by: ISSM }
+
+# Stores no spilled content can reach, and why.
+excluded:
+  - { store: hsms, reason: The HSMs hold keys only, and no record or file reaches them }
+  - { store: secrets-vaults, reason: The vaults hold secrets only, written by the pipeline or by a Tier 0 administrator }
+  - { store: identity-provider, reason: The directory holds account attributes only }
+  - { store: vuln-database, reason: Dependency-Track holds software inventories built from SBOMs only }
+  - { store: forensic-evidence, reason: A capture that may hold spilled content never enters the store, under infra/response/evidence-store.yaml }
+
+# RS-3.5.2. Who releases a held copy or account. Nothing is released until both have.
+release: [PSO, AO]
+# RS-3.5.3. Every action is verified by someone other than the performer and recorded on
+# the incident record, with the method, the media, its serial, and the verifier.
+verification:
+  by: A second member of the owning team, or the ISSO
+  record: [method, media, serial, performer, verifier, date]
+
+# RS-3.5.4. Who is told, by whom, and how. No report travels over a KESTREL system or the
+# Microsoft 365 DoD tenant, since either may hold the spilled content.
+reporting:
+  never_over: [KESTREL systems, the Microsoft 365 DoD tenant]
+  rows:
+    - { to: The ISSM, by: Whoever finds the spill, deadline: At once, path: Phone or in person }
+    - { to: The PSO, by: The ISSM, deadline: 1 hour, path: Phone or in person }
+    - { to: The AO, by: The ISSM, deadline: "4 hours, or sooner if the PSO directs", path: "Secure phone, or the parent organization's classified network" }
+    - { to: The original classification authority, by: The PSO, deadline: As the PSO directs, path: The PSO's own channel }
+    - { to: The CSSP, by: The ISSM, deadline: 4 hours, path: Secure phone }
+    - { to: "The IL6 enclave's owner, when the spill came through a high-to-low product", by: The ISSM, deadline: "1 hour, under the interconnection agreement", path: "The enclave's security office, by secure phone" }
+  # The roles accountable for spill response, by position.
+  roles:
+    - { role: Leads the response and traces every copy, holder: ISSM }
+    - { role: Directs the sanitization method and receives every report, holder: PSO }
+    - { role: Determines the classification, holder: The original classification authority }
+    - { role: Releases held copies and accounts, with the PSO, holder: The AO }
+    - { role: Sanitize their own copies, holder: "The Data Team, Platform Team, ML Team, IT Operations, Fleet Operations, Mission Team 1, and the Security Team" }

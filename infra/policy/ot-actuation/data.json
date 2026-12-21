@@ -1,0 +1,10 @@
+{
+  "ot_actuation": {
+    "comment": "The operator approval queue's release gate settings. AI-1.8.4, under tools/ai/ot-governance.yaml, which check_ot.py holds this file to. NOTIONAL: the identities are invented.",
+    "approver_group": "KESTREL-FLT-UAS-Operators",
+    "approval_valid_minutes": 15,
+    "release_identity": "operator-approval-queue",
+    "agent_identities": ["mission-planning-agent"],
+    "auth_method": "piv"
+  }
+}

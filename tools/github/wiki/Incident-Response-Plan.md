@@ -346,9 +346,21 @@ Cutting a conduit holds any flight plan queued on F34, so it needs the operation
 
 ## 6. Classified Data Spillage Notification
 
-*Traces to RS-3.5.4.*
+*Traces to RS-3.5.1, RS-3.5.2, RS-3.5.3, and RS-3.5.4.*
 
-A spill is classified information found on a KESTREL system. The likeliest path is a high-to-low product carrying classified content, which KESTREL's content and marking checks catch. Another is classified text pasted into a language model prompt. Spill reporting runs separately from Section 3, on the deadlines security policy sets.
+A spill is classified information found on a KESTREL system. The likeliest path is a high-to-low product carrying classified content, which KESTREL's content and marking checks catch. Another is classified text pasted into a language model prompt. Spill response runs separately from Section 3's incident reporting, on the deadlines security policy sets. The [spillage register](https://github.com/jessestarkey/Kestrel/blob/main/infra/response/spillage.yaml) holds where copies can travel and what each team does, and a check in the Validate infrastructure workflow holds this section to it.
+
+**Who is accountable.** Each role below is held by position, so the response does not wait on a name.
+
+| Role | Held by |
+|---|---|
+| Leads the response and traces every copy | ISSM |
+| Directs the sanitization method and receives every report | PSO |
+| Determines the classification | The original classification authority |
+| Releases held copies and accounts, with the PSO | The AO |
+| Sanitize their own copies | The Data Team, Platform Team, ML Team, IT Operations, Fleet Operations, Mission Team 1, and the Security Team |
+
+**Reporting.**
 
 | Who is told | By whom | Deadline from discovery | Path |
 |---|---|---|---|
@@ -357,11 +369,15 @@ A spill is classified information found on a KESTREL system. The likeliest path 
 | The AO | The ISSM | 4 hours, or sooner if the PSO directs | Secure phone, or the parent organization's classified network |
 | The original classification authority | The PSO | As the PSO directs | The PSO's own channel |
 | The CSSP | The ISSM | 4 hours | Secure phone |
-| The IL6 enclave's owner, when the spill came through a high-to-low product | The ISSM | 4 hours | The enclave's security office, by secure phone |
+| The IL6 enclave's owner, when the spill came through a high-to-low product | The ISSM | 1 hour, under the interconnection agreement | The enclave's security office, by secure phone |
 
 No spill report travels over a KESTREL system or the Microsoft 365 DoD tenant, since either may hold the spilled content. Reports name the incident ID and never restate the classified content.
 
-The ISSM leads the spill response and traces every copy. The Data Team, Platform Team, ML Team, IT Operations, and Fleet Operations each sanitize their own copies. Every affected copy stays held until the PSO and the AO release it.
+**Scoping.** The ISSM traces every copy from where the spill landed, using `infra/response/spill_trace.py`. The tool walks the register's copy classes from the landing class to every class a copy can flow into. It names each class's owner, how to trace it, and how to hold it. For a spill in training data, it also lists every model version trained on an affected record, from the lineage records. A copy can reach the data lake, training snapshots, models trained on them, onboard models, index entries and embeddings, prompt and response logs, and backups at every site. The CSSP's retained telemetry and the IL6 enclave's copies sit outside the boundary, so the ISSM reports the spill to their owners. Until the original classification authority decides, scoping assumes the highest classification the finder reported.
+
+**Containment.** Each owning team first stops replication, so the copy count stops growing. Backup copy jobs, zone replication, synchronization clients, and mail forwarding pause for the affected systems. The team then suspends the accounts and access paths that reached the spill, rather than deleting them, so the exposure record the PSO needs survives. An aircraft carrying an affected model is held only once it is on the ground, never in flight. Every held copy and account stays held until the PSO and the AO release it.
+
+**Sanitization.** The PSO directs the method for each copy, and the register records the method KESTREL proposes for each kind of media. Flash-backed media, such as aircraft storage modules and workstation drives, is destroyed. Cloud copies are cryptographically erased: clean content moves to a new key, and the old key is destroyed. A copy caught in a locked backup is sanitized by destroying that backup set's key, under the KMP, since retention lock prevents its deletion. Other disk copies are deleted with every version and then purged. A second member of the owning team, or the ISSO, verifies each action, and the incident record holds its method, media, serial, performer, and verifier. Affected people keep working from clean replacements, such as a fresh VDI desktop, spare storage modules, or the last certified model that no affected snapshot reaches.
 
 ---
 

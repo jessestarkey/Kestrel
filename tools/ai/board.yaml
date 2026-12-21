@@ -175,3 +175,16 @@ assessment_decisions:
     present: [chair, pmo-isse, privacy, counsel, ml-lead]
     outcome: approved
     assessment: threat-models/ai-assessment.yaml
+
+# The board's decisions on standing policy it enforces at intake. AI-1.8.1. Each names the
+# register it approved. Quorum is the catalog decisions' quorum, and check_ot.py holds the
+# prohibited use case list to its decision.
+policy_decisions:
+  # The OT-adjacent prohibited use case list, which the charter's Section 4 already
+  # carried, approved as one of the board's standing rejection criteria.
+  - id: AIRB-2028-004
+    received: DATE-PENDING
+    date: DATE-PENDING
+    present: [chair, pmo-isse, privacy, counsel, ml-lead]
+    outcome: approved
+    policy: tools/ai/ot-governance.yaml

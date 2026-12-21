@@ -239,7 +239,7 @@ One gap remains open. Gap `RG-001` covers the documentation platform and vulnera
 
 ## 5. Restoration Testing and Manual/Degraded-Mode Fallback
 
-*Traces to RC-3.2.1, RC-3.2.2, RC-3.5.1, and RC-3.5.3.*
+*Traces to RC-3.2.1, RC-3.2.2, RC-3.5.1, RC-3.5.2, and RC-3.5.3.*
 
 **Restore testing.** Each quarter, the Platform Team restores a sample from every objective, using only the written procedure. The [restore testing strategy](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/restore-testing.yaml) names each quarter's sample, which rotates so a year reaches every system at the 4-hour objective, every service export, and, from Phase 3, the fleet's captures. Every test restores into a network with no route to production, and first restores or reaches the directory, the backup key manager, and the hubs' rule base. Someone other than the procedure's author performs each restore. Each step taken outside the procedure is raised as a defect against it rather than fixed in the moment. Each restore's elapsed time and data lost go into the objective validation register under Section 3, and a check fails a quarter's record that misses any of these rules.
 
@@ -261,16 +261,30 @@ A failed test is a finding, and the restore procedure is fixed before the next q
 | Partner releases | Paused | Release anything | Releases resume in queue order |
 | Retraining | Paused | Retrain any model | Resumes from the last snapshot |
 
-**Triggers.** Fallback starts when one of these is observed:
+**The manual procedures.** The people who perform each process wrote its procedure, which the [fallback register](https://github.com/jessestarkey/Kestrel/blob/main/tools/contingency/fallback.yaml) holds step by step. Each procedure names the inputs captured by hand, the approvals that stand in for automated ones, and the order in which the hand record rejoins the system. Every procedure is printed with this plan, so it can be read with every system down. A check in the Validate infrastructure workflow holds the table above and the one below to the register.
+
+| Process | Can be sustained | Limited by | Captured by hand | Stands in for the automated approval |
+|---|---|---|---|---|
+| Flying the aircraft | without limit | The stations keep their own records and keys, so flying continues until a key period or a plan library ages out | Each sortie's launch and recovery times, the plan loaded, and any deviation | The shift lead approves each plan from the station's library |
+| Collecting data | 72 hours | The storage modules fill after about 72 hours of collection | Each storage module's serial, aircraft, and hours | Nothing, since nothing leaves the aircraft |
+| Mission planning | without limit | Planner staffing sets the number of sorties planned each day | Each manual plan, its planner, and the approval | The shift lead signs each manual plan |
+| Analysis | 168 hours | Delivered products age out of mission use after about seven days | Each product an analyst relies on | Nothing, since no new product is released |
+| Partner releases | 24 hours | After a day the program manager tells each partner of the delay, under Section 7 | Each release request received while paused | Nothing, since nothing is released |
+| Retraining | 168 hours | Retraining becomes intolerable at seven days | The last snapshot each pending run would have read | Nothing, since nothing is trained |
+
+**Triggers.** Fallback starts when one of these is observed. Each names the role that observes it and the signal it reads, so the decision does not rest on whoever noticed the outage first.
 
 - Both circuits to the cloud hub are down for more than an hour
-- The data center or the cloud hub is lost
-- Identity is unavailable beyond its 4-hour recovery time
-- The IRP's containment isolates a site or a hub
+- The data center or the cloud hub answers no health probe from either other site for 30 minutes
+- Sign-in to the directory fails from every site for longer than the 4-hour recovery time
+- An incident at severity 1 or 2 under IRP Section 2 whose containment isolates a site, a hub, or the data center
+- The mission-planning agent answers no request for 30 minutes, or its model is withdrawn
 
-**Authority.** The program manager declares fallback and ends it, or the chief engineer if the program manager cannot be reached. Fleet Operations' operations lead may move the fleet to station-only operation at once to protect an aircraft in flight. The program manager confirms that decision afterward.
+**Authority.** The program manager declares fallback and ends it, or the chief engineer if the program manager cannot be reached. Fleet Operations' operations lead may move the fleet to station-only operation at once to protect an aircraft in flight. The program manager confirms that decision within 4 hours.
 
-Every contingency role trains within 30 days of assignment, after a system change, and each year. Fleet drills start in Phase 3.
+**Ending a fallback.** A fallback ends only when four conditions hold. First, the systems the process depends on pass Section 3's checks after their restore. Second, the trigger has not been observed for an hour. Third, the reconciliation is assigned, with its owner and order. Fourth, for a fallback an incident started, the IRP's incident lead confirms containment holds. Resuming early can re-enter the fault, which is why the end needs as much care as the start.
+
+**Training and drills.** Every person in a contingency role trains within 30 days of assignment, again whenever a procedure, a trigger, or a system under it changes, and each year. The roles include every one in Section 2, plus operators, planners, analysis leads, and release leads. Completions are recorded through the service desk's Training Completion request type. Each trigger is drilled once a year, from 2029-02, as a tabletop, on the simulator, or on the spare station, and never on a live station. Each drill's findings enter the improvement register, and the training content is reviewed after every drill and every real activation. Fleet drills with aircraft start in Phase 3.
 
 ---
 
@@ -278,23 +292,35 @@ Every contingency role trains within 30 days of assignment, after a system chang
 
 *Traces to RC-3.4.1, RC-3.4.2, and RC-4.1.1.*
 
-**The alternate site.** A parent organization facility in a different region, over 250 miles from the data center, so no regional event reaches both. The facility agreement names:
+**The alternate site.** A parent organization facility in a different region, over 250 miles from the data center, so no regional event reaches both. The [alternate site register](https://github.com/jessestarkey/Kestrel/blob/main/tools/contingency/alternate-site.yaml) holds the arrangements below, and a check in the Validate infrastructure workflow holds this section to it. The facility agreement names:
 
 - The program manager and the chief engineer as the only people who may activate it
-- Services at the 4-hour objective running there within it
-- Work seats for the Platform Team and the Tier 0 administrators within 24 hours
-- KESTREL's priority access in an area-wide emergency
+- Services at the 4-hour objective running there within 4 hours
+- Work seats for the Platform Team, the Tier 0 administrators, and IT Operations within 24 hours
+- KESTREL's priority access in an area-wide emergency, ahead of the parent organization's own non-essential tenants
 
-**What is staged there.**
+**Separation.** Distance alone does not separate the sites, so the register judges each shared failure domain. The two sites draw power from different utilities, and neither depends on a cloud control plane. Three domains are shared, and each has an answer. The alternate site's circuit uses Carrier A and Meet-me point 2, so the data center keeps its other circuit when either fails. Both sites also share the directory forest and CyberArk, so the break-glass accounts and the HSM card sets are kept to work with the directory down.
 
-- Warm standbys for the 4-hour services, including domain controllers, an issuing certificate authority, and CyberArk
+**What is staged there.** Every service at the 4-hour objective that runs in the data center has a standby at the site, so operations begin there rather than being arranged there.
+
+- Warm standbys for the directory and its DNS, an issuing certificate authority, the backup key manager, and CyberArk
 - A second nShield HSM, with the escrowed keys
-- A copy of every backup
-- Two privileged access workstations
+- The alternate site firewall pair, loaded from the rule base in the source repository
+- A copy of every backup, in the hardened repository and the object-locked bucket
+- Two privileged access workstations, and sealed break-glass credentials in the site's safe
+- Printed copies of this plan, its call tree, and the manual procedures
 
-**When it could still be unreachable.** Three events could still cut KESTREL off from the site. A DISN outage could cover the region, the parent organization's own emergency could take the facility first, or a travel restriction could keep staff away. In each case, the 24-hour services restore into recovery spokes in US Gov Arizona, managed from the cloud.
+Services at the 4-hour objective in the cloud recover into each spoke's recovery vault and recovery spoke in US Gov Arizona instead. A check fails if a 4-hour data center system has nothing staged.
 
-**Telecommunications.** The data center's two circuits come from different carriers. Each runs on its own path, through its own building entry, to a different meet-me point. No single carrier, path, or meet-me point can isolate it. Every carrier agreement carries priority restoration and the carrier's own contingency plan. Production traffic fails from one circuit to the other each quarter. The alternate site has its own circuit to the cloud hub over DISN, which the yearly failover exercise proves.
+**When it could still be unreachable.**
+
+| Event | Answer |
+|---|---|
+| A DISN outage covering the region | The one-day services restore into the recovery spokes in US Gov Arizona, managed from the cloud |
+| The parent organization's own emergency taking the facility first | The agreement's priority access, and the recovery spokes if the facility is closed |
+| A travel restriction keeping staff away | Remote administration from the privileged access workstations at the operating sites, and the recovery spokes |
+
+**Telecommunications.** The data center's two circuits come from different carriers. Each runs on its own path, through its own building entry, to a different meet-me point. No single carrier, path, or meet-me point can isolate it. Path diversity is verified against the carriers' circuit records rather than the order forms, and verified again after any carrier change, circuit move, or reroute notice. Every circuit is enrolled in advance in CISA's Telecommunications Service Priority program, through DISA, so carriers restore and provision it ahead of ordinary circuits. Every carrier agreement also carries the carrier's own contingency plan. Production traffic fails from one circuit to the other each quarter, from 2029-01, and runs there for a full business day. The alternate site has its own circuit to the cloud hub over DISN, which the yearly failover exercise proves.
 
 **Not returning to the data center.** If the data center is destroyed, or cannot return within 30 days, KESTREL does not wait for it. The 24-hour services stay in the recovery spokes in US Gov Arizona, each mission team's zone in its own spoke. The alternate site becomes the on-premises primary. Activating the alternate site is an AO review trigger, and so is this decision.
 
