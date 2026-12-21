@@ -193,16 +193,34 @@ sources:
     gb_per_day: 1
     status: configured
 
+  # The shared logging library's records, under the schema in infra/logging/schema.yaml:
+  # web, security, workflow, and invocation events from every first-party application,
+  # which infra/logging/coverage.yaml lists. API Management's calls arrive with the edge
+  # source. DE-2.4.1, DE-2.4.4, DE-2.4.5, and DE-2.4.7.
   - id: applications
     outcome: DE-2.4
-    what: Authorization, data access, and release events from the shared logging library, API Management, the model endpoints, and the feedback endpoints
+    what: Web, security, workflow, and function invocation events from the shared logging library, including authorization, data access, and release events, from the applications, the model endpoints, and the feedback endpoints
     collected_at: cloud
     transport: HTTP Event Collector on the heavy forwarders, and API Management's diagnostic settings
     index: app
     parser: { kind: kestrel-app, sourcetype: "kestrel:app" }
     data_models: [Authentication, Data_Access]
-    gb_per_day: 30
+    gb_per_day: 29
     status: configured
+
+  # Function app execution logs, which the kestrel-log-function-apps policy deploys on
+  # every function app. They carry the invocation and its outcome, and the shared
+  # library's invocation record adds the trigger, identity, and duration. DE-2.4.3.
+  - id: serverless
+    outcome: DE-2.4
+    what: FunctionAppLogs from every function app
+    collected_at: cloud
+    transport: Diagnostic settings in the resource-specific table, the Event Hub export, and routing on each record's table
+    index: app
+    parser: { kind: vendor-addon, product: Microsoft Azure and Entra ID }
+    data_models: [Change]
+    gb_per_day: 1
+    status: Waits on the feedback endpoints' function apps, which arrive in Phase 3
 
   # Backup job results, for Backup Health and Operations Monitoring. Backup results fit no
   # CIM data model, so these sources record why and the backup detections search the index

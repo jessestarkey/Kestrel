@@ -38,6 +38,11 @@ locals {
     for a in n.exempt : [for i in range(pow(2, 32 - tonumber(split("/", local.rb.addresses[a])[1]))) : cidrhost(local.rb.addresses[a], i)]
   ]) }
 
+  # Zone protection, from ../ddos.yaml. NE-2.5.1 and NE-2.5.4. Each zone takes its
+  # class's flood thresholds, as [alarm, activate, maximal] packets per second.
+  ddos          = yamldecode(file("${path.module}/../ddos.yaml")).zone_protection
+  zone_profiles = merge([for c in values(local.ddos.classes) : { for z in c.zones : z => c.flood }]...)
+
   # Device management, from ../device-baselines.yaml. NE-1.2.2.
   mp = yamldecode(file("${path.module}/../device-baselines.yaml")).management_plane
 }
@@ -167,6 +172,40 @@ resource "panos_template" "hubs" {
   location    = { panorama = {} }
   name        = "kestrel-hubs"
   description = "Device settings for the hubs and the alternate site firewall, including their log destinations"
+}
+
+# One zone protection profile for every zone on the hubs, named for its zone. A flood
+# entering a zone is alarmed, then throttled, then dropped at its class's rates, so no
+# spoke can flood the hub, another spoke, or ML Prod's endpoints. SYN floods are met with
+# SYN cookies, so legitimate handshakes still complete. Spoofed source addresses are
+# discarded. Each zone names its profile in the template's zone settings, which were
+# built with the hubs' interfaces and are set to it under the change record. NE-2.5.1
+# and NE-2.5.4.
+resource "panos_zone_protection_profile" "zone" {
+  for_each         = local.zone_profiles
+  location         = { template = { name = panos_template.hubs.name } }
+  name             = "kestrel-zp-${each.key}"
+  description      = "Flood thresholds and spoofing protection for the ${each.key} zone"
+  discard_ip_spoof = local.ddos.discard_ip_spoof
+  strict_ip_check  = local.ddos.strict_ip_check
+  flood = {
+    tcp_syn = {
+      enable      = true
+      syn_cookies = { alarm_rate = each.value.tcp_syn[0], activate_rate = each.value.tcp_syn[1], maximal_rate = each.value.tcp_syn[2] }
+    }
+    udp = {
+      enable = true
+      red    = { alarm_rate = each.value.udp[0], activate_rate = each.value.udp[1], maximal_rate = each.value.udp[2] }
+    }
+    icmp = {
+      enable = true
+      red    = { alarm_rate = each.value.icmp[0], activate_rate = each.value.icmp[1], maximal_rate = each.value.icmp[2] }
+    }
+    other_ip = {
+      enable = true
+      red    = { alarm_rate = each.value.other_ip[0], activate_rate = each.value.other_ip[1], maximal_rate = each.value.other_ip[2] }
+    }
+  }
 }
 
 # The DoD notice and consent banner on every firewall's administrative logon. ID-2.1.7.

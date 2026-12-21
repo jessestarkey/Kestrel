@@ -184,3 +184,20 @@ run "signatures_are_narrowed_only_by_the_tuning_register" {
     error_message = "Each anti-spyware profile carries exactly the narrowings the tuning register names for it (NE-3.2.5)."
   }
 }
+
+run "every_zone_has_flood_and_spoofing_protection" {
+  command = plan
+
+  assert {
+    condition     = toset(keys(panos_zone_protection_profile.zone)) == toset(flatten([for k, v in local.rb.zones : v]))
+    error_message = "Every zone the rule base names has its own zone protection profile (NE-2.5.4)."
+  }
+  assert {
+    condition     = alltrue([for z in values(panos_zone_protection_profile.zone) : z.discard_ip_spoof == true && z.flood.tcp_syn.enable && z.flood.udp.enable && z.flood.icmp.enable && z.flood.other_ip.enable])
+    error_message = "Every profile discards spoofed sources and limits every flood type."
+  }
+  assert {
+    condition     = alltrue([for z in values(panos_zone_protection_profile.zone) : z.flood.udp.red.alarm_rate < z.flood.udp.red.activate_rate && z.flood.udp.red.activate_rate < z.flood.udp.red.maximal_rate])
+    error_message = "Each threshold alarms before it throttles, and throttles before it drops."
+  }
+}

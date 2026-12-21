@@ -1,7 +1,7 @@
 <!--
   The gateway policy, applied to every API. NE-2.6.8, under infra/network/api-protection.yaml.
   It admits only a call whose client certificate the edge verified, from a registered
-  partner system, and records the caller's nation for the API's own policy. Every API's
+  partner system, and records the caller's nation for the API's own policy and the log. Every API's
   own policy begins with base, so none can skip these steps.
 -->
 <policies>
@@ -14,6 +14,18 @@
       var fingerprint = context.Request.Headers.GetValueOrDefault(&quot;${fingerprint_header}&quot;, &quot;&quot;);
       return partners.ContainsKey(fingerprint) ? partners[fingerprint] : &quot;&quot;;
     }" />
+    <!--
+      The calling principal, for API Gateway Operations Monitoring (DE-2.4.2). The trace
+      lands in the call's resource log record, beside its method, URL, status, latency,
+      and any refusal reason, since its severity matches the diagnostic's verbosity. An
+      unregistered caller is recorded as unregistered before the refusal below.
+    -->
+    <trace source="kestrel-gateway" severity="information">
+      <message>@("caller " + ((string)context.Variables["partnerNation"] == "" ? "unregistered" : (string)context.Variables["partnerNation"]))</message>
+      <metadata name="partner-nation" value="@((string)context.Variables[&quot;partnerNation&quot;] == &quot;&quot; ? &quot;unregistered&quot; : (string)context.Variables[&quot;partnerNation&quot;])" />
+      <metadata name="api" value="@(context.Api.Name)" />
+      <metadata name="operation" value="@(context.Operation.Id)" />
+    </trace>
     <choose>
       <when condition="@(string.IsNullOrEmpty((string)context.Variables[&quot;partnerNation&quot;]))">
         <return-response>

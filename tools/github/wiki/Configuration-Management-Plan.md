@@ -556,7 +556,7 @@ Stations and launch equipment that cannot run a supplicant are admitted by regis
 
 ## 10. Boundary and API Protection
 
-*Traces to NE-2.1.3, NE-2.2.1 to NE-2.2.4, NE-2.6.1 to NE-2.6.4, NE-2.6.6 to NE-2.6.8, NE-2.7.1, NE-2.7.2, NE-2.7.4 to NE-2.7.9, and NE-2.13.1 to NE-2.13.4.*
+*Traces to NE-2.1.3, NE-2.2.1 to NE-2.2.4, NE-2.5.1 to NE-2.5.4, NE-2.6.1 to NE-2.6.4, NE-2.6.6 to NE-2.6.8, NE-2.7.1, NE-2.7.2, NE-2.7.4 to NE-2.7.9, and NE-2.13.1 to NE-2.13.4.*
 
 **API schemas.** API Management, injected into the DMZ's apim subnet in internal mode, sits behind the edge's WAF. The [API register](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/api-protection.yaml) names each API and its published schema, and the edge root imports each schema as the API's operations. The protection policy follows these rules:
 
@@ -587,6 +587,15 @@ The root's tests check each rule, and reject a non-CNSA suite or a public backen
 A gateway-level policy in Prevention mode covers any listener added without its own. A check in the Validate infrastructure workflow ties the register to the edge's applications and the demo clock, and fails on a policy left in Detection past its 30 days without a board extension. Microsoft recommends Default Rule Set 2.2, which the Platform Team adopts after a tuning pass once the provider and Azure Government both offer it.
 
 **Bots and request limits.** Every policy also runs Microsoft's Bot Manager rule set 1.1, which blocks known bad bots, allows verified good bots, and logs unknown ones. No KESTREL automation is exempted, since the partner systems are the only machine clients outside the boundary, and API Management limits each one by its certificate. Each application carries two per-client limits counted over one minute. The whole-application limit is set with the application in the edge root. A far lower limit of 20 requests covers the paths where the application takes a credential or a sign-in response, so password spraying is throttled first. Splunk raises a client that trips the sign-in limit, and a client the bot rule set blocks 50 times in an hour.
+
+**Denial-of-service protection.** *Traces to NE-2.5.1 to NE-2.5.4.* The [denial-of-service register](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/ddos.yaml) (`infra/network/ddos.yaml`) sets each layer's protection, and each root builds its layer from it.
+
+- DISA's internet access points and the Boundary Cloud Access Point absorb volumetric and protocol floods upstream, which KESTREL inherits under the connection approval. KESTREL holds no public IP address in Azure, so an Azure DDoS Network Protection plan would protect nothing and is not deployed. If the government AO ever approves a public address, the plan comes with it.
+- Each application's WAF policy carries a ceiling counted across every client, at least five times its per-client limit. A request flood spread across many addresses is then still refused, and Application Gateway scales out to ten instances before that.
+- Every zone on the hubs has a zone protection profile with flood thresholds for SYN, UDP, ICMP, and other IP traffic, which alarm, then throttle, then drop. The profile on a spoke or site zone also bounds what that zone can send, so no workload can flood the hub, another spoke, or ML Prod's endpoints. Every profile discards spoofed source addresses.
+- Every access port in the data center's fabric has storm control, which shuts down a port that floods broadcast, multicast, or unknown unicast traffic.
+
+Splunk detections raise floods in both directions, spoofed addresses, the edge's ceilings, and storm control shutdowns, and the network posture dashboard charts the flood events. The thresholds are tuned against each zone's observed peak in its first month, and each change is a change record. A check in the Validate infrastructure workflow fails when a public IP appears without a plan, or a zone, application, or detection is missing from its layer.
 
 **Managed service integration.** Each managed service is injected into a dedicated subnet, delegated a subnet, or reached only through a private endpoint, as [`service-integration.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/service-integration.yaml) records. Each entry states the service's interface and every connection it makes out of its spoke, with the ports and the data flows each carries. A check confirms every such connection is allowed by the shared rule base for those flows, so a service cannot depend on a path the firewalls would refuse.
 

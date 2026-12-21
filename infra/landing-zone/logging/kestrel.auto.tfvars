@@ -41,6 +41,7 @@ exported_tables = [
   "CDBDataPlaneRequests", "CDBMongoRequests", "CDBCassandraRequests", "CDBGremlinRequests", "CDBTableApiRequests",
   "CDBControlPlaneRequests",
   "KubeEvents", "KubePodInventory", "ContainerInventory", "KubeNodeInventory",
+  "FunctionAppLogs",
 ]
 
 tags = {

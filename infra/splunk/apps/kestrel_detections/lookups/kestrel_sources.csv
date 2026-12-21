@@ -13,7 +13,8 @@ training-platform,azure,(any),1,configured
 object-store,storage,(any),30,"Waits on StorageGRID, which the storage baselines build"
 clusters,k8s,(any),60,configured
 registry-events,k8s,jfrog:webhook,1,configured
-applications,app,kestrel:app,30,configured
+applications,app,kestrel:app,29,configured
+serverless,app,(any),1,"Waits on the feedback endpoints' function apps, which arrive in Phase 3"
 vault-network,azure,kestrel:vault:network,0,configured
 endpoint-posture,azure,kestrel:endpoint:posture,0,configured
 configuration-drift,azure,kestrel:config:drift,0,configured

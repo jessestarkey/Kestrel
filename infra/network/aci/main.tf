@@ -263,6 +263,33 @@ resource "aci_configuration_export_policy" "nightly" {
   relation_config_rs_export_scheduler = aci_trigger_scheduler.config_export.id
 }
 
+# Storm control for every access port, from ../ddos.yaml. NE-2.5.4. Broadcast, multicast,
+# and unknown unicast each have their own limit, as a percentage of the port's bandwidth,
+# and a port that passes one shuts down until an operator clears it. The access port
+# policy groups are set once at build like the L3Out, so each takes this policy under
+# the change record. The attribute names are the APIC object model's for stormctrlIfPol.
+locals {
+  storm = yamldecode(file("${path.module}/../ddos.yaml")).storm_control
+}
+
+resource "aci_rest_managed" "storm_control" {
+  dn         = "uni/infra/stormctrlifp-${local.storm.policy}"
+  class_name = "stormctrlIfPol"
+  content = {
+    name                     = local.storm.policy
+    descr                    = "Per-port flood limits, NE-2.5.4"
+    isUcMcBcStormPktCfgValid = "Valid"
+    rateType                 = "percentage"
+    bcRate                   = format("%.6f", local.storm.broadcast_percent)
+    bcBurstRate              = format("%.6f", local.storm.broadcast_percent)
+    mcRate                   = format("%.6f", local.storm.multicast_percent)
+    mcBurstRate              = format("%.6f", local.storm.multicast_percent)
+    uucRate                  = format("%.6f", local.storm.unknown_unicast_percent)
+    uucBurstRate             = format("%.6f", local.storm.unknown_unicast_percent)
+    stormCtrlAction          = local.storm.action
+  }
+}
+
 output "endpoint_groups" {
   value = { for k, v in aci_application_epg.segment : k => v.id }
 }

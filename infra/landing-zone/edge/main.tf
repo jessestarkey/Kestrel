@@ -15,8 +15,9 @@
 #
 # Each application has its own WAF policy, bound to its listeners, built from
 # infra/network/waf.yaml: the shared managed rule set, its mode, its request rate limit,
-# the methods it accepts, and the paths refused from outside. A gateway-level policy in
-# Prevention mode covers any listener left without one. NE-2.6.1 to NE-2.6.4.
+# the methods it accepts, the paths refused from outside, and its whole-application
+# ceiling (NE-2.5.2). A gateway-level policy in Prevention mode covers any listener left
+# without one. NE-2.6.1 to NE-2.6.4.
 
 provider "azurerm" {
   features {}
@@ -202,10 +203,36 @@ resource "azurerm_web_application_firewall_policy" "app" {
     }
   }
 
+  # The whole application's ceiling, counted across every client, so a request flood
+  # spread across many addresses, each under the per-client limit, is still refused.
+  # NE-2.5.2, under infra/network/ddos.yaml.
+  custom_rules {
+    name                 = "floodceiling"
+    priority             = 35
+    rule_type            = "RateLimitRule"
+    rate_limit_duration  = "OneMin"
+    rate_limit_threshold = local.app_waf[each.key].ceiling_per_minute
+    group_rate_limit_by  = "None"
+    action               = "Block"
+
+    match_conditions {
+      match_variables {
+        variable_name = "RequestHeaders"
+        selector      = "Host"
+      }
+      operator     = "Equal"
+      match_values = [each.value.host]
+    }
+  }
+
   lifecycle {
     precondition {
       condition     = contains(keys(local.waf.applications), each.key)
       error_message = "Every application needs an entry in infra/network/waf.yaml."
+    }
+    precondition {
+      condition     = try(local.app_waf[each.key].ceiling_per_minute, 0) >= 5 * each.value.requests_per_minute
+      error_message = "Each application's ceiling sits at least five times above its per-client limit (infra/network/ddos.yaml)."
     }
     precondition {
       condition     = contains(["Prevention", "Detection"], local.app_waf[each.key].mode) && (local.app_waf[each.key].mode == "Prevention" || can(regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", try(local.app_waf[each.key].detection_since, ""))))

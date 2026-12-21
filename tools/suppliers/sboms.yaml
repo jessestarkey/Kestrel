@@ -1,0 +1,173 @@
+# KESTREL's vendor SBOM intake register. AP-2.12.1 to AP-2.12.3, under ASP Section 3 and
+# SCRM Plan Section 3.
+#
+# Every supplier contract with the software clause set carries KC-10: an SBOM in
+# CycloneDX or SPDX, with component hashes, with every release. The supply chain lead
+# receives each one in the supplier deliveries project, whose intake job runs
+# sbom_intake.py. The job validates the document against the acceptance criteria below,
+# records it here against the product version it describes, and loads an accepted SBOM
+# into Dependency-Track as a fielded project named for the product's intake record. From
+# there Dependency-Track correlates it every day and opens a VULN ticket for each new
+# vulnerability, which the VPMP tiering job places in its tier, exactly as for KESTREL's
+# own releases. check_sboms.py holds this file to the supplier register, the contract
+# record, the application inventory, and Dependency-Track's settings.
+#
+#   products       every product a software contract delivers, keyed by its record in
+#                  infra/inventory/applications.yaml, or listed under pending_records
+#                  when it has none yet. status is one of:
+#                    sbom         an accepted SBOM covers the fielded version
+#                    gap          the supplier cannot provide one, so the entry names the
+#                                 supplier register finding and the tightened monitoring
+#                    fleet        fleet equipment, whose SBOMs follow Secure OT/Legacy
+#                                 Device Baselines (DI-3.5)
+#                    requested    asked for under KC-10 and not yet received. The entry
+#                                 names the date it is due, after which the shortfall is a
+#                                 supplier register finding
+#   intakes        one record per document received, accepted or rejected, SBI-NNNN
+#   vex            one record per supplier VEX document received, VXI-NNNN, with the
+#                  statements accepted and refused (vex_intake.py)
+#   supplier_actions  one per material exposure in a vendor product, SA-NNNN, asking the
+#                  supplier for a fix date or an exploitability statement
+#                  (supplier_actions.py). Material means a VPMP tier of 14 days or less.
+#
+# NOTIONAL: KESTREL is fictional, so the intake records and their documents are invented.
+# Real SBOMs are held by the supply chain lead in the restricted SCRM space, not here.
+
+criteria:
+  formats:
+    CycloneDX: ['1.4', '1.5', '1.6']
+    SPDX: ['SPDX-2.3']
+  # Every component carries a version, a package URL or CPE, and one of these hashes.
+  hashes: [SHA-256, SHA-384, SHA-512]
+  # The document names the product and version it describes, and its dependency graph
+  # lists every component, including the transitive ones. A flat list with no graph is
+  # rejected rather than filed, since correlation cannot tell what the product reaches.
+  graph: transitive
+  # Dependency-Track ingests CycloneDX only, so an accepted SPDX document is converted to
+  # CycloneDX 1.6 by sbom_intake.py before it is loaded, and the original is kept.
+  load_format: CycloneDX 1.6
+  vex: Requested with every SBOM, as CycloneDX VEX or CSAF VEX converted to CycloneDX
+
+products:
+  confluence: { supplier: atlassian, contract: C03, status: sbom, intake: SBI-0001 }
+  jira: { supplier: atlassian, contract: C03, status: sbom, intake: SBI-0002 }
+  gitlab: { supplier: gitlab, contract: C04, status: sbom, intake: SBI-0003 }
+  artifactory: { supplier: jfrog, contract: C05, status: sbom, intake: SBI-0004 }
+  splunk: { supplier: splunk, contract: C06, status: sbom, intake: SBI-0005 }
+  cyberark: { supplier: cyberark, contract: C07, status: sbom, intake: SBI-0006 }
+  keyfactor: { supplier: keyfactor, contract: C11, status: sbom, intake: SBI-0008 }
+  panorama: { supplier: palo-alto, contract: C08, status: sbom, intake: SBI-0009 }
+  pomerium: { supplier: pomerium, contract: C22, status: sbom, intake: SBI-0010 }
+  aap: { supplier: red-hat, contract: C21, status: sbom, intake: SBI-0011 }
+  # Open source with no supplier to contract with. Its project publishes a CycloneDX SBOM
+  # with each release, which takes the same intake.
+  dependency-track: { supplier: open-source, status: sbom, intake: SBI-0012 }
+
+# Products a contract delivers that have no application record yet. Each joins products
+# once its record is opened, as infra/inventory/hosting-baselines.yaml requires.
+pending_records:
+  payload-a-processing:
+    supplier: payload-vendor-a
+    contract: C27
+    product: Payload A's processing software
+    version: '4.2'
+    status: sbom
+    intake: SBI-0013
+  payload-b-conversion:
+    supplier: payload-vendor-b
+    contract: C27
+    product: Payload B's conversion software
+    version: '2.8'
+    status: sbom
+    intake: SBI-0014
+  nios:
+    supplier: infoblox
+    contract: C12
+    product: Infoblox NIOS on the Grid appliances
+    version: '9.0'
+    status: gap
+    finding: SCRM-11
+    # SCRM Plan Section 7's accepted mitigation for an SBOM without component hashes.
+    monitoring: Each release is installed only after its hash matches Infoblox's signed list, the supply chain lead matches the SBOM to the installed packages by hand, and the NIOS project in Dependency-Track is tagged for review of every finding.
+  windows:
+    supplier: microsoft
+    contract: C02
+    product: Windows Server and Windows Enterprise
+    status: requested
+    due: 2029-03-31
+  aci:
+    supplier: cisco
+    contract: C09
+    product: The APIC and ACI switch software
+    status: requested
+    due: 2029-03-31
+  nshield:
+    supplier: entrust
+    contract: C10
+    product: nShield firmware and Security World software
+    status: requested
+    due: 2029-03-31
+  guardian:
+    supplier: nozomi
+    contract: C13
+    product: Nozomi Guardian sensor software
+    status: requested
+    due: 2029-03-31
+  corelight-sensors:
+    supplier: corelight
+    contract: C14
+    product: Corelight sensor software
+    status: requested
+    due: 2029-03-31
+  bastille-sensors:
+    supplier: bastille
+    contract: C23
+    product: Bastille sensor software
+    status: requested
+    due: 2029-03-31
+  blancco:
+    supplier: blancco
+    contract: C30
+    product: Blancco Drive Eraser
+    status: requested
+    due: 2029-03-31
+  fleet:
+    supplier: aircraft-manufacturer
+    contract: C26
+    product: The aircraft, ground control station, and launch equipment software and firmware
+    status: fleet
+
+# Executed software contracts that deliver no product here, with the reason.
+other_contracts:
+  prime: The performer builds KESTREL's own code, whose SBOMs the release pipeline generates (AP-2.11)
+  C01: The IL5 cloud is a provider-operated service, so no software is installed from it
+
+intakes:
+  - { id: SBI-0001, product: confluence, version: '10.2.22', format: CycloneDX 1.5, received: DATE-PENDING, result: accepted, components: 412 }
+  - { id: SBI-0002, product: jira, version: '10.3', format: CycloneDX 1.5, received: DATE-PENDING, result: accepted, components: 455 }
+  - { id: SBI-0003, product: gitlab, version: '17.11', format: CycloneDX 1.6, received: DATE-PENDING, result: accepted, components: 1630 }
+  - { id: SBI-0004, product: artifactory, version: '7.117', format: CycloneDX 1.5, received: DATE-PENDING, result: accepted, components: 388 }
+  - { id: SBI-0005, product: splunk, version: '9.4', format: SPDX-2.3, received: DATE-PENDING, result: accepted, components: 702 }
+  - { id: SBI-0006, product: cyberark, version: '14.6', format: CycloneDX 1.4, received: DATE-PENDING, result: accepted, components: 241 }
+  # Keyfactor's first delivery listed only its direct dependencies, so it was rejected and
+  # the supplier sent a full graph.
+  - id: SBI-0007
+    product: keyfactor
+    version: '25.2'
+    format: CycloneDX 1.5
+    received: DATE-PENDING
+    result: rejected
+    reasons: [The dependency graph lists only the product's direct dependencies, so the transitive components are missing]
+  - { id: SBI-0008, product: keyfactor, version: '25.2', format: CycloneDX 1.5, received: DATE-PENDING, result: accepted, components: 297 }
+  - { id: SBI-0009, product: panorama, version: '11.2', format: CycloneDX 1.5, received: DATE-PENDING, result: accepted, components: 518 }
+  - { id: SBI-0010, product: pomerium, version: '0.30', format: CycloneDX 1.6, received: DATE-PENDING, result: accepted, components: 214 }
+  - { id: SBI-0011, product: aap, version: '2.5', format: SPDX-2.3, received: DATE-PENDING, result: accepted, components: 866 }
+  - { id: SBI-0012, product: dependency-track, version: '5.2.2', format: CycloneDX 1.6, received: DATE-PENDING, result: accepted, components: 301 }
+  - { id: SBI-0013, product: payload-a-processing, version: '4.2', format: CycloneDX 1.5, received: DATE-PENDING, result: accepted, components: 133 }
+  - { id: SBI-0014, product: payload-b-conversion, version: '2.8', format: CycloneDX 1.4, received: DATE-PENDING, result: accepted, components: 96 }
+
+# Each supplier was asked for its VEX statements with its SBOM. None has sent one yet, so
+# every finding in a vendor product stays open on its VPMP clock.
+vex: []
+
+supplier_actions: []
