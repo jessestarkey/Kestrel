@@ -189,6 +189,35 @@ resource "azuread_conditional_access_policy" "reauthenticate_sign_in_risk" {
   }
 }
 
+# A user whose risk rises to medium while a session runs signs in again with the
+# certificate at the next token request. ID-2.6.2, under AMP Section 7.
+resource "azuread_conditional_access_policy" "reauthenticate_user_risk" {
+  display_name = "KESTREL reauthenticate medium-risk users every time"
+  state        = var.policy_state
+
+  conditions {
+    client_app_types = ["all"]
+    user_risk_levels = local.auth.risk.reauthenticate_user_risk
+    applications {
+      included_applications = ["All"]
+    }
+    users {
+      included_users  = ["All"]
+      excluded_groups = [local.break_glass_id]
+    }
+  }
+
+  grant_controls {
+    operator          = "OR"
+    built_in_controls = ["mfa"]
+  }
+
+  session_controls {
+    sign_in_frequency_interval            = "everyTime"
+    sign_in_frequency_authentication_type = "primaryAndSecondaryAuthentication"
+  }
+}
+
 resource "azuread_conditional_access_policy" "block_device_code" {
   count        = local.auth.risk.block_device_code ? 1 : 0
   display_name = "KESTREL block device code sign-in"

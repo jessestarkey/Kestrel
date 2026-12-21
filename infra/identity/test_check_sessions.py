@@ -26,6 +26,24 @@ CASES = {
     'an exception the CCSD does not approve': ('exception: CCSD tailoring action 2', 'exception: CCSD tailoring action 5'),
     'a longer lock than the AMP states': ('lock_minutes: 15\ndevices:', 'lock_minutes: 20\ndevices:'),
     'a Tier 0 idle timeout the PAW does not use': ('session: Tier 0 activation\n    max_hours: 1\n    idle_minutes: 10', 'session: Tier 0 activation\n    max_hours: 1\n    idle_minutes: 5'),
+    # (5)
+    'a risk signal the AMP does not name': ('signal: impossible travel', 'signal: a new browser'),
+    'a Splunk signal with no detection': ('splunk: Data lake zone reached by a new identity or segment', 'splunk: Cross-team read'),
+    'rescoring slower than the token lifetime': ('rescored_within_minutes: 60', 'rescored_within_minutes: 240'),
+    'medium risk that revokes': ('    medium: step-up', '    medium: revoke'),
+    'a response policy the Entra root lacks': ('KESTREL reauthenticate medium-risk users every time]', 'KESTREL step up users]'),
+    # (6)
+    'strict location enforcement': ('  mode: standard', '  mode: strictLocation'),
+    'an application left out': ('    - { app: jira, how: Keeps its own session after sign-in, refresh_minutes: 480, session_hours: 8 }\n', ''),
+    'a console that keeps a session': ('app: panorama, how: Asks for a fresh sign-in at every visit, refresh_minutes: 0', 'app: panorama, how: Asks for a fresh sign-in at every visit, refresh_minutes: 60'),
+    'a proxy that refreshes every two hours': ('refresh_minutes: 60, session_hours: 8', 'refresh_minutes: 120, session_hours: 8'),
+    "the proxy's default cookie": ('pomerium_cookie_expire: 8h', 'pomerium_cookie_expire: 14h'),
+    # (7)
+    'token protection off the workstations': ('(device.displayName -startsWith "KPAW-") or ', ''),
+    'an unbound application left unlisted': ('    - { app: gitlab, why: An OIDC client that keeps a bearer session cookie }\n', ''),
+    # (8)
+    'a privileged limit as loose as a user': ('  privileged: 1', '  privileged: 3'),
+    'a detection that does not exist': ('detection: Administrator account logged on from two devices at once', 'detection: Two logons'),
 }
 
 failed = []

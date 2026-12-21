@@ -1,4 +1,5 @@
-# Session and token lifetimes. ID-2.6.5, from ../sessions.yaml, under AMP Section 7.
+# Session and token lifetimes, and token protection. ID-2.6.5 and ID-2.6.6, from
+# ../sessions.yaml, under AMP Section 7.
 #
 # The sign-in frequency sits on each population's policy in authentication.tf. This file
 # sets the two organization-wide policies the azuread provider does not manage: the
@@ -42,5 +43,43 @@ resource "msgraph_resource" "web_idle_timeout" {
         }]
       }
     })]
+  }
+}
+
+# Token protection on KESTREL's own Windows devices. ID-2.6.6, under AMP Section 7.
+#
+# The policy accepts only device-bound sign-in session tokens from the privileged access
+# workstations and the VDI session hosts, for the applications token protection supports
+# there. The azuread provider cannot set this session control, and Graph offers it only
+# in beta, so the policy is posted to Graph like the lifetime policies above.
+resource "msgraph_resource" "token_protection" {
+  url         = "identity/conditionalAccess/policies"
+  api_version = "beta"
+
+  body = {
+    displayName = local.sessions.token_binding.policy
+    state       = var.policy_state
+    conditions = {
+      clientAppTypes = ["mobileAppsAndDesktopClients"]
+      applications = {
+        includeApplications = [for a in local.sessions.token_binding.applications : a.app_id]
+      }
+      users = {
+        includeUsers  = ["All"]
+        excludeGroups = [local.break_glass_id]
+      }
+      platforms = {
+        includePlatforms = ["windows"]
+      }
+      devices = {
+        deviceFilter = {
+          mode = "include"
+          rule = local.sessions.token_binding.devices
+        }
+      }
+    }
+    sessionControls = {
+      secureSignInSession = { isEnabled = true }
+    }
   }
 }

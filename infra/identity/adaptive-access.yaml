@@ -53,6 +53,7 @@ decisions:
   - { condition: High sign-in risk from identity threat detection, result: "Deny, and alert the Security Team", enforced_by: KESTREL block high-risk sign-ins }
   - { condition: A user rated high risk by identity threat detection, result: Deny until the Security Team dismisses or remediates the risk, enforced_by: KESTREL block high-risk users }
   - { condition: Medium sign-in risk, result: "A fresh certificate sign-in, every time", enforced_by: KESTREL reauthenticate risky sign-ins every time }
+  - { condition: "A user rated medium risk by identity threat detection, including during a session", result: "A fresh certificate sign-in, every time", enforced_by: KESTREL reauthenticate medium-risk users every time }
   - { condition: "Device code sign-in, which hands a session to another device", result: Deny, enforced_by: KESTREL block device code sign-in }
   - { condition: An operator signed in at a station without a badge-in at that site, result: "Alert the Security Team, which investigates at once", enforced_by: Phase 3, with Physical-Logical Access Correlation }
   - { condition: Medium sign-in risk on a privileged activation, result: Step up, enforced_by: KESTREL reauthenticate risky sign-ins every time }

@@ -102,3 +102,37 @@ run "tokens_last_an_hour_and_web_apps_idle_out" {
     error_message = "Microsoft 365's web apps sign a user out after 15 idle minutes."
   }
 }
+
+run "a_medium_risk_user_signs_in_again_every_time" {
+  command = plan
+
+  assert {
+    condition     = azuread_conditional_access_policy.reauthenticate_user_risk.conditions[0].user_risk_levels == tolist(["medium"])
+    error_message = "A user rated medium risk is stepped up. ID-2.6.2."
+  }
+  assert {
+    condition     = azuread_conditional_access_policy.reauthenticate_user_risk.session_controls[0].sign_in_frequency_interval == "everyTime"
+    error_message = "The step-up asks for a fresh certificate sign-in at every token request."
+  }
+  assert {
+    condition     = contains(azuread_conditional_access_policy.reauthenticate_user_risk.conditions[0].users[0].excluded_groups, "99999999-9999-9999-9999-999999999999")
+    error_message = "Break-glass accounts stay excluded."
+  }
+}
+
+run "token_protection_binds_sessions_on_kestrel_devices" {
+  command = plan
+
+  assert {
+    condition     = msgraph_resource.token_protection.body.sessionControls.secureSignInSession.isEnabled && msgraph_resource.token_protection.api_version == "beta"
+    error_message = "Token protection is on, through Graph beta. ID-2.6.6."
+  }
+  assert {
+    condition     = msgraph_resource.token_protection.body.conditions.devices.deviceFilter.mode == "include" && strcontains(msgraph_resource.token_protection.body.conditions.devices.deviceFilter.rule, "KPAW-") && strcontains(msgraph_resource.token_protection.body.conditions.devices.deviceFilter.rule, "avd-")
+    error_message = "Only the privileged access workstations and VDI session hosts are in scope, since other devices are not registered in the tenant."
+  }
+  assert {
+    condition     = msgraph_resource.token_protection.body.conditions.platforms.includePlatforms == ["windows"] && msgraph_resource.token_protection.body.conditions.clientAppTypes == ["mobileAppsAndDesktopClients"]
+    error_message = "Token protection applies to Windows desktop clients."
+  }
+}

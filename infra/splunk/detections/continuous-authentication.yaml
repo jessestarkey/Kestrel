@@ -1,0 +1,56 @@
+# Sessions watched while they run. ID-2.6.1 and ID-2.6.8, under AMP Section 7 and
+# infra/identity/sessions.yaml.
+#
+# Entra ID Protection rescores each session and Conditional Access acts on the score, so
+# the first detection only makes a medium rating visible to the Security Team. Entra ID
+# and Active Directory set no concurrent session limit, so the other two detections
+# count sessions against the AMP's limits: three for a user and one for an administrator
+# account. Administrator accounts carry the t0- and t1- prefixes privileged.yaml sets.
+# Field names are the Graph alert's, the SigninLogs table's, and the Windows Security
+# log's 4624 record, and are confirmed against the first records each delivers.
+detections:
+  - name: Entra ID Protection rated a user medium risk
+    description: Entra ID Protection rated a user medium risk, so the user must sign in again with the certificate at the next token request. The step-up already happened, so the Security Team reviews the detection and confirms the user compromised if the evidence shows it, which blocks the user.
+    search: >-
+      index=alerts serviceSource=azureAdIdentityProtection severity="medium"
+      | stats latest(_time) AS last_seen values(title) AS title values(alertWebUrl) AS link BY id
+    severity: low
+    security_domain: identity
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [id]
+    drilldown:
+      name: Every Entra ID Protection alert in the last week
+      search: index=alerts serviceSource=azureAdIdentityProtection earliest=-7d
+
+  - name: More concurrent Entra ID sessions than the AMP allows
+    description: One account held more Entra ID sessions within the eight-hour session maximum than AMP Section 7 allows, three for a user and one for an administrator account. A second session is a simple sign of a shared or stolen credential, so the Security Team confirms each session with the account's owner and may revoke them under IRP Section 5.
+    search: >-
+      index=azure Type=SigninLogs ResultType=0
+      | stats dc(SessionId) AS sessions values(IPAddress) AS ip values(DeviceDetail.displayName) AS device BY UserPrincipalName
+      | eval limit=if(match(UserPrincipalName, "^t[01]-"), 1, 3)
+      | where sessions > limit
+    severity: medium
+    security_domain: access
+    schedule: "7 * * * *"
+    earliest: -8h
+    suppress_fields: [UserPrincipalName]
+    drilldown:
+      name: The account's sign-ins over the session maximum
+      search: index=azure Type=SigninLogs UserPrincipalName="$UserPrincipalName$" earliest=-8h
+
+  - name: Administrator account logged on from two devices at once
+    description: An administrator account logged on interactively or by remote desktop from two source devices within an hour. AMP Section 7 allows an administrator one session, held from one privileged access workstation or platform desktop, so the Security Team confirms both devices with the account's owner.
+    search: >-
+      (index=wineventlog OR index=os) EventCode=4624 LogonType IN (2, 10, 11)
+      (TargetUserName="t0-*" OR TargetUserName="t1-*")
+      | stats dc(IpAddress) AS sources values(IpAddress) AS source values(host) AS hosts BY TargetUserName
+      | where sources > 1
+    severity: medium
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -60m
+    suppress_fields: [TargetUserName]
+    drilldown:
+      name: The account's logons over the last day
+      search: (index=wineventlog OR index=os) EventCode=4624 TargetUserName="$TargetUserName$" earliest=-24h
