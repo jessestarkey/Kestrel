@@ -61,7 +61,6 @@ variables {
     dod-id-ca-72          = "TU9DSw=="
     dod-id-ca-73          = "TU9DSw=="
     eca-root-ca-4         = "TU9DSw=="
-    identrust-eca-s23     = "TU9DSw=="
     widepoint-orc-eca-8   = "TU9DSw=="
     kestrel-breakglass-ca = "TU9DSw=="
   }

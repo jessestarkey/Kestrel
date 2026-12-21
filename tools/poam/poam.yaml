@@ -57,17 +57,20 @@ items:
     resources: Platform Team, for the GitLab and Artifactory backups and the state copy, and the circuit carriers for an Arizona path
     opened: 2028-02-04
     milestones:
-      - { due: 2028-11-15, action: Back up GitLab and Artifactory to the immutable store and copy each root's OpenTofu state to Arizona }
-      - { due: 2028-11-30, action: Define the Arizona hub and the circuit path to it in code }
-      - { due: 2028-12-15, action: Rebuild one spoke in Arizona in the RC-3.3 failover exercise }
+      - { due: 2028-12-05, action: Back up GitLab and Artifactory to the immutable store and copy each root's OpenTofu state to Arizona }
+      - { due: 2028-12-12, action: Define the Arizona hub and the circuit path to it in code }
+      - { due: 2028-12-19, action: Rebuild one spoke in Arizona in the RC-3.3 failover exercise }
     scheduled_completion: 2028-12-31
     # The completion date did not move, so the item stays Ongoing (RK-1.8.2, 2028-06 and
-    # 2028-09 reviews).
+    # 2028-09 reviews, and the rebaseline of 2028-11-14 under GOV-2028-012).
     status: Ongoing
     rebaselines:
       - { date: 2028-06-30, field: milestone 1, from: 2028-06-30, to: 2028-09-30, reason: "The backup coverage baseline still lists the GitLab and Artifactory backups as planned, since neither product's own backup job is configured yet, and no root's state was copied to Arizona. The Platform Team spent June on the designated access point and the VDI subnet split. The ISSM reported the slip to the AO as a risk to condition C2." }
       - { date: 2028-09-30, field: milestone 1, from: 2028-09-30, to: 2028-11-15, reason: "The milestone slipped a second time. The backup coverage baseline still lists the GitLab and Artifactory backups as planned, and no root's state was copied to Arizona, because the Platform Team spent September on endpoint and host protection and on logging the data services and containers. The ISSM escalated the second slip to the government AO on 2028-09-30 as a risk to condition C2, whose 2028-12-31 date now has six weeks of margin." }
       - { date: 2028-09-30, field: milestone 2, from: 2028-10-31, to: 2028-11-30, reason: "The Arizona hub's code follows the backups and the state copy, so the milestone keeps its order behind milestone 1. The failover exercise and the completion date do not move." }
+      - { date: 2028-11-14, field: milestone 1, from: 2028-11-15, to: 2028-12-05, reason: "The milestone slipped a third time. The Platform Team started on 2028-11-01, but the backup coverage baseline still lists the GitLab and Artifactory backups as planned, and no root's state was copied to Arizona. The Platform Team lead told the ISSM on 2028-11-10, and the steering committee met out of cycle on 2028-11-14. Its decision GOV-2028-012 gives this work first call on the Platform Team's engineers until 2028-12-05. The ISSM reported the third slip to the government AO the same day as a risk to condition C2, whose 2028-12-31 date holds with 12 days of margin after the failover exercise." }
+      - { date: 2028-11-14, field: milestone 2, from: 2028-11-30, to: 2028-12-12, reason: "The Arizona hub's code still follows the backups and the state copy, so the milestone keeps its order behind milestone 1." }
+      - { date: 2028-11-14, field: milestone 3, from: 2028-12-15, to: 2028-12-19, reason: "The failover exercise rebuilds a spoke through the hub's code, so it follows milestone 2. The completion date does not move." }
   - id: POAM-2028-003
     weakness: Six uses in the cryptographic inventory name no validated module, so KESTREL cannot yet show they run on FIPS 140-3 validated cryptography
     source: { kind: Inspection, ref: CCB-2027-084, the cryptographic inventory's module check }
@@ -78,16 +81,18 @@ items:
     resources: The Security Team, with each product's owner, to name the module and certificate behind Splunk forwarding, syslog, the advisory feeds, the mesh CA, workload certificates, and DNSSEC
     opened: 2028-02-04
     milestones:
-      - { due: 2028-11-15, action: Run the DA-3.1.3 estate scan and name each use's module and certificate }
-      - { due: 2028-12-15, action: Replace or reconfigure any use that has no validated module }
+      - { due: 2028-12-08, action: Run the DA-3.1.3 estate scan and name each use's module and certificate }
+      - { due: 2028-12-22, action: Replace or reconfigure any use that has no validated module }
     scheduled_completion: 2028-12-31
     # The completion date did not move, so the item stays Ongoing (RK-1.8.2, 2028-08 review,
-    # and the rebaseline of 2028-10-12).
+    # and the rebaselines of 2028-10-12 and of 2028-11-14 under GOV-2028-013).
     status: Ongoing
     rebaselines:
       - { date: 2028-08-31, field: milestone 1, from: 2028-08-31, to: 2028-10-12, reason: "The estate scan ran on 2028-07-18 under CCB-2027-122 and recorded each use without a named module as findings CF-2028-001 to CF-2028-008. Naming each module waits on the product owners' confirmations, which that decision set for 2028-10-12." }
       - { date: 2028-10-12, field: milestone 1, from: 2028-10-12, to: 2028-11-15, reason: "None of the eight product confirmations arrived by 2028-10-12 (Notional). The Security Team chased each vendor that day, and the Platform Team holds the RHEL crypto policy change for CF-2028-008 for the November patch window, so it ships with a tested rollback. Findings CF-2028-001 to CF-2028-008 move to the same date." }
       - { date: 2028-10-12, field: milestone 2, from: 2028-11-30, to: 2028-12-15, reason: "Replacing a use waits on knowing its module, so the milestone moves with milestone 1 and still ends before the completion date." }
+      - { date: 2028-11-14, field: milestone 1, from: 2028-11-15, to: 2028-12-08, reason: "None of the product confirmations arrived by 2028-11-15 (Notional), the milestone's third slip. The RHEL crypto policy change for CF-2028-008 also missed the November patch window, since the Platform Team's engineers were on the Arizona backups. The steering committee met out of cycle on 2028-11-14. Its decision GOV-2028-013 has the contracting officer send each supplier a written request, and treats any use still unconfirmed on 2028-12-08 as having no validated module. Findings CF-2028-001 to CF-2028-008 move to the same date. The ISSM reported the third slip to the government AO the same day as a risk to condition C3, whose 2028-12-31 date holds." }
+      - { date: 2028-11-14, field: milestone 2, from: 2028-12-15, to: 2028-12-22, reason: "Replacing a use still waits on knowing its module, so the milestone moves with milestone 1. A use with no confirmed module is replaced or reconfigured by this date, and the completion date does not move." }
   - id: POAM-2028-004
     weakness: Ten products in the threat model register passed or will pass their model due dates unmodeled, so they run without a reviewed design gate
     source: { kind: Continuous monitoring, ref: RK-1.8.2 2028-04 review, the threat model register's due dates }
@@ -125,14 +130,17 @@ items:
     resources: The Platform Team, with the Data Team and the Security Team for their items, including the log shipper for PLAT-1218 and the Security Team's tabletop for PLAT-1220, and the PMO ISSE to review the model's risk tracking
     opened: 2028-08-31
     milestones:
-      - { due: 2028-11-06, action: Re-run the Confluence model against the controls built since March and mark each finding mitigated or still open }
-      - { due: 2028-11-30, action: Fix each finding still open, including the log shipper and the tabletop, or take it to the Risk Acceptance Process }
-    scheduled_completion: 2028-11-30
-    # The completion date did not move, so the item stays Ongoing (RK-1.8.2, rebaseline of
-    # 2028-10-15).
-    status: Ongoing
+      - { due: 2029-01-15, action: Re-run the Confluence model against the controls built since March and mark each finding mitigated or still open }
+      - { due: 2029-02-15, action: Fix each finding still open, including the log shipper and the tabletop, or take it to the Risk Acceptance Process }
+    scheduled_completion: 2029-02-28
+    # The completion date moved at the rebaseline of 2028-11-06, so the item is Delayed
+    # (RK-1.8.2).
+    status: Delayed
     rebaselines:
       - { date: 2028-10-15, field: milestone 1, from: 2028-10-15, to: 2028-11-06, reason: "The re-run was not started. The Platform Team spent the first half of October on endpoint and host protection, and the PMO ISSE's review time went to the seven platform models of POAM-2028-004. The re-run now also reads the container logging built under CCB-2027-145, although that logging does not collect Confluence's file logs, so PLAT-1218 stays open. The completion date holds." }
+      - { date: 2028-11-06, field: milestone 1, from: 2028-11-06, to: 2029-01-15, reason: "The re-run was again not started, its second slip. The Platform Team's engineers moved to the GitLab and Artifactory backups on 2028-11-01, since condition C2 rests on them, and the Platform Team lead told the ISSM on 2028-11-06. The re-run follows the Arizona failover exercise, due 2028-12-19. No authorization condition rests on this item." }
+      - { date: 2028-11-06, field: milestone 2, from: 2028-11-30, to: 2029-02-15, reason: "Each finding's fix waits on the re-run's result, so the milestone keeps a month after it." }
+      - { date: 2028-11-06, field: scheduled_completion, from: 2028-11-30, to: 2029-02-28, reason: "The item cannot keep 2028-11-30, since its first milestone now falls after that date. The completion date moves, so the item is Delayed." }
   - id: POAM-2028-006
     weakness: The four use cases on the foundation model deployment test prompt injection only through their own content paths, so a technique found against one is not tried against the others
     source: { kind: Requirement gap, ref: The program-level AI threat assessment's estate weakness AIA-2028-001 }

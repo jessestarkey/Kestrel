@@ -17,8 +17,8 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.11 |
-| Date | 2028-11-06 |
+| Charter Version | 0.12 |
+| Date | 2028-11-24 |
 | Prepared By | PMO ISSE, with the chief engineer as board chair, the privacy officer, program legal counsel, the ML Team lead, and the intelligence mission leads |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 1.0 |
@@ -40,6 +40,7 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | 0.9 | 2028-08-05 | PMO ISSE | Added the generated security posture tables to Section 8 |
 | 0.10 | 2028-09-11 | PMO ISSE | Mapped Section 5 to the AI regulatory requirements and added the quarterly regulatory watch |
 | 0.11 | 2028-11-06 | PMO ISSE | Approved Section 2, the AI threat assessment, Section 3, the responsible AI policy, and Section 7, AI assistance in security functions |
+| 0.12 | 2028-11-24 | PMO ISSE | Mapped the disclosure commitment in Section 3 to Output Validation, closing the AI marking gap |
 
 ---
 
@@ -165,7 +166,7 @@ KESTREL adopts the DoD AI ethical principles: responsible, equitable, traceable,
 | Responsible | AI assistance in security work informs a decision but never makes or approves one, a named person owns each decision it informs, and every claim it makes links to its source record | Reject an assistant whose scope lets its output close, suppress, or approve anything, or whose output carries a claim with no source record | AI Assistance in Security Functions (`GV-4.7`) | 1 of 1 |
 | Equitable | Each detection model's recall in every tested condition stays within 10 points of its overall recall, across terrain, lighting, weather, and sensor type | Reject a certification whose robustness report lacks a condition or shows a gap of more than 10 points | Out-of-Distribution Robustness Testing (`AI-5.5`), Model Deployment Risk Threshold Evaluation (`AI-6.5`) | 0 of 2 |
 | Equitable | No model decides anything about an individual person, so no model is evaluated for disparate performance across groups of people | Reject a use case whose output names, scores, or ranks a person | Open gap: Disparate performance across groups of people | Nothing to build |
-| Traceable | Analysts and product consumers can see when AI contributed to a product, and how | Reject a product path that carries model output to a report or release without its AI marking | Model Card Generation (`AI-5.8`), Open gap: AI contribution marking on products | 0 of 1 |
+| Traceable | Analysts and product consumers can see when AI contributed to a product, and how | Reject a product path that carries model output to a report or release without its AI marking | Model Card Generation (`AI-5.8`), Output Validation (`AI-8.6`) | 0 of 2 |
 | Traceable | Every certified model traces to the data, code, and base model it was built from | Reject a certification whose AI-BOM or lineage record does not resolve to registered snapshots and a cataloged base | Dataset Lineage and Version Control (`AI-2.4`), AI-BOM Generation (`AI-4.15`), Model Registration and Inventory Logging (`AI-6.7`) | 2 of 3 |
 | Traceable | People an automated decision affects are told of it where KESTREL makes such a decision | Reject a use case that decides about a person outside the ISR mission without a notice path | Open gap: Disclosure to people an automated decision affects | Nothing to build |
 | Reliable | Each model meets its use case's certified thresholds in production, and drift beyond them sends it back to certification | Reject a deployment with no certified thresholds or no drift alert against them | Model Deployment Risk Threshold Evaluation (`AI-6.5`), Model Drift Detection and Alerting (`AI-9.1`) | 0 of 2 |

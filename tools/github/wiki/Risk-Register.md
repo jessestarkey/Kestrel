@@ -74,7 +74,7 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 **The report.** Each review reports the population's shape to the steering committee and the ISSM, rather than a list of open entries. The steering committee also sees the report at each monthly meeting. The report shows aging by rating band, the load on each owner, and every entry above its tolerance tier's carried bands with how it is held.
 
 <!-- report:start -->
-**Open entries by rating and age** (as of 2028-10-31):
+**Open entries by rating and age** (as of 2028-11-20):
 
 | Rating | Under 90 days | 90 to 179 days | 180 days or more |
 |---|---|---|---|

@@ -57,8 +57,7 @@ commitments:
     topic: disclosure
     commitment: Analysts and product consumers can see when AI contributed to a product, and how
     test: Reject a product path that carries model output to a report or release without its AI marking
-    enforced_by: [AI-5.8]
-    gap: ai-marking
+    enforced_by: [AI-5.8, AI-8.6]
   - id: RAI-6
     principle: Traceable
     topic: disclosure
@@ -98,20 +97,12 @@ commitments:
 
 # Gaps the mapping found that the AI regulatory mapping does not already hold. Each names
 # its owner and KESTREL's position, and the owner re-records it each year.
-gaps:
-  - id: ai-marking
-    title: AI contribution marking on products
-    owner: ML Team lead
-    position: >-
-      No SADD outcome marks a report or release that AI contributed to. Model Card
-      Generation describes each model, but not each product, so the commitment is held
-      partly. The PMO ISSE raises an outcome for it with the next SADD revision.
-    recorded: 2028-10-18
+gaps: []
 
 # GV-4.3.2. The mapping as last run. The check fails when the policy version changes, or
 # when the SADD's AI and AI governance outcomes change, until the mapping is run again.
 mapping:
-  run: 2028-10-18
+  run: 2028-11-23
   by: Jordan Ellery, PMO ISSE
   policy_version: '1.0'
   outcomes_digest: bf285c3bc7c13d45868bdf70bcd7902dda71549f827b856fcc473fd431f82ca6

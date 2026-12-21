@@ -29,7 +29,7 @@ workstation:
     segment_consumes: none
     inbound: none
     detonation: A KVM guest with no network adapter, reverted to its clean snapshot after each run
-  # No EDR sensor, since the workstation handles live malware on purpose. Its own
+  # No EDR sensor, since the workstation handles live malware by design. Its
   # integrity is checked against the image before each case instead.
   sensor: none
   integrity_check: AIDE against the image's baseline before each case opens

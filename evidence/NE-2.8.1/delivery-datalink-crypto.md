@@ -6,7 +6,7 @@
 |---|---|
 | Party | The aircraft and ground station manufacturer, which supplies the datalink crypto modules |
 | Delivered | The module's security policy, its frame protection specification, its key fill format, and its CMVP certificate (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-11-23 |
 | Received by | Fleet Operations |
 | Unblocks | NE-2.8.1, NE-2.8.2 |
 

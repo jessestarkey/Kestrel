@@ -17,8 +17,8 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| IRP Version | 1.8 |
-| Date | 2028-11-06 |
+| IRP Version | 1.9 |
+| Date | 2028-11-24 |
 | Prepared By | KESTREL ISSM, with Fleet Operations, the ML Team, the CSSP, the PSO, and program counsel |
 | Approved By | Configuration Control Board, chaired by the chief engineer, for the interim IRP |
 | Source SADD Version | 1.0 |
@@ -40,6 +40,7 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | 1.6 | 2028-09-29 | KESTREL ISSM | Added provider security contacts to Section 3, the actions taken before an analyst reads a finding to Section 5, and exercises and the improvement register to Section 7 |
 | 1.7 | 2028-10-18 | KESTREL ISSM | Rewrote declaring an incident and added investigating an incident to Section 2, and added the asset containment dispositions to Section 5 |
 | 1.8 | 2028-11-06 | KESTREL ISSM | Added production host isolation with Defender XDR and endpoint response by device group to Section 5 |
+| 1.9 | 2028-11-24 | KESTREL ISSM | Rewrote evidence handling and forensics in Section 4, and added fleet containment with its approval routing and runbook to Section 5 |
 
 **Handling.** This plan would help an adversary who obtained it, since it names who acts, how fast, and through which channels. It is marked CUI and kept in a restricted space in KESTREL's Confluence, readable only by the circulation list under Approval and editable only by the ISSM and the ISSOs. Printed copies are not made. Confluence's audit log records every view and change, and a copy exported for the CSSP travels only over the encrypted channel in its service agreement.
 

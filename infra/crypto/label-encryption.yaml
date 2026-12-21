@@ -121,6 +121,6 @@ scan:
   # privileged read of the zones, and it never reads an object's body.
   reads: [s3:ListBucket, s3:HeadObject]
   cadence: Continuous, a full pass each day
-  enforced_from: DATE-PENDING
+  enforced_from: 2028-11-24
   output: /var/log/kestrel/encryption-scan.json
   columns: The column register's encrypted columns, against sys.columns' encryption_type from each Azure SQL database

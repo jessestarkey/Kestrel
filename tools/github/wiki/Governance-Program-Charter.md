@@ -313,8 +313,11 @@ The approver is never the team whose delivery the requirement blocks. No excepti
 | GOV-2028-009 | Action | The coding agent's board condition on OPA-authorized memory writes passed 2028-09-30 unmet, since the memory store and its policy are not built | AIRB-2027-004 | Owen Pritchard, Platform Team lead | 2029-03-31 | Open |
 | GOV-2028-010 | Decision | Renew the east-west threat prevention alert window a third time, past its 2028-10-31 end, since an exception renewed once comes here before it is renewed again | threat-prevention CCB-2027-097 | Kendra Voss, ISSO, Security Team | 2029-01-31 | Closed at SC-2028-02 |
 | GOV-2028-011 | Decision | The threat model POA&M item will miss its 2028-10-31 milestone, its third slip, since the PMO ISSE's review time keeps going to board packages | RISK-2028-003 | Dana Whitfield, program manager | 2028-12-15 | Closed at SC-2028-02 |
+| GOV-2028-012 | Decision | The Arizona rebuild prerequisites will miss their 2028-11-15 milestone, its third slip, and condition C2 rests on them | RISK-2028-001 | Dana Whitfield, program manager | 2028-12-05 | Closed at SC-2028-03 |
+| GOV-2028-013 | Decision | The validated module confirmations will miss their 2028-11-15 milestone, its third slip, and condition C3 rests on them | RISK-2028-002 | Dana Whitfield, program manager | 2028-12-08 | Closed at SC-2028-03 |
+| GOV-2028-014 | Decision | Review the risk appetite statement at its first annual review, due 2028-11-18 | Risk Management Program Charter Section 2 | Dana Whitfield, program manager | 2028-11-18 | Closed at SC-2028-03 |
 
-Meetings held: SC-2028-01 (2028-10-06), SC-2028-02 (2028-10-30).
+Meetings held: SC-2028-01 (2028-10-06), SC-2028-02 (2028-10-30), SC-2028-03 (2028-11-14).
 <!-- steering-items:end -->
 
 **Security Program Metrics/Posture Dashboard** *(GV-1.4.4)*: The [leadership posture dashboard](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/dashboards/leadership-posture.yaml) in Splunk. It reads the risk register, the POA&M, the compliance status store, the AI/ML Governance Posture Report's measures, the detection queue, and this log, and recomputes none of them.

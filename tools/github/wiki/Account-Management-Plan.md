@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 2.14 |
-| Date | 2028-11-06 |
+| AMP Version | 2.16 |
+| Date | 2028-11-24 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -57,6 +57,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 2.12 | 2028-09-11 | KESTREL ISSM | Added physical access convergence to Section 4, tiering violation alerts to Section 10, and the backup approval role to the role catalog |
 | 2.13 | 2028-10-18 | KESTREL ISSM | Corrected Sections 2, 6, and 10 to match the configuration, closing AMPV-2028-001 to 004, and rewrote the compliance verification cross-reference |
 | 2.14 | 2028-11-06 | KESTREL ISSM | Added service authentication to Section 2, and the Defender XDR responder roles to the role catalog |
+| 2.15 | 2028-11-24 | KESTREL ISSM | Added the access review scope, reviewers, setup, evaluations, outcome actions, and reminders to Section 6, and session risk, continuous access evaluation, token binding, and concurrent sessions to Section 7 |
+| 2.16 | 2028-11-24 | KESTREL ISSM | Removed the expired IdenTrust ECA Component S23 authority from the Appendix's approved external certificate authorities |
 
 ---
 
@@ -477,7 +479,7 @@ These are maintained as data in Entra ID, Active Directory, CyberArk, and Keyfac
 
 A display name reads "prefix surname, given name". The prefixes are CTR for performers, CSSP, PEN for penetration testers, VND for vendors, and PTR for partners, while government staff carry none. A foreign national's prefix is followed by the citizenship code, such as "PTR GBR".
 
-**Approved External Certificate Authorities** *(ID-1.2.1)*: ECA Root CA 4, with the IdenTrust ECA Component S23 and WidePoint ORC ECA 8 issuing authorities, scoped to vendor engineers. Partner PKIs join from Phase 3, as each nation's memorandum of agreement names them. [`external-trust.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/external-trust.yaml) holds the list, and Entra ID's trust store is built from it.
+**Approved External Certificate Authorities** *(ID-1.2.1)*: ECA Root CA 4, with the WidePoint ORC ECA 8 issuing authority, scoped to vendor engineers. IdenTrust ECA Component S23 left the list when it expired on 2028-11-14, and an IdenTrust successor joins only through the change process. Partner PKIs join from Phase 3, as each nation's memorandum of agreement names them. [`external-trust.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/external-trust.yaml) holds the list, and Entra ID's trust store is built from it.
 
 **Assurance-Level-to-Resource-Sensitivity Mapping** *(ID-2.1.2)*:
 

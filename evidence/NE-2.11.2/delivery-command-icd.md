@@ -6,7 +6,7 @@
 |---|---|
 | Party | The launch and recovery equipment manufacturer |
 | Delivered | The command interface control document, revision C, covering controller firmware 4.2 (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-11-23 |
 | Received by | Fleet Operations |
 | Unblocks | NE-2.11.1, NE-2.11.2, NE-2.11.3 |
 

@@ -34,13 +34,17 @@ bindings:
 
 # Each authority's scope is the sign-in group allowed to use it. all means every user the
 # authentication policy admits.
+#
+# IdenTrust ECA Component S23 expired on 2028-11-14, and the Tier 0 administrators removed
+# it on 2028-11-13. Neither this file nor the AMP names a successor. A certificate it issued
+# expires with it, so no vendor lost a valid credential. An IdenTrust successor is added
+# through the change process when a vendor first presents one, from the ECA bundle.
 anchors:
   dod-root-ca-3: { pki: DoD PKI, role: root, subject: DoD Root CA 3, ski: NOTIONAL-DOD-ROOT-3, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/DODROOTCA3.crl, expires: 2029-12-30, scope: all, phase: 1 }
   dod-root-ca-6: { pki: DoD PKI, role: root, subject: DoD Root CA 6, ski: NOTIONAL-DOD-ROOT-6, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/DODROOTCA6.crl, expires: 2047-01-24, scope: all, phase: 1 }
   dod-id-ca-72: { pki: DoD PKI, role: intermediate, subject: DOD ID CA-72, ski: NOTIONAL-DOD-ID-72, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/DODIDCA_72.crl, expires: 2029-08-19, scope: all, phase: 1 }
   dod-id-ca-73: { pki: DoD PKI, role: intermediate, subject: DOD ID CA-73, ski: NOTIONAL-DOD-ID-73, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/DODIDCA_73.crl, expires: 2029-08-19, scope: all, phase: 1 }
   eca-root-ca-4: { pki: ECA, role: root, subject: ECA Root CA 4, ski: NOTIONAL-ECA-ROOT-4, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/ECAROOTCA4.crl, expires: 2029-12-30, scope: vendor_users, phase: 1 }
-  identrust-eca-s23: { pki: ECA, role: intermediate, subject: IdenTrust ECA Component S23, ski: NOTIONAL-IDENTRUST-S23, sha256: NOTIONAL, crl: http://crl.identrust.com/ECAS23.crl, expires: 2028-11-14, scope: vendor_users, phase: 1 }
   widepoint-orc-eca-8: { pki: ECA, role: intermediate, subject: WidePoint ORC ECA 8, ski: NOTIONAL-ORC-ECA-8, sha256: NOTIONAL, crl: http://crl.orc.com/CRLs/ORCECA8.crl, expires: 2029-03-02, scope: vendor_users, phase: 1 }
   kestrel-breakglass-ca: { pki: KESTREL PKI, role: intermediate, subject: KESTREL-BREAKGLASS-CA, ski: NOTIONAL-KESTREL-BG, sha256: NOTIONAL, crl: http://pki.kestrel.mil/crl/kestrel-breakglass-ca.crl, expires: 2031-10-01, scope: break_glass, phase: 1 }
 

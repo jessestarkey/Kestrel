@@ -1083,7 +1083,7 @@
     - **Supplemental Guidance:** Write each principle so a reviewer could reject a specific proposal with it, and give fairness a named population and measure. Draft with mission owners, legal counsel, and privacy staff, and approve it through Policy Lifecycle Management. It is Level 2, rising to Level 1 for a program bound by a departmental responsible AI directive.
 
 - **GV-4.3.2: Principle-to-Control Mapping**
-    - **Description:** Map each principle in the policy to the specific Artificial Intelligence focus area outcomes that enforce it, so that transparency resolves to Model Card Generation, safety resolves to the robustness suites, Red Teaming, and the Rollback/Kill-Switch Mechanism, and a principle with nothing behind it surfaces as a gap rather than standing as a claim.
+    - **Description:** Map each principle in the policy to the specific Artificial Intelligence focus area outcomes that enforce it, so that transparency resolves to Model Card Generation, disclosure resolves to AI Participation Marking on Released Output, safety resolves to the robustness suites, Red Teaming, and the Rollback/Kill-Switch Mechanism, and a principle with nothing behind it surfaces as a gap rather than standing as a claim.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)

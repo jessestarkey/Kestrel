@@ -6,7 +6,7 @@
 |---|---|
 | Party | The aircraft and ground station manufacturer |
 | Delivered | The station's link health record format, its alarm configuration guide, and its syslog over TLS settings (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-11-23 |
 | Received by | Fleet Operations |
 | Unblocks | NE-2.8.3 |
 

@@ -61,7 +61,7 @@
 - **AC-16(10) (partial):** the schema activity defines and changes the attribute types and values available, as one partial slice of the enhancement.
 - **AC-24 (partial), AC-24(1) (partial):** the framework's only claims, for deciding each request before enforcement and passing the result to enforcement points. They are partial because enforcement coverage depends on the access paths integrated.
 - **AC-21 (partial):** the framework's only claim, for checking a partner's clearance, compartment, and need-to-know against the information's labels before a share. It is partial because access outside program systems is verified through the PSO.
-- **Declined:** AC-16 at the base is held by Data Discovery, Labeling, and Classification. AC-16(3) is held by the Artificial Intelligence focus area's Retrieval-Augmented Generation (RAG) and Vector Store Security.
+- **Declined:** AC-16 at the base is held by Data Discovery, Labeling, and Classification and the Artificial Intelligence focus area's Output Validation. AC-16(3) is held by the Artificial Intelligence focus area's Retrieval-Augmented Generation (RAG) and Vector Store Security.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid
 

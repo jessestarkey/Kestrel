@@ -6,7 +6,7 @@
 |---|---|
 | Party | DISA, under the BCAP connection approval |
 | Delivered | Confirmation that the internet access points and the Boundary Cloud Access Point absorb volumetric and protocol floods toward KESTREL's registered addresses (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-11-23 |
 | Received by | ISSM Marcus Oyelaran |
 | Unblocks | NE-2.5.1 |
 

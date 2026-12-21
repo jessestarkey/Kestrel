@@ -1687,6 +1687,7 @@
 |---|---|---|---|---|---|---|---|---|
 | AI-8.6.1: Output Schema/Format Validation | 3 | Technical | Automate | Level 2 | Continuous | Low | One-Time: Low; Recurring: Low | Immediate (less than one sprint) |
 | AI-8.6.2: Sensitive-Data Leakage Output Scanning | 3 | Technical | Automate | Level 2 | Continuous | High | One-Time: Moderate; Recurring: Moderate | Medium-term (3–6 months) |
+| AI-8.6.3: AI Participation Marking on Released Output | 3 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
 
 ### AI-8.7: Agentic Tool-Call/Action Output Validation
 

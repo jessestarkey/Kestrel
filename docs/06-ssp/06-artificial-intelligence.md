@@ -245,7 +245,7 @@ Several of these protections depend on decisions or tools that are not fully in 
 | AI-8.3: Third-Party/Foundation Model API Dependency Governance | Partially Does | IA-5(6), SA-9, SA-9(5), SR-6 | [AI-8.3](../04-sip/06-artificial-intelligence.md#ai-83-third-partyfoundation-model-api-dependency-governance) | AISP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#2-model-selection-component-vetting-and-third-party-api-governance) |
 | AI-8.4: Retrieval-Augmented Generation (RAG) and Vector Store Security | Planned | AC-3, AC-16(3), SI-7(1) | [AI-8.4](../04-sip/06-artificial-intelligence.md#ai-84-retrieval-augmented-generation-rag-and-vector-store-security) |  |
 | AI-8.5: Input Validation | Planned | SI-10 | [AI-8.5](../04-sip/06-artificial-intelligence.md#ai-85-input-validation) |  |
-| AI-8.6: Output Validation | Planned | SI-15 | [AI-8.6](../04-sip/06-artificial-intelligence.md#ai-86-output-validation) |  |
+| AI-8.6: Output Validation | Planned | SI-15, AC-16 | [AI-8.6](../04-sip/06-artificial-intelligence.md#ai-86-output-validation) |  |
 | AI-8.7: Agentic Tool-Call/Action Output Validation | Planned | SI-15, AC-4, AC-3(2), SC-39, AC-25 | [AI-8.7](../04-sip/06-artificial-intelligence.md#ai-87-agentic-tool-callaction-output-validation) |  |
 | AI-8.8: Inference-Time PII Handling | Planned | SI-12(1), SI-19 | [AI-8.8](../04-sip/06-artificial-intelligence.md#ai-88-inference-time-pii-handling) |  |
 | AI-8.9: Content Filtering | Planned | SI-15 | [AI-8.9](../04-sip/06-artificial-intelligence.md#ai-89-content-filtering) |  |

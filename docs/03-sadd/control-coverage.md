@@ -54,7 +54,7 @@ Each row is one control or enhancement claimed by at least one in-scope outcome.
 | AC-11(1) | Full | ID-2.6 | Protect / Identity |
 | AC-12 | Partial | ID-2.6, ID-3.3 | Protect / Identity |
 | AC-14 | Full | ID-2.4 | Protect / Identity |
-| AC-16 | Partial | DA-1.1 | Protect / Data |
+| AC-16 | Partial | AI-8.6, DA-1.1 | Protect / Artificial Intelligence, Protect / Data |
 | AC-16(1) | Partial | DA-1.1 | Protect / Data |
 | AC-16(3) | Partial | AI-8.4 | Protect / Artificial Intelligence |
 | AC-16(7) | Partial | DA-1.2 | Protect / Data |

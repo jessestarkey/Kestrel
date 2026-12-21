@@ -102,6 +102,14 @@ meetings:
     present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Data Team, ML Team, Mission Team 1, Security Team]
     carried: [GOV-2028-002, GOV-2028-003, GOV-2028-004, GOV-2028-007, GOV-2028-008, GOV-2028-009]
     dashboard: Read the leadership posture dashboard and the remediation forum's first monthly report, which recorded no deviation
+  # Called out of cycle by the chair on 2028-11-10, when the ISSM brought two POA&M
+  # milestones due 2028-11-15 that rest on authorization conditions. The annual review of
+  # the risk appetite statement, due 2028-11-18, was taken at the same meeting.
+  - id: SC-2028-03
+    date: 2028-11-14
+    present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Data Team, ML Team, Security Team]
+    carried: [GOV-2028-002, GOV-2028-003, GOV-2028-004, GOV-2028-007, GOV-2028-008, GOV-2028-009]
+    dashboard: Not read, since the meeting was called out of cycle for the two milestones and the appetite review
 
 items:
   # Four supplier findings the SCRM team escalated before the committee was chartered. The
@@ -223,3 +231,37 @@ items:
     status: closed
     closed: SC-2028-02
     outcome: The seven platform design gate reviews take first call on the PMO ISSE's time until 2028-12-15, ahead of any board package after the 2028-11-06 meeting, and the chief engineer drafts those packages meanwhile. The milestone moves to 2028-12-15, and the ISSM reports the third slip to the AO.
+  # The out-of-cycle meeting's own business.
+  - id: GOV-2028-012
+    kind: decision
+    title: The Arizona rebuild prerequisites will miss their 2028-11-15 milestone, its third slip, and condition C2 rests on them
+    source: { kind: risk-register, ref: RISK-2028-001 }
+    opened: SC-2028-03
+    owner: Dana Whitfield
+    owner_role: program manager
+    due: 2028-12-05
+    status: closed
+    closed: SC-2028-03
+    outcome: The GitLab and Artifactory backups and the state copy take first call on the Platform Team's engineers until 2028-12-05, ahead of the Confluence model re-run and the backlog of build work. The milestone moves to 2028-12-05, and the ISSM reports the third slip to the AO as a risk to condition C2, whose date holds.
+  - id: GOV-2028-013
+    kind: decision
+    title: The validated module confirmations will miss their 2028-11-15 milestone, its third slip, and condition C3 rests on them
+    source: { kind: risk-register, ref: RISK-2028-002 }
+    opened: SC-2028-03
+    owner: Dana Whitfield
+    owner_role: program manager
+    due: 2028-12-08
+    status: closed
+    closed: SC-2028-03
+    outcome: The contracting officer sends each supplier a written request for its module and certificate, with replies due 2028-12-01. A use still unconfirmed on 2028-12-08 is treated as having no validated module and is replaced or reconfigured by 2028-12-22. The milestone moves to 2028-12-08, and the ISSM reports the third slip to the AO as a risk to condition C3, whose date holds.
+  - id: GOV-2028-014
+    kind: decision
+    title: Review the risk appetite statement at its first annual review, due 2028-11-18
+    source: { kind: charter, ref: Risk Management Program Charter Section 2 }
+    opened: SC-2028-03
+    owner: Dana Whitfield
+    owner_role: program manager
+    due: 2028-11-18
+    status: closed
+    closed: SC-2028-03
+    outcome: Kept every tier and band. No band was routinely exceeded, since the five acceptances were four Low and one Moderate in the mission data tier, each within the ladder. Section 1's method review changed no scale. The next review is due by 2029-11-18, and no change goes to the AO.

@@ -81,7 +81,7 @@ An interim authorization to test (`GV-5.7`) covers Phases 1 to 3. Integration du
 |---|---|---|---|---|
 | Phase 1, Foundation | 2027-01-01 to 2028-06-30 | Builds what everything else assumes, namely the landing zone and hubs, identity and privileged access, keys and PKI, the pipeline, logging into the security monitoring platform, backups on the four-hour recovery objective, an interim IRP, and the governance bodies and core plans. | Funded (FY27 base RDT&E and O&M, and FY28 base for the extension) | 464 activities. 166 records start here: ID (24), DI (18), NE (17), AP (31), AI (3), DA (22), DE (10), RS (2), RC (7), GV (24), RK (5), CO (3) |
 | Phase 2, Protect and Operate | 2028-07-01 to 2028-12-31 | Needs Phase 1 identity, keys, pipeline, and logging. Hardens and watches the estate, and adds application security gates, data protection, the remaining backups and recovery, detection content, and incident response. Stands up the data curation path and the training pipeline. | Funded (FY28 and FY29 base RDT&E and O&M) | 500 activities. 136 records start here: ID (6), DI (9), NE (9), AP (22), AI (37), DA (5), DE (5), RS (18), RC (8), GV (9), RK (4), CO (4) |
-| Phase 3, Mission, AI, and Fleet | 2029-01-01 to 2029-06-30 | Needs Phase 2 gates and detection. Runs AI Cyber T&E and Certification to Field for the first models. Builds serving guardrails, retraining, and the fleet and ground segment controls. Ends with the SCA assessment and the ATO decision. | Pending approval (FY29 RDT&E and O&M increment) | 193 activities. 59 records start here: ID (2), DI (2), NE (2), AP (1), AI (40), DE (2), RC (1), GV (1), RK (5), CO (3) |
+| Phase 3, Mission, AI, and Fleet | 2029-01-01 to 2029-06-30 | Needs Phase 2 gates and detection. Runs AI Cyber T&E and Certification to Field for the first models. Builds serving guardrails, retraining, and the fleet and ground segment controls. Ends with the SCA assessment and the ATO decision. | Pending approval (FY29 RDT&E and O&M increment) | 194 activities. 59 records start here: ID (2), DI (2), NE (2), AP (1), AI (40), DE (2), RC (1), GV (1), RK (5), CO (3) |
 | Phase 4, Maturity | 2029-07-01 to 2029-12-31 | Needs a fielded system to tune against. Adds the Level 3 maturity outcomes, such as deception, breach and attack simulation, and RASP. | Unfunded (FY29 and FY30 request) | 36 activities. 4 records start here: AP (1), DE (3) |
 
 ---
@@ -98,19 +98,19 @@ Each record's status is its story's status on the board, from the board snapshot
 
 | Pillar | Focus Area | Records | Activities | Not Started | In Progress | Blocked | Delivered |
 |---|---|---|---|---|---|---|---|
-| Protect | [ID: Identity](02-identity.md) | 32 | 141 | 4 | 5 | 0 | 23 |
-| Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 113 | 4 | 3 | 0 | 22 |
-| Protect | [NE: Network and Environment](04-network-and-environment.md) | 28 | 125 | 7 | 0 | 0 | 21 |
-| Protect | [AP: Application](05-application.md) | 55 | 152 | 5 | 4 | 0 | 46 |
-| Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 187 | 42 | 3 | 0 | 35 |
-| Protect | [DA: Data](07-data.md) | 27 | 83 | 3 | 0 | 0 | 24 |
-| Operate | [DE: Detection](08-detection.md) | 20 | 97 | 10 | 1 | 0 | 9 |
-| Operate | [RS: Response](09-response.md) | 20 | 62 | 11 | 4 | 0 | 5 |
+| Protect | [ID: Identity](02-identity.md) | 32 | 141 | 3 | 4 | 0 | 25 |
+| Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 113 | 3 | 4 | 0 | 22 |
+| Protect | [NE: Network and Environment](04-network-and-environment.md) | 28 | 125 | 4 | 0 | 0 | 24 |
+| Protect | [AP: Application](05-application.md) | 55 | 152 | 4 | 4 | 0 | 47 |
+| Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 188 | 42 | 3 | 0 | 35 |
+| Protect | [DA: Data](07-data.md) | 27 | 83 | 0 | 0 | 0 | 27 |
+| Operate | [DE: Detection](08-detection.md) | 20 | 97 | 9 | 2 | 0 | 9 |
+| Operate | [RS: Response](09-response.md) | 20 | 62 | 9 | 5 | 0 | 6 |
 | Operate | [RC: Recovery](10-recovery.md) | 16 | 41 | 4 | 0 | 0 | 12 |
 | Manage | [GV: Governance](11-governance.md) | 34 | 123 | 4 | 6 | 0 | 24 |
 | Manage | [RK: Risk](12-risk.md) | 14 | 45 | 6 | 2 | 0 | 6 |
 | Manage | [CO: Compliance](13-compliance.md) | 10 | 35 | 6 | 1 | 0 | 3 |
-| | **Total** | **365** | **1204** | **106** | **29** | **0** | **230** |
+| | **Total** | **365** | **1205** | **94** | **31** | **0** | **240** |
 
 ---
 

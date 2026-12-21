@@ -17,8 +17,8 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.12 |
-| Date | 2028-10-18 |
+| Charter Version | 0.13 |
+| Date | 2028-11-14 |
 | Prepared By | PMO ISSE, with the ISSM, the program manager, the intelligence mission leads, and Fleet Operations' operations lead |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
@@ -41,6 +41,7 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 | 0.10 | 2028-08-05 | PMO ISSE | Recorded the full business impact analysis and its review in Section 6 |
 | 0.11 | 2028-09-11 | PMO ISSE | Added the threat intelligence program and its analyst function to Section 3 |
 | 0.12 | 2028-10-18 | PMO ISSE | Approved Section 5, the remediation ranking model, built on the VPMP tiers, with its weekly forum and quarterly recalibration |
+| 0.13 | 2028-11-14 | PMO ISSE | Recorded the first annual reviews of Sections 1 and 2, which changed no scale, tier, or band, and set Section 2's next review |
 
 ---
 
@@ -133,7 +134,7 @@ The last example is the one the training dwells on. Score the worst thing the co
 
 **When the authority is unavailable.** A request the PMO ISSE cannot reach goes to the AO. A request the AO cannot reach waits. Nobody else accepts risk on their behalf. The finding stays open, with its compensating measures in place, until the authority decides.
 
-**Review.** The statement is reviewed each year with the steering committee, first by 2028-11-18 alongside Section 1's method, since the bands move with its scales. It is reviewed sooner after a mission, categorization, or threat change. It is also reviewed when the acceptance record shows a band routinely exceeded and accepted anyway, since the tolerance has then already shifted. Each review reads every acceptance granted since the last, by tier and band. When a band moves, an acceptance granted under the old band stands until its own expiry. Its next quarterly re-review decides it against the new band, and the outcomes that read the ladder are re-run in the same cycle.
+**Review.** The statement is reviewed each year with the steering committee, alongside Section 1's method, since the bands move with its scales. The first review, on 2028-11-14, kept every tier and band, and the next is due by 2029-11-18. It is reviewed sooner after a mission, categorization, or threat change. It is also reviewed when the acceptance record shows a band routinely exceeded and accepted anyway, since the tolerance has then already shifted. Each review reads every acceptance granted since the last, by tier and band. When a band moves, an acceptance granted under the old band stands until its own expiry. Its next quarterly re-review decides it against the new band, and the outcomes that read the ladder are re-run in the same cycle.
 
 ---
 
@@ -319,8 +320,8 @@ If the entitled role is unavailable, the request waits, as Section 2 sets out.
 
 | Section | Approved by | Status |
 |---|---|---|
-| 1. Risk Assessment Methodology | The PMO ISSE | Approved 2027-11-18 |
-| 2. Risk Appetite, Tolerance, and Acceptance-Authority Tiering | The AO | Approved 2028-03-01 |
+| 1. Risk Assessment Methodology | The PMO ISSE | Approved 2027-11-18, reviewed 2028-11-10 with no change |
+| 2. Risk Appetite, Tolerance, and Acceptance-Authority Tiering | The AO | Approved 2028-03-01, reviewed 2028-11-14 with no change |
 | 3. Threat Intelligence Program Charter | The ISSM | Pending |
 | 4. Threat Landscape Monitoring and Reporting | The ISSM, reported to the steering committee | Pending |
 | 5. Enterprise Remediation Ranking Model | The PMO ISSE, with the weekly forum | Approved 2028-10-18, under [CCB-2027-146](Configuration-Control-Board-Decision-Log) |

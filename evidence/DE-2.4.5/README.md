@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [DE-2.4](STORY-PENDING) |
-| Issue | ISSUE-PENDING |
+| As of | 2028-11-24, on the demo clock |
+| Story | [DE-2.4](https://github.com/jessestarkey/Kestrel/issues/1148) |
+| Issue | [#1153](https://github.com/jessestarkey/Kestrel/issues/1153) |
 | Performed by | Platform Team, with the mission teams and ML Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-153](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | AU-3, AU-3(1), and AU-3(3) |
 
 ## What Was Done

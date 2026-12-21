@@ -88,6 +88,7 @@ risks:
       - { date: 2028-09-28, by: Owen Pritchard, status: treating, note: Entered from the POA&M because the slip puts ATO condition C2 at risk. The backup milestone is due 2028-09-30 }
       - { date: 2028-09-30, by: Owen Pritchard, status: treating, note: The backup milestone slipped a second time, to 2028-11-15, and the ISSM escalated it to the government AO. Condition C2's 2028-12-31 date holds }
       - { date: 2028-10-30, by: Owen Pritchard, status: treating, note: "No change this month. The backup milestone falls on 2028-11-15, and the Platform Team starts the GitLab and Artifactory backup jobs on 2028-11-01 after a month on endpoint response. The ISSM judged a third slip likely at the October POA&M review. Condition C2's 2028-12-31 date holds" }
+      - { date: 2028-11-14, by: Owen Pritchard, status: treating, note: "The backup milestone will miss 2028-11-15, its third slip. The backup coverage baseline still lists both backups as planned, and no root's state is copied to Arizona. GOV-2028-012 gives the work first call on the Platform Team's engineers, and the milestone moves to 2028-12-05. The ISSM reported the slip to the government AO. Condition C2's 2028-12-31 date holds" }
   - id: RISK-2028-002
     risk: Six cryptographic uses name no validated module, so a weak implementation could protect CUI without KESTREL knowing
     source: { route: poam, ref: POAM-2028-003 }
@@ -107,6 +108,7 @@ risks:
     updates:
       - { date: 2028-09-28, by: Kendra Voss, status: treating, note: The estate scan that names each module is due 2028-10-12 }
       - { date: 2028-10-12, by: Kendra Voss, status: treating, note: No product confirmation arrived, so the milestone and findings CF-2028-001 to CF-2028-008 moved to 2028-11-15. The completion date holds }
+      - { date: 2028-11-14, by: Kendra Voss, status: treating, note: "No product confirmation arrived by 2028-11-15, the milestone's third slip. GOV-2028-013 sends each supplier a written request through the contracting officer and treats a use still unconfirmed on 2028-12-08 as having no validated module. The milestone and findings CF-2028-001 to CF-2028-008 move to 2028-12-08, and the ISSM reported the slip to the government AO. Condition C3's 2028-12-31 date holds" }
   - id: RISK-2028-003
     risk: Ten products run without a reviewed threat model, so a design flaw in any of them could reach production unexamined
     source: { route: poam, ref: POAM-2028-004 }
@@ -145,6 +147,7 @@ risks:
     updates:
       - { date: 2028-09-28, by: Owen Pritchard, status: treating, note: The model is re-run against the controls built since March by 2028-10-15 }
       - { date: 2028-10-15, by: Owen Pritchard, status: treating, note: The re-run moved to 2028-11-06. POAM-2028-005 now also carries PLAT-1218 and PLAT-1220, which passed 2028-09-30, and still completes by 2028-11-30 }
+      - { date: 2028-11-06, by: Owen Pritchard, status: treating, note: "The re-run will miss 2028-11-06, its second slip. The Platform Team's engineers moved to the GitLab and Artifactory backups on 2028-11-01, since condition C2 rests on them. The re-run moves to 2029-01-15 and the completion to 2029-02-28, so POAM-2028-005 is Delayed" }
   - id: RISK-2028-005
     risk: A host that reaches the Confluence shared home's private endpoint can mount the NFS share without authenticating
     source: { route: architecture-risk, ref: TM-001 stkestrelconfhomeva }
@@ -260,6 +263,7 @@ risks:
     status: accepted
     updates:
       - { date: 2028-10-06, by: Owen Pritchard, status: accepted, note: The move to the next Windows 11 Enterprise annual release retires it, due 2028-11-30 }
+      - { date: 2028-11-20, by: Owen Pritchard, status: accepted, note: "No change. The new workstation baseline is still due 2028-11-30, before ACC-2028-005 expires on 2028-12-15. If the move slips, the owner requests a renewal through the Risk Acceptance Process before that date" }
   - id: RISK-2028-010
     risk: An injection technique found against one use case on the shared foundation model deployment could succeed against the other three, since each use case's suite tests only its own content path
     source: { route: ai-threat-assessment, ref: AIA-2028-001 }
@@ -278,3 +282,4 @@ risks:
     status: treating
     updates:
       - { date: 2028-10-18, by: Ingrid Solberg, status: treating, note: Entered from the first program-level AI threat assessment. The shared injection corpus follows the prompt injection test suites in Phase 3 }
+      - { date: 2028-11-17, by: Ingrid Solberg, status: treating, note: "No change. The corpus milestone of POAM-2028-006 stays due 2029-02-28, and no new injection technique was found against any use case this month" }

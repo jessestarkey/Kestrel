@@ -2716,7 +2716,8 @@
 **NIST Control Mapping:**
 
 - **SI-15 (partial):** claimed partial for validating that responses match their contract and carry nothing that must not leave. Content Filtering holds the policy judgment, and DLP patterns and labels come from the Data focus area's Data Loss Prevention (DLP) and Monitoring.
-- **Declined:** SI-19 stays with Inference-Time PII Handling, which owns personal information on the request path. AU-13 and AU-13(1) stay with External Attack Surface Management's outside-in monitoring.
+- **AC-16 (partial):** claimed partial for binding an AI participation attribute to each response and the products built from it. Data Discovery, Labeling, and Classification holds the classification attributes.
+- **Declined:** SI-19 stays with Inference-Time PII Handling, which owns personal information on the request path. AU-13 and AU-13(1) stay with External Attack Surface Management's outside-in monitoring. AC-16(5) is not claimed, since the attribute records participation rather than handling instructions, and AU-10 covers a person's actions rather than a model's.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
 
@@ -2749,6 +2750,17 @@
     - **Cost:** One-Time: Moderate; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
     - **Supplemental Guidance:** This activity carries the outcome's SI-15 (partial) mapping, running on the Data focus area's DLP engine. Add model-specific patterns for echoed retrieved context, recited system prompts, and long verbatim spans. Use span-similarity against indexed corpora, since models can reproduce content without its markings, and tune against the mission's own outputs.
+
+- **AI-8.6.3: AI Participation Marking on Released Output**
+    - **Description:** Bind an attribute naming the model, its version, and its role to every model response, carry it onto any product built from that response, and display it when the product leaves the system.
+    - **Control Type:** Technical
+    - **Cross-Cutting Discipline:** Automate
+    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
+    - **ConMon Activity:** Continuous
+    - **Level of Effort:** Moderate
+    - **Cost:** One-Time: Moderate; Recurring: Low
+    - **Time Estimation:** Short-term (1–3 months)
+    - **Supplemental Guidance:** This activity carries the outcome's AC-16 (partial) mapping. Have the AI/ML Governance Review Board set which product types carry the mark and what it says, such as drafted, summarized, or detected by a named model. Carry the mark with the product's classification and dissemination markings so a copy keeps it. This is the activity Principle-to-Control Mapping points the policy's disclosure commitment at.
 
 ### AI-8.7: Agentic Tool-Call/Action Output Validation
 

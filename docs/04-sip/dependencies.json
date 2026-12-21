@@ -9363,6 +9363,11 @@
    "phase": 3,
    "level": 2
   },
+  "AI-8.6.3": {
+   "title": "AI Participation Marking on Released Output",
+   "phase": 3,
+   "level": 2
+  },
   "AI-8.7.1": {
    "title": "Tool-Call Schema and Parameter Validation Against Action Contract",
    "phase": 3,

@@ -86,6 +86,10 @@ jobs:
           python3 tools/suppliers/check.py
           python3 tools/suppliers/test_check.py
           python3 tools/suppliers/wiki.py --check
+      - name: Check vendor SBOM intake
+        run: |
+          python3 tools/suppliers/check_sboms.py
+          python3 tools/suppliers/test_check_sboms.py
       - name: Check the SCRM plan's team, traces, distribution, and triggers
         run: |
           python3 tools/suppliers/check_scrm.py
@@ -130,6 +134,9 @@ jobs:
           python3 tools/cssp/test_advisories.py
           python3 infra/response/check_containment.py
           python3 infra/response/test_check_containment.py
+          python3 infra/response/check_fleet_containment.py
+          python3 infra/response/test_check_fleet_containment.py
+          python3 infra/response/test_fleet_approval.py
       - name: Check the exercises, improvement register, security contacts, and vulnerability disclosure program
         run: |
           python3 infra/response/check_improvement.py
@@ -784,6 +791,12 @@ jobs:
           python3 infra/network/test_check_access_point.py
           python3 infra/network/check_ot_zones.py
           python3 infra/network/test_check_ot_zones.py
+          python3 infra/network/check_ot_commands.py
+          python3 infra/network/test_check_ot_commands.py
+          python3 infra/network/check_datalinks.py
+          python3 infra/network/test_check_datalinks.py
+          python3 infra/network/check_ot_sensors.py
+          python3 infra/network/test_check_ot_sensors.py
           python3 infra/network/test_ot_validation.py
           python3 infra/network/check_private_endpoints.py
           python3 infra/network/test_check_private_endpoints.py
@@ -905,6 +918,27 @@ jobs:
         run: |
           python3 infra/identity/check_sessions.py
           python3 infra/identity/test_check_sessions.py
+      - name: Check data loss prevention, rights protection, encryption by label, and evidence handling
+        run: |
+          python3 infra/dlp/check.py
+          python3 infra/dlp/test_check.py
+          python3 infra/dlp/test_decide.py
+          python3 infra/crypto/check_label_encryption.py
+          python3 infra/crypto/test_check_label_encryption.py
+          python3 infra/crypto/test_zone_encryption.py
+          python3 infra/response/check_evidence.py
+          python3 infra/response/test_check_evidence.py
+          python3 infra/response/test_evidence.py
+          python3 infra/response/evidence.py render --check
+      - name: Check application logging
+        run: |
+          python3 infra/logging/check.py
+          python3 infra/logging/test_check.py
+      - name: Check the access review campaigns
+        run: |
+          python3 infra/identity/check_access_reviews.py
+          python3 infra/identity/test_check_access_reviews.py
+          python3 infra/identity/test_access_reviews.py
       - name: Check card binding and revocation checking
         run: |
           python3 infra/identity/check_credentials.py
@@ -977,6 +1011,10 @@ jobs:
         run: |
           python3 infra/network/check_waf.py
           python3 infra/network/test_check_waf.py
+      - name: Check denial-of-service protection
+        run: |
+          python3 infra/network/check_ddos.py
+          python3 infra/network/test_check_ddos.py
       - name: Check trusted DNS and the signed zone
         run: |
           python3 infra/network/check_dns.py

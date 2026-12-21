@@ -47,9 +47,10 @@ findings:
     found: 2028-07-14
     disposition: remediate
     owner: Security
-    # Moved from 2028-10-12 on 2028-10-12 with POAM-2028-003, past the Moderate limit,
-    # since no product confirmation had arrived.
-    due: 2028-11-15
+    # Moved from 2028-10-12 on 2028-10-12, and from 2028-11-15 on 2028-11-14 under
+    # GOV-2028-013, each time with POAM-2028-003 and past the Moderate limit, since no
+    # product confirmation had arrived.
+    due: 2028-12-08
     poam: POAM-2028-003
     action: Record whether Splunk runs in FIPS mode and which validated module it uses, add the module to fips-modules.yaml, and enable FIPS mode if it is off
   - id: CF-2028-002
@@ -60,9 +61,10 @@ findings:
     found: 2028-07-14
     disposition: remediate
     owner: Platform
-    # Moved from 2028-10-12 on 2028-10-12 with POAM-2028-003, past the Moderate limit,
-    # since no product confirmation had arrived.
-    due: 2028-11-15
+    # Moved from 2028-10-12 on 2028-10-12, and from 2028-11-15 on 2028-11-14 under
+    # GOV-2028-013, each time with POAM-2028-003 and past the Moderate limit, since no
+    # product confirmation had arrived.
+    due: 2028-12-08
     poam: POAM-2028-003
     action: Record NIOS's FIPS mode and its validated module, and add the module to fips-modules.yaml
   - id: CF-2028-003
@@ -73,9 +75,10 @@ findings:
     found: 2028-07-14
     disposition: remediate
     owner: Platform
-    # Moved from 2028-10-12 on 2028-10-12 with POAM-2028-003, past the Moderate limit,
-    # since no product confirmation had arrived.
-    due: 2028-11-15
+    # Moved from 2028-10-12 on 2028-10-12, and from 2028-11-15 on 2028-11-14 under
+    # GOV-2028-013, each time with POAM-2028-003 and past the Moderate limit, since no
+    # product confirmation had arrived.
+    due: 2028-12-08
     poam: POAM-2028-003
     action: Record the module NIOS signs zones with, which is likely the one CF-2028-002 records for the same appliance, and confirm its algorithm list
   - id: CF-2028-004
@@ -86,9 +89,10 @@ findings:
     found: 2028-07-14
     disposition: remediate
     owner: Platform
-    # Moved from 2028-10-12 on 2028-10-12 with POAM-2028-003, past the Moderate limit,
-    # since no product confirmation had arrived.
-    due: 2028-11-15
+    # Moved from 2028-10-12 on 2028-10-12, and from 2028-11-15 on 2028-11-14 under
+    # GOV-2028-013, each time with POAM-2028-003 and past the Moderate limit, since no
+    # product confirmation had arrived.
+    due: 2028-12-08
     poam: POAM-2028-003
     action: Record the Java runtime's security provider in the container and its FIPS state on the FIPS-enabled nodes, and add the module it uses
   - id: CF-2028-005
@@ -99,9 +103,10 @@ findings:
     found: 2028-07-14
     disposition: remediate
     owner: Platform
-    # Moved from 2028-10-12 on 2028-10-12 with POAM-2028-003, past the Moderate limit,
-    # since no product confirmation had arrived.
-    due: 2028-11-15
+    # Moved from 2028-10-12 on 2028-10-12, and from 2028-11-15 on 2028-11-14 under
+    # GOV-2028-013, each time with POAM-2028-003 and past the Moderate limit, since no
+    # product confirmation had arrived.
+    due: 2028-12-08
     poam: POAM-2028-003
     action: Record the TLS library the AKS mesh add-on's proxies use and whether it runs a validated build, which Microsoft's add-on pages do not state
   - id: CF-2028-006
@@ -112,9 +117,10 @@ findings:
     found: 2028-07-14
     disposition: remediate
     owner: Platform
-    # Moved from 2028-10-12 on 2028-10-12 with POAM-2028-003, past the Moderate limit,
-    # since no product confirmation had arrived.
-    due: 2028-11-15
+    # Moved from 2028-10-12 on 2028-10-12, and from 2028-11-15 on 2028-11-14 under
+    # GOV-2028-013, each time with POAM-2028-003 and past the Moderate limit, since no
+    # product confirmation had arrived.
+    due: 2028-12-08
     poam: POAM-2028-003
     action: Record the build of cert-manager the clusters run and its cryptographic library, and choose a validated build if the upstream one is not
   - id: CF-2028-007
@@ -125,9 +131,10 @@ findings:
     found: 2028-07-14
     disposition: remediate
     owner: Platform
-    # Moved from 2028-10-12 on 2028-10-12 with POAM-2028-003, past the Moderate limit,
-    # since no product confirmation had arrived.
-    due: 2028-11-15
+    # Moved from 2028-10-12 on 2028-10-12, and from 2028-11-15 on 2028-11-14 under
+    # GOV-2028-013, each time with POAM-2028-003 and past the Moderate limit, since no
+    # product confirmation had arrived.
+    due: 2028-12-08
     poam: POAM-2028-003
     action: Record KeyControl's FIPS mode and validated module, and add it to fips-modules.yaml
   - id: CF-2028-008
@@ -138,9 +145,10 @@ findings:
     found: 2028-07-14
     disposition: remediate
     owner: Platform
-    # Moved from 2028-10-12 on 2028-10-12 with POAM-2028-003, past the Moderate limit,
-    # since no product confirmation had arrived.
-    due: 2028-11-15
+    # Moved from 2028-10-12 on 2028-10-12, and from 2028-11-15 on 2028-11-14 under
+    # GOV-2028-013, each time with POAM-2028-003 and past the Moderate limit, since no
+    # product confirmation had arrived.
+    due: 2028-12-08
     poam: POAM-2028-003
     action: Extend the KESTREL-CNSA crypto policy module from SSH to OpenSSL and GnuTLS, so TLS on RHEL offers only P-384 and the KMP's suites, as mitigation M6 left open
   - id: CF-2028-009

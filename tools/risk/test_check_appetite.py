@@ -3,10 +3,12 @@
 Each case edits a copy of appetite.yaml and runs the check on the copy.
 Run from the repository root: python tools/risk/test_check_appetite.py
 """
-import os, subprocess, sys, tempfile
+import os, re, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ORIG = open(os.path.join(HERE, 'appetite.yaml'), encoding='utf-8').read()
+# The statement's own next review line, so the case follows each annual review.
+NEXT = re.search(r'^  next_review: .*\n', ORIG, re.M).group(0)
 CASES = {
     'a rating in no band': ('    treated: [Low, Moderate]\n', '    treated: [Low]\n'),
     'bands out of order': ('    carried: [Very Low]\n', '    carried: [Low]\n    # swapped\n'),
@@ -21,7 +23,7 @@ CASES = {
     'a delegation the authorization does not hold': ('    delegation: risk-acceptance\n', '    delegation: standing-acceptance\n'),
     'the top rung not the AO': ('{ rating: High, flight-safety-and-keys: { by: Never carried }, elsewhere: { by: AO, limit: for up to one year } }', '{ rating: High, flight-safety-and-keys: { by: Never carried }, elsewhere: { by: PMO ISSE } }'),
     'someone standing in for the AO': ('    authority: own\n    when_unavailable: wait\n', '    authority: own\n    when_unavailable: The program manager\n'),
-    'a review already past': ('  next_review: 2028-11-18\n', '  next_review: 2027-11-18\n'),
+    'a review already past': (NEXT, '  next_review: 2027-11-18\n'),
 }
 
 failed = []

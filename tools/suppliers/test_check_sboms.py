@@ -136,7 +136,7 @@ CASES = {
     'a gap with no finding': [(R, '    finding: SCRM-11\n', '    finding: SCRM-99\n')],
     'an overdue request': [(R, '    product: Blancco Drive Eraser\n    status: requested\n    due: 2029-03-31', '    product: Blancco Drive Eraser\n    status: requested\n    due: 2000-01-31')],
     'a rejection without reasons': [(R, '    result: rejected\n    reasons: [The dependency graph', '    result: rejected\n    notes: [The dependency graph')],
-    'a format the criteria do not accept': [(R, 'format: CycloneDX 1.4, received: DATE-PENDING, result: accepted, components: 241', 'format: CycloneDX 1.2, received: DATE-PENDING, result: accepted, components: 241')],
+    'a format the criteria do not accept': [(R, "product: cyberark, version: '14.6', format: CycloneDX 1.4", "product: cyberark, version: '14.6', format: CycloneDX 1.2")],
     'a repeated intake ID': [(R, '{ id: SBI-0012, product: dependency-track', '{ id: SBI-0011, product: dependency-track')],
     'a supplier action on a non-material tier': [(R, 'supplier_actions: []', 'supplier_actions:\n  - { id: SA-0001, product: jira, ticket: VULN-1, tier: 60-day }')],
     'an intake account that may manage the portfolio': [('infra/kubernetes/dependency-track/settings.yaml',

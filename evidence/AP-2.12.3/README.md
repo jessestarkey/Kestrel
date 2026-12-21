@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AP-2.12](STORY-PENDING) |
-| Issue | ISSUE-PENDING |
+| As of | 2028-11-24, on the demo clock |
+| Story | [AP-2.12](https://github.com/jessestarkey/Kestrel/issues/549) |
+| Issue | [#552](https://github.com/jessestarkey/Kestrel/issues/552) |
 | Performed by | Program Office, with the Security Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-153](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SR-3 |
 
 ## What Was Done
