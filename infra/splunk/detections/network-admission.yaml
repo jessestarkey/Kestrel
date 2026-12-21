@@ -1,0 +1,39 @@
+# Devices Cisco ISE quarantined at a data center or alternate site port. NE-1.7.4, under
+# CMP Section 9.
+#
+# infra/network/nac.yaml sets when ISE quarantines a device: a failed EAP-TLS exchange, a
+# failed posture check, or an address with no registration. ISE applies the quarantine
+# itself, at the port, so this finding raises what already happened rather than asking
+# anyone to act first. The analyst confirms whether the device is known and broken or
+# unknown, and the quarantine feeds Unmanaged/Rogue Device Discovery either way. Ground
+# segment quarantines are raised by ot-admission.yaml instead, for the fleet operations watch.
+detections:
+  - name: Device quarantined at network admission
+    description: ISE gave a device at a data center or alternate site port the quarantine result, because its certificate failed, its posture failed, or its address is unregistered. The port admits only the policy service node and the patch and endpoint protection services until the device passes. The analyst identifies the device and its owner, and either has the owner fix it or treats it as a rogue device. NE-1.7.4.
+    search: >-
+      index=network sourcetype="cisco:ise:syslog" SelectedAuthorizationProfiles="KESTREL-Quarantine" NOT host IN ("gs-*", "os*-ise-*")
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen count values(FailureReason) AS reason values(PostureStatus) AS posture BY Calling_Station_ID NetworkDeviceName NAS_Port_Id
+      | table first_seen last_seen Calling_Station_ID NetworkDeviceName NAS_Port_Id reason posture count
+    severity: high
+    security_domain: access
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [Calling_Station_ID, NAS_Port_Id]
+    drilldown:
+      name: Every admission attempt from the device over the last day
+      search: index=network sourcetype="cisco:ise:syslog" Calling_Station_ID="$Calling_Station_ID$" earliest=-24h
+
+  - name: Network admission stopped reporting from a policy service node
+    description: An ISE policy service node at the data center or the alternate site has sent no authentication records for an hour while the site is in use, so quarantines there would go unseen. The Platform Team restores the node's remote logging. NE-1.7.1.
+    search: >-
+      | tstats latest(_time) AS last_seen WHERE index=network sourcetype="cisco:ise:syslog" host IN ("dc-ise-*", "alt-ise-*") BY host
+      | where last_seen < relative_time(now(), "-60m")
+      | table host last_seen
+    severity: medium
+    security_domain: access
+    schedule: "*/30 * * * *"
+    earliest: -24h
+    suppress_fields: [host]
+    drilldown:
+      name: The node's records over the last day
+      search: index=network sourcetype="cisco:ise:syslog" host="$host$" earliest=-24h

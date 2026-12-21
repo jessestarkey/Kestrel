@@ -57,3 +57,24 @@ sensors:
 not_watched:
   dc-oob-management: Management sessions only, recorded by the privileged access platform and the firewalls' logs
   alt-oob-management: Management sessions only, recorded by the privileged access platform and the firewalls' logs
+
+# DE-1.7.1. What the sensors detect and where their findings go. Every sensor runs
+# detection-only, so its failure or a false positive never stops traffic. Suricata runs
+# signature rule sets, Zeek raises notices for protocol behavior no signature names, and
+# both reach Splunk through the sensors' source. Rule sets and notices are tuned under
+# CMP Section 11's signature tuning rule.
+detection:
+  mode: detection-only
+  engines:
+    - engine: Suricata
+      rulesets: [Corelight Labs rules, The licensed commercial signature feed the Corelight fleet manager distributes]
+      updates: The fleet manager pulls each rule set daily and pushes it to every sensor, and a rule set that fails to load keeps the last good one
+    - engine: Zeek
+      content: [The protocol analyzers' notices, Corelight's packages for scans and protocol anomalies]
+      updates: With each sensor software release, through the fleet manager
+  detections: infra/splunk/detections/network-intrusion.yaml
+  triage: infra/response/anomaly-triage.yaml
+  # Paths the sensors leave to another layer, and which layer watches each.
+  elsewhere:
+    cloud: The cloud hub's Threat Prevention and the cloud-native detection, under NE-3.2 and DE-1.1
+    ground_segment: The Guardian sensors in ot-sensors.yaml

@@ -22,6 +22,11 @@ CASES = {
     'more sensors than the license': ('# Segments no sensor watches', EXTRA.lstrip('\n') + '\n# Segments no sensor watches'),
     'a license not in the register': ('license: C14\n', 'license: C99\n'),
     'a source not in the platform': ('source: network-sensors\n', 'source: sensor-records\n'),
+    'sensors that block': ('  mode: detection-only\n', '  mode: prevention\n'),
+    'Suricata with no rule sets': ('      rulesets: [Corelight Labs rules, The licensed commercial signature feed the Corelight fleet manager distributes]\n', '      rulesets: []\n'),
+    'Zeek with no notices': ('      content: [The protocol analyzers' + chr(39) + ' notices, Corelight' + chr(39) + 's packages for scans and protocol anomalies]\n', '      content: []\n'),
+    'a detection file that does not exist': ('  detections: infra/splunk/detections/network-intrusion.yaml\n', '  detections: infra/splunk/detections/nids.yaml\n'),
+    'a triage record that does not exist': ('  triage: infra/response/anomaly-triage.yaml\n', '  triage: infra/response/triage.yaml\n'),
 }
 
 failed = []

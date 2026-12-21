@@ -1,0 +1,72 @@
+# How a network or OT anomaly is triaged, adjudicated, and promoted to an incident.
+# DE-1.7.3, under IRP Section 2.
+#
+# The CSSP triages first, around the clock, as its service agreement sets. An engineer who
+# knows the network part involved then adjudicates, since only that person can say whether
+# a conversation had an operational reason. Evidence is saved at triage, before the sensor
+# that holds it rolls its buffer, rather than at escalation. A triaged anomaly becomes an
+# incident on the first promotion rule that holds. check_anomaly_triage.py holds this file
+# to the detections, the sensor registers, the performer teams, the CSSP agreement, and
+# the IRP.
+#
+# NOTIONAL: buffer lengths stand in for what each sensor's live configuration holds, which
+# is an item to confirm on the live sensors.
+
+# The detections whose findings this workflow covers, by the part of the network they watch.
+detections:
+  - { file: infra/splunk/detections/network-intrusion.yaml, scope: it }
+  - { file: infra/splunk/detections/intrusion-prevention.yaml, scope: it }
+  - { file: infra/splunk/detections/ot-conduits.yaml, scope: ground_segment }
+  - { file: infra/splunk/detections/ot-device-identity.yaml, scope: ground_segment }
+  - { file: infra/splunk/detections/ot-admission.yaml, scope: ground_segment }
+
+first_triage:
+  by: The CSSP
+  hours: Around the clock, under the service agreement's Triage function
+  does: Confirms the finding is not a known false positive, opens or joins the triage request, and calls the adjudicator for the finding's scope
+  within_minutes: 30
+  delivery: evidence/DE-1.7.3/delivery-cssp-anomaly-triage.md
+
+# Who adjudicates each scope. The IT scope covers the data center, the IT/OT DMZ, the
+# alternate site, and the hubs. The ground segment covers each operating site and the
+# spares bench.
+adjudicators:
+  it:
+    team: Platform Team
+    who: The network engineer on duty
+    reached_through: The triage request, and the on-call page for a high finding
+  ground_segment:
+    team: Fleet Operations
+    who: The OT maintainer on shift at the site, as the asset owner, with the shift lead for any finding that touches a launch or a flight
+    reached_through: The fleet operations watch
+
+# What is saved at triage, from where, and how long the source keeps it. The adjudicator
+# exports each item to the triage request, and to the incident's folder in the evidence
+# store under IRP Section 4 once one opens.
+evidence_at_triage:
+  - source: Corelight sensors
+    item: The packet capture Smart PCAP holds for the finding's connection, and the Zeek records sharing its connection ID
+    held_for: About 72 hours of capture on each sensor's disk
+    register: infra/network/sensors.yaml
+  - source: Hub firewalls
+    item: The threat log's packet capture and the session's traffic log
+    held_for: The firewall's local capture store, overwritten as it fills
+    register: infra/network/threat-prevention.yaml
+  - source: Guardian sensors
+    item: The alert's trace and the sensor's records for both nodes
+    held_for: The sensor's trace store, overwritten as it fills
+    register: infra/network/ot-sensors.yaml
+
+# IRP Section 2's promotion rules, word for word. The first that holds makes the anomaly an
+# incident, and the adjudicator records which on the triage request.
+promotion:
+  - The adjudicator confirms it as malicious.
+  - It stays unexplained four hours after triage on a mission-critical asset, or one business day on any other.
+  - It touches a command and control path to an aircraft.
+
+# Where a promoted anomaly goes. OT containment stays with a person, under the fleet
+# containment ratings, so nothing automated acts on the ground segment.
+escalation:
+  to: An incident record under IRP Section 2, worked by the Response focus area
+  ot_containment: infra/response/fleet-containment.yaml
+  closure: A finding that is not promoted closes as explained or as a false positive, and a false positive goes to the Security Team for tuning under CMP Section 11

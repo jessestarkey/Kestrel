@@ -337,7 +337,7 @@ Every class in the model's scope must then be raised by its Threagile run, ruled
 
 ## 5. OT and Safety-Critical AI Risk Assessment and Architecture
 
-*Traces to AI-1.8.2 and AI-1.8.3.*
+*Traces to AI-1.8.2, AI-1.8.3, AI-8.12.1, and AI-8.12.2.*
 
 **Which use cases.** Onboard detection and the mission-planning agent are KESTREL's only AI use cases that reach the fleet.
 
@@ -362,6 +362,10 @@ A High finding goes to the review board and the ISSO. The completed assessment i
 - The mission-planning agent writes only drafts, to the operator approval queue (F34). That queue is its only path to a station. Agent tool scoping and OPA enforce this (`AI-8.7`).
 
 Mission Team 2 builds the approval gate, and Fleet Operations keeps the boundary at the stations. A diagram of the boundary is signed by the ISSO and Fleet Operations' OT security lead before either use case is fielded.
+
+**Extraction resistance on the aircraft.** *Traces to AI-8.12.1.* A captured aircraft must yield neither usable weights nor the key that opens them. Every onboard model therefore runs inside the aircraft's trusted execution environment, and its weights stay encrypted everywhere else. The aircraft's crypto module releases the model's content key only after the enclave's measurement matches the certification record. Tamper, a crash, or a zeroize command over the uplink destroys the key. Where the enclave's accelerator cannot hold the full model, the ML Team fields a quantized one and records the trade in the model card. Fleet Operations and the ML Team prove this on a spare aircraft in Phase 2, and the fleet takes it when it integrates. The [onboard model register](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/onboard-models.yaml) holds the rules.
+
+**Extraction testing.** *Traces to AI-8.12.2.* Each year, the penetration testing provider tries to recover the weights from a spare aircraft, with Fleet Operations and the ML Team. It works through five paths: storage, memory, the debug and JTAG interfaces, inference timing, and power draw. A change to the aircraft's compute hardware, the enclave's firmware, or the model's format starts a new test. The report states what each path cost and what fraction of the model it yielded, and cites the manufacturer's enclave evaluation with its scope. Any recovery enters the program risk register against the fielding decision, under the [Risk Acceptance Process](Risk-Acceptance-Process).
 
 ---
 

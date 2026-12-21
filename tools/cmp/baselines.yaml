@@ -239,11 +239,10 @@ baselines:
     name: Firmware version and patch-level baseline
     class: fleet
     owner: Fleet Operations
-    held_in: []
-    checked_by: null
+    held_in: [infra/network/ot-baselines.yaml]
+    checked_by: infra/network/check_ot_baselines.py
     cmp_section: 4
-    status: pending
-    from: Phase 2, proved on the spares before the fleet integrates in Phase 3
+    status: built
 
   # Governing plans and runbooks
   - id: governing-plans

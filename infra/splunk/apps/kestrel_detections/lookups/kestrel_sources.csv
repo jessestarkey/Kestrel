@@ -44,6 +44,8 @@ edge,edge,(any),20,configured
 firewalls,pan,pan:firewall,70,configured
 vnet-flows,network,(any),5,configured
 network-sensors,corelight,(any),35,configured
+network-admission,network,cisco:ise:syslog,2,configured
+wireless-sensors,network,(any),1,configured
 dns,dns,infoblox:port,15,configured
 alternate-site,os,(any),15,configured
 ground-segment,ot,(any),5,"Waits on the fleet, which integrates in Phase 3"

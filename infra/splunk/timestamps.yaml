@@ -108,6 +108,15 @@ sources:
     confirm: Whether the firewalls can send high-resolution timestamps on the installed PAN-OS release
   vnet-flows: { zone: utc, granularity: subsecond }
   network-sensors: { zone: utc, granularity: subsecond }
+  network-admission:
+    zone: offset
+    granularity: subsecond
+    confirm: That each ISE node's remote logging target writes its timestamp with milliseconds and an offset, as the add-on expects
+  wireless-sensors:
+    zone: utc
+    granularity: second
+    flagged: Each detection is a located emitter sighting, which needs no sub-second order
+    confirm: The Bastille event stream's timestamp format, on the live server
   dns:
     zone: normalized
     normalize: ["infoblox:port"]

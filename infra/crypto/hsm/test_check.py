@@ -16,8 +16,8 @@ CASES = {
     'remote administration on': ('remote_administration: false', 'remote_administration: true'),
     'audit logging off': ('audit_logging: true', 'audit_logging: false'),
     'module outside the inventory sites': ('site: alternate site', 'site: performer office'),
-    'quorum equal to cards': ('  - name: datalink\n    protects: [datalink key-encryption keys, datalink traffic key generation]\n    ccsd_row: 13\n    quorum: 2\n    cards: 3',
-                              '  - name: datalink\n    protects: [datalink key-encryption keys, datalink traffic key generation]\n    ccsd_row: 13\n    quorum: 3\n    cards: 3'),
+    'quorum equal to cards': ('  - name: datalink\n    protects: [datalink key-encryption keys, datalink traffic key generation, onboard model key-encryption keys]\n    ccsd_row: 13\n    quorum: 2\n    cards: 3',
+                              '  - name: datalink\n    protects: [datalink key-encryption keys, datalink traffic key generation, onboard model key-encryption keys]\n    ccsd_row: 13\n    quorum: 3\n    cards: 3'),
 }
 
 failed = []

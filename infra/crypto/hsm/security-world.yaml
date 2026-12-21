@@ -52,7 +52,7 @@ operator_card_sets:
     holders: [Fleet Operations key officer 1, Fleet Operations key officer 2, ISSO 2]
 
   - name: datalink
-    protects: [datalink key-encryption keys, datalink traffic key generation]
+    protects: [datalink key-encryption keys, datalink traffic key generation, onboard model key-encryption keys]
     ccsd_row: 13
     quorum: 2
     cards: 3

@@ -43,7 +43,7 @@ CASES = {
     'a CMP section that does not exist': (row('segments', cmp_section=99), None, 'Section 99 does not exist'),
     'a file that does not exist': (row('landing-zone', held_in=['infra/landing-zone-old']), None, 'does not exist'),
     'a check the workflow does not run': (row('segments', checked_by='python3 infra/network/check_nothing.py'), None, 'does not run in the Validate'),
-    'a pending baseline with no phase': (row('fleet-firmware', **{'from': 'Later'}), None, 'names the phase'),
+    'a pending baseline with no phase': (row('fleet-firmware', status='pending', **{'from': 'Later'}), None, 'names the phase'),
     'a roles table missing a section author': (None, text(r'^\| Fleet Operations \| Writes', '| Fleet team | Writes'), 'does not name the Fleet Operations'),
     'a generated table edited by hand': (None, text(r'^\| Segment plan \|', '| Segment map |'), 'differs from baselines.yaml'),
     'an approval date that is not the version\'s': (None, text(r'^\*\*Approval Date:\*\* .*$', '**Approval Date:** 2026-01-01.'), 'approval date must be the date'),

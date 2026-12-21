@@ -95,4 +95,4 @@ out_of_scope:
   - where: The on-premises mission data center and its alternate site
     why: Their hosts are government-owned and in KESTREL's own facilities, so no outside operator runs them
   - where: The fleet and the IL6 enclave
-    why: The aircraft and stations run on manufacturer hardware with no confidential-computing support, and the IL6 enclave is outside this authorization
+    why: The stations run on manufacturer hardware with no confidential-computing support, and the IL6 enclave is outside this authorization. The aircraft's onboard models run in its own trusted execution environment instead, under onboard-models.yaml (AI-8.12)

@@ -129,7 +129,7 @@ run "log_rules_name_splunk_ports_not_application_default" {
     error_message = "The F10 and F43 log rules must name the Splunk ports, since App-ID sees syslog over TLS as ssl."
   }
   assert {
-    condition     = panos_service.kestrel["kestrel-syslog-tls"].protocol.tcp.destination_port == "6514-6518"
+    condition     = panos_service.kestrel["kestrel-syslog-tls"].protocol.tcp.destination_port == "6514-6519"
     error_message = "The syslog over TLS service must cover every Splunk listener."
   }
 }

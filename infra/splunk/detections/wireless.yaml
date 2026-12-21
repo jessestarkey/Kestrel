@@ -1,0 +1,23 @@
+# Wireless emitters the Bastille sensors find in KESTREL's facilities. NE-1.8.3, under CMP
+# Section 9.
+#
+# KESTREL authorizes no wireless LAN and no embedded radio except the station datalink
+# radios, as infra/network/wireless.yaml records. Any Wi-Fi access point, ad hoc network,
+# or Bluetooth device the sensors locate inside a facility is therefore unauthorized, and
+# so is any beacon naming an SSID, since KESTREL has none to impersonate. The finding
+# carries the sensor's located position, so the Security Team can walk to the emitter.
+detections:
+  - name: Unauthorized wireless emitter in a KESTREL facility
+    description: A Bastille sensor located a Wi-Fi access point, an ad hoc or peer-to-peer network, a beacon naming any SSID, or a Bluetooth device inside a facility where KESTREL authorizes none. The Security Team locates the transmitter from the reported position and has it removed, and checks whether it was attached to the wired network. NE-1.8.3.
+    search: >-
+      index=network sourcetype="bastille:*" protocol IN ("wifi", "bluetooth", "ble")
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen values(protocol) AS protocol values(ssid) AS ssid values(location) AS location BY site emitter_id
+      | table first_seen last_seen site emitter_id protocol ssid location
+    severity: high
+    security_domain: network
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [site, emitter_id]
+    drilldown:
+      name: The emitter's sightings over the last week
+      search: index=network sourcetype="bastille:*" emitter_id="$emitter_id$" earliest=-7d
