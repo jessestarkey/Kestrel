@@ -402,6 +402,8 @@ def render():
              # The findings run's ranked findings. AP-5.6.1.
              'kestrel:finding': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
              'kestrel:endpoint:response': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
+             # The stations' datalink health records. NE-2.8.3.
+             'kestrel:station:link': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%S.%3NZ'},
              'nshield:audit': {'SHOULD_LINEMERGE': 'false'},
              # Artifactory's webhook events. DE-2.3.3. The payload carries no time, so each
              # record takes the time the collector receives it.

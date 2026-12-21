@@ -1,0 +1,118 @@
+# The ground segment's command inspection. NE-2.11.1 to NE-2.11.4, under CMP Sections 8
+# and 11.
+#
+# Each operating site's ground segment firewall parses the launch and recovery protocol
+# between the stations and the launcher. Custom App-IDs, one for each command in the
+# manufacturer's interface control document, let a rule allow only the commands a station
+# of each role is approved to send. The ground-segment root builds the applications and
+# the C2 rules from this file. check_ot_commands.py holds it to the zone model, the root,
+# the Splunk detections, and the CMP.
+#
+# Only C2 is inspected. The datalink crypto modules in the stations encrypt the command
+# uplink and the telemetry downlink before C1 carries them (NE-2.8), so C1 holds only
+# ciphertext that no parser can read. C5 carries no control traffic at all.
+#
+# NOTIONAL: KESTREL is fictional, and so is the launcher's protocol. The header, the
+# opcodes, and the port stand in for what the manufacturer's document defines, which the
+# program holds and this repository does not.
+
+# The document the command set comes from, delivered under NE-2.11.2.
+source_document: The launch and recovery equipment manufacturer's command interface control document, revision C
+delivery: evidence/NE-2.11.2/delivery-command-icd.md
+
+# The parsed protocol. The parent application identifies a session by its open and
+# keepalive frame, and each command frame is identified as its own child application.
+# PAN-OS custom signatures match a pattern in a string context, and every pattern here
+# carries at least seven fixed bytes: the four-byte header, the version, and the opcode.
+protocol:
+  parent: kestrel-launch-control
+  conduit_rule: c2-launch-control
+  transport: tcp
+  port: 47100
+  service: kestrel-launch-control-tcp
+  context: unknown-req-tcp-payload
+  parent_pattern: 'KLRC\x01 00 00\x'
+
+# NE-2.11.2. Every command the document defines, by class. A child application's name
+# stays within the 31 characters PAN-OS allows for an object name.
+#   status       Reads that change nothing on the launcher
+#   launch       Arming, launching, and aborting a launch
+#   recovery     Readying and confirming a recovery
+#   maintenance  Writes to the launcher's parameters or software, allowed only in a
+#                maintenance window
+#   prohibited   Commands no station sends in service, never allowed
+# mode is block for a command whose decision is settled, and detect for one under tuning,
+# which is allowed and alerted until the review named decides it (NE-2.11.4).
+commands:
+  - { app: klc-status-read, opcode: '0010', class: status, mode: block, does: Reads the launcher's arming state, battery, and fault flags }
+  - { app: klc-arm, opcode: '0020', class: launch, mode: block, does: Arms the launcher for the aircraft on its rail }
+  - { app: klc-disarm, opcode: '0021', class: launch, mode: block, does: Returns the launcher to its safe state }
+  - { app: klc-launch, opcode: '0022', class: launch, mode: block, does: Fires the launch once the launcher is armed }
+  - { app: klc-abort-launch, opcode: '0023', class: launch, mode: block, does: Aborts an armed launch and disarms }
+  - { app: klc-recovery-ready, opcode: '0030', class: recovery, mode: block, does: Readies the recovery system for an inbound aircraft }
+  - { app: klc-recovery-confirm, opcode: '0031', class: recovery, mode: block, does: Confirms the aircraft is captured }
+  - { app: klc-recovery-abort, opcode: '0032', class: recovery, mode: block, does: Releases the recovery system for a go-around }
+  - { app: klc-wind-limit-query, opcode: '0040', class: status, mode: detect, review: 2029-Q1, does: Reads the launcher's wind limits, a command added in controller firmware 4.2 }
+  - { app: klc-param-write, opcode: '0050', class: maintenance, mode: block, does: Writes a launcher parameter, such as rail tension }
+  - { app: klc-firmware-load, opcode: '0051', class: maintenance, mode: block, does: Loads controller firmware }
+  - { app: klc-controller-reboot, opcode: '0052', class: maintenance, mode: block, does: Restarts the controller }
+  - { app: klc-factory-test, opcode: '00f0', class: prohibited, mode: block, does: Enters the manufacturer's factory test mode }
+  - { app: klc-interlock-override, opcode: '00f1', class: prohibited, mode: block, does: Overrides the launcher's safety interlock }
+
+# The station roles at each site, by their block in the site's stations zone. The block
+# is the role's /29 within the zone's /24. A spare station sends only status reads until
+# a change promotes it to the operational block.
+roles:
+  operational:
+    block: 1
+    allowed: [status, launch, recovery]
+    maintenance: [maintenance]
+  spare:
+    block: 2
+    allowed: [status]
+    maintenance: []
+
+# NE-2.11.1. The schedule a maintenance command needs, defined in ot-zones.yaml.
+maintenance_schedule: maintenance-window
+
+# NE-2.11.1. Each point that carries control traffic, and how it behaves when inspection
+# fails. The disposition is decided with the operations lead, who owns the launch and
+# recovery process (CMP Section 8).
+inspection_points:
+  - id: c2-launch-control
+    conduit: C2
+    at: Each operating site's ground segment firewall, and the spares bench firewall in Phase 2
+    failure: open
+    fallback_rule: c2-launch-control-fallback
+    why: A launcher that stops answering mid-recovery can lose an aircraft, so the station keeps reaching it on the fixed address and port allow-list
+    compensating: [Ground segment command inspection fell back to the fixed allow-list, Guardian sensor saw an unlearned link in the ground segment]
+    decided_with: The operations lead
+  - id: dmz-control-traffic
+    conduit: C5
+    at: Each operating site's ground segment firewall
+    failure: closed
+    deny_rule: deny-control-system-to-dmz
+    why: No control traffic is legitimate on the conduit to the data center, so losing inspection there costs nothing a flight needs
+    decided_with: The operations lead
+not_inspected:
+  C1: The stations' datalink crypto modules encrypt both directions before C1 carries them, so the firewall sees only ciphertext. NE-2.8 protects the link instead.
+
+# NE-2.11.1. When the App-ID queue overflows, the firewall forwards the excess and labels it
+# unknown-tcp rather than dropping it. The C2 fallback rule admits unknown-tcp only from
+# the operational stations to the launcher's port, and every other rule refuses it, so
+# overflow fails open on C2 alone. Set in the ground segment template.
+content_id:
+  forward_exceeding_appid_queue: true
+
+# NE-2.11.3. The detections that raise each blocked, tuned, or fallen-back command.
+detections: infra/splunk/detections/ot-commands.yaml
+
+# NE-2.11.4. Tuning. Fleet Operations and the Security Team review the blocks and alerts
+# each quarter and after each maintenance window that changes launch equipment. A review
+# is filed under dpi-tuning/. It may settle a detect command, narrow an allow-list, or fix
+# a pattern. It may never add a command to a role's allowed classes.
+tuning:
+  reviews: infra/network/dpi-tuning
+  cadence: Periodic (Quarterly)
+  first_due: 2029-03-31
+  by: [Fleet Operations, Security Team]

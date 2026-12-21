@@ -31,6 +31,7 @@ queues:
   image-owners: Worked by the team that owns each stale image, named in the lineage report, which rebuilds it on a current base in its own pipeline. AP-2.14.2
   platform-registry: Worked by the Platform Team member on registry duty, who restores a missing release or rollback target and fixes the retention job. AP-5.4
   platform-time-owners: Worked by the Platform Team member on operations duty, who restores a host's sync path or probe within the business day. DE-3.4.5
+  fleet-operations-watch: Shown on the operating site's operations console, which the shift lead watches, and paged to the Security Team's on-call analyst at the same time. Fleet Operations and the analyst work it together, under IRP Section 5. NE-2.8.3 and NE-2.11.3
   asset-owners: Worked by the team an asset's owner-team tag names, through the service desk request the configuration drift job opens, within the deadline its severity sets. DI-4.3.2
 
 # A detection may name its queue instead of taking its severity's. queue: owner means the

@@ -1,0 +1,89 @@
+# The Pre-Approved Manual Containment Runbook. RS-3.3.3, under IRP Section 5.
+#
+# One procedure for each asset in fleet-containment.yaml. Each step names the safe state
+# that must hold before it runs, so no step leaves an aircraft without a controlling
+# station or a launcher mid-cycle. Each procedure also names the degraded mode the site
+# runs in while the isolation holds. Fleet Operations' operations lead pre-approved every
+# procedure during planning, so an incident only decides whether to start one, never how.
+# The procedures are rehearsed only by discussion or on the simulator, never on a live
+# station, as infra/response/exercises.yaml requires. check_fleet_containment.py holds
+# this file to the ratings and to IRP Section 5.
+#
+# NOTIONAL: KESTREL is fictional. Port names and hand-over steps stand in for the
+# manufacturer's operating procedures, which the program holds.
+
+approved_by: Fleet Operations' operations lead
+approved: DATE-PENDING
+review_cadence: Periodic (Annual)
+rehearsal: [discussion, simulator]
+
+procedures:
+  - id: MC-1
+    asset: Ground control station
+    steps:
+      - { by: Shift lead, do: Hand every aircraft the station controls to another station at the site, or recover it, safe_state: The station controls no airborne aircraft }
+      - { by: Fleet Operations maintainer, do: Confirm on the receiving station that it holds command of each aircraft, safe_state: Every handed-over aircraft answers its new station }
+      - { by: Fleet Operations maintainer, do: Shut the station's switch port on the stations zone switch, leaving the station powered for evidence collection, safe_state: The station controls no airborne aircraft }
+      - { by: Fleet Operations maintainer, do: Record the port and the time on the incident record, safe_state: Not applicable }
+    degraded_mode: The site flies on its remaining stations, and launches pause if none is free
+    restore: The incident lead and the shift lead agree eradication is confirmed, then the port is reopened in a maintenance window
+
+  - id: MC-2
+    asset: Launch and recovery equipment
+    steps:
+      - { by: Shift lead, do: Hold new launches and divert inbound aircraft to the alternate recovery point, safe_state: No launch armed and no recovery due on this launcher }
+      - { by: Launch crew, do: Return the launcher to its safe state with the disarm command and pin the rail, safe_state: The launcher is disarmed and pinned }
+      - { by: Fleet Operations maintainer, do: Shut the launcher controller's switch port, safe_state: The launcher is disarmed and pinned }
+    degraded_mode: Recoveries use the alternate recovery point, and launches wait for the launcher's return
+    restore: The controller's load record is checked against its baseline before the port reopens
+
+  - id: MC-3
+    asset: Datalink
+    steps:
+      - { by: Shift lead, do: Move every aircraft on the terminal to the site's other terminal, safe_state: No airborne aircraft depends on this terminal }
+      - { by: Fleet Operations maintainer, do: Turn the terminal's transmitter off from its maintenance console, safe_state: No airborne aircraft depends on this terminal }
+      - { by: Fleet Operations maintainer, do: Shut the terminal's switch port, safe_state: The transmitter is off }
+    degraded_mode: The site flies on one terminal, and aircraft beyond its coverage fly their lost-link procedure
+    restore: The terminal is re-keyed by key loader before it carries traffic again, under KMP Section 3
+
+  - id: MC-4
+    asset: Aircraft
+    steps:
+      - { by: Shift lead, do: Fly the aircraft home and land it under normal control, or let its lost-link procedure land it, safe_state: The aircraft is on the ground and powered down }
+      - { by: Fleet Operations maintainer, do: Keep the aircraft off the ground network and tag it as held, safe_state: The aircraft is on the ground and powered down }
+      - { by: Fleet Operations maintainer, do: Read its load record and copy its recordings to the evidence store, under the AI model incident runbook where a model is involved, safe_state: The aircraft is on the ground and powered down }
+    degraded_mode: The fleet flies one aircraft short
+    restore: The aircraft is reloaded from a certified package and re-keyed before its next flight
+
+  - id: MC-5
+    asset: Ground segment network switch port
+    steps:
+      - { by: Fleet Operations maintainer, do: Confirm the port carries no station-to-terminal or station-to-launcher traffic for an airborne aircraft, safe_state: The port carries no traffic an airborne aircraft needs }
+      - { by: Fleet Operations maintainer, do: Shut the port from the switch console, safe_state: The port carries no traffic an airborne aircraft needs }
+    degraded_mode: The device on that port is offline, and nothing else changes
+    restore: The port reopens once the device behind it is cleared
+
+  - id: MC-6
+    asset: Ground segment firewall rule change
+    steps:
+      - { by: Fleet Operations maintainer, do: Write the deny rule as an emergency merge request to the ground segment root, naming the incident, safe_state: The rule names only the offending source and leaves C1 and C2 open }
+      - { by: Platform Team, do: Apply the root through the IT/OT DMZ's Panorama after a second reviewer approves, safe_state: The rule names only the offending source and leaves C1 and C2 open }
+    degraded_mode: The denied source is cut off, and every conduit rule still runs
+    restore: The rule is removed by a second merge request once the incident closes
+
+  - id: MC-7
+    asset: An operating site's conduit, cut at the data center side
+    steps:
+      - { by: Incident lead, do: Ask the operations lead whether a flight plan is queued on F34, and obtain concurrence if one is, safe_state: No queued flight plan is lost without the operations lead's concurrence }
+      - { by: Fleet Operations maintainer, do: Disable the site's tunnel on the data center hub, safe_state: The site's own services keep running }
+      - { by: Incident lead, do: Set a reminder at 4 hours, when the operations lead and the ISSM renew the cut or the conduit is restored, safe_state: Not applicable }
+    degraded_mode: The site flies on its own resolvers, time, and admission, with no recordings out, no packages in, and no OT monitoring
+    restore: The tunnel is re-enabled, and the staging servers and relays drain the held traffic
+
+  - id: MC-8
+    asset: Operating site services
+    steps:
+      - { by: Fleet Operations maintainer, do: Confirm the appliance's partner, or the holdover reference, is serving, safe_state: The service still answers from the other appliance }
+      - { by: Fleet Operations maintainer, do: Shut the appliance's switch port, safe_state: The service still answers from the other appliance }
+    degraded_mode: The service runs on one appliance, or on holdover time
+    restore: The appliance is rebuilt from its baseline before it rejoins

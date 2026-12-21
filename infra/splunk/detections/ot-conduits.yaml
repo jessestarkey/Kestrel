@@ -6,17 +6,19 @@
 # the reverse, fails the check. The segment lookup names each end of a session, so a
 # session between an OT zone and any IT segment but the DMZ is a finding wherever it was
 # logged. The second search reads the Guardian sensors' learned-behavior alerts, which
-# see conversations inside a zone that no firewall logs.
+# see conversations inside a zone that no firewall logs. The rules that refuse a launch
+# and recovery command are raised by ot-commands.yaml instead, so one refusal is one finding.
 detections:
   - name: Zone-to-zone flow outside the conduit model
     description: A session between the ground segment's zones, or between a zone and the IT/OT DMZ, matched no conduit rule in the zone model, was denied at a conduit, carried a control system application outside the station's own conduits, or joined an OT zone to an IT segment other than the DMZ. Fleet Operations and the Security Team investigate it as a possible breach of the segmentation, under CMP Section 8. A session a firewall allowed means the running policy differs from the model, which the Platform Team reverts first. NE-1.6.5.
     search: >-
       index=pan sourcetype="pan:traffic" (src_segment="os*" OR dest_segment="os*" OR src_segment="it-ot-dmz" OR dest_segment="it-ot-dmz")
-      | eval conduit_rule=if(rule IN ("c1-command-uplink", "c1-telemetry-downlink", "c2-launch-control", "c3-site-services", "c4-recordings-to-workstation", "c5-station-staging", "c5-logs-to-relays", "c5-time-and-revocation", "c5-brokered-maintenance", "c6-workstation-staging", "f3-staging-to-data-lake", "f6-packages-to-staging", "f22-maintenance-to-jump-hosts", "f10-telemetry-to-monitoring", "f35-releases-to-datacenter", "f48-scanning"), "yes", "no")
+      | eval conduit_rule=if(rule IN ("c1-command-uplink", "c1-telemetry-downlink", "c2-launch-control", "c2-launch-control-spare", "c2-launch-control-maintenance", "c2-launch-control-tuning", "c2-launch-control-fallback", "c3-site-services", "c4-recordings-to-workstation", "c5-station-staging", "c5-logs-to-relays", "c5-time-and-revocation", "c5-brokered-maintenance", "c6-workstation-staging", "f3-staging-to-data-lake", "f6-packages-to-staging", "f22-maintenance-to-jump-hosts", "f10-telemetry-to-monitoring", "f35-releases-to-datacenter", "f48-scanning"), "yes", "no")
       | eval ot_end=if(like(src_segment, "os%") OR like(dest_segment, "os%"), "yes", "no")
       | eval it_end=if((isnotnull(src_segment) AND NOT like(src_segment, "os%") AND src_segment!="it-ot-dmz") OR (isnotnull(dest_segment) AND NOT like(dest_segment, "os%") AND dest_segment!="it-ot-dmz"), "yes", "no")
-      | eval control_outside=if(app IN ("kestrel-uas-command", "kestrel-uas-telemetry", "kestrel-launch-control") AND NOT rule IN ("c1-command-uplink", "c1-telemetry-downlink", "c2-launch-control"), "yes", "no")
-      | where action!="allowed" OR conduit_rule="no" OR control_outside="yes" OR (ot_end="yes" AND it_end="yes")
+      | eval command_rule=if(rule IN ("c2-launch-control-unapproved", "deny-control-system-to-dmz"), "yes", "no")
+      | eval control_outside=if(match(app, "^(kestrel-uas-|kestrel-launch-|klc-)") AND NOT match(rule, "^c[12]-"), "yes", "no")
+      | where command_rule="no" AND (action!="allowed" OR conduit_rule="no" OR control_outside="yes" OR (ot_end="yes" AND it_end="yes"))
       | stats earliest(_time) AS first_seen latest(_time) AS last_seen count values(action) AS action values(rule) AS rule values(dvc_name) AS firewall
       BY src_segment dest_segment src_ip dest_ip app
       | table first_seen last_seen firewall rule src_segment src_ip dest_segment dest_ip app action count

@@ -182,6 +182,12 @@ conduits:
     rules:
       - { name: c6-workstation-staging, from: payload-workstation, to: it-ot-dmz, dmz_component: it-ot-dmz-staging, applications: [ssh], flows: [F3] }
 
+# The schedules a rule may name. Fleet Operations' weekly maintenance window, in the
+# firewall's local time, set to UTC under CMP Section 15. A rule with this schedule
+# matches only inside the window. NE-2.11.1.
+schedules:
+  maintenance-window: { weekly: { tuesday: ["02:00-06:00"] } }
+
 # Flows the model carries later. F34's flight plans reach the staging servers when the
 # mission-planning agent's queue is built, through a hub rule added then.
 pending_flows:

@@ -1,0 +1,106 @@
+# KESTREL's passive ground segment sensors and what they fingerprint. DI-1.2.1 and
+# DI-1.2.2, under CMP Sections 1 and 11.
+#
+# The ground segment is discovered by listening, never by probing, since an active query
+# could disturb a station during a flight. Each Nozomi Guardian sensor takes a copy of a
+# site's traffic on capture ports that hold no address, so it cannot transmit onto the
+# network it watches. Its decoders read each device's identity, and its firmware where
+# the traffic carries it, and the inventory takes the rest from Fleet Operations'
+# maintenance records. check_ot_sensors.py holds this file to the zone model, the OT
+# device register, the inventory schema, and the conduit detection.
+#
+# NOTIONAL: KESTREL is fictional. Sensor names, ports, and switch sessions are invented.
+
+product: Nozomi Networks Guardian
+
+# Settings every sensor runs with. Smart Polling is Guardian's active querying, a
+# separately licensed feature, and KESTREL neither licenses nor enables it. Arc is the
+# endpoint agent, which no ground segment device can host. The HIGH security profile is
+# the lowest that shows every learned-behavior alert the zone model watches.
+settings:
+  smart_polling: disabled
+  arc_agents: none
+  security_profile: HIGH
+  capture_ports_addressed: false
+
+# DI-1.2.1. Each sensor, where it sits, and what it watches. A sensor's management port
+# sits in the site services zone, where its own device identity is registered.
+sensors:
+  - id: gs-bench-guardian-01
+    site: bench
+    phase: 2
+    placement: span
+    feed: A SPAN session on bench-sw-01 copying every bench port, both directions, to the sensor's capture port Gi1/0/47
+    management: bench-sw-01 Gi1/0/7
+    watches: [aircraft-datalinks, stations, launch-recovery, site-services]
+  - id: os1-guardian-01
+    site: os1
+    phase: 3
+    placement: span
+    feed: A SPAN session on the site's core switch copying each zone's VLAN, both directions, to the sensor's capture port
+    management: The site services zone
+    watches: [aircraft-datalinks, stations, launch-recovery, site-services]
+  - id: os2-guardian-01
+    site: os2
+    phase: 3
+    placement: span
+    feed: As os1, on that site's core switch
+    management: The site services zone
+    watches: [aircraft-datalinks, stations, launch-recovery, site-services]
+
+# Zones no sensor watches, each with why.
+not_watched:
+  payload-workstation: Reserved and empty, unless the AO re-dates CCSD tailoring action 3
+
+# DI-1.2.2. The decoders each sensor runs. Guardian parses the site's IT protocols itself.
+# KESTREL's own protocols take decoders written with Guardian's scriptable protocol
+# interface from the manufacturers' documents. The datalink payloads are encrypted, so
+# their decoder reads only the frame header, which carries the tail number, the link, and
+# the counter in the clear.
+decoders:
+  native: [dns, ntp, radius, ssh, ssl, syslog, lldp]
+  scripted:
+    - { application: kestrel-uas-command, reads: The datalink frame header, source: The datalink manufacturer's frame format }
+    - { application: kestrel-uas-telemetry, reads: The datalink frame header, and the aircraft status frame's tail number and software version in its cleartext preamble, source: The datalink manufacturer's frame format }
+    - { application: kestrel-launch-control, reads: The header, version, and opcode of every command, and the status reply's controller model, source: evidence/NE-2.11.2/delivery-command-icd.md }
+
+# DI-1.2.2. What the sensors fingerprint for each device class in the OT device register,
+# and where each attribute comes from: passive, read from the traffic, or record, taken
+# from the Fleet Operations record named.
+fingerprints:
+  Aircraft:
+    identity: { from: passive, how: The tail number in the telemetry preamble }
+    type: { from: passive, how: The telemetry protocol and its frame format }
+    firmware: { from: passive, how: The software version in the telemetry preamble }
+  Ground control stations:
+    identity: { from: passive, how: The hardware address and the station name in its syslog }
+    type: { from: passive, how: The command protocol it originates }
+    firmware: { from: record, how: The station load record from its last maintenance window }
+  Launch and recovery equipment:
+    identity: { from: passive, how: The hardware address and the controller model in its status replies }
+    type: { from: passive, how: The launch and recovery protocol it answers }
+    firmware: { from: record, how: The controller load record, since the protocol carries no firmware version }
+  Command and payload datalinks:
+    identity: { from: passive, how: The hardware address and the terminal identifier in the frame header }
+    type: { from: passive, how: The datalink frame format }
+    firmware: { from: record, how: The terminal load record from its last maintenance window }
+  Ground segment network:
+    identity: { from: passive, how: The hardware address and the LLDP system name }
+    type: { from: passive, how: The LLDP system capabilities }
+    firmware: { from: passive, how: The software version in the LLDP system description }
+  Ground segment firewall:
+    identity: { from: passive, how: The hardware address and the LLDP system name }
+    type: { from: passive, how: The LLDP system capabilities }
+    firmware: { from: record, how: The PAN-OS version Panorama records for the device }
+  Operating site services:
+    identity: { from: passive, how: The hardware address and the services each appliance answers }
+    type: { from: passive, how: The protocols it serves, such as DNS, NTP, or RADIUS }
+    firmware: { from: record, how: The appliance's version in the maintenance record }
+
+# The Guardian alert types every sensor reports, which the conduit detection reads.
+alerts: [VI:NEW-LINK, VI:NEW-NODE, VI:NEW-FUNC-CODE, VI:KB:UNKNOWN-PROTOCOL]
+
+# DI-1.2.1. Coverage is checked after every change to a site's zones or switches.
+coverage:
+  checked_by: check_ot_sensors.py on every change to this file or the zone model, and Fleet Operations after each maintenance window that moves equipment
+  live: Guardian's network interfaces page shows each capture port's throughput, and a port with no traffic after a change is a coverage gap

@@ -1,0 +1,42 @@
+# Datalink anomalies the ground control stations report. NE-2.8.3, under CMP Section 8.
+#
+# Each station alarms on its operator console when a link health indicator crosses its
+# threshold in infra/network/datalinks.yaml, and writes a link health record. These
+# searches raise the same records, so a degraded link becomes a tracked event with an
+# owner rather than routine RF variation. check_datalinks.py confirms the first search
+# names every indicator and threshold the register sets. Findings go to the fleet
+# operations watch, since the shift lead decides whether a flight continues.
+detections:
+  - name: Datalink jamming or interference indicator crossed its threshold
+    description: A station reported a datalink indicator past its threshold, such as lost carrier lock, a high bit error rate, a sharp signal-to-noise drop, or many undecodable frames. The pattern matches jamming, spoofing, or interference. The shift lead decides whether the flight continues under the lost-link procedure, and the Security Team investigates it as a possible attack on the link. NE-2.8.3.
+    search: >-
+      index=ot sourcetype="kestrel:station:link"
+      | where carrier_lock_lost_s>=5 OR bit_error_rate>=1.0e-5 OR snr_drop_db>=10 OR frame_reject_pct>=2
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen max(carrier_lock_lost_s) AS carrier_lock_lost_s max(bit_error_rate) AS bit_error_rate max(snr_drop_db) AS snr_drop_db max(frame_reject_pct) AS frame_reject_pct
+      BY station tail_number link
+      | table first_seen last_seen station tail_number link carrier_lock_lost_s bit_error_rate snr_drop_db frame_reject_pct
+    severity: high
+    security_domain: network
+    queue: fleet-operations-watch
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [station, tail_number, link]
+    drilldown:
+      name: The station's link health records for the aircraft over the last day
+      search: index=ot sourcetype="kestrel:station:link" station="$station$" tail_number="$tail_number$" earliest=-24h
+
+  - name: Datalink frame failed authentication or was refused as a replay
+    description: An aircraft or a station refused a datalink frame whose authentication tag failed, or that repeated a frame already accepted. Noise does not produce either, so each points to spoofing, tampering, or a station keyed with the wrong key. The Security Team investigates at once with Fleet Operations, and the KMP's supersession procedure applies if a key is suspected. NE-2.8.3.
+    search: >-
+      index=ot sourcetype="kestrel:station:link" (auth_failures>=1 OR replay_rejects>=1)
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen sum(auth_failures) AS auth_failures sum(replay_rejects) AS replay_rejects BY station tail_number link
+      | table first_seen last_seen station tail_number link auth_failures replay_rejects
+    severity: critical
+    security_domain: network
+    queue: fleet-operations-watch
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [station, tail_number, link]
+    drilldown:
+      name: The station's link health records for the aircraft over the last day
+      search: index=ot sourcetype="kestrel:station:link" station="$station$" tail_number="$tail_number$" earliest=-24h

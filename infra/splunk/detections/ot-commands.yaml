@@ -1,0 +1,57 @@
+# Launch and recovery commands the ground segment firewalls refused, alerted, or passed
+# without inspection. NE-2.11.1 to NE-2.11.3, under CMP Sections 8 and 11.
+#
+# infra/network/ot-commands.yaml sets which commands each station role may send, and the
+# ground-segment root builds the C2 rules from it. check_ot_commands.py confirms these
+# searches name each rule the root builds. Every finding goes to the fleet operations
+# watch, which the site's shift lead sees beside the Security Team's on-call analyst, since
+# only operations can judge what a refused command means for a launch or a recovery.
+detections:
+  - name: Unapproved launch and recovery command refused at a ground segment firewall
+    description: A station sent a launch and recovery command its role is not approved to send, a maintenance command outside the maintenance window, a prohibited command, or control traffic toward the IT/OT DMZ, and the firewall refused it. The shift lead confirms the launcher is in a safe state, and the Security Team investigates which host sent it and why. NE-2.11.3.
+    search: >-
+      index=pan sourcetype="pan:traffic" rule IN ("c2-launch-control-unapproved", "deny-control-system-to-dmz")
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen count values(action) AS action values(dvc_name) AS firewall
+      BY rule src_ip dest_ip app
+      | table first_seen last_seen firewall rule src_ip dest_ip app action count
+    severity: high
+    security_domain: network
+    queue: fleet-operations-watch
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [src_ip, dest_ip, app]
+    drilldown:
+      name: Every session between the two hosts over the last day
+      search: index=pan sourcetype="pan:traffic" src_ip="$src_ip$" dest_ip="$dest_ip$" earliest=-24h
+
+  - name: Launch and recovery command under tuning seen at a ground segment firewall
+    description: A station sent a command whose decision waits for the next tuning review, and the firewall allowed it. Fleet Operations and the Security Team record it in that review, which settles whether the command joins a role's allowed set or is blocked. NE-2.11.4.
+    search: >-
+      index=pan sourcetype="pan:traffic" rule="c2-launch-control-tuning"
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen count values(dvc_name) AS firewall BY src_ip dest_ip app
+      | table first_seen last_seen firewall src_ip dest_ip app count
+    severity: medium
+    security_domain: network
+    queue: fleet-operations-watch
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [src_ip, app]
+    drilldown:
+      name: The station's launch and recovery sessions over the last day
+      search: index=pan sourcetype="pan:traffic" src_ip="$src_ip$" rule="c2-launch-control*" earliest=-24h
+
+  - name: Ground segment command inspection fell back to the fixed allow-list
+    description: Launch and recovery traffic passed the C2 conduit as unidentified traffic on the fallback rule, so the firewall did not inspect its commands. Either inspection faulted, its queue overflowed, or the launcher speaks a frame the signatures do not know, such as after a firmware change. Fleet Operations restores inspection, and the Security Team reviews the station's traffic while it lasted. NE-2.11.1.
+    search: >-
+      index=pan sourcetype="pan:traffic" rule="c2-launch-control-fallback"
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen count sum(bytes) AS bytes values(dvc_name) AS firewall BY src_ip dest_ip app
+      | table first_seen last_seen firewall src_ip dest_ip app bytes count
+    severity: high
+    security_domain: network
+    queue: fleet-operations-watch
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [src_ip, dest_ip]
+    drilldown:
+      name: The firewall's sessions on C2 over the last day
+      search: index=pan sourcetype="pan:traffic" src_ip="$src_ip$" rule="c2-launch-control*" earliest=-24h

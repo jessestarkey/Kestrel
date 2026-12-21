@@ -4,7 +4,9 @@ Containment uses the tools that already enforce each boundary. Entra ID and Defe
 
 The Security Team approves before a playbook touches production. The exception is a CSSP run when an incident cannot wait. No playbook touches fleet systems or the operating sites' admission control.
 
-Containment on the fleet is always manual, run by Fleet Operations under the IRP's fleet section. Nothing is contained on an aircraft while it is airborne, and the operations lead approves each action. Cutting a site's conduit also has a time limit, so a site is never isolated longer than its operations can bear.
+Containment on the fleet is always manual, run by Fleet Operations under the IRP's fleet section. Every fleet device is held as prohibited in the containment register, so SOAR's guard refuses it. The fleet containment ratings rate each action by what it would do to a flight, in two states. No action touches a station, its launcher, its datalink, or its aircraft while an aircraft under its control is airborne. On the ground, the operations lead or the shift lead at that site approves each action, and an asset of unknown class always needs approval.
+
+A request reaches the approvers three ways at once: a call on the site's recorded operations line, a post to the fleet operations watch, and a page to the operations lead. If nobody answers within 10 minutes, the action stays held and the incident lead escalates. Fleet Operations then follows the pre-approved manual runbook, which names the safe state each step needs and the degraded mode the site runs in. Cutting a site's conduit lasts 4 hours unless the operations lead and the ISSM renew it.
 
 Once a threat is contained, owning teams eradicate it at the ISSM's direction, rotating every credential it touched through Key Vault and CyberArk. Fleet Operations eradicates only in a maintenance window or after landing. Artifactory blocks a withdrawn model version from being served again. A compromised signing key is revoked and every package signed with it is re-signed, and a lost aircraft's datalink keys are superseded across the fleet.
 

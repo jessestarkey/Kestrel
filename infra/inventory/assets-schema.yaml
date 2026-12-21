@@ -28,6 +28,13 @@ object_types:
   Model:
     source: AI use case intake opens the record, and certification completes it. Artifactory's model registry stores the model itself.
     key: KMOD number
+  # DI-1.2.1 and DI-1.2.2. Found by listening, never by probing. infra/network/ot-sensors.yaml.
+  Ground segment device:
+    source: Nozomi Guardian asset records from each site's passive sensor, with firmware from Fleet Operations' maintenance records where the traffic carries none
+    key: hardware address
+  Aircraft:
+    source: Fleet Operations' fleet records over F22, reconciled when an aircraft's telemetry reaches a station
+    key: tail number
 
 # Application and Model records, first-party and third-party alike, share these fields
 # beyond the required attributes above. AP-4.7, AI-6.7, GV-3.1.4, and GV-4.6.3 write them.

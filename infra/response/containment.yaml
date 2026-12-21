@@ -15,6 +15,10 @@
 #   prohibited  No playbook isolates it, and the manual containment named under instead is used
 # Each entry names the IRP Section 5 row its playbook runs under, for automatic and approval.
 #
+# Fleet assets are always prohibited, so SOAR's guard refuses every one. Their ratings and
+# manual procedures are in fleet-containment.yaml and fleet-runbook.yaml (RS-3.3), and
+# check_fleet_containment.py confirms every fleet device on the bench is listed here.
+#
 # NOTIONAL: KESTREL is fictional. Agreement dates are filled when the board records them.
 
 agreed: 2028-09-30
@@ -172,3 +176,77 @@ assets:
     reason: Isolating one firewall halves the cloud's inspection capacity and drops its sessions
     instead: Add a deny rule for the offending flow to the shared rule base through an emergency change, or drain the firewall from the load balancer if it is itself compromised
     approver: The ISSM, with the Platform Team lead
+
+  # RS-3.3. The fleet devices on the spares bench. Each operating site's devices join
+  # when the fleet integrates in Phase 3.
+  - asset: spare-aircraft-01
+    what: The spare aircraft on the bench
+    owner: Fleet Operations
+    disposition: prohibited
+    reason: No playbook touches a fleet asset, since only operations can judge what containing it does to a flight
+    instead: Fleet Operations runs procedure MC-4 of the manual containment runbook, under the airborne rule in IRP Section 5
+    approver: The operations lead or the shift lead at that site
+
+  - asset: spare-gcs-01
+    what: The spare ground control station
+    owner: Fleet Operations
+    disposition: prohibited
+    reason: No playbook touches a fleet asset, since only operations can judge what containing it does to a flight
+    instead: Fleet Operations runs procedure MC-1 of the manual containment runbook, under the airborne rule in IRP Section 5
+    approver: The operations lead or the shift lead at that site
+
+  - asset: spare-lre-01
+    what: The spare launch and recovery controller
+    owner: Fleet Operations
+    disposition: prohibited
+    reason: No playbook touches a fleet asset, since only operations can judge what containing it does to a flight
+    instead: Fleet Operations runs procedure MC-2 of the manual containment runbook, under the airborne rule in IRP Section 5
+    approver: The operations lead or the shift lead at that site
+
+  - asset: spare-gdt-01
+    what: The spare ground data terminal
+    owner: Fleet Operations
+    disposition: prohibited
+    reason: No playbook touches a fleet asset, since only operations can judge what containing it does to a flight
+    instead: Fleet Operations runs procedure MC-3 of the manual containment runbook, under the airborne rule in IRP Section 5
+    approver: The operations lead or the shift lead at that site
+
+  - asset: bench-sw-01
+    what: The bench switch
+    owner: Fleet Operations
+    disposition: prohibited
+    reason: No playbook touches a fleet asset, since only operations can judge what containing it does to a flight
+    instead: Fleet Operations runs procedure MC-5 of the manual containment runbook, under the airborne rule in IRP Section 5
+    approver: The operations lead or the shift lead at that site
+
+  - asset: bench-gsfw-01
+    what: The bench ground segment firewall
+    owner: Fleet Operations
+    disposition: prohibited
+    reason: No playbook touches a fleet asset, since only operations can judge what containing it does to a flight
+    instead: Fleet Operations runs procedure MC-6 of the manual containment runbook, under the airborne rule in IRP Section 5
+    approver: The operations lead or the shift lead at that site
+
+  - asset: gs-spares-nios-01
+    what: The bench resolver and admission appliance
+    owner: Fleet Operations
+    disposition: prohibited
+    reason: No playbook touches a fleet asset, since only operations can judge what containing it does to a flight
+    instead: Fleet Operations runs procedure MC-8 of the manual containment runbook, under the airborne rule in IRP Section 5
+    approver: The operations lead or the shift lead at that site
+
+  - asset: gs-spares-nios-02
+    what: The second bench resolver and admission appliance
+    owner: Fleet Operations
+    disposition: prohibited
+    reason: No playbook touches a fleet asset, since only operations can judge what containing it does to a flight
+    instead: Fleet Operations runs procedure MC-8 of the manual containment runbook, under the airborne rule in IRP Section 5
+    approver: The operations lead or the shift lead at that site
+
+  - asset: gs-bench-guardian-01
+    what: The bench Guardian sensor
+    owner: Fleet Operations
+    disposition: prohibited
+    reason: No playbook touches a fleet asset, since only operations can judge what containing it does to a flight
+    instead: Fleet Operations runs procedure MC-8 of the manual containment runbook, under the airborne rule in IRP Section 5
+    approver: The operations lead or the shift lead at that site
