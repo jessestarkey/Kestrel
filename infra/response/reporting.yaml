@@ -1,0 +1,147 @@
+# KESTREL's incident reporting obligations, its outside notifications, and how it
+# coordinates with a vendor during an incident. RS-1.6.1 to RS-1.6.3, under IRP Section 3.
+#
+# Each obligation names its authority, what triggers it, its deadline measured from the
+# incident's discovered time, who reports, who approves the report, its template, and
+# its channel. The discovered time is the earliest source finding's time, which the record
+# carries from the moment it opens (automation.yaml), so no deadline is measured from
+# declaration or containment. reporting.py answers which reports a record owes and when.
+# check_reporting.py holds this file to IRP Section 3, the interconnection agreements, the
+# clause library, the supplier register, and the delivery records.
+#
+# NOTIONAL: KESTREL is fictional. The parties' channels and the privacy office's form are
+# recorded from the deliveries cited below, which are notional.
+
+obligations:
+  - obligation: CSSP
+    authority: The CSSP service agreement, KESTREL annex
+    trigger: every-declared
+    trigger_text: Every declared incident
+    deadline_hours: 0
+    deadline_text: At declaration, automatically
+    reports: Jira Service Management
+    approves: None, since it is automatic
+    template: The incident record itself
+    channel: "Jira Service Management's notification to the CSSP's operations center, over F11"
+  - obligation: DoD reporting chain
+    authority: CJCSM 6510.01B
+    trigger: cjcsm-reportable
+    trigger_text: Every reportable event under CJCSM 6510.01B
+    deadline_hours: null
+    deadline_text: The timeline CJCSM 6510.01B sets for its category
+    reports: The CSSP
+    approves: The CSSP
+    template: "The CSSP's own report"
+    channel: "The CSSP's own reporting channel"
+  - obligation: AO
+    authority: The authorization decision and its terms
+    trigger: severity-1-2
+    trigger_text: Severity 1 or 2
+    deadline_hours: {1: 1, 2: 4}
+    deadline_text: 1 hour for severity 1, 4 hours for severity 2
+    reports: The ISSM
+    approves: The ISSM
+    template: AO-Incident-Report-Template
+    channel: Phone, then the AO incident report
+  - obligation: AO
+    authority: The authorization decision and its terms
+    trigger: severity-3-4
+    trigger_text: Severity 3 or 4
+    deadline_hours: null
+    deadline_text: The monthly continuous monitoring report
+    reports: The ISSM
+    approves: The ISSM
+    template: The monthly continuous monitoring report
+    channel: The monthly report
+  - obligation: Partner nations
+    authority: "Each partner nation's memorandum of agreement"
+    trigger: partner-data
+    trigger_text: Partner data affected
+    deadline_hours: 24
+    after: AO
+    deadline_text: 24 hours after the AO is told
+    reports: The foreign disclosure officer
+    approves: The foreign disclosure officer
+    template: "The notice each memorandum of agreement sets"
+    channel: The channel each memorandum of agreement names
+    agreements: [partner-a, partner-b]
+    delivery: evidence/RS-1.6.2/delivery-partner-nations.md
+  - obligation: DoD component privacy office
+    authority: DoD privacy policy, through the component privacy program
+    trigger: personal-information
+    trigger_text: Personal information breached
+    deadline_hours: 1
+    deadline_to: The privacy officer
+    deadline_text: The timelines DoD privacy policy sets, with the privacy officer told within 1 hour
+    reports: The privacy officer
+    approves: The privacy officer, with program counsel
+    template: "The component's breach report"
+    channel: "The component's breach report"
+    delivery: evidence/RS-1.6.1/delivery-component-privacy-office.md
+  - obligation: DC3
+    authority: DFARS 252.204-7012
+    trigger: performer-laptop
+    trigger_text: A performer laptop holding KESTREL source code is involved
+    deadline_hours: 72
+    deadline_text: 72 hours, under DFARS 252.204-7012
+    reports: The performer
+    approves: The performer
+    template: "DC3's incident collection format, on DIBNet"
+    channel: The DIBNet portal
+    # The performer also tells KESTREL within one hour, under its interconnection agreement,
+    # so the incident is declared long before DC3's deadline.
+    kestrel_told_hours: 1
+    delivery: evidence/RS-1.6.1/delivery-performer-dc3.md
+  - obligation: Vendor
+    authority: "The vendor's support agreement and KC-11 or KC-12 in its contract"
+    trigger: vendor-product
+    trigger_text: "The incident involves a vendor's product"
+    deadline_hours: null
+    deadline_text: When the incident lead decides the vendor is needed
+    reports: The ISSM
+    approves: The incident lead, with the PSO for anything beyond the vendor's own product
+    template: The vendor coordination record below
+    channel: "The vendor's support agreement"
+
+# What each audience may be told. RS-1.6.2. Decided in advance with the PSO and program
+# counsel, so nobody decides it under deadline pressure.
+disclosure:
+  - audience: A vendor
+    may_learn: What it needs to fix its product, namely the affected product and version, the indicators that touch it, and the behavior seen
+    never: "CUI about KESTREL's missions, other vendors' products, or anything classified"
+    cleared_by: The PSO and program counsel, in advance, through these rules
+  - audience: A partner nation
+    may_learn: What its memorandum of agreement allows about the data it released or received
+    never: Anything its release terms do not cover, or anything classified
+    cleared_by: The foreign disclosure officer, for each notice
+  - audience: The DoD component privacy office
+    may_learn: The breach report's contents, including the records and people affected
+    never: Anything classified
+    cleared_by: The privacy officer
+  - audience: The press or the public
+    may_learn: Only what the program manager releases
+    never: Anything a responder says on their own
+    cleared_by: "The program office's public affairs officer, before the program manager speaks"
+classified_channel: Nothing classified is disclosed through any KESTREL channel.
+spokesperson: program manager
+
+# Vendor and supply chain incident handling. RS-1.6.3. When the incident lead decides a
+# vendor's product was the entry vector or is otherwise involved, the ISSM opens a vendor
+# coordination record linked to the incident record, and works it with the vendor through
+# these steps. The supplier is named by its ID in tools/suppliers/suppliers.yaml, so the
+# vendor's tier and findings follow the incident.
+vendor_coordination:
+  request_type: Vendor incident coordination
+  opened_by: The ISSM
+  steps:
+    - Confirm the supplier and contract, and read the disclosure rules for a vendor before the first contact
+    - Agree the joint investigation's scope, namely which product versions, logs, and samples each side examines
+    - Exchange indicators and technical findings through the vendor's support agreement, never by personal mail
+    - Agree the eradication or patch timeline, with a date the vendor commits to
+    - Record each exchange and commitment on the coordination record
+    - Close when the fix is verified under Exploited-Vulnerability Closure Verification, and enter a supplier finding in the supplier register
+  record_fields: [incident, supplier, contract, scope, indicators_shared, patch_commitment, commitment_date, verified, supplier_finding]
+  # A vendor that misses its committed date is escalated to the contracting officer.
+  missed_commitment: The ISSM tells the contracting officer and the program manager, and the incident lead decides interim containment
+  # Coordination records, once any is opened. Each follows record_fields.
+  records: []

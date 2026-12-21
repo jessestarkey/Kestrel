@@ -1,0 +1,146 @@
+# How a declared incident reaches the people who must act on it. RS-1.5.1, RS-1.5.2, and
+# RS-2.5.3, under IRP Sections 1 and 2.
+#
+# The path has three legs. Splunk Enterprise Security sends each finding to Splunk SOAR
+# through the Send to SOAR action (automation.yaml). SOAR's declare step opens or joins
+# the incident record in Jira Service Management through its REST API, one call per event,
+# and never by mail. SOAR's notify step then pages the route the record's severity selects,
+# through the paging service over F29, with only the record's key and its severity.
+#
+# Only the security monitoring platform in the data center calls the paging service, which
+# is the one source rule f29-paging admits. A page therefore still goes out when the
+# service desk or the circuits to the cloud are down. When the record cannot be opened,
+# SOAR pages at once with its own container ID as a provisional incident ID, and the record
+# picks up that ID when the service desk returns. page.py builds every page and refuses any
+# other content. check_notification.py holds this file to the team register, the severity
+# model, IRP Section 2, the rule base, and the paging service's agreement.
+#
+# NOTIONAL: the paging service is notional, so its request fields, rotation names, and
+# escalation policy names are what the live service is configured with from this file.
+
+# The channels a responder or stakeholder is reached on. Each binds to the rotations or
+# roles it serves. A page is acknowledged in the paging service, and an unanswered page is
+# re-sent and escalated there, so every paging channel has acknowledgment on.
+channels:
+  page:
+    service: The paging service
+    reaches: [security-primary, security-backup, security-escalation, team-leads]
+    acknowledgment: required
+    content: incident-id-and-severity
+  sms:
+    service: The paging service, as the second delivery of each page
+    reaches: [security-primary, security-backup, security-escalation, team-leads]
+    acknowledgment: required
+    content: incident-id-and-severity
+  voice:
+    service: "The paging service's voice call, when a page is unacknowledged for half its window"
+    reaches: [security-primary, security-backup, security-escalation]
+    acknowledgment: required
+    content: incident-id-and-severity
+  mail:
+    service: The Security Team's role address, from Jira Service Management
+    reaches: [security-team-role-address]
+    acknowledgment: none
+    # Mail carries the record's link, never its details, and is never the only channel.
+    content: record-link
+  cssp:
+    service: "Jira Service Management's notification to the CSSP's operations center, over F11"
+    reaches: [cssp-operations-center]
+    acknowledgment: The CSSP's ticket number, returned onto the record
+    content: record-summary
+  secure-phone:
+    service: "The secure phone to the CSSP's operations center, and from it to the on-call analyst"
+    reaches: [cssp-operations-center, security-primary]
+    acknowledgment: verbal, recorded on the record afterwards
+    content: verbal
+
+# The rotations and role groups the paging service holds. The Security Team rotations
+# come from team.yaml. Each team lead route pages the lead of the team that owns the asset,
+# from the record's team field, which enrichment fills from Assets.
+rotations:
+  security-primary: { from: team.yaml on_call.primary }
+  security-backup: { from: team.yaml on_call.backup }
+  security-escalation: { from: team.yaml on_call.escalation }
+  team-leads:
+    Platform Team: Owen Pritchard
+    IT Operations: The IT Operations lead
+    Data Team: The Data Team lead
+    ML Team: Ingrid Solberg
+    Fleet Operations: The Fleet Operations operations lead
+    Security Team: Marcus Oyelaran
+
+# The route each severity selects. RS-2.5.3. targets are paged at once, in parallel. A
+# target that does not acknowledge within ack_minutes is paged again and the route
+# escalates to the next step, with no one deciding each time. Severity 3 pages only in
+# business hours, and a severity 3 record raised overnight waits in the triage queue for
+# the morning unless the CSSP asks for a page. Severity 4 pages no one.
+routes:
+  1:
+    ack_minutes: 15
+    hours: any
+    targets: [security-primary, security-backup, security-escalation, team-leads]
+    cssp: at declaration
+    then:
+      - { after_minutes: 15, page: [security-primary, security-backup, security-escalation], add: [Program manager] }
+      - { after_minutes: 30, call: cssp-operations-center, to_reach: security-primary }
+  2:
+    ack_minutes: 30
+    hours: any
+    targets: [security-primary, security-escalation, team-leads]
+    cssp: at declaration
+    then:
+      - { after_minutes: 30, page: [security-primary, security-escalation], add: [security-backup] }
+      - { after_minutes: 60, call: cssp-operations-center, to_reach: security-primary }
+  3:
+    ack_minutes: 240
+    hours: business
+    targets: [security-primary]
+    cssp: at declaration
+    then:
+      - { after_minutes: 240, page: [security-primary], add: [security-backup] }
+  4:
+    ack_minutes: null
+    hours: none
+    targets: []
+    queue: Security Team queue
+    cssp: at declaration
+
+# What a page may carry. Only the record's key and its severity leave KESTREL, under KC-90
+# in the paging service's contract and the agreement's information line. page.py enforces
+# it. routing_key selects the route in the paging service and dedup_key stops a repeat
+# from paging twice, and both are built from the same two values.
+page:
+  fields: [incident, severity, routing_key, dedup_key]
+  # The incident record's key, as remote-access.yaml's session records cite it.
+  incident_pattern: 'INC-\d{4}-\d{4}'
+  routing_key: kestrel-sev{severity}
+  dedup_key: "{incident}"
+  summary: KESTREL {incident} severity {severity}
+  provisional_prefix: SOAR-
+
+# The integration. RS-1.5.2. Each leg says how the event moves, and what happens when the
+# next system is down.
+integration:
+  - leg: Enterprise Security to SOAR
+    how: The Send to SOAR adaptive response action, under automation.yaml
+    by_mail: false
+  - leg: SOAR to Jira Service Management
+    how: "SOAR's declare step creates or updates the record through Jira Service Management's REST API, under the jira identity in infra/splunk/playbooks.yaml"
+    by_mail: false
+    # Mail intake is off on the Security Incidents queue, so no incident is opened by mail.
+    mail_intake: disabled
+    on_failure: Page at once with the SOAR container ID as a provisional incident ID, retry the record every 5 minutes, and log each failure for the handoff detection
+  - leg: SOAR to the paging service
+    how: "SOAR's notify step posts the page to the paging service's API over F29, from the data center's security monitoring segment"
+    by_mail: false
+    rule: f29-paging
+    on_failure: "Log the failure for the paging detection, and the CSSP's watch officer calls the on-call analyst on the secure phone"
+  - leg: Jira Service Management to the CSSP
+    how: "Jira Service Management's notification to the CSSP's operations center at declaration, under the CSSP agreement's reporting terms"
+    by_mail: false
+    on_failure: The on-call analyst calls the CSSP's operations center on the secure phone
+
+# The detections that watch the path. Each lives in infra/splunk/detections/incident-notification.yaml.
+detections:
+  - Incident handoff to the service desk failing
+  - Pages not reaching the paging service

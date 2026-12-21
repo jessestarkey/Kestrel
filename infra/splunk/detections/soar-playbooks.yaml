@@ -1,0 +1,38 @@
+# The containment playbooks' own record. RS-3.1.2 and RS-3.1.3, under
+# infra/splunk/playbooks.yaml.
+#
+# Every playbook step writes one soar_step event to the app index, beside its comment on
+# the incident record. The Security Team writes a containment_review event when it reviews
+# or reverses a CSSP run. These detections find a CSSP run nobody reviewed, and an action
+# that ran without the approval its class requires.
+detections:
+  - name: CSSP containment run not reviewed by the next business day
+    description: The CSSP ran a containment playbook under its own authority, and the Security Team has not reviewed or reversed the run within a day. The triage analyst reviews it with the incident lead and records the review on the incident record. RS-3.1.3.
+    search: >-
+      index=app sourcetype="kestrel:app" ((event=soar_step run_by="KESTREL CSSP Containment Operators" result=ran) OR event=containment_review) earliest=-7d
+      | stats min(eval(if(event="soar_step", _time, null()))) AS first_run values(eval(if(event="containment_review", reviewer, null()))) AS reviewer values(playbook) AS playbook BY container
+      | where isnotnull(first_run) AND isnull(reviewer) AND first_run < relative_time(now(), "-24h")
+    severity: medium
+    security_domain: audit
+    schedule: "0 * * * *"
+    earliest: -7d
+    suppress_fields: [container]
+    drilldown:
+      name: Every step of the run and any review of it
+      search: index=app sourcetype="kestrel:app" (event=soar_step OR event=containment_review) container="$container$" earliest=-7d
+
+  - name: Containment action ran without its approval
+    description: A playbook step whose class requires approval ran with no approver recorded, so the approval rule in playbooks.yaml was bypassed. The ISSM reviews the run and the playbook version that allowed it. RS-3.1.3.
+    search: >-
+      index=app sourcetype="kestrel:app" event=soar_step result=ran class=high
+      | where isnull(approver) OR approver="" OR decision!="approved"
+      | where run_by!="KESTREL CSSP Containment Operators"
+      | stats count AS steps values(action) AS actions values(target) AS targets BY container playbook
+    severity: high
+    security_domain: audit
+    schedule: "*/15 * * * *"
+    earliest: -20m
+    suppress_fields: [container, playbook]
+    drilldown:
+      name: The run's steps
+      search: index=app sourcetype="kestrel:app" event=soar_step container="$container$" earliest=-24h

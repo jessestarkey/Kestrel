@@ -1,0 +1,184 @@
+# KESTREL's incident response team, its training, and its resourcing. RS-1.2.1 to
+# RS-1.2.4, under IRP Section 1.
+#
+# This register is the data behind IRP Section 1. It names every response role, who
+# holds it, and the authority it carries, then the on-call rotation, the escalation tiers,
+# and which responders can be admitted to each facility. The training section sets the
+# response modules each role takes before it joins the rotation, and the resourcing section
+# records what the program manager funds. check_team.py holds this file to IRP Section 1,
+# the appointment register, the identity baseline, the training register, the runbooks,
+# and the paging routes in notification.yaml.
+#
+# NOTIONAL: KESTREL is fictional. The four security analysts are invented names, and the
+# staffing and budget figures are invented to show what the register holds.
+
+# Every role in IRP Section 1's table, by its first cell. holder names the team or the
+# appointed official, and authority is the decision the role may take on its own.
+roles:
+  - role: Incident lead
+    holder: The ISSM, or an ISSO the ISSM names
+    authority: Declares and closes incidents, sets severity, directs containment and eradication, and makes every report to the AO
+    decides: [declare, close, severity, containment, eradication, ao-report]
+  - role: Investigators
+    holder: The ISSOs and security analysts
+    authority: Investigate in Splunk Enterprise Security, collect evidence, and run approved playbooks
+    decides: [investigate, collect-evidence, run-approved-playbook]
+  - role: Around-the-clock containment
+    holder: The CSSP
+    authority: Runs the pre-approved containment playbooks when an incident cannot wait for the Security Team, and holds no administrative role
+    decides: [run-preapproved-playbook]
+  - role: System owners
+    holder: The Platform Team, IT Operations, the Data Team, and Fleet Operations
+    authority: Carry out containment and eradication on their own systems at the incident lead's direction
+    decides: []
+  - role: Model owner
+    holder: The ML Team
+    authority: Accountable for any model implicated in an incident, including withdrawing a model version
+    decides: [withdraw-model-version]
+  - role: Use case owner
+    holder: The team that sponsors the use case
+    authority: Decides whether a use case keeps running, including the mission-planning agent and the coding agent
+    decides: [use-case-continues]
+  - role: Flight authority
+    holder: "Fleet Operations' operations lead, or the shift lead at the operating site"
+    authority: Approves any action that touches a station, launch equipment, or a datalink, under Section 5
+    decides: [fleet-action]
+  - role: Shutdown authority
+    holder: The program manager
+    authority: "Approves taking a mission service offline, on the incident lead's recommendation"
+    decides: [take-mission-service-offline]
+
+# The Security Team's responders. The ISSM and the ISSOs come from the appointment
+# register, so a new appointment must appear here before the person leads an incident.
+# Analysts are members of the security-analyst bundle. on_call says whether the person
+# stands the primary rotation, the backup rotation, or neither.
+responders:
+  - { name: Marcus Oyelaran, role: ISSM, appointment: APPT-2026-001, on_call: escalation, admitted: [il5-cloud, data-center, alternate-site, operating-site-1, operating-site-2] }
+  - { name: Priya Raman, role: ISSO, appointment: APPT-2027-001, on_call: backup, admitted: [il5-cloud, data-center] }
+  - { name: Tomás Herrera, role: ISSO, appointment: APPT-2027-002, on_call: backup, admitted: [il5-cloud, data-center, alternate-site] }
+  - { name: Kendra Voss, role: ISSO, appointment: APPT-2027-003, on_call: backup, admitted: [il5-cloud, data-center, operating-site-1, operating-site-2] }
+  - { name: Darius Mensah, role: Security analyst, bundle: security-analyst, on_call: primary, admitted: [il5-cloud, data-center, alternate-site] }
+  - { name: Helen Aguirre, role: Security analyst, bundle: security-analyst, on_call: primary, admitted: [il5-cloud, data-center] }
+  - { name: Wen Li, role: Security analyst, bundle: security-analyst, on_call: primary, admitted: [il5-cloud, data-center, operating-site-1] }
+  - { name: Samir Haddad, role: Security analyst, bundle: security-analyst, on_call: primary, admitted: [il5-cloud, data-center, operating-site-2] }
+
+# The facilities a responder may have to work in. A responder who cannot be admitted to a
+# facility cannot be sent there, so each needs at least min_admitted people from the
+# Security Team. Work in the IL5 cloud runs remotely, from a privileged access workstation
+# or the VDI, so every responder counts there. Fleet Operations also acts at the operating
+# sites, under IRP Section 5, which is why one Security Team member there is enough.
+facilities:
+  il5-cloud: { name: The IL5 cloud, admission: Remote, through a privileged access workstation or the VDI, min_admitted: 4 }
+  data-center: { name: The mission data center, admission: The data center access list the PSO keeps, min_admitted: 4 }
+  alternate-site: { name: The alternate site, admission: "The parent organization facility's access list, under its facility agreement", min_admitted: 2 }
+  operating-site-1: { name: Operating site 1, admission: "The site's access roster, which Fleet Operations sponsors", min_admitted: 2 }
+  operating-site-2: { name: Operating site 2, admission: "The site's access roster, which Fleet Operations sponsors", min_admitted: 2 }
+
+# On-call coverage. The primary rotation runs weekly among the analysts. The backup
+# rotation runs among the ISSOs, and the ISSM is the next step. The paging service holds
+# these rotations, and notification.yaml binds each severity's route to them.
+on_call:
+  primary: { rotation: security-primary, members: primary, length_days: 7, handover: Monday 08:00 local, coverage: Around the clock }
+  backup: { rotation: security-backup, members: backup, length_days: 7, handover: Monday 08:00 local, coverage: Around the clock }
+  escalation: { rotation: security-escalation, members: escalation, coverage: Around the clock }
+  # A rotation needs this many members, so no one stands it more than one week in this many.
+  min_members: { primary: 4, backup: 3 }
+  # The CSSP monitors around the clock and covers the minutes before the analyst answers.
+  covered_meanwhile_by: The CSSP
+
+# The escalation path between the roles. Each step names who is reached next and when.
+escalation:
+  - { from: On-call security analyst, to: On-call ISSO, when: The analyst does not acknowledge within the severity's window, or asks for help }
+  - { from: On-call ISSO, to: ISSM, when: The ISSO does not acknowledge within the severity's window, or the incident is severity 1 or 2 }
+  - { from: ISSM, to: Program manager, when: Taking a mission service offline is recommended, or a severity 1 incident is unacknowledged after two windows }
+  - { from: ISSM, to: AI/ML Governance Review Board, when: An AI incident reaches the board threshold below }
+  - { from: Incident lead, to: Flight authority, when: Any action touches a station, launch equipment, a datalink, or an aircraft }
+
+# AI incidents. RS-1.2.3. The model owner is accountable for the model, and the use case
+# owner for whether the use case keeps running. Retiring, retraining, or narrowing a model
+# is the AI/ML Governance Review Board's decision, not the incident lead's, so an AI
+# incident at or above the threshold reaches the board.
+ai_escalation:
+  model_owner: The ML Team, through the ML lead, Ingrid Solberg
+  use_case_owner: The team that sponsors the use case
+  board: AI/ML Governance Review Board
+  # Severities, from severity.yaml, that send an AI incident to the board.
+  board_at_severities: [1, 2]
+  board_within: 1 business day
+  board_decides: [Whether the use case keeps running, Whether its certification stands, Whether the model is retrained, narrowed, or retired]
+  # External reporting an AI incident adds beyond IRP Section 3. Each names the Section 3
+  # obligation it triggers, so no AI incident carries a reporting duty of its own.
+  external_triggers:
+    - { when: A model output exposes personal information, obligation: DoD component privacy office }
+    - { when: A model output or a model release reaches a partner nation outside its release terms, obligation: Partner nations }
+    - { when: The foundation model provider reports a compromise of the deployment KESTREL uses, obligation: Vendor }
+
+# Training. RS-1.2.2. Every responder takes the module for their role before joining a
+# rotation, and again each year. The modules are delivered through the Security Roles at
+# KESTREL curriculum in infra/identity/training.yaml, whose completion gates the
+# security-analyst bundle and whose lapse suspends the person's accounts. Each module runs
+# as simulated incidents in the exercise environment.
+training:
+  curriculum: security-operations
+  cycle_months: 12
+  before: on-call
+  environment:
+    name: The exercise environment
+    where: The Platform Dev/Test spoke and the KESTREL Non-Production device group, with Splunk SOAR containers labelled kestrel_exercise
+    # Exercise containers never page a real rotation. The page goes to the trainee alone.
+    pages: trainee only
+  # A module is revised whenever a runbook it uses is revised, so it carries the runbook
+  # versions it was last aligned with. check_team.py fails a module older than its runbooks.
+  modules:
+    - id: TM-01
+      title: Leading an incident
+      roles: [ISSM, ISSO]
+      covers: [declaring and closing, setting and overriding severity, the reporting deadlines in IRP Section 3, approving playbook actions, handing over between shifts]
+      runbooks: [CR-03, AR-07]
+      aligned_irp_version: "1.9"
+      simulated: An AI agent chains tool calls into a cloud subscription it was not granted, under a severity 2 deadline
+    - id: TM-02
+      title: Triage and investigation on call
+      roles: [ISSO, Security analyst]
+      covers: [acknowledging a page, confirming or closing a record, the investigation workbench and its query sets, exporting evidence with its hash, approving a containment request]
+      runbooks: [CR-01, CR-02, CR-05]
+      aligned_irp_version: "1.9"
+      simulated: An exposed storage service found at 02:00, worked from the page to containment approval
+    - id: TM-03
+      title: AI incidents
+      roles: [ISSM, ISSO, Security analyst]
+      covers: [the AI incident types and their severities, finding every deployment of a model version, the model owner and the governance board]
+      runbooks: [AR-01, AR-02, AR-04, AR-05]
+      aligned_irp_version: "1.9"
+      simulated: A prompt injection in a retrieved report that exposes personal information in an answer
+    - id: TM-04
+      title: Fleet incidents
+      roles: [ISSM, ISSO, Security analyst]
+      covers: [the airborne rule, reaching the flight authority, the manual containment runbook, evidence that waits for landing]
+      runbooks: [AR-08, AR-10]
+      aligned_irp_version: "1.9"
+      simulated: A station's model fails its hash check with an aircraft airborne, run by discussion and on the simulator only
+  # Changes that revise the modules before the next yearly cycle.
+  revise_when: [A runbook a module uses is revised, IRP Section 2 or 3 changes a severity or a deadline, A playbook changes what responders approve]
+
+# Resourcing. RS-1.2.4. The staffing the coverage above needs, and the tooling the
+# runbooks assume. The program manager endorses this as a standing commitment, reviewed
+# with the IRP each year rather than granted once.
+resourcing:
+  staffing:
+    isso: 3
+    security_analyst: 4
+    # The primary rotation needs four analysts so each stands one week in four, and the
+    # backup rotation needs three ISSOs. A departure below these numbers is a revision
+    # trigger for the IRP.
+  tooling:
+    - { item: The CSSP service agreement and its containment amendment, contract: C31, funding: FY28 and FY29 O&M, platform and security operations }
+    - { item: Splunk Enterprise Security and Splunk SOAR, contract: C06, funding: FY28 and FY29 O&M, platform and security operations }
+    - { item: Jira Service Management, contract: C03, funding: FY28 and FY29 O&M, platform and security operations }
+    - { item: The paging service, contract: C33, funding: FY28 and FY29 O&M, platform and security operations }
+  endorsement:
+    by: Dana Whitfield, program manager
+    kind: standing
+    endorsed: DATE-PENDING
+    decision: CCB-PENDING
+    review: annual, with the IRP

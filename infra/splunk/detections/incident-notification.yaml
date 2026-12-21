@@ -1,0 +1,37 @@
+# The path a declared incident takes to the people who act on it. RS-1.5.2, under
+# infra/response/notification.yaml.
+#
+# Splunk SOAR writes one event to the app index through the HTTP Event Collector for each
+# call to Jira Service Management and each page it sends, with its result. A failed call
+# is the only sign that a record or a page did not go out, so each detection counts the
+# failures and names the container they belong to.
+detections:
+  - name: Incident handoff to the service desk failing
+    description: Splunk SOAR could not open or update an incident record in Jira Service Management, so the incident was paged under its provisional SOAR container ID. The on-call analyst works the incident from SOAR, and IT Operations restores the service desk. RS-1.5.2.
+    search: >-
+      index=app sourcetype="kestrel:app" event=jsm_handoff result=failed
+      | stats count AS failures min(_time) AS first_failure values(container) AS containers BY playbook
+      | where failures >= 1
+    severity: high
+    security_domain: audit
+    schedule: "*/5 * * * *"
+    earliest: -10m
+    suppress_fields: [playbook]
+    drilldown:
+      name: The service desk calls Splunk SOAR made over the last day
+      search: index=app sourcetype="kestrel:app" event=jsm_handoff playbook="$playbook$" earliest=-24h
+
+  - name: Pages not reaching the paging service
+    description: Splunk SOAR could not deliver a page to the paging service over F29. The CSSP sees this finding through the forwarded telemetry, and its watch officer calls the on-call analyst on the secure phone until pages flow again. RS-1.5.2.
+    search: >-
+      index=app sourcetype="kestrel:app" event=page_sent result=failed
+      | stats count AS failures values(incident) AS incidents values(severity) AS severities BY routing_key
+      | where failures >= 1
+    severity: critical
+    security_domain: audit
+    schedule: "*/5 * * * *"
+    earliest: -10m
+    suppress_fields: [routing_key]
+    drilldown:
+      name: The pages Splunk SOAR sent over the last day
+      search: index=app sourcetype="kestrel:app" event=page_sent routing_key="$routing_key$" earliest=-24h

@@ -1,0 +1,130 @@
+# KESTREL's Splunk SOAR containment playbooks. RS-3.1.1 to RS-3.1.3, under IRP Section 5.
+#
+# The triage playbooks in automation.yaml act before an analyst reads a finding, and take
+# no action that changes a system. The playbooks here carry out the response a runbook
+# decides. Each one automates the SOAR steps of one runbook in
+# infra/response/runbooks.yaml, in the runbook's order, and is versioned with the IRP
+# version the runbook was last reviewed against. A runbook revision therefore fails the
+# check until its playbook is revised with it. Every step writes its result back to the
+# incident record, and every action that changes a system passes the approval rule below
+# before it runs. check_playbooks.py holds this file to the runbooks, the action catalog in
+# threat-protection.yaml, IRP Section 5, the identity baseline, and the guards.
+#
+# NOTIONAL: the playbooks are built in Splunk SOAR's playbook editor from these entries
+# and exported to the kestrel-containment repository. Their behavior is confirmed in the
+# exercise environment before each version is activated.
+
+soar:
+  server: kestrel-soar
+  # The repository the Containment Operator role may run and nothing else (roles.yaml).
+  repository: kestrel-containment
+  run_by: [KESTREL Containment Operators, KESTREL CSSP Containment Operators]
+  # A playbook starts from the incident's SOAR container, which carries the record's key.
+  # SOAR's own containers for exercises carry the kestrel_exercise label and run only in
+  # the exercise environment.
+  starts_from: The incident's container, joined to the record by the triage playbooks
+  exercise_label: kestrel_exercise
+
+# The SOAR actions a playbook may take, each with the platform it calls, the identity it
+# calls with, and the IRP Section 5 row it runs under. Actions come from the catalog in
+# infra/response/threat-protection.yaml, plus host isolation, which DI-5.5.4 owns in
+# infra/endpoint/response.yaml.
+actions:
+  incident-enrich: { platform: jira, irp_row: "Enrich an alert, open a ticket, or send a notification" }
+  dfc-alert-state: { platform: azure, irp_row: "Enrich an alert, open a ticket, or send a notification" }
+  disk-snapshot: { platform: azure, irp_row: "Enrich an alert, open a ticket, or send a notification" }
+  workload-quarantine: { platform: panorama, irp_row: Move a cloud workload into a Panorama quarantine policy, guard: infra/response/workload_guard.py }
+  account-disable: { platform: entra, irp_row: Disable an account and revoke its sessions in Entra ID and Defender XDR, guard: infra/response/identity_guard.py }
+  identity-suspend: { platform: entra, irp_row: Suspend a workload or AI agent identity, guard: infra/response/identity_guard.py }
+  host-isolate: { platform: defender-xdr, irp_row: [Isolate a host outside production with Defender XDR, Isolate a production host with Defender XDR], guard: infra/endpoint/isolation_guard.py }
+
+# The identities SOAR calls each platform with. Each holds only what its actions need, and
+# left_out names what a broader grant would have carried. None reaches a break-glass
+# account, a Tier 0 object, or a fleet system.
+identities:
+  jira:
+    holder: "The Splunk SOAR Jira app's asset, with a Jira Service Management account local to the service desk"
+    may: Create, update, and comment on requests in the Security Incidents and Security Triage queues
+    left_out: [Jira administration, other projects and queues, Assets schema changes]
+  azure:
+    holder: A managed identity on the SOAR server, from the data center's Azure Arc enrollment
+    may: Read and update Defender for Cloud alerts, and create snapshots in the evidence subscription
+    roles: [Security Admin on the hub and every spoke, Disk Snapshot Contributor on the evidence resource group]
+    left_out: [Contributor, Owner, User Access Administrator]
+  panorama:
+    holder: A Panorama administrator account for SOAR, under an admin role profile
+    may: Add and remove an address in the quarantine dynamic address group by tag, through the XML API
+    left_out: [Commit or push of any policy, rule edits, device configuration]
+  entra:
+    holder: KESTREL SOAR Identity Containment, an application registration
+    permissions: [User.Read.All, User.EnableDisableAccount.All, User.RevokeSessions.All, Application.ReadWrite.OwnedBy]
+    # Application.ReadWrite.OwnedBy reaches only the service principals this app owns, so
+    # only workload and agent identities made suspendable by naming it as owner can be
+    # suspended. Tier 0 identities are never given that owner.
+    left_out: [User.ReadWrite.All, Application.ReadWrite.All, Directory.ReadWrite.All, Policy.ReadWrite.ConditionalAccess, RoleManagement.ReadWrite.Directory]
+  defender-xdr:
+    holder: KESTREL SOAR Endpoint Containment, from infra/endpoint/response.yaml
+    permissions: [Machine.Read.All, Machine.Isolate]
+    left_out: [Machine.LiveResponse, Machine.Offboard, Machine.CollectForensics]
+
+# Objects no playbook may act on, whatever the action. The guards refuse them before the
+# playbook calls the platform.
+never:
+  - Break-glass accounts, from infra/identity/break-glass.yaml
+  - Tier 0 accounts and hosts, from the Tier 0 account group and device group
+  - Fleet and ground segment systems, which containment.yaml marks prohibited
+  - The SOAR identities themselves
+
+# How each action is approved before it runs. RS-3.1.3. The class is set by the target's
+# asset class and the action's consequence, not by the action's name, so the same isolation
+# runs unattended outside production and waits for approval in production.
+approval:
+  classes:
+    none: { runs: unattended, note: Changes no system }
+    low: { runs: unattended, applies_to: The KESTREL Non-Production device group, note: Isolation outside production only }
+    high: { runs: approval }
+    prohibited: { runs: refused, note: Responders use the manual containment the containment register names }
+  approvers: [The on-call ISSO, The ISSM]
+  # Minutes the approver has to decide, by severity. The request carries the incident
+  # record, the action, the target, and its containment disposition.
+  deadline_minutes: {1: 15, 2: 60, 3: 60, 4: 60}
+  # What happens when nobody decides in time. The action stays held, unless the CSSP judges
+  # the incident cannot wait and runs the playbook under its own authority.
+  on_timeout: held
+  cssp_override:
+    allowed: true
+    pages: The Security Team, at once, through the severity 1 route in notification.yaml
+    review_by: next business day
+    review_detection: CSSP containment run not reviewed by the next business day
+  # The record of each decision, written before the action runs.
+  decision_fields: [approver, decision, decided_at, reason]
+
+# What every step writes back to the incident record, as an internal comment, so every
+# automated action can be reconstructed from the record alone. RS-3.1.2.
+writeback:
+  to: Jira Service Management, on the incident record the container carries
+  when: After every step, whether it ran, waited, or was refused
+  fields: [playbook, playbook_version, step, action, class, target, run_by, decision, approver, result, started, finished]
+  # SOAR also writes each step to the app index, which the review detection reads.
+  splunk_event: soar_step
+
+# The trigger side. Findings reach SOAR through the Send to SOAR action in automation.yaml,
+# so a playbook here starts from a container a correlated finding raised. RS-3.1.2.
+trigger:
+  from: automation.yaml soar
+  container_key: kestrel_incident
+
+# The playbooks. Each runs its runbook's SOAR steps in order. version rises by one with
+# each change, and irp_version is the runbook's.
+playbooks:
+  - { id: PB-CR-01, runbook: CR-01, version: 1, irp_version: "1.4", steps: [incident-enrich, dfc-alert-state, dfc-alert-state] }
+  - { id: PB-CR-02, runbook: CR-02, version: 1, irp_version: "1.4", steps: [incident-enrich, identity-suspend, dfc-alert-state] }
+  - { id: PB-CR-03, runbook: CR-03, version: 1, irp_version: "1.4", steps: [incident-enrich, account-disable, identity-suspend, dfc-alert-state] }
+  - { id: PB-CR-04, runbook: CR-04, version: 1, irp_version: "1.4", steps: [incident-enrich, disk-snapshot, workload-quarantine, dfc-alert-state] }
+  - { id: PB-CR-05, runbook: CR-05, version: 1, irp_version: "1.4", steps: [incident-enrich, identity-suspend, dfc-alert-state] }
+  - { id: PB-AR-03, runbook: AR-03, version: 1, irp_version: "1.4", steps: [account-disable] }
+  - { id: PB-AR-04, runbook: AR-04, version: 1, irp_version: "1.4", steps: [identity-suspend] }
+  - { id: PB-AR-07, runbook: AR-07, version: 1, irp_version: "1.4", steps: [identity-suspend] }
+  - { id: PB-AR-09, runbook: AR-09, version: 1, irp_version: "1.4", steps: [identity-suspend] }
+  # Host isolation is not a runbook step, so it has its own playbook under DI-5.5.4.
+  - { id: PB-HOST-ISOLATE, owner: DI-5.5.4, version: 1, steps: [incident-enrich, host-isolate] }

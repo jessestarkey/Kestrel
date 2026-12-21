@@ -1,0 +1,129 @@
+# KESTREL's incident severity model and its AI incident taxonomy. RS-2.5.1 and RS-2.5.2,
+# under IRP Section 2.
+#
+# Severity is a function of five inputs. Four of them each set a floor: what happened to
+# the asset, the data at risk, the incident's scope, and any effect on an aircraft. An AI
+# incident adds a fifth floor from its type. The most severe floor wins. Confidence then
+# applies, so an unconfirmed detection is scored one level lower until it is confirmed.
+# Severity 1 is the most severe. severity.py computes the result, and the Splunk SOAR
+# declare step calls it as a custom function, so every record is scored the same way
+# whoever is on shift. check_severity.py holds this file to IRP Section 2, the
+# criticality register, and the AI runbooks.
+#
+# NOTIONAL: the Jira Service Management field names are what the Security Incidents
+# queue would carry. Their configuration is confirmed on the live service desk.
+
+tiers: [1, 2, 3, 4]
+
+inputs:
+  # What happened to the asset. A confirmed compromise takes the floor its mission
+  # criticality sets, from the asset's tag in Assets (infra/inventory/criticality.yaml).
+  # An asset with no tag is treated as mission-essential, as automation.yaml's enrichment does.
+  event:
+    compromise:
+      mission-critical: 1
+      mission-essential: 2
+      mission-support: 3
+      administrative: 3
+    blocked: 3
+    policy-violation: 4
+  # The most sensitive data the incident confirms was lost or exposed.
+  data:
+    personal-information-lost: 1
+    partner-data-lost: 1
+    cui-exposed: 2
+    none: 4
+  # How far the incident reaches. More than one owning team's systems, or the identity
+  # provider, means the response needs several teams at once.
+  scope:
+    one-asset: 4
+    one-team: 3
+    several-teams: 2
+    identity-provider: 2
+  # Whether the incident can affect an aircraft in flight or its flight control.
+  aircraft:
+    can-affect-airborne: 1
+    none: 4
+
+# Confidence. A detection the analyst has not confirmed scores one level lower, never
+# below 4, so a high-impact guess is not paged like a high-impact certainty.
+confidence:
+  confirmed: 0
+  unconfirmed: 1
+
+# Who may change a computed severity. The reason is a required field on the record.
+override:
+  raise: Any responder
+  lower: The incident lead
+  reason_field: Severity override reason
+
+# The fields the Security Incidents queue carries for the model. The record keeps every
+# input, so anyone can see how a severity was reached.
+record_fields:
+  severity: Severity
+  inputs: Severity inputs
+  computed: Computed severity
+  ai_type: AI incident type
+  reason: Severity override reason
+
+# AI incident types. RS-2.5.2. Each type names the outcome that detects it, the runbook
+# that answers it, its usual severity, and any condition that makes it more severe. The
+# AI incident type field in the Security Incidents queue lists these types, so an
+# AI-flagged record is classified the same way on every shift. The type list and the
+# severities match IRP Section 2's AI table.
+ai_types:
+  - type: Training data poisoning
+    detected_by: [Data Poisoning Prevention and Detection]
+    runbook: AR-01
+    severity: 2
+    raised_if: { fielded: 1 }
+    irp_text: 2, or 1 if the model is fielded
+  - type: Prompt injection
+    detected_by: [Input Validation, Retrieval-Augmented Generation (RAG) and Vector Store Security]
+    runbook: AR-02
+    severity: 2
+    irp_text: "2"
+  - type: Jailbreak abuse
+    detected_by: [Production Abuse Monitoring]
+    runbook: AR-03
+    severity: 3
+    raised_if: { beyond_need_to_know: 2 }
+    irp_text: "3, or 2 if data leaves the user's need to know"
+  - type: Model theft
+    detected_by: [Extraction Abuse Monitoring]
+    runbook: AR-04
+    severity: 2
+    raised_if: { onboard: 1 }
+    irp_text: 1 for an onboard model, 2 otherwise
+  - type: Personal information in model output
+    detected_by: [Inference-Time PII Handling, Output Validation]
+    runbook: AR-05
+    severity: 1
+    irp_text: "1"
+  - type: Concept drift by an adversary
+    detected_by: [Model Drift Detection and Alerting]
+    runbook: AR-06
+    severity: 2
+    irp_text: "2"
+  - type: AI agent misuse
+    detected_by: [Agentic AI Tool-Call and Action Logging, Agentic Tool-Call/Action Output Validation]
+    runbook: AR-07
+    severity: 2
+    raised_if: { touches_flight: 1 }
+    irp_text: 2, or 1 if it touches a flight
+  - type: Tampered or misbehaving edge model
+    detected_by: [Offline/Air-Gapped Model Integrity Verification]
+    runbook: AR-08
+    severity: 1
+    irp_text: "1"
+  - type: Foundation model compromise
+    detected_by: [Third-Party/Foundation Model API Dependency Governance]
+    runbook: AR-09
+    severity: 2
+    irp_text: "2"
+  - type: Lost aircraft
+    detected_by: []
+    declared_by: Fleet Operations
+    runbook: AR-10
+    severity: 1
+    irp_text: "1"

@@ -99,7 +99,7 @@ curricula:
     title: Security Roles at KESTREL
     owner: Security Team (ISSM)
     applies_to: { bundles: [security-analyst] }
-    content: [the IRP's roles and runbooks, the CSSP's escalation path, evidence handling, the SIA intake]
+    content: [the IRP's roles and runbooks, the CSSP's escalation path, evidence handling, the SIA intake, the response modules in infra/response/team.yaml, run as simulated incidents in the exercise environment]
     before: role
     cycle_months: 12
     ready_by_phase: 1
