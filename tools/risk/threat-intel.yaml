@@ -1,5 +1,6 @@
 # KESTREL's threat intelligence program: its requirements, its sources, and its analyst
-# function. RK-2.1.1 and RK-2.1.2, under the Risk Management Program Charter's Section 3.
+# function, and how inbound indicators are vetted and handed to detection. RK-2.1.1, RK-2.1.2,
+# RK-2.3.2, and RK-2.3.3, under the Risk Management Program Charter's Section 3.
 #
 # Requirements come first. Each states the question the program needs answered and the
 # decision an answer would change, and every source must answer at least one of them. A
@@ -70,6 +71,13 @@ sources:
     reaches_kestrel: Each vendor's security notification service
     handling: Public, or under the vendor's support terms
     cost: Within each vendor's support contract
+  - id: dc3-dibcs
+    name: DC3's DIB Cybersecurity program
+    category: government
+    answers: [1, 4]
+    reaches_kestrel: Indicators DC3 shares with the performer, which its security office passes to the analyst as STIX
+    handling: CUI under the performer's DIB Cybersecurity agreement. The program covers only the performer's own network and laptops, so nothing from it reaches detection unvetted.
+    cost: Within the performer's own participation in the program
 
 review:
   cadence: annual
@@ -100,3 +108,56 @@ analyst:
   training: security-operations
   # Requirements and tasking stay with KESTREL even when the work is bought or shared.
   tasking: The ISSM sets the requirements and tasks the analyst, and the CSSP's surge support works to the same requirements
+
+# Indicator vetting. RK-2.3.2, under the charter's Section 3.
+# Every inbound indicator waits in the vetting queue until indicators.py and then the
+# analyst decide it. indicators.py applies the rules below to each STIX 2.1 indicator, and
+# the analyst works what it holds back. An indicator is admitted when (1) its producer is
+# a source above, (2) it is current, (3) KESTREL collects the observable it names, and (4)
+# its confidence, after any deduction, reaches admit_at. Appearing on a list is no claim of
+# its own, so an indicator with no context tying it to a requirement loses list_only points.
+vetting:
+  feed: The CSSP's TAXII 2.1 indicator collection, which also carries the DoD producers' sanitized releases
+  flow: F31
+  pull_minutes: 60
+  run_by: The Splunk SOAR indicator playbook, under its own service identity, with read access to the collection alone
+  # Indicators that arrive any other way, such as DC3's through the performer, are filed
+  # in the same queue as a STIX bundle and vetted the same way.
+  queue: The Indicator Vetting queue in Jira Service Management, worked by the analyst each business day
+  # The STIX identity each producer signs with, mapped to its source above. NOTIONAL:
+  # the identifiers are invented, and each producer's delivery record names the real one.
+  producers:
+    identity--5b0c1e7a-2f43-4c8e-9d61-0a7f3e2b9c14: cssp
+    identity--9e2d4f60-7a1b-4c35-8e09-3f6b1d2a7c58: dod-intelligence
+    identity--c47a8e12-5d36-4f9b-a0e4-6b2c9d1f8e73: dc3-dibcs
+  confidence:
+    floor: 30
+    list_only: 30
+    admit_at: 50
+  # An indicator older than this with no valid_until is stale.
+  max_age_days: 180
+  # The observables KESTREL's telemetry can match, each with the Splunk sources that see
+  # it and the lifetime given to an indicator that arrives without valid_until.
+  observables:
+    ipv4-addr: { seen_by: [firewalls, vnet-flows], expiry_days: 30 }
+    domain-name: { seen_by: [dns], expiry_days: 90 }
+    url: { seen_by: [firewalls, edge], expiry_days: 90 }
+    file: { seen_by: [platform-alerts, windows-hosts], expiry_days: 365 }
+  # Context that ties an indicator to a requirement: a kill chain phase from one of these
+  # taxonomies, or a label naming what KESTREL runs or is.
+  context:
+    kill_chains: [mitre-attack, mitre-ics-attack, mitre-atlas]
+    labels: [isr, unmanned-systems, datalink, gnss, ai-supply-chain, kestrel-product]
+
+# The hand-off to Indicator of Compromise (IOC) Feed Management. RK-2.3.3.
+# The playbook hands over only admitted indicators, as one STIX 2.1 bundle, and each one
+# carries its source, the confidence vetting set, and its expiry, never the value alone.
+# Feed management retires an indicator at its valid_until.
+handoff:
+  to: Indicator of Compromise (IOC) Feed Management
+  form: STIX 2.1 bundle
+  carries: [source, confidence, valid_until]
+  path: Splunk Enterprise Security's threat intelligence framework, through its upload interface, under the indicator playbook's service identity
+  every_minutes: 60
+  stall_detection: Vetted indicator hand-off stalled
+  stall_alert_minutes: 240

@@ -81,6 +81,26 @@ resource "azurerm_security_center_subscription_pricing" "cspm" {
   }
 }
 
+# Defender for Resource Manager watches every management operation in the subscription,
+# whether made in the portal, the CLI, or a pipeline, for suspicious control plane
+# activity such as an unusual role grant or a known attack toolkit. Its alerts leave
+# through the same export. DE-1.1.1, under infra/detection/native.yaml. Microsoft lists
+# the plan as generally available in Azure Government.
+resource "azurerm_security_center_subscription_pricing" "resource_manager" {
+  tier          = "Standard"
+  resource_type = "Arm"
+  subplan       = "PerSubscription"
+}
+
+# Defender for AI Services watches the subscription's Azure OpenAI deployments for prompt
+# attacks and data leakage. It stays off until GV-5.12's annual confirmation shows it
+# works under the modified abuse monitoring approval, which Microsoft's documentation does
+# not address. DE-1.1.1, under infra/detection/native.yaml.
+resource "azurerm_security_center_subscription_pricing" "ai_services" {
+  count         = var.ai_threat_protection ? 1 : 0
+  tier          = "Standard"
+  resource_type = "AI"
+}
 # The portal recognizes a workspace export only under this name.
 resource "azurerm_security_center_automation" "export" {
   name                = "ExportToWorkspace"

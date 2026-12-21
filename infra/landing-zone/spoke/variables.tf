@@ -177,3 +177,9 @@ variable "malware_scanning_cap_gb" {
     error_message = "A cap of zero or less would scan nothing or without limit."
   }
 }
+
+variable "ai_threat_protection" {
+  description = "Whether Defender for AI Services is on. It stays false until the modified abuse monitoring approval is confirmed to hold with it (DE-1.1.1)."
+  type        = bool
+  default     = false
+}

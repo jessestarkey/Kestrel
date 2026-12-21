@@ -37,6 +37,19 @@ CASES = {
     'a curriculum that does not exist': ('threat-intel.yaml', '  training: security-operations\n', '  training: threat-intelligence\n'),
     'a charter missing a requirement': ('charter.md', '4. What is being exploited in the products KESTREL runs?\n', ''),
     'a charter source table that differs': ('charter.md', '| CISA\'s Known Exploited Vulnerabilities catalog | 4 |', '| CISA\'s Known Exploited Vulnerabilities catalog | 1, 4 |'),
+    'a producer mapped to no source': ('threat-intel.yaml', '-6b2c9d1f8e73: dc3-dibcs\n', '-6b2c9d1f8e73: dc3\n'),
+    'a government source with no producer': ('threat-intel.yaml', '    identity--9e2d4f60-7a1b-4c35-8e09-3f6b1d2a7c58: dod-intelligence\n', ''),
+    'a floor above the admission mark': ('threat-intel.yaml', '    floor: 30\n', '    floor: 60\n'),
+    'no deduction for a list-only indicator': ('threat-intel.yaml', '    list_only: 30\n', '    list_only: 0\n'),
+    'no age limit': ('threat-intel.yaml', '  max_age_days: 180\n', ''),
+    'an observable seen by no real source': ('threat-intel.yaml', '{ seen_by: [dns], expiry_days: 90 }', '{ seen_by: [resolvers], expiry_days: 90 }'),
+    'an observable kept for years': ('threat-intel.yaml', '{ seen_by: [platform-alerts, windows-hosts], expiry_days: 365 }', '{ seen_by: [platform-alerts, windows-hosts], expiry_days: 1000 }'),
+    'vetting on a flow that does not exist': ('threat-intel.yaml', '  flow: F31\n  pull_minutes: 60\n', '  flow: F99\n  pull_minutes: 60\n'),
+    'a hand-off that drops the expiry': ('threat-intel.yaml', '  carries: [source, confidence, valid_until]\n', '  carries: [source, confidence]\n'),
+    'a hand-off to somewhere else': ('threat-intel.yaml', '  to: Indicator of Compromise (IOC) Feed Management\n', '  to: The firewalls\n'),
+    'a stall detection that does not exist': ('threat-intel.yaml', '  stall_detection: Vetted indicator hand-off stalled\n', '  stall_detection: Hand-off quiet\n'),
+    'a stall alert inside two intervals': ('threat-intel.yaml', '  stall_alert_minutes: 240\n', '  stall_alert_minutes: 90\n'),
+    'a charter with another admission mark': ('charter.md', 'admitted at a confidence of 50 or more', 'admitted at a confidence of 40 or more'),
 }
 
 failed = []

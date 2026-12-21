@@ -1,0 +1,41 @@
+# Inbound indicators, from the CSSP's collection through vetting to IOC Feed Management.
+# RK-2.3.2 and RK-2.3.3, under tools/risk/threat-intel.yaml.
+#
+# The Splunk SOAR indicator playbook writes one event to the app index through the HTTP
+# Event Collector for each pull and each hand-off, with its result. A playbook that stops
+# running writes nothing, so each search counts successes and alerts on none, as the
+# advisory feed's does.
+detections:
+  - name: CSSP indicator pull stalled
+    description: The indicator playbook has not pulled the CSSP's indicator collection successfully for four hours, so no new indicator is being vetted. The Security Team restores the pull and asks the CSSP's operations center what it published in the gap. RK-2.3.2.
+    search: >-
+      | makeresults
+      | eval pulls=0
+      | append [search index=app sourcetype="kestrel:app" event=cssp_indicator_pull result=success | stats count AS pulls]
+      | stats sum(pulls) AS pulls
+      | where pulls = 0
+    severity: medium
+    security_domain: threat
+    schedule: "0 * * * *"
+    earliest: -240m
+    suppress_fields: [pulls]
+    drilldown:
+      name: The indicator playbook's pulls over the last day
+      search: index=app sourcetype="kestrel:app" event=cssp_indicator_pull earliest=-24h
+
+  - name: Vetted indicator hand-off stalled
+    description: The indicator playbook has not handed a vetted bundle to IOC Feed Management for four hours, so admitted indicators are not reaching detection. The Security Team restores the hand-off. An hour with nothing admitted still writes a successful, empty hand-off. RK-2.3.3.
+    search: >-
+      | makeresults
+      | eval handoffs=0
+      | append [search index=app sourcetype="kestrel:app" event=indicator_handoff result=success | stats count AS handoffs]
+      | stats sum(handoffs) AS handoffs
+      | where handoffs = 0
+    severity: medium
+    security_domain: threat
+    schedule: "0 * * * *"
+    earliest: -240m
+    suppress_fields: [handoffs]
+    drilldown:
+      name: The indicator playbook's hand-offs over the last day, with the counts admitted, held, and rejected
+      search: index=app sourcetype="kestrel:app" event=indicator_handoff earliest=-24h | table _time result admitted held rejected

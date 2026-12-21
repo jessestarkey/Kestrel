@@ -1,4 +1,4 @@
-"""Check KESTREL's threat intelligence program. RK-2.1.1 and RK-2.1.2.
+"""Check KESTREL's threat intelligence program. RK-2.1.1, RK-2.1.2, RK-2.3.2, and RK-2.3.3.
 
 The rules:
   (1) Every requirement states its question and the decision an answer would change.
@@ -16,6 +16,15 @@ The rules:
       baseline defines, its training curriculum, and who tasks it.
   (7) The Risk Management Program Charter's Section 3 lists the same requirements, in
       order, and the same sources with the requirements each answers.
+  (8) Indicator vetting names its feed on a flow that exists, who runs it, and its queue.
+      Every producer identity maps to a source, and every government source has one. The
+      confidence floor sits below the admission mark, a list-only indicator loses points,
+      stale indicators have an age limit, and every observable KESTREL matches names the
+      Splunk sources that see it and a lifetime of at most a year. The charter states the
+      floor and the admission mark.
+  (9) The hand-off goes to IOC Feed Management as STIX 2.1, carries each indicator's
+      source, confidence, and expiry, and its stall detection exists and waits longer than
+      two hand-off intervals.
 
 Run from the repository root: python tools/risk/check_threat_intel.py [register] [charter-page]
 """
@@ -30,6 +39,11 @@ charter = open(args[1] or os.path.join(ROOT, 'tools', 'github', 'wiki', 'Risk-Ma
                encoding='utf-8').read().replace('\r\n', '\n')
 flows = set(re.findall(r'^\| (F\d+) \|', open(os.path.join(ROOT, 'docs', '01-system-description.md'), encoding='utf-8').read(), re.M))
 groups = {g['group'] for g in yaml.safe_load(open(os.path.join(ROOT, 'infra', 'identity', 'roles.yaml'), encoding='utf-8'))['groups']}
+splunk_sources = {x['id'] for x in yaml.safe_load(open(os.path.join(ROOT, 'infra', 'splunk', 'sources.yaml'), encoding='utf-8'))['sources']}
+detections = set()
+for f in sorted(os.listdir(os.path.join(ROOT, 'infra', 'splunk', 'detections'))):
+    if f.endswith('.yaml'):
+        detections |= {d['name'] for d in yaml.safe_load(open(os.path.join(ROOT, 'infra', 'splunk', 'detections', f), encoding='utf-8'))['detections']}
 curricula = {c['id'] for c in yaml.safe_load(open(os.path.join(ROOT, 'infra', 'identity', 'training.yaml'), encoding='utf-8'))['curricula']}
 KINDS = ['government', 'open-source', 'commercial', 'community']
 STAFFING = {'internal', 'parent organization', 'service'}
@@ -98,6 +112,53 @@ if not an.get('access') or any(g not in groups for g in an['access']):
 if an.get('training') not in curricula:
     errors.append(f"analyst: training {an.get('training')} is not a curriculum in training.yaml")
 
+# (8) Indicator vetting. RK-2.3.2.
+vt = reg.get('vetting') or {}
+for k in ('feed', 'run_by', 'queue'):
+    if not vt.get(k):
+        errors.append(f'vetting: needs its {k}')
+if vt.get('flow') not in flows:
+    errors.append(f"vetting: flow {vt.get('flow')} is not in the System Description's flow table")
+src_ids = {s.get('id') for s in sources}
+prods = vt.get('producers') or {}
+for ident, sid in prods.items():
+    if not str(ident).startswith('identity--') or sid not in src_ids:
+        errors.append(f'vetting: producer {ident} must be a STIX identity mapped to a source in the register')
+for s in sources:
+    if s.get('category') == 'government' and s.get('id') not in prods.values():
+        errors.append(f"vetting: government source {s.get('id')} has no producer identity, so its indicators could never be admitted")
+cf = vt.get('confidence') or {}
+fl, adm, lo = cf.get('floor'), cf.get('admit_at'), cf.get('list_only')
+if not all(isinstance(x, int) for x in (fl, adm, lo)) or not 0 < fl < adm <= 100 or lo <= 0:
+    errors.append('vetting: the confidence floor sits below the admission mark, and a list-only indicator loses points')
+if not isinstance(vt.get('max_age_days'), int) or vt['max_age_days'] <= 0:
+    errors.append('vetting: stale indicators need an age limit')
+obs = vt.get('observables') or {}
+if not obs:
+    errors.append('vetting: names no observable KESTREL matches')
+for t, o in obs.items():
+    if not o.get('seen_by') or any(x not in splunk_sources for x in o['seen_by']):
+        errors.append(f'vetting: {t} must name the Splunk sources in sources.yaml that see it')
+    if not isinstance(o.get('expiry_days'), int) or not 0 < o['expiry_days'] <= 365:
+        errors.append(f'vetting: {t} needs a lifetime of at most a year')
+ctx = vt.get('context') or {}
+if not ctx.get('kill_chains') or not ctx.get('labels'):
+    errors.append('vetting: needs the kill chains and labels that tie an indicator to a requirement')
+
+# (9) The hand-off. RK-2.3.3.
+ho = reg.get('handoff') or {}
+if ho.get('to') != 'Indicator of Compromise (IOC) Feed Management' or ho.get('form') != 'STIX 2.1 bundle':
+    errors.append('handoff: goes to Indicator of Compromise (IOC) Feed Management as a STIX 2.1 bundle')
+if not {'source', 'confidence', 'valid_until'} <= set(ho.get('carries') or []):
+    errors.append('handoff: carries each indicator\'s source, confidence, and valid_until')
+if not ho.get('path'):
+    errors.append('handoff: needs its path')
+if ho.get('stall_detection') not in detections:
+    errors.append(f"handoff: stall detection {ho.get('stall_detection')} is not a Splunk detection")
+every, stall = ho.get('every_minutes'), ho.get('stall_alert_minutes')
+if not isinstance(every, int) or not isinstance(stall, int) or stall <= 2 * every:
+    errors.append('handoff: the stall alert waits longer than two hand-off intervals')
+
 # (7) The charter's Section 3.
 sec = re.search(r'^## 3\. .*?(?=^## |\Z)', charter, re.S | re.M)
 sec = sec.group(0) if sec else ''
@@ -108,9 +169,11 @@ rows = {m[0]: m[1] for m in re.findall(r'^\| ([^|]+?) \| ([\d, ]+) \| [^|]+ \|$'
 want = {s['name']: ', '.join(str(a) for a in s['answers']) for s in sources}
 if rows != want:
     errors.append(f"the charter's Section 3 source table must match the register: it lists {rows}")
+if cf and (f"confidence of {adm}" not in sec or f"below {fl}" not in sec):
+    errors.append("the charter's Section 3 must state the vetting floor and the admission mark")
 
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
-print(f'{len(reqs)} requirements, {len(sources)} sources, every kind used or declined, and the analyst function '
-      f"at {an['share_of_position']} of a position, matched in the charter.")
+print(f'{len(reqs)} requirements, {len(sources)} sources, every kind used or declined, the analyst function '
+      f"at {an['share_of_position']} of a position, and indicator vetting and hand-off, matched in the charter.")

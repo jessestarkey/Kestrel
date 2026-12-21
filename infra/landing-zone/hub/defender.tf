@@ -27,6 +27,13 @@ resource "azurerm_security_center_subscription_pricing" "cspm" {
   }
 }
 
+# Defender for Resource Manager watches every management operation in the hub
+# subscription, as in every spoke. DE-1.1.1. See the spoke root's defender.tf.
+resource "azurerm_security_center_subscription_pricing" "resource_manager" {
+  tier          = "Standard"
+  resource_type = "Arm"
+  subplan       = "PerSubscription"
+}
 resource "azurerm_security_center_automation" "export" {
   name                = "ExportToWorkspace"
   location            = var.location

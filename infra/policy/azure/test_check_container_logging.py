@@ -21,7 +21,7 @@ CASES = {
     'Kubernetes events not collected': ('landing-zone/modules/aks/variables.tf', '"Microsoft-ContainerLogV2", "Microsoft-KubeEvents", "Microsoft-KubePodInventory",',
                                         '"Microsoft-ContainerLogV2", "Microsoft-KubePodInventory",', 'does not collect Microsoft-KubeEvents'),
     'the Containers plan off': ('landing-zone/spoke/defender.tf', 'resource_type = "Containers"', 'resource_type = "Api"', 'do not enable Defender for Containers'),
-    'the plan unbound': ('response/threat-protection.yaml', 'CloudPosture, Containers]', 'CloudPosture]', 'response binding'),
+    'the plan unbound': ('response/threat-protection.yaml', 'CloudPosture, Containers, Arm, AI]', 'CloudPosture, Arm, AI]', 'response binding'),
     'pod inventory never exported': ('landing-zone/logging/kestrel.auto.tfvars', '"KubeEvents", "KubePodInventory",', '"KubeEvents",', 'KubePodInventory: does not reach'),
     'registry deletions not sent': ('artifactory/webhooks.tf', 'event_types = ["pushed", "deleted", "promoted"]', 'event_types = ["pushed", "promoted"]', 'does not send deleted'),
     'only named repositories covered': ('artifactory/webhooks.tf', 'any_local     = true', 'any_local     = false', 'every local repository'),

@@ -115,6 +115,13 @@ cloud_inputs:
       query: SecurityRecommendation | where ingestion_time() between (ago(10m) .. ago(5m)) | where RecommendationState == 'Unhealthy' and RecommendationDisplayName has_any ('secret', 'credential') | project TimeGenerated, RecommendationDisplayName, RecommendationSeverity, AssessedResourceId, RecommendationLink
       interval: 300
       index: alerts
+    # Defender for Cloud's recommendations that a plan be enabled, so a subscription whose
+    # plan was turned off is raised. DE-1.1.1, under infra/detection/native.yaml.
+    - name: defender_plans
+      workspace_id: 8d2f4c61-3b7e-4a95-b0c2-6e1f9a7d5c34
+      query: SecurityRecommendation | where ingestion_time() between (ago(10m) .. ago(5m)) | where RecommendationState == 'Unhealthy' and RecommendationDisplayName startswith 'Microsoft Defender for' and RecommendationDisplayName has 'should be enabled' | project TimeGenerated, RecommendationDisplayName, RecommendationSeverity, AssessedResourceId, RecommendationLink
+      interval: 300
+      index: alerts
 
 # Every forwarder waits for the indexers to acknowledge each block, and checks the
 # indexers' certificates, issued by KESTREL's PKI, over TLS 1.2.

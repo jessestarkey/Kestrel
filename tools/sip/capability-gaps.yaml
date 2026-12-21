@@ -1,0 +1,155 @@
+# KESTREL's application security capability assessment, gap register, roadmap, and
+# budget line. AP-1.1.1 to AP-1.1.4, under the ASP's Purpose and Scope. build.py writes
+# the gap table into the Security Implementation Plan's AP-1.1 record, and check_gaps.py
+# holds this file to the board, the SADD, the SIP's dependencies, and the ASP.
+#
+# The PMO ISSE assesses what operates, not what is bought or documented. An outcome is
+# operating only when every activity due by the current phase is Done on the board, so a
+# tool nobody runs cannot be assessed as present. Each outcome is one of:
+#   operating   the practice runs
+#   partial     it runs, but short of the outcome, and a gap below says how
+#   absent      it does not run though it is due, and a gap below says so
+#   scheduled   none of its activities is due before a later phase of this plan
+# An outcome whose SIP team is the mission teams or the owning teams is assessed for each
+# of those teams, since each practises it on its own. Every other outcome is one shared
+# service, assessed once.
+#
+# NOTIONAL: KESTREL is fictional, and so are the assessment's findings and the costs.
+
+teams:
+  platform: Platform Team
+  data: Data Team
+  ml: ML Team
+  mt1: Mission Team 1
+  mt2: Mission Team 2
+
+# AP-1.1.1. The assessment, repeated each year and whenever the ASP's Certification to
+# Field thresholds are reviewed.
+assessment:
+  by: Program Office (PMO ISSE)
+  date: DATE-PENDING
+  phase: 2
+  outcomes:
+    AP-1.2: operating
+    AP-1.3: operating
+    AP-1.4: { platform: operating, data: partial, ml: operating, mt1: operating, mt2: operating }
+    AP-2.1: operating
+    AP-2.2: operating
+    AP-2.3: operating
+    AP-2.4: operating
+    AP-2.5: operating
+    AP-2.6: operating
+    AP-2.7: operating
+    AP-2.8: operating
+    AP-2.9: { mt1: operating, mt2: operating }
+    AP-2.10: operating
+    AP-2.11: operating
+    AP-2.12: operating
+    AP-2.13: operating
+    AP-2.14: operating
+    AP-2.15: operating
+    AP-2.16: operating
+    AP-2.17: operating
+    AP-2.18: operating
+    AP-2.19: operating
+    AP-2.20: operating
+    AP-2.21: operating
+    AP-2.22: operating
+    AP-2.23: operating
+    AP-2.24: operating
+    AP-2.25: operating
+    AP-3.1: operating
+    AP-3.2: { ml: partial, mt1: operating, mt2: operating }
+    AP-3.3: { ml: operating, mt1: operating, mt2: operating }
+    AP-3.4: { ml: operating, mt1: operating, mt2: operating }
+    AP-3.5: absent
+    AP-3.6: { ml: scheduled, mt1: scheduled, mt2: scheduled }
+    AP-4.1: operating
+    AP-4.2: operating
+    AP-4.3: operating
+    AP-4.4: { platform: operating, data: operating, ml: operating, mt1: operating, mt2: operating }
+    AP-4.5: operating
+    AP-4.6: { ml: operating, mt1: operating, mt2: partial }
+    AP-4.7: operating
+    AP-5.1: operating
+    AP-5.2: operating
+    AP-5.3: operating
+    AP-5.4: operating
+    AP-5.5: operating
+    AP-5.6: operating
+    AP-5.7: operating
+    AP-5.8: operating
+    AP-5.9: { mt1: scheduled, mt2: scheduled }
+    AP-5.10: operating
+    AP-5.11: operating
+    AP-5.12: { platform: operating, data: operating, ml: operating, mt1: operating, mt2: partial }
+    AP-6.1: operating
+
+# AP-1.1.2 and AP-1.1.3. One entry per shortfall, each naming one missing capability, so it
+# can be owned, costed, and closed. impact is the outcome's Security Impact in the SADD.
+# rank orders the roadmap: higher impact first, except that a gap whose outcome depends on
+# another gap's outcome comes after it and is due no earlier.
+# AP-1.1.4. resourcing gives each gap's staffing, tooling, and licensing, with one-time and
+# recurring costs in thousands of dollars.
+gaps:
+  - id: G-01
+    outcome: AP-5.12
+    team: mt2
+    gap: Mission Team 2 names no owner for fielded dependency alerts on the signals workbench, so they reach only the Platform Team
+    impact: High
+    owner: Mission Team 2
+    rank: 1
+    target: 2029-03-31
+    resourcing: { staff: A named alert owner and a backup within the team, staff_fte: 0.1, tooling: Existing Dependency-Track alerts, licensing: None, one_time_k: 0, recurring_k: 18 }
+  - id: G-02
+    outcome: AP-3.5
+    team: program
+    gap: No penetration test has run against KESTREL, and no testing provider is under contract
+    impact: Moderate
+    owner: Security Team (ISSM)
+    rank: 2
+    target: 2029-03-31
+    resourcing: { staff: The ISSM for scoping and the contracting officer for the award, staff_fte: 0.2, tooling: None, licensing: None, one_time_k: 185, recurring_k: 150 }
+  - id: G-03
+    outcome: AP-3.2
+    team: ml
+    gap: The ML Team's model serving endpoints have no DAST scan profile, so only the mission teams' front ends are scanned
+    impact: Moderate
+    owner: ML Team
+    rank: 3
+    target: 2029-04-30
+    resourcing: { staff: One ML engineer to write the scan profiles and test accounts, staff_fte: 0.25, tooling: Existing GitLab DAST, licensing: None, one_time_k: 45, recurring_k: 10 }
+  - id: G-04
+    outcome: AP-1.4
+    team: data
+    gap: The Data Team has no trained threat modeling champion, so its ingest pipeline models wait on the PMO ISSE
+    impact: Moderate
+    owner: Data Team
+    rank: 4
+    target: 2029-04-30
+    resourcing: { staff: One data engineer as champion, staff_fte: 0.1, tooling: Existing Threagile image, licensing: None, one_time_k: 12, recurring_k: 18 }
+  - id: G-05
+    outcome: AP-4.6
+    team: mt2
+    gap: Mission Team 2 releases the signals workbench to every user at once, with no progressive delivery stage
+    impact: Moderate
+    owner: Mission Team 2
+    rank: 5
+    target: 2029-05-31
+    resourcing: { staff: One mission engineer to add the rollout stage, staff_fte: 0.2, tooling: Existing GitLab feature flags, licensing: None, one_time_k: 36, recurring_k: 0 }
+
+# AP-1.1.4. The discrete application security line item. Its totals are the gaps' sums,
+# so the line funds exactly the roadmap.
+budget:
+  line: Application security
+  discrete: true
+  submission: FY30 budget request, RDT&E and O&M
+  owner: Program Office (program managers)
+  one_time_k: 278
+  recurring_k: 196
+  submitted: DATE-PENDING
+
+review:
+  cadence: annual
+  also: Every review of the ASP's Certification to Field thresholds
+  by: Program Office (PMO ISSE)

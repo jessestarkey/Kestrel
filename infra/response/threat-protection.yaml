@@ -19,7 +19,9 @@ binding:
   # Every Defender plan a spoke or the hub enables must be bound here, so a plan turned on
   # later cannot raise findings nobody responds to. Values are the resource_type names in
   # infra/landing-zone/*/defender.tf.
-  plans: [KeyVaults, StorageAccounts, SqlServers, OpenSourceRelationalDatabases, CloudPosture, Containers]
+  # Arm and AI were added under DE-1.1.1. AI is bound before it is turned on, so its
+  # first finding already has a response path.
+  plans: [KeyVaults, StorageAccounts, SqlServers, OpenSourceRelationalDatabases, CloudPosture, Containers, Arm, AI]
   # Fields copied from the finding onto the incident record, so the record carries what a
   # responder needs to find the resource and run its runbook.
   record_fields:

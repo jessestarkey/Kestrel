@@ -60,6 +60,8 @@ This ASP covers every piece of software KESTREL builds or hosts inside its autho
 
 Certification to Field's Branch Protection Compliance Report (`AP-4.1`) and the Unified Vulnerability Dashboard (`AP-5.6`) check practice against this plan. The compliance report reaches the PMO ISSE each month, and the dashboard's findings reach the owning teams in Splunk.
 
+**Capability gaps.** *Traces to AP-1.1.1 to AP-1.1.4.* The PMO ISSE assesses each team's practice against the SADD's Application outcomes each year, and again whenever the Certification to Field thresholds are reviewed. An outcome counts as operating only when the work it requires is done and running, not when a tool is bought or a document written. Outcomes the mission teams or the owning teams practise on their own are assessed for each team. Each shortfall becomes one gap in the [gap register](https://github.com/jessestarkey/Kestrel/blob/main/tools/sip/capability-gaps.yaml), naming one missing capability, its owning team, and a target date. Gaps are ranked by the outcome's Security Impact, except that a gap waits for any gap its outcome depends on. Each gap's staffing, tooling, and licensing are costed, and the program managers carry the total as a discrete application security line in the budget request. The ranked list appears in the Security Implementation Plan's AP-1.1 record, which sequences the work.
+
 ---
 
 ## 1. Application Intake and Onboarding

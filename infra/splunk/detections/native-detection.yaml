@@ -1,0 +1,35 @@
+# Platform-native detection services. DE-1.1.1, under infra/detection/native.yaml.
+#
+# Defender for Resource Manager's alerts reach the security workspace by continuous
+# export, as the other Defender for Cloud plans' do, and Splunk queries them. The second
+# detection reads Defender CSPM's own recommendations, so a plan turned off in any
+# subscription is raised rather than assumed on. Field names are the SecurityAlert and
+# SecurityRecommendation tables' columns, confirmed against the first records.
+detections:
+  - name: Defender for Resource Manager alert
+    description: Defender for Resource Manager raised a medium or high severity alert on a subscription's control plane, such as a management operation from a suspicious address, an unusual role grant, or a known attack toolkit. The Security Team investigates with the Platform Team, since only the landing zone pipeline and the Tier 0 administrators change the control plane. DE-1.1.1.
+    search: >-
+      index=alerts Type=SecurityAlert AlertType="ARM_*" AlertSeverity IN ("Medium", "High")
+      | stats count values(AlertName) AS alerts values(AlertSeverity) AS alert_severity latest(_time) AS last_seen BY CompromisedEntity AlertType
+    severity: high
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [CompromisedEntity, AlertType]
+    drilldown:
+      name: Defender for Resource Manager alerts for the subscription over the last week
+      search: index=alerts Type=SecurityAlert AlertType="ARM_*" CompromisedEntity="$CompromisedEntity$" earliest=-7d
+
+  - name: Defender plan off in a subscription
+    description: Defender for Cloud reports that one of its plans is not enabled on a subscription, so that subscription's resources are not watched. Every plan comes from the hub and spoke roots, so the Platform Team reapplies the root and finds out how the plan was turned off. DE-1.1.1.
+    search: >-
+      index=alerts sourcetype="mscs:kql" RecommendationState=Unhealthy RecommendationDisplayName="Microsoft Defender for*" RecommendationDisplayName="*should be enabled*"
+      | stats latest(RecommendationDisplayName) AS recommendation latest(_time) AS last_seen BY AssessedResourceId
+    severity: high
+    security_domain: threat
+    schedule: "*/30 * * * *"
+    earliest: -30m
+    suppress_fields: [AssessedResourceId, recommendation]
+    drilldown:
+      name: The subscription's Defender plan recommendations over the last week
+      search: index=alerts sourcetype="mscs:kql" AssessedResourceId="$AssessedResourceId$" RecommendationDisplayName="Microsoft Defender for*" earliest=-7d

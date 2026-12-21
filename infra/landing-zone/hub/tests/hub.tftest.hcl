@@ -149,6 +149,10 @@ run "defender_watches_the_vaults_and_exports_its_alerts" {
   command = plan
 
   assert {
+    condition     = azurerm_security_center_subscription_pricing.resource_manager.resource_type == "Arm" && azurerm_security_center_subscription_pricing.resource_manager.tier == "Standard"
+    error_message = "Defender for Resource Manager is on for the hub subscription (DE-1.1.1)."
+  }
+  assert {
     condition     = azurerm_security_center_subscription_pricing.key_vaults.resource_type == "KeyVaults" && azurerm_security_center_subscription_pricing.key_vaults.tier == "Standard"
     error_message = "Defender for Key Vault is on for the subscription (DA-3.12.2)."
   }
