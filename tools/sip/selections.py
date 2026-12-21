@@ -170,7 +170,7 @@ OUT = {
 'ID-1.9': dict(tools=['entragov', 'cyberark', 'jira'],
                 team='Security Team (ISSM), with the Platform Team running the tools',
                 deps='ID-1.3, ID-1.7',
-                tailoring="Entra ID Governance runs the campaigns for cloud and directory access, and CyberArk's reviews cover vaulted privileged accounts. Operator access is reviewed with Fleet Operations' operations lead."),
+                tailoring="Entra ID Governance runs every campaign as an Entra access review, including those for groups synchronized from Active Directory, where IT Operations applies each denial. The ISSM reviews the vault's privileged accounts from CyberArk's Safe Members export, and no review runs inside CyberArk. Operator access is reviewed with Fleet Operations' operations lead."),
 'ID-1.10': dict(tools=['pacs', 'splunkes'], team='Security Team, with the PSO', phase=2, deps='DE-3.1, the PSO physical access control system',
                 tailoring="The PSO runs the physical access control systems at the data center and each operating site, and the parent organization's facility runs the one at the alternate site. KESTREL's account lifecycle events drive the PSO's badge provisioning and removal from Phase 2. The correlation that alerts on an operator signed in at a station without a badge-in starts in Phase 3, when the fleet's logs arrive."),
 'ID-2.1': dict(tools=['entracba', 'adds', 'adcs', 'oem'], team='Platform Team, with Fleet Operations for the stations',

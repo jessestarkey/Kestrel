@@ -142,6 +142,32 @@ run "defender_watches_the_vaults_and_exports_its_alerts" {
   }
 }
 
+# DE-1.1.1, under infra/detection/native.yaml.
+run "defender_watches_the_control_plane_and_holds_ai_protection_back" {
+  command = plan
+
+  assert {
+    condition     = azurerm_security_center_subscription_pricing.resource_manager.resource_type == "Arm" && azurerm_security_center_subscription_pricing.resource_manager.tier == "Standard"
+    error_message = "Defender for Resource Manager is on for the subscription (DE-1.1.1)."
+  }
+  assert {
+    condition     = length(azurerm_security_center_subscription_pricing.ai_services) == 0
+    error_message = "Defender for AI Services stays off until the abuse monitoring approval is confirmed to hold with it (DE-1.1.1)."
+  }
+}
+
+run "ai_protection_turns_on_when_confirmed" {
+  command = plan
+
+  variables {
+    ai_threat_protection = true
+  }
+
+  assert {
+    condition     = azurerm_security_center_subscription_pricing.ai_services[0].resource_type == "AI" && azurerm_security_center_subscription_pricing.ai_services[0].tier == "Standard"
+    error_message = "Setting ai_threat_protection turns Defender for AI Services on (DE-1.1.1)."
+  }
+}
 run "defender_watches_every_data_service" {
   command = plan
 

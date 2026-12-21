@@ -42,6 +42,26 @@ BOARD = json.load(open(os.path.join(REPO, 'tools', 'ssp', 'status.json'), encodi
 STATUS = {'Backlog': 'Not Started', 'Ready': 'Not Started', 'In Progress': 'In Progress', 'Blocked': 'Blocked',
           'Done': 'Delivered', 'Closed': 'Delivered'}
 SEC6 = 'index.md#6-contracting-and-procurement-cross-references'
+# The application security gap register, carried in AP-1.1's record. AP-1.1.2 to AP-1.1.4.
+GAPS_OUTCOME = 'AP-1.1'
+
+
+def gap_table():
+    import yaml
+    g = yaml.safe_load(open(os.path.join(HERE, 'capability-gaps.yaml'), encoding='utf-8'))
+    teams = {**g['teams'], 'program': 'Program-wide'}
+    b = g['budget']
+    rows = ['', '**Capability Gaps:** ranked for closure, from [the gap register]'
+            '(https://github.com/jessestarkey/Kestrel/blob/main/tools/sip/capability-gaps.yaml). Costs are in thousands of dollars.', '',
+            '| Rank | Gap | Outcome | Team | Gap description | Impact | Owner | Target | One-time | Recurring |',
+            '|---|---|---|---|---|---|---|---|---|---|']
+    for x in sorted(g['gaps'], key=lambda x: x['rank']):
+        r = x['resourcing']
+        rows.append(f"| {x['rank']} | {x['id']} | {x['outcome']} | {teams[x['team']]} | {x['gap']} | {x['impact']} | {x['owner']} "
+                    f"| {x['target']} | {r['one_time_k']} | {r['recurring_k']} |")
+    rows += ['', f"**Budget Line:** {b['line']}, a discrete line item in the {b['submission']}, held by the {b['owner']}: "
+             f"{b['one_time_k']}K one-time and {b['recurring_k']}K a year, the gaps' totals."]
+    return rows
 
 
 def series(xs):
@@ -218,6 +238,8 @@ for fname in sorted(os.listdir(S.FW)):
             na = [a['title'].split(':')[0].strip() for a in o['acts'] if a['title'].split(':')[0].strip() in NA]
             if na:
                 body += ['', '**Not applicable:** ' + ' '.join(f'{aid}: {NA[aid]}' for aid in na)]
+            if oid == GAPS_OUTCOME:
+                body += gap_table()
             body.append('')
     out = f'{m.group(1)}-{m.group(2)}.md'
     open(os.path.join(DOCS, out), 'w', encoding='utf-8', newline='\n').write('\n'.join(body))

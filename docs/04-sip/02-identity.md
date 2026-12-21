@@ -253,7 +253,7 @@
 
 **Selected Tool / Product / Service:** Microsoft Entra ID Governance, CyberArk Privileged Access Manager, Jira Software Data Center
 
-**Environment-Specific Tailoring:** Entra ID Governance runs the campaigns for cloud and directory access, and CyberArk's reviews cover vaulted privileged accounts. Operator access is reviewed with Fleet Operations' operations lead.
+**Environment-Specific Tailoring:** Entra ID Governance runs every campaign as an Entra access review, including those for groups synchronized from Active Directory, where IT Operations applies each denial. The ISSM reviews the vault's privileged accounts from CyberArk's Safe Members export, and no review runs inside CyberArk. Operator access is reviewed with Fleet Operations' operations lead.
 
 **Accountable Team:** Security Team (ISSM), with the Platform Team running the tools
 

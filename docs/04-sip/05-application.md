@@ -35,6 +35,18 @@
 
 **Pinned:** AP-1.1.4: Gap-closure budgeting follows the first capability gap assessment.
 
+**Capability Gaps:** ranked for closure, from [the gap register](https://github.com/jessestarkey/Kestrel/blob/main/tools/sip/capability-gaps.yaml). Costs are in thousands of dollars.
+
+| Rank | Gap | Outcome | Team | Gap description | Impact | Owner | Target | One-time | Recurring |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | G-01 | AP-5.12 | Mission Team 2 | Mission Team 2 names no owner for fielded dependency alerts on the signals workbench, so they reach only the Platform Team | High | Mission Team 2 | 2029-03-31 | 0 | 18 |
+| 2 | G-02 | AP-3.5 | Program-wide | No penetration test has run against KESTREL, and no testing provider is under contract | Moderate | Security Team (ISSM) | 2029-03-31 | 185 | 150 |
+| 3 | G-03 | AP-3.2 | ML Team | The ML Team's model serving endpoints have no DAST scan profile, so only the mission teams' front ends are scanned | Moderate | ML Team | 2029-04-30 | 45 | 10 |
+| 4 | G-04 | AP-1.4 | Data Team | The Data Team has no trained threat modeling champion, so its ingest pipeline models wait on the PMO ISSE | Moderate | Data Team | 2029-04-30 | 12 | 18 |
+| 5 | G-05 | AP-4.6 | Mission Team 2 | Mission Team 2 releases the signals workbench to every user at once, with no progressive delivery stage | Moderate | Mission Team 2 | 2029-05-31 | 36 | 0 |
+
+**Budget Line:** Application security, a discrete line item in the FY30 budget request, RDT&E and O&M, held by the Program Office (program managers): 278K one-time and 196K a year, the gaps' totals.
+
 ### AP-1.2: Application Intake and Onboarding
 
 **Selected Tool / Product / Service:** Jira Service Management Data Center, Confluence Data Center

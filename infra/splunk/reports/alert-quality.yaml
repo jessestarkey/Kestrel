@@ -1,0 +1,25 @@
+# Alert quality by rule. DE-1.1.4, under CMP Section 11 and infra/detection/native.yaml.
+#
+# Each Monday the report counts every rule's findings over the last 30 days by how each
+# closed, the share that shared an incident record with another rule's finding, and the
+# median minutes to disposition. infra/detection/alert_quality.py reads the lookup it
+# writes and proposes the week's tuning actions for the weekly detection review. The
+# status labels are native.yaml's quality closings.
+reports:
+  - name: Alert quality by rule
+    description: Each rule's findings over the last 30 days, with how many closed as incidents, as explained, and as false positives, how many shared an incident record with another rule, and the median minutes to disposition. The weekly detection review reads it to tune noisy rules. DE-1.1.4.
+    search: >-
+      `notable`
+      | where isnotnull(review_time)
+      | eval minutes=round((review_time - _time) / 60, 0)
+      | eventstats dc(rule_name) AS rules_on_record BY kestrel_incident
+      | eval shared=if(isnotnull(kestrel_incident) AND rules_on_record > 1, 1, 0)
+      | stats count AS findings count(eval(status_label="Closed - Incident")) AS incidents
+        count(eval(status_label="Closed - Explained")) AS explained
+        count(eval(status_label="Closed - False Positive")) AS false_positives
+        sum(shared) AS shared median(minutes) AS median_minutes latest(severity) AS severity BY rule_name
+      | table rule_name severity findings incidents explained false_positives shared median_minutes
+      | outputlookup kestrel_alert_quality.csv
+    schedule: "0 6 * * 1"
+    earliest: -30d@d
+    latest: "@d"

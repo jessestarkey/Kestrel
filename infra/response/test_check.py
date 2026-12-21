@@ -27,7 +27,7 @@ FILES = {
 }
 CASES = {
     'a source Splunk does not collect': ('threat-protection.yaml', '  source: platform-alerts\n', '  source: defender-portal\n'),
-    'an enabled Defender plan left unbound': ('threat-protection.yaml', 'SqlServers, OpenSourceRelationalDatabases, CloudPosture, Containers]', 'SqlServers, CloudPosture, Containers]'),
+    'an enabled Defender plan left unbound': ('threat-protection.yaml', 'SqlServers, OpenSourceRelationalDatabases, CloudPosture, Containers, Arm, AI]', 'SqlServers, CloudPosture, Containers, Arm, AI]'),
     'a record without the alert ID': ('threat-protection.yaml', '    defender_alert_id:', '    alert_reference:'),
     'no rule for a finding the provider closes first': ('threat-protection.yaml', '    provider_closed_first:', '    provider_closed:'),
     'a pattern selecting a missing runbook': ('threat-protection.yaml', '"K8S*", runbook: CR-04', '"K8S*", runbook: CR-09'),

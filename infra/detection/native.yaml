@@ -1,0 +1,174 @@
+# KESTREL's platform-native threat detection services. DE-1.1.1 and DE-1.1.4, under CMP
+# Section 11.
+#
+# Each service the cloud provider, the directory, or the endpoint platform offers is here
+# once, with the estate it watches, the code that turns it on, the Splunk source its alerts
+# arrive through, the detections that raise them as findings, and the severities that do.
+# check_native.py holds this file to the landing zone roots, the identity and endpoint
+# baselines, the Splunk sources and detections, and CMP Section 11. It also confirms every
+# subscription any landing zone root deploys into is one the hub or spoke root covers, so
+# a subscription is never assumed watched.
+#
+# Fields:
+#   where       every subscription (the hub and spoke roots both turn it on), every spoke
+#               (the spoke root alone, with the reason the hub needs none), on premises,
+#               or tenant
+#   plan        the Defender for Cloud pricing resource type, for a cloud plan
+#   enabled_by  the files, and text in each, that turn the service on
+#   held        a service built but not yet on, with the variable and what it waits for
+#   source      the Splunk source its alerts arrive through (infra/splunk/sources.yaml)
+#   detections  the Splunk detections that raise its alerts as findings, or joins for
+#               alerts Defender XDR correlates into an incident first
+#   raise_at    the alert severities that become findings. all means every severity, and
+#               the rest stay searchable for hunting and the quality report.
+
+services:
+  - id: defender-resource-manager
+    product: Defender for Resource Manager
+    estate: Every management operation on every subscription's control plane
+    where: every subscription
+    plan: Arm
+    enabled_by:
+      - { file: infra/landing-zone/hub/defender.tf, text: 'resource_type = "Arm"' }
+      - { file: infra/landing-zone/spoke/defender.tf, text: 'resource_type = "Arm"' }
+    source: vault-alerts
+    detections: [Defender for Resource Manager alert]
+    # The landing zone pipeline makes management operations every day, and Microsoft rates
+    # the alerts that rest on unusual volume alone as Low. Those stay for hunting.
+    raise_at: [Medium, High]
+
+  - id: defender-key-vault
+    product: Defender for Key Vault
+    estate: Every vault in every subscription
+    where: every subscription
+    plan: KeyVaults
+    enabled_by:
+      - { file: infra/landing-zone/hub/defender.tf, text: 'resource_type = "KeyVaults"' }
+      - { file: infra/landing-zone/spoke/defender.tf, text: 'resource_type = "KeyVaults"' }
+    source: vault-alerts
+    detections: [Defender for Key Vault alert]
+    raise_at: all
+
+  - id: defender-cspm
+    product: Defender CSPM
+    estate: Every resource in every subscription, assessed against the platform and storage baselines
+    where: every subscription
+    plan: CloudPosture
+    enabled_by:
+      - { file: infra/landing-zone/hub/defender.tf, text: 'resource_type = "CloudPosture"' }
+      - { file: infra/landing-zone/spoke/defender.tf, text: 'resource_type = "CloudPosture"' }
+    source: vault-alerts
+    # Posture raises recommendations, not alerts, and the plan-off detection reads them too.
+    detections: [Secret found on a machine or in storage, Defender plan off in a subscription]
+    raise_at: all
+
+  - id: defender-data-services
+    product: Defender for Storage, Defender for SQL, and Defender for open-source relational databases
+    estate: Every storage account, Azure SQL database, and PostgreSQL flexible server
+    where: every spoke
+    why_spokes: The hub holds no data service, so a plan there would watch nothing
+    plan: [StorageAccounts, SqlServers, OpenSourceRelationalDatabases]
+    enabled_by:
+      - { file: infra/landing-zone/spoke/defender.tf, text: '"StorageAccounts", "SqlServers", "OpenSourceRelationalDatabases"' }
+    source: vault-alerts
+    detections: [Defender alert on a data service, Malware uploaded to an application]
+    raise_at: all
+
+  - id: defender-containers
+    product: Defender for Containers
+    estate: Every cluster's nodes and running containers
+    where: every spoke
+    why_spokes: The hub runs no cluster
+    plan: Containers
+    enabled_by:
+      - { file: infra/landing-zone/spoke/defender.tf, text: 'resource_type = "Containers"' }
+      - { file: infra/landing-zone/modules/aks/main.tf, text: microsoft_defender }
+    source: vault-alerts
+    detections: [Container runtime threat]
+    raise_at: all
+
+  - id: defender-ai
+    product: Defender for AI Services
+    estate: The Azure OpenAI foundation model deployment
+    where: every spoke
+    why_spokes: Only a spoke hosts a model deployment
+    plan: AI
+    enabled_by:
+      - { file: infra/landing-zone/spoke/defender.tf, text: 'resource_type = "AI"' }
+    held:
+      variable: ai_threat_protection
+      waits_for: GV-5.12's confirmation that the plan works under the modified abuse monitoring approval, which Microsoft's documentation does not address
+    source: vault-alerts
+    detections: []
+    raise_at: all
+
+  - id: defender-identity
+    product: Defender for Identity
+    estate: Every domain controller, in the data center and at the alternate site
+    where: on premises
+    enabled_by:
+      - { file: infra/identity/tier0.yaml, text: Defender for Identity v3.x sensor }
+    source: platform-alerts
+    detections: [Defender for Identity alert on a domain controller]
+    raise_at: [Medium, High]
+
+  - id: entra-id-protection
+    product: Entra ID Protection
+    estate: Every cloud sign-in and user in the tenant
+    where: tenant
+    enabled_by:
+      - { file: infra/identity/entra/authentication.tf, text: user_risk_levels }
+    source: platform-alerts
+    detections: [Entra ID Protection rated a user high risk, Entra ID Protection rated a user medium risk]
+    raise_at: [Medium, High]
+
+  - id: defender-endpoint
+    product: Defender for Endpoint
+    estate: Every onboarded server and workstation, on premises and in the cloud
+    where: on premises
+    enabled_by:
+      - { file: infra/endpoint/coverage.yaml, text: 'onboarding: direct' }
+    source: platform-alerts
+    detections: [Custom indicator matched on an endpoint]
+    # Endpoint alerts correlate into a Defender XDR incident, which joins the incident
+    # record (infra/endpoint/response.yaml), so no Splunk detection raises them twice.
+    joins: defender-xdr
+    raise_at: all
+
+# Suppression rules in Defender for Cloud, each dismissing one alert type for named
+# entities. Microsoft offers a rule only for an alert type that has fired at least once,
+# and dismisses matching alerts without deleting them, so a suppression is always
+# reversible. The Security Team makes a rule only after the weekly detection review shows
+# the alert is known-good, records it here and in CMP Section 11 in the same merge
+# request, and gives it an expiry of at most max_days. None is needed today.
+# Fields: id, service, alert_type, entities, reason, approved_by, change, expires.
+suppression_policy:
+  max_days: 180
+  approved_by: Security Team (ISSM)
+suppressions: []
+
+# Alert quality, measured each week over the last 30 days. DE-1.1.4, under CMP Section 11.
+# A finding closes as explained, as a false positive, or as an incident (IRP Section 2),
+# under the status labels below. alert_quality.py reads each rule's findings and proposes
+# one action per rule that crosses a threshold. The weekly detection review decides each
+# one, and every change it makes is a merge request.
+quality:
+  window_days: 30
+  closings:
+    incident: Closed - Incident
+    explained: Closed - Explained
+    false_positive: Closed - False Positive
+  # Too few findings say nothing about a rule.
+  min_findings: 10
+  # At or above this share of false positives, the rule is rewritten or a suppression made.
+  false_positive_rate: 0.5
+  # A rule whose findings are all explained, with no incident, is re-tiered down to the
+  # review queue rather than paging anyone.
+  explained_rate: 0.9
+  # At or above this share of findings sharing an incident record with another rule's,
+  # the two rules are merged.
+  duplicate_rate: 0.5
+  # Median hours from finding to disposition, by severity, past which a rule's findings
+  # cost more attention than the queue can give.
+  disposition_hours: { critical: 1, high: 4, medium: 24, low: 72, informational: 168 }
+  report: Alert quality by rule
