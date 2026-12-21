@@ -237,7 +237,12 @@ suppliers:
     foci: None reported
     evidence: [SOC 2 Type II report]
     checks: {sprs: 101, sprs_checked: 2027-12-03, exclusions_checked: 2027-12-03}
-    assessments: [2027-12-06]
+    # Reassessed 2028-12-04, before the contract is awarded, so the award rests on a current
+    # assessment. The questionnaire was answered again with no ownership change, and the new
+    # SOC 2 Type II report has no exception. The SPRS score is unchanged, and no exclusion was found.
+    assessments: [2027-12-06, 2028-12-04]
+    rechecks:
+      - {assessment: 2028-12-04, sprs: 101, sprs_checked: 2028-12-01, exclusions_checked: 2028-12-01}
     decision: conditions
     conditions:
       # Met 2028-01-31: Contrast's on-premises guide points every agent at the TeamServer
@@ -248,7 +253,7 @@ suppliers:
         due: 2028-01-31
         state: met
     awarded: null
-    next_reassessment: 2028-12-06
+    next_reassessment: 2029-12-04
     findings: []
 
   yubico:

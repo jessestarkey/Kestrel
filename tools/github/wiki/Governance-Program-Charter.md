@@ -316,8 +316,10 @@ The approver is never the team whose delivery the requirement blocks. No excepti
 | GOV-2028-012 | Decision | The Arizona rebuild prerequisites will miss their 2028-11-15 milestone, its third slip, and condition C2 rests on them | RISK-2028-001 | Dana Whitfield, program manager | 2028-12-05 | Closed at SC-2028-03 |
 | GOV-2028-013 | Decision | The validated module confirmations will miss their 2028-11-15 milestone, its third slip, and condition C3 rests on them | RISK-2028-002 | Dana Whitfield, program manager | 2028-12-08 | Closed at SC-2028-03 |
 | GOV-2028-014 | Decision | Review the risk appetite statement at its first annual review, due 2028-11-18 | Risk Management Program Charter Section 2 | Dana Whitfield, program manager | 2028-11-18 | Closed at SC-2028-03 |
+| GOV-2028-015 | Decision | The Arizona rebuild prerequisites will miss their 2028-12-05 milestone, a fourth slip, which puts the failover exercise after condition C2's 2028-12-31 date | RISK-2028-001 | Dana Whitfield, program manager | 2028-11-30 | Closed at SC-2028-04 |
+| GOV-2028-016 | Decision | The Platform Team holds fifteen board conditions due 2028-11-30, four of them on a third miss, because its engineers are on the Arizona backups | The 2028-10 decision log review | Dana Whitfield, program manager | 2028-11-30 | Closed at SC-2028-04 |
 
-Meetings held: SC-2028-01 (2028-10-06), SC-2028-02 (2028-10-30), SC-2028-03 (2028-11-14).
+Meetings held: SC-2028-01 (2028-10-06), SC-2028-02 (2028-10-30), SC-2028-03 (2028-11-14), SC-2028-04 (2028-11-29).
 <!-- steering-items:end -->
 
 **Security Program Metrics/Posture Dashboard** *(GV-1.4.4)*: The [leadership posture dashboard](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/dashboards/leadership-posture.yaml) in Splunk. It reads the risk register, the POA&M, the compliance status store, the AI/ML Governance Posture Report's measures, the detection queue, and this log, and recomputes none of them.

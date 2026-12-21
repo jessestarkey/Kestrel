@@ -6,7 +6,7 @@
 |---|---|
 | Party | Microsoft, the IL5 cloud provider, under its provisional authorization |
 | Delivered | The provider's spill support procedure for Azure Government and the Microsoft 365 DoD tenant, and its confirmation of how key purge behaves (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-12 |
 | Received by | Platform Team |
 | Unblocks | RS-3.5.3 |
 

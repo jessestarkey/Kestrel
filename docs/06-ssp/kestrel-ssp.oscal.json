@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2028-11-24T00:00:00Z",
-      "version": "0.104",
+      "last-modified": "2028-12-13T00:00:00Z",
+      "version": "0.105",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -3528,13 +3528,20 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.8.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-1.8.1"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "89978cf5-fd81-5ebe-99ae-67f020039eb9",
-              "description": "Implemented through NE-1.8 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through NE-1.8 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -3563,9 +3570,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "ce0385ea-dae8-55b4-8c5c-e6d23bb780e5",
-              "description": "Implemented through NE-1.8 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through NE-1.8 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -3590,13 +3597,20 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.8.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-1.8.1"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "ef0cb7bc-5ba6-59d2-bda4-15cf797a0d0e",
-              "description": "Implemented through NE-1.8 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through NE-1.8 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -3643,13 +3657,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.8.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-1.8.4"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "b040f3a1-a060-5d0f-9084-751ed3d3da8d",
-              "description": "Implemented through NE-1.8 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through NE-1.8 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -6134,6 +6155,21 @@
               "text": "Evidence record for DI-3.4.2"
             },
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.5.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.5.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.5.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.5.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.5.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.5.3"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.1.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for NE-1.1.1"
@@ -6148,9 +6184,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "97c769a2-b992-5032-acfa-128c5a481298",
-              "description": "Implemented through DI-3.1 (Currently Does), DI-3.2 (Currently Does), DI-3.3 (Currently Does), DI-3.4 (Currently Does), DI-3.5 (Planned), NE-1.1 (Currently Does), AP-4.4 (Currently Does). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through DI-3.1 (Currently Does), DI-3.2 (Currently Does), DI-3.3 (Currently Does), DI-3.4 (Currently Does), DI-3.5 (Currently Does), NE-1.1 (Currently Does), AP-4.4 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "partial"
+                "state": "implemented"
               }
             }
           ]
@@ -7903,13 +7939,25 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-3.4.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RC-3.4.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-3.4.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RC-3.4.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "8ffeb65e-816a-52c1-a96f-a140f6e6fb16",
-              "description": "Implemented through RC-3.4 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RC-3.4 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -7977,13 +8025,25 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-3.5.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RC-3.5.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-3.5.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RC-3.5.3"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "e1a3042f-3734-5777-9ab6-0dc911bb5046",
-              "description": "Implemented through RC-3.5 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RC-3.5 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -8046,13 +8106,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-3.5.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RC-3.5.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "8f5bb76d-4dad-5825-add4-a7baf974db92",
-              "description": "Implemented through RC-3.5 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RC-3.5 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -8077,13 +8144,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-3.5.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RC-3.5.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "41026d00-c08c-5844-92b8-11a9eba15eee",
-              "description": "Implemented through RC-3.5 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RC-3.5 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -8213,13 +8287,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-3.4.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RC-3.4.1"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "3a45712c-2a3b-5c26-9309-9d186131eb5b",
-              "description": "Implemented through RC-3.4 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RC-3.4 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -8244,13 +8325,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-3.4.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RC-3.4.1"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "03566687-5428-5c4e-9ada-381864c7c857",
-              "description": "Implemented through RC-3.4 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RC-3.4 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -8275,13 +8363,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-3.4.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RC-3.4.1"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "7b3fa8d9-7e4c-5a7f-afed-7ec2ed5be3c9",
-              "description": "Implemented through RC-3.4 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RC-3.4 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -8306,13 +8401,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-3.4.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RC-3.4.1"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "eed61c78-f576-5341-95f9-5578dacce8ce",
-              "description": "Implemented through RC-3.4 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RC-3.4 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -8337,13 +8439,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-3.4.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RC-3.4.1"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "c8d08140-8011-5066-9b28-012dcb34bd2b",
-              "description": "Implemented through RC-3.4 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RC-3.4 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -8368,13 +8477,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-3.4.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RC-3.4.1"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "1c59cb68-0e98-59be-b761-1df4d8c46f67",
-              "description": "Implemented through RC-3.4 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RC-3.4 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -8399,13 +8515,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-3.4.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RC-3.4.1"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "f819dada-4b77-5ca6-884e-73ce5dc6afed",
-              "description": "Implemented through RC-3.4 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RC-3.4 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -8430,13 +8553,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-3.4.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RC-3.4.1"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "1d2ef281-d322-5875-95bf-9a98ce6e60c2",
-              "description": "Implemented through RC-3.4 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RC-3.4 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -8461,13 +8591,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-3.4.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RC-3.4.1"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "58346cec-b0f7-52ed-85c5-b1aef38f96e5",
-              "description": "Implemented through RC-3.4 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RC-3.4 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -8492,13 +8629,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-3.4.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RC-3.4.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "fb4b6cce-81c4-5476-874d-ab0b3e5fc9b4",
-              "description": "Implemented through RC-3.4 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RC-3.4 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             },
             {
@@ -8531,13 +8675,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-3.4.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RC-3.4.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "f295a513-15bf-5e55-9412-c9af4e6fc354",
-              "description": "Implemented through RC-3.4 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RC-3.4 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -8562,13 +8713,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-3.4.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RC-3.4.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "b957a3a4-ae44-530b-a317-77df8e0e21e2",
-              "description": "Implemented through RC-3.4 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RC-3.4 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -8593,13 +8751,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-3.4.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RC-3.4.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "5ac650ed-d33b-5938-885b-bdfad072e2b2",
-              "description": "Implemented through RC-3.4 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RC-3.4 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -8624,13 +8789,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-3.4.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RC-3.4.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "03c4012e-d93a-57c2-96aa-5fcd57d03d2f",
-              "description": "Implemented through RC-3.4 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RC-3.4 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -9386,13 +9558,28 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID-3.7.2/README.md",
               "rel": "evidence",
               "text": "Evidence record for ID-3.7.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.7.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-1.7.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.7.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-1.7.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.7.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-1.7.3"
             }
           ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "fe910984-8538-553e-9fb7-d488ce0465b6",
-              "description": "Implemented through ID-3.7 (Partially Does), NE-1.7 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-3.7 (Partially Does), NE-1.7 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -10201,13 +10388,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-1.2.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RS-1.2.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "ceb6ebba-d90b-5212-8246-559435f4dc4d",
-              "description": "Implemented through RS-1.2 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RS-1.2 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -10232,13 +10426,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-1.2.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RS-1.2.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "344426fa-d7bd-5022-984f-3ccbf89e68da",
-              "description": "Implemented through RS-1.2 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RS-1.2 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -10263,13 +10464,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-1.2.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RS-1.2.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "d7bafa54-e514-5e1d-8bcb-90a3b8cb1b8b",
-              "description": "Implemented through RS-1.2 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RS-1.2 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -10438,6 +10646,21 @@
               "text": "Evidence record for RS-2.2.3"
             },
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-2.5.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RS-2.5.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-2.5.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RS-2.5.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-2.5.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RS-2.5.3"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-3.7.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for RS-3.7.1"
@@ -10452,7 +10675,7 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "ac305ec3-062d-5dc7-a728-cd8f67c9a267",
-              "description": "Implemented through DI-5.5 (Partially Does), RS-1.1 (Currently Does), RS-2.2 (Partially Does), RS-2.5 (Planned), RS-3.2 (Planned), RS-3.4 (Planned), RS-3.6 (Planned), RS-3.7 (Partially Does). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through DI-5.5 (Partially Does), RS-1.1 (Currently Does), RS-2.2 (Partially Does), RS-2.5 (Partially Does), RS-3.2 (Planned), RS-3.4 (Planned), RS-3.6 (Planned), RS-3.7 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -10487,11 +10710,28 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-3.1.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RS-3.1.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-3.1.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RS-3.1.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-3.1.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RS-3.1.3"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "e22bd63d-982f-57c3-8dee-ea465dac766a",
-              "description": "Implemented through DI-5.5 (Partially Does), RS-3.1 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through DI-5.5 (Partially Does), RS-3.1 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -10556,13 +10796,25 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-1.2.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RS-1.2.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-1.2.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RS-1.2.3"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "07dbaa25-b46c-563d-978b-93f0be271048",
-              "description": "Implemented through RS-1.2 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RS-1.2 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -10673,13 +10925,25 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-1.5.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RS-1.5.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-1.6.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RS-1.6.1"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "7806c54f-e4cc-5858-a779-f1bd070e73fb",
-              "description": "Implemented through RS-1.5 (Planned), RS-1.6 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RS-1.5 (Currently Does), RS-1.6 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             },
             {
@@ -10712,13 +10976,25 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-1.5.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RS-1.5.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-1.5.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RS-1.5.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "c5b054c1-4425-59f8-8976-c13119d8e40e",
-              "description": "Implemented through RS-1.5 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RS-1.5 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -10743,13 +11019,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-1.6.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RS-1.6.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "979fb560-bdfa-5ede-8f3d-95d62a360006",
-              "description": "Implemented through RS-1.6 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RS-1.6 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -10864,6 +11147,11 @@
             }
           ],
           "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-1.2.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RS-1.2.4"
+            },
             {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-4.1.1/README.md",
               "rel": "evidence",
@@ -15123,6 +15411,11 @@
           ],
           "links": [
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-1.1.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-1.1.4"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-1.3.2/README.md",
               "rel": "evidence",
               "text": "Evidence record for AP-1.3.2"
@@ -15132,9 +15425,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "9c4c4802-6d26-5c0b-93f9-82e9d059363d",
-              "description": "Implemented through AP-1.1 (Planned), AP-1.3 (Currently Does). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through AP-1.1 (Currently Does), AP-1.3 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "partial"
+                "state": "implemented"
               }
             }
           ]
@@ -15176,6 +15469,21 @@
               "text": "Evidence record for AI-1.1.5"
             },
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-1.1.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-1.1.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-1.1.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-1.1.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-1.1.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-1.1.3"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-1.2.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for AP-1.2.1"
@@ -15190,9 +15498,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "1de9da2f-234c-5ac5-ae18-65d401b9998a",
-              "description": "Implemented through AP-1.1 (Planned), AP-1.2 (Currently Does), AI-1.1 (Currently Does). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through AP-1.1 (Currently Does), AP-1.2 (Currently Does), AI-1.1 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "partial"
+                "state": "implemented"
               }
             }
           ]
@@ -17958,6 +18266,21 @@
               "text": "Evidence record for DA-3.12.2"
             },
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DE-1.1.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DE-1.1.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DE-1.1.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DE-1.1.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DE-1.1.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DE-1.1.4"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-5.4.7/README.md",
               "rel": "evidence",
               "text": "Evidence record for DI-5.4.7"
@@ -17997,7 +18320,7 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "716079cc-97f5-50a2-9cf4-6880c0d62b6a",
-              "description": "Implemented through ID-3.5 (Currently Does), DI-4.9 (Planned), DI-5.4 (Partially Does), NE-3.1 (Currently Does), NE-3.5 (Currently Does), AI-3.4 (Currently Does), AI-7.4 (Planned), AI-8.1 (Planned), AI-9.1 (Planned), AI-9.2 (Planned), DA-1.4 (Currently Does), DA-3.12 (Currently Does), DE-1.1 (Planned), RS-3.6 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-3.5 (Currently Does), DI-4.9 (Planned), DI-5.4 (Partially Does), NE-3.1 (Currently Does), NE-3.5 (Currently Does), AI-3.4 (Currently Does), AI-7.4 (Planned), AI-8.1 (Planned), AI-9.1 (Planned), AI-9.2 (Planned), DA-1.4 (Currently Does), DA-3.12 (Currently Does), DE-1.1 (Partially Does), RS-3.6 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -18039,6 +18362,11 @@
               "text": "Evidence record for DA-1.4.1"
             },
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DE-1.1.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DE-1.1.1"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-5.4.7/README.md",
               "rel": "evidence",
               "text": "Evidence record for DI-5.4.7"
@@ -18053,7 +18381,7 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "b1997dab-356a-59b9-9d73-d3158f47374f",
-              "description": "Implemented through ID-1.4 (Currently Does), ID-1.6 (Partially Does), DI-5.4 (Partially Does), DA-1.4 (Currently Does), DE-1.1 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-1.4 (Currently Does), ID-1.6 (Partially Does), DI-5.4 (Partially Does), DA-1.4 (Currently Does), DE-1.1 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -18252,13 +18580,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.8.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-1.8.3"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "e9d77e97-63d6-5739-8179-b20646279825",
-              "description": "Implemented through NE-1.8 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through NE-1.8 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]

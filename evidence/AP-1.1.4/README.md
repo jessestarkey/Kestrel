@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AP-1.1](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-12-13, on the demo clock |
+| Story | [AP-1.1](https://github.com/jessestarkey/Kestrel/issues/479) |
+| Issue | [#483](https://github.com/jessestarkey/Kestrel/issues/483) |
 | Performed by | Program Office (PMO ISSE), with the program managers |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-158](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SA-2 (partial) |
 
 ## What Was Done

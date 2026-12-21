@@ -27,7 +27,7 @@ teams:
 # Field thresholds are reviewed.
 assessment:
   by: Program Office (PMO ISSE)
-  date: DATE-PENDING
+  date: 2028-12-12
   phase: 2
   outcomes:
     AP-1.2: operating
@@ -147,7 +147,7 @@ budget:
   owner: Program Office (program managers)
   one_time_k: 278
   recurring_k: 196
-  submitted: DATE-PENDING
+  submitted: 2028-12-12
 
 review:
   cadence: annual

@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AI-1.8](STORY-PENDING) |
-| Issue | ISSUE-PENDING |
+| As of | 2028-12-13, on the demo clock |
+| Story | [AI-1.8](https://github.com/jessestarkey/Kestrel/issues/719) |
+| Issue | [#721](https://github.com/jessestarkey/Kestrel/issues/721) |
 | Performed by | ML Team, with Fleet Operations and Mission Team 2 |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-156](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None directly, since it composes the threat models and robustness requirements |
 
 ## What Was Done

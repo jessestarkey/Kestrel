@@ -46,10 +46,12 @@ findings:
     severity: Moderate
     found: 2028-07-14
     disposition: remediate
+    status: closed
+    closed: 2028-12-08
+    how: Splunk confirmed on 2028-12-01, in reply to the contracting officer's letter, that Splunk Enterprise uses its bundled OpenSSL FIPS module in FIPS mode. The Security Team found FIPS mode on every forwarder and indexer, and the module is recorded as splunk-fips (Notional)
     owner: Security
     # Moved from 2028-10-12 on 2028-10-12, and from 2028-11-15 on 2028-11-14 under
-    # GOV-2028-013, each time with POAM-2028-003 and past the Moderate limit, since no
-    # product confirmation had arrived.
+    # GOV-2028-013, each time with POAM-2028-003 and past the Moderate limit.
     due: 2028-12-08
     poam: POAM-2028-003
     action: Record whether Splunk runs in FIPS mode and which validated module it uses, add the module to fips-modules.yaml, and enable FIPS mode if it is off
@@ -61,12 +63,13 @@ findings:
     found: 2028-07-14
     disposition: remediate
     owner: Platform
-    # Moved from 2028-10-12 on 2028-10-12, and from 2028-11-15 on 2028-11-14 under
-    # GOV-2028-013, each time with POAM-2028-003 and past the Moderate limit, since no
-    # product confirmation had arrived.
-    due: 2028-12-08
+    # Moved from 2028-10-12 on 2028-10-12, from 2028-11-15 on 2028-11-14, and from
+    # 2028-12-08 on 2028-12-08, each time with POAM-2028-003 and past the Moderate limit.
+    # No module was confirmed by 2028-12-08, so under GOV-2028-013 the use is treated as
+    # having no validated module and is replaced or reconfigured by milestone 2.
+    due: 2028-12-22
     poam: POAM-2028-003
-    action: Record NIOS's FIPS mode and its validated module, and add the module to fips-modules.yaml
+    action: Enable NIOS FIPS mode on a validated release and record its module, or move syslog to the TLS path the PAN-OS senders use
   - id: CF-2028-003
     target: Infoblox NIOS DNSSEC signing
     rule: module-unlisted
@@ -75,12 +78,13 @@ findings:
     found: 2028-07-14
     disposition: remediate
     owner: Platform
-    # Moved from 2028-10-12 on 2028-10-12, and from 2028-11-15 on 2028-11-14 under
-    # GOV-2028-013, each time with POAM-2028-003 and past the Moderate limit, since no
-    # product confirmation had arrived.
-    due: 2028-12-08
+    # Moved from 2028-10-12 on 2028-10-12, from 2028-11-15 on 2028-11-14, and from
+    # 2028-12-08 on 2028-12-08, each time with POAM-2028-003 and past the Moderate limit.
+    # No module was confirmed by 2028-12-08, so under GOV-2028-013 the use is treated as
+    # having no validated module and is replaced or reconfigured by milestone 2.
+    due: 2028-12-22
     poam: POAM-2028-003
-    action: Record the module NIOS signs zones with, which is likely the one CF-2028-002 records for the same appliance, and confirm its algorithm list
+    action: Sign the zones on a validated NIOS release in FIPS mode and record its module, as CF-2028-002 does for the same appliance
   - id: CF-2028-004
     target: Dependency-Track's outbound TLS and GitHub App signing
     rule: module-unlisted
@@ -89,12 +93,13 @@ findings:
     found: 2028-07-14
     disposition: remediate
     owner: Platform
-    # Moved from 2028-10-12 on 2028-10-12, and from 2028-11-15 on 2028-11-14 under
-    # GOV-2028-013, each time with POAM-2028-003 and past the Moderate limit, since no
-    # product confirmation had arrived.
-    due: 2028-12-08
+    # Moved from 2028-10-12 on 2028-10-12, from 2028-11-15 on 2028-11-14, and from
+    # 2028-12-08 on 2028-12-08, each time with POAM-2028-003 and past the Moderate limit.
+    # No module was confirmed by 2028-12-08, so under GOV-2028-013 the use is treated as
+    # having no validated module and is replaced or reconfigured by milestone 2.
+    due: 2028-12-22
     poam: POAM-2028-003
-    action: Record the Java runtime's security provider in the container and its FIPS state on the FIPS-enabled nodes, and add the module it uses
+    action: Run Dependency-Track on a Java runtime with a validated security provider, and record the module it uses
   - id: CF-2028-005
     target: Istio mesh gateways and sidecars
     rule: module-unlisted
@@ -103,12 +108,13 @@ findings:
     found: 2028-07-14
     disposition: remediate
     owner: Platform
-    # Moved from 2028-10-12 on 2028-10-12, and from 2028-11-15 on 2028-11-14 under
-    # GOV-2028-013, each time with POAM-2028-003 and past the Moderate limit, since no
-    # product confirmation had arrived.
-    due: 2028-12-08
+    # Moved from 2028-10-12 on 2028-10-12, from 2028-11-15 on 2028-11-14, and from
+    # 2028-12-08 on 2028-12-08, each time with POAM-2028-003 and past the Moderate limit.
+    # No module was confirmed by 2028-12-08, so under GOV-2028-013 the use is treated as
+    # having no validated module and is replaced or reconfigured by milestone 2.
+    due: 2028-12-22
     poam: POAM-2028-003
-    action: Record the TLS library the AKS mesh add-on's proxies use and whether it runs a validated build, which Microsoft's add-on pages do not state
+    action: Move the mesh proxies to a build that runs a validated TLS library, or record why none exists and carry the gap under the Risk Acceptance Process
   - id: CF-2028-006
     target: cert-manager's requests to Keyfactor
     rule: module-unlisted
@@ -117,12 +123,13 @@ findings:
     found: 2028-07-14
     disposition: remediate
     owner: Platform
-    # Moved from 2028-10-12 on 2028-10-12, and from 2028-11-15 on 2028-11-14 under
-    # GOV-2028-013, each time with POAM-2028-003 and past the Moderate limit, since no
-    # product confirmation had arrived.
-    due: 2028-12-08
+    # Moved from 2028-10-12 on 2028-10-12, from 2028-11-15 on 2028-11-14, and from
+    # 2028-12-08 on 2028-12-08, each time with POAM-2028-003 and past the Moderate limit.
+    # No module was confirmed by 2028-12-08, so under GOV-2028-013 the use is treated as
+    # having no validated module and is replaced or reconfigured by milestone 2.
+    due: 2028-12-22
     poam: POAM-2028-003
-    action: Record the build of cert-manager the clusters run and its cryptographic library, and choose a validated build if the upstream one is not
+    action: Run a cert-manager build compiled against a validated cryptographic module, and record that module
   - id: CF-2028-007
     target: Entrust KeyControl nodes dc-kc-01 and alt-kc-01
     rule: module-unlisted
@@ -130,10 +137,12 @@ findings:
     severity: Moderate
     found: 2028-07-14
     disposition: remediate
+    status: closed
+    closed: 2028-12-08
+    how: Entrust confirmed on 2028-12-04 that KeyControl runs its validated module in FIPS mode, set at deployment. The Tier 0 administrators found FIPS mode on both nodes, and the module is recorded as keycontrol (Notional)
     owner: Platform
     # Moved from 2028-10-12 on 2028-10-12, and from 2028-11-15 on 2028-11-14 under
-    # GOV-2028-013, each time with POAM-2028-003 and past the Moderate limit, since no
-    # product confirmation had arrived.
+    # GOV-2028-013, each time with POAM-2028-003 and past the Moderate limit.
     due: 2028-12-08
     poam: POAM-2028-003
     action: Record KeyControl's FIPS mode and validated module, and add it to fips-modules.yaml
@@ -145,10 +154,11 @@ findings:
     found: 2028-07-14
     disposition: remediate
     owner: Platform
-    # Moved from 2028-10-12 on 2028-10-12, and from 2028-11-15 on 2028-11-14 under
-    # GOV-2028-013, each time with POAM-2028-003 and past the Moderate limit, since no
-    # product confirmation had arrived.
-    due: 2028-12-08
+    # Moved from 2028-10-12 on 2028-10-12, from 2028-11-15 on 2028-11-14, and from
+    # 2028-12-08 on 2028-12-08, each time with POAM-2028-003 and past the Moderate limit.
+    # The crypto policy change still waits on a patch window with a tested rollback, so
+    # it moves with milestone 2.
+    due: 2028-12-22
     poam: POAM-2028-003
     action: Extend the KESTREL-CNSA crypto policy module from SSH to OpenSSL and GnuTLS, so TLS on RHEL offers only P-384 and the KMP's suites, as mitigation M6 left open
   - id: CF-2028-009

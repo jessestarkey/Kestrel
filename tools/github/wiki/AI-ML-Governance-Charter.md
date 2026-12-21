@@ -17,8 +17,8 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.12 |
-| Date | 2028-11-24 |
+| Charter Version | 0.13 |
+| Date | 2028-12-13 |
 | Prepared By | PMO ISSE, with the chief engineer as board chair, the privacy officer, program legal counsel, the ML Team lead, and the intelligence mission leads |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 1.0 |
@@ -41,6 +41,7 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | 0.10 | 2028-09-11 | PMO ISSE | Mapped Section 5 to the AI regulatory requirements and added the quarterly regulatory watch |
 | 0.11 | 2028-11-06 | PMO ISSE | Approved Section 2, the AI threat assessment, Section 3, the responsible AI policy, and Section 7, AI assistance in security functions |
 | 0.12 | 2028-11-24 | PMO ISSE | Mapped the disclosure commitment in Section 3 to Output Validation, closing the AI marking gap |
+| 0.13 | 2028-12-13 | PMO ISSE | Recorded the prohibited use case register and its board approval in Section 4. Moved each use case's reassessment date in Section 1 after the 2028-12-08 reassessment, which kept every tier |
 
 ---
 
@@ -85,13 +86,13 @@ The Azure check runs the Resource Graph query in `tools/ai/discovery.kql`. Each 
 <!-- ai-use-cases:start -->
 | Use case | Sponsor | Models | Can act | Tier | Status | Reassess by |
 |---|---|---|---|---|---|---|
-| AIUC-001: Onboard detection | Intelligence mission leads | Onboard EO/IR and RF detection models | No, it cues the operator in flight | High | Approved | 2028-12-08 |
-| AIUC-002: Cloud detection | Intelligence mission leads | Cloud EO/IR and RF detection models | No, analysts review every detection | Moderate | Approved | 2028-12-10 |
-| AIUC-003: Imagery sanitizing | Intelligence mission leads | Person-detection model | No, but its misses reach partner releases | High | Approved | 2028-12-08 |
-| AIUC-004: LLM analyst assistant with report search | Mission Team 1's mission lead | Foundation model deployment, embedding model | No | Moderate | Approved | 2028-12-10 |
-| AIUC-005: Mission-planning agent | Mission Team 2's mission lead | Foundation model deployment | Yes, it drafts flight plans an operator approves | High | Approved | 2028-12-08 |
-| AIUC-006: AI-assisted alert triage | ISSM | Foundation model deployment | No, it summarizes and takes no action | Low | Approved | 2028-12-10 |
-| AIUC-007: Coding agent | Engineering lead | Foundation model deployment | Yes, it opens merge requests a developer approves, and keeps notes per repository and developer | Moderate | Approved | 2028-12-10 |
+| AIUC-001: Onboard detection | Intelligence mission leads | Onboard EO/IR and RF detection models | No, it cues the operator in flight | High | Approved | 2029-06-08 |
+| AIUC-002: Cloud detection | Intelligence mission leads | Cloud EO/IR and RF detection models | No, analysts review every detection | Moderate | Approved | 2029-12-08 |
+| AIUC-003: Imagery sanitizing | Intelligence mission leads | Person-detection model | No, but its misses reach partner releases | High | Approved | 2029-06-08 |
+| AIUC-004: LLM analyst assistant with report search | Mission Team 1's mission lead | Foundation model deployment, embedding model | No | Moderate | Approved | 2029-12-08 |
+| AIUC-005: Mission-planning agent | Mission Team 2's mission lead | Foundation model deployment | Yes, it drafts flight plans an operator approves | High | Approved | 2029-06-08 |
+| AIUC-006: AI-assisted alert triage | ISSM | Foundation model deployment | No, it summarizes and takes no action | Low | Approved | 2029-12-08 |
+| AIUC-007: Coding agent | Engineering lead | Foundation model deployment | Yes, it opens merge requests a developer approves, and keeps notes per repository and developer | Moderate | Approved | 2029-12-08 |
 <!-- ai-use-cases:end -->
 
 **Platform models.** A model adopted before any use case is listed here with its sponsor, provisional tier, and removal review date. It is reached only from ML Dev/Test until a use case is certified on it. KESTREL has none today.
@@ -170,7 +171,7 @@ KESTREL adopts the DoD AI ethical principles: responsible, equitable, traceable,
 | Traceable | Every certified model traces to the data, code, and base model it was built from | Reject a certification whose AI-BOM or lineage record does not resolve to registered snapshots and a cataloged base | Dataset Lineage and Version Control (`AI-2.4`), AI-BOM Generation (`AI-4.15`), Model Registration and Inventory Logging (`AI-6.7`) | 2 of 3 |
 | Traceable | People an automated decision affects are told of it where KESTREL makes such a decision | Reject a use case that decides about a person outside the ISR mission without a notice path | Open gap: Disclosure to people an automated decision affects | Nothing to build |
 | Reliable | Each model meets its use case's certified thresholds in production, and drift beyond them sends it back to certification | Reject a deployment with no certified thresholds or no drift alert against them | Model Deployment Risk Threshold Evaluation (`AI-6.5`), Model Drift Detection and Alerting (`AI-9.1`) | 0 of 2 |
-| Governable | No model commands an aircraft, and a person approves every AI agent action that affects a flight | Reject a design with any path from a model or agent to a flight control, payload, or station other than the operator approval queue | OT and Safety-Critical AI Governance (`AI-1.8`), Agentic Tool-Call/Action Output Validation (`AI-8.7`), AI Agent Identities (`ID-3.3`) | 0 of 3 |
+| Governable | No model commands an aircraft, and a person approves every AI agent action that affects a flight | Reject a design with any path from a model or agent to a flight control, payload, or station other than the operator approval queue | OT and Safety-Critical AI Governance (`AI-1.8`), Agentic Tool-Call/Action Output Validation (`AI-8.7`), AI Agent Identities (`ID-3.3`) | 1 of 3 |
 | Governable | Every model can be withdrawn at once, and its use case keeps a manual way to work without it | Reject a fielding with no tested kill switch or no manual procedure for the work the model supports | Rollback/Kill-Switch Mechanism (`AI-8.14`), AI Assistance in Security Functions (`GV-4.7`) | 1 of 2 |
 | Governable | The approval gates a person holds over AI actions are judged sufficient by the board each year | Reject a use case that acts if the board's last sufficiency judgment is more than a year old | Open gap: Documented human oversight | Nothing to build |
 <!-- ai-principles:end -->

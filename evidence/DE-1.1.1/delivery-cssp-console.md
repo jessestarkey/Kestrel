@@ -6,7 +6,7 @@
 |---|---|
 | Party | The CSSP, under its service agreement |
 | Delivered | Confirmation that the CSSP's analysts see Defender for Resource Manager's alerts, at every severity, in the Defender for Cloud consoles they read through their host pool (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-12 |
 | Received by | ISSM Marcus Oyelaran |
 | Unblocks | DE-1.1.1 |
 

@@ -24,7 +24,7 @@ types:
     components: [Aircraft, Command and payload datalinks]
     configuration: The manufacturer's radio settings, with every frame protected under the datalink register
     connection: Only a keyed KESTREL station and aircraft exchange frames, since a frame without a valid tag is dropped
-    authorized_by: CCB-PENDING
+    authorized_by: CCB-2027-157
   - id: wireless-lan
     permitted: false
     future: WPA3-Enterprise with EAP-TLS through the ISE policy in nac.yaml, authorized through CMP Section 2 before any access point is installed

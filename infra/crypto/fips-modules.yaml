@@ -86,3 +86,27 @@ modules:
     cmvp_certificate: inherited from the provider's authorization
     validated_version: inherited from the provider's authorization
     owner: Platform Team
+
+  # Confirmed by the suppliers in reply to the contracting officer's letters under
+  # GOV-2028-013, closing CF-2028-001 and CF-2028-007 (Notional).
+  - id: splunk-fips
+    module: Splunk Enterprise bundled OpenSSL FIPS module
+    vendor: Splunk
+    required_level: 1
+    used_by: [forwarder to indexer TLS, syslog listeners on the heavy forwarders]
+    location: [mission data center, alternate site, Azure Government]
+    operating_state: FIPS mode enabled in splunk-launch.conf before first start
+    cmvp_certificate: recorded at procurement
+    validated_version: recorded at procurement
+    owner: Security Team
+
+  - id: keycontrol
+    module: Entrust KeyControl cryptographic module
+    vendor: Entrust
+    required_level: 1
+    used_by: [Veeam backup key wrap over KMIP]
+    location: [mission data center, alternate site]
+    operating_state: FIPS mode, set at deployment, with the master keys rooted in the nShield HSMs
+    cmvp_certificate: recorded at procurement
+    validated_version: recorded at procurement
+    owner: Platform Team (Tier 0 administrators)

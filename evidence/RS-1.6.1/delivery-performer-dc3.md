@@ -6,7 +6,7 @@
 |---|---|
 | Party | The performer, for its laptops and their device management, and DC3's DIB Cybersecurity program, in which the performer takes part |
 | Delivered | The performer's written incident reporting procedure for laptops holding KESTREL source code, and its confirmation of DIB Cybersecurity program participation (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-12 |
 | Received by | Security Team (ISSM), Marcus Oyelaran |
 | Unblocks | RS-1.6.1, RS-1.6.3 |
 

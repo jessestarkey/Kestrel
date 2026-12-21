@@ -6,7 +6,7 @@
 |---|---|
 | Party | The CSSP, under its service agreement |
 | Delivered | Read access for KESTREL's indicator playbook to the CSSP's TAXII 2.1 indicator collection, and the STIX identity the CSSP signs its indicators with (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-12 |
 | Received by | ISSM Marcus Oyelaran |
 | Unblocks | RK-2.3.2, RK-2.3.3 |
 

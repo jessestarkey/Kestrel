@@ -6,7 +6,7 @@
 |---|---|
 | Party | DISA network services, which carry KESTREL's circuits over DISN through the access point's meet-me points |
 | Delivered | The DISN service records for dc-a, dc-b, and alt-a, and a Telecommunications Service Priority authorization code for each (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-12 |
 | Received by | IT Operations |
 | Unblocks | RC-3.4.2 |
 

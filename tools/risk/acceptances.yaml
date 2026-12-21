@@ -184,12 +184,14 @@ acceptances:
       - The workstations reach only administrative sites in Edge and the management segments, with no general web browsing or email
       - Defender for Endpoint runs on each workstation in blocking mode, with tamper protection on
       - App Control for Business allows only the software the baseline lists
-    ends_when: The privileged access workstations move to the next Windows 11 Enterprise annual release, due 2028-11-30 under CMP Section 2.
+    ends_when: The privileged access workstations move to the next Windows 11 Enterprise annual release, due 2029-02-15 under CMP Section 2.
     requested: 2028-10-04
     granted_by: PMO ISSE
     decided: 2028-10-06
     expires: 2028-12-15
     status: granted
-    reviews: []
-    extensions: []
+    reviews:
+      - { date: 2028-12-11, by: PMO ISSE, decision: extend, note: "Re-scored 2 x 3 Low, the same rating the PMO ISSE gave it on 2028-10-06. The new workstation baseline missed 2028-11-30, since the Platform Team's engineers were on the Arizona backups under GOV-2028-012. The three compensating measures still hold on every workstation, and no exploited flaw against 25H2 was published in the period" }
+    extensions:
+      - { date: 2028-12-11, by: PMO ISSE, expires: 2029-02-28, reason: "The workstations move to the new baseline by 2029-02-15, with two weeks of margin. A second extension would go to the AO, as the process requires" }
     reopened: null

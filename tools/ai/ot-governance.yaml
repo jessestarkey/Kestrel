@@ -58,7 +58,7 @@ assessments:
   - id: OTA-2028-001
     use_case: AIUC-001
     reach: aboard
-    assessed: DATE-PENDING
+    assessed: 2028-12-12
     next_due: 2029-12-01
     registry: uncertified
     threat_model: threat-models/gate/TM-005-onboard-detection.json
@@ -70,7 +70,7 @@ assessments:
   - id: OTA-2028-002
     use_case: AIUC-005
     reach: station
-    assessed: DATE-PENDING
+    assessed: 2028-12-12
     next_due: 2029-12-01
     registry: unregistered
     threat_model: threat-models/gate/TM-009-mission-planning-agent.json
@@ -79,7 +79,7 @@ assessments:
     findings:
       - { id: OTA-2028-002-F1, rating: High, source: ai-overreliance-trust-exploitation@planning-agent-mt2-prod, finding: "An operator approving under workload could accept a draft that breaks an airspace constraint the agent misread",
           treatment: "The gate shows the plan's constraint checks before approval, and the board decides whether a second operator's approval is needed",
-          escalated: { board: DATE-PENDING, isso: DATE-PENDING } }
+          escalated: { board: 2028-12-12, isso: 2028-12-12 } }
       - { id: OTA-2028-002-F2, rating: Moderate, source: ai-indirect-prompt-injection@planning-agent-mt2-prod, finding: Instructions injected through a retrieved report could shape a draft, treatment: The gate binds each approval to the plan's hash, so a draft changed after review is refused }
 
 # AI-1.8.3. Every path from an AI output toward the fleet. Each hop is a component, and the
@@ -97,7 +97,7 @@ agent_namespaces: [infra/kubernetes/namespaces/mt2-prod/planning-agent.yaml, inf
 signoff:
   diagram: AISP Section 5
   by: [ISSO, Fleet Operations' OT security lead]
-  signed: DATE-PENDING
+  signed: 2028-12-12
   review: Periodic (Event-Driven), on any new path from AI to the fleet, and against the fielded system before each fielding
 
 # AI-1.8.4. The human authorization gate, at the operator approval queue. The OPA policy

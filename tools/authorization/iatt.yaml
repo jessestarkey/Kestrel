@@ -68,7 +68,11 @@ conditions:
   - id: C2
     condition: Put the rebuild prerequisites in US Gov Arizona and show a spoke can be rebuilt there before the ATO package is submitted
     owner: Platform Team
-    due: 2028-12-31
+    # The government AO moved C2 from 2028-12-31 to 2029-02-28 on 2028-12-11, accepting
+    # the steering committee's recommendation GOV-2028-015, which the ISSM sent on 2028-11-30.
+    # The AO set two terms on the move. No further move will be granted, and each monthly report shows
+    # POAM-2028-002's milestones against this date until the failover exercise is done.
+    due: 2029-02-28
     poam: POAM-2028-002
     status: Open
   - id: C3

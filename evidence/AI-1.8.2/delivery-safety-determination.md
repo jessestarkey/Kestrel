@@ -6,7 +6,7 @@
 |---|---|
 | Party | The program's airworthiness and systems-safety authority |
 | Delivered | Safety-impact determinations SSA-2028-01 for onboard detection and SSA-2028-02 for the mission-planning agent, under the authority's MIL-STD-882E system safety process (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-12 |
 | Received by | ML Team, with Fleet Operations |
 | Unblocks | AI-1.8.2 |
 

@@ -6,7 +6,7 @@
 |---|---|
 | Party | The aircraft and ground equipment manufacturer, which supplies the aircraft, the ground control stations, the launch and recovery equipment, and the ground data terminals |
 | Delivered | A hardening guide for each device model, the station's list of conflicts with the DISA Windows STIG, its application control policy, and the approved firmware and patch level for each model (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-12 |
 | Received by | Fleet Operations |
 | Unblocks | DI-3.5.1, DI-3.5.3 |
 

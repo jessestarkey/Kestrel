@@ -6,7 +6,7 @@
 |---|---|
 | Party | Carrier A and Carrier B, which carry KESTREL's three circuits to the DISN meet-me points |
 | Delivered | Each carrier's service agreement, its circuit route records, and its own contingency plan summary (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-12 |
 | Received by | IT Operations |
 | Unblocks | RC-3.4.2 |
 

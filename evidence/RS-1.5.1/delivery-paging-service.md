@@ -6,7 +6,7 @@
 |---|---|
 | Party | The paging service, under contract C33 and agreement KESTREL-SVC-2027-01 |
 | Delivered | KESTREL's account with the rotations and escalation policies in `infra/response/notification.yaml`, and its page API's request fields (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-12 |
 | Received by | Security Team (ISSM), Marcus Oyelaran |
 | Unblocks | RS-1.5.1, RS-1.5.2, RS-2.5.3 |
 

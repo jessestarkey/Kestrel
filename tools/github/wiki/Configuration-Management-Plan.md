@@ -15,8 +15,8 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 1.11 |
-| Date | 2028-11-24 |
+| CMP Version | 1.12 |
+| Date | 2028-12-13 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -62,6 +62,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 1.9 | 2028-10-18 | Platform Team lead, with the Security Team | Added the host firewall baseline to Section 6, host protection, custom indicators, unmanaged devices, and container and upload protection to Section 7, and the data service classes to Section 13 |
 | 1.10 | 2028-11-06 | Platform Team lead, with the Security Team | Added device groups, isolation, device and file response, attack surface reduction, and device, application, and extension control to Section 7, and security groups, flow monitoring, segmentation drift, and segmentation testing to Section 8 |
 | 1.11 | 2028-11-24 | Platform Team lead, with the Security Team | Added passive OT monitoring to Section 1, command inspection and datalinks to Section 8, denial-of-service protection to Section 10, and command inspection tuning to Section 11 |
+| 1.12 | 2028-12-13 | Platform Team lead, with the Security Team | Added OT baselines and firmware to Section 4, rewrote network admission and wireless in Section 9, and added native detection tuning to Section 11 |
 
 ---
 
@@ -975,7 +976,7 @@ Each item below is living data that a system loads or checks, kept where its too
 
 **Circulated To:** the Platform Team, IT Operations, Fleet Operations, the Security Team, every team lead, and the CSSP.
 
-**Approval Date:** 2028-11-24.
+**Approval Date:** 2028-12-13.
 
 **Stored In:** KESTREL's Confluence, in the governance space, which only KESTREL's staff and the CSSP can read. The page's version history is the record of each revision.
 

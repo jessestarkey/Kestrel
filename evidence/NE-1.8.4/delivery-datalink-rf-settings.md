@@ -6,7 +6,7 @@
 |---|---|
 | Party | The aircraft and ground station manufacturer, which supplies the ground data terminals and the aircraft datalink radios |
 | Delivered | The datalink radio settings document for KESTREL's mission range, naming each antenna and its transmit power setting, and the terminal's acceptance procedure (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-12 |
 | Received by | Fleet Operations |
 | Unblocks | NE-1.8.4 |
 

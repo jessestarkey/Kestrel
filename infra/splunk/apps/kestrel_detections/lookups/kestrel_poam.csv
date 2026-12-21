@@ -1,6 +1,6 @@
 id,severity,status,owner,scheduled_completion,rebaselines
 POAM-2028-001,Medium,Completed,Platform Team,2028-06-30,2
-POAM-2028-002,High,Ongoing,Platform Team,2028-12-31,6
+POAM-2028-002,High,Delayed,Platform Team,2029-02-28,10
 POAM-2028-003,Medium,Ongoing,Security Team,2028-12-31,5
 POAM-2028-004,Medium,Delayed,Security Team,2028-12-31,8
 POAM-2028-005,Medium,Delayed,Platform Team,2029-02-28,4

@@ -15,8 +15,8 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| KMP Version | 1.9 |
-| Date | 2028-11-24 |
+| KMP Version | 1.10 |
+| Date | 2028-12-13 |
 | Prepared By | The Platform Team's Tier 0 administrators, with Fleet Operations for the datalink key procedures, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -51,6 +51,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | 1.7 | 2028-11-06 | KESTREL Tier 0 administrators, with the PMO ISSE | Dated the CNSA 2.0 transition with waves and milestones in Section 1, and added weak cryptography detection |
 | 1.8 | 2028-11-24 | KESTREL Tier 0 administrators, with the PMO ISSE | Added the zone keys and the rights management key limit to Section 2, and datalink keys to Section 3 |
 | 1.9 | 2028-11-24 | KESTREL Tier 0 administrators, with the PMO ISSE | Re-dated the open module findings in Section 1 to 2028-12-08, with POAM-2028-003's rebaseline under GOV-2028-013 |
+| 1.10 | 2028-12-13 | KESTREL Tier 0 administrators, with the PMO ISSE | Added the onboard model keys to Section 3. Recorded in Section 1 that five uses still name no module and are replaced or reconfigured by 2028-12-22, with POAM-2028-003, after Splunk and Entrust named theirs |
 
 ---
 
@@ -66,7 +67,7 @@ KESTREL protects no classified information. NSA-approved Type 1 cryptography sit
 
 *Traces to DA-2.2.1 to DA-2.2.3, DA-3.1.1, DA-3.1.2, and DA-3.2.1 to DA-3.2.3.*
 
-**Modules.** KESTREL uses only FIPS 140-3 validated modules. The nShield HSMs, Key Vault Premium's HSM-backed keys, and the datalink crypto modules must be validated at Level 3. The module inventory, in the repository's [`infra/crypto/fips-modules.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/fips-modules.yaml), lists every module KESTREL relies on, with its required level, the systems that depend on it, and the operating state that keeps it inside its validation. Each module's CMVP certificate number and validated version are recorded there when it is procured, and rechecked whenever its validation status changes. Each entry in the cryptographic inventory names the module it runs on, so the two files together record which algorithms each system uses through which module. Seven uses run on a module the repository does not yet record, and each is an open finding of the estate scan below, due 2028-12-08.
+**Modules.** KESTREL uses only FIPS 140-3 validated modules. The nShield HSMs, Key Vault Premium's HSM-backed keys, and the datalink crypto modules must be validated at Level 3. The module inventory, in the repository's [`infra/crypto/fips-modules.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/fips-modules.yaml), lists every module KESTREL relies on, with its required level, the systems that depend on it, and the operating state that keeps it inside its validation. Each module's CMVP certificate number and validated version are recorded there when it is procured, and rechecked whenever its validation status changes. Each entry in the cryptographic inventory names the module it runs on, so the two files together record which algorithms each system uses through which module. Five uses run on a module the repository does not yet record, and each is an open finding of the estate scan below. Under GOV-2028-013, each is treated as having no validated module and is replaced or reconfigured by 2028-12-22.
 
 **Algorithms.** KESTREL is a national security system, so it uses the CNSA algorithms CNSSP 15 requires.
 

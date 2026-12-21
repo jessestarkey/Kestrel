@@ -5,12 +5,12 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [RS-1.2](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-12-13, on the demo clock |
+| Story | [RS-1.2](https://github.com/jessestarkey/Kestrel/issues/1205) |
+| Issue | [#1209](https://github.com/jessestarkey/Kestrel/issues/1209) |
 | Performed by | Security Team (ISSM) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
-| Controls supported | IR-8 (partial) |
+| Approved by | Configuration Control Board, [CCB-2027-155](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Controls supported | None, since this activity carries no control citation |
 
 ## What Was Done
 
@@ -29,7 +29,7 @@ Items to confirm on a live system:
 |---|---|
 | [The response team register](https://github.com/jessestarkey/Kestrel/blob/main/infra/response/team.yaml), resourcing section | Real, in this repository |
 | [IRP Section 1](https://github.com/jessestarkey/Kestrel/wiki/Incident-Response-Plan#1-team-structure-authorities-and-resourcing) | Real, in this repository |
-| The program manager's endorsement, signed DATE-PENDING | Notional, would exist in a live system |
+| The program manager's endorsement, signed 2028-12-12 | Notional, would exist in a live system |
 
 ## How It Was Verified
 

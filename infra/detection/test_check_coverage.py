@@ -11,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 CLOCK = datetime.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
 with open(os.path.join(HERE, 'coverage.yaml'), encoding='utf-8', newline='') as f:
     TEXT = f.read().replace('\r\n', '\n')
-REVIEW = '    - { date: DATE-PENDING, '
+REVIEW = '    - { date: 2028-12-12, '
 
 
 def dated(days):

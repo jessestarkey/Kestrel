@@ -6,7 +6,7 @@
 |---|---|
 | Party | The parent organization, which hosts KESTREL's alternate site |
 | Delivered | The signed facility agreement FA-KESTREL-01, the facility's utility and access records, and its continuity of operations annex for the site (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-12 |
 | Received by | Platform Team |
 | Unblocks | RC-3.4.1 |
 

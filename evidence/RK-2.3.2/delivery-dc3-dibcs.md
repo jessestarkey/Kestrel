@@ -6,7 +6,7 @@
 |---|---|
 | Party | DC3's DIB Cybersecurity program, through the performer's security office |
 | Delivered | The performer's agreement to pass the STIX indicators DC3 shares with it to KESTREL's threat intelligence analyst, with DC3's identity kept on each (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-12 |
 | Received by | ISSM Marcus Oyelaran |
 | Unblocks | RK-2.3.2 |
 

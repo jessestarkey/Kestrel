@@ -137,6 +137,24 @@ jobs:
           python3 infra/response/check_fleet_containment.py
           python3 infra/response/test_check_fleet_containment.py
           python3 infra/response/test_fleet_approval.py
+          python3 infra/response/check_team.py
+          python3 infra/response/test_check_team.py
+          python3 infra/response/check_severity.py
+          python3 infra/response/test_check_severity.py
+          python3 infra/response/check_notification.py
+          python3 infra/response/test_check_notification.py
+          python3 infra/response/check_reporting.py
+          python3 infra/response/test_check_reporting.py
+          python3 infra/response/test_guards.py
+          python3 tools/contingency/check_fallback.py
+          python3 tools/contingency/test_check_fallback.py
+          python3 tools/contingency/check_alternate.py
+          python3 tools/contingency/test_check_alternate.py
+          python3 infra/response/check_spillage.py
+          python3 infra/response/test_check_spillage.py
+          python3 infra/response/test_spill_trace.py
+          python3 infra/response/check_anomaly_triage.py
+          python3 infra/response/test_check_anomaly_triage.py
       - name: Check the exercises, improvement register, security contacts, and vulnerability disclosure program
         run: |
           python3 infra/response/check_improvement.py
@@ -266,6 +284,8 @@ jobs:
           python3 tools/ai/check_catalog.py
           python3 tools/ai/test_check_catalog.py
           python3 tools/ai/test_impact.py
+          python3 tools/ai/check_ot.py
+          python3 tools/ai/test_check_ot.py
       - name: Check AI model selection, regulatory mapping, the AISP review, and catalog suspension
         run: |
           python3 tools/ai/check_selection.py
@@ -517,6 +537,8 @@ jobs:
         run: |
           python3 infra/splunk/check_automation.py
           python3 infra/splunk/test_check_automation.py
+          python3 infra/splunk/check_playbooks.py
+          python3 infra/splunk/test_check_playbooks.py
           python3 infra/splunk/check_timestamps.py
           python3 infra/splunk/test_check_timestamps.py
           python3 infra/splunk/check_investigation.py
@@ -918,6 +940,24 @@ jobs:
         run: |
           python3 infra/identity/check_sessions.py
           python3 infra/identity/test_check_sessions.py
+      - name: Check application capability gaps
+        run: |
+          python3 tools/sip/check_gaps.py
+          python3 tools/sip/test_check_gaps.py
+      - name: Test indicator vetting
+        run: |
+          python3 tools/risk/test_indicators.py
+      - name: Check native detection and coverage
+        run: |
+          python3 infra/detection/check_native.py
+          python3 infra/detection/test_check_native.py
+          python3 infra/detection/check_coverage.py
+          python3 infra/detection/test_check_coverage.py
+          python3 infra/detection/test_alert_quality.py
+      - name: Check onboard model protection
+        run: |
+          python3 infra/crypto/check_onboard_models.py
+          python3 infra/crypto/test_check_onboard_models.py
       - name: Check data loss prevention, rights protection, encryption by label, and evidence handling
         run: |
           python3 infra/dlp/check.py
@@ -1011,6 +1051,14 @@ jobs:
         run: |
           python3 infra/network/check_waf.py
           python3 infra/network/test_check_waf.py
+      - name: Check network admission, wireless, and OT baselines
+        run: |
+          python3 infra/network/check_nac.py
+          python3 infra/network/test_check_nac.py
+          python3 infra/network/check_wireless.py
+          python3 infra/network/test_check_wireless.py
+          python3 infra/network/check_ot_baselines.py
+          python3 infra/network/test_check_ot_baselines.py
       - name: Check denial-of-service protection
         run: |
           python3 infra/network/check_ddos.py
@@ -1050,12 +1098,13 @@ jobs:
       - uses: open-policy-agent/setup-opa@v2
         with:
           version: 1.4.2
-      - run: opa fmt --list --fail infra/policy/opa infra/policy/provenance infra/policy/network infra/policy/abac infra/policy/runtime-baseline
+      - run: opa fmt --list --fail infra/policy/opa infra/policy/provenance infra/policy/network infra/policy/abac infra/policy/runtime-baseline infra/policy/ot-actuation
       - run: opa test infra/policy/opa -v
       - run: opa test infra/policy/provenance -v
       - run: opa test infra/policy/network -v
       - run: opa test infra/policy/runtime-baseline -v
       - run: opa test infra/policy/abac -v
+      - run: opa test infra/policy/ot-actuation -v
 
   opentofu:
     name: Landing zone and identity (OpenTofu)

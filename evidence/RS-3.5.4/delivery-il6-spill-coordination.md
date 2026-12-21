@@ -6,7 +6,7 @@
 |---|---|
 | Party | The IL6 enclave's owner, whose release review and security office join any spill traced to a high-to-low product |
 | Delivered | The enclave security office's spill contact, its secure phone line, and its commitment to sanitize its own copies (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-12 |
 | Received by | Security Team (ISSM) |
 | Unblocks | RS-3.5.4 |
 

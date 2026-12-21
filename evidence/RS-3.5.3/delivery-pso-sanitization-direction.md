@@ -6,7 +6,7 @@
 |---|---|
 | Party | The PSO, who directs the sanitization of classified content |
 | Delivered | The PSO's standing direction on sanitizing classified content found on KESTREL's media, by media type (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-12 |
 | Received by | Security Team (ISSM) |
 | Unblocks | RS-3.5.3 |
 

@@ -133,3 +133,4 @@ The PMO ISSE, Jordan Ellery, watches the AI policy landscape each quarter, with 
 | Sitting | Found | Mapping re-run |
 |---|---|---|
 | 2028-09-10 | The first sitting set the baseline. DoDD 3000.09 was screened and is out of scope, since no use case selects or engages targets. | Yes |
+| 2028-12-08 | No instrument KESTREL is bound by was revised, and no new instrument reaches the program this quarter. The OWASP GenAI Security Project releases were screened against the agentic requirements already mapped, and they add no requirement the mapping lacks. The use case reassessment held the same day changed no tier or scope, and the OT-adjacent assessments of AIUC-001 and AIUC-005 add no new path to the fleet. None of these is a trigger, so the mapping was not re-run. | No |

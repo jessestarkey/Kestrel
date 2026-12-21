@@ -15,7 +15,7 @@ CASES = {
     'a contract the plan lacks': ('    contracts: [C33]\n', '    contracts: [C33, C99]\n'),
     'a tier below what its reach gives': ('    reach: [keys]\n    tier: 1\n    foci: Headquartered in Sweden', '    reach: [keys]\n    tier: 2\n    foci: Headquartered in Sweden'),
     'an unknown reach': ('    reach: [encrypted traffic]\n', '    reach: [carrier traffic]\n'),
-    'an award before assessment': ('    awarded: null\n    next_reassessment: 2028-12-06\n', '    awarded: 2027-11-01\n    next_reassessment: 2028-12-06\n'),
+    'an award before assessment': ('    awarded: null\n    next_reassessment: 2029-12-04\n', '    awarded: 2027-11-01\n    next_reassessment: 2029-12-04\n'),
     'a reassessment with no recheck': ('      - {assessment: 2028-01-15, sprs: 110, sprs_checked: 2028-01-13, exclusions_checked: 2028-01-13}\n', ''),
     'a recheck after its reassessment': ('{assessment: 2027-10-04, sprs: 110, sprs_checked: 2027-10-01, exclusions_checked: 2027-10-01}', '{assessment: 2027-10-04, sprs: 110, sprs_checked: 2027-10-01, exclusions_checked: 2027-10-09}'),
     'an award with no SPRS check': ('checks: {sprs: 104, sprs_checked: 2027-09-17, exclusions_checked: 2027-09-17}', 'checks: {sprs: 104, exclusions_checked: 2027-09-17}'),

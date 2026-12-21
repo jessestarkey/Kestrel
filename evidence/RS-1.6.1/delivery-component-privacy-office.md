@@ -6,7 +6,7 @@
 |---|---|
 | Party | The DoD component's privacy office |
 | Delivered | The component's breach reporting procedure as it applies to KESTREL, its breach report form, and its intake contact for the privacy officer (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-12 |
 | Received by | The privacy officer, with the ISSM, Marcus Oyelaran |
 | Unblocks | RS-1.6.1, RS-1.6.2 |
 

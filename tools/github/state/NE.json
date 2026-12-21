@@ -2139,13 +2139,13 @@
   "NE-1.6.5": "Done",
   "NE-1.6.6": "Done",
   "NE-1.7": "Backlog",
-  "NE-1.7.1": "Backlog",
-  "NE-1.7.2": "Backlog",
-  "NE-1.7.3": "Backlog",
-  "NE-1.7.4": "Backlog",
+  "NE-1.7.1": "Done",
+  "NE-1.7.2": "Done",
+  "NE-1.7.3": "Done",
+  "NE-1.7.4": "Done",
   "NE-1.8": "Backlog",
-  "NE-1.8.1": "Backlog",
-  "NE-1.8.3": "Backlog",
+  "NE-1.8.1": "Done",
+  "NE-1.8.3": "Done",
   "NE-2": "Ready",
   "NE-2.1": "In Progress",
   "NE-2.1.1": "Done",
@@ -2256,6 +2256,6 @@
   "NE-3.9.1": "Backlog",
   "NE-3.9.2": "Backlog",
   "NE-3.9.3": "Backlog",
-  "NE-1.8.4": "Backlog"
+  "NE-1.8.4": "Done"
  }
 }

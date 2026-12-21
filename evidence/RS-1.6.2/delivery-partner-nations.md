@@ -6,7 +6,7 @@
 |---|---|
 | Party | Partner Nation A and Partner Nation B, through their designated officials |
 | Delivered | Each partner's incident notification point of contact and channel, for the notification clause in its draft memorandum of agreement (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-12 |
 | Received by | Program Office, with the foreign disclosure officer |
 | Unblocks | RS-1.6.2 |
 

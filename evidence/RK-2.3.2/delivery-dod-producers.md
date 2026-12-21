@@ -6,7 +6,7 @@
 |---|---|
 | Party | The DoD intelligence producers, through the cleared government point of contact and the CSSP |
 | Delivered | Agreement to release sanitized indicators as STIX 2.1, signed with the producers' own identity and carrying confidence and expiry (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-12 |
 | Received by | ISSM Marcus Oyelaran |
 | Unblocks | RK-2.3.2 |
 

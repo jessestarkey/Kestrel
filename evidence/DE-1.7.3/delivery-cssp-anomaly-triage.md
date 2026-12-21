@@ -6,7 +6,7 @@
 |---|---|
 | Party | The cyber defense service provider (CSSP), under its service agreement with KESTREL |
 | Delivered | An update to the agreement's KESTREL annex setting the CSSP's first triage of network and OT anomalies, and its call roster for KESTREL's adjudicators (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-12 |
 | Received by | The ISSM, Marcus Oyelaran |
 | Unblocks | DE-1.7.3 |
 

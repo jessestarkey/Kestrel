@@ -143,4 +143,4 @@ devices:
   - { id: gs-spares-nios-01, class: Operating site services, mac: "02:4b:53:00:07:01", switch_port: bench-sw-01 Gi1/0/5, remediated: 2028-08-04 }
   - { id: gs-spares-nios-02, class: Operating site services, mac: "02:4b:53:00:07:02", switch_port: bench-sw-01 Gi1/0/6, remediated: 2028-08-04 }
   - { id: gs-bench-guardian-01, class: Operating site services, mac: "02:4b:53:00:07:03", switch_port: bench-sw-01 Gi1/0/7, remediated: 2028-11-23 }
-  - { id: gs-bench-ise-01, class: Operating site services, mac: "02:4b:53:00:07:04", switch_port: bench-sw-01 Gi1/0/8, remediated: DATE-PENDING }
+  - { id: gs-bench-ise-01, class: Operating site services, mac: "02:4b:53:00:07:04", switch_port: bench-sw-01 Gi1/0/8, remediated: 2028-12-12 }

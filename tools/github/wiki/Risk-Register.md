@@ -74,13 +74,13 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 **The report.** Each review reports the population's shape to the steering committee and the ISSM, rather than a list of open entries. The steering committee also sees the report at each monthly meeting. The report shows aging by rating band, the load on each owner, and every entry above its tolerance tier's carried bands with how it is held.
 
 <!-- report:start -->
-**Open entries by rating and age** (as of 2028-11-20):
+**Open entries by rating and age** (as of 2028-12-11):
 
 | Rating | Under 90 days | 90 to 179 days | 180 days or more |
 |---|---|---|---|
 | Very High | 0 | 0 | 0 |
 | High | 0 | 0 | 0 |
-| Moderate | 3 | 0 | 0 |
+| Moderate | 4 | 0 | 0 |
 | Low | 6 | 0 | 0 |
 | Very Low | 0 | 0 | 0 |
 
@@ -92,7 +92,7 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 | Jordan Ellery | 1 | 0 | 0 | Moderate |
 | Kendra Voss | 1 | 0 | 0 | Low |
 | Marisol Vega | 0 | 1 | 0 | Low |
-| Owen Pritchard | 2 | 3 | 0 | Moderate |
+| Owen Pritchard | 3 | 3 | 0 | Moderate |
 
 **Above tolerance:**
 
@@ -101,6 +101,7 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 | RISK-2028-001 | Moderate | Mission data | Treated |
 | RISK-2028-003 | Moderate | Mission data | Treated |
 | RISK-2028-010 | Moderate | Mission data | Treated |
+| RISK-2028-011 | Moderate | Mission data | Treated |
 <!-- report:end -->
 
 ---
@@ -120,6 +121,7 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 | RISK-2028-008 | A vulnerability found in PostgreSQL 15 after its end of life gets no community fix, so the automation controller's database could stay exposed until the upgrade | risk-acceptance, ACC-2028-004 | 2 x 3, Low | accept | Marisol Vega, IT Operations lead | ACC-2028-004 | 2029-03-31 | accepted |
 | RISK-2028-009 | A Windows vulnerability published after 25H2's end of support gets no fix for the privileged access workstations, so an administrator's workstation could stay exposed until the new baseline reaches it | risk-acceptance, ACC-2028-005 | 2 x 3, Low | accept | Owen Pritchard, Platform Team lead | ACC-2028-005 | 2029-03-31 | accepted |
 | RISK-2028-010 | An injection technique found against one use case on the shared foundation model deployment could succeed against the other three, since each use case's suite tests only its own content path | ai-threat-assessment, AIA-2028-001 | 3 x 4, Moderate | mitigate | Ingrid Solberg, ML Team lead | POAM-2028-006 | 2029-03-31 | treating |
+| RISK-2028-011 | Live confirmations under four board conditions have missed three dates, so a component could reach test traffic or the authorization package with a setting never shown to work as designed | continuous-monitoring, GV-1.5.3 2028-11 review, CCB-2027-103, CCB-2027-116, and CCB-2027-117 | 3 x 3, Moderate | avoid | Owen Pritchard, Platform Team lead | None | 2029-02-28 | treating |
 <!-- register:end -->
 
 ---

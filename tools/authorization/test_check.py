@@ -17,7 +17,7 @@ CASES = {
     'an owner the SIP does not assign': ('    poam: POAM-2028-003\n', '    poam: POAM-2028-003\n    owner: Contractor X\n'),
     'a POA&M item that does not exist': ('    poam: POAM-2028-001\n', '    poam: POAM-2028-009\n'),
     'a POA&M item finishing after its condition': ('    due: 2028-06-30\n    poam: POAM-2028-001\n', '    due: 2028-05-31\n    poam: POAM-2028-001\n'),
-    'an open condition past due': ('    due: 2028-12-31\n    poam: POAM-2028-002\n', '    due: 2028-01-31\n    poam: null\n'),
+    'an open condition past due': ('    due: 2029-02-28\n    poam: POAM-2028-002\n', '    due: 2028-01-31\n    poam: null\n'),
     'a closed condition with no closing date': ('    poam: null\n    status: Open\n  - id: C5', '    poam: null\n    status: Closed\n  - id: C5'),
     'a condition due after the authorization ends': ("    due: 2029-06-30\n    poam: null\n    status: Open\n  - id: C5", "    due: 2029-09-30\n    poam: null\n    status: Open\n  - id: C5"),
 }

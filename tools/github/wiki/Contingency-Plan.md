@@ -17,8 +17,8 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CP Version | 1.0 |
-| Date | 2028-09-11 |
+| CP Version | 1.1 |
+| Date | 2028-12-13 |
 | Prepared By | Platform Team lead, with Fleet Operations for the fleet and ground segment sections and each team for its restoration order |
 | Reviewed By | ISSM |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -42,6 +42,7 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | 0.10 | 2028-07-18 | Platform Team lead | Added holding the recovery objectives to measured restores to Section 3 |
 | 0.11 | 2028-08-05 | Platform Team lead | Confirmed the recovery objectives, and added backup policy binding, service exports, compliance monitoring, and restore testing to Sections 4 and 5 |
 | 1.0 | 2028-09-11 | Platform Team lead, with Fleet Operations | Approved by the board. Added the gap analysis and reissue to Section 1, the roster to Section 2, integrity checks, the posture dashboard, destructive operations, and geographic protection to Section 4, and sharing during a disruption to Section 7 |
+| 1.1 | 2028-12-13 | Platform Team lead, with Fleet Operations | Added the manual procedures, observable triggers, and drills to Section 5, and rewrote the alternate site and telecommunications in Section 6 |
 
 **Handling.** *Traces to RC-4.1.1.* This plan would help an adversary who obtained it, since it names the critical assets, the restoration order, and who acts during a disruption. It is marked CUI and kept in a restricted space in KESTREL's Confluence, readable only by the holders under Approval. Only the Platform Team lead, Fleet Operations' operations lead for the fleet sections, and the ISSM can edit it. The printed copies are kept locked at each site, and a superseded printed copy is destroyed when its replacement arrives. Confluence's audit log records every view and change.
 

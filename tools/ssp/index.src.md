@@ -131,6 +131,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.102 | 2028-10-18 | KESTREL ISSM | Recorded the sixth Phase 2 batch: endpoint protection, training data integrity, container and data service logging, incident handling, and the steering committee, SCRM plan, ranking, and AMP checks |
 | 0.103 | 2028-11-06 | KESTREL ISSM | Recorded the seventh Phase 2 batch: endpoint response and control, service authentication, segmentation, AI governance, application testing and delivery, and data access and post-quantum readiness |
 | 0.104 | 2028-11-24 | KESTREL ISSM | Recorded the eighth Phase 2 batch, covering access reviews, data loss prevention and forensics, application logging, and datalink and fleet protection |
+| 0.105 | 2028-12-13 | KESTREL ISSM | Recorded the ninth Phase 2 batch, covering incident response, spillage and contingency, network admission and OT baselines, and threat intelligence |
 
 ---
 

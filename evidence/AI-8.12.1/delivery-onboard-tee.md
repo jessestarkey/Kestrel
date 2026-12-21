@@ -6,7 +6,7 @@
 |---|---|
 | Party | The aircraft manufacturer, which supplies the onboard trusted execution environment and the crypto module |
 | Delivered | The enclave's security specification, its attestation format, its zeroization behavior, its accelerator limits, and the manufacturer's security evaluation of the enclave with its scope (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-12 |
 | Received by | Fleet Operations, with the ML Team |
 | Unblocks | AI-8.12.1, AI-8.12.2 |
 

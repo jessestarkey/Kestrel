@@ -52,9 +52,11 @@ The AO added a standing delegation of risk acceptance to this decision on 2028-0
 | ID | Condition | Owner | Due | POA&M item | Status |
 |---|---|---|---|---|---|
 | C1 | Give the CSSP's VDI pool its own subnet and firewall rule before its analysts get interactive access | Platform Team | 2028-06-30 | POAM-2028-001 | Closed on 2028-06-30 |
-| C2 | Put the rebuild prerequisites in US Gov Arizona and show a spoke can be rebuilt there before the ATO package is submitted | Platform Team | 2028-12-31 | POAM-2028-002 | Open |
+| C2 | Put the rebuild prerequisites in US Gov Arizona and show a spoke can be rebuilt there before the ATO package is submitted | Platform Team | 2029-02-28, moved from 2028-12-31 by the AO on 2028-12-11 | POAM-2028-002 | Open |
 | C3 | Name a validated module for every use in the cryptographic inventory before the ATO package is submitted | Security Team | 2028-12-31 | POAM-2028-003 | Open |
 | C4 | Close each of the board's open conditions to confirm a design on a live system before that component carries test traffic | Security Team | 2029-06-30 | None | Open |
 | C5 | Send the AO the monthly continuous monitoring report, with the POA&M and these conditions, while the authorization stands | Security Team | 2029-06-30 | None | Open |
 
 **Tracking.** The monthly POA&M review checks every condition. An item whose slip would reach its condition's due date goes to the AO before the date, since a lapsed condition ends the authorization. The check fails any open condition past its due date on the demo clock.
+
+**Amendment.** On 2028-12-11 the AO moved condition C2 to 2029-02-28, accepting the steering committee's recommendation GOV-2028-015. POAM-2028-002's failover exercise had slipped to 2029-02-09, after the original date. The AO will grant no further move, and each monthly report shows the item's milestones against the new date until the exercise is done.

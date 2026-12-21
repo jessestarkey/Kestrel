@@ -24,7 +24,10 @@ gaps:
     disposition: bind
     owner: Platform Team
     ticket: Notional, in the service desk's backup queue
-    due: 2028-11-30
+    # Moved from 2028-11-30 on 2028-11-30 under GOV-2028-016, with CCB-2027-129's
+    # condition, since the Platform Team's engineers were on the Arizona backups under
+    # GOV-2028-012. The November gap review (RC-1.7.2) confirmed the new date on 2028-12-07.
+    due: 2029-02-28
 
   - id: BCG-002
     kind: coverage
@@ -33,7 +36,10 @@ gaps:
     disposition: bind
     owner: Platform Team
     ticket: Notional, in the service desk's backup queue
-    due: 2028-11-30
+    # Moved from 2028-11-30 on 2028-11-30 under GOV-2028-016, with CCB-2027-129's
+    # condition, since the Platform Team's engineers were on the Arizona backups under
+    # GOV-2028-012. The November gap review (RC-1.7.2) confirmed the new date on 2028-12-07.
+    due: 2029-02-28
 
   # Point-in-time restore keeps at most 35 days, so a database on it alone cannot hold
   # the 4h policy's 12 monthly copies. Azure Backup's vaulted long-term retention for

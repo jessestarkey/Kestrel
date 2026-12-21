@@ -183,8 +183,8 @@ policy_decisions:
   # The OT-adjacent prohibited use case list, which the charter's Section 4 already
   # carried, approved as one of the board's standing rejection criteria.
   - id: AIRB-2028-004
-    received: DATE-PENDING
-    date: DATE-PENDING
+    received: 2028-12-12
+    date: 2028-12-12
     present: [chair, pmo-isse, privacy, counsel, ml-lead]
     outcome: approved
     policy: tools/ai/ot-governance.yaml

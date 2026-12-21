@@ -110,6 +110,11 @@ meetings:
     present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Data Team, ML Team, Security Team]
     carried: [GOV-2028-002, GOV-2028-003, GOV-2028-004, GOV-2028-007, GOV-2028-008, GOV-2028-009]
     dashboard: Not read, since the meeting was called out of cycle for the two milestones and the appetite review
+  - id: SC-2028-04
+    date: 2028-11-29
+    present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Fleet Operations, Data Team, ML Team, Security Team]
+    carried: [GOV-2028-002, GOV-2028-003, GOV-2028-004, GOV-2028-007, GOV-2028-008, GOV-2028-009]
+    dashboard: Read the leadership posture dashboard, the remediation forum's November report, which recorded no deviation, and the first monthly vulnerability posture report
 
 items:
   # Four supplier findings the SCRM team escalated before the committee was chartered. The
@@ -265,3 +270,26 @@ items:
     status: closed
     closed: SC-2028-03
     outcome: Kept every tier and band. No band was routinely exceeded, since the five acceptances were four Low and one Moderate in the mission data tier, each within the ladder. Section 1's method review changed no scale. The next review is due by 2029-11-18, and no change goes to the AO.
+  # The fourth meeting's own business.
+  - id: GOV-2028-015
+    kind: decision
+    title: The Arizona rebuild prerequisites will miss their 2028-12-05 milestone, a fourth slip, which puts the failover exercise after condition C2's 2028-12-31 date
+    source: { kind: risk-register, ref: RISK-2028-001 }
+    opened: SC-2028-04
+    owner: Dana Whitfield
+    owner_role: program manager
+    due: 2028-11-30
+    status: closed
+    closed: SC-2028-04
+    outcome: Recommended that the government AO move condition C2 to 2029-02-28, since the slip exceeds the committee's 30 days and the authorization depends on the deliverable. The ISSM sends the recommendation with the rebaseline on 2028-11-30. The backups keep first call on the Platform Team's engineers until the failover exercise, now due 2029-02-09.
+  - id: GOV-2028-016
+    kind: decision
+    title: The Platform Team holds fifteen board conditions due 2028-11-30, four of them on a third miss, because its engineers are on the Arizona backups
+    source: { kind: ccb, ref: The 2028-10 decision log review, which sent any further Platform Team slip here }
+    opened: SC-2028-04
+    owner: Dana Whitfield
+    owner_role: program manager
+    due: 2028-11-30
+    status: closed
+    closed: SC-2028-04
+    outcome: Funded two contract engineers for the Platform Team from 2029-01-02 to 2029-06-30, about 180,000 dollars within the program manager's reprogramming authority (Notional), to clear the live confirmations. The eleven conditions on a first or second miss move to 2029-02-28. The four on a third miss fall due before their components carry test traffic under condition C4, with the risk entered on the register rather than given a fourth date.

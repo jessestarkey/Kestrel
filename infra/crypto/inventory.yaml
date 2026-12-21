@@ -76,7 +76,7 @@ entries:
     use: Forwarder to indexer, and syslog listeners on the heavy forwarders
     protocol: TLS 1.2
     product: Splunk Enterprise
-    module: unidentified
+    module: splunk-fips
     owner: Security
     key_establishment: ECDHE P-384 only, set by ecdhCurves
     signature: RSA-3072, the workload TLS profile
@@ -282,7 +282,7 @@ entries:
     use: Wrapping each Veeam backup session's AES-256 storage keys under its job's key pair, RC-2.2.1
     protocol: KMIP 1.4 key management, RSA-OAEP key wrap
     product: Veeam Backup & Replication, with keys in Entrust KeyControl Vault for KMIP rooted in the nShield HSMs
-    module: unidentified
+    module: [keycontrol, nshield-5]
     owner: Platform
     key_establishment: RSA-3072 key pairs, with RSA-OAEP using SHA-1, which Veeam requires of the key manager
     signature: none

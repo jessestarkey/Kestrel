@@ -89,6 +89,8 @@ risks:
       - { date: 2028-09-30, by: Owen Pritchard, status: treating, note: The backup milestone slipped a second time, to 2028-11-15, and the ISSM escalated it to the government AO. Condition C2's 2028-12-31 date holds }
       - { date: 2028-10-30, by: Owen Pritchard, status: treating, note: "No change this month. The backup milestone falls on 2028-11-15, and the Platform Team starts the GitLab and Artifactory backup jobs on 2028-11-01 after a month on endpoint response. The ISSM judged a third slip likely at the October POA&M review. Condition C2's 2028-12-31 date holds" }
       - { date: 2028-11-14, by: Owen Pritchard, status: treating, note: "The backup milestone will miss 2028-11-15, its third slip. The backup coverage baseline still lists both backups as planned, and no root's state is copied to Arizona. GOV-2028-012 gives the work first call on the Platform Team's engineers, and the milestone moves to 2028-12-05. The ISSM reported the slip to the government AO. Condition C2's 2028-12-31 date holds" }
+      - { date: 2028-11-30, by: Owen Pritchard, status: treating, note: "The backup milestone will miss 2028-12-05, which is its fourth slip. The backup store holds no container for GitLab or Artifactory, and a state copy in Arizona needs each root's passphrase there first. The milestone moves to 2029-01-12 and the completion to 2029-02-28, so POAM-2028-002 is Delayed. GOV-2028-015 recommends that the government AO move condition C2 to 2029-02-28, and the ISSM sent that recommendation the same day" }
+      - { date: 2028-12-11, by: Owen Pritchard, status: treating, note: "The government AO moved condition C2 to 2029-02-28 on 2028-12-11, as GOV-2028-015 recommended, and will grant no further move. The failover exercise on 2029-02-09 now leaves 19 days of margin before the condition falls due" }
   - id: RISK-2028-002
     risk: Six cryptographic uses name no validated module, so a weak implementation could protect CUI without KESTREL knowing
     source: { route: poam, ref: POAM-2028-003 }
@@ -109,6 +111,7 @@ risks:
       - { date: 2028-09-28, by: Kendra Voss, status: treating, note: The estate scan that names each module is due 2028-10-12 }
       - { date: 2028-10-12, by: Kendra Voss, status: treating, note: No product confirmation arrived, so the milestone and findings CF-2028-001 to CF-2028-008 moved to 2028-11-15. The completion date holds }
       - { date: 2028-11-14, by: Kendra Voss, status: treating, note: "No product confirmation arrived by 2028-11-15, the milestone's third slip. GOV-2028-013 sends each supplier a written request through the contracting officer and treats a use still unconfirmed on 2028-12-08 as having no validated module. The milestone and findings CF-2028-001 to CF-2028-008 move to 2028-12-08, and the ISSM reported the slip to the government AO. Condition C3's 2028-12-31 date holds" }
+      - { date: 2028-12-08, by: Kendra Voss, status: treating, note: "The module milestone was met on 2028-12-08 under GOV-2028-013's rule. Splunk and Entrust named their modules, which closed CF-2028-001 and CF-2028-007. The five uses still unconfirmed, and CF-2028-008, are now replaced or reconfigured by 2028-12-22. Condition C3's date of 2028-12-31 still holds, with nine days of margin" }
   - id: RISK-2028-003
     risk: Ten products run without a reviewed threat model, so a design flaw in any of them could reach production unexamined
     source: { route: poam, ref: POAM-2028-004 }
@@ -128,6 +131,7 @@ risks:
     updates:
       - { date: 2028-09-28, by: Jordan Ellery, status: treating, note: The POA&M item is Delayed after two rebaselines. The seven platform models are due 2028-10-31 }
       - { date: 2028-10-31, by: Jordan Ellery, status: treating, note: "The seven platform models missed 2028-10-31, the item's third slip. Their milestone moved to 2028-12-15 and the three tool models to 2028-12-31. GOV-2028-011 gives the gate reviews first call on the PMO ISSE's time, and the ISSM reported the slip to the government AO" }
+      - { date: 2028-12-06, by: Jordan Ellery, status: treating, note: "The dates do not change, and the seven platform models stay due 2028-12-15 under GOV-2028-011. Inputs for TM-012 to TM-016 are drafted (Notional), but no gate review is held yet, so a fourth slip is possible" }
   - id: RISK-2028-004
     risk: Sixteen accepted Confluence threat model findings passed their due dates with no recorded fix, so the controls they called for may still be missing
     source: { route: threat-model, ref: TM-001 }
@@ -148,6 +152,7 @@ risks:
       - { date: 2028-09-28, by: Owen Pritchard, status: treating, note: The model is re-run against the controls built since March by 2028-10-15 }
       - { date: 2028-10-15, by: Owen Pritchard, status: treating, note: The re-run moved to 2028-11-06. POAM-2028-005 now also carries PLAT-1218 and PLAT-1220, which passed 2028-09-30, and still completes by 2028-11-30 }
       - { date: 2028-11-06, by: Owen Pritchard, status: treating, note: "The re-run will miss 2028-11-06, its second slip. The Platform Team's engineers moved to the GitLab and Artifactory backups on 2028-11-01, since condition C2 rests on them. The re-run moves to 2029-01-15 and the completion to 2029-02-28, so POAM-2028-005 is Delayed" }
+      - { date: 2028-11-30, by: Owen Pritchard, status: treating, note: "None of POAM-2028-005's dates changed at the November POA&M review. Its re-run, due 2029-01-15, now falls inside the Arizona work, whose backup milestone moved to 2029-01-12. The owner reports by 2029-01-08 whether the re-run still holds its date" }
   - id: RISK-2028-005
     risk: A host that reaches the Confluence shared home's private endpoint can mount the NFS share without authenticating
     source: { route: architecture-risk, ref: TM-001 stkestrelconfhomeva }
@@ -174,6 +179,7 @@ risks:
       - { date: 2028-09-28, by: Owen Pritchard, status: accepted, note: Carried under the acceptance until it expires on 2029-02-28 }
       - { date: 2028-09-29, by: Owen Pritchard, status: accepted, note: Now carries the Confluence threat model's design detail, under CCB-2027-142 }
       - { date: 2028-10-30, by: Owen Pritchard, status: accepted, note: "No change. ACC-2028-001's compensating measures hold until it expires on 2029-02-28. The Confluence model's re-run under POAM-2028-005, due 2028-11-06, checks the finding again" }
+      - { date: 2028-11-30, by: Owen Pritchard, status: accepted, note: "No change, since ACC-2028-001's compensating measures hold until it expires on 2029-02-28. The Confluence model's re-run under POAM-2028-005, now due 2029-01-15, checks the finding again" }
   - id: RISK-2028-006
     risk: Confluence's session cookie is not bound to the device that signed in, so a stolen cookie works from another host until the session ends
     source: { route: architecture-risk, ref: TM-001 entra-id }
@@ -200,6 +206,7 @@ risks:
       - { date: 2028-09-28, by: Owen Pritchard, status: accepted, note: Token binding under ID-2.6.6 retires it in Phase 2 }
       - { date: 2028-09-29, by: Owen Pritchard, status: accepted, note: Now carries the Confluence threat model's design detail, under CCB-2027-142, and is reviewed by its acceptance's expiry on 2028-12-31 }
       - { date: 2028-10-30, by: Owen Pritchard, status: accepted, note: "No change. Token binding under ID-2.6.6 is not built, so the owner decides by 2028-12-01 whether to fix it or request a renewal before ACC-2028-002 expires on 2028-12-31" }
+      - { date: 2028-12-01, by: Owen Pritchard, status: accepted, note: "Token binding under ID-2.6.6 was built on 2028-11-24, but its session register lists Confluence as unbound, since Confluence keeps a bearer session cookie. No planned change binds it, so the owner requests a renewal of ACC-2028-002 before it expires on 2028-12-31, on the same compensating measures" }
   - id: RISK-2028-007
     risk: The DMZ gateway has no recorded containment disposition, so an analyst could quarantine it without knowing it cuts every user off from the applications behind it
     source: { route: architecture-risk, ref: TM-001 agw-dmz-edge }
@@ -245,6 +252,7 @@ risks:
     updates:
       - { date: 2028-09-28, by: Marisol Vega, status: accepted, note: The Ansible Automation Platform upgrade retires it }
       - { date: 2028-10-29, by: Marisol Vega, status: accepted, note: "No change. Red Hat's supported release for the controller version is still in test, so the upgrade has not started. ACC-2028-004 expires on 2028-12-31, and a third extension would be a finding about the program" }
+      - { date: 2028-12-04, by: Marisol Vega, status: accepted, note: "No change this month, since Red Hat's supported release for the controller version is still in test. The upgrade therefore cannot finish before ACC-2028-004 expires on 2028-12-31. The owner opens a POA&M item before that date rather than seek a third extension" }
   - id: RISK-2028-009
     risk: A Windows vulnerability published after 25H2's end of support gets no fix for the privileged access workstations, so an administrator's workstation could stay exposed until the new baseline reaches it
     source: { route: risk-acceptance, ref: ACC-2028-005 }
@@ -264,6 +272,8 @@ risks:
     updates:
       - { date: 2028-10-06, by: Owen Pritchard, status: accepted, note: The move to the next Windows 11 Enterprise annual release retires it, due 2028-11-30 }
       - { date: 2028-11-20, by: Owen Pritchard, status: accepted, note: "No change. The new workstation baseline is still due 2028-11-30, before ACC-2028-005 expires on 2028-12-15. If the move slips, the owner requests a renewal through the Risk Acceptance Process before that date" }
+      - { date: 2028-12-04, by: Owen Pritchard, status: accepted, note: "The new workstation baseline missed 2028-11-30, since the Platform Team's engineers were on the Arizona backups under GOV-2028-012. The owner requested a renewal of ACC-2028-005 the same day, on the same compensating measures" }
+      - { date: 2028-12-11, by: Owen Pritchard, status: accepted, note: "The PMO ISSE extended ACC-2028-005 to 2029-02-28, its first extension. The workstations move to the new baseline by 2029-02-15, two weeks before it ends" }
   - id: RISK-2028-010
     risk: An injection technique found against one use case on the shared foundation model deployment could succeed against the other three, since each use case's suite tests only its own content path
     source: { route: ai-threat-assessment, ref: AIA-2028-001 }
@@ -283,3 +293,20 @@ risks:
     updates:
       - { date: 2028-10-18, by: Ingrid Solberg, status: treating, note: Entered from the first program-level AI threat assessment. The shared injection corpus follows the prompt injection test suites in Phase 3 }
       - { date: 2028-11-17, by: Ingrid Solberg, status: treating, note: "No change. The corpus milestone of POAM-2028-006 stays due 2029-02-28, and no new injection technique was found against any use case this month" }
+  - id: RISK-2028-011
+    risk: Live confirmations under four board conditions have missed three dates, so a component could reach test traffic or the authorization package with a setting never shown to work as designed
+    source: { route: continuous-monitoring, ref: "GV-1.5.3 2028-11 review, CCB-2027-103, CCB-2027-116, and CCB-2027-117" }
+    controls: [CM-3, CA-7]
+    ccsd_rows: [11, 12]
+    likelihood: 3
+    impact: 3
+    rating: Moderate
+    treatment: avoid
+    owner: Owen Pritchard
+    owner_role: Platform Team lead
+    program_owned: true
+    opened: 2028-11-30
+    review_date: 2029-02-28
+    status: treating
+    updates:
+      - { date: 2028-11-30, by: Owen Pritchard, status: treating, note: "Entered at the 2028-11 decision log review, after the four conditions missed a third date. Condition C4 keeps each component from test traffic until its condition closes, so the conditions now fall due before that event rather than on a fourth date. GOV-2028-016 adds two contract engineers to the Platform Team from 2029-01-02 to clear them" }

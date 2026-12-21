@@ -17,8 +17,8 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.13 |
-| Date | 2028-11-14 |
+| Charter Version | 0.14 |
+| Date | 2028-12-13 |
 | Prepared By | PMO ISSE, with the ISSM, the program manager, the intelligence mission leads, and Fleet Operations' operations lead |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
@@ -42,6 +42,7 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 | 0.11 | 2028-09-11 | PMO ISSE | Added the threat intelligence program and its analyst function to Section 3 |
 | 0.12 | 2028-10-18 | PMO ISSE | Approved Section 5, the remediation ranking model, built on the VPMP tiers, with its weekly forum and quarterly recalibration |
 | 0.13 | 2028-11-14 | PMO ISSE | Recorded the first annual reviews of Sections 1 and 2, which changed no scale, tier, or band, and set Section 2's next review |
+| 0.14 | 2028-12-13 | PMO ISSE | Added the DC3 source, indicator vetting, and the hand-off to detection to Section 3 |
 
 ---
 

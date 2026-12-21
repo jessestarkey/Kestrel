@@ -15,8 +15,8 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 1.21 |
-| Date | 2028-11-24 |
+| ASP Version | 1.22 |
+| Date | 2028-12-13 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -51,6 +51,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 1.19 | 2028-09-29 | PMO ISSE, with the Platform Team | Section 2 now enters design risks in the program risk register rather than a separate register, following SABER v2.0 |
 | 1.20 | 2028-11-06 | PMO ISSE, with the Platform Team | Added dynamic scanning, API security testing, rollback, progressive delivery, feature flags, and the unified vulnerability dashboard to Section 5 |
 | 1.21 | 2028-11-24 | PMO ISSE, with the Platform Team | Added vendor SBOM intake, correlation, and exploitability statements, and application logging, to Section 3 |
+| 1.22 | 2028-12-13 | PMO ISSE, with the Platform Team | Added the capability gap assessment to Purpose and Scope |
 
 ---
 
