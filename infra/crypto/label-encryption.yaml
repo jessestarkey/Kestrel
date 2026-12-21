@@ -1,0 +1,126 @@
+# Classification-tied encryption: what each label requires, and the zone keys the labels
+# select. DA-2.1.1 to DA-2.1.3, under DMP Section 5 and KMP Section 2.
+#
+# Three parts:
+#   tiers      DA-2.1.1. A few tiers rather than one rule per marking. Each names the
+#              algorithm, the granularity it applies at, and the key ownership tier it
+#              draws from, which is the ownership.yaml tier its CCSD rows already carry.
+#   zone_keys  DA-2.1.2. The object tier's keys. Each data lake zone, and each team's
+#              prefix in the shared reports bucket, has its own key, and a record's owner
+#              and vendor labels select it. zone_encryption.py applies the selection on
+#              every write and every relabel, and refuses a write whose labels select a key
+#              the destination does not hold.
+#   scan       DA-2.1.3. How encryption_scan.py checks what is stored against this file.
+# check_label_encryption.py holds this file to the label set, the store register, the
+# storage baselines, the column register, the key ownership mapping, and the DMP.
+#
+# No new key hierarchy is made. Every zone key is an AES-256 key generated in the nShield
+# security world, which backs it up and escrows it like every other HSM key (KMP Section 3).
+#
+# NOTIONAL: KESTREL is fictional. Key names are invented, and each StorageGRID setting is
+# confirmed on the grid when it is built.
+
+tiers:
+  - id: object
+    applies_to: Records in a data lake zone or the shared reports bucket
+    stores: [kestrel-mt1-data-lake, kestrel-mt2-data-lake, kestrel-ml-training, kestrel-shared-reports]
+    rows: [1, 2, 3, 4, 5, 7]
+    algorithm: AES-256
+    granularity: object
+    mechanism: StorageGRID server-side encryption with a customer-provided key (SSE-C), the zone key, supplied on each request
+    keys: zone_keys
+  - id: column
+    applies_to: Personal fields, and mission content another team administers, in KESTREL-built databases
+    stores: [portal-database]
+    rows: [1, 2, 3, 4, 5, 7, 15, 18]
+    algorithm: AEAD_AES_256_CBC_HMAC_SHA_256
+    granularity: column
+    mechanism: Azure SQL Always Encrypted, randomized, under the owning spoke's column master key
+    keys: The column register's column_encryption keys (infra/catalog/columns.yaml)
+    # A column holding personal information takes column encryption whatever its row.
+    content: [personal, free-text, location]
+  - id: database
+    applies_to: The service desk platform's database, whose queries column encryption would break
+    stores: [service-desk]
+    rows: [16, 18]
+    algorithm: AES-256
+    granularity: database
+    mechanism: Transparent data encryption under a customer-managed key
+    keys: The customer-managed key register (infra/crypto/keys/cmk-register.yaml)
+  - id: default
+    applies_to: Every other store
+    stores: all others
+    rows: [6, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18]
+    algorithm: AES-256
+    granularity: volume or service
+    mechanism: Encryption at rest under Default Data at Rest Encryption (DA-2.4), with the key ownership.yaml assigns
+    keys: The key register for each store (KMP Section 2)
+  # Row 13 never sits in a store this file governs. It is held only in the HSMs and the
+  # datalink crypto modules, under ownership.yaml's hsm-only tier.
+
+# Each zone key, the place it protects, and the labels that select it. Among the keys of
+# the bucket a record is written to, the record selects the one whose labels all match
+# its own, and its object key must sit under that key's prefix. A record that selects no
+# key there is refused, so a record labeled for one vendor cannot land, readable, in the
+# other vendor's zone. In the shared reports bucket each team's prefix has its own key,
+# so a report misplaced under another team's prefix is refused at write.
+zone_keys:
+  - id: zone-mt1
+    bucket: kestrel-mt1-data-lake
+    prefix: ""
+    selects: { kestrel-vendor: Payload Vendor A }
+    holders: [mt1-workloads, data-team]
+  - id: zone-mt2
+    bucket: kestrel-mt2-data-lake
+    prefix: ""
+    selects: { kestrel-vendor: Payload Vendor B }
+    holders: [mt2-workloads, data-team]
+  - id: zone-ml-training
+    bucket: kestrel-ml-training
+    prefix: ""
+    # The zone admits only what F18 releases, which the ingest gate decides, so every
+    # record written here takes the zone's key whatever its source team.
+    selects: {}
+    holders: [ml-training, data-team, training-raw]
+  - id: reports-mt1
+    bucket: kestrel-shared-reports
+    prefix: mission-team-1/
+    selects: { kestrel-owner: Mission Team 1 }
+    holders: [mt1-workloads, report-readers]
+  - id: reports-mt2
+    bucket: kestrel-shared-reports
+    prefix: mission-team-2/
+    selects: { kestrel-owner: Mission Team 2 }
+    holders: [mt2-workloads, report-readers]
+  - id: reports-data-team
+    bucket: kestrel-shared-reports
+    prefix: data-team/
+    selects: { kestrel-owner: Data Team }
+    holders: [data-team, report-readers]
+
+# How a zone key reaches the hosts that use it. The pipeline hosts hold no HSM client, so
+# each key is delivered once, at a key ceremony, wrapped and sealed to the host's TPM 2.0
+# through Clevis, as the hosts' disk keys already are. A pipeline reads it into memory to
+# supply the SSE-C headers, and never writes it to disk or a log.
+delivery:
+  generated_in: nshield
+  escrow: The security world's backup at the standby HSM, under KMP Section 3
+  sealed_to: Each holder's pipeline host TPM 2.0, through Clevis
+  rotation_days: 365
+  # SSE-C has no rewrap, so rotating a zone key copies every object in its place under
+  # the new key. The old key is kept until the scan finds nothing left under it.
+  rotation: Copy each object in place under the new key, then retire the old key once the scan finds no object under it
+
+# DA-2.1.3. The scan lists every object, reads its head with the key its place requires,
+# and compares the labels it reads back with the key that place holds. An object under
+# no key or another key fails the read. Objects written before enforced_from are the
+# remediation backlog, and later ones are enforcement failures.
+scan:
+  identity: catalog-scan
+  # The scanner holds every zone key to read heads, so its reads are logged like any
+  # privileged read of the zones, and it never reads an object's body.
+  reads: [s3:ListBucket, s3:HeadObject]
+  cadence: Continuous, a full pass each day
+  enforced_from: DATE-PENDING
+  output: /var/log/kestrel/encryption-scan.json
+  columns: The column register's encrypted columns, against sys.columns' encryption_type from each Azure SQL database

@@ -1,0 +1,178 @@
+# KESTREL's data loss prevention rule set. DA-1.5.1 and DA-1.5.3, under the DMP's
+# Appendix.
+#
+# Data leaves KESTREL only by named paths, so each rule sits on one of them. A rule is one
+# of three kinds:
+#   label         judged from the record's classification labels (infra/catalog/labels.yaml),
+#                 which survive reformatting and copying, so these come first
+#   pattern       judged from the content, for unlabeled residue: CUI markings, the
+#                 program's own terms, and secrets
+#   configuration enforced by a product's setting rather than a decision on each item,
+#                 such as the VDI desktops' redirection settings
+# decide.py decides label and pattern rules for every path that calls it. Each rule
+# also names where it is enforced, and a configuration rule names the setting that
+# enforces it, which check.py confirms is in the repository.
+#
+# Each rule runs in one mode: monitor (log only), warn (the sender is told and may go on
+# with a reason), or block. A new rule starts in monitor and moves to block only once its
+# false positive rate over 30 days of decisions is at or below the promotion threshold,
+# which the promotion record shows. A rule enforced by an existing control before DLP
+# began names that control as its basis instead.
+#
+# NOTIONAL: KESTREL is fictional. Decision volumes and false positive rates come from a
+# live system and are recorded when each rule is promoted.
+
+owner: Security Team
+review: Periodic (Annual)
+promotion:
+  window_days: 30
+  max_false_positive_percent: 2
+  approved_by: The zone's data owner and the Security Team
+
+# Every path data leaves by. flows names the system description's data flows, and phase
+# the program phase in which the path first carries data.
+paths:
+  partner-api:
+    what: Released intelligence products for coalition partners, each nation seeing only its own releases
+    flows: [F7]
+    enforced_by: infra/dlp/decide.py, called by the partner API before each response
+    phase: 3
+  cds-gateway:
+    what: Baselines to, and reports from, the IL6 enclave through the cross domain transfer gateway
+    flows: [F12, F13]
+    enforced_by: infra/transfer/gateway_inspect.py, with infra/dlp/decide.py's label rules
+    phase: 3
+  zone-release:
+    what: Records a zone's owner releases to the training zone, and reports a team publishes to the shared reports bucket
+    flows: [F8, F18]
+    enforced_by: infra/dlp/decide.py, called by the Data Team's release jobs on the application hosts
+    phase: 1
+  source-push:
+    what: Pushes from performer laptops to the source repository
+    flows: [F14]
+    enforced_by: GitLab push rules and secret push protection (infra/gitlab/secret-detection)
+    phase: 1
+  vdi-desktops:
+    what: Remote desktop sessions from performer laptops into the VDI host pools
+    flows: [F15]
+    enforced_by: The host pools' RDP properties (infra/network/remote-access.yaml)
+    phase: 1
+  cssp-feed:
+    what: Security telemetry and incident reports to the cyber defense service provider
+    flows: [F11]
+    enforced_by: The feed terms of the CSSP agreement and the minimization rule for security monitoring (DMP Section 5)
+    phase: 1
+
+rules:
+  # Label rules.
+  - id: DLP-L01
+    path: partner-api
+    kind: label
+    condition: { releasable_to_requester: true }
+    violation: A record whose releasability does not name the requesting nation
+    action: block
+    notify: The foreign disclosure officer
+    basis: The foreign disclosure officer's review of every partner product (DMP Section 4)
+  - id: DLP-L02
+    path: partner-api
+    kind: label
+    condition: { rows: ["4"] }
+    violation: A record outside released intelligence to partners, CCSD row 4
+    action: block
+    notify: The foreign disclosure officer
+    basis: The foreign disclosure officer's review of every partner product (DMP Section 4)
+  - id: DLP-L03
+    path: cds-gateway
+    kind: label
+    condition: { labels_required: true, rows: ["8", "10", "11"] }
+    violation: A baseline member with a missing label, or a row outside the baselines CDS-R01 and CDS-R02 carry
+    action: block
+    notify: The Security Team
+    basis: The gateway's own checks (NE-2.10.4)
+  - id: DLP-L04
+    path: zone-release
+    kind: label
+    condition: { labels_required: true }
+    violation: A released record missing a required label, which the receiving zone could not protect
+    action: block
+    notify: The Data Team
+    basis: The ingest gate's required labels (DA-1.3.1)
+  # Pattern rules, for content the labels do not cover.
+  - id: DLP-P01
+    path: source-push
+    kind: pattern
+    condition: { markings: true }
+    violation: A CUI banner or portion marking with a dissemination control, such as CUI//NOFORN, in a pushed file outside the documentation paths
+    action: monitor
+    notify: The Security Team
+    # Starts in monitor, since the repository's own plans and registers name markings.
+    # The weekly DLP review measures its false positive rate before promotion.
+  - id: DLP-P02
+    path: source-push
+    kind: pattern
+    condition: { words: true }
+    violation: A program codeword or source name from the dirty word list in a pushed file
+    action: warn
+    notify: The Security Team
+  - id: DLP-P03
+    path: source-push
+    kind: configuration
+    violation: A secret in a push
+    action: block
+    notify: The pushing user and the Security Team
+    setting: { file: infra/gitlab/secret-detection/settings.yaml, has: "secret_push_protection_enabled: true" }
+    basis: Secret push protection (AP-2.4)
+  - id: DLP-P04
+    path: cds-gateway
+    kind: pattern
+    condition: { words: true, markings: true }
+    violation: A dirty word, or a marking above the transfer's, in any member
+    action: block
+    notify: The Security Team
+    basis: The gateway's own checks (NE-2.10.4)
+  - id: DLP-P05
+    path: partner-api
+    kind: pattern
+    condition: { words: true }
+    violation: A program codeword or source name in a released product's text
+    action: block
+    notify: The foreign disclosure officer
+    basis: The foreign disclosure officer's review of every partner product (DMP Section 4)
+  - id: DLP-P06
+    path: cssp-feed
+    kind: pattern
+    condition: { markings: true }
+    violation: A CUI marking in a telemetry event, which means record content reached an event
+    action: monitor
+    notify: The Security Team
+  # Configuration rules.
+  - id: DLP-C01
+    path: vdi-desktops
+    kind: configuration
+    violation: A download, drive mapping, or clipboard copy out of a desktop
+    action: block
+    notify: None, since the desktop offers no path to block
+    setting: { file: infra/network/remote-access.yaml, has: 'redirectclipboard: "i:0"' }
+    basis: The VDI host pools' redirection settings (NE-2.7)
+
+# Markings the pattern rules look for. A banner or portion marking with a dissemination
+# control is the signal, since a bare word such as CUI appears in ordinary prose.
+markings:
+  - "\\bCUI//[A-Z ,/-]+"
+  - "\\(CUI(//[A-Z ,/-]+)?\\)"
+  - "\\b(SECRET|TOP SECRET)//"
+words: infra/transfer/dirty-words.yaml
+# Paths in the source repository where markings are expected, such as plans and registers
+# that name the markings they govern. DLP-P01 skips them.
+documentation_paths: [docs/, tools/github/wiki/, infra/catalog/, infra/dlp/, infra/transfer/]
+
+# DA-1.5.1. How a sender asks to release something a rule stops. The request names the
+# rule, the item, and the reason. The zone's data owner and the Security Team approve it,
+# and it ends within 30 days. An approved exception is recorded below and indexed by the
+# exception register (tools/exceptions/register.yaml).
+exception_process:
+  request: A DLP Exception Request in the service desk
+  fields: [rule, item, reason, end date]
+  approvers: [The zone's data owner, The Security Team]
+  max_days: 30
+exceptions: []

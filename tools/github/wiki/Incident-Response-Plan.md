@@ -184,11 +184,24 @@ A false positive goes back to the Security Team, who tune the detection or its t
 
 ## 4. Evidence Handling and Legal and Compliance Requirements
 
-*Traces to RS-2.3.4.*
+*Traces to RS-2.3.2 to RS-2.3.4.*
 
-**Collection.** Defender XDR live response collects memory and files, and a Splunk SOAR playbook takes cloud disk snapshots. Evidence goes to the retention-locked evidence store, a NetApp StorageGRID bucket with S3 Object Lock that only the Security Team can read. Analysts examine copies on the isolated forensic workstation. Captures never include key material, and datalink crypto modules and HSMs are never imaged.
+**Collection.** Defender XDR live response collects memory and files, and a Splunk SOAR playbook takes cloud disk snapshots. Captures never include key material, and datalink crypto modules and HSMs are never imaged. A capture that may hold spilled classified information never enters the evidence store, and goes to the spillage response in Section 6 instead.
 
-**Retention.** Program counsel, the PSO, and the AO set these periods.
+**The evidence store.** *Traces to RS-2.3.3.* Evidence goes to one NetApp StorageGRID bucket under S3 Object Lock in compliance mode, which no one can shorten or lift, the grid's root account included. Its endpoint sits in its own data center segment, which only the security monitoring segment reaches. The bucket is kept out of backup and replication, so each capture exists once, under its lock and its access rules. Only the Security Team holds a grant, and no administrator of a source system can read or remove evidence. The [evidence store register](https://github.com/jessestarkey/Kestrel/blob/main/infra/response/evidence-store.yaml) sets the bucket, its grants, and the rules below, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/response/check_evidence.py) holds them to this section.
+
+| Principal | May do |
+|---|---|
+| The forensic responders, named Security Team staff | Add captures and custody entries, and read originals to make working copies |
+| Splunk SOAR's evidence writer | Add captures and custody entries, and read nothing back |
+| The forensic workstation | Read working copies, and write its findings |
+| The evidence custodian, the ISSM | Extend locks at closure, and place and lift legal holds |
+
+**Hashing.** Each capture is hashed with SHA-384 as it is written. The hash goes into the capture's first custody entry and onto the object as metadata. Before each working copy, before any release, at closure, and each year, a responder rehashes the capture and compares the three values.
+
+**Examination.** *Traces to RS-2.3.2.* Analysts examine working copies, never originals, on the forensic workstation. It sits in the evidence store's segment, which reaches no other segment, and it takes no inbound connection. Recovered malware runs only in a guest on the workstation with no network adapter. The toolchain is The Sleuth Kit with Autopsy, Volatility 3, Plaso, YARA, and ClamAV, as the [forensic toolchain register](https://github.com/jessestarkey/Kestrel/blob/main/infra/response/forensics.yaml) lists. Each finding is written back under its incident's prefix and added to the incident record with its hash, so the analysis stays with its incident.
+
+**Retention.** Program counsel, the PSO, and the government AO set these periods. Each capture is locked for three years when it is written, the longest fixed period below. At closure, the evidence custodian extends each lock to the closure date plus its class's period.
 
 | Evidence | Kept for |
 |---|---|
@@ -197,14 +210,25 @@ A false positive goes back to the Security Team, who tune the detection or its t
 | Captures from an incident reported to DC3 | At least 90 days after the report, and 3 years after closure |
 | The incident record and chain of custody log | For the life of the system |
 
-**Legal hold.** Program counsel, the PSO, or the AO may place a hold on any evidence. A hold stops deletion until program counsel releases it with the AO's concurrence. The ISSM records each hold and release on the incident record.
+**Legal hold.** Program counsel, the PSO, or the government AO may place a hold on any evidence, and the evidence custodian applies it as an S3 legal hold. Any of these triggers a hold:
 
-**Chain of custody.** The record for each item captures:
+- Litigation is pending or reasonably anticipated
+- A criminal, counterintelligence, or personnel investigation names the incident
+- DC3, the CSSP, or law enforcement asks that the evidence be kept
+- A safety investigation involves an aircraft or ground equipment
 
-- What was collected, from which asset, and its hash.
-- Who collected it, when, and with which tool.
-- Every person who handled it afterward, and why.
-- Where it is stored, and any hold on it.
+A hold stops deletion until program counsel, with the government AO's concurrence, releases it. The custodian records each hold and release in the custody record and on the incident record.
+
+**Chain of custody.** Each item keeps its own custody record, one entry per event, under the evidence store's custody prefix. An entry records collection, access, copying, transfer, a hold or its release, release outside the Security Team, or disposal. Each entry captures the following:
+
+- The item, its incident, and the event.
+- The authenticated identity that acted, and when.
+- Where the item is, and its SHA-384 at collection.
+- The reason for every event after collection.
+
+Each entry carries the hash of the entry before it, so an edited, removed, or reordered entry breaks the chain. StorageGRID's audit log records who wrote each entry, and Splunk raises any refused request or deletion attempt on the store.
+
+**Release.** Evidence leaves the Security Team only as a release event in its custody record. A release is a classification and releasability determination made with the PSO, and program counsel approves it.
 
 ---
 

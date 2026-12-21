@@ -1,0 +1,110 @@
+# The forensic evidence store, its custody record, and the legal holds on it. RS-2.3.3 and
+# RS-2.3.4, under IRP Section 4.
+#
+# Evidence is held in one StorageGRID bucket whose S3 endpoint sits in the dc-forensics
+# segment, which only the security monitoring segment reaches (infra/network/flows.yaml,
+# the evidence-intake contract). Four things are set here:
+#   store      the bucket, its retention lock, and who may do what in it
+#   hashing    the hash recorded at ingest, which every later verification checks
+#   custody    the custody record's entries, chained so an edit or removal shows
+#   retention  each class of evidence's period and the legal hold rules, as the IRP sets
+# evidence.py writes and verifies items and custody entries and renders the bucket
+# policy, and check_evidence.py holds this file to the IRP, the role register, the
+# segment plan, and the backup coverage baseline.
+#
+# The store is kept apart from the audit log archive, since evidence runs on a legal-hold
+# clock rather than audit retention, and from the program evidence repository
+# (infra/landing-zone/evidence), which holds compliance records, not forensic captures.
+#
+# NOTIONAL: KESTREL is fictional. The tenant account ID and group names are invented, and
+# each StorageGRID setting is confirmed on the grid when the bucket is built.
+
+store:
+  product: NetApp StorageGRID
+  bucket: kestrel-forensic-evidence
+  account: "10000000000000000001"
+  endpoint: https://dc-sg-evidence.kestrel.mil
+  segment: dc-forensics
+  versioning: enabled
+  # Compliance mode keeps every version for its period whoever asks, the grid's root
+  # account included. Three years is the longest fixed period in retention below, so a
+  # capture stays locked until its incident closes and the custodian extends its lock to
+  # the closure date plus its class's period. A lock can be extended, never shortened.
+  object_lock: { mode: compliance, default_retention_days: 1095 }
+  # A capture exists once. The bucket's ILM rule keeps its copies at the data center
+  # only, no platform service replicates it, and Veeam never reads it, so no backup or
+  # alternate site copy holds evidence outside its lock and its access rules.
+  ilm: Two replicated copies on data center storage nodes, with no copy at the alternate site
+  platform_services: off
+  backup: excluded
+  # The highest classification of evidence the store may hold. KESTREL holds CUI and no
+  # classified information. A capture that may hold spilled classified data never enters
+  # the store, and goes to the IRP's spillage response instead (IRP Section 6).
+  accredited_to: CUI
+  # Each principal, the group it maps to, and the team that holds it. Every principal is
+  # the Security Team's, so no administrator of a source system can read or remove
+  # evidence. The grid's own administrators hold grid permissions only, never tenant
+  # data access, and no Platform Team or Tier 0 group appears here.
+  principals:
+    forensic-responders: { group: kestrel-forensic-responders, team: Security Team, members: [Priya Raman, Tomás Herrera, Kendra Voss] }
+    soar-evidence: { group: kestrel-soar-evidence, team: Security Team, service: Splunk SOAR's evidence writer }
+    forensic-workstation: { group: kestrel-forensic-workstation, team: Security Team, service: The forensic workstation's account }
+    evidence-custodian: { group: kestrel-evidence-custodian, team: Security Team (ISSM), members: [Marcus Oyelaran] }
+  grants:
+    # Responders add captures and custody entries and read originals to make copies.
+    - { principal: forensic-responders, actions: ["s3:GetObject", "s3:GetObjectVersion", "s3:ListBucket", "s3:PutObject"], prefixes: [captures/, custody/, working/] }
+    # SOAR adds captures and custody entries and reads nothing back.
+    - { principal: soar-evidence, actions: ["s3:PutObject"], prefixes: [captures/, custody/] }
+    # The workstation reads working copies and writes its findings, never an original.
+    - { principal: forensic-workstation, actions: ["s3:GetObject", "s3:ListBucket", "s3:PutObject"], prefixes: [working/, findings/] }
+    # The custodian extends locks at closure and places and lifts legal holds.
+    - { principal: evidence-custodian, actions: ["s3:GetObject", "s3:GetObjectVersion", "s3:ListBucket", "s3:PutObjectRetention", "s3:PutObjectLegalHold", "s3:GetObjectRetention", "s3:GetObjectLegalHold"], prefixes: [captures/, custody/, working/, findings/] }
+
+# Actions no grant may hold, since each could remove evidence or reopen the bucket.
+forbidden_actions: ["s3:DeleteObject", "s3:DeleteObjectVersion", "s3:BypassGovernanceRetention", "s3:PutBucketObjectLockConfiguration",
+                    "s3:PutBucketPolicy", "s3:PutBucketVersioning", "s3:PutReplicationConfiguration", "s3:DeleteBucket", "s3:*"]
+
+# RS-2.3.3. The hash recorded at ingest. evidence.py hashes each capture as it streams in,
+# writes the hash into the capture's custody entry, and stores it as the object's
+# x-amz-meta-sha384, so a later verification compares three values that must agree.
+hashing:
+  algorithm: sha384
+  metadata_key: sha384
+  verify_when: [before each working copy is made, before any release, at closure, and each year for every held item]
+
+# RS-2.3.4. The custody record. Each item's entries are chained objects under custody/,
+# named by item and sequence, and each names the authenticated identity that acted. The
+# grid's audit log records the same identity for the same request, so an entry that
+# names someone other than the requester is a finding (infra/splunk/detections/evidence-store.yaml).
+custody:
+  key_format: "custody/{item}/{seq:06d}.json"
+  fields: [seq, item, incident, event, actor, time, location, sha384, reason, prev]
+  events: [collect, access, copy, transfer, hold, release-hold, release, dispose]
+  # Captures are named by incident and item, so a capture's place shows its incident.
+  item_format: "captures/{incident}/{item}"
+  item_pattern: "^EV-[0-9]{4}-[0-9]{4}$"
+  incident_pattern: "^INC-[0-9]+$"
+
+# RS-2.3.4. Each class of evidence and how long it is held after its incident closes,
+# as program counsel, the PSO, and the AO set them. The IRP's retention table is the same.
+retention:
+  classes:
+    - { id: severity-high, evidence: Captures from a severity 1 or 2 incident, kept_years: 3 }
+    - { id: severity-low, evidence: Captures from a severity 3 or 4 incident, kept_years: 1 }
+    - { id: reported-dc3, evidence: Captures from an incident reported to DC3, kept_years: 3, floor: At least 90 days after the report }
+    - { id: custody, evidence: The incident record and chain of custody log, kept_years: life of the system }
+  # Who may place a hold, who may release one, and what triggers one.
+  legal_hold:
+    placed_by: [Program counsel, the PSO, the government AO]
+    released_by: program counsel, with the government AO's concurrence
+    applied_by: evidence-custodian
+    triggers:
+      - Litigation is pending or reasonably anticipated
+      - A criminal, counterintelligence, or personnel investigation names the incident
+      - DC3, the CSSP, or law enforcement asks that the evidence be kept
+      - A safety investigation involves an aircraft or ground equipment
+  # Release of evidence outside the Security Team is a classification and releasability
+  # determination made with the PSO, recorded as a release event in the custody record.
+  release:
+    determined_with: the PSO
+    approved_by: Program counsel

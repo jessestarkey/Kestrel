@@ -268,7 +268,7 @@
 
 ### RS-2.3: Evidence Preservation and Forensic Capabilities
 
-**Selected Tool / Product / Service:** Microsoft Defender XDR, Splunk SOAR, NetApp StorageGRID with S3 Object Lock
+**Selected Tool / Product / Service:** Microsoft Defender XDR, Splunk SOAR, NetApp StorageGRID with S3 Object Lock, Forensic toolchain (The Sleuth Kit and Autopsy, Volatility 3, Plaso, YARA)
 
 **Environment-Specific Tailoring:** Defender XDR live response collects memory and files under the EDR responder role, and a playbook takes cloud disk snapshots. Evidence goes to a retention-locked StorageGRID bucket only the Security Team can read, excluded from replication. Analysts examine copies on an isolated forensic workstation that cannot reach production. Fleet equipment is imaged only in maintenance windows or after landing, and crypto modules and HSMs never.
 
@@ -282,7 +282,7 @@
 
 **Target Date / Sprint:** 2029-04-30
 
-**Contracting / Procurement Reference:** [C02](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references), [C16](index.md#6-contracting-and-procurement-cross-references)
+**Contracting / Procurement Reference:** [C02](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references), [C16](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
 **Status:** Not Started
 

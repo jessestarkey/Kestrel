@@ -1,0 +1,53 @@
+# Detections on the forensic evidence store. RS-2.3.3 and RS-2.3.4, under IRP Section 4
+# and infra/response/evidence-store.yaml.
+#
+# StorageGRID's audit log records every request to the evidence bucket, with the same
+# message fields the data lake detections read: ATYP the operation, S3BK the bucket, CLIP
+# the client address, SUSR the identity, and RSLT the result. The bucket refuses what its
+# policy and its compliance lock do not allow, so each of these raises an attempt, not a
+# loss. Each attempt still needs an explanation, since only the Security Team's named
+# responders and services hold a grant.
+detections:
+  - name: Evidence store request refused
+    description: The evidence bucket refused a request. Only the forensic responders, the SOAR evidence writer, the forensic workstation, and the evidence custodian hold grants, so a refusal is someone outside them, or one of them reaching past their prefixes. RS-2.3.3.
+    search: >-
+      index=storage S3BK="kestrel-forensic-evidence" RSLT!=SUCS
+      | stats count AS requests values(ATYP) AS operations values(RSLT) AS results latest(_time) AS last_seen BY SUSR CLIP
+    severity: high
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [SUSR, CLIP]
+    drilldown:
+      name: The identity's requests to the evidence store over the last week
+      search: index=storage S3BK="kestrel-forensic-evidence" SUSR="$SUSR$" earliest=-7d
+
+  - name: Evidence deletion attempted
+    description: A request tried to delete an object or a version from the evidence bucket. The compliance lock refuses every deletion and no grant allows one, so the attempt is raised at once for the ISSM, whoever made it. RS-2.3.3.
+    search: >-
+      index=storage S3BK="kestrel-forensic-evidence" ATYP=SDEL
+      | stats count AS attempts values(RSLT) AS results latest(_time) AS last_seen BY SUSR CLIP
+    severity: critical
+    security_domain: access
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [SUSR, CLIP]
+    drilldown:
+      name: Every request to the evidence store by the identity over the last day
+      search: index=storage S3BK="kestrel-forensic-evidence" SUSR="$SUSR$" earliest=-24h
+
+  - name: Evidence store reached from outside its segments
+    description: A request reached the evidence bucket from a segment other than the security monitoring segment, which writes evidence in, or the forensics segment, which holds the workstation. The fabric's contract should make this impossible, so a hit is a fabric or rule defect as well as an access attempt. RS-2.3.2.
+    search: >-
+      index=storage S3BK="kestrel-forensic-evidence"
+      | lookup kestrel_network_segments cidr AS CLIP OUTPUT segment AS src_segment
+      | where isnull(src_segment) OR NOT src_segment IN ("dc-security-monitoring", "dc-forensics")
+      | stats count AS requests values(ATYP) AS operations values(RSLT) AS results BY SUSR CLIP src_segment
+    severity: high
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [CLIP]
+    drilldown:
+      name: The address's requests to the evidence store over the last day
+      search: index=storage S3BK="kestrel-forensic-evidence" CLIP="$CLIP$" earliest=-24h

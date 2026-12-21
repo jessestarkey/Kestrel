@@ -423,6 +423,9 @@ covered_elsewhere:
   dc-oob-management: Its devices' configuration is exported daily under Firewall rule base and Data center DNS, and in each device's own Ansible.
   alt-infrastructure: The standby resolvers and time server replicate from the data center's, and are rebuilt from Ansible.
   alt-tier0: The standby directory, issuing authority, vault, and HSM client are the replicas the mission-critical entries name.
+  # RS-2.3.3. The evidence store is kept out of backup and replication by design, so a
+  # capture exists once, under its retention lock, and the workstation holds only copies.
+  dc-forensics: The evidence store is excluded from backup and replication under the IRP, Section 4, and the forensic workstation holds only working copies of what the store keeps.
   alt-oob-management: Its devices' configuration is exported daily, as at the data center.
   # Each operating site's ground segment zones (NE-1.6.1). Their equipment's configuration is the Ground segment configuration entry's.
   os1-aircraft-datalinks: Its equipment's configuration is exported under Ground segment configuration, and its rules are rebuilt from the ground segment root.

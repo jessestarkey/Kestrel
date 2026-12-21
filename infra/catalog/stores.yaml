@@ -209,6 +209,15 @@ stores:
     status: planned
     phase: 3
     note: The fleet integrates in Phase 3. Until then each module's label comes from the Media Protection Procedures
+  # RS-2.3.3. The catalog never reads the evidence store, since only the Security Team's
+  # named responders may. Each capture keeps its source's markings in its custody record.
+  - id: forensic-evidence
+    what: The forensic evidence store, holding captures under retention lock
+    location: on-premises
+    rows: [14]
+    methods: [store]
+    note: Every capture is incident evidence, row 14's alert and incident records. Its custody record names the source asset and that asset's labels, which the store's access rules already exceed (infra/response/evidence-store.yaml)
+    status: in-place
   - id: prior-collection
     what: Government-furnished prior collection, held at the media intake station until curated into a zone
     location: on-premises

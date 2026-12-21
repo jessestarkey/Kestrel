@@ -1,0 +1,70 @@
+# The forensic toolchain and the workstation it runs on. RS-2.3.2, under IRP Section 4.
+#
+# Analysts examine working copies of evidence, never originals, on one workstation in the
+# dc-forensics segment. The segment consumes no contract, so the workstation reaches only
+# the evidence store's endpoint beside it (infra/network/flows.yaml), and the
+# segmentation test proves it reaches nothing else (infra/network/segments.yaml). Every
+# finding is written back to the evidence store under findings/ and bound to its
+# incident record, so the analysis and the incident never sit in separate systems.
+# check_evidence.py holds this file to the evidence store, the segment plan, the service
+# restriction policy, and the IRP.
+#
+# Every tool is open source, chosen because each is accredited once with the workstation
+# and needs no license server or vendor cloud the isolated segment could not reach.
+#
+# NOTIONAL: KESTREL is fictional. Host names are invented, and each tool's version is
+# confirmed when the workstation image is built.
+
+workstation:
+  host: dc-forensics-ws01
+  segment: dc-forensics
+  location: The Security Team's locked room in the data center
+  # Nothing administers it over the network, so IT Operations reimages it at its console
+  # each quarter from the current hardened image, with a responder present.
+  os: RHEL 9, from the hardened server image (infra/images)
+  # Isolated by construction: the segment has no route out, and the workstation's own
+  # firewall drops every inbound connection. Detonation runs one step further in, inside a
+  # virtual machine with no network adapter at all.
+  isolation:
+    segment_consumes: none
+    inbound: none
+    detonation: A KVM guest with no network adapter, reverted to its clean snapshot after each run
+  # No EDR sensor, since the workstation handles live malware on purpose. Its own
+  # integrity is checked against the image before each case instead.
+  sensor: none
+  integrity_check: AIDE against the image's baseline before each case opens
+  users: [forensic-responders]
+
+# Each tool, what it examines, and the evidence it reads. reads names the capture kinds
+# the collection procedures produce (IRP Section 4).
+tools:
+  - name: The Sleuth Kit and Autopsy
+    examines: Disk images and file system timelines
+    reads: [disk-image, cloud-disk-snapshot]
+  - name: Volatility 3
+    examines: Memory captures, for processes, network state, and injected code
+    reads: [memory-capture]
+  - name: Plaso (log2timeline)
+    examines: Super timelines across disk images, logs, and exported search results
+    reads: [disk-image, log-export]
+  - name: YARA
+    examines: Recovered files and memory against the Security Team's rule set
+    reads: [file-collection, memory-capture]
+  - name: ClamAV, with the definitions the image build host mirrors
+    examines: Recovered files, inside the detonation guest
+    reads: [file-collection]
+
+# How each step of an examination binds to the incident record. A finding with no
+# incident key is refused at write, since the bucket admits findings only under an
+# incident's prefix.
+binding:
+  working_copy: "working/{incident}/{item}"
+  finding: "findings/{incident}/{finding}"
+  record: Each finding's summary, its object key, and its SHA-384 are added to the incident record in Jira Service Management, and its custody entry names the working copy it came from
+  originals: Never opened on the workstation. A responder copies an original to working/ and records a copy event first
+
+# What never reaches the workstation, as the IRP sets.
+never_examined:
+  - Key material, since captures from key-handling hosts exclude it
+  - Images of datalink crypto modules or HSMs, which are never taken
+  - A capture that may hold spilled classified information, which goes to the spillage response

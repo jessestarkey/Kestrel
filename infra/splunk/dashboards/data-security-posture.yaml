@@ -1,0 +1,64 @@
+# The data security posture dashboard. DA-1.5.4, the Data focus area's Visualize instance.
+#
+# One view of how well KESTREL's data is protected, for the Security Team, the PMO ISSE,
+# and the data owners. Classification coverage comes first, since every other figure
+# depends on it: an unlabeled record cannot be held to its encryption key or its DLP
+# rules. DLP decisions and their outcomes come next, then encryption compliance from the
+# label-to-encryption scan. Every panel reads a record another outcome produces, the
+# encryption scan's results (DA-2.1.3), the release paths' DLP decisions (DA-1.5.3), and
+# the data detections' findings (DA-1.4), so the view changes no decision.
+#
+# Every role the detections app grants may open it. It names no person and no score,
+# since insider risk scores sit in their own limited view.
+id: kestrel_data_security_posture
+label: KESTREL Data Security Posture
+description: Classification coverage by store, DLP decisions and their disposition by path, and encryption compliance against the label-to-encryption mapping. DA-1.5.4.
+rows:
+  - - title: Classification coverage by store, from today's scan
+      viz: table
+      earliest: -1d
+      search: |
+        index=storage sourcetype="kestrel:encryption:scan" kind=object
+        | stats count AS records sum(eval(if(classified="true", 1, 0))) AS classified BY store
+        | eval coverage_percent=round(100 * classified / records, 1)
+        | sort coverage_percent
+        | table store records classified coverage_percent
+    - title: Records classified across the zones
+      viz: single
+      earliest: -1d
+      search: |
+        index=storage sourcetype="kestrel:encryption:scan" kind=object
+        | stats count AS records sum(eval(if(classified="true", 1, 0))) AS classified
+        | eval coverage_percent=round(100 * classified / records, 1)
+        | fields coverage_percent
+  - - title: DLP decisions by path and action, last 30 days
+      viz: chart
+      chart: bar
+      earliest: -30d
+      search: |
+        index=storage sourcetype="kestrel:dlp:decision"
+        | chart count OVER path BY action
+    - title: DLP and data access findings by disposition, last 30 days
+      viz: table
+      earliest: -30d
+      search: |
+        `notable` | search rule_name IN ("DLP block on a release path", "DLP warning on a release path", "Bulk read from a data lake zone", "Data lake zone reached from a segment it does not admit")
+        | stats count AS findings BY rule_name status_label
+        | sort rule_name status_label
+  - - title: Encryption compliance by store and result, from today's scan
+      viz: table
+      earliest: -1d
+      search: |
+        index=storage sourcetype="kestrel:encryption:scan"
+        | stats count AS items sum(eval(if(encrypted_as_required="true", 1, 0))) AS compliant BY store
+        | eval compliance_percent=round(100 * compliant / items, 1)
+        | sort compliance_percent
+        | table store items compliant compliance_percent
+    - title: Enforcement failures and remediation backlog
+      viz: table
+      earliest: -1d
+      search: |
+        index=storage sourcetype="kestrel:encryption:scan" (finding=* OR result="column-mismatch")
+        | eval finding=coalesce(finding, "column finding")
+        | stats count AS items BY store finding result
+        | sort - items

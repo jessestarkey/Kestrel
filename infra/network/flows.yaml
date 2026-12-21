@@ -378,6 +378,13 @@ datacenter:
       consumers: [dc-app-hosts, dc-backup]
       ports: [ssl]
       serves: Mission data lake
+    # RS-2.3.3. Responders and Splunk SOAR write captures into the evidence store. The
+    # forensics segment consumes nothing, so the workstation reaches only that endpoint.
+    - name: evidence-intake
+      provider: dc-forensics
+      consumers: [dc-security-monitoring]
+      ports: [ssl]
+      serves: Evidence store
     - name: oob-administration
       provider: dc-oob-management
       consumers: [dc-tier0]

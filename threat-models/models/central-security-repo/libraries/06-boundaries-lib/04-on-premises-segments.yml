@@ -77,6 +77,16 @@ trust_boundaries:
     - zone:restricted
     technical_assets_inside: []
     trust_boundaries_nested: []
+  Data Center Forensics Segment:
+    id: seg-dc-forensics
+    description: The evidence store's S3 endpoint and the forensic workstation. 10.10.32.0/24, as an ACI endpoint
+      group in an enforced VRF, reached by other segments only through the contracts the approved-flow baseline
+      maps.
+    type: network-virtual-lan
+    tags:
+    - zone:restricted
+    technical_assets_inside: []
+    trust_boundaries_nested: []
   Data Center App Hosts Segment:
     id: seg-dc-app-hosts
     description: Data center application hosts and the Data Team's pipelines. 10.10.40.0/22, as an ACI endpoint

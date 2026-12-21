@@ -112,6 +112,10 @@ stores:
     detection: [log-based]
     detections: [Data store permissions changed outside the pipeline]
     data_owner: Mission Team 2's mission lead
+  - store: forensic-evidence
+    detection: [log-based]
+    detections: [Evidence store request refused, Evidence deletion attempted, Evidence store reached from outside its segments]
+    data_owner: Security Team lead
   - store: prior-collection
     detection: [elsewhere]
     covered_by: Host and Endpoint Logging (DE-2.5) and Endpoint Detection (DI-5.4) on the media intake station, which holds files only until the Data Team curates them into a zone

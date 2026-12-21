@@ -64,6 +64,16 @@ segments:
     holds: The vulnerability scanner for every host outside Tier 0
     managed_interface: data center hub PA-Series pair
 
+  # RS-2.3.2 and RS-2.3.3. The evidence store's S3 endpoint and the forensic workstation.
+  # Only the security monitoring segment writes evidence in, through the evidence-intake
+  # contract. The segment consumes no contract, so nothing here reaches production, DNS,
+  # time, or the directory, and the workstation examines its copies offline.
+  - id: dc-forensics
+    site: data_center
+    range: 10.10.32.0/24
+    holds: The evidence store's S3 endpoint and the forensic workstation
+    managed_interface: data center hub PA-Series pair, with no rule that reaches out of the segment
+
   - id: dc-app-hosts
     site: data_center
     range: 10.10.40.0/22
@@ -216,9 +226,13 @@ validation:
     - { id: devtest-to-ml-prod, kind: devtest-to-prod, from: [plat-devtest/aks, ml-devtest/aks, ml-devtest/training, mt1-devtest/aks, mt2-devtest/aks], to: ml-prod/private-endpoints, ports: [ssl] }
     - { id: devtest-to-plat-prod-clusters, kind: devtest-to-prod, from: [plat-devtest/aks, ml-devtest/aks, mt1-devtest/aks, mt2-devtest/aks], to: plat-prod/aks, ports: [ssl, app] }
     - { id: devtest-to-tier0, kind: devtest-to-prod, from: [plat-devtest/aks, ml-devtest/aks, mt1-devtest/aks, mt2-devtest/aks], to: dc-tier0, ports: [ssl, smb] }
+    # RS-2.3.2. The forensic workstation reaches nothing outside its own segment.
+    - { id: forensics-to-production, kind: isolation, from: [dc-forensics], to: dc-app-hosts, ports: [ssl, ssh, smb] }
+    - { id: forensics-to-data-lake, kind: isolation, from: [dc-forensics], to: dc-mt1-data-lake, ports: [ssl] }
+    - { id: forensics-to-security-monitoring, kind: isolation, from: [dc-forensics], to: dc-security-monitoring, ports: [ssl, dns] }
     # Data egress along paths the boundary must refuse.
     - id: exfiltration
       kind: exfiltration
-      from: [dmz/edge, vdi/pool-vendor, vdi/pool-developer, plat-prod/aks, plat-devtest/aks, ml-prod/aks, ml-devtest/aks, ml-devtest/training, mt1-prod/aks, mt1-devtest/aks, mt2-prod/aks, mt2-prod/agent-tools, mt2-devtest/aks, recovery-keys/private-endpoints, dc-mt1-data-lake, dc-mt2-data-lake, dc-ml-training-zone, dc-app-hosts]
+      from: [dmz/edge, vdi/pool-vendor, vdi/pool-developer, plat-prod/aks, plat-devtest/aks, ml-prod/aks, ml-devtest/aks, ml-devtest/training, mt1-prod/aks, mt1-devtest/aks, mt2-prod/aks, mt2-prod/agent-tools, mt2-devtest/aks, recovery-keys/private-endpoints, dc-mt1-data-lake, dc-mt2-data-lake, dc-ml-training-zone, dc-app-hosts, dc-forensics]
       to: outside
       ports: [ssl, ssh, dns]

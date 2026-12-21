@@ -47,6 +47,7 @@ tenant:
     excluded:
       - { segments: [dc-oob-management, alt-oob-management], reason: Management controllers and appliance interfaces that the device baselines cover, where a probe adds load on embedded firmware }
       - { segments: [it-ot-dmz], reason: The IT/OT boundary, where the ground segment's passive sensors already watch every device and no active probe crosses into OT }
+      - { segments: [dc-forensics], reason: The evidence store's endpoint and the forensic workstation, which runs no sensor because it examines live malware offline. Its one inbound contract is watched by the east-west sensor (RS-2.3.2) }
       - { segments: [dc-mt1-data-lake, dc-mt2-data-lake, dc-ml-training-zone, dc-shared-reports], reason: StorageGRID nodes only, which take no agent and are listed in the inventory, so passive discovery suffices }
       - { segments: [os1-aircraft-datalinks, os1-stations, os1-launch-recovery, os1-site-services, os1-payload-workstation, os2-aircraft-datalinks, os2-stations, os2-launch-recovery, os2-site-services, os2-payload-workstation], reason: Each operating site's ground segment, where no host runs a sensor and an active probe could upset fleet equipment. The ground segment's passive sensors and the OT device identity register cover these zones }
     playbook: infra/ansible/find-unmanaged-devices.yml

@@ -19,6 +19,7 @@ cidr,segment,site,telemetry,status,expect_traffic
 10.10.23.0/24,dc-shared-reports,data_center,firewalls network-sensors,configured,true
 10.10.30.0/24,dc-security-monitoring,data_center,firewalls network-sensors,configured,true
 10.10.31.0/24,dc-vulnerability-scanning,data_center,firewalls network-sensors,configured,true
+10.10.32.0/24,dc-forensics,data_center,firewalls network-sensors,configured,true
 10.10.40.0/22,dc-app-hosts,data_center,firewalls network-sensors,configured,true
 10.10.60.0/24,dc-backup,data_center,firewalls network-sensors,configured,true
 10.10.200.0/24,it-ot-dmz,data_center,firewalls network-sensors,configured,true

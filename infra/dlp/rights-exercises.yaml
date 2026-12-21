@@ -1,0 +1,23 @@
+# The quarterly revocation and expiry exercise. DA-1.6.3, under DMP Section 4 and
+# infra/dlp/rights.yaml.
+#
+# Each quarter the Security Team wraps two test reports with the test label, revokes one,
+# and lets the other expire, then confirms a test recipient can open neither. A cycle is
+# recorded here once run: the content IDs, when each was revoked or expired, and whether
+# the recipient was refused online and, after the offline window, offline. A cycle with a
+# refusal that did not happen is a finding, worked as an incident under the IRP, since it
+# means a released report cannot be withdrawn. check.py holds each record to the steps.
+#
+# NOTIONAL: KESTREL is fictional. The first cycle runs in the first quarter of 2029.
+
+cadence: Periodic (Quarterly)
+team: Security Team
+first_cycle: { opens: 2029-01-01, due: 2029-03-31 }
+cycles: []
+# Each cycle, once run:
+#   - quarter: 2029-Q1
+#     run: <date>
+#     by: <ISSO>
+#     revoked: { content_id: <GUID>, revoked_at: <time>, refused_online: true, refused_offline_after_window: true }
+#     expired: { content_id: <GUID>, expired_at: <time>, refused: true }
+#     issue: <the cycle's issue>

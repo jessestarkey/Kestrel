@@ -32,6 +32,7 @@
       "cloud-hub",
       "dc-app-hosts",
       "dc-backup",
+      "dc-forensics",
       "dc-infrastructure",
       "dc-ml-training-zone",
       "dc-mt1-data-lake",

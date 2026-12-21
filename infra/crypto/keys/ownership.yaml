@@ -112,6 +112,11 @@ limits:
     service: Azure OpenAI's abuse monitoring store
     constraint: Microsoft stores prompts for abuse review under its own keys unless it approves modified abuse monitoring
     decision: KESTREL applies for the approval, whose record DI-3.4.1 files as the deployment baseline's evidence, so no prompt is stored there
+  # DA-1.6.2. The tenant key behind the partner release labels (infra/dlp/rights.yaml).
+  rights-management:
+    service: Azure Rights Management in the Microsoft 365 DoD tenant, behind the partner release sensitivity labels
+    constraint: Double Key Encryption stops cross-cloud partners from opening a wrapped report, and BYOK availability in the DoD environment is unconfirmed
+    decision: Inherited. The tenant key stays Microsoft-managed under the tenant's authorization, and a wrapped report's protection rests on its rights and expiry rather than on KESTREL holding the key
   feedback-queues:
     service: The feedback endpoints' queues, from Phase 3
     constraint: Service Bus offers a customer-managed key only on its Premium tier

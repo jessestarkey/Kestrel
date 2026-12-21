@@ -205,6 +205,7 @@ PRODUCTS = {
     'deptrack': ('OWASP Dependency-Track', OSS),
     'trivy': ('Trivy misconfiguration scanning', OSS),
     'clamav': ('ClamAV', OSS),
+    'forensics': ('Forensic toolchain (The Sleuth Kit and Autopsy, Volatility 3, Plaso, YARA)', OSS),
     'kserve': ('KServe', OSS),
     'flower': ('Flower federated learning', OSS),
     'modelscan': ('ModelScan', OSS),

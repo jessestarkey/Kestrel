@@ -1,0 +1,36 @@
+# The insider risk view. DA-1.5.2, under DMP Section 3 and infra/dlp/insider-risk.yaml.
+#
+# Each identity's score today, from five indicators against its own history and its
+# peers', and the events behind the score. Only the reviewers' role may open it, since a
+# score is personnel-sensitive and DMP Section 3 limits who sees one. The Security Team
+# lead reviews it each working day, and refers a score above the threshold to the PSO.
+id: kestrel_insider_risk
+label: KESTREL Insider Risk
+description: Each identity's insider risk score today against its own history and its peers, with the indicators behind it. DA-1.5.2.
+readers: [admin, kestrel_insider_risk]
+rows:
+  - - title: Identities at or above the threshold today
+      viz: table
+      earliest: "@d"
+      search: |
+        index=storage ((ATYP=SGET RSLT=SUCS) OR RSLT!=SUCS) earliest=@d
+        | lookup kestrel_data_zones bucket AS S3BK OUTPUT zone
+        | where isnotnull(zone)
+        | eval hour=tonumber(strftime(_time, "%H")), refused=if(RSLT!="SUCS", 1, 0), off=if(hour>=22 OR hour<5, 1, 0), read=if(ATYP="SGET" AND RSLT="SUCS", CSIZ, 0)
+        | stats sum(read) AS bytes_today max(off) AS off_hours max(refused) AS refused BY SUSR S3BK
+        | lookup kestrel_data_access_baseline.csv identity AS SUSR bucket AS S3BK OUTPUT avg_bytes
+        | eventstats avg(avg_bytes) AS peer_bytes BY S3BK
+        | append [search index=storage sourcetype="kestrel:dlp:decision" action IN ("warn", "block") earliest=@d | stats count AS dlp BY actor | rename actor AS SUSR]
+        | stats sum(bytes_today) AS bytes_today max(avg_bytes) AS avg_bytes max(peer_bytes) AS peer_bytes max(off_hours) AS off_hours max(refused) AS refused max(dlp) AS dlp BY SUSR
+        | eval s_bulk=if(bytes_today > 10 * avg_bytes, 30, 0), s_peer=if(bytes_today > 5 * peer_bytes, 20, 0), s_offhours=if(off_hours=1, 10, 0), s_scope=if(refused=1, 25, 0), s_dlp=if(dlp > 0, 15, 0)
+        | eval score=s_bulk + s_peer + s_offhours + s_scope + s_dlp
+        | where score >= 60
+        | sort - score
+        | table SUSR score s_bulk s_peer s_offhours s_scope s_dlp
+  - - title: DLP warnings and blocks by identity, last 30 days
+      viz: table
+      earliest: -30d
+      search: |
+        index=storage sourcetype="kestrel:dlp:decision" action IN ("warn", "block")
+        | stats count AS decisions values(rules) AS rules values(path) AS paths BY actor action
+        | sort - decisions

@@ -1,0 +1,38 @@
+# Data loss prevention findings. DA-1.5.3, under the DMP's Appendix and
+# infra/dlp/rules.yaml.
+#
+# Each release path's enforcing component writes one decision per item it judges, with
+# the rule IDs and never the content (infra/dlp/decide.py). A block is raised so the
+# notified owner sees what was stopped, and a warning so the Security Team can see who
+# went on past one. Monitor-mode hits raise nothing, since the weekly DLP review reads
+# them to measure each rule's false positive rate before promotion. The data access
+# detections (data-access.yaml) and the cross domain transfer detections already watch
+# bulk reads and the gateway, so these add only the release paths' own decisions.
+detections:
+  - name: DLP block on a release path
+    description: A DLP rule blocked an item on a release path, such as a partner release not releasable to the requesting nation or a record missing its labels. The rule's notified owner confirms the block was right, or the sender requests an exception under the DMP's Appendix. DA-1.5.3.
+    search: >-
+      index=storage sourcetype="kestrel:dlp:decision" action="block"
+      | stats count AS items values(rules) AS rules values(item) AS sample_items latest(_time) AS last_seen BY path actor
+    severity: medium
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [path, actor]
+    drilldown:
+      name: The sender's DLP decisions over the last week
+      search: index=storage sourcetype="kestrel:dlp:decision" actor="$actor$" earliest=-7d
+
+  - name: DLP warning on a release path
+    description: A sender went on past a DLP warning, such as a program term in a push. The Security Team confirms the reason the sender gave, and a run of warnings on one rule is a tuning item for the weekly DLP review. DA-1.5.3.
+    search: >-
+      index=storage sourcetype="kestrel:dlp:decision" action="warn"
+      | stats count AS items values(rules) AS rules values(item) AS sample_items BY path actor
+    severity: low
+    security_domain: access
+    schedule: "5 * * * *"
+    earliest: -65m
+    suppress_fields: [path, actor]
+    drilldown:
+      name: The sender's DLP decisions over the last week
+      search: index=storage sourcetype="kestrel:dlp:decision" actor="$actor$" earliest=-7d

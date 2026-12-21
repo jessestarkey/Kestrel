@@ -107,6 +107,10 @@ stores:
   vuln-database: { system: Vulnerability monitor }
   confluence-database: { system: Documentation platform }
   evidence-repository: { system: Evidence store }
+  forensic-evidence:
+    rating: mission-support
+    owner: Security
+    why: Its captures cannot be recreated once the source is reimaged, but its loss stops no mission process, and no backup system holds it, since it keeps no copy outside its segment
   confluence-shared-home: { system: Documentation platform shared home }
   backup-store: { system: Backup repository }
   portal-database: { system: Mission team applications and databases }

@@ -1,0 +1,137 @@
+{
+  "Statement": [
+    {
+      "Sid": "forensic-responders",
+      "Effect": "Allow",
+      "Principal": {
+        "SGWS": "urn:sgws:identity::10000000000000000001:group/kestrel-forensic-responders"
+      },
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion",
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::kestrel-forensic-evidence/captures/*",
+        "arn:aws:s3:::kestrel-forensic-evidence/custody/*",
+        "arn:aws:s3:::kestrel-forensic-evidence/working/*"
+      ]
+    },
+    {
+      "Sid": "forensic-responders-list",
+      "Effect": "Allow",
+      "Principal": {
+        "SGWS": "urn:sgws:identity::10000000000000000001:group/kestrel-forensic-responders"
+      },
+      "Action": [
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::kestrel-forensic-evidence"
+      ],
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "captures/*",
+            "custody/*",
+            "working/*"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "soar-evidence",
+      "Effect": "Allow",
+      "Principal": {
+        "SGWS": "urn:sgws:identity::10000000000000000001:group/kestrel-soar-evidence"
+      },
+      "Action": [
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::kestrel-forensic-evidence/captures/*",
+        "arn:aws:s3:::kestrel-forensic-evidence/custody/*"
+      ]
+    },
+    {
+      "Sid": "forensic-workstation",
+      "Effect": "Allow",
+      "Principal": {
+        "SGWS": "urn:sgws:identity::10000000000000000001:group/kestrel-forensic-workstation"
+      },
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::kestrel-forensic-evidence/working/*",
+        "arn:aws:s3:::kestrel-forensic-evidence/findings/*"
+      ]
+    },
+    {
+      "Sid": "forensic-workstation-list",
+      "Effect": "Allow",
+      "Principal": {
+        "SGWS": "urn:sgws:identity::10000000000000000001:group/kestrel-forensic-workstation"
+      },
+      "Action": [
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::kestrel-forensic-evidence"
+      ],
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "working/*",
+            "findings/*"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "evidence-custodian",
+      "Effect": "Allow",
+      "Principal": {
+        "SGWS": "urn:sgws:identity::10000000000000000001:group/kestrel-evidence-custodian"
+      },
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectLegalHold",
+        "s3:GetObjectRetention",
+        "s3:GetObjectVersion",
+        "s3:PutObjectLegalHold",
+        "s3:PutObjectRetention"
+      ],
+      "Resource": [
+        "arn:aws:s3:::kestrel-forensic-evidence/captures/*",
+        "arn:aws:s3:::kestrel-forensic-evidence/custody/*",
+        "arn:aws:s3:::kestrel-forensic-evidence/working/*",
+        "arn:aws:s3:::kestrel-forensic-evidence/findings/*"
+      ]
+    },
+    {
+      "Sid": "evidence-custodian-list",
+      "Effect": "Allow",
+      "Principal": {
+        "SGWS": "urn:sgws:identity::10000000000000000001:group/kestrel-evidence-custodian"
+      },
+      "Action": [
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::kestrel-forensic-evidence"
+      ],
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "captures/*",
+            "custody/*",
+            "working/*",
+            "findings/*"
+          ]
+        }
+      }
+    }
+  ]
+}

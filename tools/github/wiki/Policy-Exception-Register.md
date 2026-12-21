@@ -44,6 +44,7 @@ Each tool register stays where its tool reads it. The outcome named beside it se
 | Retained insecure protocols | NE-1.3 | [`infra/network/insecure-protocols.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/insecure-protocols.yaml) | 0 | 0 | None |
 | File transfer exception | DA-2.3 | [`infra/transfer/paths.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/transfer/paths.yaml) | 0 | 1 | None |
 | Hardware sourcing exceptions | GV-3.4 | [`tools/provenance/sources.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/provenance/sources.yaml) | 0 | 0 | None |
+| DLP rule exceptions | DA-1.5 | [`infra/dlp/rules.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/dlp/rules.yaml) | 0 | 0 | 30 days |
 | Threat prevention promotion extensions | NE-3.2 | [`infra/network/threat-prevention.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/threat-prevention.yaml) | 1 | 0 | None |
 | Training platform rule deviations | AI-4.8 | [`infra/pipeline/training.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/training.yaml) | 0 | 0 | 180 days |
 | Policy exceptions | GV-2.2 | [`tools/exceptions/register.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/exceptions/register.yaml) | 0 | 0 | None |

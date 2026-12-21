@@ -17,7 +17,7 @@ CASES = {
     'a planned point with no outcome': ('    planned: { phase: 3, outcome: DI-3.5, note:', '    planned: { phase: 3, note:'),
     'an asset type enforced only by a planned point': ('    enforced_by: [ground-segment-conduits, manufacturer-service-list]', '    enforced_by: [manufacturer-service-list]'),
     'an unknown enforcement point': ('    enforced_by: [paw-firewall, rule-base]', '    enforced_by: [paw-firewall, rule-base, intune]'),
-    'a segment no asset type covers': ('    placed_in: [dc-mt1-data-lake, dc-mt2-data-lake, dc-ml-training-zone, dc-shared-reports]', '    placed_in: [dc-mt1-data-lake, dc-mt2-data-lake, dc-ml-training-zone]'),
+    'a segment no asset type covers': ('    placed_in: [dc-mt1-data-lake, dc-mt2-data-lake, dc-ml-training-zone, dc-shared-reports, dc-forensics]', '    placed_in: [dc-mt1-data-lake, dc-mt2-data-lake, dc-ml-training-zone, dc-forensics]'),
     'a placement that does not exist': ('    placed_in: [vdi]', '    placed_in: [vdi, vdi-legacy]'),
     'an NSG port no asset type offers': ('      - { name: PostgreSQL over TLS, ports: [tcp/5432] }\n', ''),
     'an exempt citation with no reason': ('  F48: The vulnerability', '  F48: ""\n  F49: The vulnerability'),

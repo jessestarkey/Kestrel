@@ -169,6 +169,26 @@ sources:
     gb_per_day: 30
     status: Waits on StorageGRID, which the storage baselines build
 
+  # The data security results from the data center pipeline hosts. DA-1.5.3, DA-1.5.4, and
+  # DA-2.1.3: each DLP decision the release jobs take (infra/dlp/decide.py), and each
+  # object and column the encryption scan judges (infra/crypto/encryption_scan.py).
+  - id: data-security
+    outcome: DA-1.5
+    what: DLP decisions on every release path the pipeline hosts run, and the encryption scan's result for each object and column
+    collected_at: data_center
+    transport: A universal forwarder on the application hosts reads the release jobs' decision file and the scan's result file
+    index: storage
+    parser: { kind: kestrel-app, sourcetype: "kestrel:dlp:decision" }
+    no_cim: DLP decisions and encryption scan results fit no CIM data model
+    forward:
+      groups: [app_hosts]
+      inputs:
+        "monitor:///var/log/kestrel/dlp-decisions.json": { sourcetype: "kestrel:dlp:decision" }
+        "monitor:///var/log/kestrel/encryption-scan.json": { sourcetype: "kestrel:encryption:scan" }
+    # One line per release decision and one per object a day, under a gigabyte a day.
+    gb_per_day: 1
+    status: configured
+
   - id: clusters
     outcome: DE-2.3
     what: AKS audit logs, and each node's Kubernetes events, pod and container inventories, and container output from Container Insights. Defender for Containers' runtime detections arrive as alerts through the platform-alerts source

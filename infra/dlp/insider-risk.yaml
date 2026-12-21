@@ -1,0 +1,43 @@
+# Insider risk scoring for KESTREL's data holdings. DA-1.5.2, under DMP Section 3.
+#
+# Each identity's data access is scored each day against its own 30-day history and
+# against its peers, the other identities reading the same zone. Five indicators add to
+# the score, each the staging pattern the SADD names. The scope, retention, and who may
+# see a score are the PSO's and program counsel's, set with the Data Team, and DMP
+# Section 3 states them. The score is a lead for the Security Team lead, never a finding
+# on its own, so it raises no Enterprise Security finding that every analyst would see.
+# It is shown only in the insider risk view, which only the reviewers' role may open.
+# The Operate pillar's enterprise behavior analytics serves the insider threat program,
+# and this scoring covers KESTREL's own holdings for their data owners.
+# check.py holds this file to the view and to DMP Section 3.
+#
+# NOTIONAL: KESTREL is fictional. The weights and threshold are starting values, tuned in
+# the weekly detection review once 30 days of scores exist.
+
+owner: Security Team
+scope: [data access and exports, DLP events, privileged actions, sign-ins at unusual times]
+never: [personal accounts, devices KESTREL does not own, the content of a person's communications]
+retention_days: 365
+reviewers: [Security Team lead, ISSM Marcus Oyelaran, the PSO]
+# The Splunk role mapped from the reviewers' Entra group. The view names it as its only
+# reader besides admin.
+role: kestrel_insider_risk
+view: kestrel_insider_risk
+baseline: kestrel_data_access_baseline.csv
+threshold: 60
+indicators:
+  - id: bulk
+    what: Reads today above ten times the identity's own 30-day daily average
+    weight: 30
+  - id: peer
+    what: Reads today above five times the average of the identities reading the same zone
+    weight: 20
+  - id: offhours
+    what: Any zone read between 2200 and 0500 UTC, outside the mission schedule's working hours
+    weight: 10
+  - id: scope
+    what: A request a zone refused, which means a read outside the identity's assigned scope
+    weight: 25
+  - id: dlp
+    what: A DLP warn or block on any release path for the identity
+    weight: 15

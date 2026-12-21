@@ -118,7 +118,7 @@ asset_types:
     enforced_by: [firewalld, rule-base, data-center-fabric]
   - id: storage-grid
     name: The StorageGRID object store for the data lake zones
-    placed_in: [dc-mt1-data-lake, dc-mt2-data-lake, dc-ml-training-zone, dc-shared-reports]
+    placed_in: [dc-mt1-data-lake, dc-mt2-data-lake, dc-ml-training-zone, dc-shared-reports, dc-forensics]
     services:
       - { name: S3 over HTTPS, ports: [tcp/443] }
     enforced_by: [rule-base, data-center-fabric]
@@ -129,6 +129,14 @@ asset_types:
       - { name: WinRM over HTTPS, for Ansible from the Tier 0 controller, ports: [tcp/5986] }
     note: A workstation offers no inbound service to users or other hosts. Only the Tier 0 Ansible controller reaches it, over WinRM. It reaches only administrative destinations outbound.
     enforced_by: [paw-firewall, rule-base]
+  # RS-2.3.2. Built and patched at its console from the hardened image, since nothing
+  # administers it over the network, and its firewall drops every inbound connection.
+  - id: forensic-workstation
+    name: The forensic workstation
+    placed_in: [dc-forensics]
+    services: []
+    note: The workstation offers no inbound service. It opens connections only to the evidence store's S3 endpoint in its own segment, and examines its copies offline.
+    enforced_by: [firewalld, data-center-fabric]
   - id: management-interface
     name: Management controllers and network device management interfaces
     placed_in: [dc-oob-management, alt-oob-management]

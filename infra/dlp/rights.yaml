@@ -1,0 +1,100 @@
+# Rights protection for reports released to partner nations. DA-1.6.1 to DA-1.6.3, under
+# DMP Section 4.
+#
+# Purview Information Protection, in KESTREL's Microsoft 365 DoD tenant, wraps each report
+# released to a partner nation. The record's own releasability label decides it, never
+# the author: a record whose kestrel-dissemination is REL TO a nation takes that nation's
+# sensitivity label when the release job wraps it, and nothing else is wrapped. Four parts:
+#   scope       DA-1.6.1. Which records and document types are wrapped, and which are not
+#   labels      DA-1.6.1 and DA-1.6.2. The sensitivity label template each nation's label
+#               is made from, with its rights, expiry, offline access, and marking
+#   binding     DA-1.6.2. How the release job applies the label, and the formats it accepts
+#   revocation  DA-1.6.3. How a release is withdrawn or lapses, and the quarterly exercise
+# rights.py picks the label and builds each cmdlet call, and check.py holds this file to
+# the label set, the DLP rules, the KMP, and DMP Section 4.
+#
+# Microsoft facts below are from Microsoft Learn: encryption with sensitivity labels,
+# Rights Management usage rights, the tenant key, Double Key Encryption, the Information
+# Protection client, track and revoke for administrators, the AIP Premium Government
+# service description, and Entra configuration for encrypted content.
+#
+# NOTIONAL: KESTREL is fictional. No partner has onboarded, so no nation's label exists
+# yet. Each is made from the template when its memorandum of agreement is signed, in Phase 3.
+
+tenant: KESTREL's Microsoft 365 DoD tenant
+service: Azure Rights Management, through Purview sensitivity labels
+
+scope:
+  wrapped:
+    - record: A report released to a partner nation, CCSD row 4, whose releasability is REL TO that nation
+      why: It leaves KESTREL's control, so only persistent rights travel with it
+  not_wrapped:
+    - record: Machine-readable detections released to a partner
+      why: Partner systems consume them directly under the release review and the memorandum of agreement, and a wrapped file would stop that
+    - record: Any document inside KESTREL
+      why: The access policy in DMP Section 1 protects it, and wrapping everything would drive users around the control
+  rows: ["4"]
+  dissemination: REL TO
+
+# The template each nation's label is made from. Rights use Microsoft's usage right names.
+# The offline window is both the usability setting and the revocation gap, since a
+# revoked file stays readable offline until its use license lapses.
+labels:
+  name_format: "KESTREL REL TO {nation}"
+  assign: Assign permissions now
+  recipients: Every user in the partner nation's own Entra tenant, named by its domain under the memorandum of agreement
+  rights: [VIEW, PRINT]
+  withheld: [EXTRACT, FORWARD, EDIT, DOCEDIT, EXPORT, OWNER, OBJMODEL]
+  offline_days: 7
+  # The foreign disclosure officer sets each nation's expiry in its memorandum. A release
+  # never lives longer than a year without a fresh review.
+  expiry: { kind: days after the label is applied, max_days: 365, set_by: The foreign disclosure officer }
+  marking: { watermark: "CUI//REL TO {nation}", header: "CUI//REL TO {nation}" }
+  # The test label the quarterly exercise uses. Its recipients are a KESTREL test group,
+  # so the exercise runs before any partner onboards.
+  test_label: { name: KESTREL Release Exercise, recipients: KESTREL DRM Exercise Recipients, offline_days: 7, expiry_days: 1 }
+  nations: []
+
+# How the wrap is bound to the file. The partner API's release job calls rights.py for the
+# label, then applies it through the Microsoft Information Protection SDK's file API, so
+# no person chooses whether a release is wrapped. The job ships with the partner API in
+# Phase 3. Until then, the quarterly exercise wraps its test reports from a VDI desktop.
+binding:
+  host: The partner API's release job in Mission Team 2 Prod
+  applies_with: The Microsoft Information Protection SDK file API, setting the label by its ID
+  # Track and revoke supports Office files only, and encrypted PDFs do not open across
+  # clouds, so a partner report is released as a Word document. Any other format is
+  # refused at wrap rather than wrapped with generic protection a partner cannot revoke.
+  formats: [.docx]
+  refuse_other_formats: true
+  # Cross-cloud partners open wrapped files only once both tenants allow each other in
+  # Entra's Microsoft cloud settings and the inbound and outbound cross-tenant settings
+  # admit the Rights Management app. Each partner's setup is a term of its memorandum.
+  rights_management_app: 00000012-0000-0000-c000-000000000000
+  partner_requirements: [Microsoft cloud settings enabled for the partner's cloud on both sides, The partner's tenant ID in KESTREL's organizational settings and KESTREL's in theirs, Microsoft 365 Apps 2402 or later]
+  # KMP Section 2. The tenant key stays Microsoft-managed, inherited with the tenant.
+  # Double Key Encryption would stop cross-cloud partners and Office co-authoring, and
+  # BYOK availability in the DoD environment is a confirmation item.
+  key: Microsoft-managed tenant key
+
+revocation:
+  revoke: Set-AipServiceDocumentRevoked
+  find: Get-AipServiceDocumentLog
+  track: Get-AipServiceTrackingLog
+  restore: Clear-AipServiceDocumentRevoked
+  # Only the Rights Management issuer can revoke, so the release job's service identity
+  # issues every wrap, and the Security Team runs the AIPService cmdlets from a privileged
+  # access workstation, naming that issuer.
+  issuer: The partner API release job's service identity
+  authorized_by: The foreign disclosure officer
+  effective: At the file's next rights evaluation, and no later than the offline window after revocation
+  exercise:
+    cadence: Periodic (Quarterly)
+    team: Security Team
+    steps:
+      - Wrap a test report with the test label and open it as a test recipient, which registers it for tracking
+      - Revoke it with Set-AipServiceDocumentRevoked and record the content ID and time
+      - Confirm the test recipient is refused online at once, and offline once the offline window has passed
+      - Confirm a second test report is refused after its one-day expiry without anyone revoking it
+      - Record both results in rights-exercises.yaml and on the cycle's issue
+    record: infra/dlp/rights-exercises.yaml

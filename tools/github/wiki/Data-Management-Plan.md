@@ -147,7 +147,7 @@ Each sweep's results are checked against CCSD Section 2, the discovery scope, an
 
 ## 3. Insider Risk Monitoring
 
-*Traces to DA-1.5.2. From Phase 2.*
+*Traces to DA-1.5.2.*
 
 **Scope.** The PSO and program counsel set this scope with the Data Team. Monitoring covers only what users do on KESTREL systems.
 
@@ -158,23 +158,39 @@ Each sweep's results are checked against CCSD Section 2, the discovery scope, an
 
 It never covers personal accounts, devices KESTREL does not own, or the content of a person's communications. All users are told of it in their access agreement.
 
-**The record.** Splunk Enterprise Security keeps each user's risk score and the events behind it for one year. A record referred to the PSO is kept as the PSO's case requires.
+**The score.** Each identity's data access is scored each day against its own 30-day history and against its peers, the other identities reading the same zone. The [scoring register](https://github.com/jessestarkey/Kestrel/blob/main/infra/dlp/insider-risk.yaml) holds five indicators, each a staging pattern that tends to precede exfiltration:
 
-**Who may see a score.** The Security Team lead, the ISSM, and the PSO. No manager sees a score unless the PSO decides to share it in a case.
+| Indicator | Weight |
+|---|---|
+| Reads above ten times the identity's own daily average | 30 |
+| Reads above five times the average of its peers in the same zone | 20 |
+| Any zone read between 2200 and 0500 UTC | 10 |
+| A request a zone refused, which means a read outside the identity's scope | 25 |
+| A DLP warning or block on any release path | 15 |
+
+**Threshold.** 60. A score at or above it is a lead for the Security Team lead, who refers it to the PSO. A score is never a finding on its own, so it raises no Enterprise Security finding that every analyst would see.
+
+**The record.** Splunk keeps each user's score and the events behind it for one year. A record referred to the PSO is kept as the PSO's case requires.
+
+**Who may see a score.** The Security Team lead, the ISSM, and the PSO. The insider risk view opens only to their role, and no manager sees a score unless the PSO decides to share it in a case.
 
 ---
 
 ## 4. Rights Management and Release Review
 
-*Traces to DA-1.6.1, DA-1.7.1, and DA-1.7.3.*
+*Traces to DA-1.6.1 to DA-1.6.3, DA-1.7.1, and DA-1.7.3.*
 
-**Rights by document type.** Purview Information Protection, in KESTREL's Microsoft 365 DoD tenant, wraps documents that leave KESTREL.
+**Rights by document type.** Purview Information Protection, in KESTREL's Microsoft 365 DoD tenant, wraps documents that leave KESTREL. The record's own releasability decides it, never the author, under the [rights register](https://github.com/jessestarkey/Kestrel/blob/main/infra/dlp/rights.yaml).
 
 | Document | Wrapped | Rights granted |
 |---|---|---|
-| Report released to a partner nation | Yes, limited to that nation | View, and print with a watermark. No copy, forward, or edit. Offline access for 7 days. Expires on the foreign disclosure officer's terms. |
+| Report released to a partner nation | Yes, limited to that nation | View, and print with a watermark. No copy, forward, or edit. Offline access for 7 days. Expires on the foreign disclosure officer's terms, at most 365 days after release. |
 | Machine-readable detections released to a partner | No. The partner's systems consume them under the release review and the memorandum of agreement. | Not applicable |
 | Any document inside KESTREL | No. The access policy in Section 1 protects it. | Not applicable |
+
+**Binding the rights.** Each nation has its own sensitivity label, made from one template when its memorandum of agreement is signed. A row 4 record released REL TO a nation takes that nation's label when the partner API's release job wraps it. Any other record, or a nation with no label, is refused rather than released unwrapped. Partner reports go out as Word documents only, because Microsoft's track and revoke covers Office files only and encrypted PDFs do not open across clouds. The tenant key stays Microsoft-managed, inherited with the tenant, as the KMP records.
+
+**Withdrawing a release.** The foreign disclosure officer may withdraw any release, and the Security Team revokes it with the AIPService cmdlets under the release job's issuer. A revoked file stays readable offline until its 7-day window lapses, so the window is also the revocation gap. Expiry needs no one to act. Each quarter, the Security Team wraps two test reports with a test label, revokes one, lets the other expire, and confirms a test recipient can open neither. The results go into the [exercise record](https://github.com/jessestarkey/Kestrel/blob/main/infra/dlp/rights-exercises.yaml).
 
 **Release datasets.** *Traces to DA-1.7.1.* KESTREL releases no datasets outside the program today. Partner products and IL6 baselines are released under their own reviews. Every CCSD row nonetheless has its release decision in advance, held in [`release.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/release.yaml) and [generated](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/plans.py) into the table below. A row with no technique on record cannot be released, so a new row needs its decision here first. Where a row holds imagery or text of people, it uses the technique the privacy officer approved for dev/test data in the AISP, rather than a second one. Free text, imagery, and geospatial detail are the likeliest paths to re-identification, so each releasable row treats all three.
 
@@ -303,25 +319,45 @@ A field the set does not classify never leaves the zone. Each set is rebuilt wee
 
 Live data enters a preproduction environment only under a recorded approval in the [live data register](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/live-data.yaml). A request arrives as a Live Data Use Request in the service desk. The ISSO confirms the receiving environment's controls, and the privacy officer and the owning zone's intelligence mission lead decide it. An approval names the data, the environment and the controls it relies on, the retention, and the disposal of the data and every derived copy. It expires within a year, and the ISSO verifies disposal before the record closes. Refusals are recorded too. ML Dev/Test is the one standing approval, LDA-2028-001, for the training data F18 releases. A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/testdata.py) fails when a dev/test spoke has no entry, a set is built outside its team's zone, or an approval relies on a control its environment lacks or has expired.
 
-**Encryption by label, from Phase 2.** Every algorithm is AES-256, which CNSA 2.0 allows. The KMP sets the key ownership for each.
+**Encryption by label.** *Traces to DA-2.1.1 to DA-2.1.3.* Each label maps to one of four tiers, held in the [label-to-encryption mapping](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/label-encryption.yaml). Every algorithm is AES-256, which CNSA 2.0 allows, and each tier draws its keys from the customer-managed tier the KMP sets for its rows. Row 13 never sits in a store, since it is held only in the HSMs.
 
-| Label | Granularity | Keys |
-|---|---|---|
-| Each team's or vendor's data lake zone | Object, under the zone's own key | Customer-supplied, from the nShield HSMs |
-| Personal fields in KESTREL-built databases | Column | Customer-managed, in the spoke's Key Vault |
-| The service desk database | Database, through transparent encryption | Customer-managed, since column encryption would break its queries |
-| Every other store | Volume or service | Customer-managed, as the KMP's key ownership table sets |
+| Applies to | Granularity | Algorithm | Keys |
+|---|---|---|---|
+| Records in a data lake zone or the shared reports bucket | Object | AES-256 | One zone key per zone, and one per team's prefix in the shared reports bucket, from the nShield HSMs |
+| Personal fields, and mission content another team administers, in KESTREL-built databases | Column | AEAD_AES_256_CBC_HMAC_SHA_256 | The owning spoke's column master key, under Always Encrypted |
+| The service desk platform's database, whose queries column encryption would break | Database | AES-256 | Customer-managed, through transparent encryption |
+| Every other store | Volume or service | AES-256 | Customer-managed, as the KMP's key ownership table sets |
 
-Scans confirm each labeled record sits under the key its label requires (`DA-2.1.3`).
+**Applying it at write.** A record's labels select its zone key among the keys of the bucket it is written to. Every pipeline asks [`zone_encryption.py`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/zone_encryption.py) before it writes, and supplies the selected key on the request. A record that selects no key in its destination is refused, so a record labeled for one vendor cannot land in the other vendor's zone. A relabel copies the object in place under the key its new labels select, so protection does not wait for the scan. A column holding personal or mission content takes Always Encrypted in the database's migration, and a check fails a column register entry that leaves one out.
+
+**Scanning.** The [encryption scan](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/encryption_scan.py) heads every object with the key its place holds and reads its labels back, and compares each encrypted column with the column register. It reads heads only, never an object's body, as the read-only catalog identity, and its reads are logged like any privileged read of the zones. An object under another key, or under none, written before enforcement began is the remediation backlog. One written afterward is an enforcement failure, which goes to the Data Team as a finding.
+
 
 ---
 
 ## Appendix: Reference Data
 
-**DLP Rule Set and Exception Process** *(DA-1.5.1, from Phase 2)*: Data leaves KESTREL only by named paths, so the rules sit on each one. The rule set is held in GitLab and loaded by each enforcing product.
+**DLP Rule Set and Exception Process** *(DA-1.5.1 and DA-1.5.3)*: Data leaves KESTREL only by named paths, so the rules sit on each one. Label rules come first, since labels survive reformatting and copying, and pattern rules catch unlabeled residue, such as the program's own markings and terms. The rule set is held in [`infra/dlp/rules.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/dlp/rules.yaml), and each enforcing component asks [`decide.py`](https://github.com/jessestarkey/Kestrel/blob/main/infra/dlp/decide.py) for every item.
 
-| Path | What a violation is | Action |
-|---|---|---|
+| Rule | Path | What a violation is | Mode |
+|---|---|---|---|
+| DLP-L01 | partner-api | A record whose releasability does not name the requesting nation | Block |
+| DLP-L02 | partner-api | A record outside released intelligence to partners, CCSD row 4 | Block |
+| DLP-L03 | cds-gateway | A baseline member with a missing label, or a row outside the baselines CDS-R01 and CDS-R02 carry | Block |
+| DLP-L04 | zone-release | A released record missing a required label, which the receiving zone could not protect | Block |
+| DLP-P01 | source-push | A CUI banner or portion marking with a dissemination control, such as CUI//NOFORN, in a pushed file outside the documentation paths | Monitor |
+| DLP-P02 | source-push | A program codeword or source name from the dirty word list in a pushed file | Warn |
+| DLP-P03 | source-push | A secret in a push | Block |
+| DLP-P04 | cds-gateway | A dirty word, or a marking above the transfer's, in any member | Block |
+| DLP-P05 | partner-api | A program codeword or source name in a released product's text | Block |
+| DLP-P06 | cssp-feed | A CUI marking in a telemetry event, which means record content reached an event | Monitor |
+| DLP-C01 | vdi-desktops | A download, drive mapping, or clipboard copy out of a desktop | Block |
+
+A new rule starts in monitor mode and moves to block once its false positive rate over 30 days of decisions is 2 percent or less. Bulk reads across zones are raised by the data access analytics in Section 2.
+
+An exception is requested in the service desk as a DLP Exception Request, naming the rule, the item, and the reason. The zone's data owner and the Security Team approve it, and it expires within 30 days.
+
+---|---|---|
 | The partner API | A record not releasable to the requesting nation | Blocked, and the foreign disclosure officer is told |
 | The cross domain transfer gateway | A record outside the transfer's approved types | Blocked, and the Security Team is alerted |
 | GitLab pushes | Mission data or a secret in a push | Blocked before it reaches a branch performer laptops can clone |

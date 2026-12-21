@@ -111,6 +111,14 @@ registers:
     path: exceptions
     owner: Supply chain lead
     fields: { id: what, reason: what, compensating: "=Heightened inspection of every part received", approver: acceptance, approved: approved, ends: ends }
+  - id: dlp
+    title: DLP rule exceptions
+    outcome: DA-1.5
+    file: infra/dlp/rules.yaml
+    path: exceptions
+    owner: The zone's data owner
+    max_days: 30
+    fields: { id: id, reason: reason, compensating: compensating, approver: approved_by, approved: approved, ends: ends }
   - id: threat-prevention
     title: Threat prevention promotion extensions
     outcome: NE-3.2
