@@ -337,14 +337,14 @@ Every class in the model's scope must then be raised by its Threagile run, ruled
 
 ## 5. OT and Safety-Critical AI Risk Assessment and Architecture
 
-*Traces to AI-1.8.2 and AI-1.8.3.*
+*Traces to AI-1.8.2, AI-1.8.3, and AI-1.8.4.*
 
-**Which use cases.** Onboard detection and the mission-planning agent are KESTREL's only AI use cases that reach the fleet.
+**Which use cases.** A use case is OT-adjacent when its output can affect a flight and it either runs aboard the fleet or proposes actions that reach a station. Onboard detection and the mission-planning agent are KESTREL's only OT-adjacent use cases today. The [OT governance register](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/ot-governance.yaml) holds their assessments, their paths to the fleet, and the release gate, and a check in the validation workflow holds this section to it.
 
-**The assessment.** Each gets an OT-adjacent AI risk assessment before it is fielded, and again each year. It combines three inputs:
+**The assessment.** Each OT-adjacent use case gets an OT-adjacent AI risk assessment before it is fielded, and again each year. It combines three inputs:
 
 - The use case's threat model
-- Its robustness results under Section 3
+- Its robustness requirements under Section 3
 - A current safety-impact determination from the program's airworthiness and systems-safety authority
 
 These events force a new assessment:
@@ -354,14 +354,38 @@ These events force a new assessment:
 - A new path from AI to the fleet
 - A red team finding that touches the AI/OT boundary
 
-A High finding goes to the review board and the ISSO. The completed assessment is linked to the model's entry in the registry.
+Each finding cites the threat model risk or the safety determination behind it. A High finding goes to the review board and the ISSO. The completed assessment names the model's registry state, and it names the registered version once Certification to Field registers one. The first two assessments found one High finding: an operator approving a draft under workload could accept a plan that breaks an airspace constraint the agent misread. It went to the board and the ISSO.
 
-**The boundary.** No AI output may reach an actuator without passing a point where a person authorizes it.
+**The boundary.** No AI output may reach an actuator without passing a point where a person authorizes it. The diagram below draws every path from an AI output toward the fleet. Solid arrows carry AI output, and the dotted arrow is the only way an approved plan continues.
+
+```mermaid
+flowchart LR
+  subgraph AI[AI outputs]
+    M[onboard detection model]
+    A[mission-planning agent]
+    G[agent tool gateway]
+  end
+  subgraph MP[Mediation points, where a person authorizes]
+    D[operator display]
+    Q[operator approval queue]
+  end
+  subgraph OT[Fleet actuators, which no AI path reaches]
+    S[Ground control station]
+    X[Flight controls, payload, datalinks, launchers]
+  end
+  M --> D
+  A --> G --> Q
+  Q -. approved plan, over F34 through the IT/OT DMZ staging servers .-> S
+  D -. operator's own command .-> S
+  S --> X
+```
 
 - Onboard detection models write only to the operator's display. They have no path to flight controls, the payload, or the datalinks.
-- The mission-planning agent writes only drafts, to the operator approval queue (F34). That queue is its only path to a station. Agent tool scoping and OPA enforce this (`AI-8.7`).
+- The mission-planning agent writes only drafts, to the operator approval queue. That queue is its only path to a station, and the agent's network policies reach no IT/OT DMZ or operating site range.
 
-Mission Team 2 builds the approval gate, and Fleet Operations keeps the boundary at the stations. A diagram of the boundary is signed by the ISSO and Fleet Operations' OT security lead before either use case is fielded.
+Mission Team 2 builds the approval queue, and Fleet Operations keeps the boundary at the stations. The ISSO and Fleet Operations' OT security lead sign this diagram before either use case is fielded, and review it against the fielded system whenever a new path from AI to the fleet appears.
+
+**The release gate.** The approval queue asks an OPA policy before it releases any plan toward a station. A plan is released only when four conditions hold. First, a UAS operator other than the plan's drafter approved it, signed in with a smart card. Second, the approval covers that exact plan, by its hash, so a draft changed after review is refused. Third, the approval is under 15 minutes old and has not released a plan before. Fourth, the queue's own identity asks for the release. The agent's identity can draft but never approve or release, so it does not hold the credential that authorizes its own action. Every decision, released or refused, is logged with the approver's identity and the time.
 
 ---
 

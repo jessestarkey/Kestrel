@@ -1,0 +1,195 @@
+# Manual and degraded-mode fallback. RC-3.5.1 to RC-3.5.3, under the CP's Section 5.
+#
+# The CP's Section 5 states the fallbacks in prose and tables. This file holds the parts a
+# check can hold it to: each mission process's manual procedure, the inputs captured by
+# hand, the approvals that stand in for automated ones, how long the mode can last, and
+# how the hand record returns to the system. It also holds the observable conditions that
+# start a fallback, the roles that declare and end one, and the training and drills for
+# every contingency role. check_fallback.py holds this file to the CP, the contingency
+# plan register's roster, the business impact analysis, and the fleet runbook.
+#
+# NOTIONAL: KESTREL is fictional. Durations and steps are invented to show a complete
+# fallback design.
+
+owner: Fleet Operations, with the mission teams
+# The people who perform each process author its procedure, so each names its author.
+# Every procedure is printed with the CP, so it is readable with every system down.
+printed_with_plan: true
+review: Periodic (Annual)
+
+# RC-3.5.3. The roles that declare and end a fallback. Each is a role in the contingency
+# plan register's roster, so the person reached is the one the call tree lists.
+authority:
+  declare: { primary: Program manager, backup: Chief engineer }
+  end: { primary: Program manager, backup: Chief engineer }
+  roster_role: Authority to declare fallback and activate the alternate site
+  # The one decision that cannot wait for the program manager. The operations lead acts
+  # first, to protect an aircraft in flight, and the program manager confirms it after.
+  immediate:
+    role: Fleet Operations' operations lead
+    may: Move the fleet to station-only operation at once to protect an aircraft in flight
+    confirmed_by: Program manager
+    confirm_within_hours: 4
+  # Returning too early can re-enter the fault, so a fallback ends only when every
+  # condition holds.
+  end_when:
+    - The systems the process depends on pass the CP's Section 3 checks after their restore
+    - The trigger that started the fallback has not been observed for one hour
+    - The process's reconciliation is assigned, with its owner and order
+    - For a fallback an incident started, the IRP's incident lead confirms containment holds
+
+# RC-3.5.3. Observable conditions only. Each names who observes it and how, and the
+# processes that fall back when it holds. A security incident starts a fallback only at
+# the IRP severities named here.
+triggers:
+  - id: FB-T1
+    condition: Both circuits to the cloud hub are down for more than an hour
+    observed_by: IT Operations' network lead, from the data center hub firewalls' tunnel status
+    measure: { signal: tunnels up to the cloud hub, threshold: none of the data center's, minutes: 60 }
+    processes: [Collecting data, Analysis, Partner releases, Retraining]
+  - id: FB-T2
+    condition: The data center or the cloud hub answers no health probe from either other site for 30 minutes
+    observed_by: The recovery coordinator, from the alternate site's probes and the operating sites' probes
+    measure: { signal: health probes answered, threshold: none from either other site, minutes: 30 }
+    processes: [Flying the aircraft, Collecting data, Mission planning, Analysis, Partner releases, Retraining]
+  - id: FB-T3
+    condition: Sign-in to the directory fails from every site for longer than the 4-hour recovery time
+    observed_by: The recovery coordinator, from the sign-in probes at each site
+    measure: { signal: sign-in probes passing, threshold: none at any site, minutes: 240 }
+    processes: [Flying the aircraft, Mission planning, Analysis, Partner releases, Retraining]
+  - id: FB-T4
+    condition: An incident at severity 1 or 2 under IRP Section 2 whose containment isolates a site, a hub, or the data center
+    observed_by: The IRP's incident lead, from the incident record
+    measure: { signal: containment isolating a site, a hub, or the data center, severity: [1, 2], minutes: 0 }
+    processes: [Flying the aircraft, Collecting data, Mission planning, Analysis, Partner releases, Retraining]
+  - id: FB-T5
+    condition: The mission-planning agent answers no request for 30 minutes, or its model is withdrawn
+    observed_by: Mission Team 2's on-call engineer, from the agent's health checks and the model registry
+    measure: { signal: agent requests answered, threshold: none, minutes: 30 }
+    processes: [Mission planning]
+
+# RC-3.5.1. One manual procedure for each mission process in the business impact analysis.
+# sustain is how long the mode can run before the process fails outright, and limit says
+# what sets that figure.
+processes:
+  - process: Flying the aircraft
+    author: Fleet Operations' operations lead
+    mode: Operators fly from the stations with local smart card sign-in
+    cannot: Load new plans or edge models from the cloud
+    hand_inputs: [each sortie's launch and recovery times, the plan loaded from the station's library, any deviation from it]
+    substitute_approvals: [the shift lead approves each plan from the station's library in place of the planning queue]
+    sustain_hours: indefinite
+    limit: The stations keep their own records and keys, so flying continues until a key period or a plan library ages out
+    reconcile: None needed, since the stations keep their own records
+    reconcile_order: The station logs are forwarded to Splunk when the conduit returns
+    steps:
+      - { by: Shift lead, do: Confirm each station accepts local smart card sign-in before the next sortie }
+      - { by: Shift lead, do: Switch the stations to their local plan library and stop drawing plans from the planning queue }
+      - { by: Operator, do: Record each sortie and any deviation on the sortie log beside the station }
+  - process: Collecting data
+    author: Fleet Operations' operations lead, with each mission team's data lead
+    mode: Aircraft keep recordings on their storage modules, which hold about 72 hours
+    cannot: Fly past that limit without losing recordings
+    hand_inputs: [each storage module's serial, its aircraft, and the hours it holds]
+    substitute_approvals: [none, since nothing leaves the aircraft until the lake returns]
+    sustain_hours: 72
+    limit: The storage modules fill after about 72 hours of collection
+    reconcile: Recordings are ingested oldest first when the lake returns
+    reconcile_order: Oldest recording first, by the module log
+    steps:
+      - { by: Fleet Operations maintainer, do: Log each storage module's serial and hours on the module log at recovery }
+      - { by: Shift lead, do: Tell the program manager when any module passes 60 hours, so sorties are cut before recordings are lost }
+  - process: Mission planning
+    author: Mission Team 2's mission lead, with Fleet Operations' operations lead
+    mode: Planners draft plans by hand at the stations, if the planning agent is unavailable
+    cannot: Draft with the agent
+    hand_inputs: [each manual plan, its planner, and the shift lead's approval]
+    substitute_approvals: [the shift lead signs each manual plan in place of the operator's approval in the planning queue]
+    sustain_hours: indefinite
+    limit: Planner staffing sets the number of sorties planned each day
+    reconcile: Each manual plan is entered into the planning queue afterward
+    reconcile_order: In the order each plan was flown
+    steps:
+      - { by: Planner, do: Draft the plan on the printed planning form from the station's map and the tasking }
+      - { by: Shift lead, do: Review and sign the plan before it is loaded at the station }
+  - process: Analysis
+    author: Each mission team's analysis lead
+    mode: Analysts work from the last delivered products
+    cannot: Analyze new collection
+    hand_inputs: [each product an analyst relies on, by its identifier and date]
+    substitute_approvals: [none, since no new product is released]
+    sustain_hours: 168
+    limit: Delivered products age out of mission use after about seven days
+    reconcile: New collection is analyzed in arrival order
+    reconcile_order: In arrival order, after the lake's ingest catches up
+    steps:
+      - { by: Analysis lead, do: Point analysts to the last delivered products and record which each one uses }
+  - process: Partner releases
+    author: The foreign disclosure officer, with each mission team's release lead
+    mode: Paused
+    cannot: Release anything
+    hand_inputs: [each release request received while paused]
+    substitute_approvals: [none, since nothing is released]
+    sustain_hours: 24
+    limit: After a day the program manager tells each partner of the delay, under the CP's Section 7 sharing rules
+    reconcile: Releases resume in queue order
+    reconcile_order: In queue order
+    steps:
+      - { by: Release lead, do: Hold every request on the printed release log and tell the requester it is paused }
+  - process: Retraining
+    author: ML Team lead
+    mode: Paused
+    cannot: Retrain any model
+    hand_inputs: [the last snapshot each pending run would have read]
+    substitute_approvals: [none, since nothing is trained]
+    sustain_hours: 168
+    limit: Retraining becomes intolerable at seven days, its recovery objective
+    reconcile: Resumes from the last snapshot
+    reconcile_order: Pending runs in their original order
+    steps:
+      - { by: ML Team lead, do: Record each pending run and the snapshot it would have read }
+
+# RC-3.5.2. Contingency training. Every person who holds a contingency role trains within
+# due_days of taking it, again whenever the procedure or the system under it changes, and
+# each year. Completions are recorded through the service desk's Training Completion
+# request type, as every other course is.
+training:
+  id: contingency-operations
+  title: Contingency and Degraded-Mode Operations at KESTREL
+  owner: Platform Team lead, with Fleet Operations' operations lead for the fleet content
+  due_days: 30
+  cycle_months: 12
+  retrain_on: [a change to a manual procedure, a change to a trigger or an authority, a change to a system a procedure depends on]
+  records: Training Completion
+  content_review: After every drill and every real activation, and each year
+  # Each roster role and process role, with the content it takes.
+  roles:
+    - { role: Recovery coordinator, content: [the triggers and how each is observed, the restoration order, ending a fallback] }
+    - { role: Restore team, content: [the restore procedures, the known state checks, reconciliation after restore] }
+    - { role: Tier 0 recovery, content: [restoring identity and the PKI from the alternate site, break-glass retrieval with the identity provider down] }
+    - { role: Alternate site liaison, content: [activating the alternate site, its staging and work seats] }
+    - { role: Telecommunications liaison, content: [the circuit failover, carrier priority restoration] }
+    - { role: Fleet operations authority, content: [station-only operation, the fleet's manual fallbacks, the immediate decision to protect an aircraft] }
+    - { role: Authority to declare fallback and activate the alternate site, content: [the triggers, declaring and ending a fallback, the AO review trigger] }
+    - { role: UAS operators, content: [local smart card sign-in, the station plan library, the sortie log] }
+    - { role: Planners, content: [the printed planning form, the shift lead's signature, entering manual plans afterward] }
+    - { role: Analysis leads, content: [working from delivered products, the product log] }
+    - { role: Release leads, content: [pausing releases, the printed release log] }
+
+# RC-3.5.2. Drills under simulated disruption. Each trigger is drilled at least once a
+# year. Scenarios come from disruptions KESTREL has seen or credibly faces. Fleet drills
+# run on the simulator or the spare station in an agreed window until the fleet integrates
+# in Phase 3, and never on a live station.
+drills:
+  cadence: Periodic (Annual)
+  owner: Fleet Operations, with the mission teams
+  where: [tabletop, simulator, spare station]
+  never: live station
+  first: 2029-02
+  scenarios:
+    - { id: FB-D1, trigger: FB-T1, scenario: Both data center circuits cut by a regional fiber outage for six hours, run: tabletop }
+    - { id: FB-D2, trigger: FB-T2, scenario: The data center lost to a fire, with the alternate site activated, run: tabletop }
+    - { id: FB-D3, trigger: FB-T3, scenario: The directory unavailable for a full shift during a sortie, run: simulator }
+    - { id: FB-D4, trigger: FB-T4, scenario: Ransomware contained by isolating the data center, run: tabletop }
+    - { id: FB-D5, trigger: FB-T5, scenario: The planning agent's model withdrawn by the kill switch before a sortie, run: spare station }
+  records: Each drill's findings go to the improvement register, and a procedure fix is made before the next drill

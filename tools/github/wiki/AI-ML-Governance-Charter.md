@@ -240,7 +240,7 @@ Every approval carries one standing condition: the finished threat model, due be
 - A model or agent that changes a ground control station, launch equipment, or datalink setting
 - An agent that loads keys, firmware, or models onto fleet equipment
 
-Onboard detection models only cue the operator. Agent tool scoping enforces this list technically, under OT and Safety-Critical AI Governance (`AI-1.8`). The list is part of the AI and OT training for the ML Team, the mission teams, and Fleet Operations. The board reviews it each year.
+Onboard detection models only cue the operator. The board approved this list as one of its standing rejection criteria in AIRB-2028-004, and the [OT governance register](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/ot-governance.yaml) holds it. Each entry names the intake answers that would match it, and a check fails if any use case in the inventory matches one. The approval queue's release gate enforces the list technically, under OT and Safety-Critical AI Governance (`AI-1.8`). The list is taught in the curricula for operators, for model and data work, and for secure development. The board reviews it each year.
 
 **Reporting.** The board sends a posture report to the steering committee each quarter, as Section 8 sets out.
 

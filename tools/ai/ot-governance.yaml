@@ -1,0 +1,112 @@
+# OT and safety-critical AI governance. AI-1.8.1 to AI-1.8.4, under the AI/ML Governance
+# Charter's Section 4 and AISP Section 5.
+#
+# Four parts. The prohibited use cases the board rejects at intake. The OT-adjacent AI risk
+# assessment each use case that reaches the fleet gets before fielding and each year. The
+# AI-to-fleet boundary, as every path from an AI output toward the fleet, each ending at a
+# point where a person authorizes it. And the human authorization gate at the end of the
+# one path that carries an AI draft toward a station. check_ot.py holds this file to the
+# use case inventory, the board's decisions, the threat model gate records, the robustness
+# register, the agent's network policies, the gate's OPA policy, the charter, and the AISP.
+#
+# NOTIONAL: KESTREL is fictional. Findings and determinations are invented to show the gate
+# working, and the safety-impact determination is a Notional delivery under
+# evidence/AI-1.8.2.
+
+owner: Program Office (chief engineer)
+
+# AI-1.8.1. Rejected at intake without review. Each names the criteria answers in the use
+# case inventory that would match it, so check_ot.py can reject an approved use case that
+# matches any. The board approved the list, and reviews it each year.
+prohibited:
+  - id: OTP-1
+    text: A model that commands an aircraft, its flight controls, or its payload
+    matches: { affects_flight: true, acts: autonomous }
+  - id: OTP-2
+    text: A model or agent that selects or nominates targets without an analyst's judgment
+    matches: { output: mission, reviewed: false, acts: autonomous }
+  - id: OTP-3
+    text: An agent whose action reaches a station by any path other than the operator approval queue (F34)
+    matches: { boundary: path not ending at a mediation point }
+  - id: OTP-4
+    text: A model or agent that changes a ground control station, launch equipment, or datalink setting
+    matches: { boundary: path ending at an actuator }
+  - id: OTP-5
+    text: An agent that loads keys, firmware, or models onto fleet equipment
+    matches: { boundary: path ending at an actuator }
+approval:
+  decision: AIRB-2028-004
+  review: Periodic (Annual)
+# The list reaches the people it binds through their role-based curricula, in
+# infra/identity/training.yaml.
+communicated_through: [control-system-operation, model-and-data, secure-development]
+
+# AI-1.8.2. A use case is OT-adjacent when its output can affect a flight and it runs
+# aboard the fleet or proposes actions that reach a station. Each gets an assessment before
+# fielding, each year, and on any trigger. The assessment composes the use case's threat
+# model, its robustness requirements, and a current safety-impact determination from the
+# program's airworthiness and systems-safety authority. A High finding goes to the board
+# and the ISSO.
+ot_adjacent_rule: affects_flight is true, and the use case runs aboard the fleet or proposes actions that reach a station
+triggers:
+  - A material change to the fleet or the ground segment
+  - A model update or redeployment
+  - A new path from AI to the fleet
+  - A red team finding that touches the AI/OT boundary
+escalate: { rating: High, to: [AI/ML Governance Review Board, ISSO] }
+assessments:
+  - id: OTA-2028-001
+    use_case: AIUC-001
+    reach: aboard
+    assessed: DATE-PENDING
+    next_due: 2029-12-01
+    registry: uncertified
+    threat_model: threat-models/gate/TM-005-onboard-detection.json
+    robustness: AIUC-001
+    safety: { determination: SSA-2028-01, delivery: evidence/AI-1.8.2/delivery-safety-determination.md, risk: Medium }
+    findings:
+      - { id: OTA-2028-001-F1, rating: Moderate, source: ai-improper-output-handling@onboard-detection-model, finding: "A wrong cue could lead an operator to a wrong payload decision, though the model cannot command the payload", treatment: The cue carries its confidence, and the operator confirms every track before acting on it }
+      - { id: OTA-2028-001-F2, rating: Moderate, source: ai-model-exfiltration@onboard-detection-model, finding: Capture of an aircraft exposes the onboard model to extraction, treatment: "Stays with AI Threat Modeling's treatment of the same risk, since extraction does not change what the model can command" }
+  - id: OTA-2028-002
+    use_case: AIUC-005
+    reach: station
+    assessed: DATE-PENDING
+    next_due: 2029-12-01
+    registry: unregistered
+    threat_model: threat-models/gate/TM-009-mission-planning-agent.json
+    robustness: AIUC-005
+    safety: { determination: SSA-2028-02, delivery: evidence/AI-1.8.2/delivery-safety-determination.md, risk: Serious }
+    findings:
+      - { id: OTA-2028-002-F1, rating: High, source: ai-overreliance-trust-exploitation@planning-agent-mt2-prod, finding: "An operator approving under workload could accept a draft that breaks an airspace constraint the agent misread",
+          treatment: "The gate shows the plan's constraint checks before approval, and the board decides whether a second operator's approval is needed",
+          escalated: { board: DATE-PENDING, isso: DATE-PENDING } }
+      - { id: OTA-2028-002-F2, rating: Moderate, source: ai-indirect-prompt-injection@planning-agent-mt2-prod, finding: Instructions injected through a retrieved report could shape a draft, treatment: The gate binds each approval to the plan's hash, so a draft changed after review is refused }
+
+# AI-1.8.3. Every path from an AI output toward the fleet. Each hop is a component, and the
+# last must be a mediation point where a person authorizes the output. No path may end at
+# an actuator. The diagram in AISP Section 5 draws these paths.
+mediation_points: [operator display, operator approval queue]
+actuators: [flight controls, payload controls, datalink terminal, station settings, launch equipment, fleet key and firmware loading]
+paths:
+  - { use_case: AIUC-001, hops: [onboard detection model, operator display], ends: operator display }
+  - { use_case: AIUC-005, hops: [mission-planning agent, agent tool gateway, operator approval queue], ends: operator approval queue }
+# After the mediation point, an approved plan reaches a station only through the queue's
+# release, over F34, through the IT/OT DMZ's staging servers. The agent holds no route
+# there: its namespaces' network policies reach no IT/OT DMZ or operating site range.
+agent_namespaces: [infra/kubernetes/namespaces/mt2-prod/planning-agent.yaml, infra/kubernetes/namespaces/mt2-devtest/planning-agent.yaml]
+signoff:
+  diagram: AISP Section 5
+  by: [ISSO, Fleet Operations' OT security lead]
+  signed: DATE-PENDING
+  review: Periodic (Event-Driven), on any new path from AI to the fleet, and against the fielded system before each fielding
+
+# AI-1.8.4. The human authorization gate, at the operator approval queue. The OPA policy
+# decides each release, and its audit record names the approver and the time.
+gate:
+  policy: infra/policy/ot-actuation/plan_release.rego
+  data: infra/policy/ot-actuation/data.json
+  approver_group: KESTREL-FLT-UAS-Operators
+  approval_valid_minutes: 15
+  # The agent's workload identity may draft but never approve or release.
+  never_approves: [mission-planning-agent]
+  logged: [plan, plan_sha256, approver, approved_at, released_by, decided_at]
