@@ -1,0 +1,84 @@
+# KESTREL's structured application log schema. DE-2.4.5, under ASP Section 3.
+#
+# Every record a KESTREL application writes through the shared logging library
+# (kestrel_log.py, published to Artifactory as kestrel-log) carries the required fields
+# below. The library refuses to build a record without them, so conformance is enforced
+# in code rather than by reviewing each application. Records reach Splunk's app index
+# through the HTTP Event Collector, as the kestrel:app sourcetype (infra/splunk/sources.yaml).
+#
+# The fields answer AU-3's six questions. The event type is class and action, the time is
+# time, the place is app, host, and route, the source is src, the outcome is result, and
+# the identity is user. AU-3(1) adds the object, session, reason, and release, and AU-3(3)
+# limits what a record may carry (forbidden below). check.py holds the library, the
+# coverage register, and the Splunk parsing to this file.
+
+sourcetype: kestrel:app
+index: app
+# The time format the kestrel_parsing app reads, UTC with milliseconds.
+time_format: '%Y-%m-%dT%H:%M:%S.%3N%z'
+
+required:
+  time: UTC time of the event, from the host clock the time register synchronizes, with milliseconds
+  app: The application's key in the coverage register
+  release: The release tag that made the decision, so a canary can be told from the fielded release
+  env: dev, test, stage, or prod
+  host: The pod, function instance, or host that wrote the record
+  class: The event class, one of the classes below
+  action: The event type within its class
+  result: The outcome, one of the results below
+  user: The acting principal, an Entra ID object ID or user principal name, a workload identity, or anonymous
+  src: The client address the edge or mesh passed on, or the event source of a non-HTTP trigger
+  trace_id: The W3C trace context trace ID, 32 lowercase hex digits, carried across every call in one task
+
+optional:
+  route: The method and route template, such as GET /reports/{id}, never the filled-in path
+  object: The identifier of the object acted on, such as a report or transaction ID
+  session_id: A hash of the session identifier, never the session token itself
+  reason: Why a request was refused or failed, in the application's own words
+  role: The role the authorization decision granted or refused
+  workflow: The workflow key, for workflow events
+  step: The workflow step, for workflow events
+  initiator: The principal who started a workflow transaction
+  trigger: The trigger type of a function invocation, such as http, queue, or timer
+  identity: The execution identity a function ran as
+  duration_ms: How long the invocation or request took
+  status: The HTTP status returned
+  model: The model a request reached, for AI applications
+  tool: The tool an agent called
+  guardrail: The guardrail decision on an AI request
+  redacted: The fields the library removed under the forbidden list
+
+results: [success, failure, denied, rejected, error]
+envs: [dev, test, stage, prod]
+
+# AU-3(3). A record never carries a credential or content a user typed. The library drops
+# any of these keys, at any depth, and names them in redacted, so the drop is visible.
+forbidden: [password, passcode, secret, token, access_token, refresh_token, id_token, authorization,
+            cookie, set_cookie, private_key, api_key, body, query_text, prompt, completion, ssn]
+
+# The event classes and their actions. Each class names the activity that defines it.
+classes:
+  web:
+    activity: DE-2.4.1
+    actions: [request, session-start, session-end, sign-in, sign-out, access-decision, state-change, export]
+  security:
+    activity: DE-2.4.7
+    actions: [authentication-failure, authorization-denial, input-rejected, session-anomaly, privileged-action, schema-violation]
+  workflow:
+    activity: DE-2.4.4
+    actions: [initiated, approved, rejected, modified, completed, cancelled]
+  invocation:
+    activity: DE-2.4.3
+    # One record per invocation, written when it completes, so it carries the duration.
+    actions: [function-invocation]
+
+# What each class must add to the required fields.
+class_fields:
+  web: [route]
+  security: [reason]
+  workflow: [workflow, step, object, initiator]
+  invocation: [trigger, identity, duration_ms]
+
+# The runtime baseline's logging probe (RB-16) looks for these actions from every
+# application's stage tests, so each must stay in the catalog.
+probe_actions: [sign-in, access-decision, privileged-action, export]

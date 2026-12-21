@@ -64,6 +64,9 @@ types:
     mode: dedicated
     tables: { DataPlaneRequests: CDBDataPlaneRequests, MongoRequests: CDBMongoRequests, CassandraRequests: CDBCassandraRequests,
               GremlinRequests: CDBGremlinRequests, TableApiRequests: CDBTableApiRequests, ControlPlaneRequests: CDBControlPlaneRequests }
+  # Function apps, DE-2.4.3, from Microsoft's Azure Functions monitoring data reference.
+  # FunctionAppLogs is the only category specific to Functions.
+  microsoft.web/sites: { mode: resource_specific, tables: { FunctionAppLogs: FunctionAppLogs } }
   microsoft.keyvault/vaults: { mode: azure_diagnostics }
   microsoft.dbforpostgresql/flexibleservers: { mode: azure_diagnostics }
   microsoft.network/networksecuritygroups: { mode: azure_diagnostics }

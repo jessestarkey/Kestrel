@@ -198,6 +198,15 @@
             "value": "[parameters('logAnalytics')]"
           }
         }
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-log-function-apps",
+        "policyDefinitionName": "kestrel-log-function-apps",
+        "parameters": {
+          "logAnalytics": {
+            "value": "[parameters('logAnalytics')]"
+          }
+        }
       }
     ]
   }

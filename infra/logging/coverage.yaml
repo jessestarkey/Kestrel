@@ -1,0 +1,110 @@
+# Which application events each KESTREL application, gateway, workflow, and function
+# writes. DE-2.4.1 to DE-2.4.5 and DE-2.4.7, under ASP Section 3.
+#
+# check.py holds this register to the application inventory, the edge, API Management,
+# the logging policies, and Splunk. Its rules are in its docstring.
+#
+# applications: one entry per first-party application in infra/inventory/applications.yaml
+#   and per first-party application the edge publishes. classes are the schema classes it
+#   writes through the shared logging library (schema.yaml). Every application a user or
+#   partner reaches writes web and security events. An application with no interface of
+#   its own says why under no_interface. from_phase is the phase its instrumentation
+#   ships in, matching the phase the application arrives.
+# workflows: the business transactions DE-2.4.4 scopes in. A Level 2 activity may be
+#   scoped to the highest-consequence workflows, and KESTREL takes the two whose misuse
+#   would release mission data or task an aircraft.
+# gateways: every API gateway, and how it logs each call.
+# serverless: how function apps log, ahead of the first one.
+#
+# NOTIONAL: the library version is invented.
+
+library:
+  package: kestrel-log
+  version: 1.0.0
+  module: infra/logging/kestrel_log.py
+
+applications:
+  analyst-portal:
+    owner: Mission Team 1
+    edge: analyst-portal
+    classes: [web, security, workflow]
+    from_phase: 2
+  workbench:
+    owner: Mission Team 2
+    edge: workbench
+    classes: [web, security]
+    from_phase: 2
+  partner-api:
+    owner: Mission Team 2
+    edge: partner-api
+    classes: [web, security]
+    from_phase: 2
+  analyst-assistant:
+    owner: Mission Team 1
+    inventory: analyst-assistant
+    edge: assistant
+    classes: [web, security]
+    from_phase: 2
+  alert-triage:
+    owner: Security
+    inventory: alert-triage
+    classes: [web, security]
+    from_phase: 2
+  cloud-detection:
+    owner: ML
+    inventory: cloud-detection
+    classes: [security]
+    no_interface: A model behind ML Prod's serving endpoint, called only by the analyst applications over the mesh. Its callers and quota decisions are logged at the model endpoint under the Model Serving outcomes, and it writes security events for refused calls.
+    from_phase: 2
+  imagery-sanitizing:
+    owner: Data
+    inventory: imagery-sanitizing
+    classes: [security, invocation]
+    no_interface: A pipeline stage in each data lake zone with no user interface. Each stage run is an invocation record, and each rejected file is a security event.
+    from_phase: 2
+  coding-agent:
+    owner: Platform
+    inventory: coding-agent
+    classes: [web, security]
+    from_phase: 3
+  mission-planning-agent:
+    owner: Mission Team 2
+    inventory: mission-planning-agent
+    classes: [web, security, workflow]
+    from_phase: 3
+  onboard-detection:
+    owner: ML
+    inventory: onboard-detection
+    classes: []
+    no_interface: Runs on the aircraft with no user or network interface of its own. Its records travel with the ground segment's logs under the Fleet focus area, not through the shared library.
+    from_phase: 3
+
+workflows:
+  product-release:
+    application: analyst-portal
+    what: An analyst submits a finished product, a release reviewer approves or rejects it, and the portal releases it to its audience
+    # Every step of the schema's workflow class that this workflow passes through.
+    steps: [initiated, modified, approved, rejected, completed, cancelled]
+    from_phase: 2
+  mission-plan-approval:
+    application: mission-planning-agent
+    what: The agent drafts a mission plan, an operator approves, edits, or rejects it in the approval queue, and the approved plan goes to tasking
+    steps: [initiated, modified, approved, rejected, completed]
+    from_phase: 3
+
+gateways:
+  apim-kestrel-dmz:
+    root: infra/landing-zone/edge/api-management.tf
+    # The diagnostic samples every call. The gateway policy's trace adds the partner
+    # nation it resolved and its decision, which land in each record's TraceRecords.
+    sampling_percentage: 100
+    principal: The registered partner nation the gateway policy resolves from the client certificate, recorded by its trace
+
+serverless:
+  # Function apps arrive in Phase 3 with the feedback endpoints. The policy deploys the
+  # platform's execution log on each one, and the library's invocation decorator adds the
+  # trigger, the execution identity, the caller or event source, and the duration, which
+  # FunctionAppLogs does not carry.
+  policy: kestrel-log-function-apps
+  table: FunctionAppLogs
+  from_phase: 3

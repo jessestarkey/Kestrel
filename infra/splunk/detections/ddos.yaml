@@ -1,0 +1,78 @@
+# Denial-of-service indicators in both directions. NE-2.5.3, under infra/network/ddos.yaml.
+#
+# A flood reaching KESTREL from outside shows as the hubs' zone protection on the outside
+# zone and the edge's whole-application ceiling. A flood starting inside shows as zone
+# protection on a spoke or site zone, which is the zone the traffic entered from, and as
+# ACI storm control shutting a port. The hubs' flood events arrive as threat logs of
+# subtype flood. Each alert names the direction, so the response starts in the right place.
+detections:
+  - name: Flood from outside at the hub firewalls
+    description: A hub firewall's zone protection alarmed or throttled a flood arriving on the outside zone, so a flood got past DISA's access points and the Boundary Cloud Access Point. The Security Team tells the CSSP and DISA, and watches the edge's ceilings and the applications' availability until the flood ends.
+    search: >-
+      index=pan sourcetype="pan:threat" log_subtype="flood" src_zone="outside"
+      | stats count AS events values(threat_name) AS floods values(action) AS actions values(dest_ip) AS targets BY dvc_name
+    severity: high
+    security_domain: network
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [dvc_name]
+    drilldown:
+      name: The firewall's flood events over the last day
+      search: index=pan sourcetype="pan:threat" log_subtype="flood" dvc_name="$dvc_name$" earliest=-24h
+
+  - name: Flood sent from inside KESTREL
+    description: A hub firewall's zone protection alarmed or throttled a flood entering from a spoke or site zone, so a KESTREL workload or host is sending flood traffic. That is a runaway job or a compromised host, so the owning team finds the source and the Security Team treats it as an incident until it is explained.
+    search: >-
+      index=pan sourcetype="pan:threat" log_subtype="flood" src_zone!="outside"
+      | stats count AS events values(threat_name) AS floods values(dest_zone) AS toward values(action) AS actions BY src_zone dvc_name
+    severity: high
+    security_domain: network
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [src_zone, dvc_name]
+    drilldown:
+      name: The zone's flood events over the last day
+      search: index=pan sourcetype="pan:threat" log_subtype="flood" src_zone="$src_zone$" earliest=-24h
+
+  - name: Spoofed source addresses discarded at the hubs
+    description: A hub firewall discarded packets whose source address could not have come from the zone they arrived in. From the outside zone this is a reflection attempt, and from a spoke it is a host forging addresses, which the owning team investigates.
+    search: >-
+      index=pan sourcetype="pan:threat" threat_name="*Spoof*"
+      | stats count AS discarded values(src_ip) AS sources BY src_zone dvc_name
+      | where discarded >= 10
+    severity: medium
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [src_zone, dvc_name]
+    drilldown:
+      name: The zone's discarded packets over the last day
+      search: index=pan sourcetype="pan:threat" threat_name="*Spoof*" src_zone="$src_zone$" earliest=-24h
+
+  - name: Application flood ceiling reached at the edge
+    description: An application's whole-application ceiling refused requests, so more requests arrived in a minute than the application serves, from many clients at once. This is an application-layer flood below the volumetric threshold, and the Security Team checks the spread of client addresses and the backend's health.
+    search: >-
+      index=edge Type=AGWFirewallLogs RuleId="floodceiling" Action="Blocked"
+      | stats count AS refused dc(ClientIp) AS clients BY Hostname
+    severity: high
+    security_domain: network
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [Hostname]
+    drilldown:
+      name: Everything the edge refused for the application over the last hour
+      search: index=edge Type=AGWFirewallLogs Hostname="$Hostname$" Action="Blocked" earliest=-60m
+
+  - name: Storm control shut a data center port
+    description: The ACI fabric shut an access port that passed its broadcast, multicast, or unknown unicast limit. A looping cable or a flooding host is the cause, so the Platform Team finds the host on the port before an operator clears it.
+    search: >-
+      index=network sourcetype="cisco:apic:syslog" ("storm" OR "stormctrl")
+      | stats count AS events latest(_raw) AS last_event BY host
+    severity: medium
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [host]
+    drilldown:
+      name: The fabric's storm control events over the last day
+      search: index=network sourcetype="cisco:apic:syslog" ("storm" OR "stormctrl") earliest=-24h

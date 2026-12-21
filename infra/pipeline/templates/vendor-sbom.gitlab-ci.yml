@@ -1,0 +1,61 @@
+# Vendor SBOM intake, in the supplier deliveries project. AP-2.12.1 to AP-2.12.3, under ASP
+# Section 3 and tools/suppliers/sboms.yaml.
+#
+# The supply chain lead commits each delivered SBOM, and any VEX document sent with it, to
+# deliveries/<product>/<version>/ in a merge request. On the protected default branch the
+# intake job validates the SBOM with sbom_intake.py, which fails the job on a rejected
+# document, and loads an accepted one into Dependency-Track as the product's fielded
+# project. The project is named for the product's intake record and tagged with its VPMP
+# tags, fielded, and vendor, so Dependency-Track's ticket rule for fielded projects opens a
+# VULN ticket for each vulnerability it correlates, and the tiering job tiers it. A VEX
+# document then goes through vex_intake.py, which applies only the statements it accepts,
+# each as a suppressed analysis naming the supplier's statement. The job keeps the intake
+# record and the VEX decisions as artifacts, which the supply chain lead adds to the
+# register.
+#
+# The job signs in with a GitLab ID token, which Dependency-Track exchanges for a session
+# of its vendor-intake account. That account may upload, create projects, read findings,
+# and record analyses, and trusts only this project's protected default branch.
+#
+#   vendor-sbom: { extends: .vendor-sbom-intake, variables: { PRODUCT: jira, VERSION: "10.3" } }
+.vendor-sbom-intake:
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  variables:
+    DTRACK_URL: https://dtrack.plat-prod.az.kestrel.mil
+    DELIVERY_DIR: deliveries/$PRODUCT/$VERSION
+  id_tokens:
+    DTRACK_ID_TOKEN:
+      aud: https://dtrack.plat-prod.az.kestrel.mil
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes: ["deliveries/**/*"]
+  script:
+    - python3.12 tools/suppliers/sbom_intake.py "$DELIVERY_DIR/sbom.json" "$PRODUCT" "$VERSION" --out bom.cdx.json | tee intake-record.json
+    - APP=$(jq -r .project intake-record.json)
+    - TAGS=$(python3.12 tools/suppliers/vendor_tags.py "$PRODUCT")
+    - >
+      ACCESS_TOKEN=$(curl -sSf --cacert "$KESTREL_ROOT_CA" -X POST "$DTRACK_URL/api/v2/oauth/token"
+      --data-urlencode "grant_type=urn:ietf:params:oauth:grant-type:token-exchange"
+      --data-urlencode "subject_token_type=urn:ietf:params:oauth:token-type:jwt"
+      --data-urlencode "subject_token=$DTRACK_ID_TOKEN"
+      --data-urlencode "workload_identity_provider=kestrel-gitlab"
+      --data-urlencode "service_account=vendor-intake" | jq -r .access_token)
+    - >
+      UPLOAD=$(curl -sSf --cacert "$KESTREL_ROOT_CA" -X POST "$DTRACK_URL/api/v1/bom" -H "Authorization: Bearer $ACCESS_TOKEN"
+      --form-string "projectName=$APP" --form-string "projectVersion=$VERSION" -F "autoCreate=true"
+      --form-string "projectTags=$TAGS,fielded,vendor" -F "bom=@bom.cdx.json" | jq -r .token)
+    - >
+      for i in $(seq 1 60); do
+      curl -sSf --cacert "$KESTREL_ROOT_CA" -H "Authorization: Bearer $ACCESS_TOKEN" "$DTRACK_URL/api/v1/event/token/$UPLOAD" | jq -e '.processing == false' > /dev/null && break;
+      sleep 10; done
+    - >
+      if [ -f "$DELIVERY_DIR/vex.json" ]; then
+      UUID=$(curl -sSf --cacert "$KESTREL_ROOT_CA" -G -H "Authorization: Bearer $ACCESS_TOKEN" "$DTRACK_URL/api/v1/project/lookup"
+      --data-urlencode "name=$APP" --data-urlencode "version=$VERSION" | jq -r .uuid);
+      curl -sSf --cacert "$KESTREL_ROOT_CA" -H "Authorization: Bearer $ACCESS_TOKEN" "$DTRACK_URL/api/v1/finding/project/$UUID" > findings.json;
+      DTRACK_ACCESS_TOKEN="$ACCESS_TOKEN" python3.12 tools/suppliers/vex_intake.py "$DELIVERY_DIR/vex.json" "$PRODUCT" findings.json --apply | tee vex-decisions.json;
+      fi
+  artifacts:
+    when: always
+    paths: [intake-record.json, vex-decisions.json]
+    expire_in: 1 year

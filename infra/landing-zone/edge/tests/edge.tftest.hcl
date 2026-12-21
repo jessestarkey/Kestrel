@@ -280,3 +280,17 @@ run "an_unknown_client_code_is_rejected" {
 
   expect_failures = [var.apps]
 }
+
+run "each_application_has_a_flood_ceiling_across_all_clients" {
+  command = plan
+
+  assert {
+    condition = alltrue([for k, p in azurerm_web_application_firewall_policy.app : length([for r in p.custom_rules : r if r.name == "floodceiling" && r.rule_type == "RateLimitRule"
+    && r.group_rate_limit_by == "None" && r.action == "Block" && r.rate_limit_threshold >= 5 * var.apps[k].requests_per_minute && r.match_conditions[0].match_values == tolist([var.apps[k].host])]) == 1])
+    error_message = "Each application's policy refuses a flood counted across every client, well above its per-client limit (NE-2.5.2)."
+  }
+  assert {
+    condition     = azurerm_application_gateway.edge.autoscale_configuration[0].max_capacity == yamldecode(file("../../network/ddos.yaml")).edge.max_capacity
+    error_message = "The gateway scales to the headroom infra/network/ddos.yaml records."
+  }
+}

@@ -1,0 +1,79 @@
+# KESTREL's denial-of-service protection, layer by layer. NE-2.5.1 to NE-2.5.4, under CMP
+# Section 10.
+#
+# KESTREL holds no public address in Azure, so a flood can reach it only through DISA's
+# internet access points and the Boundary Cloud Access Point, which absorb network-layer
+# floods upstream. Each layer below KESTREL's edge then limits what it passes on:
+#   upstream       DISA's access points and BCAP, inherited (NE-2.5.1)
+#   cloud          no public IP resource, so no Azure DDoS Network Protection plan (NE-2.5.1)
+#   edge           Application Gateway's autoscale headroom, each application's per-client
+#                  limit, and a whole-application ceiling for floods spread across many
+#                  addresses (NE-2.5.2), from waf.yaml
+#   firewalls      a zone protection profile for every zone on the hubs, which limits the
+#                  floods any one zone, and so any one spoke, can send, and discards spoofed
+#                  source addresses (NE-2.5.1 and NE-2.5.4), built by the panorama root
+#   data center    storm control on every access port of the ACI fabric (NE-2.5.4), built
+#                  by the aci root
+#   monitoring     the detections in infra/splunk/detections/ddos.yaml (NE-2.5.3)
+# check_ddos.py holds this file to the landing zone, the edge, the rule base, both roots,
+# and Splunk.
+#
+# NOTIONAL: the thresholds are invented planning figures, tuned against each zone's
+# observed peak in its first month, which is recorded under CMP Section 10.
+
+upstream:
+  provider: disa
+  inherited: The access points and BCAP absorb volumetric and protocol floods before traffic reaches DISN's path to the cloud hub. KESTREL inherits this under the BCAP connection approval and records DISA's confirmation as a delivery.
+
+cloud:
+  public_ips: none
+  # The IL5 secure configuration denies public IP resources in every subscription, so a
+  # plan would protect nothing. If a public IP is ever approved, the plan comes with it.
+  deny_policy: kestrel-deny-public-ip
+  network_protection_plan: not deployed
+
+edge:
+  # Application Gateway scales out to this many instances before a flood exhausts it.
+  max_capacity: 10
+  # Each application's ceiling counts every client together, so a flood spread across
+  # many addresses, each under the per-client limit, is still refused. A ceiling sits at
+  # least this many times above the per-client limit, so ordinary peaks never reach it.
+  ceiling_multiple: 5
+
+# Packets per second per zone, as Palo Alto's flood protection counts them: alarm logs,
+# activate starts random early drop (or SYN cookies for SYN), and maximal drops the rest.
+# A spoke's profile also bounds what that spoke can send, so a runaway or compromised
+# workload cannot flood the hub, another spoke, or ML Prod's endpoints.
+zone_protection:
+  classes:
+    external:
+      zones: [outside]
+      flood: { tcp_syn: [10000, 20000, 40000], udp: [10000, 20000, 40000], icmp: [1000, 2000, 4000], other_ip: [5000, 10000, 20000] }
+    spokes:
+      zones: [dmz, vdi, plat-devtest, plat-prod, ml-devtest, ml-prod, mt1-devtest, mt1-prod, mt2-devtest, mt2-prod, recovery-keys]
+      flood: { tcp_syn: [5000, 10000, 20000], udp: [5000, 10000, 20000], icmp: [500, 1000, 2000], other_ip: [2000, 4000, 8000] }
+    sites:
+      zones: [datacenter, alternate-site, it-ot-dmz]
+      flood: { tcp_syn: [5000, 10000, 20000], udp: [5000, 10000, 20000], icmp: [500, 1000, 2000], other_ip: [2000, 4000, 8000] }
+    management:
+      zones: [hub-management]
+      flood: { tcp_syn: [1000, 2000, 4000], udp: [1000, 2000, 4000], icmp: [100, 200, 400], other_ip: [500, 1000, 2000] }
+  # Every profile discards a packet whose source address could not have come from the
+  # zone it arrived in, and checks IP options strictly, so KESTREL's networks cannot be
+  # used for reflected or amplified attacks. Azure's own network drops spoofed sources
+  # from a virtual machine that has no IP forwarding, which only the firewalls have.
+  discard_ip_spoof: true
+  strict_ip_check: true
+
+# Storm control on every access port of the ACI fabric, as a percentage of the port's
+# bandwidth. Broadcast, multicast, and unknown unicast each have their own limit, and a
+# port that passes one is shut down until an operator clears it, so a looping or flooding
+# host is cut off rather than slowed. The policy joins every access port policy group.
+storm_control:
+  policy: kestrel-storm-control
+  broadcast_percent: 1
+  multicast_percent: 1
+  unknown_unicast_percent: 5
+  action: shutdown
+
+detections: infra/splunk/detections/ddos.yaml

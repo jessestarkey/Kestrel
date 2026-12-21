@@ -54,8 +54,22 @@ findings:
     subject: "project_path:platform/infrastructure:ref_type:branch:ref:main"
     condition: 'claims.pipeline_source == "schedule" && claims.ref_protected == "true"'
 
+# Vendor SBOM intake (AP-2.12.1 to AP-2.12.3) loads each accepted supplier SBOM as a
+# fielded project tagged vendor, and applies the supplier VEX statements it accepts, under
+# a fourth account. It signs in through the same provider, and only the supplier
+# deliveries project's protected default branch matches.
+vendor_intake:
+  service_account:
+    name: vendor-intake
+    permissions: [BOM_UPLOAD, PROJECT_CREATION_UPLOAD, VIEW_PORTFOLIO, VIEW_VULNERABILITY, VULNERABILITY_ANALYSIS]
+  binding:
+    subject: "project_path:program-office/supplier-deliveries:ref_type:branch:ref:main"
+    condition: 'claims.ref_protected == "true"'
+  project_tag: vendor
+
 # Each new vulnerability in a fielded release opens a ticket in the service desk's
 # vulnerability project, through the service desk account whose token the vault keeps.
+# Vendor projects carry the fielded tag too, so the same rule opens their tickets.
 notifications:
   jira:
     api_url: https://servicedesk.plat-prod.az.kestrel.mil

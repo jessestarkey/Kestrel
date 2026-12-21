@@ -60,40 +60,50 @@ tuning:
 # from the VDI pools and the privileged access workstations, inside the boundary. Sign-in
 # paths are the prefixes where the application takes a credential or a sign-in response,
 # or a reason it has none. NOTIONAL: the mission applications' paths are illustrative.
+# ceiling_per_minute is the whole application's request limit across every client,
+# which refuses a flood spread across many addresses (NE-2.5.2, under ddos.yaml). NOTIONAL:
+# each ceiling is a planning figure set below what the application's backend serves.
 applications:
   access-proxy:
     mode: Prevention
+    ceiling_per_minute: 5000
     methods: [GET, HEAD, POST, OPTIONS]
     blocked_paths: []
     sign_in_paths: [/.pomerium/]
   confluence:
     mode: Prevention
+    ceiling_per_minute: 5000
     methods: [GET, HEAD, POST, PUT, DELETE]
     blocked_paths: [/admin/]
     sign_in_paths: [/login.action, /dologin.action, /plugins/servlet/samlconsumer]
   service-desk:
     mode: Prevention
+    ceiling_per_minute: 5000
     methods: [GET, HEAD, POST, PUT, DELETE]
     blocked_paths: [/secure/admin/]
     sign_in_paths: [/login.jsp, /rest/auth/, /plugins/servlet/samlconsumer]
   analyst-portal:
     mode: Prevention
+    ceiling_per_minute: 5000
     methods: [GET, HEAD, POST]
     blocked_paths: []
     sign_in_paths: [/signin-oidc]
   workbench:
     mode: Prevention
+    ceiling_per_minute: 5000
     methods: [GET, HEAD, POST, PUT, DELETE]
     blocked_paths: []
     sign_in_paths: [/signin-oidc]
   partner-api:
     mode: Prevention
+    ceiling_per_minute: 2000
     methods: [GET, POST]
     blocked_paths: []
     sign_in_paths: []
     no_sign_in: Partner systems present client certificates, which API Management checks and limits one by one (NE-2.6.7).
   assistant:
     mode: Prevention
+    ceiling_per_minute: 1000
     methods: [GET, HEAD, POST]
     blocked_paths: []
     sign_in_paths: [/signin-oidc]

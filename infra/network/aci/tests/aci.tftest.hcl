@@ -93,3 +93,16 @@ run "the_fabric_exports_its_configuration_nightly" {
     error_message = "The export writes to the backup server's remote location."
   }
 }
+
+run "access_ports_shut_down_on_a_storm" {
+  command = plan
+
+  assert {
+    condition     = aci_rest_managed.storm_control.class_name == "stormctrlIfPol" && aci_rest_managed.storm_control.content.stormCtrlAction == "shutdown"
+    error_message = "Storm control shuts a flooding port down (NE-2.5.4)."
+  }
+  assert {
+    condition     = tonumber(aci_rest_managed.storm_control.content.bcRate) <= 5 && tonumber(aci_rest_managed.storm_control.content.mcRate) <= 5 && tonumber(aci_rest_managed.storm_control.content.uucRate) <= 10
+    error_message = "Each storm limit is a small share of the port's bandwidth."
+  }
+}

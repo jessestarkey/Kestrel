@@ -15,7 +15,8 @@ data-security,storage,kestrel:dlp:decision,1,configured
 data-security,storage,kestrel:encryption:scan,1,configured
 clusters,k8s,(any),60,configured
 registry-events,k8s,jfrog:webhook,1,configured
-applications,app,kestrel:app,30,configured
+applications,app,kestrel:app,29,configured
+serverless,app,(any),1,"Waits on the feedback endpoints' function apps, which arrive in Phase 3"
 vault-network,azure,kestrel:vault:network,0,configured
 endpoint-posture,azure,kestrel:endpoint:posture,0,configured
 configuration-drift,azure,kestrel:config:drift,0,configured

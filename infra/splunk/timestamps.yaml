@@ -62,6 +62,7 @@ sources:
   object-store: { zone: utc, granularity: subsecond }
   clusters: { zone: utc, granularity: subsecond }
   applications: { zone: offset, granularity: subsecond }
+  serverless: { zone: utc, granularity: subsecond }
   registry-events:
     zone: utc
     granularity: subsecond

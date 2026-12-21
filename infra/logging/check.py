@@ -1,0 +1,165 @@
+"""Check application logging against the rest of the repository. DE-2.4.1 to DE-2.4.5 and DE-2.4.7.
+
+The rules:
+  (1) The schema answers AU-3: its required fields include the event type, time, place,
+      source, outcome, and identity. Each class names its activity, each class field is
+      a field the schema defines, and the runtime baseline probe's actions are all in
+      the catalog.
+  (2) The schema's sourcetype, index, and time format are the ones Splunk's applications
+      source and the kestrel_parsing app use, and the library reads the schema rather
+      than a copy of it.
+  (3) Every first-party application in the inventory and every first-party application
+      the edge publishes has a coverage entry. An entry the edge publishes writes web and
+      security events, and an entry without web events says why.
+  (4) Every workflow belongs to an application that writes workflow events, passes
+      through initiation, approval, and completion, and uses only the schema's workflow
+      actions. Every application that writes workflow events has a workflow.
+  (5) Every API Management instance in the edge root is listed, its diagnostic samples
+      every call at the register's rate, and the gateway policy traces the calling
+      principal at a severity the diagnostic's verbosity keeps.
+  (6) Function apps are covered by the register's policy, which is in the resource
+      logging initiative and writes a table log-tables.yaml routes.
+  (7) ASP Section 3 names the schema and the coverage register.
+
+A root argument points the check at a copy of the repository, for the tests.
+Run from the repository root: python infra/logging/check.py [root]
+"""
+import json, os, re, sys
+
+import yaml
+
+ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+read = lambda *p: open(os.path.join(ROOT, *p), encoding='utf-8').read()  # noqa: E731
+load = lambda *p: yaml.safe_load(read(*p))  # noqa: E731
+schema = load('infra', 'logging', 'schema.yaml')
+cov = load('infra', 'logging', 'coverage.yaml')
+errors = []
+
+# (1) The schema.
+AU3 = {'class', 'action', 'time', 'app', 'host', 'src', 'result', 'user'}
+missing = AU3 - set(schema.get('required', {}))
+if missing:
+    errors.append(f'the schema does not require {", ".join(sorted(missing))}, so a record could miss an AU-3 element')
+fields = set(schema.get('required', {})) | set(schema.get('optional', {}))
+classes = schema.get('classes', {})
+for name, c in classes.items():
+    if not re.fullmatch(r'DE-2\.4\.\d', str(c.get('activity', ''))):
+        errors.append(f'class {name} names no Application/API Logging activity')
+    for f in (schema.get('class_fields') or {}).get(name, []):
+        if f not in fields:
+            errors.append(f'class {name} needs {f}, which the schema does not define')
+actions = {a for c in classes.values() for a in c.get('actions', [])}
+probe = read('infra', 'kubernetes', 'runtime-baseline', 'probe.py')
+probe_events = re.search(r"^EVENTS = \[(.*?)\]", probe, re.M)
+probe_events = set(re.findall(r"'([^']+)'", probe_events.group(1))) if probe_events else set()
+for a in set(schema.get('probe_actions', [])) | probe_events:
+    if a not in actions:
+        errors.append(f'the runtime baseline probe looks for action {a}, which no class defines')
+if set(schema.get('probe_actions', [])) != probe_events:
+    errors.append('probe_actions must match the runtime baseline probe\'s EVENTS')
+
+# (2) Splunk and the library.
+app_src = next((s for s in load('infra', 'splunk', 'sources.yaml')['sources'] if s['id'] == 'applications'), {})
+if app_src.get('index') != schema.get('index') or (app_src.get('parser') or {}).get('sourcetype') != schema.get('sourcetype'):
+    errors.append('the schema\'s index and sourcetype must be the applications source\'s')
+render = read('infra', 'splunk', 'render.py')
+fmt = re.search(r"'kestrel:app': \{[^}]*'TIME_FORMAT': '([^']+)'", render)
+if not fmt or fmt.group(1) != schema.get('time_format'):
+    errors.append('the schema\'s time format must be the one kestrel_parsing reads for kestrel:app')
+lib = cov.get('library', {})
+if not os.path.exists(os.path.join(ROOT, str(lib.get('module')))):
+    errors.append(f'the library module {lib.get("module")} does not exist')
+else:
+    code = read(lib['module'])
+    if "'schema.yaml'" not in code or "SCHEMA['sourcetype']" not in code or "SCHEMA['index']" not in code:
+        errors.append('the library must read schema.yaml and send its sourcetype and index')
+if not str(lib.get('package', '')).startswith('kestrel-'):
+    errors.append('the library is published under a reserved kestrel- name')
+
+# (3) Coverage.
+inv = load('infra', 'inventory', 'applications.yaml')['applications']
+edge_vars = read('infra', 'landing-zone', 'edge', 'kestrel.auto.tfvars')
+edge_apps = {m[1]: m[2] for m in re.finditer(r'^\s+([\w-]+)\s*=\s*\{([^\n]*)\}', edge_vars, re.M) if 'host =' in m[2]}
+own_edge = {k for k, v in edge_apps.items() if re.search(r'client_code\s*=\s*"(first-party|none)"', v)}
+apps = cov.get('applications') or {}
+by_inv = {a.get('inventory'): k for k, a in apps.items() if a.get('inventory')}
+by_edge = {a.get('edge'): k for k, a in apps.items() if a.get('edge')}
+for k, r in inv.items():
+    if r.get('origin') == 'first-party' and r.get('lifecycle') != 'retired' and k not in by_inv:
+        errors.append(f'first-party application {k} has no coverage entry')
+for k in sorted(own_edge):
+    if k not in by_edge:
+        errors.append(f'the edge publishes {k}, which has no coverage entry')
+for k, a in apps.items():
+    if a.get('inventory') and a['inventory'] not in inv:
+        errors.append(f'{k}: names inventory record {a["inventory"]}, which does not exist')
+    if a.get('edge') and a['edge'] not in edge_apps:
+        errors.append(f'{k}: names edge application {a["edge"]}, which the edge does not publish')
+    for c in a.get('classes') or []:
+        if c not in classes:
+            errors.append(f'{k}: writes class {c}, which the schema does not define')
+    if a.get('edge') and not {'web', 'security'} <= set(a.get('classes') or []):
+        errors.append(f'{k}: is published at the edge, so it writes web and security events')
+    if 'web' not in (a.get('classes') or []) and not a.get('no_interface'):
+        errors.append(f'{k}: writes no web events and does not say why')
+
+# (4) Workflows.
+wf = cov.get('workflows') or {}
+for k, w in wf.items():
+    owner = apps.get(w.get('application'), {})
+    if 'workflow' not in (owner.get('classes') or []):
+        errors.append(f'workflow {k}: its application {w.get("application")} does not write workflow events')
+    steps = set(w.get('steps') or [])
+    if steps - set(classes.get('workflow', {}).get('actions', [])):
+        errors.append(f'workflow {k}: uses steps the schema does not define')
+    if not {'initiated', 'approved', 'completed'} <= steps:
+        errors.append(f'workflow {k}: must record initiation, approval, and completion')
+for k, a in apps.items():
+    if 'workflow' in (a.get('classes') or []) and k not in {w.get('application') for w in wf.values()}:
+        errors.append(f'{k}: writes workflow events but has no workflow in the register')
+
+# (5) API gateways.
+apim_tf = read('infra', 'landing-zone', 'edge', 'api-management.tf')
+api = load('infra', 'network', 'api-protection.yaml')
+names = {api['gateway']['name']} if 'resource "azurerm_api_management" ' in apim_tf else set()
+if names != set(cov.get('gateways') or {}):
+    errors.append('every API Management instance in the edge root, and only those, is in the gateway list')
+for k, g in (cov.get('gateways') or {}).items():
+    diag = re.search(r'resource "azurerm_api_management_diagnostic" "\w+" \{(.*?)\n\}', apim_tf, re.S)
+    rate = re.search(r'sampling_percentage\s*=\s*(\d+)', diag.group(1)) if diag else None
+    verbosity = re.search(r'verbosity\s*=\s*"(\w+)"', diag.group(1)) if diag else None
+    if not rate or int(rate.group(1)) != g.get('sampling_percentage') or g.get('sampling_percentage') != 100:
+        errors.append(f'{k}: the diagnostic must sample every call')
+    policy = read('infra', 'landing-zone', 'edge', 'policies', 'global.xml.tftpl')
+    trace = re.search(r'<trace [^>]*severity="(\w+)"[^>]*>(.*?)</trace>', policy, re.S)
+    order = ['verbose', 'information', 'error']
+    if not trace or 'partner-nation' not in trace.group(2):
+        errors.append(f'{k}: the gateway policy must trace the calling principal')
+    elif not verbosity or order.index(trace.group(1)) < order.index(verbosity.group(1)):
+        errors.append(f'{k}: the trace\'s severity is below the diagnostic\'s verbosity, so it would not be logged')
+
+# (6) Function apps.
+sl = cov.get('serverless') or {}
+init = json.loads(read('infra', 'policy', 'azure', 'initiatives', 'kestrel-resource-logging.json'))
+if sl.get('policy') not in {r['policyDefinitionName'] for r in init['properties']['policyDefinitions']}:
+    errors.append(f'function app logging policy {sl.get("policy")} is not in the resource logging initiative')
+else:
+    d = json.loads(read('infra', 'policy', 'azure', 'definitions', sl['policy'] + '.json'))
+    if 'Microsoft.Web/sites' not in json.dumps(d['properties']['policyRule']['if']) or 'functionapp' not in json.dumps(d['properties']['policyRule']['if']):
+        errors.append(f'{sl["policy"]}: must target function apps')
+tables = load('infra', 'policy', 'azure', 'log-tables.yaml')['types'].get('microsoft.web/sites', {}).get('tables', {})
+if sl.get('table') not in tables.values():
+    errors.append(f'log-tables.yaml does not route {sl.get("table")} for function apps')
+
+# (7) The plan.
+asp = read('tools', 'github', 'wiki', 'Application-Security-Plan.md')
+sec3 = asp.split('## 3. ', 1)[-1].split('\n## 4. ', 1)[0]
+for f in ('infra/logging/schema.yaml', 'infra/logging/coverage.yaml'):
+    if f not in sec3:
+        errors.append(f'ASP Section 3 must name {f}')
+
+if errors:
+    print('\n'.join(errors))
+    sys.exit(1)
+print(f'Application logging: {len(classes)} event classes, {len(apps)} applications, {len(wf)} workflows, '
+      f'{len(cov.get("gateways") or {})} gateway, and function apps under {sl.get("policy")}')
