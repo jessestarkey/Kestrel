@@ -1,0 +1,21 @@
+# One command inspection tuning review. NE-2.11.4, under CMP Section 11.
+#
+# Copy this file to <year>-q<n>.yaml for each quarter, or to <year>-q<n>-<window>.yaml for
+# a review after a maintenance window that changed launch equipment. Fleet Operations and
+# the Security Team read every refused, tuned, and fallback session since the last review
+# in the ot-commands detections. They decide each command under tuning and each false
+# positive. A settled command's mode changes in ot-commands.yaml in the same merge request.
+# A review never adds a command to a role's allowed classes, which is a change under CMP
+# Section 2.
+quarter: 2029-Q1
+trigger: quarterly
+completed: DATE-PENDING
+performed_by: [Fleet Operations, Security Team]
+sessions_reviewed: The quarter's findings from infra/splunk/detections/ot-commands.yaml, by rule, station, and command
+under_tuning:
+  - app: klc-wind-limit-query
+    decision: allow           # allow as a settled command of its class, or refuse
+    reason: What the review saw of the command's use, and why
+false_positives: []
+pattern_fixes: []
+fallback_sessions: []

@@ -1,5 +1,6 @@
 # The ground segment firewalls' conduit rules, applied through the IT/OT DMZ's Panorama.
-# NE-1.6.3, under CMP Section 8.
+# NE-1.6.3, under CMP Section 8. The C2 rule carries the command inspection of
+# ../ot-commands.yaml, NE-2.11.1 to NE-2.11.3.
 #
 # Everything here comes from ../ot-zones.yaml, which check_ot_zones.py tests. One device
 # group serves every operating site, since each site has the same zones. A rule names an
@@ -33,6 +34,9 @@ locals {
     flows    = try(r.flows, [])
     disabled = !try(c.active, true)
     dmz      = try(r.dmz_component, null)
+    src      = []
+    action   = "allow"
+    schedule = try(r.schedule, null)
   }]])
 
   # The relays that take the firewalls' logs over F22, two hosts in their range.
@@ -40,6 +44,47 @@ locals {
   relays      = [cidrhost(local.relay_range, 4), cidrhost(local.relay_range, 5)]
   syslog_port = 6514
   log_types   = ["traffic", "threat", "url", "data", "auth"]
+
+  # NE-2.11.1 to NE-2.11.3. The launch and recovery command set, from ../ot-commands.yaml.
+  # Each command is a child application of the protocol's parent, matched on its opcode.
+  cmd      = yamldecode(file("${path.module}/../ot-commands.yaml"))
+  proto    = local.cmd.protocol
+  c2       = local.proto.conduit_rule
+  cmd_apps = [for c in local.cmd.commands : c.app]
+  patterns = merge({ (local.proto.parent) = local.proto.parent_pattern }, {
+    for c in local.cmd.commands : c.app => format("KLRC\\x01 %s %s\\x", substr(c.opcode, 0, 2), substr(c.opcode, 2, 2))
+  })
+  # Each role's settled commands, its maintenance commands, and the commands under tuning.
+  role_apps  = { for k, r in local.cmd.roles : k => [for c in local.cmd.commands : c.app if contains(r.allowed, c.class) && c.mode == "block"] }
+  role_maint = { for k, r in local.cmd.roles : k => [for c in local.cmd.commands : c.app if contains(r.maintenance, c.class) && c.mode == "block"] }
+  detect     = [for c in local.cmd.commands : c.app if c.mode == "detect"]
+  # Each role's block of every site's stations zone.
+  role_addresses = merge([for s in local.m.sites : {
+    for k, r in local.cmd.roles : "${s.id}-stations-${k}" => cidrsubnet(cidrsubnet(s.range, 4, local.m.zones.stations.octet), 5, r.block)
+  }]...)
+  role_names = { for k, r in local.cmd.roles : k => [for s in local.m.sites : "${s.id}-stations-${k}"] }
+
+  # The C2 rule from the model becomes one allow rule per role, the scheduled maintenance
+  # rule, the tuning rule, the deny for every other command, and the fallback that admits
+  # only unidentified traffic on the launcher's port when inspection fails.
+  c2_base = one([for r in local.conduit_rules : r if r.name == local.c2])
+  c2_rules = concat(
+    [for k, apps in local.role_apps : merge(local.c2_base, {
+      name = k == "operational" ? local.c2 : "${local.c2}-${k}", apps = concat([local.proto.parent], apps), src = local.role_names[k]
+    })],
+    [for k, apps in local.role_maint : merge(local.c2_base, {
+      name = "${local.c2}-maintenance", apps = apps, src = local.role_names[k], schedule = local.cmd.maintenance_schedule
+    }) if length(apps) > 0],
+    [for x in [1] : merge(local.c2_base, { name = "${local.c2}-tuning", apps = local.detect }) if length(local.detect) > 0],
+    [merge(local.c2_base, { name = "${local.c2}-unapproved", apps = local.cmd_apps, action = "deny" })],
+    [merge(local.c2_base, {
+      name = "${local.c2}-fallback", apps = ["unknown-tcp"], services = [local.proto.service], src = local.role_names["operational"]
+    })]
+  )
+  rules = flatten([for r in local.conduit_rules : concat(
+    [for x in local.c2_rules : x if r.name == local.c2],
+    [for x in [r] : x if r.name != local.c2]
+  )])
 }
 
 resource "panos_device_group" "ground_segment" {
@@ -96,23 +141,90 @@ resource "panos_log_forwarding_profile" "relays" {
   depends_on = [panos_device_group.ground_segment]
 }
 
+# The maintenance window a scheduled rule names, from the zone model.
+resource "panos_schedule" "ot" {
+  for_each      = local.m.schedules
+  location      = local.where
+  name          = each.key
+  schedule_type = { recurring = { weekly = each.value.weekly } }
+  depends_on    = [panos_device_group.ground_segment]
+}
+
+# NE-2.11.1. Each station role's block of the stations zone, at every site.
+resource "panos_addresses" "station_roles" {
+  location   = local.where
+  addresses  = { for k, v in local.role_addresses : k => { ip_netmask = v } }
+  depends_on = [panos_device_group.ground_segment]
+}
+
+# NE-2.11.2. The launch and recovery protocol and each of its commands, as custom
+# applications. A child is matched on its opcode in the session's request payload.
+resource "panos_application" "launch_control" {
+  for_each    = local.patterns
+  location    = local.where
+  name        = each.key
+  description = each.key == local.proto.parent ? "Launch and recovery protocol session open and keepalive" : one([for c in local.cmd.commands : "${c.class}: ${c.does}" if c.app == each.key])
+  category    = "business-systems"
+  subcategory = "ics-protocols"
+  technology  = "client-server"
+  risk        = contains([for c in local.cmd.commands : c.app if contains(["maintenance", "prohibited"], c.class)], each.key) ? 5 : 3
+  parent_app  = each.key == local.proto.parent ? null : local.proto.parent
+  default     = { port = ["${local.proto.transport}/${local.proto.port}"] }
+  signature = [{
+    name       = "${each.key}-opcode"
+    scope      = "transaction"
+    order_free = false
+    and_condition = [{
+      name         = "header-and-opcode"
+      or_condition = [{ name = "match", operator = { pattern_match = { context = local.proto.context, pattern = each.value } } }]
+    }]
+  }]
+  depends_on = [panos_device_group.ground_segment]
+}
+
+# The launcher's port, which only the fallback rule names.
+resource "panos_service" "launch_control" {
+  location   = local.where
+  name       = local.proto.service
+  protocol   = { (local.proto.transport) = { destination_port = tostring(local.proto.port) } }
+  depends_on = [panos_device_group.ground_segment]
+}
+
 resource "panos_security_policy" "conduits" {
   location = { device_group = { name = local.group, rulebase = "pre-rulebase" } }
-  rules = concat([for r in local.conduit_rules : {
+  rules = concat([for r in local.rules : {
     name                  = r.name
     description           = "Conduit ${r.conduit}${length(r.flows) > 0 ? ", carries ${join(", ", r.flows)}" : ""}"
     source_zones          = r.from
     destination_zones     = r.to
-    source_addresses      = contains(r.from, "it-ot-dmz") ? [r.dmz] : ["any"]
+    source_addresses      = contains(r.from, "it-ot-dmz") ? [r.dmz] : (length(r.src) > 0 ? r.src : ["any"])
     destination_addresses = contains(r.to, "it-ot-dmz") ? [r.dmz] : ["any"]
     applications          = r.apps
     services              = r.services
     category              = ["any"]
-    action                = "allow"
+    action                = r.action
+    schedule              = r.schedule
     disabled              = r.disabled
     log_end               = true
     log_setting           = panos_log_forwarding_profile.relays.name
     }], [{
+    # NE-2.11.1. Control traffic is never legitimate toward the DMZ, so it is refused by
+    # name, which lets its detection tell it apart from other denied sessions.
+    name                  = "deny-control-system-to-dmz"
+    description           = "Deny control system applications toward the IT/OT DMZ"
+    source_zones          = [for z, v in local.m.zones : z if !try(v.reserved, false)]
+    destination_zones     = ["it-ot-dmz"]
+    source_addresses      = ["any"]
+    destination_addresses = ["any"]
+    applications          = concat(keys(local.m.applications.control_system), local.cmd_apps)
+    services              = ["any"]
+    category              = ["any"]
+    action                = "deny"
+    schedule              = null
+    disabled              = false
+    log_end               = true
+    log_setting           = panos_log_forwarding_profile.relays.name
+    }, {
     name                  = "deny-everything-else"
     description           = "Deny"
     source_zones          = ["any"]
@@ -123,9 +235,10 @@ resource "panos_security_policy" "conduits" {
     services              = ["any"]
     category              = ["any"]
     action                = "deny"
+    schedule              = null
     disabled              = false
     log_end               = true
     log_setting           = panos_log_forwarding_profile.relays.name
   }])
-  depends_on = [panos_addresses.ground_segment, panos_service.syslog_tls]
+  depends_on = [panos_addresses.ground_segment, panos_addresses.station_roles, panos_service.syslog_tls, panos_service.launch_control, panos_application.launch_control, panos_schedule.ot]
 }

@@ -679,6 +679,20 @@ sources:
     gb_per_day: 5
     status: Waits on the fleet, which integrates in Phase 3
 
+  # Each station's link health records, written when a datalink indicator crosses its
+  # threshold in infra/network/datalinks.yaml. NE-2.8.3. The record format is the
+  # manufacturer's, delivered under NE-2.8.3, and carries no CIM fields.
+  - id: station-link-health
+    outcome: NE-2.8
+    what: Each ground control station's datalink health records, with the station, the aircraft's tail number, the link, and every indicator's value
+    collected_at: data_center
+    transport: Syslog over TLS from each station to the IT/OT DMZ's log relays over F22, then the relays' forwarding to the heavy forwarders over F10
+    index: ot
+    parser: { kind: kestrel-app, sourcetype: "kestrel:station:link" }
+    no_cim: Link health is RF measurement, which no CIM data model describes, so the datalink detections search the index directly
+    gb_per_day: 1
+    status: Waits on the fleet, which integrates in Phase 3
+
   # The ground segment firewalls, whose logs leave each site only through the IT/OT DMZ's
   # relays. NE-1.6.5.
   - id: ground-segment-firewalls

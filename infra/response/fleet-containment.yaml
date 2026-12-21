@@ -1,0 +1,101 @@
+# Containment of fleet and ground segment assets, with a person in the loop. RS-3.3.1 and
+# RS-3.3.2, under IRP Section 5.
+#
+# No playbook touches a fleet asset. Fleet Operations takes every action here by hand,
+# using the manual runbook (fleet-runbook.yaml). This file rates each action by what it
+# would do to a flight, and records who must agree before it is taken. The rating depends
+# on one state: whether an aircraft under the asset's control is airborne. IRP Section 5's
+# fleet table is rendered from it, and check_fleet_containment.py holds the two together.
+#
+# A rating is one of three:
+#   prohibited           Never taken in this state. The runbook's procedure first brings
+#                        the asset to a state where the action is allowed.
+#   operations-approval  Taken only after the operations lead or the shift lead at that
+#                        site agrees, through the routing below.
+#   fleet-operations     Fleet Operations may take it at the incident lead's direction,
+#                        without operations approval.
+# No action is ever unattended.
+#
+# NOTIONAL: KESTREL is fictional. The ratings follow the zone model's consequences and the
+# CCSD's tailoring action 2, which sets the airborne window.
+
+reviewed: DATE-PENDING
+reviewed_by: [Fleet Operations' operations lead, Kendra Voss]
+review_cadence: Periodic (Annual)
+
+# RS-3.3.1. Each asset, the device classes in infra/identity/ot-devices.yaml it covers, the
+# consequence of containing it, its rating in each state, and the runbook procedure.
+# An asset or class with no entry is rated by the default below.
+assets:
+  - row: Ground control station
+    classes: [Ground control stations]
+    consequence: Isolating a station in flight takes away its aircraft's commands until another station takes control or the lost-link procedure lands it
+    airborne: prohibited
+    ground: operations-approval
+    procedure: MC-1
+  - row: Launch and recovery equipment
+    classes: [Launch and recovery equipment]
+    consequence: Isolating the launcher during a recovery can lose the aircraft on capture
+    airborne: prohibited
+    ground: operations-approval
+    procedure: MC-2
+  - row: Datalink
+    classes: [Command and payload datalinks]
+    consequence: Cutting a ground data terminal in flight drops the aircraft into its lost-link procedure
+    airborne: prohibited
+    ground: operations-approval
+    procedure: MC-3
+  - row: Aircraft
+    classes: [Aircraft]
+    consequence: An airborne aircraft cannot be isolated at all, only grounded at its next landing
+    airborne: prohibited
+    ground: operations-approval
+    procedure: MC-4
+  - row: Ground segment network switch port
+    classes: [Ground segment network]
+    consequence: Shutting the wrong port can cut a station from its datalink in flight
+    airborne: operations-approval
+    ground: fleet-operations
+    procedure: MC-5
+  - row: Ground segment firewall rule change
+    classes: [Ground segment firewall]
+    consequence: A wrong deny rule can cut a conduit a flight needs
+    airborne: operations-approval
+    ground: operations-approval
+    procedure: MC-6
+  - row: An operating site's conduit, cut at the data center side
+    classes: []
+    consequence: The site keeps flying on its own services, but queued flight plans on F34 are held and OT monitoring goes blind
+    airborne: operations-approval
+    ground: fleet-operations
+    limit_hours: 4
+    procedure: MC-7
+  - row: Operating site services
+    classes: [Operating site services]
+    consequence: Each service runs as a pair or with holdover, so one appliance can go while the other serves
+    airborne: operations-approval
+    ground: fleet-operations
+    procedure: MC-8
+
+# An asset whose class cannot be established is treated as needing approval in every
+# state, never as free to contain.
+default: operations-approval
+
+# RS-3.3.2. How an approval request reaches the people who hold the process at that
+# moment, and what happens when nobody answers.
+routing:
+  approvers: [The operations lead, The shift lead at that site]
+  request_carries: [the incident record, the asset, the action requested, the runbook procedure, whether an aircraft under its control is airborne]
+  path:
+    - The incident lead calls the site's operations cell on its recorded operations line, which the shift lead staffs whenever an aircraft is airborne
+    - The same request is posted to the fleet operations watch, which the operations console shows, so the shift lead reads it in writing
+    - The operations lead is paged at the same time, and either approver may answer
+  answer_within_minutes: 10
+  no_answer: The action stays held, and the incident lead escalates to the operations lead's chain
+  escalation: [The Fleet Operations lead, Dana Whitfield, the PM]
+  recorded: The incident lead records the approver, the answer, and the time on the incident record before any step runs
+
+# Cutting a conduit blinds the site's OT monitoring, so it is limited in time.
+conduit_cut:
+  renewed_by: [The operations lead, The ISSM]
+  queued_plans: The operations lead must concur while a flight plan is queued on F34

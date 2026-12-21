@@ -124,6 +124,10 @@ sources:
     zone: utc
     granularity: subsecond
     confirm: Guardian's syslog and the stations' log formats, when the fleet integrates in Phase 3
+  station-link-health:
+    zone: utc
+    granularity: subsecond
+    confirm: The stations' link health record format, delivered under NE-2.8.3, when the fleet integrates in Phase 3
   ground-segment-firewalls:
     zone: normalized
     normalize: ["pan:firewall"]

@@ -34,7 +34,7 @@ CASES = {
     'a severity with no playbook': ('automation.yaml', '    severities: [low, informational]\n', '    severities: [low]\n'),
     'a severity with two playbooks': ('automation.yaml', '    severities: [medium]\n', '    severities: [medium, high]\n'),
     'a fleet index left to automation': ('automation.yaml', '  indexes: [ot]\n', '  indexes: []\n'),
-    'a fleet detection sent to SOAR': ('automation.yaml', '  files: [ot-authentication.yaml, ot-conduits.yaml, ot-device-identity.yaml]\n', '  files: [ot-conduits.yaml, ot-device-identity.yaml]\n'),
+    'a fleet detection sent to SOAR': ('automation.yaml', '  files: [ot-authentication.yaml, ', '  files: ['),
     'a rendered detection with no SOAR action': ('savedsearches.conf', 'action.sendtophantom = 1\n', 'action.sendtophantom = 0\n'),
     'an IRP whose enrichment row needs approval': ('irp.md', '| Enrich an alert, open a ticket, or send a notification | None | Unattended |', '| Enrich an alert, open a ticket, or send a notification | None | Security Team approval in the playbook |'),
 }

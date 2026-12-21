@@ -405,6 +405,8 @@ def render():
              # The release jobs' DLP decisions and the encryption scan's results. DA-1.5.3 and DA-2.1.3.
              'kestrel:dlp:decision': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
              'kestrel:encryption:scan': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
+             # The stations' datalink health records. NE-2.8.3.
+             'kestrel:station:link': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%S.%3NZ'},
              'nshield:audit': {'SHOULD_LINEMERGE': 'false'},
              # Artifactory's webhook events. DE-2.3.3. The payload carries no time, so each
              # record takes the time the collector receives it.

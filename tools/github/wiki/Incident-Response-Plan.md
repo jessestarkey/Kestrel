@@ -234,7 +234,7 @@ Each entry carries the hash of the entry before it, so an edited, removed, or re
 
 ## 5. Containment Authorities
 
-*Traces to DI-5.5.3 to DI-5.5.5, NE-2.7.8, RS-3.1.3, RS-3.3.1, and RS-3.3.2.*
+*Traces to DI-5.5.3 to DI-5.5.5, NE-2.7.8, RS-3.1.3, and RS-3.3.1 to RS-3.3.3.*
 
 **Before an analyst reads a finding.** *Traces to DE-3.1.4.* Every finding Splunk Enterprise Security raises goes to Splunk SOAR. The triage playbook for the finding's severity may enrich, tag, open a triage request, join a repeat to the first finding, and page the on-call analyst. Those actions change no system, so they run under the first row below. The [automation register](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/automation.yaml) lists them, and a check holds every detection to it. Fleet and ground segment findings take no automated action at all.
 
@@ -285,6 +285,15 @@ A device with no tag lands in Ungrouped devices, which is treated as Tier 0 unti
 | lb-hub-firewalls | Prohibited | The ISSM, with the Platform Team lead | Add a deny rule for the offending flow to the shared rule base through an emergency change |
 | vm-hub-fw1 | Prohibited | The ISSM, with the Platform Team lead | Add a deny rule for the offending flow to the shared rule base through an emergency change, or drain the firewall from the load balancer if it is itself compromised |
 | vm-hub-fw2 | Prohibited | The ISSM, with the Platform Team lead | Add a deny rule for the offending flow to the shared rule base through an emergency change, or drain the firewall from the load balancer if it is itself compromised |
+| spare-aircraft-01 | Prohibited | The operations lead or the shift lead at that site | Fleet Operations runs procedure MC-4 of the manual containment runbook, under the airborne rule in IRP Section 5 |
+| spare-gcs-01 | Prohibited | The operations lead or the shift lead at that site | Fleet Operations runs procedure MC-1 of the manual containment runbook, under the airborne rule in IRP Section 5 |
+| spare-lre-01 | Prohibited | The operations lead or the shift lead at that site | Fleet Operations runs procedure MC-2 of the manual containment runbook, under the airborne rule in IRP Section 5 |
+| spare-gdt-01 | Prohibited | The operations lead or the shift lead at that site | Fleet Operations runs procedure MC-3 of the manual containment runbook, under the airborne rule in IRP Section 5 |
+| bench-sw-01 | Prohibited | The operations lead or the shift lead at that site | Fleet Operations runs procedure MC-5 of the manual containment runbook, under the airborne rule in IRP Section 5 |
+| bench-gsfw-01 | Prohibited | The operations lead or the shift lead at that site | Fleet Operations runs procedure MC-6 of the manual containment runbook, under the airborne rule in IRP Section 5 |
+| gs-spares-nios-01 | Prohibited | The operations lead or the shift lead at that site | Fleet Operations runs procedure MC-8 of the manual containment runbook, under the airborne rule in IRP Section 5 |
+| gs-spares-nios-02 | Prohibited | The operations lead or the shift lead at that site | Fleet Operations runs procedure MC-8 of the manual containment runbook, under the airborne rule in IRP Section 5 |
+| gs-bench-guardian-01 | Prohibited | The operations lead or the shift lead at that site | Fleet Operations runs procedure MC-8 of the manual containment runbook, under the airborne rule in IRP Section 5 |
 
 **Ending remote sessions.** The Security Team can end any remote session within 15 minutes of deciding to. The ISSO on call or the ISSM approves, under the same timings as a playbook approval. A Platform Cloud Administrator then activates Contributor on the VDI spoke through PIM and runs [`end_sessions.py`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/end_sessions.py) from a privileged access workstation. It works in two ways:
 
@@ -293,20 +302,28 @@ A device with no tag lands in Ungrouped devices, which is treated as Tier 0 unti
 
 Each run names its incident record, and its record of every call goes into that record. The proxy path ends when the account's sessions are revoked in Entra ID, through the account playbook above, so the account is also stopped from signing in again. Splunk SOAR takes over the desktop steps once its roles are defined in Phase 2. The Platform Team and the Security Team exercise the capability once a year, on a test account and the developer pool outside working hours.
 
-**Fleet and ground segment actions.** No playbook touches fleet systems or an operating site's admission control. Fleet Operations runs every fleet action by hand, using the Pre-Approved Manual Containment Runbook.
+**Fleet and ground segment actions.** *Traces to RS-3.3.1 to RS-3.3.3.* No playbook touches fleet systems or an operating site's admission control. Every fleet device is listed above as prohibited, so the SOAR guard refuses it. Fleet Operations runs every fleet action by hand, using the [Pre-Approved Manual Containment Runbook](https://github.com/jessestarkey/Kestrel/blob/main/infra/response/fleet-runbook.yaml). The [fleet containment ratings](https://github.com/jessestarkey/Kestrel/blob/main/infra/response/fleet-containment.yaml) rate each action by what it would do to a flight, in two states. An asset whose class cannot be established needs operations approval in both.
 
 | Asset | While an aircraft under its control is airborne | On the ground |
 |---|---|---|
 | Ground control station | Prohibited | Operations approval |
 | Launch and recovery equipment | Prohibited | Operations approval |
 | Datalink | Prohibited | Operations approval |
+| Aircraft | Prohibited | Operations approval |
+| Ground segment network switch port | Operations approval | Fleet Operations may act |
 | Ground segment firewall rule change | Operations approval | Operations approval |
 | An operating site's conduit, cut at the data center side | Operations approval, limited to 4 hours | Fleet Operations may act, limited to 4 hours |
 | Operating site services | Operations approval | Fleet Operations may act |
 
-An operations approval comes from the operations lead or the shift lead at that site. The request carries the incident record and the action requested. If no one answers within 10 minutes, the action stays held. The incident lead then escalates to the operations lead's chain. Nothing runs without an answer.
+An operations approval comes from the operations lead or the shift lead at that site, since they hold the flight at that moment. The request carries the incident record, the action requested, its runbook procedure, and whether an aircraft is airborne. It reaches them three ways at once:
 
-Cutting a conduit holds any flight plan queued on F34, so it needs the operations lead's concurrence while a plan is pending. It also blinds OT monitoring at that site. After 4 hours the operations lead and the ISSM must renew the cut, or Fleet Operations restores the conduit. Before a station is isolated, the manual runbook recovers its airborne aircraft safely. The aircraft's lost-link procedure is the fallback if a station is lost in flight.
+- The incident lead calls the site's operations cell on its recorded operations line, which the shift lead staffs whenever an aircraft is airborne.
+- The request is posted to the fleet operations watch, which the operations console shows.
+- The operations lead is paged.
+
+If no one answers within 10 minutes, the action stays held. The incident lead then escalates to the Fleet Operations lead, and then to the PM. Nothing runs without an answer, and the answer is recorded on the incident record before any step runs.
+
+Cutting a conduit holds any flight plan queued on F34, so it needs the operations lead's concurrence while a plan is pending. It also blinds OT monitoring at that site. After 4 hours the operations lead and the ISSM must renew the cut, or Fleet Operations restores the conduit. Before a station is isolated, the manual runbook recovers its airborne aircraft safely. The aircraft's lost-link procedure is the fallback if a station is lost in flight. Each runbook step names the safe state it needs, and each procedure names the degraded mode the site runs in. The operations lead pre-approved every procedure, and they are rehearsed only by discussion or on the simulator.
 
 ---
 
@@ -392,7 +409,7 @@ Each runbook is versioned against the IRP version it was last reviewed with, and
 
 **AI/ML Incident Runbooks** *(RS-1.1.3)*: One runbook for each AI incident type in Section 2, including a lost aircraft. Each names the detection that raises it and its model action, such as a rollback, withdrawing a model version, or suspending an agent's identity. Each starts by finding every deployment of the affected version. The ML Team wrote them, with Fleet Operations for the aircraft runbooks.
 
-**Pre-Approved Manual Containment Runbook** *(RS-3.3.3)*: The manual isolation steps for each asset type in the ground segment. It covers the safe state each step needs and the safe recovery of airborne aircraft before a station is isolated. Fleet Operations writes it before the fleet integrates in Phase 3.
+**Pre-Approved Manual Containment Runbook** *(RS-3.3.3)*: The manual isolation steps for each asset type in the ground segment, in [`fleet-runbook.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/response/fleet-runbook.yaml). It covers the safe state each step needs and the safe recovery of airborne aircraft before a station is isolated. Fleet Operations wrote it in Phase 2, and the operations lead pre-approved it.
 
 ---
 

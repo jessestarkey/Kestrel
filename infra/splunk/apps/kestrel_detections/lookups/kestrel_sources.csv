@@ -47,5 +47,6 @@ network-sensors,corelight,(any),35,configured
 dns,dns,infoblox:port,15,configured
 alternate-site,os,(any),15,configured
 ground-segment,ot,(any),5,"Waits on the fleet, which integrates in Phase 3"
+station-link-health,ot,kestrel:station:link,1,"Waits on the fleet, which integrates in Phase 3"
 ground-segment-firewalls,pan,(any),3,"Waits on each site's firewall, which takes the conduit rules when the fleet integrates in Phase 3"
 platform-alerts,alerts,(any),2,configured

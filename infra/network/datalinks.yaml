@@ -1,0 +1,105 @@
+# KESTREL's aircraft datalinks and how each is protected. NE-2.8.1 to NE-2.8.3, under KMP
+# Section 3 and CMP Section 8.
+#
+# The datalinks are KESTREL's equivalent of a TT&C link, so CCSDS SDLS does not apply. The
+# datalink crypto modules in each aircraft and each station provide the protection SDLS
+# would: every frame is encrypted and authenticated, and the command uplink also refuses a
+# replayed frame. Keys are generated in the nShield HSMs under the datalink card set and
+# carried to the modules by key loader, so no key ever exists in the cloud. The module
+# manufacturer's delivery (evidence/NE-2.8.1/delivery-datalink-crypto.md) sets the
+# algorithms and frame protection below. check_datalinks.py holds this file to the zone
+# model, the module inventory, the KMP, the security world, and the link detections.
+#
+# NOTIONAL: KESTREL is fictional. The frame fields, counters, and thresholds stand in for
+# what the manufacturer's documents define, which the program holds and this repository
+# does not.
+
+module: datalink-crypto
+
+# The algorithms every link uses, all in the CNSA suite CNSSP 15 requires. The keys are
+# symmetric and pre-placed, so the links rely on no public-key algorithm that a quantum
+# computer would threaten.
+algorithms:
+  encryption: AES-256-GCM
+  key_wrap: AES-256 key wrap
+  integrity: AES-256-GCM tag, 128 bits
+
+# Each link. Every frame is encrypted and carries a GCM tag under the link's traffic key,
+# which only the aircraft and KESTREL's stations hold, so a valid tag proves the frame came
+# from a keyed KESTREL party and was not altered. The receiver drops any frame whose tag
+# fails and counts it.
+links:
+  - id: command-uplink
+    flow: F1
+    conduit_rule: c1-command-uplink
+    application: kestrel-uas-command
+    direction: Station to aircraft
+    confidentiality: true
+    origin_authentication: true
+    integrity: true
+    replay:
+      counter: 64-bit frame counter, sent in the clear and bound into the GCM tag
+      rule: The aircraft accepts a frame only if its counter is above the highest it has accepted in the current key epoch, so a captured command never executes twice
+      window: 0
+      epoch: A new traffic key starts a new epoch, and the aircraft refuses any frame from an earlier epoch
+    activity: NE-2.8.1
+  - id: telemetry-downlink
+    flow: F2
+    conduit_rule: c1-telemetry-downlink
+    application: kestrel-uas-telemetry
+    direction: Aircraft to station
+    confidentiality: true
+    origin_authentication: true
+    integrity: true
+    replay:
+      counter: 64-bit frame counter, as the uplink
+      rule: The station accepts a frame within a 64-frame window of the highest it has accepted, since live video tolerates reordering, and flags any frame repeated or older than the window
+      window: 64
+      epoch: As the uplink
+    activity: NE-2.8.2
+
+# The key classes the links use, as KMP Section 3 rotates them, and the card set that
+# guards their generation in the security world.
+keys:
+  card_set: datalink
+  classes:
+    - { name: Datalink traffic keys, scope: One key per aircraft and link direction, shared with every station at that aircraft's operating site }
+    - { name: Datalink key-encryption keys, scope: One per crypto module, wrapping the traffic keys a key loader fills }
+
+# NE-2.8.1 and NE-2.8.2. The cases Fleet Operations runs on the spares bench and the
+# simulator in Phase 2, before any aircraft carries mission data. Each names the property
+# it proves and the result a protected link must give. result is filled from the bench
+# record when the case is run.
+bench:
+  devices: [spare-aircraft-01, spare-gcs-01, spare-gdt-01]
+  simulator: The manufacturer's flight simulator, connected to the spare station
+  cases:
+    - { id: DL-01, link: command-uplink, property: origin_authentication, does: Send a command from the spare station holding the current traffic key, expect: The aircraft executes it once, result: DATE-PENDING }
+    - { id: DL-02, link: command-uplink, property: replay, does: Capture a command frame off the air and transmit it again from a test transmitter, expect: The aircraft refuses it and counts a replay rejection, result: DATE-PENDING }
+    - { id: DL-03, link: command-uplink, property: integrity, does: Flip one bit in a captured command frame and transmit it, expect: The aircraft refuses it and counts an authentication failure, result: DATE-PENDING }
+    - { id: DL-04, link: command-uplink, property: origin_authentication, does: Send a command from a station keyed with a superseded traffic key, expect: The aircraft refuses every frame from the old epoch, result: DATE-PENDING }
+    - { id: DL-05, link: command-uplink, property: confidentiality, does: Record the uplink and search it for the plaintext command fields, expect: No plaintext field appears, result: DATE-PENDING }
+    - { id: DL-06, link: telemetry-downlink, property: integrity, does: Alter a telemetry frame in transit with the test transmitter, expect: The station drops it and counts an authentication failure, result: DATE-PENDING }
+    - { id: DL-07, link: telemetry-downlink, property: replay, does: Replay a recorded telemetry burst older than the window, expect: The station drops it and flags a replay, result: DATE-PENDING }
+    - { id: DL-08, link: telemetry-downlink, property: origin_authentication, does: Transmit telemetry from a second spare aircraft keyed for another site, expect: The station drops every frame, result: DATE-PENDING }
+    - { id: DL-09, link: telemetry-downlink, property: confidentiality, does: Record the downlink and search it for the plaintext position and video fields, expect: No plaintext field appears, result: DATE-PENDING }
+    - { id: DL-10, link: both, property: link_anomaly, does: Raise noise on the bench attenuator until carrier lock drops, expect: The station alarms and writes a link health record for every indicator crossed, result: DATE-PENDING }
+
+# NE-2.8.3. The link health indicators each station reports, with the threshold at which
+# it alarms on the operator console and writes a link health record. The detection raises
+# the same records to the Security Team. An authentication or replay rejection alarms at
+# the first one, since the link's error coding drops a noise-damaged frame before its tag
+# is checked.
+monitoring:
+  source: station-link-health
+  detection: infra/splunk/detections/datalink-links.yaml
+  indicators:
+    - { field: carrier_lock_lost_s, means: Seconds without carrier lock, threshold: 5, signals: Jamming or loss of line of sight }
+    - { field: bit_error_rate, means: Bit error rate over 10 seconds, threshold: 1.0e-5, signals: Jamming or interference }
+    - { field: snr_drop_db, means: Drop in signal-to-noise ratio below the 60-second baseline, threshold: 10, signals: Jamming or a stronger competing signal }
+    - { field: frame_reject_pct, means: Share of frames failing decoding over 60 seconds, threshold: 2, signals: Interference or a malformed injection }
+    - { field: auth_failures, means: Frames whose GCM tag failed, threshold: 1, signals: Spoofing or tampering }
+    - { field: replay_rejects, means: Frames refused as replays, threshold: 1, signals: A replay attempt }
+  # Thresholds are set on the bench in Phase 2 and tuned against each site's own RF
+  # environment when the fleet integrates.
+  tuned_by: Fleet Operations, with the Security Team
