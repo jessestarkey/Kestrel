@@ -1,0 +1,98 @@
+# KESTREL's secure baselines for OT and legacy devices. DI-3.5.1 to DI-3.5.3, under CMP
+# Section 4.
+#
+# Every connected OT device class in the OT device register takes one of three baselines.
+# A class that can be configured directly takes its manufacturer's own hardening guide,
+# since a generic benchmark could disable a function a flight depends on. A Windows-based
+# station also takes the DISA STIG wherever the manufacturer documents no conflict. A
+# class that cannot be hardened at all takes the compensating control baseline below,
+# which surrounds the device instead. Each device model also has an approved firmware
+# version, the target OT patching works toward and drift detection checks against.
+# check_ot_baselines.py holds this file to the OT device register, the zone model, the
+# passive sensors, the network device baselines, the license register, and the CMP.
+#
+# NOTIONAL: KESTREL is fictional. Model names, guide titles, and firmware versions are
+# invented and stand in for the manufacturer's documents, which the program holds.
+
+# DI-3.5.1. Where each guide and firmware list comes from.
+source: evidence/DI-3.5.1/delivery-hardening-guides.md
+
+# DI-3.5.1 and DI-3.5.2. One entry per OT device class. kind is vendor-guide, the
+# manufacturer's guide alone, vendor-guide-and-stig for a Windows-based station, network
+# for a class the network device baselines already hold, or compensating.
+classes:
+  - class: Aircraft
+    kind: vendor-guide
+    guide: { title: Air Vehicle Security Configuration Guide, revision: C }
+    configured_in: A maintenance window, with the manufacturer's loading tool
+  - class: Ground control stations
+    kind: vendor-guide-and-stig
+    guide: { title: Ground Control Station Hardening Guide, revision: B }
+    stig: { name: The DISA Windows STIG for the station's Windows release, conflicts: The manufacturer's conflict list in its guide, each one recorded as a deviation under CMP Section 4 }
+    allow_listing: Windows Defender Application Control in enforced mode, from the policy the manufacturer's guide supplies
+    anti_malware: Microsoft Defender Antivirus with the manufacturer's exclusions, updated in each maintenance window
+    configured_in: A maintenance window, through the brokered maintenance path
+  - class: Launch and recovery equipment
+    kind: vendor-guide
+    guide: { title: Launch and Recovery Controller Configuration Guide, revision: A }
+    configured_in: A maintenance window, at the controller's maintenance port
+  - class: Command and payload datalinks
+    kind: vendor-guide
+    guide: { title: Ground Data Terminal Security Configuration Guide, revision: B }
+    configured_in: A maintenance window, from the site's maintenance console
+  - class: Ground segment network
+    kind: network
+    held_by: ground-segment-switches
+  - class: Ground segment firewall
+    kind: network
+    held_by: palo-alto-firewalls
+  - class: Operating site services
+    kind: vendor-guide
+    guide: { title: Each appliance manufacturer's hardening guide, with its DISA STIG where one exists, revision: As each appliance's model is fixed }
+    configured_in: A maintenance window, from the site's maintenance console
+  - class: Payload processing workstation
+    kind: compensating
+    why: Payload Vendor A certifies its conversion software only on the workstation's current operating system, which cannot reach a current baseline
+    connected_only_if: The AO re-dates CCSD tailoring action 3
+
+# DI-3.5.2. The compensating control baseline. Each control stands in for part of the
+# device-level baseline the device cannot hold, and all of them must be in place before a
+# device under this baseline connects.
+compensating:
+  controls:
+    - id: zone-isolation
+      what: The device sits alone in its own zone, which holds no other device class
+      ref: { zone: payload-workstation }
+    - id: conduit-only
+      what: Its only paths are the conduits the zone model names for its zone, each carrying one application
+      ref: { conduits: [C4, C6] }
+    - id: passive-monitoring
+      what: The site's Guardian sensor watches the zone from the day it connects, and its learned profile is approved before operations
+      ref: { sensors: infra/network/ot-sensors.yaml }
+    - id: virtual-patching
+      what: The ground segment firewall applies Threat Prevention to the zone's conduit rules, blocking exploits for the flaws the device cannot be patched against
+      ref: { device_baseline: palo-alto-firewalls }
+    - id: allow-listing
+      what: Application control on the device permits only the vendor's conversion software and the operating system, in enforced mode
+      ref: { license: C32 }
+  applies_to: [Payload processing workstation]
+  pattern: Any other OT device that cannot reach a current baseline takes this same set, recorded here under its class before it connects
+
+# DI-3.5.3. The approved firmware for each device model. Each version comes from the
+# manufacturer's signed release list, and Assets records it on the model's object as the
+# Approved firmware attribute. Patching moves a device to this version, and drift
+# detection compares each device's reported version against it.
+firmware:
+  recorded_in: Jira Service Management Assets, the Approved firmware attribute on each OT device model
+  signed_list: evidence/GV-3.4.1/delivery-manufacturer-provenance.md
+  changes: A new approved version is proved on the spares bench, then approved through CMP Section 2, before any fielded device takes it
+  models:
+    - { class: Aircraft, model: KUAS-200 air vehicle, approved: 4.2.1, patch_level: 4.2.1-p3 }
+    - { class: Ground control stations, model: KGCS-2 station, approved: 3.8.0, patch_level: 2028-10 station image }
+    - { class: Launch and recovery equipment, model: KLRC-1 controller, approved: 2.1.4, patch_level: 2.1.4 }
+    - { class: Command and payload datalinks, model: KGDT-5 ground data terminal, approved: 5.0.2, patch_level: 5.0.2-p1 }
+    - { class: Ground segment network, model: The ground segment switch model, approved: Set when the model is fixed, patch_level: Set when the model is fixed }
+    - { class: Ground segment firewall, model: PA-Series ground segment firewall, approved: The PAN-OS release Panorama holds for the ground segment device group, patch_level: Its current hotfix }
+    - { class: Operating site services, model: Each site services appliance, approved: Set per appliance as its model is fixed, patch_level: Set per appliance as its model is fixed }
+    - { class: Payload processing workstation, model: Payload Vendor A processing workstation, approved: The vendor's certified image, patch_level: Frozen, under the compensating baseline }
+  bench_check: Fleet Operations reads each bench device's version in its maintenance window and compares it with this list, ahead of the drift detection that does so continuously

@@ -643,6 +643,33 @@ sources:
     gb_per_day: 35
     status: configured
 
+  # Cisco ISE's authentication, posture, and authorization records, which the network
+  # admission detections read. NE-1.7.1 to NE-1.7.4. The ground segment's policy service
+  # nodes send theirs through the IT/OT DMZ's relays from Phase 3.
+  - id: network-admission
+    outcome: NE-1.7
+    what: ISE passed and failed authentications, posture results, and authorization results from every policy service node, naming the device, its port, and the result it took
+    collected_at: data_center
+    transport: Syslog over TLS from each ISE node's remote logging target to the data center's heavy forwarders, and from each operating site's node through the IT/OT DMZ's relays over F22
+    index: network
+    parser: { kind: vendor-addon, product: Cisco ISE }
+    listen: { port: 6519, sourcetype: "cisco:ise:syslog", accept_from: [10.10.4.0/22, 10.30.4.0/22, 10.10.200.32/28] }
+    data_models: [Authentication]
+    gb_per_day: 2
+    status: configured
+
+  # Bastille's wireless detections at the data center and the alternate site. NE-1.8.3.
+  - id: wireless-sensors
+    outcome: NE-1.8
+    what: Bastille Enterprise detections of Wi-Fi, Bluetooth, and cellular emitters, with each emitter's type, identifiers, and located position
+    collected_at: data_center
+    transport: The Bastille Splunk app on a data center heavy forwarder, reading the Bastille server's event stream over TLS
+    index: network
+    parser: { kind: vendor-addon, product: Bastille }
+    data_models: [Alerts]
+    gb_per_day: 1
+    status: configured
+
   - id: dns
     outcome: DE-2.7
     what: Infoblox query logs and Threat Defense hits

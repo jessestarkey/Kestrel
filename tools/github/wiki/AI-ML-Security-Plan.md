@@ -337,7 +337,7 @@ Every class in the model's scope must then be raised by its Threagile run, ruled
 
 ## 5. OT and Safety-Critical AI Risk Assessment and Architecture
 
-*Traces to AI-1.8.2, AI-1.8.3, and AI-1.8.4.*
+*Traces to AI-1.8.2, AI-1.8.3, AI-1.8.4, AI-8.12.1, and AI-8.12.2.*
 
 **Which use cases.** A use case is OT-adjacent when its output can affect a flight and it either runs aboard the fleet or proposes actions that reach a station. Onboard detection and the mission-planning agent are KESTREL's only OT-adjacent use cases today. The [OT governance register](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/ot-governance.yaml) holds their assessments, their paths to the fleet, and the release gate, and a check in the validation workflow holds this section to it.
 
@@ -386,6 +386,10 @@ flowchart LR
 Mission Team 2 builds the approval queue, and Fleet Operations keeps the boundary at the stations. The ISSO and Fleet Operations' OT security lead sign this diagram before either use case is fielded, and review it against the fielded system whenever a new path from AI to the fleet appears.
 
 **The release gate.** The approval queue asks an OPA policy before it releases any plan toward a station. A plan is released only when four conditions hold. First, a UAS operator other than the plan's drafter approved it, signed in with a smart card. Second, the approval covers that exact plan, by its hash, so a draft changed after review is refused. Third, the approval is under 15 minutes old and has not released a plan before. Fourth, the queue's own identity asks for the release. The agent's identity can draft but never approve or release, so it does not hold the credential that authorizes its own action. Every decision, released or refused, is logged with the approver's identity and the time.
+
+**Extraction resistance on the aircraft.** *Traces to AI-8.12.1.* A captured aircraft must yield neither usable weights nor the key that opens them. Every onboard model therefore runs inside the aircraft's trusted execution environment, and its weights stay encrypted everywhere else. The aircraft's crypto module releases the model's content key only after the enclave's measurement matches the certification record. Tamper, a crash, or a zeroize command over the uplink destroys the key. Where the enclave's accelerator cannot hold the full model, the ML Team fields a quantized one and records the trade in the model card. Fleet Operations and the ML Team prove this on a spare aircraft in Phase 2, and the fleet takes it when it integrates. The [onboard model register](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/onboard-models.yaml) holds the rules.
+
+**Extraction testing.** *Traces to AI-8.12.2.* Each year, the penetration testing provider tries to recover the weights from a spare aircraft, with Fleet Operations and the ML Team. It works through five paths: storage, memory, the debug and JTAG interfaces, inference timing, and power draw. A change to the aircraft's compute hardware, the enclave's firmware, or the model's format starts a new test. The report states what each path cost and what fraction of the model it yielded, and cites the manufacturer's enclave evaluation with its scope. Any recovery enters the program risk register against the fielding decision, under the [Risk Acceptance Process](Risk-Acceptance-Process).
 
 ---
 

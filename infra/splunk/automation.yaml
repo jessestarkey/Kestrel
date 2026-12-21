@@ -80,7 +80,7 @@ playbooks:
 human_only:
   reason: Fleet and ground segment systems are safety-critical, so every finding about them is worked by an analyst with Fleet Operations, under IRP Section 5's fleet table
   indexes: [ot]
-  files: [ot-authentication.yaml, ot-conduits.yaml, ot-device-identity.yaml, ot-commands.yaml, datalink-links.yaml]
+  files: [ot-authentication.yaml, ot-conduits.yaml, ot-device-identity.yaml, ot-commands.yaml, datalink-links.yaml, ot-admission.yaml]
 
 # Incident records. RS-2.1.1 to RS-2.1.3, and the grouping RS-2.2.1 sets, under IRP Section 2.
 #

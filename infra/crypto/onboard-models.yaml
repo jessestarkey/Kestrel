@@ -1,0 +1,73 @@
+# How onboard models resist extraction from a captured aircraft. AI-8.12.1 and AI-8.12.2,
+# under AI/ML Security Plan Section 5 and KMP Section 3.
+#
+# Every model that runs on an aircraft runs inside the aircraft's trusted execution
+# environment. Its weights travel and rest encrypted, and the key that opens them is
+# released only inside the enclave, only after the enclave proves it runs the certified
+# runtime. Tamper, a crash, or a command over the authenticated uplink zeroizes the key, so
+# a captured aircraft yields neither usable weights nor the key. A yearly extraction test on
+# a spare aircraft measures what an attacker with the hardware could still recover.
+# check_onboard_models.py holds this file to the model register, the datalink register, the
+# key management plan, the AI/ML Security Plan, and the confidential computing evaluation.
+#
+# NOTIONAL: KESTREL is fictional. The enclave's behavior follows the manufacturer's
+# delivery, evidence/AI-8.12.1/delivery-onboard-tee.md, which stands in for the documents
+# the program holds.
+
+enclave:
+  provider: The aircraft manufacturer
+  what: The aircraft's onboard trusted execution environment, with its crypto module as the only holder of the model key
+  delivery: evidence/AI-8.12.1/delivery-onboard-tee.md
+  vendor_evaluation: The manufacturer's security evaluation of the enclave, cited with its scope in each extraction test report
+
+# AI-8.12.1. The models this applies to: every model in the model register hosted on the
+# aircraft. Each entry names its model register key.
+models:
+  - id: onboard-detection
+    runtime: The certified inference runtime, quantized for the enclave's accelerator where the full model does not fit, as the model card records
+    phase: 2
+    proven_on: spare-aircraft-01
+
+# AI-8.12.1. How the weights are sealed to the hardware.
+sealing:
+  weights: Encrypted with AES-256-GCM under a content key generated for each certified model version
+  content_key: Wrapped with AES-256 key wrap under the aircraft's model key-encryption key, in the nShield HSMs, when the package is counter-signed
+  key_encryption_key: Generated in the nShield HSMs and filled into each aircraft's crypto module by key loader under two-person integrity, where it cannot be exported
+  card_set: datalink
+  module: datalink-crypto
+  at_rest: The weights stay encrypted on the aircraft's storage, and only the enclave holds them decrypted, in its own memory
+
+# AI-8.12.1. What the enclave must prove before the crypto module releases the content key.
+attestation:
+  measured: The enclave's runtime and the model package's digest
+  expected_from: The runtime measurement recorded in the certification record of the model's package under AI-8.13
+  on_mismatch: The module releases no key, the model does not load, and the aircraft reports the failure in its next status frame
+
+# AI-8.12.1. What zeroizes the key and the decrypted weights.
+zeroize:
+  triggers:
+    - The enclave's tamper detection
+    - A crash of the enclave or its runtime
+    - A zeroize command over the authenticated command uplink, while the link holds
+  without_link: The weights stay encrypted and the key stays in the module, which yields neither to an attacker
+  after: The aircraft takes the model again only in a maintenance window, with a freshly loaded key-encryption key
+
+# AI-8.12.2. The extraction resistance test.
+validation:
+  activity: AI-8.12.2
+  cadence: Periodic (Annual)
+  also_after: [a change to the aircraft's compute hardware, a change to the enclave's firmware, a change to the model's format or runtime]
+  target: A representative spare aircraft, never a fielded one
+  performer: The penetration testing provider, with Fleet Operations and the ML Team
+  methods:
+    - { id: storage, attempt: Read the model package and any cached weights from the aircraft's storage, powered off and powered on }
+    - { id: memory, attempt: Read the enclave's and the host's memory while the model runs, including by cold boot }
+    - { id: debug, attempt: Reach the processor through the JTAG and debug interfaces, and through the maintenance port }
+    - { id: timing, attempt: Infer weights from inference timing across crafted inputs }
+    - { id: power, attempt: Infer weights or the key from the board's power draw during inference and key release }
+  report:
+    - The cost of each method, in time, equipment, and skill
+    - The fraction of the model each method recovered, and whether the content key was recovered
+    - The vendor evaluation's scope, and which methods it already covered
+  residual_risk: Each result that recovers any part of the model is entered in the program risk register against the fielding decision, under the Risk Acceptance Process
+  runs: []

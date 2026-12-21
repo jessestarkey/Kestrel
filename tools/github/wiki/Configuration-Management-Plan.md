@@ -245,15 +245,25 @@ It also fails on any asset in the inventory export without an end-of-support dat
 
 ## 4. Hardening Baselines and Frameworks
 
-*Traces to DI-3.1.1, DI-3.1.2, DI-3.1.3, DI-3.1.4, DI-3.1.5, DI-3.2.1 to DI-3.2.5, DI-3.3.1 to DI-3.3.4, DI-3.5.1, DI-3.5.2, DI-4.4.1 to DI-4.6.2, and NE-1.2.1 to NE-1.2.3.*
+*Traces to DI-3.1.1, DI-3.1.2, DI-3.1.3, DI-3.1.4, DI-3.1.5, DI-3.2.1 to DI-3.2.5, DI-3.3.1 to DI-3.3.4, DI-3.5.1 to DI-3.5.3, DI-4.4.1 to DI-4.6.2, and NE-1.2.1 to NE-1.2.3.*
 
 **Reference architecture.** KESTREL's secure reference architecture is the system description's hub-and-spoke design, built in the cloud from DoD Mission Landing Zone and held to the DoW Zero Trust Reference Architecture. The SADD records how each outcome conforms to it. A change to the architecture is a change to the system description, approved through Section 2.
 
 **Frameworks.** DISA STIGs and SRGs are KESTREL's hardening basis, with the Cloud Computing SRG's IL5 requirements in the cloud. Azure Policy initiatives carry them in the cloud, and Ansible roles carry them on premises. Each deviation from a STIG is recorded with its reason in the baseline's repository and approved through Section 2. A deviation that leaves residual risk is also accepted under the [Risk Acceptance Process](Risk-Acceptance-Process), and the deviation's record cites the acceptance.
 
-**Fleet, from Phase 3.** Each manufacturer's hardening guide is the baseline for its ground control stations, launch and recovery equipment, aircraft, and operating site services. Windows-based stations also take the DISA STIG unless the manufacturer documents a conflict. Fleet Operations proves each baseline on the spare stations and the simulator in Phase 2.
+**Fleet, from Phase 3.** Each manufacturer's hardening guide is the baseline for its ground control stations, launch and recovery equipment, aircraft, datalink terminals, and operating site services. A generic benchmark could disable a function a flight depends on, so the guide replaces it. Windows-based stations also take the DISA STIG unless the manufacturer documents a conflict, which is recorded as a deviation, plus application allow-listing and anti-malware. The [OT baseline register](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/ot-baselines.yaml) (`infra/network/ot-baselines.yaml`) names each class's guide and revision. Fleet Operations proves each baseline on the spare stations and the simulator in Phase 2.
 
-**Assets that cannot be hardened.** An asset that cannot reach a current baseline gets a compensating control baseline. It sits in its own segment, behind virtual patching at its only path, with tighter monitoring. The payload processing workstation would be the one case, if its replacement slips. It would then run in its own OT zone under application allow-listing.
+**Assets that cannot be hardened.** An asset that cannot reach a current baseline gets the compensating control baseline instead, which surrounds the device rather than configuring it. It has five controls, and all must be in place before the device connects:
+
+1. It sits alone in its own OT zone.
+2. Its only paths are the conduits the zone model names for that zone.
+3. The site's Guardian sensor watches the zone from the day it connects.
+4. The ground segment firewall applies Threat Prevention to those conduits as virtual patching.
+5. Application allow-listing on the device permits only its approved software.
+
+The payload processing workstation would be the one case, if its replacement slips and the AO re-dates CCSD tailoring action 3.
+
+**Fleet firmware.** *Traces to DI-3.5.3.* Each OT device model has an approved firmware version and patch level, taken from the manufacturer's signed release list and recorded in the same register. Assets carries it as the approved firmware attribute on each model's object. OT patching moves a device to this version, and drift detection compares each device's reported version against it. A new version is proved on the spares bench and approved through Section 2 before any fielded device takes it.
 
 **Network devices.** DISA STIGs harden the cloud hub's VM-Series firewalls, the data center hub's PA-Series pair, and the alternate site firewall. They also harden the ACI switches and APIC, and Infoblox NIOS. The STIG release for each device class, the management plane settings, and any deviation are held in `infra/network/device-baselines.yaml` and reviewed by hand in STIG Manager, since DISA publishes no SCAP benchmark for these products. Ground segment switches are hardened on the spares in Phase 2 and at each operating site from Phase 3. Management interfaces sit only on the out-of-band network and accept only CyberArk-brokered sessions. Administrators sign in over LDAPS against the domain controllers, Telnet, HTTP, and SNMP are off, and each device keeps only a console-only local account.
 
@@ -556,17 +566,27 @@ Every other command, a maintenance command outside the window, and the two prohi
 
 ## 9. Network Access Control
 
-*Traces to NE-1.7.2, NE-1.8.1, and NE-1.8.4.*
+*Traces to NE-1.7.1 to NE-1.7.4, NE-1.8.1, NE-1.8.3, and NE-1.8.4.*
 
-**Admission, from Phase 2.** Cisco ISE enforces 802.1X with EAP-TLS on every wired port in the data center and the alternate site. Each operating site follows from Phase 3. Devices present certificates from Active Directory Certificate Services. Privileged access workstations and servers must also pass a posture check:
+**Admission, from Phase 2.** Cisco ISE enforces 802.1X with EAP-TLS on every wired port in the data center and the alternate site, and on the spares bench. Each operating site follows from Phase 3. Devices present certificates from Active Directory Certificate Services, under the device 802.1X and aircraft and station profiles. EAP-TLS is the only method ISE accepts, so no password can admit a device. Every host-facing port runs closed mode with one device per port, as the [admission register](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/nac.yaml) records. Out-of-band management ports and links between network devices sit outside 802.1X, each with its reason there.
+
+**Posture.** Privileged access workstations and servers must also pass a posture check, reassessed every four hours:
 
 - A valid device certificate
 - Defender for Endpoint running and reporting
 - The operating system patched within the VPMP's deadline
 
-Stations and launch equipment that cannot run a supplicant are admitted by registered hardware address to their own zone only. A device that fails is quarantined, and the Security Team is alerted. Each operating site runs its own ISE policy node, so admission keeps working while the site is cut off.
+A device that fails any requirement is quarantined at once, with no grace period. Each requirement takes its threshold from its source, so a change to the VPMP's deadlines changes admission without a change here. A change to the requirements themselves goes through Section 2.
 
-**Wireless.** The command and payload datalinks are KESTREL's only authorized wireless. KESTREL has no wireless LAN. Any future one must use WPA3-Enterprise with EAP-TLS. Embedded radios are disabled on every server, workstation, and station, apart from the station datalink radios. Fleet Operations confirms each station's datalink antenna and transmit power against the manufacturer's settings for the mission range, records them here, and rechecks them after any antenna or power change. Bastille sensors look for rogue access points at the data center and the alternate site from Phase 2. They extend to each operating site from Phase 3.
+**Devices without a supplicant.** Launch and recovery equipment, the ground data terminals, and the site services appliances cannot run a supplicant. They are admitted by registered hardware address, on their registered port, and only into their own zone. The OT device register is the list ISE admits, and an unregistered address, or a registered one on the wrong port, is quarantined. An address can be copied, so each of these zones already assumes an impersonator, and the Guardian sensors watch its traffic. Ground control stations and aircraft hold certificates and use EAP-TLS.
+
+**Quarantine.** A device that fails authentication, fails posture, or presents an unregistered address takes the quarantine result. On premises, its port then reaches only the ISE policy service node and the patch and endpoint protection services. On the ground segment, it reaches only the site's policy service node, and a maintainer works on the device in person. Splunk raises each quarantine to the Security Team, and a ground segment quarantine also to the fleet operations watch. Each one is reconciled against the inventory under Unmanaged/Rogue Device Discovery. Each site runs its own ISE policy service node, so admission keeps working while the site is cut off.
+
+**Wireless.** The command and payload datalinks are KESTREL's only authorized wireless, and the [wireless register](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/wireless.yaml) lists every other kind as prohibited. KESTREL has no wireless LAN. Any future one must use WPA3-Enterprise with EAP-TLS. Embedded radios are disabled on every server, workstation, and station, apart from the station datalink radios, and the register names the baseline that disables each.
+
+**Datalink antennas and power.** The datalinks must reach the aircraft, so they cannot be contained to a facility. Fleet Operations confirms each terminal's and aircraft's antenna and transmit power against the manufacturer's settings for the mission range, and records them in the wireless register. A survey of the facility perimeter follows any change to an antenna, a power setting, or the facility, and the spares bench is surveyed first. The link encryption protects whatever carries beyond controlled space.
+
+**Rogue radios.** Bastille sensors look for rogue access points and unauthorized radios at the data center and the alternate site from Phase 2. They extend to each operating site from Phase 3. Since KESTREL authorizes no Wi-Fi or Bluetooth, any such emitter they locate is raised to the Security Team, who find and remove it.
 
 ---
 
@@ -919,11 +939,11 @@ Each item below is living data that a system loads or checks, kept where its too
 | Inventory, discovery, and tagging access | Hardware and software assets | Platform Team | [`infra/inventory/access.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/access.yaml) | `infra/inventory/check_access.py` | 1 | Built |
 | Release runtime configuration baseline | Application and model releases | Platform Team | [`infra/kubernetes/runtime-baseline`](https://github.com/jessestarkey/Kestrel/blob/main/infra/kubernetes/runtime-baseline) | `infra/kubernetes/runtime-baseline/check.py` | 4 | Built |
 | Container hardening benchmark, native build profiles, and their waivers | Application and model releases | Platform Team | [`infra/policy/hardening`](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/hardening), [`infra/policy/coding-standard`](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/coding-standard) | `infra/policy/hardening/check.py` | 4 | Built |
-| Firmware version and patch-level baseline | Fleet devices and firmware | Fleet Operations | Not yet built | None yet | 4 | Pending, from Phase 2, proved on the spares before the fleet integrates in Phase 3 |
+| Firmware version and patch-level baseline | Fleet devices and firmware | Fleet Operations | [`infra/network/ot-baselines.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/ot-baselines.yaml) | `infra/network/check_ot_baselines.py` | 4 | Built |
 | Governing plans and their runbooks | Governing plans and runbooks | Program Office | [`tools/github/wiki`](https://github.com/jessestarkey/Kestrel/blob/main/tools/github/wiki) | `tools/github/check_home.py` | 2 | Built |
 <!-- baselines:end -->
 
-**Firmware Version and Patch-Level Baseline** *(DI-3.5.3)*: The approved firmware for each fleet device model, recorded in Jira Service Management Assets. Fleet Operations proves each version on the spares in Phase 2.
+**Firmware Version and Patch-Level Baseline** *(DI-3.5.3)*: The approved firmware for each fleet device model, held in `infra/network/ot-baselines.yaml` and recorded in Jira Service Management Assets. Fleet Operations proves each version on the spares in Phase 2.
 
 **Host Firewall Rule Baseline** *(DI-5.3.3)*: Default-deny inbound rules per asset type, held in GitLab. Configuration Manager applies the Windows Defender Firewall rules, and Ansible applies the firewalld rules.
 

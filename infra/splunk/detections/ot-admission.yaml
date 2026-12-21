@@ -1,0 +1,27 @@
+# Ground segment devices Cisco ISE quarantined at a site or bench port. NE-1.7.3 and
+# NE-1.7.4, under CMP Section 9.
+#
+# A ground segment device that fails EAP-TLS, presents an unregistered address, or shows a
+# registered address on another port or zone than its registration is quarantined at the
+# port. No remediation runs over the network there, so a maintainer works on the device in
+# person. The finding goes to the fleet operations watch, since only operations can say
+# whether the device is needed for a flight.
+detections:
+  - name: Ground segment device quarantined at network admission
+    description: ISE gave a ground segment device the quarantine result. Its certificate failed, its address is not in the OT device register, or a registered address appeared on a port or in a zone other than its registration, which may be an impersonator. The shift lead confirms whether a maintenance window's change record explains it, and the Security Team investigates any it does not. NE-1.7.3 and NE-1.7.4.
+    search: >-
+      index=network sourcetype="cisco:ise:syslog" SelectedAuthorizationProfiles="KESTREL-Quarantine" host IN ("gs-*", "os*-ise-*")
+      | eval mac=lower(replace(Calling_Station_ID, "-", ":"))
+      | lookup kestrel_ot_devices mac OUTPUT device device_class zone switch_port
+      | eval reason=case(isnull(device), "unregistered address", switch_port!=NetworkDeviceName." ".NAS_Port_Id, "registered address on another port", true(), "failed authentication")
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen count BY host mac reason device device_class switch_port NetworkDeviceName NAS_Port_Id
+      | table first_seen last_seen host reason mac device device_class switch_port NetworkDeviceName NAS_Port_Id count
+    severity: high
+    security_domain: access
+    queue: fleet-operations-watch
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [mac, reason]
+    drilldown:
+      name: Every admission attempt from the address over the last day
+      search: index=network sourcetype="cisco:ise:syslog" Calling_Station_ID="$mac$" earliest=-24h

@@ -1,0 +1,162 @@
+# KESTREL's network admission control. NE-1.7.1 to NE-1.7.4, under CMP Section 9.
+#
+# Cisco ISE decides whether each wired port may pass traffic. A device that can run a
+# supplicant proves itself with EAP-TLS and a program PKI certificate. A device that
+# cannot is admitted by its registered hardware address, on its registered port, into the
+# zone its class belongs to, and nothing else. A device that fails either path, or fails
+# its posture check, is quarantined and raised. check_nac.py holds this file to the
+# certificate profiles, the OT device register, the zone and segment plans, the license
+# register, the Splunk source and detection, and CMP Section 9.
+#
+# NOTIONAL: KESTREL is fictional. Node names, switch names, and VLAN numbers are invented.
+
+product: Cisco Identity Services Engine
+license: C09
+
+# NE-1.7.1. The ISE nodes. The primary administration node and its secondary sit in the
+# data center and at the alternate site. Every site with enforcement has its own policy
+# service node, so a site cut off from the data center keeps admitting devices from the
+# policy it last synchronized. Ground segment nodes sit in their site services zone.
+nodes:
+  - { id: dc-ise-01, site: data_center, segment: dc-infrastructure, roles: [primary-admin, monitoring, policy-service], phase: 2 }
+  - { id: alt-ise-01, site: alternate_site, segment: alt-infrastructure, roles: [secondary-admin, monitoring, policy-service], phase: 2 }
+  - { id: gs-bench-ise-01, site: bench, zone: site-services, roles: [policy-service], phase: 2 }
+  - { id: os1-ise-01, site: os1, zone: site-services, roles: [policy-service], phase: 3 }
+  - { id: os2-ise-01, site: os2, zone: site-services, roles: [policy-service], phase: 3 }
+
+# NE-1.7.1. How a supplicant authenticates. EAP-TLS is the only method ISE's allowed
+# protocols service accepts, so no password-based method can admit a device. The
+# certificate must chain to the program PKI, carry client authentication, and pass the
+# issuing authority's revocation check.
+authentication:
+  allowed_protocols: { name: KESTREL-EAP-TLS, eap_tls: true, process_host_lookup: true }
+  refused: [pap, chap, ms-chap-v1, ms-chap-v2, eap-md5, leap, peap, eap-fast, eap-ttls, teap]
+  certificate_profiles: [device-8021x, aircraft-station]
+  identity_from: The subject alternative name, which each profile sets to the device's Assets record name, tail number, or station ID
+  revocation: OCSP to the issuing authority, refusing the certificate when the responder cannot answer
+  reauthentication_hours: 8
+
+# NE-1.7.1. Where admission is enforced. Every host-facing port runs closed mode: it passes
+# no traffic but the authentication exchange until ISE answers. Host mode single-host
+# admits one device per port, so a second device behind a port is refused. Ports that join
+# network devices to each other, and out-of-band management ports, are trunk or
+# management ports and sit outside 802.1X, each listed with why.
+enforcement:
+  - id: dc-fabric
+    site: data_center
+    phase: 2
+    points: The ACI leaf switches' host-facing ports, under the fabric's 802.1X port authentication policy
+    segments: [dc-infrastructure, dc-tier0, dc-mt1-data-lake, dc-mt2-data-lake, dc-ml-training-zone, dc-shared-reports, dc-security-monitoring, dc-vulnerability-scanning, dc-forensics, dc-app-hosts, dc-backup, it-ot-dmz]
+    mode: closed
+    host_mode: single-host
+    set_by: An access policy set at build under a change record and confirmed on the fabric, since the aci root does not manage access policies
+  - id: alt-site
+    site: alternate_site
+    phase: 2
+    points: The site switch's host-facing ports
+    segments: [alt-infrastructure, alt-tier0, alt-backup]
+    mode: closed
+    host_mode: single-host
+    set_by: The site switch's baseline, under the network device baselines
+  - id: bench
+    site: bench
+    phase: 2
+    points: bench-sw-01's device ports, Gi1/0/1 to Gi1/0/8
+    zones: [aircraft-datalinks, stations, launch-recovery, site-services]
+    mode: closed
+    host_mode: single-host
+    set_by: The ground segment switch baseline, proven here before the operating sites take it
+  - id: os1
+    site: os1
+    phase: 3
+    points: The site core switch's device ports
+    zones: [aircraft-datalinks, stations, launch-recovery, site-services]
+    mode: closed
+    host_mode: single-host
+    set_by: The ground segment switch baseline, when the fleet integrates
+  - id: os2
+    site: os2
+    phase: 3
+    points: As os1, on that site's core switch
+    zones: [aircraft-datalinks, stations, launch-recovery, site-services]
+    mode: closed
+    host_mode: single-host
+    set_by: The ground segment switch baseline, when the fleet integrates
+
+outside_8021x:
+  dc-oob-management: Management ports, reachable only through CyberArk-brokered sessions, each port bound to its registered device under the network device baselines
+  alt-oob-management: As dc-oob-management, at the alternate site
+  inter-switch: Trunk and uplink ports between network devices, which carry no host
+
+# NE-1.7.2. The posture policy. ISE applies it after authentication to the device classes
+# named, through the Secure Client posture module. A device must meet every requirement,
+# and one that fails any is quarantined until it passes. A requirement names where its
+# threshold comes from, so a change there changes admission without editing this file.
+posture:
+  applies_to: [privileged access workstations, data center and alternate site servers]
+  not_applied:
+    Ground segment devices: Their manufacturers' images take no posture agent, so they are held to their baselines under DI-3.5 and the Guardian sensors' learned behavior instead
+  reassess_hours: 4
+  requirements:
+    - id: certificate
+      check: The device certificate is valid, unrevoked, and from a profile in authentication.certificate_profiles
+      source: The KMP's certificate profiles
+    - id: endpoint-protection
+      check: The Defender for Endpoint sensor service is running and has reported to the tenant within the last 24 hours
+      source: The endpoint protection coverage register
+    - id: patch-level
+      check: No operating system finding is past its remediation deadline
+      source: The VPMP's tier deadlines, read from the vulnerability findings each day
+  grace_minutes: 0
+  standard_changes: Through CMP Section 2, as an event-driven change whenever a source above changes its threshold
+
+# NE-1.7.3. Devices that cannot run a supplicant. Each class here comes from the OT device
+# register, where it is identified by network signals or, for the ground data terminals, by
+# datalink keys that mean nothing to a switch port. ISE admits its registered devices by
+# hardware address only, only on their registered switch port, and only into their class's
+# zone. No class takes the default MAB result, and an unregistered address is quarantined.
+# Address-based admission is spoofable, so the zone each class lands in already assumes an
+# impersonator, and the Guardian sensors watch it.
+mab:
+  identity_group: KESTREL-Registered-OT
+  registered_from: infra/identity/ot-devices.yaml devices, written into the identity group at each change
+  port_binding: required
+  classes:
+    - { class: Launch and recovery equipment, why: The fixed controller has no supplicant and no credential store }
+    - { class: Command and payload datalinks, why: The ground data terminal proves itself to the aircraft with datalink keys, but presents nothing to a switch port }
+    - { class: Operating site services, why: The resolvers, the time reference, and the sensors present no device certificate on the ground segment }
+    - { class: Payload processing workstation, why: Its vendor image runs no supplicant, so if CCSD tailoring action 3 is re-dated it joins its reserved zone by registered address }
+  # Network signals classes that are network devices themselves and never authenticate
+  # to a port.
+  network_devices: [Ground segment network, Ground segment firewall]
+  exception:
+    bounded_by: The device's zone, its port binding, and the Guardian sensor's learned profile of its traffic
+    recorded_in: The NE-1 narrative's limitations, and CMP Section 9
+
+# NE-1.7.2 and NE-1.7.3. The authorization results. Each admitted device keeps the segment or
+# zone its port already belongs to. A ground segment MAB device is also checked against its
+# class's zone, and a mismatch is quarantined.
+authorization:
+  - { result: admit, when: EAP-TLS succeeds and posture is compliant or not applied }
+  - { result: admit-zone, when: A registered MAB device on its registered port, and its port's zone matches its class's zone }
+  - { result: quarantine, when: EAP-TLS fails, posture is non-compliant, an address is unregistered, or a registered address appears on another port or zone }
+
+# NE-1.7.4. Quarantine. A quarantined port stays up but takes a downloadable ACL that admits
+# only what the device needs to recover. On premises that is the ISE policy service node
+# and the patch and endpoint protection services. On the ground segment it is only the
+# site's policy service node, since no remediation runs over the network there and a
+# maintainer works on the device in person. The Security Team is raised at once, and a
+# ground segment quarantine also goes to the fleet operations watch.
+quarantine:
+  profile: KESTREL-Quarantine
+  dacl: KESTREL-QUARANTINE
+  permits:
+    on_premises: [The site's ISE policy service node, for posture and reauthentication, Configuration Manager's software update points, The Defender for Endpoint service, through the hub]
+    ground_segment: [The site's ISE policy service node]
+  release: Automatic when the device reauthenticates and passes, or by a Security Team analyst's change of authorization once the cause is fixed
+  discovery: Each quarantine raises the device as a finding in Unmanaged/Rogue Device Discovery, which reconciles it against the inventory
+
+# Every enforcement point and node logs to Splunk through the network-admission source.
+monitoring:
+  source: network-admission
+  detections: [infra/splunk/detections/network-admission.yaml, infra/splunk/detections/ot-admission.yaml]

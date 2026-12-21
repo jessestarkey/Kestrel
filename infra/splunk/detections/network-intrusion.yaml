@@ -1,0 +1,38 @@
+# Intrusion signatures and protocol anomalies the on-premises Corelight sensors report.
+# DE-1.7.1, under CMP Section 11 and IRP Section 2.
+#
+# The sensors in infra/network/sensors.yaml run detection-only, so nothing here was
+# blocked. Suricata matches signatures, and Zeek raises notices for protocol behavior no
+# signature names. The CSSP triages each finding first, and a Platform Team network
+# engineer adjudicates it under the IRP's network and OT anomaly rules, which
+# infra/response/anomaly-triage.yaml records.
+detections:
+  - name: Intrusion signature at an on-premises network sensor
+    description: A Corelight sensor's Suricata engine matched a signature of severity 1 or 2 on traffic in the data center, the IT/OT DMZ, or the alternate site, where no firewall blocked it. The CSSP triages it, and the adjudicator saves the sensor's packet capture to the triage request before the buffer rolls. DE-1.7.1.
+    search: >-
+      index=corelight sourcetype=corelight_suricata_corelight alert.severity<=2
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen count values(alert.signature) AS signature values(_system_name) AS sensor BY id.orig_h id.resp_h id.resp_p alert.signature_id
+      | table first_seen last_seen sensor id.orig_h id.resp_h id.resp_p alert.signature_id signature count
+    severity: high
+    security_domain: network
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [id.orig_h, alert.signature_id]
+    drilldown:
+      name: The connections between the two hosts over the last day
+      search: index=corelight sourcetype=corelight_conn id.orig_h="$id.orig_h$" id.resp_h="$id.resp_h$" earliest=-24h
+
+  - name: Protocol anomaly at an on-premises network sensor
+    description: A Corelight sensor's Zeek engine raised a notice for protocol behavior that matches no signature, such as a scan, a malformed exchange, or a protocol on an unexpected port. The CSSP triages it, and the network engineer judges whether the conversation had an operational reason. DE-1.7.1.
+    search: >-
+      index=corelight sourcetype=corelight_notice
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen count values(msg) AS msg values(_system_name) AS sensor BY note src dst
+      | table first_seen last_seen sensor note src dst msg count
+    severity: medium
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [note, src]
+    drilldown:
+      name: The source's connections over the last day
+      search: index=corelight sourcetype=corelight_conn id.orig_h="$src$" earliest=-24h

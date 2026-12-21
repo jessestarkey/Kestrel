@@ -218,7 +218,9 @@ applications:
     # names. Each was approved with Splunk's backfilled intake record, and a new one comes
     # through intake naming Splunk as the product it is an add-on to (ASP Section 1).
     add_ons:
+      - { product: Bastille, version: recorded at installation }
       - { product: Cisco ACI, version: recorded at installation }
+      - { product: Cisco ISE, version: recorded at installation }
       - { product: Corelight, version: recorded at installation }
       - { product: CyberArk, version: recorded at installation }
       - { product: DMTF Redfish, version: recorded at installation }

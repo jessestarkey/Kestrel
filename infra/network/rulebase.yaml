@@ -18,7 +18,7 @@ device_group: kestrel-hubs
 # these services instead, and check_rulebase.py confirms they cover every listener port
 # in infra/splunk.
 services:
-  kestrel-syslog-tls: { protocol: tcp, port: "6514-6518" }
+  kestrel-syslog-tls: { protocol: tcp, port: "6514-6519" }
   kestrel-splunk-forwarding: { protocol: tcp, port: "9997" }
   kestrel-splunk-hec: { protocol: tcp, port: "8088" }
 

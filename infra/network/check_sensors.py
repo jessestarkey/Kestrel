@@ -1,4 +1,4 @@
-"""Check KESTREL's on-premises intrusion detection sensors. NE-3.2.2.
+"""Check KESTREL's on-premises intrusion detection sensors. NE-3.2.2 and DE-1.7.1.
 
 The rules:
   (1) Every data center and alternate site segment is watched by a sensor at its own
@@ -10,6 +10,10 @@ The rules:
   (4) Every sensor's records reach the platform: the source is configured in the
       Splunk source register, and each site with a sensor lists that source in the
       network telemetry register.
+  (5) The sensors run detection-only, with no inline sensor. Suricata names its rule sets
+      and how they update, Zeek names its notices, and the detections and the triage
+      record they name exist, the detections searching the Suricata alerts and Zeek
+      notices.
 
 Run from the repository root: python infra/network/check_sensors.py [register]
 """
@@ -78,6 +82,24 @@ if not src or src.get('status') != 'configured':
 for site in {s.get('site') for s in sensors}:
     if reg.get('source') not in (net['kinds'].get(site) or {}).get('sources', []):
         errors.append(f"{site}: has a sensor, but the network telemetry register does not list {reg.get('source')} there")
+
+# (5) Detection. DE-1.7.1.
+d = reg.get('detection') or {}
+if d.get('mode') != 'detection-only' or any(x.get('placement') == 'inline' for x in sensors):
+    errors.append('the sensors run detection-only, and none sits inline')
+eng = {e.get('engine'): e for e in d.get('engines') or []}
+if not (eng.get('Suricata') or {}).get('rulesets') or not (eng.get('Suricata') or {}).get('updates'):
+    errors.append('Suricata names its rule sets and how they update')
+if not (eng.get('Zeek') or {}).get('content'):
+    errors.append('Zeek names the notices it raises')
+for k in ('detections', 'triage'):
+    if not d.get(k) or not os.path.exists(os.path.join(ROOT, d[k])):
+        errors.append(f"detection: its {k} file {d.get(k)} does not exist")
+if d.get('detections') and os.path.exists(os.path.join(ROOT, d['detections'])):
+    body = open(os.path.join(ROOT, d['detections']), encoding='utf-8').read()
+    for st in ('corelight_suricata_corelight', 'corelight_notice'):
+        if st not in body:
+            errors.append(f'detection: no detection searches {st}')
 
 if errors:
     print('\n'.join(errors))

@@ -1,0 +1,91 @@
+# KESTREL's wireless policy, its radio sensors, and its datalink transmit settings.
+# NE-1.8.1, NE-1.8.3, and NE-1.8.4, under CMP Section 9.
+#
+# KESTREL authorizes one kind of wireless: the command and payload datalinks between the
+# stations and the aircraft, which NE-2.8 protects with authenticated encryption. Every
+# other kind is prohibited, and every component without a datalink has its radios disabled
+# by its baseline. Bastille sensors look for any emitter that appears anyway. The datalinks
+# must reach the aircraft, so their reach cannot be contained to a facility. Their antennas
+# and power stay at the manufacturer's settings for the mission range, and the link
+# encryption protects what carries beyond. check_wireless.py holds this file to the
+# datalink register, the OT device register, the zone model, the license register, the
+# Splunk source and detection, and CMP Section 9.
+#
+# NOTIONAL: KESTREL is fictional. Sensor names, antenna models, and power values are
+# invented and stand in for what the manufacturer's documents define.
+
+# NE-1.8.1. Every kind of wireless, whether KESTREL permits it, and what governs it. A
+# permitted kind names its configuration and connection requirements and the decision
+# that authorized it. A prohibited kind says what a future request would have to meet.
+types:
+  - id: datalinks
+    permitted: true
+    links: [command-uplink, telemetry-downlink]
+    components: [Aircraft, Command and payload datalinks]
+    configuration: The manufacturer's radio settings, with every frame protected under the datalink register
+    connection: Only a keyed KESTREL station and aircraft exchange frames, since a frame without a valid tag is dropped
+    authorized_by: CCB-PENDING
+  - id: wireless-lan
+    permitted: false
+    future: WPA3-Enterprise with EAP-TLS through the ISE policy in nac.yaml, authorized through CMP Section 2 before any access point is installed
+  - id: bluetooth-and-embedded-radios
+    permitted: false
+    future: A use case and a configuration standard approved through CMP Section 2, since no component needs one today
+  - id: cellular
+    permitted: false
+    future: An approved interconnection under the Interconnection Agreement Register, since a cellular modem is a second boundary
+  - id: point-to-point-links
+    permitted: false
+    future: The same frame protection as the datalinks, authorized through CMP Section 2
+
+# NE-1.8.1. Embedded radios. Every component class either carries no radio or has each
+# radio disabled by the baseline named, except the datalink radios above. Receive-only
+# navigation receivers transmit nothing, so they are not radios under this policy.
+embedded_radios:
+  - { class: Data center and alternate site servers, radios: none, how: Procured without radio modules, and the management controller baseline leaves no wireless interface }
+  - { class: Privileged access workstations, radios: [wifi, bluetooth], how: Disabled in firmware and blocked by a device installation restriction from Configuration Manager }
+  - { class: Network and security appliances, radios: none, how: Procured without radio modules }
+  - { class: Aircraft, radios: [datalink], how: The datalink radio is the authorized one, and the manufacturer ships no other transmitter }
+  - { class: Ground control stations, radios: [wifi, bluetooth], how: Disabled in the station image by the manufacturer's hardening guide under DI-3.5 }
+  - { class: Launch and recovery equipment, radios: none, how: The manufacturer's controller has no radio }
+  - { class: Command and payload datalinks, radios: [datalink], how: The datalink radio is the authorized one }
+  - { class: Ground segment network, radios: none, how: Procured without radio modules }
+  - { class: Ground segment firewall, radios: none, how: Procured without radio modules }
+  - { class: Operating site services, radios: none, how: Procured without radio modules, apart from the wireless sensor, which only listens }
+  - { class: Payload processing workstation, radios: [wifi, bluetooth], how: Disabled in firmware before the workstation may join its reserved zone }
+
+# NE-1.8.3. The Bastille sensors. Each facility with KESTREL equipment has one, placed so
+# the whole equipment space is in range, and each reports every emitter it locates.
+product: Bastille Enterprise
+license: C23
+sensors:
+  - { id: dc-bastille-01, site: data_center, phase: 2, covers: The data hall and the Tier 0 room }
+  - { id: dc-bastille-02, site: data_center, phase: 2, covers: The operations floor and the facility entrances }
+  - { id: alt-bastille-01, site: alternate_site, phase: 2, covers: The alternate site's equipment room }
+  - { id: os1-bastille-01, site: os1, phase: 3, zone: site-services, covers: The site's station shelter and equipment room }
+  - { id: os2-bastille-01, site: os2, phase: 3, zone: site-services, covers: As os1 }
+monitoring:
+  source: wireless-sensors
+  detection: infra/splunk/detections/wireless.yaml
+
+# NE-1.8.4. Antenna and transmit power for every permitted radio. A datalink is built to
+# reach an aircraft far beyond controlled space, so it is calibrated to the least power the
+# mission range needs rather than contained, and its link encryption protects the rest.
+# The manufacturer fixes these settings, so Fleet Operations confirms and records them
+# rather than changing them.
+calibration:
+  source: evidence/NE-1.8.4/delivery-datalink-rf-settings.md
+  radios:
+    - component: Command and payload datalinks
+      antenna: The manufacturer's ground data terminal antenna, as its settings document names
+      transmit_power: The manufacturer's setting for KESTREL's mission range, recorded from its settings document
+      set_by: The manufacturer, with Fleet Operations confirming it at each terminal's acceptance
+    - component: Aircraft
+      antenna: The manufacturer's airborne datalink antenna, as its settings document names
+      transmit_power: The manufacturer's setting for KESTREL's mission range, recorded from its settings document
+      set_by: The manufacturer, with Fleet Operations confirming it at each aircraft's acceptance
+  survey:
+    method: A spectrum analyzer walk of the facility perimeter with each terminal transmitting at its recorded setting, measuring where the signal is still decodable
+    triggers: [an antenna change, a transmit power change, a change to the facility or its perimeter, a new operating site]
+    records: Each survey is filed with the terminal, its settings, and the readings, under evidence for the change that triggered it
+    first: The spares bench, in Phase 2, before any operating site takes the settings

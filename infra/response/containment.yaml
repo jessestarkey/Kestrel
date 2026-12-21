@@ -250,3 +250,11 @@ assets:
     reason: No playbook touches a fleet asset, since only operations can judge what containing it does to a flight
     instead: Fleet Operations runs procedure MC-8 of the manual containment runbook, under the airborne rule in IRP Section 5
     approver: The operations lead or the shift lead at that site
+
+  - asset: gs-bench-ise-01
+    what: The bench ISE policy service node
+    owner: Fleet Operations
+    disposition: prohibited
+    reason: No playbook touches a fleet asset, since only operations can judge what containing it does to a flight
+    instead: Fleet Operations runs procedure MC-8 of the manual containment runbook, under the airborne rule in IRP Section 5
+    approver: The operations lead or the shift lead at that site
