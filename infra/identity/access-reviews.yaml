@@ -1,0 +1,176 @@
+# KESTREL's access review campaigns. ID-1.9.1 to ID-1.9.6, under AMP Section 6.
+#
+# Each campaign recertifies one population of access on the AMP's cadence. Operators,
+# administrators, partners, and outside parties are reviewed each quarter, and team
+# members each half year. The campaigns review what already grants access: the
+# entitlement bundles' groups (entitlements.yaml), the privileged groups and safes
+# (privileged.yaml), the VDI access packages, and the non-person entity inventory. No
+# campaign keeps a second list of who holds what.
+#
+# The Entra root builds one recurring access review for each scope group of a campaign
+# run_by entra (entra/access-reviews.tf). Entra ID cannot apply a decision to a group
+# synchronized from Active Directory, so IT Operations removes each denied member there,
+# through the Access Request's removal, while cloud groups apply on their own. The vault
+# campaign reads the CyberArk Safe Members export the AMP reconciliation already takes.
+# access_reviews.py turns each closed instance into a record under access-reviews/,
+# verifies each removal against the next membership export, and escalates late reviewers.
+# check_access_reviews.py holds this file to AMP Section 6, the catalogs, the Entra root,
+# and every record.
+
+# ID-1.9.1. What a completed review certifies of each person or workload, in AMP Section
+# 6's words.
+objectives:
+  - still needs the access
+  - holds the right role
+  - has had unused entitlements removed
+
+# The terms every campaign shares, unless a campaign names its own.
+defaults:
+  # Each instance stays open 14 days. Access a reviewer has not confirmed by the close is
+  # denied, and a denial needs no justification while an approval does.
+  duration_days: 14
+  on_no_decision: Deny
+  justification_required_on_approval: true
+  # Reviewers see Entra ID's recommendation, built from the last 30 days of sign-ins, and
+  # the decisions earlier reviewers made.
+  recommendations: true
+  decision_history: true
+  # Every denied entitlement is removed within five days of the close, and the next
+  # membership export proves it is gone.
+  apply_within_days: 5
+  # A reviewer missing from the directory is replaced by the ISSM.
+  fallback_reviewer: issm
+
+# ID-1.9.6. Entra ID sends each reviewer one reminder halfway through an instance and has
+# no escalation of its own. access_reviews.py escalate runs each morning from Ansible
+# Automation Platform and sends the rest: a reminder from the service desk, then a
+# service desk issue to the reviewer's escalation contact, then to the ISSM.
+reminders:
+  native: halfway, from Entra ID
+  schedule:
+    - { day: 4, action: remind, to: reviewer }
+    - { day: 10, action: escalate, to: escalation contact }
+    - { day: 13, action: escalate, to: issm }
+
+# ID-1.9.2. The reviewer groups, by key. The Entra root takes each group's object ID from
+# review_groups, and escalation names the contact for each.
+reviewer_groups:
+  issm: { group: KESTREL ISSM, escalate_to: issm }
+  platform-lead: { group: KESTREL Platform Team Leads, escalate_to: issm }
+  fleet-ops-lead: { group: KESTREL Fleet Operations Leads, escalate_to: issm }
+  mt1-product-owner: { group: KESTREL MT1 Product Owner, escalate_to: program-manager }
+  mt2-product-owner: { group: KESTREL MT2 Product Owner, escalate_to: program-manager }
+  team-leads: { group: KESTREL Team Leads, escalate_to: program-manager }
+  ml-lead: { group: KESTREL ML Team Lead, escalate_to: program-manager }
+  data-lead: { group: KESTREL Data Team Lead, escalate_to: program-manager }
+  program-manager: { group: KESTREL Program Manager, escalate_to: issm }
+
+# ID-1.9.1 to ID-1.9.3. The campaigns, one per row of AMP Section 6's table, with the row's
+# words in campaign, covers, cadence, and reviewer. run_by says what runs each one:
+#   entra                 a recurring Entra ID access review per scope group, below
+#   cyberark-export       the vault campaign, reviewed from the Safe Members export
+#   access-package        the access package's own quarterly review (entitlements.tf)
+#   npe-recertification   Non-Person Entity Account Recertification (recertification/)
+#   training-register     the training platform review in infra/pipeline/training.yaml
+# A scope group names a variable of the Entra root and its key. bundles names every
+# entitlement bundle the campaign reviews, and every bundle is reviewed by one campaign.
+campaigns:
+  - id: privileged
+    campaign: Privileged
+    covers: Tier 0 and Tier 1 eligibility, the platform operators' and IT Operations' bundles, and break-glass custodians
+    cadence: quarterly
+    reviewer: ISSM, with the Platform Team lead
+    run_by: entra
+    first: 2029-01-04
+    bundles: [platform-operator, it-operations]
+    scope:
+      - { var: admin_groups, key: KESTREL Tier 0 Identity Administrators, reviewers: [issm], cloud: true }
+      - { var: admin_groups, key: KESTREL IT Operations Account Administrators, reviewers: [issm], cloud: true }
+      - { var: admin_groups, key: KESTREL EDR Responders, reviewers: [issm], cloud: true }
+      - { var: admin_groups, key: KESTREL Containment Operators, reviewers: [issm], cloud: true }
+      - { var: admin_groups, key: KESTREL CSSP Containment Operators, reviewers: [issm], cloud: true }
+      - { var: tier_account_groups, key: tier0_accounts, reviewers: [issm] }
+      - { var: tier_account_groups, key: tier1_accounts, reviewers: [issm, platform-lead] }
+      - { var: sso_bundle_groups, key: platform-operator, reviewers: [platform-lead] }
+      - { var: sso_bundle_groups, key: it-operations, reviewers: [issm] }
+  - id: privileged-vault
+    campaign: Privileged
+    covers: Every CyberArk safe's members, the Master Policy rules, and the break-glass custodians
+    cadence: quarterly
+    reviewer: ISSM, with the Platform Team lead
+    run_by: cyberark-export
+    first: 2029-01-04
+    bundles: []
+    export: The cyberark-safes export in infra/identity/amp-reconciliation.yaml, taken on the instance's first day
+    also_reviews: [the Master Policy rules in privileged.yaml, the break-glass custodians in break-glass.yaml]
+  - id: operators
+    campaign: Operators
+    covers: Operator roles and approval rights for AI agent actions
+    cadence: quarterly
+    reviewer: Fleet Operations' operations lead
+    run_by: entra
+    first: 2029-01-04
+    bundles: [uas-operator, ot-maintainer]
+    scope:
+      - { var: sso_bundle_groups, key: uas-operator, reviewers: [fleet-ops-lead] }
+      - { var: review_scope_groups, key: ot-maintainer, reviewers: [fleet-ops-lead] }
+  - id: partners
+    campaign: Partners
+    covers: Every partner user
+    cadence: quarterly
+    reviewer: Each user's KESTREL sponsor
+    run_by: entra
+    # Partner accounts arrive with the fleet in Phase 3. Each nation's review is added with
+    # its group, reviewed by the sponsor its memorandum of agreement names.
+    phase: 3
+    bundles: [partner-user]
+    scope: []
+  - id: external-parties
+    campaign: External parties
+    covers: CSSP analysts, penetration testers, and vendor engineers
+    cadence: quarterly
+    reviewer: The sponsor named in each agreement or case
+    run_by: entra
+    first: 2029-01-04
+    bundles: [cssp-analyst, penetration-tester]
+    scope:
+      - { var: review_scope_groups, key: cssp-analyst, reviewers: [issm] }
+      - { var: review_scope_groups, key: penetration-tester, reviewers: [issm] }
+      - { var: sign_in_groups, key: vendor_users, reviewers: [fleet-ops-lead] }
+  - id: vdi-host-pools
+    campaign: VDI host pools
+    covers: Members of each pool's access package
+    cadence: quarterly
+    reviewer: The approver each pool's access package names
+    run_by: access-package
+    bundles: []
+  - id: team-members
+    campaign: Team members
+    covers: Analysts, developers, data scientists, data engineers, Security Team analysts, and program office staff, including developers' approval of the coding agent's merge requests
+    cadence: semiannual
+    reviewer: Each bundle's approver, the team's product owner or lead
+    run_by: entra
+    first: 2029-01-04
+    bundles: [imagery-analyst, signals-analyst, developer, data-scientist, data-engineer, security-analyst, program-office]
+    scope:
+      - { var: sso_bundle_groups, key: imagery-analyst, reviewers: [mt1-product-owner] }
+      - { var: sso_bundle_groups, key: signals-analyst, reviewers: [mt2-product-owner] }
+      - { var: sso_bundle_groups, key: developer, reviewers: [team-leads] }
+      - { var: sso_bundle_groups, key: data-scientist, reviewers: [ml-lead] }
+      - { var: sso_bundle_groups, key: data-engineer, reviewers: [data-lead] }
+      - { var: sso_bundle_groups, key: security-analyst, reviewers: [issm] }
+      - { var: sso_bundle_groups, key: program-office, reviewers: [program-manager] }
+  - id: workloads-and-agents
+    campaign: Workloads and agents
+    covers: Service accounts, workload identities and their vault grants and Azure roles, the pipeline runners' scopes, and AI agents
+    cadence: semiannual
+    reviewer: Each owning team lead, with the Platform Team for the pipelines
+    run_by: npe-recertification
+    bundles: []
+  - id: training-platform
+    campaign: Training platform
+    covers: Every group and identity reaching the training workspace, its compute, its snapshot and output stores, and the model registry's write permission
+    cadence: semiannual
+    reviewer: The ML Team lead, with the ISSO
+    run_by: training-register
+    bundles: []

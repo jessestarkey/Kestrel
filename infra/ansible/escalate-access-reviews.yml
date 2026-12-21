@@ -1,0 +1,92 @@
+---
+# Reminds and escalates reviewers whose access review instance still has undecided items.
+# ID-1.9.6, under AMP Section 6 and infra/identity/access-reviews.yaml.
+#
+# Entra ID reminds each reviewer once, halfway through an instance, and has no escalation
+# of its own. Ansible Automation Platform runs this play each morning at 07:00. It lists
+# every KESTREL review in progress and counts its undecided items, and access_reviews.py
+# decides which reminders and escalations the register's schedule calls for that day.
+# Each one becomes a service desk issue for its recipient group. Credentials come from
+# Ansible Automation Platform: graph_token for an identity holding AccessReview.Read.All,
+# and jira_token for the service desk.
+# Run from infra/ansible: ansible-playbook escalate-access-reviews.yml
+- name: Remind and escalate late access reviewers
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    graph: https://dod-graph.microsoft.us/v1.0
+    jira_url: https://servicedesk.plat-prod.az.kestrel.mil
+    review_today: "{{ now(utc=true).strftime('%Y-%m-%d') }}"
+    pending_file: /tmp/kestrel-access-reviews-pending.json
+  tasks:
+    - name: List KESTREL's access review definitions
+      ansible.builtin.uri:
+        url: "{{ graph }}/identityGovernance/accessReviews/definitions?$filter=startswith(displayName,'KESTREL ')"
+        headers: { Authorization: "Bearer {{ graph_token }}" }
+      register: review_definitions
+      no_log: true
+
+    - name: Find each definition's instance in progress
+      ansible.builtin.uri:
+        url: "{{ graph }}/identityGovernance/accessReviews/definitions/{{ item.id }}/instances?$filter=status eq 'InProgress'"
+        headers: { Authorization: "Bearer {{ graph_token }}" }
+      loop: "{{ review_definitions.json.value }}"
+      loop_control:
+        label: "{{ item.displayName }}"
+      register: review_instances
+      no_log: true
+
+    - name: Count each instance's undecided items
+      ansible.builtin.uri:
+        url: "{{ graph }}/identityGovernance/accessReviews/definitions/{{ item.0.item.id }}/instances/{{ item.1.id }}/decisions?{{ undecided }}"
+        headers: { Authorization: "Bearer {{ graph_token }}", ConsistencyLevel: eventual }
+      vars:
+        undecided: "$filter=decision eq 'NotReviewed'&$count=true&$top=1"
+      loop: "{{ review_instances.results | subelements('json.value') }}"
+      loop_control:
+        label: "{{ item.0.item.displayName }}"
+      register: review_pending
+      no_log: true
+
+    # Each row pairs a definition and its instance with the count of undecided items.
+    # access_reviews.py reads the campaign and first reviewer group from the description
+    # for admins the Entra root writes.
+    - name: Write the pending counts for the schedule
+      ansible.builtin.copy:
+        dest: "{{ pending_file }}"
+        mode: "0600"
+        content: "{{ review_pending.results | map(attribute='item') | zip(review_pending.results | map(attribute='json')) | list | to_json }}"
+
+    - name: Decide today's reminders and escalations
+      ansible.builtin.command:
+        argv: [python3, "{{ playbook_dir }}/../identity/access_reviews.py", escalate, "{{ pending_file }}", "{{ review_today }}"]
+      register: review_actions
+      changed_when: false
+
+    - name: Open a service desk issue for each reminder and escalation
+      ansible.builtin.uri:
+        url: "{{ jira_url }}/rest/api/2/issue"
+        method: POST
+        headers: { Authorization: "Bearer {{ jira_token }}" }
+        body_format: json
+        body:
+          fields:
+            project: { key: KSD }
+            issuetype: { name: Task }
+            labels: [access-review, "{{ item.action }}"]
+            summary: "Access review {{ item.action }}: {{ item.scope }} has {{ item.pending }} undecided items"
+            description: >-
+              For {{ item.to }}. {{ item.reviewer }} have not decided {{ item.pending }} items in {{ item.scope }}.
+              The review closes on {{ item.closes }}, and AMP Section 6 removes any access left undecided then.
+        status_code: [201]
+      loop: "{{ review_actions.stdout | from_json }}"
+      loop_control:
+        label: "{{ item.scope }}: {{ item.action }}"
+      changed_when: true
+      no_log: true
+
+    - name: Remove the pending counts
+      ansible.builtin.file:
+        path: "{{ pending_file }}"
+        state: absent

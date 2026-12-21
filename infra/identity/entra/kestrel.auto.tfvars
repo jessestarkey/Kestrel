@@ -74,3 +74,23 @@ sso_bundle_groups = {
   data-engineer     = ["00000000-0000-0000-0000-00000000a308"]
   program-office    = ["00000000-0000-0000-0000-00000000a309"]
 }
+
+# The reviewer groups the access reviews name, from ../access-reviews.yaml, and the bundle
+# groups they cover that no other variable holds. Synchronized from Active Directory. IDs
+# are notional placeholders. ID-1.9.
+review_groups = {
+  issm              = "00000000-0000-0000-0000-00000000a501"
+  platform-lead     = "00000000-0000-0000-0000-00000000a502"
+  fleet-ops-lead    = "00000000-0000-0000-0000-00000000a503"
+  mt1-product-owner = "00000000-0000-0000-0000-00000000a504"
+  mt2-product-owner = "00000000-0000-0000-0000-00000000a505"
+  team-leads        = "00000000-0000-0000-0000-00000000a506"
+  ml-lead           = "00000000-0000-0000-0000-00000000a507"
+  data-lead         = "00000000-0000-0000-0000-00000000a508"
+  program-manager   = "00000000-0000-0000-0000-00000000a509"
+}
+review_scope_groups = {
+  ot-maintainer      = "00000000-0000-0000-0000-00000000a511"
+  cssp-analyst       = "00000000-0000-0000-0000-00000000a512"
+  penetration-tester = "00000000-0000-0000-0000-00000000a513"
+}

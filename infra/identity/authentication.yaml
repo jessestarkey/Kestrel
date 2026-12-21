@@ -112,11 +112,13 @@ banner_surfaces:
 # sign-in Entra ID Protection rates high risk is blocked until the Security Team
 # investigates and dismisses or remediates the risk. A medium-risk sign-in must sign in
 # again with its certificate every time, so a stolen session or token is not enough.
-# Every user signs in with a certificate, so there is no password to change as
+# A user Entra ID Protection rates medium risk also signs in again every time, so the
+# step-up follows a risk that rises while a session runs (ID-2.6.2). Every user signs in with a certificate, so there is no password to change as
 # remediation. Device code sign-in, which hands a session to another device, is blocked
 # outright. Break-glass accounts stay excluded, as with every policy.
 risk:
   block_user_risk: [high]
   block_sign_in_risk: [high]
   reauthenticate_sign_in_risk: [medium]
+  reauthenticate_user_risk: [medium]
   block_device_code: true

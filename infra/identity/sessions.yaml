@@ -83,3 +83,107 @@ devices:
     setting: Locks after 15 minutes, except while the station's aircraft is airborne
     exception: CCSD tailoring action 2
     phase: 3
+
+# ID-2.6.1. Session risk scoring. Entra ID Protection scores every cloud session from the
+# signals AMP Section 7 names, at sign-in and again at each token request, so a session
+# outside continuous access evaluation is rescored at least every access token lifetime.
+# Offline detections raise the user's risk, which the next token request reads. Each
+# signal names the detections that carry it, which Entra ID Protection's documentation
+# lists, or the Splunk detection that carries a signal Entra ID cannot see. A Splunk
+# finding raises the user's risk only when the Security Team confirms the user
+# compromised, under RS-3.2.
+risk_scoring:
+  engine: Entra ID Protection
+  rescored_within_minutes: 60
+  signals:
+    - signal: impossible travel
+      detections: [Impossible travel, Atypical travel]
+      raises: sign-in risk
+    - signal: a changed device or network
+      detections: [Unfamiliar sign-in properties]
+      raises: sign-in risk
+    - signal: token reuse from another device
+      detections: [Anomalous token, Attacker in the Middle, Possible attempt to access Primary Refresh Token]
+      raises: user risk
+    - signal: access to another team's data
+      splunk: Data lake zone reached by a new identity or segment
+      raises: user risk, once the Security Team confirms the compromise
+  # What each level does mid-session, from authentication.yaml's risk policies.
+  levels:
+    medium: step-up
+    high: revoke
+
+# ID-2.6.2 and ID-2.6.3. The responses. A medium risk asks for a fresh certificate sign-in
+# at the next token request and lets the session go on. A high risk blocks the user, and
+# continuous access evaluation carries the block to the services that support it.
+responses:
+  step-up: [KESTREL reauthenticate risky sign-ins every time, KESTREL reauthenticate medium-risk users every time]
+  revoke: [KESTREL block high-risk sign-ins, KESTREL block high-risk users]
+
+# ID-2.6.4. Continuous access evaluation. Entra ID enforces it in standard mode, which no
+# Conditional Access policy may turn off. Strict location enforcement stays off, because
+# Entra ID and a service can see different addresses for one client, and Microsoft warns
+# that a mismatch then refuses the session. Each application is listed with how soon a revocation reaches it.
+continuous_access:
+  mode: standard
+  # Entra ID revokes a token at once on these events, at a service that supports it.
+  critical_events: [account disabled or deleted, refresh tokens revoked by an administrator, high user risk]
+  # In Microsoft 365 DoD, Exchange Online is the one service that takes the signal.
+  signalled: [exchange-online]
+  # Every other application learns of a revocation when it next refreshes its token or
+  # its own session ends. refresh_minutes is how long that can take.
+  applications:
+    - { app: pomerium, how: Refreshes the user's Entra ID token before it expires and ends the proxy session if the refresh fails, refresh_minutes: 60, session_hours: 8 }
+    - { app: gitlab, how: Keeps its own session after sign-in, refresh_minutes: 480, session_hours: 8 }
+    - { app: jira, how: Keeps its own session after sign-in, refresh_minutes: 480, session_hours: 8 }
+    - { app: confluence, how: Keeps its own session after sign-in, refresh_minutes: 480, session_hours: 8 }
+    - { app: artifactory, how: Keeps its own session after sign-in, refresh_minutes: 480, session_hours: 8 }
+    - { app: dependency-track, how: Keeps its own session after sign-in, refresh_minutes: 480, session_hours: 8 }
+    - { app: splunk, how: Keeps its own session after sign-in through AD FS, refresh_minutes: 480, session_hours: 8 }
+    - { app: cyberark, how: Asks for a fresh sign-in at every visit, refresh_minutes: 0 }
+    - { app: panorama, how: Asks for a fresh sign-in at every visit, refresh_minutes: 0 }
+    - { app: aap, how: Asks for a fresh sign-in at every visit, refresh_minutes: 0 }
+    - { app: keyfactor, how: Asks for a fresh sign-in at every visit, refresh_minutes: 0 }
+  # Pomerium's session cookie, set to the mission session class's maximum. Pomerium's own
+  # default is 14 hours.
+  pomerium_cookie_expire: 8h
+
+# ID-2.6.6. Token binding. Entra ID's token protection accepts only device-bound sign-in
+# session tokens from KESTREL's own Windows devices, the privileged access workstations
+# and the VDI session hosts, for the applications it supports there. Performer and
+# parent organization laptops are not registered in KESTREL's tenant, so the policy
+# leaves them out, and their sessions run on the VDI hosts it covers. Partner systems
+# present mutual TLS certificates to the partner API (ID-3.4). Every other application
+# is unbound, relying on the shortest lifetime the program bears and on the risk
+# detections above, and is listed with why.
+token_binding:
+  policy: KESTREL require token protection on KESTREL devices
+  devices: (device.displayName -startsWith "KPAW-") or (device.displayName -startsWith "avd-")
+  applications:
+    - { name: Office 365 Exchange Online, app_id: 00000002-0000-0ff1-ce00-000000000000 }
+    - { name: Office 365 SharePoint Online, app_id: 00000003-0000-0ff1-ce00-000000000000 }
+    - { name: Azure Virtual Desktop, app_id: 9cdead84-a844-4324-93f2-b2e6bb768d07 }
+  bound_elsewhere:
+    - { where: Primary refresh tokens on Windows, how: Bound to the device's TPM, and Credential Guard isolates them under the Windows STIG }
+    - { where: The partner API, how: Mutual TLS with each partner's certificate, ID-3.4 }
+  unbound:
+    - { app: pomerium, why: Its session cookie is a bearer token, and its eight-hour life and hourly token refresh compensate }
+    - { app: gitlab, why: An OIDC client that keeps a bearer session cookie }
+    - { app: jira, why: An OIDC client that keeps a bearer session cookie }
+    - { app: confluence, why: An OIDC client that keeps a bearer session cookie }
+    - { app: artifactory, why: An OIDC client that keeps a bearer session cookie }
+    - { app: dependency-track, why: A browser application holding a bearer token }
+    - { app: splunk, why: A SAML service provider that keeps a bearer session cookie }
+
+# ID-2.6.8. Concurrent sessions, AMP Section 7. Entra ID and Active Directory set no limit
+# of their own, so each limit is enforced where a session is brokered and detected
+# everywhere else, and every detection alerts the Security Team.
+concurrent_sessions:
+  user: 3
+  privileged: 1
+  enforced:
+    - { where: VDI host pools, how: The broker returns a user to an existing session in a pool rather than opening a second }
+    - { where: CyberArk vaulted accounts, how: The Master Policy's exclusive access lets one user hold an account at a time, rule: enforce_check_in_check_out_exclusive_access }
+  detected:
+    - { where: Entra ID sessions, detection: More concurrent Entra ID sessions than the AMP allows }
+    - { where: Administrator accounts on premises, detection: Administrator account logged on from two devices at once }

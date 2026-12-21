@@ -1,0 +1,25 @@
+# One closed instance of one access review campaign. ID-1.9.4 and ID-1.9.5, under AMP
+# Section 6. Save as <campaign>-<year>-Q<n>.yaml for a quarterly campaign, or
+# <campaign>-<year>-H<n>.yaml for a semiannual one.
+#
+# access_reviews.py record writes the decisions and removals from Graph's decision items.
+# For the vault campaign, the ISSM writes them from the Safe Members export. IT Operations
+# adds each removal's ticket and date, and access_reviews.py verify sets verified once the
+# next membership export no longer holds the subject. check_access_reviews.py holds every
+# record to the register.
+campaign: <id in access-reviews.yaml>
+instance: <year>-Q<n>
+opened: <date>
+closed: <date>
+decisions:
+  - subject: <user principal name or account>
+    entitlement: <group, package, or safe>
+    reviewer: <the reviewer's user principal name>
+    decision: keep          # keep, revoke, or not-reviewed, which is removed like a revoke
+    justification: ""       # required for keep
+removals:
+  - subject: <user principal name or account>
+    entitlement: <group, package, or safe>
+    ticket: <the Access Request removal, KSD-n>
+    applied: <date>
+    verified: false

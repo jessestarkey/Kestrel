@@ -263,20 +263,30 @@ Each platform's built-in privileged roles are adopted first, and a role is refus
 
 ## 6. Access Review
 
-*Traces to ID-1.9.1 and AI-4.2.2.*
+*Traces to ID-1.9.1 to ID-1.9.6 and AI-4.2.2.*
 
 | Campaign | Covers | Cadence | Reviewer |
 |---|---|---|---|
-| Privileged | Tier 0 and Tier 1 eligibility, and break-glass custodians | Quarterly | ISSM, with the Platform Team lead |
+| Privileged | Tier 0 and Tier 1 eligibility, the platform operators' and IT Operations' bundles, and break-glass custodians | Quarterly | ISSM, with the Platform Team lead |
 | Operators | Operator roles and approval rights for AI agent actions | Quarterly | Fleet Operations' operations lead |
 | Partners | Every partner user | Quarterly | Each user's KESTREL sponsor |
 | External parties | CSSP analysts, penetration testers, and vendor engineers | Quarterly | The sponsor named in each agreement or case |
 | VDI host pools | Members of each pool's access package | Quarterly | The approver each pool's access package names |
-| Team members | Analysts, developers, data scientists, and data engineers, including developers' approval of the coding agent's merge requests | Semiannually | Each team's product owner |
+| Team members | Analysts, developers, data scientists, data engineers, Security Team analysts, and program office staff, including developers' approval of the coding agent's merge requests | Semiannually | Each bundle's approver, the team's product owner or lead |
 | Workloads and agents | Service accounts, workload identities and their vault grants and Azure roles, the pipeline runners' scopes, and AI agents | Semiannually | Each owning team lead, with the Platform Team for the pipelines |
 | Training platform | Every group and identity reaching the training workspace, its compute, its snapshot and output stores, and the model registry's write permission, from the [training access register](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/training.yaml) | Semiannually | The ML Team lead, with the ISSO |
 
-Entra ID Governance runs every campaign except the vaulted privileged accounts, which CyberArk's own reviews cover, and IT Operations applies the removals in Active Directory. A completed review certifies that each person or workload still needs the access, holds the right role, and has had unused entitlements removed. Access a reviewer has not confirmed within 14 days of the campaign's close is removed.
+**Scope and objectives.** A completed review certifies that each person or workload still needs the access, holds the right role, and has had unused entitlements removed. Every entitlement bundle in the [entitlement catalog](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/entitlements.yaml) is reviewed by one campaign and no other, and every privileged group is in the Privileged campaign. Operators, administrators, partners, and outside parties are reviewed each quarter, because their access carries more risk than a team member's. Partners join when their accounts arrive in Phase 3. The ISSM reviews this scope each year, and whenever a bundle, privileged group, or partner nation is added.
+
+**Reviewers.** Each campaign's reviewer is the person best placed to judge the access, usually the bundle's approver or the account's sponsor. No one reviews their own access. A reviewer missing from the directory is replaced by the ISSM, and the [access review register](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/access-reviews.yaml) names each reviewer group and its escalation contact.
+
+**Setup.** Entra ID Governance runs every campaign except four. The vaulted privileged accounts are reviewed by the ISSM from the CyberArk Safe Members export the AMP reconciliation already takes, together with the Master Policy rules and the break-glass custodians. The VDI host pools use their access packages' own reviews, and Non-Person Entity Account Recertification covers workloads and agents. The training platform is reviewed from its own register. The Entra root builds one recurring review for each group a campaign covers, from the register, so a new bundle group joins its campaign in the same change.
+
+**Evaluations.** Each instance stays open 14 days. A reviewer sees Entra ID's recommendation from the last 30 days of sign-ins and the decisions earlier reviewers made. An approval needs a written justification. Access a reviewer has not confirmed within 14 days, by the instance's close, is denied.
+
+**Outcome actions.** Entra ID applies a decision only to a cloud group, so it removes denied members of the privileged groups itself. Every other group comes from Active Directory, so IT Operations removes each denied member there through the Access Request's removal, within five days of the close. A week later, the membership export shows whether each removal took effect. The instance's record, under [`access-reviews/`](https://github.com/jessestarkey/Kestrel/tree/main/infra/identity/access-reviews), keeps every decision, removal, ticket, and verification. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_access_reviews.py) fails any record with an unremoved denial, a missing justification, or a self-review.
+
+**Reminders.** Entra ID reminds each reviewer halfway through an instance. Each morning, Ansible Automation Platform runs [`escalate-access-reviews.yml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/escalate-access-reviews.yml) for every reviewer with decisions still pending. It sends a service desk reminder on day 4, raises an issue to the reviewer's escalation contact on day 10, and raises one to the ISSM on day 13.
 
 The training platform campaign reviews service accounts as closely as people, since a retired pipeline's identity keeps its grants. Each reviewer sees the last 180 days of workspace sign-ins and activity beside each grant, and a grant nobody used is revoked. Its findings, such as a subscription-wide role that should be scoped to one resource group, stay in the register with an owner and a due date until they are closed.
 
@@ -284,7 +294,7 @@ The training platform campaign reviews service accounts as closely as people, si
 
 ## 7. Session and Risk-Based Access
 
-*Traces to ID-1.4.1, ID-2.5.2, ID-2.6.1, ID-2.6.5, ID-2.6.7, ID-2.6.8, and ID-3.3.8.*
+*Traces to ID-1.4.1, ID-2.5.2, ID-2.6.1 to ID-2.6.8, and ID-3.3.8.*
 
 **Access decisions.** Entra Conditional Access decides each sign-in from four signals: the user's identity, the device's posture, the network the request comes from, and Entra ID Protection's risk. The [adaptive access register](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/adaptive-access.yaml) holds the decisions, and the Entra root builds the policies from it. Pomerium signs each user in through Entra ID, so the same decisions govern the proxy and the desktops. Station sign-ins are checked locally, so the badge rule raises an alert in Splunk rather than a denial.
 
@@ -296,6 +306,7 @@ The training platform campaign reviews service accounts as closely as people, si
 | High sign-in risk from identity threat detection | Deny, and alert the Security Team | KESTREL block high-risk sign-ins |
 | A user rated high risk by identity threat detection | Deny until the Security Team dismisses or remediates the risk | KESTREL block high-risk users |
 | Medium sign-in risk | A fresh certificate sign-in, every time | KESTREL reauthenticate risky sign-ins every time |
+| A user rated medium risk by identity threat detection, including during a session | A fresh certificate sign-in, every time | KESTREL reauthenticate medium-risk users every time |
 | Device code sign-in, which hands a session to another device | Deny | KESTREL block device code sign-in |
 | An operator signed in at a station without a badge-in at that site | Alert the Security Team, which investigates at once | Phase 3 |
 | Medium sign-in risk on a privileged activation | Step up | KESTREL reauthenticate risky sign-ins every time |
@@ -304,7 +315,9 @@ The training platform campaign reviews service accounts as closely as people, si
 
 **Identity threat detection.** Entra ID Protection rates every cloud sign-in and user, and its risk policies are built from [`authentication.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/authentication.yaml). Defender for Identity watches every domain controller at both sites, through the v3.x sensor activated on the Defender for Endpoint agent each one already runs. Both raise alerts in the Microsoft 365 DoD tenant, which Splunk pulls from the Graph security alerts API. A Defender for Identity alert or a high-risk user goes to the Security Team's on-call queue, and a Tier 0 administrator joins any investigation of the directory.
 
-**Session risk.** Each session's risk score rises with impossible travel, a changed device or network, token reuse from another device, and access to another team's data. A score above the high threshold ends the session and revokes its tokens.
+**Session risk.** Each session's risk score rises with impossible travel, a changed device or network, token reuse from another device, and access to another team's data. Entra ID Protection keeps the score, rating the sign-in at each token request and the user from its offline detections, so a session is rescored at least every hour. Access to another team's data is KESTREL's own Splunk detection, which raises the user's risk once the Security Team confirms the compromise. A medium score asks for a fresh certificate sign-in at the next token request, and the session then goes on. A high score blocks the user, ending the session and refusing its tokens, until the Security Team dismisses or remediates the risk. Each response is a policy in the decision table above.
+
+**Continuous access evaluation.** Entra ID's continuous access evaluation runs in its standard mode, and no policy may turn it off. When an account is disabled, its tokens are revoked, or its user is rated high risk, Exchange Online refuses the user's token within minutes. In Microsoft 365 DoD it is the one service that takes the signal. Every other application learns of the change when its own token or session next renews. The identity-aware proxy refreshes the user's Entra ID token each hour and ends its session when the refresh fails, and its cookie lasts eight hours. The other applications keep their own sessions for at most their class's eight hours, and the administrative consoles keep none. Strict location enforcement stays off, since Entra ID and a service can see different addresses for one client.
 
 **Lifetimes.**
 
@@ -315,11 +328,13 @@ The training platform campaign reviews service accounts as closely as people, si
 | Tier 1 activation | 4 hours | 15 minutes |
 | Tier 0 activation | 1 hour | 10 minutes |
 
-A user session's eight-hour maximum is a sign-in frequency on every population's Conditional Access policy. Once it passes, Entra ID asks for a fresh certificate sign-in, and the browser never keeps the session after it closes. Entra ID has no idle timeout of its own, so idle is enforced where a session runs. Microsoft 365's web apps sign a user out after 15 idle minutes. VDI session hosts disconnect an idle session at 15 minutes and end it 15 minutes later, and device lock covers every other session. Access tokens last one hour under the tenant's default token lifetime policy. A client that supports continuous access evaluation may hold a longer token, which Entra ID revokes on a critical event. Binding refresh tokens to the device that received them waits for Phase 2. [`sessions.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/sessions.yaml) holds these values, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_sessions.py) holds the table above to it.
+A user session's eight-hour maximum is a sign-in frequency on every population's Conditional Access policy. Once it passes, Entra ID asks for a fresh certificate sign-in, and the browser never keeps the session after it closes. Entra ID has no idle timeout of its own, so idle is enforced where a session runs. Microsoft 365's web apps sign a user out after 15 idle minutes. VDI session hosts disconnect an idle session at 15 minutes and end it 15 minutes later, and device lock covers every other session. Access tokens last one hour under the tenant's default token lifetime policy. A client that supports continuous access evaluation may hold a longer token, which Entra ID revokes on a critical event. [`sessions.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/sessions.yaml) holds these values, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_sessions.py) holds the table above to it.
+
+**Token binding.** Token protection accepts only device-bound sign-in tokens from KESTREL's privileged access workstations and VDI session hosts, for Exchange Online, SharePoint Online, and Azure Virtual Desktop. A primary refresh token is bound to its device's TPM, and Credential Guard isolates it. Partner systems present their own certificates to the partner API over mutual TLS. Performer and parent organization laptops are not registered in KESTREL's tenant, so their sign-ins stay unbound, and their work runs on the VDI hosts the policy covers. The applications that keep a bearer session cookie, such as GitLab and Jira, are listed as unbound in the session register.
 
 **AI agent sessions.** Each agent task runs in a session lasting no more than 30 minutes. A task that calls a tool outside its registered scope, or that tries to reach anything able to task an aircraft, is suspended at once and an ISSO is alerted.
 
-**Device lock and concurrent sessions.** Every KESTREL device locks after 15 minutes of inactivity, except a ground control station whose aircraft is airborne, as CCSD tailoring action 2 records. A privileged access workstation locks after 10 minutes, the Tier 0 idle timeout. Each device also locks on request and when its smart card is removed, hides the screen while locked, and asks for the card again to unlock. The STIG roles set the lock, so a user cannot lengthen it. A user may hold three concurrent sessions, and a privileged role one.
+**Device lock and concurrent sessions.** Every KESTREL device locks after 15 minutes of inactivity, except a ground control station whose aircraft is airborne, as CCSD tailoring action 2 records. A privileged access workstation locks after 10 minutes, the Tier 0 idle timeout. Each device also locks on request and when its smart card is removed, hides the screen while locked, and asks for the card again to unlock. The STIG roles set the lock, so a user cannot lengthen it. A user may hold three concurrent sessions, and a privileged role one. Entra ID and Active Directory set no such limit, so it is enforced where sessions are brokered and detected everywhere else. The VDI broker returns a user to an existing session in a pool rather than opening a second, and CyberArk's exclusive access lets one person hold a vaulted account at a time. Splunk alerts the Security Team when an account holds more Entra ID sessions than its limit, or an administrator account logs on from two devices at once.
 
 ---
 
