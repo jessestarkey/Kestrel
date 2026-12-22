@@ -1,0 +1,68 @@
+# Detections over a fielded model's retraining pipeline. AI-7.1.1, AI-7.1.2, AI-9.3.1, and
+# AI-9.3.2, under infra/pipeline/retraining.yaml.
+#
+# The retraining jobs fail when they find something, and the heavy forwarders keep their
+# job events (render.py's KEPT_JOBS). The integrity job names the identity and client
+# behind a difference in its log, and the schedule detection names them at the moment of
+# the change, from the activity log. The operation name for a schedule write is
+# Microsoft's (Azure RBAC permissions, AI and machine learning). Which application ID in
+# the claims is the studio, the CLI, or the SDK is confirmed on the live tenant.
+detections:
+  - name: Retraining pipeline differs from its version of record
+    description: The retraining integrity job found a difference between the fielded retraining pipeline and its signed version of record that no approved change request accounts for, and disabled the workspace schedule. The job's differences.json names each field, the identity, and the client. The ML Team lead records a disposition before the next cycle may start, and an unexplained change is handled as an incident under the IRP.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="retraining-integrity" build_status=failed
+      | stats latest(build_status_changed_at) AS failed_at BY project_name pipeline_id
+    severity: high
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [project_name, pipeline_id]
+    drilldown:
+      name: The project's retraining integrity runs over the last week
+      search: index=app sourcetype="gitlab:job" project_name="$project_name$" build_name="retraining-integrity" earliest=-7d
+
+  - name: Retraining schedule or datastore written outside the pipeline
+    description: An Azure Machine Learning schedule or datastore in ML Dev/Test was created or changed by an identity other than the ML Team runner's. The finding names the identity and the client application it used. The Security Team confirms it against an approved change request within one business day, and the ISSO reviews the weekly count, since it shows how often the reviewed path is bypassed.
+    search: >-
+      index=azure Type=AzureActivity ActivityStatusValue=Success SubscriptionId="00000000-0000-0000-0000-000000000005"
+      OperationNameValue IN ("MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/SCHEDULES/WRITE", "MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/DATASTORES/WRITE")
+      Caller!="00000000-0000-0000-0000-000000000213"
+      | spath input=Claims output=client path=appid
+      | stats count latest(_time) AS last_write values(OperationNameValue) AS operations values(_ResourceId) AS resource BY Caller client
+    severity: high
+    security_domain: audit
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [Caller]
+    drilldown:
+      name: The caller's writes to the training workspace over the last day
+      search: index=azure Type=AzureActivity Caller="$Caller$" OperationNameValue="MICROSOFT.MACHINELEARNINGSERVICES/*" earliest=-24h
+
+  - name: Retraining component missed its monthly assessment
+    description: The monthly retraining scan failed because a component had no Xray, ACAS, or provider advisory result for the month, or a result came from the wrong scanner. The ML Team runs the missing assessment within five business days, since an unscanned component is the gap AI-7.1.1 closes.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="retraining-scan" build_status=failed
+      | stats latest(build_status_changed_at) AS failed_at BY project_name pipeline_id
+    severity: medium
+    security_domain: audit
+    schedule: "0 8 * * *"
+    earliest: -24h
+    suppress_fields: [project_name, pipeline_id]
+    drilldown:
+      name: The project's retraining scans over the last quarter
+      search: index=app sourcetype="gitlab:job" project_name="$project_name$" build_name="retraining-scan" earliest=-90d
+
+  - name: Retraining finding past half its deadline
+    description: The daily retraining patch job escalated a finding still open at half its VPMP deadline, because no rebuild closed it or it waits on a provider or a framework revalidation. The ML Team lead and the ISSM decide within one business day whether to expedite the fix or request an exception under VPMP Section 5.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="retraining-patch" build_status=failed
+      | stats latest(build_status_changed_at) AS failed_at BY project_name pipeline_id
+    severity: medium
+    security_domain: audit
+    schedule: "0 8 * * *"
+    earliest: -24h
+    suppress_fields: [project_name, pipeline_id]
+    drilldown:
+      name: The project's retraining patch runs over the last month
+      search: index=app sourcetype="gitlab:job" project_name="$project_name$" build_name="retraining-patch" earliest=-30d

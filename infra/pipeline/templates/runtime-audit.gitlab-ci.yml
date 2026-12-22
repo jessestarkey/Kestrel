@@ -1,5 +1,6 @@
 # The daily runtime audit of every production cluster, on the infrastructure project's
-# nightly schedule. AP-2.14.2, AP-5.3.1, AP-5.3.2, AP-5.5.1, AP-5.5.2, AP-5.7.1, and AP-5.8.1.
+# nightly schedule. AP-2.14.2, AP-5.3.1, AP-5.3.2, AP-5.5.1, AP-5.5.2, AP-5.7.1, AP-5.8.1,
+# AI-9.6.1, and AI-9.6.2.
 #
 # runtime-export reads each cluster's pods, namespaces, and SecretProviderClasses, its
 # spoke vault's secret list, and the vault's last reads, signed in with the release
@@ -16,6 +17,9 @@
 #   lineage-report         each running image's base lineage, and stale bases
 #   api-discovery          every API route answering at the edge, the gateway, or the mesh,
 #                          against the runtime API inventory (AP-5.7.1), once for all spokes
+#   model-source           every predictor's loaded model, each hosted deployment, and each
+#                          spare's and aircraft's loaded edge model, resolved against the
+#                          model registry and inventory (AI-9.6.1)
 #
 # Each report fails its job when it finds anything, and Splunk keeps these jobs' events
 # and alerts on a failure or a missed run (infra/splunk/detections/runtime-audit.yaml).
@@ -138,4 +142,50 @@ api-discovery:
   artifacts:
     when: always
     paths: [observed-apis.json, api-findings.json]
+    expire_in: 1 year
+
+# AI-9.6.1 and AI-9.6.2. Each predictor's modelcar image, as the node pulled it, resolved
+# against the model registry and the inventory's registered versions. A model from
+# anywhere else, or with no resolvable source, fails the job, which Splunk raises.
+model-source:
+  extends: .runtime-audit
+  needs: [{ job: runtime-export, parallel: { matrix: [{ SPOKE: $SPOKE }] } }]
+  script:
+    - python3.12 infra/kubernetes/admission/model_source.py kserve "runtime/$SPOKE/pods.json" --results model-source.json
+  artifacts:
+    when: always
+    paths: [model-source.json]
+    expire_in: 1 year
+
+# Each hosted deployment's model and version, against its pin, and each edge unit's loaded
+# model from the offline package loader records Fleet Operations exports (AI-9.6.1). The
+# Platform Team sets AOAI_RESOURCE_GROUP and MODEL_LOADS_URL as schedule variables.
+model-source-hosted:
+  extends: .azure-workload-identity
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [release]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $RUNTIME_AUDIT == "true"
+  script:
+    - az cloud set --name AzureUSGovernment && az login --federated-token "$(cat "$AZURE_FEDERATED_TOKEN_FILE")" --service-principal -u "$AZURE_CLIENT_ID" -t "$AZURE_TENANT_ID" > /dev/null
+    - az cognitiveservices account deployment list -n oai-kestrel-ml-prod -g "$AOAI_RESOURCE_GROUP" -o json > deployments.json
+    - python3.12 infra/kubernetes/admission/model_source.py hosted deployments.json --results model-source-hosted.json
+  artifacts:
+    when: always
+    paths: [model-source-hosted.json]
+    expire_in: 1 year
+
+model-source-edge:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [release]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $RUNTIME_AUDIT == "true"
+  script:
+    - curl -sSf --header "JOB-TOKEN: $CI_JOB_TOKEN" -o model-loads.json "$MODEL_LOADS_URL"
+    - python3.12 infra/kubernetes/admission/model_source.py edge model-loads.json --results model-source-edge.json
+  artifacts:
+    when: always
+    paths: [model-source-edge.json]
     expire_in: 1 year

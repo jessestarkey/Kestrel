@@ -50,3 +50,31 @@ include:
     - jf config add kestrel --url https://artifactory.kestrel.mil --oidc-provider-name gitlab --oidc-provider-type GenericOidc --oidc-token-id "$JFROG_OIDC_TOKEN" --interactive=false
     - IMAGE_PATH="${IMAGE#artifactory.kestrel.mil/}"; IMAGE_PATH="${IMAGE_PATH%@*}"
     - jf rt sp "$IMAGE_PATH/$CI_COMMIT_TAG/manifest.json" "kestrel.app=$ASSETS_KEY;kestrel.certified=$(date -u +%F)"
+
+# Registers a certified model version in its Assets record as the last step of
+# Certification to Field. AI-6.7.1. The gate's decision job needs this job, so a version
+# that cannot be registered is not certified. The job appends one version entry, with
+# the registry digest, the run and snapshots behind it, the certified serving
+# configuration, the environments, the use cases that passed their own acceptance
+# testing, and the aircraft carrying an edge version, through
+# infra/pipeline/scripts/register_model.py. It then marks the model's manifest in
+# Artifactory with its Assets key and certification, as registry hygiene reads them.
+#
+#   register-model: { extends: .register-model, variables: { ASSETS_KEY: KMOD-002 }, needs: [certification-record] }
+.register-model:
+  extends: .azure-workload-identity
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [release]
+  variables:
+    JIRA_URL: https://servicedesk.plat-prod.az.kestrel.mil
+  id_tokens:
+    JFROG_OIDC_TOKEN:
+      aud: https://artifactory.kestrel.mil
+  script:
+    - test -n "$ASSETS_KEY" && test -r certification.json
+    - export JIRA_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod jira-assets-release)"
+    - python3.12 infra/pipeline/scripts/register_model.py "$ASSETS_KEY" certification.json
+    - jf config add kestrel --url https://artifactory.kestrel.mil --oidc-provider-name gitlab --oidc-provider-type GenericOidc --oidc-token-id "$JFROG_OIDC_TOKEN" --interactive=false
+    - MODEL=$(jq -r .artifact certification.json); MODEL_PATH="${MODEL#artifactory.kestrel.mil/}"; MODEL_PATH="${MODEL_PATH%@*}"
+    - jf rt sp "$MODEL_PATH/$(jq -r .version certification.json)/manifest.json" "kestrel.model=$ASSETS_KEY;kestrel.certification=$(jq -r .certification certification.json);kestrel.certified=$(date -u +%F)"

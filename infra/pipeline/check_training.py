@@ -294,6 +294,8 @@ def check_platform(reg, tpl):
     reaching = {g['group'] for g in roles if any(s in (f'spoke:{spoke}', f'cluster:{spoke}') for s in g['surfaces'])}
     reaching |= {w['name'] for w in workloads if any(r['spoke'] == spoke for r in w.get('azure_roles', []))}
     reaching.add(reg['credentials']['identity'])
+    # The evaluation cluster's identity reaches the spoke through its container roles too. AI-7.3.2.
+    reaching.add(yaml.safe_load(read('infra', 'pipeline', 'retraining.yaml'))['evaluation']['identity'])
     listed = {g['holder'] for g in acc['grants']} | {f['holder'] for f in acc.get('findings') or []}
     for h in sorted(reaching - listed):
         errors.append(f'{h}: reaches {spoke}, so the training access register must justify it or list it as a finding')

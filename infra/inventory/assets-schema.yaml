@@ -40,6 +40,11 @@ object_types:
 # beyond the required attributes above. AP-4.7, AI-6.7, GV-3.1.4, and GV-4.6.3 write them.
 # infra/inventory/check_applications.py checks them.
 record_attributes: [origin, lifecycle, owner, product_owner, mission_criticality, classification]
+# What a Model record carries beyond them. AI-6.7.2 sets the enrichment, and the
+# certification gate appends each certified version as one JSON entry in versions, through
+# infra/pipeline/scripts/register_model.py (AI-6.7.1). infra/inventory/check_models.py
+# checks them.
+model_attributes: [accountable_owner, mission_criticality, classification_corpus, classification_inference, publisher, enriched, versions]
 # What the deployment inventory observes running, written daily beside the authorized
 # release attributes and never over them, so drift stays visible. AP-5.5.1.
 observed_attributes: [observed_version, observed_image, observed_environment, observed_at]

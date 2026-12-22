@@ -278,6 +278,18 @@ identities:
     purpose: Training jobs on Azure Machine Learning compute clusters read their declared snapshots and write their run's output
     vault_grants: []
     azure_roles: []
+  # The evaluation cluster's identity, separate from the training identity, so evaluation
+  # reads only the evaluation partitions and training cannot read them. AI-7.3.1 and
+  # AI-7.3.2, under infra/pipeline/retraining.yaml. Its data roles are granted per
+  # container, and the cluster that carries it waits on provider item gpu-quota.
+  - name: ml-evaluation
+    spoke: ml-devtest
+    mechanism: user-assigned-managed-identity
+    owner: ML Team
+    purpose: Evaluation jobs read the held-out and adversarial partitions and write their metrics and report
+    entered: DATE-PENDING
+    vault_grants: []
+    azure_roles: []
   # Each experimentation workspace's identity, one per data scientist, so a server reads
   # only its own user's granted datasets. AI-3.1.1 and AI-3.1.2, under
   # infra/kubernetes/jupyterhub/workspaces.yaml, whose check requires one per workspace.

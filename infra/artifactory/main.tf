@@ -140,6 +140,12 @@ resource "artifactory_local_docker_v2_repository" "platform" {
   xray_index = true
 }
 
+# The model registry, which holds trained models as OCI artifacts. AI-6.7.1 and AI-9.6.1.
+resource "artifactory_local_docker_v2_repository" "models" {
+  key        = local.spec.models.local
+  xray_index = true
+}
+
 resource "artifactory_remote_docker_repository" "upstream" {
   for_each = local.spec.images.remotes
 

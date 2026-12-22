@@ -56,3 +56,12 @@ tests:
       - { name: a pod with no accelerator, object: samples/good.yaml, assertions: [{ violations: no }] }
       - { name: a notebook server on a GPU in the workspaces, object: samples/gpu-notebook.yaml, assertions: [{ violations: no }] }
       - { name: a GPU requested and limited in a mission namespace, reported once, object: samples/gpu-elsewhere.yaml, assertions: [{ violations: 1 }] }
+  - name: model-source
+    template: ../templates/model-source.yaml
+    constraint: ../constraints/model-source.yaml
+    cases:
+      - { name: a pod that serves no model, object: samples/good.yaml, assertions: [{ violations: no }] }
+      - { name: a predictor with its model from the registry by digest, object: samples/predictor-good.yaml, assertions: [{ violations: no }] }
+      - { name: a predictor with its model by tag, object: samples/predictor-by-tag.yaml, assertions: [{ violations: 1 }] }
+      - { name: a predictor with a model from a cached public registry, object: samples/predictor-other-repo.yaml, assertions: [{ violations: 2 }] }
+      - { name: a predictor whose model a storage initializer fetched, object: samples/predictor-storage-initializer.yaml, assertions: [{ violations: 2 }] }

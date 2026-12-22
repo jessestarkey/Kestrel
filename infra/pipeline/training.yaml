@@ -256,6 +256,8 @@ access:
   output_path: runs/${{name}}/
   grants:
     - { holder: ml-training, kind: workload, scope: "The training_snapshots container, read, and the training_outputs container, write", justification: "Training jobs read declared snapshots and write their run's output" }
+    # AI-7.3.2. The evaluation identity, under infra/pipeline/retraining.yaml, which holds the separation.
+    - { holder: ml-evaluation, kind: workload, scope: "The evaluation_holdout and evaluation_adversarial containers, read, and the evaluation_results container, write", justification: "Evaluation jobs read the partitions a promotion decision needs and write their metrics" }
     - { holder: KESTREL ML Cluster Administrators, kind: group, scope: "cluster:ml-devtest, the experimentation workspaces' AKS cluster, through PIM for Groups", justification: "The ML Team runs the experimentation workspaces, which are not the training platform" }
   findings:
     - holder: runner-ml

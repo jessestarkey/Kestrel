@@ -74,7 +74,8 @@ findings-run:
   artifacts:
     when: on_success
     access: developer
-    paths: [findings-run.json]
+    # tickets.json carries the open VULN rows the retraining patch job reads. AI-7.1.2.
+    paths: [findings-run.json, tickets.json]
     expire_in: 400 days
 
 findings-monthly-report:

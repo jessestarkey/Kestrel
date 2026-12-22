@@ -57,7 +57,8 @@ for name, (path, old, new) in CASES.items():
     tmp = tree()
     p = os.path.join(tmp, path)
     text = open(p, encoding='utf-8').read().replace('\r\n', '\n')
-    assert text.count(old) == 1, f'{name}: the case no longer matches {path}'
+    # A case edits every place the text appears, since a template may read one secret in two jobs.
+    assert text.count(old) >= 1, f'{name}: the case no longer matches {path}'
     open(p, 'w', encoding='utf-8').write(text.replace(old, new))
     r = check(tmp)
     shutil.rmtree(tmp)

@@ -27,8 +27,10 @@ CERT = '$SPLUNK_HOME/etc/auth/kestrel/server.pem'
 # sweep and container image scan, ID-3.5.2. The training pipeline adds the submit job and
 # the model intake and promotion jobs, AI-1.5, AI-3.3, and AI-4.16.1, the training data
 # jobs, AI-2.1 and AI-2.3, the hyperparameter check, AI-4.18.2, the platform authorization
-# test, AI-4.10.2, and the gate threshold report, AI-4.17.1.
-KEPT_JOBS = ['pipeline-integrity', 'training-drift', 'branch-protection-scan', 'ci-variable-audit', 'merge-separation', 'malware-quarantine', r'verify-bundle-[a-z0-9-]+', r'network-drift[^"]*', r'(?:registry-source|deployment-inventory|runtime-secrets|lineage-report)[^"]*', 'registry-hygiene', 'stig-tracking', 'secret-exposure-sweep', 'container-hardening-scan', 'submit', r'[a-z0-9-]*(?:intake|promote)', 'poison-screen', 'training-privacy', 'training-snapshot', 'hyperparameter-diff', 'training-authz', 'gate-threshold-change']
+# test, AI-4.10.2, and the gate threshold report, AI-4.17.1. The retraining pipeline adds its
+# monthly scan, patch escalation, and integrity check, AI-7.1 and AI-9.3, and the runtime
+# audit adds the model source report, AI-9.6.
+KEPT_JOBS = ['pipeline-integrity', 'training-drift', 'branch-protection-scan', 'ci-variable-audit', 'merge-separation', 'malware-quarantine', r'verify-bundle-[a-z0-9-]+', r'network-drift[^"]*', r'(?:registry-source|deployment-inventory|runtime-secrets|lineage-report)[^"]*', 'registry-hygiene', 'stig-tracking', 'secret-exposure-sweep', 'container-hardening-scan', 'submit', r'[a-z0-9-]*(?:intake|promote)', 'poison-screen', 'training-privacy', 'training-snapshot', 'hyperparameter-diff', 'training-authz', 'gate-threshold-change', 'retraining-scan', 'retraining-patch', 'retraining-integrity', r'model-source[^"]*']
 GUARD_JOB_REGEX = r'"build_name"\s*:\s*"(?:' + '|'.join(KEPT_JOBS) + ')"'
 
 

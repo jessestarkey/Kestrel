@@ -118,6 +118,14 @@ images:
       paths: [jetstack/]
       purpose: cert-manager's controller, webhook, and CA injector, which renew workload certificates
 
+# The model registry. AI-4.14.1, AI-6.7.1, and AI-9.6.1. Every trained model is pushed here
+# by digest as an OCI artifact in KServe's modelcar format, signed, and registered in the
+# model inventory at certification. It is a local repository only: no remote caches a
+# public model hub, so every model a serving platform loads from here was built by
+# KESTREL's training pipeline. infra/kubernetes/admission/model-sources.yaml names it.
+models:
+  local: ml-models
+
 # Where the malware scan puts every file ClamAV flags, AP-2.6.2. It is a generic local
 # repository that no virtual repository lists, so no build can resolve from it. Each
 # sample keeps its signature and source as properties. Only the Security Team is to read

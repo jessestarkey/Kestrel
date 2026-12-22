@@ -1,0 +1,49 @@
+# The sources a fielded model may be loaded from. AI-9.6.1 and AI-9.6.2.
+#
+# Registry Source (registries.yaml) holds the container image slice: every running image
+# comes from Artifactory. A model is narrower. It must come from the model registry's
+# local repository, by digest, and the digest must be a version the model inventory
+# registered at certification (infra/inventory/applications.yaml, AI-6.7.1). Each day
+# model_source.py resolves what every serving platform actually loaded, and records each
+# result against its deployment. A model that resolves anywhere else, or to no recorded
+# source, fails the job, and Splunk alerts the Security Team.
+#
+# Models are served as OCI artifacts through KServe's modelcar format, so the model is the
+# image of the predictor pod's modelcar container, and the node reports the digest it
+# pulled. KServe names that container modelcar and its init container modelcar-init, and
+# labels the pod serving.kserve.io/inferenceservice (KServe's constants.go). A predictor
+# with no modelcar container fetched its model through KServe's storage-initializer, from
+# a URI no digest pins, so its source cannot be resolved and is treated as unknown.
+#
+# NOTIONAL: KESTREL is fictional. Which serving platforms run is set as each is fielded.
+
+# The model registry. Only the local repository qualifies. Artifactory's remote
+# repositories are caches of outside registries, and no remote serves models.
+registries:
+  - id: model-registry
+    prefix: artifactory.kestrel.mil/ml-models/
+    repository: ml-models
+    kind: local
+    why: The model registry the sign job pushes every trained model to (AI-4.14.1)
+
+# Explicit decisions for every other path a model could reach a serving platform. None is
+# approved, and each stays listed so the decision is visible.
+decisions:
+  - { source: "An Artifactory remote or pull-through cache of a public model hub", decision: refused, why: "A cached public checkpoint has no KESTREL training run, certification, or inventory record" }
+  - { source: "A mirror of the model registry outside Artifactory", decision: refused, why: "KESTREL runs none, and a second copy would hold models the inventory cannot see" }
+  - { source: "KServe storage-initializer URIs (s3, gs, hf, https, pvc)", decision: refused, why: "No digest pins what the initializer downloads, so the loaded bytes cannot be resolved" }
+  - { source: "A vendor-hosted model endpoint", decision: "approved per deployment", why: "The provider holds the weights, so the deployment's pinned model and version in infra/pipeline/model-integrity.yaml is the source of record, checked daily" }
+
+# Where loaded models are read. Every production cluster's predictor pods come from the
+# runtime audit's pod export. Hosted deployments come from the provider's deployment list.
+# Edge models are read from the offline package loader's record on each spare at the daily
+# run, and on each aircraft when it is next in a maintenance window.
+platforms:
+  - { id: cloud-serving, kind: kserve, spokes: [ml-prod], cadence: daily }
+  - { id: hosted-models, kind: hosted, accounts: [oai-kestrel-ml-prod], cadence: daily }
+  - { id: spares, kind: edge, cadence: daily }
+  - { id: fleet, kind: edge, cadence: each aircraft's next maintenance window }
+
+# Admission refuses a predictor pod with a model from anywhere but the model registry, by
+# digest, in every namespace the cluster does not exempt (kestrel-model-source).
+constraint: kestrel-model-source

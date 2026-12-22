@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: predictor-good
+  namespace: cloud-detection
+  labels:
+    serving.kserve.io/inferenceservice: cloud-detection
+spec:
+  initContainers:
+  - name: modelcar-init
+    image: artifactory.kestrel.mil/ml-models/cloud-detection@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  containers:
+  - name: kserve-container
+    image: artifactory.kestrel.mil/platform/detection-server@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  - name: modelcar
+    image: artifactory.kestrel.mil/ml-models/cloud-detection@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

@@ -72,6 +72,11 @@ settings:
     setting: Image source and signature
     required: From Artifactory, by digest, signed with the key the cluster trusts
     enforced_by: { kind: admission, rule: kestrel-allowed-registry, also: kestrel-signed-images }
+  - id: RB-20
+    area: image
+    setting: Model source
+    required: A predictor loads its model from the model registry, by digest, through its modelcar container (AI-9.6.1)
+    enforced_by: { kind: admission, rule: kestrel-model-source }
 
   # Resources
   - id: RB-09
