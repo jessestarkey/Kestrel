@@ -1,0 +1,145 @@
+# KESTREL's privacy program record. CO-4.1.1 to CO-4.1.4, under the Privacy Program
+# Charter and Policy.
+#
+# The charter states the policy. This file holds what the program keeps as data, so
+# check_program.py can hold it to the charter, the PIA, the appointment register, the
+# training register, and the DMP. It has five parts:
+#   charter     The charter's approval and the policy commitments a check can test (CO-4.1.1)
+#   official    The privacy officer's appointment, authority, and time (CO-4.1.2)
+#   inventory   Every system that processes personal information, with its steward and
+#               the systems that receive its records. It stands in for the systems tagged
+#               in Jira Service Management Assets (CO-4.1.1 and CO-4.1.2).
+#   requests    The Privacy Record Request type and its log (CO-4.1.3)
+#   reviews     The annual program review and its log (CO-4.1.4)
+#
+# NOTIONAL: KESTREL is fictional. Names, requests, and dates are invented.
+
+charter:
+  page: Privacy-Program-Charter-and-Policy
+  approved_by: Configuration Control Board
+  decision: CCB-PENDING
+  approved: DATE-PENDING
+  accountable_official: program manager
+  # The Privacy Overlay tier the CCSD sets.
+  overlay_tier: Low
+  # Collection that describes how anyone exercises First Amendment rights is barred
+  # unless a statute or the person authorizes it (PT-7(2)).
+  first_amendment_bar: true
+
+# CO-4.1.2. The privacy officer holds the role by letter, with stated time, so the role is
+# not a duty added to a full engineering workload.
+official:
+  position: privacy officer
+  holder: Mei Hartigan
+  letter: APPT-2028-001
+  reports_to: program manager
+  time: Half of a full-time position, funded in the program management line
+  decides: [The PIA with the component privacy office, Each training set's handling of imagery of people, PIA referrals from the SIA intake, Disputed corrections, Breach reports through the component privacy office]
+
+# CO-4.1.1 and CO-4.1.2. collections are the PIA's collection IDs. record_of names the
+# collections a system is the authoritative record for. recipients are the systems or
+# outside parties that receive its records, each of which is either a system below or
+# a party the PIA names under shared_with.
+inventory:
+  - id: active-directory
+    name: Active Directory, in the mission data center
+    collections: [accounts, partner-credentials]
+    record_of: [accounts, partner-credentials]
+    steward: IT Operations lead
+    recipients: [entra-id, cyberark, service-desk]
+  - id: entra-id
+    name: Entra ID, the cloud copy of the directory
+    collections: [accounts]
+    record_of: []
+    steward: IT Operations lead
+    recipients: []
+  - id: cyberark
+    name: CyberArk, for privileged accounts
+    collections: [accounts]
+    record_of: []
+    steward: IT Operations lead
+    recipients: []
+  - id: service-desk
+    name: Jira Service Management
+    collections: [service-desk, accounts]
+    record_of: [service-desk]
+    steward: IT Operations lead
+    recipients: []
+  - id: splunk
+    name: Splunk, holding security telemetry
+    collections: [telemetry]
+    record_of: [telemetry]
+    steward: Security Team lead
+    recipients: [cssp]
+  - id: raw-collection
+    name: Each mission team's raw collection zone
+    collections: [imagery]
+    record_of: [imagery]
+    steward: Data Team lead
+    recipients: [training-zone]
+  - id: training-zone
+    name: The training data zone, after people are blurred or cropped
+    collections: [imagery]
+    record_of: []
+    steward: Data Team lead
+    recipients: []
+
+# Outside parties the PIA names as recipients, matched by these keys.
+outside_recipients:
+  cssp: The cyber defense service provider
+
+# CO-4.1.3. The request type every access, correction, or amendment request starts from.
+requests:
+  service_desk: KESTREL Service Desk
+  request_type: Privacy Record Request
+  fields: [Requester, Kind, Records concerned, Correction sought, System of record, Steward, Disposition, Reason, Systems notified]
+  kinds: [access, correction, amendment]
+  workflow: [Open, Acknowledged, Decided, Propagated, Closed]
+  acknowledge_working_days: 10
+  adjudicator: privacy officer
+  # Attributes KESTREL does not hold itself are corrected at their source, and the
+  # steward tells the person where to go.
+  corrected_at_source:
+    CAC attributes: DoD's personnel records, through the person's own personnel office
+    Partner attributes: The partner's KESTREL sponsor
+  # A request that questions whether KESTREL should hold the data at all goes to the PIA
+  # intake rather than being decided here.
+  holding_questions_to: PIA Trigger Criteria and Intake Process
+  # Denied amendments may be appealed to the component privacy office, which KESTREL
+  # cannot decide for. See the delivery record.
+  appeal: evidence/CO-4.1.3/delivery-component-privacy-office.md
+  log:
+    # A walk-through the privacy officer ran with IT Operations to prove the procedure,
+    # before the request type opened to users. Notional.
+    - id: PRR-2028-001
+      exercise: true
+      kind: correction
+      received: DATE-PENDING
+      acknowledged: DATE-PENDING
+      records: [accounts]
+      correction: A user's team attribute still named the team the user left
+      system_of_record: active-directory
+      steward: IT Operations lead
+      disposition: approved
+      propagated_to: [entra-id, cyberark, service-desk]
+      closed: DATE-PENDING
+    - id: PRR-2028-002
+      exercise: true
+      kind: correction
+      received: DATE-PENDING
+      acknowledged: DATE-PENDING
+      records: [accounts]
+      correction: A misspelled surname, which comes from the CAC
+      system_of_record: active-directory
+      steward: IT Operations lead
+      disposition: redirected
+      reason: CAC attributes are corrected at their source, and KESTREL takes the corrected value at its next synchronization
+      propagated_to: []
+      closed: DATE-PENDING
+
+# CO-4.1.4. The first review falls due a year after the charter's approval.
+reviews:
+  cadence: Periodic (Annual)
+  by: privacy officer
+  covers: [The charter, The policy and procedures, The role and steward assignments, The inventory, The request log]
+  log: []

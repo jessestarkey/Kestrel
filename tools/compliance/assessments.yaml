@@ -1,0 +1,130 @@
+# KESTREL's control assessment calendar, assessor assignments, and completion record.
+# CO-2.2.1 to CO-2.2.3, under Section 2 of the Compliance Program Plan.
+#
+# This file stands in for the assessment calendar the ISSM keeps in Jira. It has five parts:
+#   tiers        Every control in the SCTM placed in one frequency tier, each tier carrying
+#                the row of the Continuous Monitoring Plan whose frequency it uses, so the
+#                calendar can never choose a frequency of its own (CO-2.2.1).
+#   cycles       The first assessment window and the three-year cycle that follows the ATO
+#                decision. calendar.py lays the tiers onto these dates (CO-2.2.1).
+#   assessors    Who assesses, the reporting line that makes them independent or not, and
+#                what an external assessment must contain before it is accepted (CO-2.2.2).
+#   leveraged    Each provider whose assessment KESTREL accepts for its inherited
+#                controls, with the AO's acceptance (CO-2.2.2).
+#   records      Each cycle that has moved past scheduled, from assignment through to a
+#                delivered determination, and its report to the AO if it slipped (CO-2.2.3).
+#
+# check_assessments.py holds the file to the SCTM, the Continuous Monitoring Plan, and the
+# provider register, and writes Section 2's calendar table. Run it with --report for the
+# completion report the ISSM reads each quarter.
+#
+# NOTIONAL: KESTREL is fictional. Assignments and dates are invented.
+
+# CO-2.2.1. A control sits in one yearly tier by family, or the inherited tier by its SCTM
+# designation. A quarterly tier is an extra, more frequent pass over named controls that
+# decay fast or protect High integrity, on top of their family's yearly assessment.
+tiers:
+  - id: quarterly-keys
+    conmon_row: SC, for the key, signing, and datalink controls
+    kind: quarterly
+    controls: [SC-8, SC-8(1), SC-12, SC-12(1), SC-13, SC-17, SC-23]
+    assessor: sca
+  - id: quarterly-privileged
+    conmon_row: AC and IA, for privileged access
+    kind: quarterly
+    controls: [AC-6(1), AC-6(2), AC-6(5), AC-6(9), AC-6(10), IA-2(1)]
+    assessor: sca
+  - id: quarterly-change
+    conmon_row: CM and SI, for configuration and flaw remediation
+    kind: quarterly
+    controls: [CM-2, CM-3, CM-3(2), CM-6, CM-7, SI-2, SI-2(2)]
+    assessor: isso
+    # The ISSOs self-assess this tier each quarter. The SCA's independent pass is the
+    # year 2 family assessment, which holds the same controls.
+    independent_cover: year-2
+  - id: year-1
+    conmon_row: AC, IA, AU, PE, PS, and PT
+    kind: yearly
+    year: 1
+    families: [AC, IA, AU, PE, PS, PT]
+    assessor: sca
+  - id: year-1-sc
+    conmon_row: SC, apart from the key, signing, and datalink controls
+    kind: yearly
+    year: 1
+    families: [SC]
+    assessor: sca
+  - id: year-2
+    conmon_row: CM, SI, RA, SA, SR, MA, and MP
+    kind: yearly
+    year: 2
+    families: [CM, SI, RA, SA, SR, MA, MP]
+    assessor: sca
+  - id: year-3
+    conmon_row: CP, IR, AT, PL, PM, and CA
+    kind: yearly
+    year: 3
+    families: [CP, IR, AT, PL, PM, CA]
+    assessor: sca
+  - id: inherited
+    conmon_row: Inherited controls
+    kind: inherited
+    assessor: provider
+
+# The SCA assesses every control once for the ATO. The first three-year cycle starts the
+# day after the ATO decision, and each cycle year runs from July to June.
+cycles:
+  ato_assessment: { opens: 2029-01-02, due: 2029-05-31, assessor: sca, scope: Every control in the SCTM KESTREL implements in whole or in part }
+  ato_decision: 2029-06-30
+  first_cycle_starts: 2029-07-01
+  years: 3
+
+# CO-2.2.2. Independence comes from the reporting line, never the employer.
+assessors:
+  sca:
+    name: The Security Control Assessor (SCA)
+    reports_to: The government AO
+    independent: true
+    why: The SCA reports to the AO, outside the program manager's reporting line, so it does not assess a system its own chain owns
+  isso:
+    name: The ISSOs, Priya Raman, Tomás Herrera, and Kendra Voss
+    reports_to: The ISSM
+    independent: false
+    why: The ISSOs report to the ISSM inside the program, so their results inform the SCA's determination but never replace it
+  provider:
+    name: Each provider's own assessor
+    reports_to: The provider's authorizing official
+    independent: true
+    why: Each provider's assessment is accepted under the acceptance terms below, and never stands in for a control KESTREL implements itself
+
+# What an external assessment must show before KESTREL accepts it (CA-2(3)).
+acceptance_terms:
+  - The provider's authorization is current, and its most recent assessment falls within its own renewal period
+  - The assessment covers the specific service KESTREL uses, in the regions or sites where it uses it
+  - KESTREL's configuration of the service stays within what the provider's authorization assumes
+  - No open finding in the provider's package affects the control KESTREL inherits
+
+# Each provider whose assessment KESTREL accepts, from tools/inherited/providers.yaml.
+# The ISSM confirms the terms each quarter in the provider authorization status check
+# (GV-5.12.3), and the government AO accepts each provider's results once.
+leveraged:
+  - { provider: azure, accepted_by: The government AO, terms_confirmed: provider-status-check }
+  - { provider: m365, accepted_by: The government AO, terms_confirmed: provider-status-check }
+  - { provider: disa, accepted_by: The government AO, terms_confirmed: provider-status-check }
+  - { provider: pki, accepted_by: The government AO, terms_confirmed: provider-status-check }
+  - { provider: cssp, accepted_by: The government AO, terms_confirmed: provider-status-check }
+  - { provider: cds, accepted_by: The government AO, terms_confirmed: provider-status-check }
+  - { provider: parent, accepted_by: The government AO, terms_confirmed: provider-status-check }
+
+# A cycle that slips by more than this many days is reported to the AO.
+slip_report_days: 30
+
+# CO-2.2.3. Cycles past scheduled. status is assigned, in-progress, or delivered. A
+# delivered cycle names its determination date, and one more than slip_report_days late
+# names when it was reported to the AO.
+records:
+  - cycle: ato-2029
+    status: assigned
+    assigned: DATE-PENDING
+    assessor: sca
+    coordination: evidence/CO-2.2.2/delivery-sca-assignment.md

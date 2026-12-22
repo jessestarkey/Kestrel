@@ -115,14 +115,14 @@ This charter is the single reference for KESTREL's governance leadership. It bin
 | Security Control Assessor (SCA) | An independent assessor | Assessing KESTREL's controls for the AO | Assessment findings | Independent of the program |
 | PSO | The parent organization's security office | Personnel and physical security, and spill reporting | Investigations, and releases of held spill copies with the AO | Appointed by the parent organization |
 | Foreign disclosure officer | Program office staff | Releases to partner nations | Each release | Appointed under the program's disclosure authority |
-| Privacy officer | Program office staff | Privacy compliance and breach reporting | Privacy assessments | Appointed by the program manager |
+| Privacy officer | Program office staff, appointed by the program manager | Privacy compliance and breach reporting | Privacy assessments and disputed corrections | Appointed by letter, with stated time for the role |
 | Supply chain lead | Program office staff | Supply chain risk | Supplier assessments | Named in the SCRM plan |
 | Team leads | Each performer team's lead | Their team's systems and backlog | Changes inside their own team's scope | Named by the performer |
 | CSSP | The cyber defense service provider | Monitoring and first triage | Running pre-approved containment playbooks | Under its service agreement |
 
 **Responsibility matrix.** The SSP holds KESTREL's responsibility matrix. It shows, for each governance activity, who performs it, who approves it, who is consulted, and who is informed. It records that the Security Team and the CSSP hold no administrative roles beyond the exceptions in Privileged Access Control (`ID-4.1`). The ISSM reviews it each year, and on any change of role holder, organization, contract, or boundary.
 
-**Appointment letters.** The program manager appoints the ISSM, and the ISSM appoints each ISSO, by signed letter. Each letter states:
+**Appointment letters.** The program manager appoints the ISSM and the privacy officer, and the ISSM appoints each ISSO, by signed letter. Each letter states:
 
 - The person and the role
 - The KESTREL boundary it covers
@@ -143,6 +143,7 @@ Every letter follows the [Appointment Letter Template](Appointment-Letter-Templa
 | ISSO | Priya Raman | The IL5 cloud | [APPT-2027-001](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-1.3.2/APPT-2027-001.md), 2027-12-03 |
 | ISSO | Tomás Herrera | The mission data center and the alternate site | [APPT-2027-002](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-1.3.2/APPT-2027-002.md), 2027-12-03 |
 | ISSO | Kendra Voss | The UAS fleet | [APPT-2027-003](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-1.3.2/APPT-2027-003.md), 2027-12-03 |
+| Privacy officer | Mei Hartigan | The personal information KESTREL holds anywhere in its boundary | [APPT-2028-001](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-1.3.2/APPT-2028-001.md), 2028-12-13 |
 <!-- appointments:end -->
 
 ---
@@ -259,21 +260,40 @@ The approver is never the team whose delivery the requirement blocks. No excepti
 
 **NIST Control Mapping:** None. The SABER leaves this outcome unmapped, since its basis is the DoW zero trust strategy rather than 800-53.
 
-**Assessment.** Each year the PMO ISSE rates KESTREL against each pillar of the DoW zero trust reference architecture. The rating covers the cloud, the data center, the alternate site, and the ground segment. Every rating cites the implemented outcome that earns it, never an opinion. The first assessment runs in Phase 2, once enough of Protect is built to rate.
+**Assessment.** Each year the PMO ISSE rates KESTREL against each capability of the seven pillars of the DoW zero trust reference architecture. The rating covers the cloud, the data center, the alternate site, and the ground segment, and the aircraft are rated through their ground segment. Every capability names the SADD outcomes that deliver its target level and those that take it to advanced. A rating rests only on outcomes whose stories are Done on the board, never on an opinion. Where the ground segment cannot host a capability, such as endpoint management on OT stations, the rating there rests on a named outcome instead and is recorded as such.
 
-**Target.** KESTREL's target is the department's target level, on the department's timeline.
+**Target.** KESTREL's target is the department's target level, on the department's timeline. The department's date for target level has passed, so every gap below is already late against it. The steering committee takes the roadmap as a decision at its first meeting of 2029 for that reason.
 
-**Roadmap.** Each gap between a rating and the target becomes a Security Implementation Plan record. Each record has an owner, dependencies, and a target date. Progress goes to the steering committee each quarter. The roadmap is updated when a record closes, when the assessment reruns, or when the department revises its target.
+**Roadmap.** Each capability below target becomes one roadmap entry. An entry names the outcomes still to be built, which are already Security Implementation Plan records, so the entry is their story. Each entry has the owning team, a rank that follows the SIP's dependencies, and the date the SIP phase finishes those outcomes. An entry no phase funds goes to the risk register with a review date. The roadmap is carried into the SIP's GV-1.6 record.
 
-| Pillar | Current rating | Target |
-|---|---|---|
-| User | First assessment in Phase 2 | Target level |
-| Device | First assessment in Phase 2 | Target level |
-| Application and workload | First assessment in Phase 2 | Target level |
-| Data | First assessment in Phase 2 | Target level |
-| Network and environment | First assessment in Phase 2 | Target level |
-| Automation and orchestration | First assessment in Phase 2 | Target level |
-| Visibility and analytics | First assessment in Phase 2 | Target level |
+**Tracking.** Progress goes to the steering committee each quarter. An entry closes when its outcomes are Done on the board, and the check fails until the closure is recorded and the capability re-rated. The assessment is re-run each year against the department's current target, since that target moves. The [zero trust register](https://github.com/jessestarkey/Kestrel/blob/main/tools/governance/zero-trust.yaml) holds the mapping, the ratings, and the roadmap, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/governance/check_zero_trust.py) in the Validate infrastructure workflow writes the tables below.
+
+<!-- zero-trust:start -->
+The assessment of DATE-PENDING rated 45 capabilities across the seven pillars. 35 are at target level or beyond, and 10 are below it.
+
+| Pillar | Capabilities | Advanced | Target | Partial | Not met |
+|---|---|---|---|---|---|
+| User | 9 | 3 | 5 | 1 | 0 |
+| Device | 7 | 1 | 4 | 1 | 1 |
+| Application and Workload | 5 | 2 | 3 | 0 | 0 |
+| Data | 7 | 2 | 5 | 0 | 0 |
+| Network and Environment | 4 | 3 | 1 | 0 | 0 |
+| Automation and Orchestration | 7 | 0 | 4 | 1 | 2 |
+| Visibility and Analytics | 6 | 0 | 2 | 1 | 3 |
+
+| Rank | Entry | Capability | Rated | Outcomes to finish | Owner | Target |
+|---|---|---|---|---|---|---|
+| 1 | ZT-01 | 1.5 Identity Federation and User Credentialing | Partial | ID-1.2 | IT Operations | 2029-06-30 |
+| 2 | ZT-02 | 7.2 Security Information and Event Management | Partial | DE-3.1 | Security Team | 2029-12-31 |
+| 3 | ZT-03 | 2.5 Partially and Fully Automated Asset | Partial | DI-4.8 | IT Operations, with the Platform Team and Fleet Operations | 2029-06-30 |
+| 4 | ZT-04 | 6.2 Critical Process Automation | Partial | ID-1.8 | IT Operations | 2029-06-30 |
+| 5 | ZT-05 | 6.3 Machine Learning | Not met | DE-1.6 | Security Team | 2029-06-30 |
+| 6 | ZT-06 | 7.4 User and Entity Behavior Analytics | Not met | DE-1.6 | Security Team | 2029-06-30 |
+| 7 | ZT-07 | 2.7 Endpoint and Extended Detection and Response | Not met | DI-5.4, DI-5.5 | Platform Team, with the Security Team | 2029-12-31 |
+| 8 | ZT-08 | 6.4 Artificial Intelligence | Not met | DE-1.3 | Security Team | 2029-12-31 |
+| 9 | ZT-09 | 7.3 Common Security and Risk Analytics | Not met | DE-1.3 | Security Team | 2029-12-31 |
+| 10 | ZT-10 | 7.5 Threat Intelligence Integration | Not met | DE-1.3 | Security Team | 2029-12-31 |
+<!-- zero-trust:end -->
 
 ---
 

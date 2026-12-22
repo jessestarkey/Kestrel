@@ -27,7 +27,7 @@ charter = open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'Governance-Program
 template = open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'Appointment-Letter-Template.md'), encoding='utf-8').read()
 FIELDS = ('id', 'role', 'holder', 'covers', 'authority', 'responsibilities', 'signed_by', 'issued', 'accepted', 'effective', 'status')
 # The roles the charter's table says are appointed by letter, and who appoints each.
-appointer = {r: a for r, a in re.findall(r'^\| (ISSM|ISSOs?) \| [^|]*appointed by the (program manager|ISSM) \|', charter, re.M)}
+appointer = {r: a for r, a in re.findall(r'^\| (ISSM|ISSOs?|Privacy officer) \| [^|]*appointed by the (program manager|ISSM) \|', charter, re.M)}
 appointer = {r.rstrip('s'): a for r, a in appointer.items()}
 errors = []
 

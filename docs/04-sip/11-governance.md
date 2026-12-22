@@ -175,6 +175,21 @@
 | GV-1.6.2: Target-Level Gap Identification and Roadmap Development | 2 | Documentation | None | Level 2 | One-Time | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
 | GV-1.6.3: Roadmap Progress Tracking and Reassessment | 2 | Process | None | Level 2 | Periodic (Annual) | Low | One-Time: Low; Recurring: Low | Immediate (less than one sprint) |
 
+**Zero Trust Roadmap:** ranked for closure, from [the zero trust register](https://github.com/jessestarkey/Kestrel/blob/main/tools/governance/zero-trust.yaml). Each entry is the story of the outcomes it names.
+
+| Rank | Entry | Capability | Outcomes | Owner | Target |
+|---|---|---|---|---|---|
+| 1 | ZT-01 | 1.5 Identity Federation and User Credentialing | ID-1.2 | IT Operations | 2029-06-30 |
+| 2 | ZT-02 | 7.2 Security Information and Event Management | DE-3.1 | Security Team | 2029-12-31 |
+| 3 | ZT-03 | 2.5 Partially and Fully Automated Asset | DI-4.8 | IT Operations, with the Platform Team and Fleet Operations | 2029-06-30 |
+| 4 | ZT-04 | 6.2 Critical Process Automation | ID-1.8 | IT Operations | 2029-06-30 |
+| 5 | ZT-05 | 6.3 Machine Learning | DE-1.6 | Security Team | 2029-06-30 |
+| 6 | ZT-06 | 7.4 User and Entity Behavior Analytics | DE-1.6 | Security Team | 2029-06-30 |
+| 7 | ZT-07 | 2.7 Endpoint and Extended Detection and Response | DI-5.4, DI-5.5 | Platform Team, with the Security Team | 2029-12-31 |
+| 8 | ZT-08 | 6.4 Artificial Intelligence | DE-1.3 | Security Team | 2029-12-31 |
+| 9 | ZT-09 | 7.3 Common Security and Risk Analytics | DE-1.3 | Security Team | 2029-12-31 |
+| 10 | ZT-10 | 7.5 Threat Intelligence Integration | DE-1.3 | Security Team | 2029-12-31 |
+
 ## GV-2: Policy and Awareness
 
 ### GV-2.1: Policy Lifecycle Management
