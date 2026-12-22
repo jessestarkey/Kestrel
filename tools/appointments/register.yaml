@@ -63,3 +63,16 @@ letters:
     accepted: 2027-12-03
     effective: 2027-12-03
     status: current
+  # CO-4.1.2. The privacy officer's designation, filed here so PM-19 rests on a letter
+  # without opening a second appointment register.
+  - id: APPT-2028-001
+    role: Privacy officer
+    holder: Mei Hartigan
+    covers: The personal information KESTREL holds anywhere in its boundary, as the Privacy Program Charter and Policy lists it
+    authority: Approving the PIA with the component privacy office, approving each training set's handling of imagery of people, deciding PIA referrals, adjudicating disputed corrections, and reporting breaches through the component privacy office, with half of a full-time position for the role
+    responsibilities: The privacy officer duties in the Privacy Program Charter and Policy, reporting to the program manager as the official accountable for KESTREL's privacy risk
+    signed_by: program manager
+    issued: 2028-12-13
+    accepted: 2028-12-13
+    effective: 2028-12-13
+    status: current

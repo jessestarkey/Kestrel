@@ -1,0 +1,194 @@
+# KESTREL's zero trust maturity self-assessment and roadmap. GV-1.6.1 to GV-1.6.3, under
+# Section 6 of the Governance Program Charter.
+#
+# The PMO ISSE rates KESTREL against each capability of the DoW zero trust reference
+# architecture's seven pillars. A rating is evidence, not opinion: each capability names
+# the SADD outcomes that deliver its target level and those that take it to advanced, and
+# an outcome counts only once its story is Done on the board. The ratings are:
+#   advanced     every target and advanced outcome is Done
+#   target       every target outcome is Done
+#   partial      some target outcomes are Done
+#   not met      no target outcome is Done
+# A capability below target is a gap, and every gap is a roadmap entry in the same shape
+# as the application capability gap register (tools/sip/capability-gaps.yaml): a rank, the
+# missing or partial outcomes, an owner, dependencies, and a target date. build.py carries
+# the roadmap into the Security Implementation Plan's GV-1.6 record, and
+# check_zero_trust.py holds the file to the board, the SIP, and the steering committee.
+#
+# The capability names follow the DoD Zero Trust Strategy and its capability execution
+# roadmap. Which KESTREL outcome delivers which capability is KESTREL's own mapping.
+#
+# NOTIONAL: KESTREL is fictional, and so is the mapping of its outcomes to capabilities.
+
+reference:
+  architecture: DoW Zero Trust Reference Architecture
+  strategy: DoD Zero Trust Strategy and its capability execution roadmap
+  # The department's date for target level. Confirm against the current DoW issuance.
+  target_date: 2027-09-30
+  level: target
+
+# Where the rating applies. The aircraft are rated through their ground segment, since
+# no zero trust capability runs on an aircraft in flight.
+scope: [The IL5 cloud, The mission data center, The alternate site, The ground segment]
+
+pillars:
+  - id: '1'
+    name: User
+    capabilities:
+      - { id: '1.1', name: User Inventory, target: [ID-1.1, ID-1.7], advanced: [ID-1.8] }
+      - { id: '1.2', name: Conditional User Access, target: [ID-2.4, DA-1.2], advanced: [ID-2.5] }
+      - { id: '1.3', name: Multi-Factor Authentication, target: [ID-2.1, ID-2.2], advanced: [] }
+      - { id: '1.4', name: Privileged Access Management, target: [ID-4.1, ID-4.3, ID-4.4], advanced: [ID-4.2] }
+      - { id: '1.5', name: Identity Federation and User Credentialing, target: [ID-1.2, ID-2.3], advanced: [] }
+      - { id: '1.6', name: Behavioral, Contextual ID, and Biometrics, target: [ID-2.5], advanced: [DE-1.6] }
+      - { id: '1.7', name: Least Privileged Access, target: [ID-2.4, ID-1.9], advanced: [ID-4.3] }
+      - { id: '1.8', name: Continuous Authentication, target: [ID-2.6], advanced: [] }
+      - { id: '1.9', name: Integrated ICAM Platform, target: [ID-1.3, ID-1.4, ID-1.5], advanced: [ID-1.10] }
+  - id: '2'
+    name: Device
+    capabilities:
+      - { id: '2.1', name: Device Inventory, target: [DI-1.1, DI-1.3], advanced: [DI-1.2] }
+      - { id: '2.2', name: Device Detection and Compliance, target: [DI-4.1, NE-1.7], advanced: [DI-4.4] }
+      - { id: '2.3', name: Device Authorization with Real Time Inspection, target: [DI-4.1, ID-2.5], advanced: [DI-5.4] }
+      - { id: '2.4', name: Remote Access, target: [NE-2.7], advanced: [] }
+      - { id: '2.5', name: Partially and Fully Automated Asset, Vulnerability, and Patch Management, target: [DI-4.8, DI-7.1], advanced: [DI-4.9] }
+      - { id: '2.6', name: Unified Endpoint Management and Mobile Device Management, target: [DI-5.1, DI-3.2], advanced: [] }
+      - { id: '2.7', name: Endpoint and Extended Detection and Response, target: [DI-5.4, DI-5.5], advanced: [DE-1.3] }
+  - id: '3'
+    name: Application and Workload
+    capabilities:
+      - { id: '3.1', name: Application Inventory, target: [AP-1.2, AP-4.7], advanced: [AP-5.7] }
+      - { id: '3.2', name: Secure Software Development and Integration, target: [AP-2.2, AP-2.3, AP-2.8, AP-2.24], advanced: [AP-2.10] }
+      - { id: '3.3', name: Software Risk Management, target: [AP-2.11, AP-2.12, AP-5.12], advanced: [] }
+      - { id: '3.4', name: Resource Authorization and Integration, target: [ID-3.1, ID-3.2, AP-2.9], advanced: [AP-5.9] }
+      - { id: '3.5', name: Continuous Monitoring and Ongoing Authorizations, target: [AP-5.3, AP-5.11], advanced: [AP-5.6] }
+  - id: '4'
+    name: Data
+    capabilities:
+      - { id: '4.1', name: Data Catalog Risk Alignment, target: [DA-1.1, DA-1.9], advanced: [] }
+      - { id: '4.2', name: DoD Enterprise Data Governance, target: [DA-1.8, DA-1.9], advanced: [] }
+      - { id: '4.3', name: Data Labeling and Tagging, target: [DA-1.1], advanced: [DA-1.3] }
+      - { id: '4.4', name: Data Monitoring and Sensing, target: [DA-1.4, DE-2.2], advanced: [] }
+      - { id: '4.5', name: Data Encryption and Rights Management, target: [DA-2.4, DA-2.5, DA-1.6], advanced: [DA-2.1] }
+      - { id: '4.6', name: Data Loss Prevention, target: [DA-1.5], advanced: [] }
+      - { id: '4.7', name: Data Access Control, target: [DA-1.2], advanced: [] }
+  - id: '5'
+    name: Network and Environment
+    capabilities:
+      - { id: '5.1', name: Data Flow Mapping, target: [NE-2.12], advanced: [NE-2.2] }
+      - { id: '5.2', name: Software Defined Networking, target: [NE-1.1], advanced: [] }
+      - { id: '5.3', name: Macro Segmentation, target: [NE-1.4], advanced: [NE-1.6] }
+      - { id: '5.4', name: Micro Segmentation, target: [NE-1.5], advanced: [AP-2.17] }
+  - id: '6'
+    name: Automation and Orchestration
+    capabilities:
+      - { id: '6.1', name: Policy Decision Point and Policy Orchestration, target: [DA-1.2, AP-2.19], advanced: [] }
+      - { id: '6.2', name: Critical Process Automation, target: [RS-2.1, ID-1.8], advanced: [] }
+      - { id: '6.3', name: Machine Learning, target: [DE-1.6], advanced: [] }
+      - { id: '6.4', name: Artificial Intelligence, target: [DE-1.3], advanced: [] }
+      - { id: '6.5', name: Security Orchestration, Automation, and Response, target: [RS-3.1, RS-3.3], advanced: [RS-3.2] }
+      - { id: '6.6', name: API Standardization, target: [AP-3.4, AP-5.7], advanced: [] }
+      - { id: '6.7', name: Security Operations Center and Incident Response, target: [RS-1.1, RS-1.2, RS-1.7], advanced: [RS-1.3] }
+  - id: '7'
+    name: Visibility and Analytics
+    capabilities:
+      - { id: '7.1', name: Log All Traffic, target: [DE-2.1, DE-2.5, DE-2.7], advanced: [DE-2.4] }
+      - { id: '7.2', name: Security Information and Event Management, target: [DE-3.1, DE-3.2], advanced: [] }
+      - { id: '7.3', name: Common Security and Risk Analytics, target: [DE-1.3], advanced: [] }
+      - { id: '7.4', name: User and Entity Behavior Analytics, target: [DE-1.6], advanced: [] }
+      - { id: '7.5', name: Threat Intelligence Integration, target: [DE-1.3], advanced: [] }
+      - { id: '7.6', name: Automated Dynamic Policies, target: [ID-2.5], advanced: [RS-3.2] }
+
+# Capabilities an environment in scope cannot host. The capability is rated on the other
+# scopes, and the ground segment's rating rests on the outcome named instead.
+not_hostable:
+  - capability: '2.6'
+    scope: The ground segment
+    why: The stations are OT equipment managed in maintenance windows against their manufacturer baselines, with no endpoint management agent
+    instead: DI-3.5
+  - capability: '5.2'
+    scope: The ground segment
+    why: The station enclave's switching is fixed hardware under the IEC 62443 zone and conduit design, with no software defined control plane
+    instead: NE-1.6
+
+# GV-1.6.1. The assessment as last run. Each rating is the PMO ISSE's reading of the board
+# on the assessment date, and check_zero_trust.py confirms no rating claims more than the
+# board shows.
+assessment:
+  by: Program Office (PMO ISSE)
+  date: DATE-PENDING
+  phase: 2
+  cadence: Periodic (Annual)
+  ratings:
+    '1.1': target
+    '1.2': advanced
+    '1.3': target
+    '1.4': advanced
+    '1.5': partial
+    '1.6': target
+    '1.7': advanced
+    '1.8': target
+    '1.9': target
+    '2.1': target
+    '2.2': advanced
+    '2.3': target
+    '2.4': target
+    '2.5': partial
+    '2.6': target
+    '2.7': not met
+    '3.1': advanced
+    '3.2': target
+    '3.3': target
+    '3.4': target
+    '3.5': advanced
+    '4.1': target
+    '4.2': target
+    '4.3': advanced
+    '4.4': target
+    '4.5': advanced
+    '4.6': target
+    '4.7': target
+    '5.1': advanced
+    '5.2': target
+    '5.3': advanced
+    '5.4': advanced
+    '6.1': target
+    '6.2': partial
+    '6.3': not met
+    '6.4': not met
+    '6.5': target
+    '6.6': target
+    '6.7': target
+    '7.1': target
+    '7.2': partial
+    '7.3': not met
+    '7.4': not met
+    '7.5': not met
+    '7.6': target
+
+# GV-1.6.2. The roadmap. Every capability rated below target has one entry, naming the
+# outcomes still to be built, which are already Security Implementation Plan records, so
+# each entry is that record's story. An entry ranks after any entry whose outcome its own
+# outcomes depend on in the SIP. Its target is the end of the SIP phase that finishes its
+# outcomes. An entry no SIP phase funds names its risk register entry instead.
+roadmap:
+  - { id: ZT-01, rank: 1, capability: '1.5', outcomes: [ID-1.2], owner: IT Operations, target: 2029-06-30, funded: true }
+  - { id: ZT-02, rank: 2, capability: '7.2', outcomes: [DE-3.1], owner: Security Team, target: 2029-12-31, funded: true }
+  - { id: ZT-03, rank: 3, capability: '2.5', outcomes: [DI-4.8], owner: 'IT Operations, with the Platform Team and Fleet Operations', target: 2029-06-30, funded: true }
+  - { id: ZT-04, rank: 4, capability: '6.2', outcomes: [ID-1.8], owner: IT Operations, target: 2029-06-30, funded: true }
+  - { id: ZT-05, rank: 5, capability: '6.3', outcomes: [DE-1.6], owner: Security Team, target: 2029-06-30, funded: true }
+  - { id: ZT-06, rank: 6, capability: '7.4', outcomes: [DE-1.6], owner: Security Team, target: 2029-06-30, funded: true }
+  - { id: ZT-07, rank: 7, capability: '2.7', outcomes: [DI-5.4, DI-5.5], owner: 'Platform Team, with the Security Team', target: 2029-12-31, funded: true }
+  - { id: ZT-08, rank: 8, capability: '6.4', outcomes: [DE-1.3], owner: Security Team, target: 2029-12-31, funded: true }
+  - { id: ZT-09, rank: 9, capability: '7.3', outcomes: [DE-1.3], owner: Security Team, target: 2029-12-31, funded: true }
+  - { id: ZT-10, rank: 10, capability: '7.5', outcomes: [DE-1.3], owner: Security Team, target: 2029-12-31, funded: true }
+
+# GV-1.6.3. Progress goes to the steering committee each quarter through its posture
+# reading, and the assessment is re-run each year against the department's current
+# target. The committee takes the roadmap as a decision at its first meeting of 2029,
+# since every entry finishes after the department's target date.
+tracking:
+  report_to: Security Governance and Steering Committee
+  report_cadence: quarterly
+  reassess_cadence: Periodic (Annual)
+  first_report: The committee's first meeting of 2029

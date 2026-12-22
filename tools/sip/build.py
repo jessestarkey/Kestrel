@@ -64,6 +64,17 @@ def gap_table():
     return rows
 
 
+# The zero trust roadmap, carried in GV-1.6's record. GV-1.6.2.
+ZT_OUTCOME = 'GV-1.6'
+
+
+def zt_table():
+    import yaml
+    sys.path.insert(0, os.path.join(REPO, 'tools', 'governance'))
+    import check_zero_trust
+    return check_zero_trust.sip_rows(yaml.safe_load(open(os.path.join(REPO, 'tools', 'governance', 'zero-trust.yaml'), encoding='utf-8')))
+
+
 def series(xs):
     return xs[0] if len(xs) == 1 else f'{xs[0]} and {xs[1]}' if len(xs) == 2 else ', '.join(xs[:-1]) + ', and ' + xs[-1]
 
@@ -240,6 +251,8 @@ for fname in sorted(os.listdir(S.FW)):
                 body += ['', '**Not applicable:** ' + ' '.join(f'{aid}: {NA[aid]}' for aid in na)]
             if oid == GAPS_OUTCOME:
                 body += gap_table()
+            if oid == ZT_OUTCOME:
+                body += zt_table()
             body.append('')
     out = f'{m.group(1)}-{m.group(2)}.md'
     open(os.path.join(DOCS, out), 'w', encoding='utf-8', newline='\n').write('\n'.join(body))

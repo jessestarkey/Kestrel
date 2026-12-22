@@ -65,9 +65,11 @@ Three more obligations are tracked here but met outside the SADD: airworthiness 
 
 **The method.** Each obligation is broken down into discrete, testable requirements, never left at the level of a whole instrument or one of its chapters. Each requirement is then mapped to the outcome or control implementation that meets it. A crosswalk drawn only at the chapter level cannot be checked for truth, so the mapping always reaches the requirement itself.
 
-**Gaps.** A requirement with no matching outcome is recorded in the requirement register as a gap, with a named owner and a path to closure. A gap with no owner goes to the POA&M.
+**Gaps.** A requirement with no matching outcome is recorded in the requirement register as a gap, with a named owner, a route to closure, and a target date. The route names the outcome that absorbs the gap. A gap that no outcome absorbs goes to the POA&M.
 
-**The watch.** The PMO ISSE watches for new and revised obligations and checks the inventory each quarter, together with the AI regulatory mapping in the AI/ML Governance Charter. The inventory and the gap analysis are re-run whenever an instrument is revised, a contract is modified, or KESTREL takes on a new mission or kind of data. A contract modification is the trigger most often missed, so the supply chain lead tells the PMO ISSE about each one.
+**The register.** The inventory, the requirements, and the gaps are kept in the [regulatory requirement register](https://github.com/jessestarkey/Kestrel/blob/main/tools/compliance/regulatory.yaml), published as [Regulatory Compliance Mapping](Regulatory-Compliance-Mapping). The register also records which holding, such as CUI or personal information, brings each instrument into scope. A change in what KESTREL holds can therefore be traced to the instruments it adds or removes. The AI rows stay in the AI regulatory mapping, which is the AI slice of this register. A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/compliance/check_regulatory.py) in the Validate infrastructure workflow holds every requirement to the SADD, the SCTM, the provider register, and the POA&M.
+
+**The watch.** The PMO ISSE watches for new and revised obligations and checks the inventory each quarter, in the same sitting as the AI regulatory watch in the AI/ML Governance Charter. The inventory and the gap analysis are re-run whenever an instrument is revised, a contract is modified, or KESTREL takes on a new mission or kind of data. A re-run is a diff against the current register rather than a fresh inventory. A contract modification is the trigger most often missed, so the supply chain lead tells the PMO ISSE about each one.
 
 ---
 
@@ -95,7 +97,34 @@ Independence comes from the reporting line, not the employer. An assessor who re
 
 The ISSM confirms these each quarter under the inherited control check, and the AO approves accepting each provider's results.
 
-**Completion.** Each scheduled assessment is tracked from assignment to a delivered determination. A cycle that slips by more than 30 days is reported to the AO.
+*Traces to CO-2.2.3.*
+
+**Completion.** Each scheduled assessment is tracked from assignment to a delivered determination. A cycle that slips by more than 30 days is reported to the AO. Each quarter the ISSM runs the completion report, which counts cycles delivered, in progress, assigned, slipped, and not started. It also lists every control whose last determination has aged past its tier's interval, so an unassessed control shows as a finding rather than a blank.
+
+**The calendar.** The [assessment calendar](https://github.com/jessestarkey/Kestrel/blob/main/tools/compliance/assessments.yaml) places every control in the SCTM in one tier, and each tier takes its frequency from a row of the Continuous Monitoring Plan. A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/compliance/check_assessments.py) in the Validate infrastructure workflow writes the table below and fails if a control has no tier or a tier uses a frequency the plan does not approve.
+
+<!-- assessment-calendar:start -->
+| Tier | Controls | Frequency, from the Continuous Monitoring Plan | Assessor | First due |
+|---|---|---|---|---|
+| quarterly-keys | SC-8, SC-8(1), SC-12, SC-12(1), SC-13, SC-17, SC-23 | Every quarter | The Security Control Assessor (SCA) | 2029-09-30 |
+| quarterly-privileged | AC-6(1), AC-6(2), AC-6(5), AC-6(9), AC-6(10), IA-2(1) | Every quarter | The Security Control Assessor (SCA) | 2029-09-30 |
+| quarterly-change | CM-2, CM-3, CM-3(2), CM-6, CM-7, SI-2, SI-2(2) | Every quarter by self-assessment, and in Year 2 by the SCA | The ISSOs, with the SCA in Year 2 | 2029-09-30 |
+| year-1 | 105 controls in AC, IA, AU, PE, PS, PT | Year 1 of each cycle | The Security Control Assessor (SCA) | 2030-06-30 |
+| year-1-sc | 31 controls in SC | Year 1 of each cycle | The Security Control Assessor (SCA) | 2030-06-30 |
+| year-2 | 135 controls in CM, SI, RA, SA, SR, MA, MP | Year 2 of each cycle | The Security Control Assessor (SCA) | 2031-06-30 |
+| year-3 | 97 controls in CP, IR, AT, PL, PM, CA | Year 3 of each cycle | The Security Control Assessor (SCA) | 2032-06-30 |
+| inherited | 49 inherited controls | When each provider's assessment renews | Each provider's own assessor | When each provider renews |
+
+| Cycle | Opens | Due | Assessor | Scope |
+|---|---|---|---|---|
+| ato-2029 | 2029-01-02 | 2029-05-31 | The Security Control Assessor (SCA) | All 368 controls KESTREL implements, for the ATO |
+| year-1-2029 | 2029-07-01 | 2030-06-30 | The Security Control Assessor (SCA) | 105 controls |
+| year-1-sc-2029 | 2029-07-01 | 2030-06-30 | The Security Control Assessor (SCA) | 31 controls |
+| year-2-2030 | 2030-07-01 | 2031-06-30 | The Security Control Assessor (SCA) | 135 controls |
+| year-3-2031 | 2031-07-01 | 2032-06-30 | The Security Control Assessor (SCA) | 97 controls |
+
+The three quarterly tiers each run 12 cycles, due on the last day of each quarter from 2029-09-30 to 2032-06-30. The inherited tier follows each provider's own renewal, which the provider authorization status check confirms each quarter.
+<!-- assessment-calendar:end -->
 
 ---
 
@@ -165,11 +194,11 @@ The ISSM confirms these each quarter under the inherited control check, and the 
 
 Each item below is living data, kept where the people who use it work.
 
-**Requirement-to-Control Mapping and Gap Analysis Register** *(CO-1.1.2, from Phase 2)*: The crosswalk of every requirement to the outcome that meets it, and every gap with its owner, in Confluence. The AI/ML Governance Charter's regulatory rows join it rather than forming a second register.
+**Requirement-to-Control Mapping and Gap Analysis Register** *(CO-1.1.2, from Phase 2)*: The crosswalk of every requirement to the outcome that meets it, and every gap with its owner, in Confluence. The [register](https://github.com/jessestarkey/Kestrel/blob/main/tools/compliance/regulatory.yaml) is published as [Regulatory Compliance Mapping](Regulatory-Compliance-Mapping). The AI/ML Governance Charter's regulatory rows join it rather than forming a second register.
 
-**Control Assessment Calendar** *(CO-2.2.1, from Phase 2)*: The dated calendar for each cycle, in Jira, laid out from the Continuous Monitoring Plan's tiers.
+**Control Assessment Calendar** *(CO-2.2.1, from Phase 2)*: The dated calendar for each cycle, in Jira, laid out from the Continuous Monitoring Plan's tiers. The [calendar register](https://github.com/jessestarkey/Kestrel/blob/main/tools/compliance/assessments.yaml) also holds each assessor assignment and the providers whose assessments KESTREL accepts.
 
-**Assessment Completion Tracking** *(CO-2.2.3, from Phase 2)*: Each cycle's progress in Jira, shown on the compliance dashboard in Splunk from Phase 3.
+**Assessment Completion Tracking** *(CO-2.2.3, from Phase 2)*: Each cycle's progress in Jira, recorded in the calendar register and reported each quarter by `check_assessments.py --report`. It is shown on the compliance dashboard in Splunk from Phase 3.
 
 **Annual Security Review Determination Record** *(CO-2.3.2, from Phase 3)*: The SCA's determination for every control in scope, in the SAR in eMASS.
 

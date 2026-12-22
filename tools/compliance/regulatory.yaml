@@ -1,0 +1,336 @@
+# KESTREL's regulatory and framework requirement register. CO-1.1.1 to CO-1.1.3, under
+# Section 1 of the Compliance Program Plan.
+#
+# This file stands in for the register the PMO ISSE keeps in Confluence. It has four parts:
+#   holdings      What KESTREL holds or does that brings an instrument into scope, so the
+#                 inventory can be re-derived when a holding changes (CO-1.1.1).
+#   instruments   Every obligation that binds KESTREL, with its basis, the authority or
+#                 contract clause that binds it, the holdings that trigger it, and the part
+#                 of KESTREL it reaches (CO-1.1.1).
+#   requirements  Each instrument broken into discrete, testable requirements. Each one
+#                 names the SADD outcomes and SCTM controls that satisfy it, the provider
+#                 it is inherited from, or an owned gap (CO-1.1.2).
+#   watch         The quarterly watch, held in the same sitting as the AI regulatory
+#                 watch, with its sources, triggers, and log (CO-1.1.3).
+#
+# The AI rows live in tools/ai/regulatory.yaml, which is the AI slice of this register
+# rather than a second one. check_regulatory.py reads both, and the wiki page it writes
+# counts the AI rows in the totals. The SCTM governs how each control is implemented. This
+# register governs only which external requirement an outcome answers.
+#
+# The basis decides what an unmet requirement is:
+#   binding    a DoD or national issuance that reaches KESTREL by its own terms
+#   contract   a clause flowed down through the performer's contract
+#   voluntary  a framework the program adopted, where an unmet requirement is a recorded choice
+#
+# NOTIONAL: KESTREL is fictional. The decomposition, the gaps, and the watch log are
+# invented. The instruments are real, and their requirements are paraphrased with
+# KESTREL's own identifiers, never quoted.
+
+holdings:
+  - { id: nss, text: KESTREL is a national security system }
+  - { id: dod-system, text: KESTREL is a DoD information system authorized under the RMF }
+  - { id: cloud-il5, text: KESTREL runs a cloud segment at Impact Level 5 }
+  - { id: cui, text: KESTREL holds controlled unclassified information }
+  - { id: intelligence, text: KESTREL collects and processes intelligence }
+  - { id: personal, text: KESTREL holds personal information }
+  - { id: workforce, text: KESTREL has people in cyber workforce roles }
+  - { id: covered-defense-info, text: The performer holds covered defense information under its contract }
+  - { id: ai, text: KESTREL builds and fields AI models and agents }
+
+instruments:
+  - id: DODI-8510.01
+    name: DoDI 8510.01
+    basis: binding
+    authority: KESTREL is a DoD system, so the RMF for DoD systems governs its authorization
+    triggered_by: [dod-system]
+    reaches: The whole system
+  - id: CNSSI-1253
+    name: CNSSI 1253
+    basis: binding
+    authority: KESTREL is a national security system, so its categorization and baseline follow CNSSI 1253
+    triggered_by: [nss]
+    reaches: Control selection, through the CCSD
+  - id: CC-SRG
+    name: The Cloud Computing SRG, at IL5
+    basis: binding
+    authority: The DoD Cloud Computing SRG governs every DoD mission owner's use of commercial cloud
+    triggered_by: [cloud-il5]
+    reaches: The cloud spokes and hub
+  - id: DODI-5200.48
+    name: DoDI 5200.48
+    basis: binding
+    authority: The DoD CUI program covers every DoD component and system holding CUI
+    triggered_by: [cui]
+    reaches: Marking, handling, and release
+  - id: EO-12333
+    name: EO 12333 and DoDM 5240.01
+    basis: binding
+    authority: KESTREL is a DoD intelligence capability, so the procedures for intelligence activities apply
+    triggered_by: [intelligence, personal]
+    reaches: Collection and retention of any U.S. person information
+  - id: PRIVACY-ACT
+    name: The Privacy Act and DoDI 5400.11
+    basis: binding
+    authority: KESTREL retrieves records about people by personal identifier
+    triggered_by: [personal]
+    reaches: User records and imagery of people
+  - id: DODI-5400.16
+    name: DoDI 5400.16
+    basis: binding
+    authority: The DoD PIA guidance applies to every DoD system that collects personal information
+    triggered_by: [personal]
+    reaches: The Privacy Impact Assessment
+  - id: DODI-8530.01
+    name: DoDI 8530.01
+    basis: binding
+    authority: Every DoD information system is aligned to a cybersecurity service provider
+    triggered_by: [dod-system]
+    reaches: Its relationship with the CSSP
+  - id: DODM-8140.03
+    name: DoDM 8140.03
+    basis: binding
+    authority: The DoD cyber workforce qualification program covers every person in a coded cyber role
+    triggered_by: [workforce]
+    reaches: Qualifications for privileged and security roles
+  - id: OMB-M-21-31
+    name: OMB M-21-31
+    basis: binding
+    authority: DoD adopted the memorandum's event logging tiers for its systems
+    triggered_by: [dod-system]
+    reaches: Logging and log retention
+  - id: DFARS-7012
+    name: DFARS 252.204-7012
+    basis: contract
+    authority: The performer's contract carries the clause, which flows down to every subcontractor holding covered defense information
+    triggered_by: [covered-defense-info]
+    reaches: The performer's laptops that hold source code
+  - id: CNSSP-15
+    name: CNSSP 15 and CNSA 2.0
+    basis: binding
+    authority: National security systems protect information with the algorithms CNSSP 15 approves, on the CNSA 2.0 timeline
+    triggered_by: [nss]
+    reaches: Cryptography and every new acquisition
+  - id: DOD-AICYBER
+    name: The DoD AI Cybersecurity Risk Management Tailoring Guide
+    basis: binding
+    authority: The government AO directs it, and its rows are held in the AI slice
+    triggered_by: [ai]
+    reaches: KESTREL's models and agents
+    ai_slice: true
+
+# Obligations tracked here but met outside the SADD, each by its own process and owner.
+outside_sadd:
+  - { name: Airworthiness certification, owner: The program's airworthiness and systems-safety authority, process: The program's airworthiness certification, joined to the AO's decisions under the reciprocity terms in tools/inherited/providers.yaml }
+  - { name: Section 508 accessibility, owner: Program manager, process: Acceptance testing of each user-facing application release }
+  - { name: Foreign disclosure, owner: Foreign disclosure officer, process: The program's disclosure authority, with each partner release decided by the officer }
+
+# CO-1.1.2. Each requirement is one testable statement. satisfied_by names SADD outcomes,
+# controls names the SCTM rows behind them, inherited names a provider in
+# tools/inherited/providers.yaml, and gap names an entry below. poam names an open POA&M
+# item that a satisfied requirement still carries.
+requirements:
+  - id: RMF-1
+    instrument: DODI-8510.01
+    text: The system is categorized, and its control set is selected and tailored, before it is built
+    satisfied_by: [GV-5.4, GV-5.5]
+    controls: [RA-2, PL-2]
+  - id: RMF-2
+    instrument: DODI-8510.01
+    text: The system holds a current authorization decision before it operates, and an interim one before it tests on live data
+    satisfied_by: [GV-5.7]
+    controls: [CA-6]
+  - id: RMF-3
+    instrument: DODI-8510.01
+    text: Controls are assessed by an independent assessor on a schedule the AO approves
+    satisfied_by: [CO-2.1, CO-2.2]
+    controls: [CA-2, CA-7]
+  - id: RMF-4
+    instrument: DODI-8510.01
+    text: Weaknesses are tracked in a plan of action and milestones until closed
+    satisfied_by: [RK-1.8]
+    controls: [CA-5]
+  - id: CNSSI-1
+    instrument: CNSSI-1253
+    text: Confidentiality, integrity, and availability are each categorized separately for every information type
+    satisfied_by: [GV-5.5]
+    controls: [RA-2]
+  - id: CNSSI-2
+    instrument: CNSSI-1253
+    text: The Privacy Overlay is applied at the tier the categorization sets
+    satisfied_by: [GV-5.4, CO-4.1]
+    controls: [PT-2, PT-3]
+  - id: SRG-1
+    instrument: CC-SRG
+    text: IL5 workloads run on infrastructure separated from non-DoD tenants
+    satisfied_by: [DI-2.1]
+    controls: [SC-7]
+    inherited: azure
+  - id: SRG-2
+    instrument: CC-SRG
+    text: Every connection between the cloud and the DISN passes through a Boundary Cloud Access Point
+    satisfied_by: [NE-2.13]
+    controls: [SC-7(5)]
+    inherited: disa
+  - id: SRG-3
+    instrument: CC-SRG
+    text: The mission owner's cloud workloads are monitored by its aligned cyber defense service provider
+    satisfied_by: [RS-1.7]
+    controls: [SI-4]
+    inherited: cssp
+  - id: CUI-1
+    instrument: DODI-5200.48
+    text: CUI is marked with its category and dissemination controls at creation
+    satisfied_by: [DA-1.1]
+    controls: [MP-3]
+  - id: CUI-2
+    instrument: DODI-5200.48
+    text: CUI is encrypted at rest and in transit with validated cryptography
+    satisfied_by: [DA-2.2, DA-2.4, DA-3.1]
+    controls: [SC-8(1), SC-28(1), SC-13]
+    poam: POAM-2028-003
+  - id: CUI-3
+    instrument: DODI-5200.48
+    text: CUI is released outside the program only after a releasability review
+    satisfied_by: [DA-1.7, NE-2.10]
+    controls: [AC-4, AC-21]
+  - id: IO-1
+    instrument: EO-12333
+    text: U.S. person information collected incidentally is evaluated and kept no longer than the retention period the procedures allow
+    satisfied_by: [DA-1.9]
+    controls: [SI-12]
+  - id: IO-2
+    instrument: EO-12333
+    text: Questionable intelligence activity is reported through the intelligence oversight chain
+    inherited: parent
+  - id: PRIV-1
+    instrument: PRIVACY-ACT
+    text: Records retrieved by personal identifier are covered by a published system of records notice
+    satisfied_by: [CO-4.2]
+    controls: [PT-5]
+    inherited: privacy
+  - id: PRIV-2
+    instrument: PRIVACY-ACT
+    text: An individual may see the records held about them and request their correction
+    satisfied_by: [CO-4.1]
+    controls: [PM-22, SI-18]
+  - id: PRIV-3
+    instrument: PRIVACY-ACT
+    text: A named official is accountable for the program's privacy compliance
+    satisfied_by: [CO-4.1]
+    controls: [PM-19]
+  - id: PIA-1
+    instrument: DODI-5400.16
+    text: A PIA is completed on DD Form 2930 before personal information is collected, and reassessed on change
+    satisfied_by: [CO-4.2]
+    controls: [RA-8]
+  - id: CSSP-1
+    instrument: DODI-8530.01
+    text: The system is aligned to a certified cybersecurity service provider under a service agreement
+    satisfied_by: [RS-1.7]
+    controls: [IR-4]
+    inherited: cssp
+  - id: CSSP-2
+    instrument: DODI-8530.01
+    text: Security telemetry is shared with the aligned provider continuously
+    satisfied_by: [DE-3.1]
+    controls: [AU-6]
+  - id: WF-1
+    instrument: DODM-8140.03
+    text: Each person in a privileged or security role holds the qualification its work role requires before acting in it
+    satisfied_by: [GV-1.3, GV-2.3]
+    controls: [AT-3]
+  - id: WF-2
+    instrument: DODM-8140.03
+    text: Every cyber workforce position is coded to its work role, and each holder's qualification status is tracked
+    gap: workforce-coding
+  - id: LOG-1
+    instrument: OMB-M-21-31
+    text: The logging categories the memorandum names are collected from every system component
+    satisfied_by: [DE-2.1, DE-2.5, DE-2.7]
+    controls: [AU-2, AU-12]
+  - id: LOG-2
+    instrument: OMB-M-21-31
+    text: Logs are kept 12 months in active storage and 18 more in cold storage
+    satisfied_by: [DE-3.2]
+    controls: [AU-11]
+  - id: LOG-3
+    instrument: OMB-M-21-31
+    text: Logs are protected from change and deletion
+    satisfied_by: [DE-3.3]
+    controls: [AU-9]
+  - id: DFARS-1
+    instrument: DFARS-7012
+    text: The performer protects covered defense information to NIST SP 800-171 on its own systems
+    satisfied_by: [GV-3.2]
+    controls: [SA-9]
+  - id: DFARS-2
+    instrument: DFARS-7012
+    text: The performer reports a cyber incident affecting covered defense information to DC3 within 72 hours
+    satisfied_by: [RS-1.6]
+    controls: [IR-6]
+  - id: CNSA-1
+    instrument: CNSSP-15
+    text: Only approved algorithms in validated modules protect KESTREL's information
+    satisfied_by: [DA-3.1]
+    controls: [SC-13]
+    poam: POAM-2028-003
+  - id: CNSA-2
+    instrument: CNSSP-15
+    text: Each new acquisition supports CNSA 2.0, and an inventory of quantum-vulnerable cryptography is kept for the transition
+    satisfied_by: [DA-3.2]
+    controls: [SA-4, SC-12]
+
+# Requirements nothing in the SADD yet satisfies. Each names an owner and its route to
+# closure, which is the outcome that absorbs it or, where none does, a POA&M item.
+gaps:
+  - id: workforce-coding
+    title: Cyber workforce position coding and qualification tracking
+    owner: ISSM
+    route: Security Awareness and Training Program takes it at its next annual review, adding the work role code and qualification date to each role-based training record
+    owning_outcome: GV-2.3
+    target: 2029-06-30
+    recorded: DATE-PENDING
+
+# CO-1.1.3. The general watch. It sits each quarter in the same sitting as the AI
+# regulatory watch, so the same person notices both kinds of change.
+watch:
+  position: PMO ISSE
+  holder: Jordan Ellery
+  cadence: Periodic (Quarterly)
+  combined_with: GV-4.5
+  sources:
+    - DoD CIO and DoD component issuances
+    - CNSS issuances
+    - OMB memoranda
+    - DISA's Cloud Computing SRG releases
+    - The performer's contract file and every modification to it
+    - The subcontract terms Contract Security Requirements maintains
+  triggers:
+    - an instrument the program is bound by is revised
+    - a contract modification adds or changes a clause
+    - KESTREL takes on a holding or a mission the holdings list lacks
+    - a holding ends, which may take an instrument out of scope
+  # The supply chain lead tells the PMO ISSE of each contract modification, since a
+  # flowed-down clause is the change most often missed.
+  contract_notice: Program Office (supply chain lead)
+  log:
+    - date: DATE-PENDING
+      checked:
+        - DoD CIO and DoD component issuances
+        - CNSS issuances
+        - OMB memoranda
+        - DISA's Cloud Computing SRG releases
+        - The performer's contract file and every modification to it
+        - The subcontract terms Contract Security Requirements maintains
+      found: >-
+        The first sitting set the baseline of 13 instruments and 29 general requirements, alongside the AI slice.
+        No contract modification since award adds a clause, and the subcontract terms flow down only DFARS 252.204-7012.
+        DoDM 8140.03's position coding has no owning outcome yet, so it was entered as a gap owned by the ISSM.
+      rerun: true
+
+# The inventory and mapping as last run.
+mapping:
+  run: DATE-PENDING
+  by: Jordan Ellery, PMO ISSE
+  cadence: Periodic (Annual)

@@ -19,7 +19,9 @@ START, END = '<!-- appointments:start -->', '<!-- appointments:end -->'
 reg = yaml.safe_load(open(os.path.join(HERE, 'register.yaml'), encoding='utf-8'))
 officials = reg['officials'] | {'ISSM': next(l['holder'] for l in reg['letters'] if l['role'] == 'ISSM' and l['status'] == 'current')}
 TITLE = {'program manager': 'KESTREL Program Manager', 'ISSM': 'KESTREL ISSM'}
-FULL = {'ISSM': 'Information System Security Manager (ISSM)', 'ISSO': 'Information System Security Officer (ISSO)'}
+FULL = {'ISSM': 'Information System Security Manager (ISSM)', 'ISSO': 'Information System Security Officer (ISSO)', 'Privacy officer': 'Privacy Officer'}
+# The privacy officer sits in the program office (CO-4.1.2), and the others in the Security Team.
+OFFICE = {'Privacy officer': 'KESTREL Program Office'}
 
 
 def signer(l):
@@ -37,7 +39,7 @@ def letter(l):
         '> **Notional system.** KESTREL is fictional, and so are these people. This page stands in for the signed letter, whose scanned copy a live program would file in the evidence repository.', '',
         '| Field | Value |', '|---|---|',
         f"| Letter | {l['id']} |", f"| Status | {status} |", f"| Register | [register.yaml](../../tools/appointments/register.yaml) |", '',
-        f"**MEMORANDUM FOR** {l['holder']}, KESTREL Security Team", '',
+        f"**MEMORANDUM FOR** {l['holder']}, {OFFICE.get(l['role'], 'KESTREL Security Team')}", '',
         f"**SUBJECT:** Appointment as {FULL[l['role']]} for KESTREL", '',
         f"1. **Appointment.** You are appointed as {FULL[l['role']]}, effective {l['effective']}.",
         f"2. **Boundary.** This appointment covers {l['covers'][0].lower() + l['covers'][1:]}, within {reg['boundary'][0].lower() + reg['boundary'][1:]}.",
