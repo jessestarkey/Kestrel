@@ -324,10 +324,30 @@ applications:
     intake: dependency-track.yaml
     opened: 2027-12-09
 
-# Program-built models, opened when a use case first needed them (AI-6.7). Certification
-# completes each record with its registry identifier, digest, lineage, and serving
-# configuration. The model itself is stored in Artifactory's model registry, and the
-# record links to it rather than standing in for it.
+# Program-built models, opened when a use case first needed them. AI-6.7.1 and AI-6.7.2.
+# The model itself is stored in Artifactory's model registry, and the record links to it
+# rather than standing in for it. check_models.py checks every field below.
+#
+# Enrichment (AI-6.7.2), set on every model record and updated on change, not on a
+# schedule, with enriched dated at each change:
+#   accountable_owner         the named person accountable for the model, never a team
+#   mission_criticality       the highest rating AISP Section 1 gives its use cases
+#   classification_corpus     the classification of the data it was trained on, from
+#                             tagging.yaml, or publisher-held for a corpus KESTREL never held
+#   classification_inference  the classification of the inputs it serves, from tagging.yaml
+#   publisher                 the Approved AI Component Catalog entry for the architecture
+#                             or checkpoint it derives from (tools/ai/catalog.yaml)
+#
+# Certified versions (AI-6.7.1), one entry appended by the certification gate through
+# infra/pipeline/scripts/register_model.py, never edited afterward:
+#   version, artifact (the registry path by digest), run_id, snapshots (lakeFS commits),
+#   definition_sha384, serving_config (kind, path, sha256), environments (cloud, edge),
+#   use_cases (each passed its own acceptance testing), aircraft (tail numbers, edge only),
+#   certification (CERT-YYYY-NNN), and registered (the date).
+# A version is the unit later outcomes cite: drift monitoring, canaries, source
+# validation, rollback, retirement, and disposal all name a model by its version's
+# artifact digest. No version is certified yet, since Certification to Field opens in
+# Phase 3.
 models:
   onboard-detection:
     assets: KMOD-001
@@ -339,8 +359,14 @@ models:
     system: Ground segment configuration
     mission_criticality: mission-critical
     classification: CUI
+    accountable_owner: Ingrid Solberg, ML Team lead
+    classification_corpus: CUI
+    classification_inference: CUI
+    publisher: torchvision-detection-checkpoint
+    enriched: DATE-PENDING
     use_cases: [AIUC-001]
     opened: 2027-12-16
+    versions: []
   cloud-detection:
     assets: KMOD-002
     origin: first-party
@@ -351,8 +377,14 @@ models:
     segment: ML Prod
     mission_criticality: mission-essential
     classification: CUI
+    accountable_owner: Ingrid Solberg, ML Team lead
+    classification_corpus: CUI
+    classification_inference: CUI
+    publisher: torchvision-detection-checkpoint
+    enriched: DATE-PENDING
     use_cases: [AIUC-002]
     opened: 2027-12-16
+    versions: []
   person-detection:
     assets: KMOD-003
     origin: first-party
@@ -363,8 +395,14 @@ models:
     system: Mission data lake
     mission_criticality: mission-essential
     classification: CUI
+    accountable_owner: Nadia Brennan, Data Team lead
+    classification_corpus: CUI
+    classification_inference: CUI
+    publisher: torchvision-detection-checkpoint
+    enriched: DATE-PENDING
     use_cases: [AIUC-003]
     opened: 2027-12-16
+    versions: []
   # GV-4.6.3. Vendor-hosted models, registered once Vendor AI/ML Risk Tiering recorded
   # their supplier's tier. Each links to its tier in tools/ai/vendor-risk.yaml and its data
   # governance terms in tools/ai/vendor-apis.yaml rather than restating them. version is
@@ -385,11 +423,17 @@ models:
     segment: ML Prod
     mission_criticality: mission-critical
     classification: CUI
+    accountable_owner: Ingrid Solberg, ML Team lead
+    classification_corpus: publisher-held
+    classification_inference: CUI
+    publisher: azure-openai-chat
+    enriched: DATE-PENDING
     use_cases: [AIUC-004, AIUC-005, AIUC-006, AIUC-007]
     certified: []
     ai_tier: AIV-01
     terms: azure-openai
     opened: 2028-12-30
+    versions: []
   embedding:
     assets: KMOD-005
     origin: third-party
@@ -404,11 +448,17 @@ models:
     segment: ML Prod
     mission_criticality: mission-essential
     classification: CUI
+    accountable_owner: Ingrid Solberg, ML Team lead
+    classification_corpus: publisher-held
+    classification_inference: CUI
+    publisher: azure-openai-embedding
+    enriched: DATE-PENDING
     use_cases: [AIUC-004]
     certified: []
     ai_tier: AIV-01
     terms: azure-openai
     opened: 2028-12-30
+    versions: []
 
 # Models the use case register names that the program does not build, while each waits
 # for GV-4.6.3 to register it. None waits today.

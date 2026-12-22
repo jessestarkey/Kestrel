@@ -1,0 +1,129 @@
+# The retraining pipeline's own jobs, for every training repository whose model is
+# fielded. AI-7.1.1, AI-7.1.2, AI-7.3.1, AI-9.3.1, and AI-9.3.2, under
+# infra/pipeline/retraining.yaml. A repository includes it beside training.gitlab-ci.yml.
+#
+#   retraining-scan       monthly, every component the cycle depends on assessed, and each
+#                         finding filed against its component
+#   retraining-patch      daily, each open finding closed by a rebuild, routed, or escalated
+#   retraining-integrity  weekly and at each cycle's start, the fielded pipeline compared
+#                         with its version of record, suspending the next cycle on an
+#                         unaccounted difference
+#   .evaluate             a candidate evaluated on the evaluation cluster, after the gate
+#
+# They run on the ML Team's runner. The schedules set RETRAINING_SCAN, RETRAINING_PATCH, or
+# RETRAINING_INTEGRITY, and the workspace schedule's first job runs the integrity gate.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: [training.gitlab-ci.yml, retraining.gitlab-ci.yml]
+#   evaluate: { extends: .evaluate, variables: { JOB: definitions/jobs/evaluate.yml } }
+
+variables:
+  RETRAINING_SCHEDULE: retraining
+  RETRAINING_RECORD: definitions/retraining-record.json
+  EVALUATION_CLUSTER: gpu-evaluation
+
+.retraining-az: &az
+  - test -n "$AZURE_CLIENT_ID" && test -r "$AZURE_FEDERATED_TOKEN_FILE"
+  - az cloud set --name AzureUSGovernment && az login --federated-token "$(cat "$AZURE_FEDERATED_TOKEN_FILE")" --service-principal -u "$AZURE_CLIENT_ID" -t "$AZURE_TENANT_ID" > /dev/null
+
+# AI-7.1.1. Xray scans each image by digest, ACAS's monthly export covers the runner's
+# nodes, and the ML Team's advisory review covers the provider components. A component
+# with no result for the month fails the job.
+retraining-scan:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [ml]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $RETRAINING_SCAN == "true"
+  id_tokens:
+    JFROG_OIDC_TOKEN:
+      aud: https://artifactory.kestrel.mil
+  script:
+    - jf config add kestrel --url https://artifactory.kestrel.mil --oidc-provider-name gitlab --oidc-provider-type GenericOidc --oidc-token-id "$JFROG_OIDC_TOKEN" --interactive=false
+    - CYCLE=$(date -u +%Y-%m)
+    - jf rt dl "vpmp-exports/retraining/$CYCLE/" scans/ --flat
+    - python3 infra/pipeline/scripts/retraining_scan.py scans/results.json "$CYCLE" --tickets tickets.json
+  artifacts:
+    when: always
+    paths: [tickets.json]
+    expire_in: 1 year
+
+# AI-7.1.2. A rebuild pushes the new image by digest, regenerates the environment baseline,
+# and opens a merge request that merges once its pipeline passes and an engineer approves.
+retraining-patch:
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [ml]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $RETRAINING_PATCH == "true"
+  script:
+    # The nightly findings run keeps the open VULN ticket rows it read, so this job needs
+    # no token of its own for the service desk.
+    - >-
+      curl -sSf --header "JOB-TOKEN: $CI_JOB_TOKEN" -o retraining-tickets.json
+      "$CI_API_V4_URL/projects/platform%2Finfrastructure/jobs/artifacts/main/raw/tickets.json?job=findings-run"
+    # Each image to rebuild starts its own project's image pipeline with REBUILD=true, which
+    # rebuilds from the patched base, regenerates the baseline, and opens the merge request.
+    # Escalations fail the job after the rebuilds have started.
+    - python3 infra/pipeline/scripts/retraining_patch.py retraining-tickets.json "$(date -u +%F)" --actions actions.json || late=1
+    - |
+      for p in $(jq -r '[.[] | select(.action == "rebuild") | .project] | unique[]' actions.json); do
+        curl -sSf -X POST -F "token=$CI_JOB_TOKEN" -F "ref=main" -F "variables[REBUILD]=true" \
+          "$CI_API_V4_URL/projects/$(echo "$p" | sed 's|/|%2F|g')/trigger/pipeline" > /dev/null
+      done
+    - test -z "$late"
+  artifacts:
+    when: always
+    paths: [actions.json]
+    expire_in: 1 year
+
+# AI-9.3.1 and AI-9.3.2. The record's signature is verified with the definitions manifest
+# first. The live export resolves each datastore to the account and container it reaches,
+# and reads who last wrote the schedule or a datastore, and through which client, from the
+# activity log. An unaccounted difference fails the job, which Splunk raises, and disables
+# the schedule so the next cycle does not start.
+retraining-integrity:
+  stage: .pre
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [ml]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $RETRAINING_INTEGRITY == "true"
+    - if: $RETRAINING_CYCLE == "true"
+  script:
+    - *az
+    - for f in definitions.json definitions.json.sig; do curl -sSf --header "JOB-TOKEN: $CI_JOB_TOKEN" -o "$f" "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/training-definitions/$CI_COMMIT_SHA/$f"; done
+    - cosign verify-blob --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog --signature definitions.json.sig definitions.json
+    - python3 infra/pipeline/scripts/training_definition.py verify definitions.json "$TRAINING_DEFINITIONS" "$RETRAINING_RECORD" > /dev/null
+    - az ml schedule show -n "$RETRAINING_SCHEDULE" -w "$AML_WORKSPACE" -g "$AML_RESOURCE_GROUP" -o json > schedule.json
+    - |
+      for ds in $(jq -r '.datastores | keys[]' "$RETRAINING_RECORD"); do
+        az ml datastore show -n "$ds" -w "$AML_WORKSPACE" -g "$AML_RESOURCE_GROUP" -o json | jq --arg n "$ds" '{($n): {account: .account_name, container: .container_name}}'
+      done | jq -s 'add' > datastores.json
+    - az monitor activity-log list --resource-group "$AML_RESOURCE_GROUP" --offset 7d -o json > activity.json
+    - python3 infra/pipeline/scripts/retraining_live.py schedule.json datastores.json activity.json "$RETRAINING_RECORD" > live.json
+    - curl -sSf --header "JOB-TOKEN: $CI_JOB_TOKEN" -o approved.json "$CHANGE_EXPORT_URL"
+    - test -r open-differences.json || echo '[]' > open-differences.json
+    - python3 infra/pipeline/scripts/retraining_integrity.py gate open-differences.json || { az ml schedule disable -n "$RETRAINING_SCHEDULE" -w "$AML_WORKSPACE" -g "$AML_RESOURCE_GROUP" > /dev/null; exit 1; }
+    - python3 infra/pipeline/scripts/retraining_integrity.py compare "$RETRAINING_RECORD" live.json approved.json --out differences.json || { az ml schedule disable -n "$RETRAINING_SCHEDULE" -w "$AML_WORKSPACE" -g "$AML_RESOURCE_GROUP" > /dev/null; exit 1; }
+  artifacts:
+    when: always
+    paths: [differences.json, live.json]
+    expire_in: 1 year
+
+# AI-7.3.1. The evaluation job runs on its own cluster under the evaluation identity, from
+# the training image, through kestrel-train, which refuses a used node and wipes scratch
+# storage when the job ends. evaluation_gate.py holds the definition to the register.
+.evaluate:
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [ml]
+  script:
+    - test -n "$JOB"
+    - python3 infra/pipeline/scripts/evaluation_gate.py . "$JOB"
+    - *az
+    - az ml job create --file "$JOB" -w "$AML_WORKSPACE" -g "$AML_RESOURCE_GROUP" --set "tags.kestrel.commit=$CI_COMMIT_SHA" "tags.kestrel.pipeline=$CI_PIPELINE_ID" -o json > evaluation.json
+  artifacts:
+    paths: [evaluation.json]
+    expire_in: 1 year

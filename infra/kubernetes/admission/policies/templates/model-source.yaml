@@ -1,0 +1,58 @@
+# A predictor pod loads its model only from the model registry, by digest. AI-9.6.1, under
+# infra/kubernetes/admission/model-sources.yaml.
+#
+# KServe labels every predictor pod serving.kserve.io/inferenceservice, and with modelcars
+# runs the model's OCI artifact as a container named modelcar, beside an init container
+# named modelcar-init on the same image. A storage-initializer init container means the
+# model came from a URI no digest pins, so it is refused outright.
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: kestrelmodelsource
+spec:
+  crd:
+    spec:
+      names:
+        kind: KestrelModelSource
+      validation:
+        openAPIV3Schema:
+          type: object
+          properties:
+            prefixes:
+              type: array
+              items: { type: string }
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package kestrelmodelsource
+
+        predictor { input.review.object.metadata.labels["serving.kserve.io/inferenceservice"] }
+
+        model_containers[c] { c := input.review.object.spec.containers[_]; c.name == "modelcar" }
+        model_containers[c] { c := input.review.object.spec.initContainers[_]; c.name == "modelcar-init" }
+
+        approved(image) {
+          p := input.parameters.prefixes[_]
+          startswith(image, p)
+          regex.match(`@sha256:[0-9a-f]{64}$`, image)
+        }
+
+        violation[{"msg": msg}] {
+          predictor
+          count([c | c := input.review.object.spec.containers[_]; c.name == "modelcar"]) == 0
+          msg := "predictor pod: no modelcar container, so its model has no source by digest"
+        }
+
+        violation[{"msg": msg}] {
+          predictor
+          c := input.review.object.spec.initContainers[_]
+          c.name == "storage-initializer"
+          msg := "predictor pod: a storage-initializer fetches its model from a URI no digest pins"
+        }
+
+        violation[{"msg": msg}] {
+          predictor
+          c := model_containers[_]
+          not approved(c.image)
+          msg := sprintf("container %v: model %v is not from the model registry by digest", [c.name, c.image])
+        }

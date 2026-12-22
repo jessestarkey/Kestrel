@@ -67,12 +67,12 @@ for h in sorted(allowed - reached):
     errors.append(f'{h}: F30 allows it, but no repository uses it')
 
 # (4) Unique keys.
-keys = [e.get(k) for e in eco.values() for k in ('local', 'remote', 'virtual') if e.get(k)] + [images['local'], *images['remotes']]
+keys = [e.get(k) for e in eco.values() for k in ('local', 'remote', 'virtual') if e.get(k)] + [images['local'], *images['remotes'], spec['models']['local']]
 for k in sorted({k for k in keys if keys.count(k) > 1}):
     errors.append(f'{k}: two repositories share this key')
 
 # (5) Every image reference.
-image_repos = {images['local'], *images['remotes']}
+image_repos = {images['local'], *images['remotes'], spec['models']['local']}
 refs = []
 runners = yaml.safe_load(open(os.path.join(INFRA, 'pipeline', 'runners.yaml'), encoding='utf-8'))['defaults']
 refs += [runners['image'], runners['helper_image']] + [i.rstrip('*') for i in runners['allowed_images']]

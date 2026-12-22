@@ -1,0 +1,41 @@
+# Detections over the source of every loaded model. AI-9.6.1 and AI-9.6.2, under
+# infra/kubernetes/admission/model-sources.yaml.
+#
+# The daily model-source report fails its job when a loaded model resolves outside the
+# model registry, to an unregistered version, or to no source at all. The second detection
+# reads the clusters' Kubernetes audit log (AKSAudit, in the k8s index) for the moment an
+# InferenceService names a model elsewhere, which identifies who deployed it. A service
+# account suggests a broken promotion path, and a person suggests a deliberate bypass.
+# Field names are AKSAudit's columns, as the runtime audit's detections use them.
+detections:
+  - name: Model loaded from an untrusted source
+    description: The daily model source report found a loaded model whose source is outside the approved model registry, is a version the inventory never registered for that environment, or cannot be resolved. The job's model-source.json names the artifact digest, the platform, and the deployment. The Security Team treats it as an unknown artifact in production, confirms the deploying identity from the audit log, and handles it as an incident under the IRP. A source is approved only in model-sources.yaml, through review, never suppressed here.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="model-source*" build_status=failed
+      | stats latest(build_status_changed_at) AS failed_at values(build_name) AS platforms BY project_name pipeline_id
+    severity: high
+    security_domain: threat
+    schedule: "30 7 * * *"
+    earliest: -24h
+    suppress_fields: [project_name, pipeline_id]
+    drilldown:
+      name: The model source report's runs over the last week
+      search: index=app sourcetype="gitlab:job" build_name="model-source*" earliest=-7d
+
+  - name: InferenceService deployed with a model outside the registry
+    description: The Kubernetes audit log shows an InferenceService created or changed with a storage URI that is not the model registry by digest. The finding names the URI, the namespace, and the identity that deployed it. The Security Team confirms whether admission refused the predictor and, if it runs, handles it as an incident under the IRP.
+    search: >-
+      index=k8s Type=AKSAudit Verb IN ("create", "update", "patch") ResponseStatus.code<300
+      ObjectRef.resource="inferenceservices"
+      | spath input=RequestObject output=uri path=spec.predictor.model.storageUri
+      | eval namespace='ObjectRef.namespace', identity='User.username'
+      | where isnull(uri) OR NOT match(uri, "^oci://artifactory\.kestrel\.mil/ml-models/[^@]+@sha256:[0-9a-f]{64}$")
+      | stats latest(_time) AS deployed values(uri) AS uris values(Verb) AS verbs BY identity namespace ObjectRef.name
+    severity: high
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [identity, namespace]
+    drilldown:
+      name: Everything the identity did in the clusters over the last day
+      search: index=k8s Type=AKSAudit User.username="$identity$" earliest=-24h

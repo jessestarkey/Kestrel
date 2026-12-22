@@ -1,0 +1,16 @@
+# Applies the model source rule to every pod outside kube-system and gatekeeper-system, in
+# deny mode. Its prefixes match infra/kubernetes/admission/model-sources.yaml's registries,
+# which model_source.py check confirms. AI-9.6.1.
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: KestrelModelSource
+metadata:
+  name: kestrel-model-source
+spec:
+  enforcementAction: deny
+  match:
+    kinds:
+      - apiGroups: [""]
+        kinds: [Pod]
+    excludedNamespaces: [kube-system, gatekeeper-system]
+  parameters:
+    prefixes: [artifactory.kestrel.mil/ml-models/]

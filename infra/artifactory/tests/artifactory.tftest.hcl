@@ -88,7 +88,7 @@ run "maven_refuses_bad_checksums_and_everything_is_scanned" {
       [for r in artifactory_remote_docker_repository.upstream : r.xray_index],
       [artifactory_remote_go_repository.upstream.xray_index, artifactory_remote_pypi_repository.upstream.xray_index, artifactory_remote_npm_repository.upstream.xray_index,
         artifactory_remote_maven_repository.upstream.xray_index, artifactory_remote_cargo_repository.upstream.xray_index,
-      artifactory_local_docker_v2_repository.platform.xray_index],
+      artifactory_local_docker_v2_repository.platform.xray_index, artifactory_local_docker_v2_repository.models.xray_index],
     ))
     error_message = "Xray indexes every repository."
   }

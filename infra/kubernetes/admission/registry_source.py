@@ -31,8 +31,11 @@ def approved(root=INFRA):
 
 
 def image_repos(root=INFRA):
-    imgs = load(os.path.join(root, 'artifactory', 'repositories.yaml'))['images']
-    return {imgs['local']: None, **{k: r['paths'] for k, r in imgs['remotes'].items()}}
+    spec = load(os.path.join(root, 'artifactory', 'repositories.yaml'))
+    imgs = spec['images']
+    # The model registry is an image repository too, since a modelcar container runs a
+    # model's OCI artifact (AI-9.6.1, under model-sources.yaml).
+    return {imgs['local']: None, spec['models']['local']: None, **{k: r['paths'] for k, r in imgs['remotes'].items()}}
 
 
 def owner(pod):

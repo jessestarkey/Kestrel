@@ -1,0 +1,128 @@
+# KESTREL's retraining pipeline once a model is fielded. AI-7.1, AI-7.3, and AI-9.3, under
+# AISP Section 6.
+#
+# Retraining reuses the training pipeline in infra/pipeline/training.yaml: the same
+# signed definitions, the same submit job, the same entry point, and the same registry.
+# This file records what a fielded model's retraining adds: the components that keep
+# running between model changes and their scan schedule (AI-7.1), the disposable
+# evaluation environment and the data it alone may read (AI-7.3), and the fielded
+# pipeline's version of record, checked at each cycle's start and each week (AI-9.3).
+# check_retraining.py holds it to training.yaml, the workload register, the VPMP, the
+# template, and the scripts.
+#
+# Retraining waits on the GPU clusters (provider item gpu-quota) and on the first certified
+# model, so the jobs are built and tested here and confirmed when both exist.
+#
+# NOTIONAL: KESTREL is fictional, so the schedules, names, and partitions are invented.
+
+template: infra/pipeline/templates/retraining.gitlab-ci.yml
+
+# AI-7.1.1. Every component a retraining cycle depends on, including those the program
+# did not author. A retraining pipeline has no commit or build to trigger a scan, so the
+# schedule is the control. Each component names how it is scanned:
+#   xray      the image, by digest, against the retraining watch in Artifactory's Xray
+#   acas      the hosts or nodes, by ACAS's monthly credentialed scan
+#   provider  a managed service KESTREL cannot scan, assessed against its provider's
+#             advisories and the inherited provider record in tools/inherited/providers.yaml
+# The monthly job fails when any component has no result for the cycle, and files each
+# finding in the service desk's VULN project against the component, where the VPMP
+# tiering job sets its deadline.
+assessment:
+  schedule: "0 6 1 * *"
+  cadence: Periodic (Monthly)
+  script: infra/pipeline/scripts/retraining_scan.py
+  watch: kestrel-retraining
+  owner: ML Team, on Platform Team tooling
+  components:
+    - { id: orchestrator, what: "The Azure Machine Learning workspace mlw-kestrel-ml-devtest, its job service and MLflow tracking", role: orchestrator, scan: provider, provider: azure, authored: false }
+    - { id: gpu-training-nodes, what: "The gpu-training cluster's node image, which Azure Machine Learning manages", role: orchestrator, scan: provider, provider: azure, authored: false }
+    - { id: training-base, what: "The training image every retraining run starts from", role: runner-image, scan: xray, image: artifactory.kestrel.mil/ml/training-base, authored: true }
+    - { id: build-base, what: "The pipeline image the submit, sign, and integrity jobs run in", role: runner-image, scan: xray, image: artifactory.kestrel.mil/platform/build-base, authored: true }
+    - { id: ml-runner, what: "Platform Prod's ML runner, which submits each cycle and signs its output", role: scheduler, scan: acas, hosts: [plat-prod cluster nodes], authored: true }
+    - { id: retraining-schedule, what: "The workspace schedule that starts each cycle, held in Azure Machine Learning", role: scheduler, scan: provider, provider: azure, authored: false }
+    - { id: model-registry, what: "Artifactory's model registry, where each cycle's candidate is pushed", role: registry, scan: xray, image: artifactory.kestrel.mil/platform/artifactory, authored: false }
+    - { id: snapshot-store, what: "lakeFS, which serves each cycle's snapshot, KESTREL's feature store", role: feature-store, scan: xray, image: artifactory.kestrel.mil/ml/lakefs, authored: false }
+    - { id: correction-ingest, what: "The Great Expectations validation job that admits analyst corrections", role: feedback-ingestion, scan: xray, image: artifactory.kestrel.mil/ml/data-validation, authored: true }
+    - { id: federated-aggregator, what: "The Flower aggregator that combines federated updates from the fleet", role: feedback-ingestion, scan: xray, image: artifactory.kestrel.mil/ml/federated-aggregator, authored: true }
+  # Every role the SADD names must have at least one component.
+  roles: [orchestrator, runner-image, scheduler, registry, feature-store, feedback-ingestion]
+
+# AI-7.1.2. Findings on an image the program builds close through a rebuild, never a fix
+# in place. The patch job rebuilds the image from its patched base, pushes it by digest,
+# regenerates the environment baseline, and opens a merge request that merges when its
+# pipeline passes and an ML Team engineer approves it. No release step follows: the next
+# cycle starts from the merged image, and a bad update fails that cycle before anything is
+# promoted. A framework version bump changes what a model learns, so it goes through the
+# dependency update policy and revalidation instead. A finding the workflow cannot close
+# by half its VPMP deadline is escalated to the ML Team lead and the ISSM.
+patching:
+  script: infra/pipeline/scripts/retraining_patch.py
+  schedule: "0 7 * * *"
+  rebuilds: [training-base, build-base, correction-ingest, federated-aggregator]
+  # The project whose image pipeline each rebuild starts.
+  projects:
+    - { component: training-base, project: ml/training-images }
+    - { component: build-base, project: platform/build-images }
+    - { component: correction-ingest, project: ml/data-validation }
+    - { component: federated-aggregator, project: ml/federated-aggregation }
+  # Changes to these packages go through Dependency Update/Patch Policy Enforcement (AI-4.6.2).
+  framework_packages: [torch, torchvision, onnxruntime, safetensors, flwr, great-expectations, mlflow, azure-ai-ml]
+  escalate_at: 0.5
+  escalate_to: [ML Team lead, ISSM]
+  # A managed or vendor component is patched by its owner, so its finding is tracked to the
+  # provider's fix under VPMP Section 1, and escalates on the same rule.
+  not_rebuilt: provider fix, tracked on the VULN ticket
+
+# AI-7.3.1 and AI-7.3.2. Candidates are evaluated on their own cluster, from the training
+# image, under the same entry point, so each job gets fresh containers on whole nodes and
+# its scratch storage is wiped when it ends. The cluster sits in the training subnet, which
+# reaches no production spoke beyond F25's shared services (AI-4.3.1). Its identity reads
+# only the evaluation partitions, and the training identity cannot read them.
+evaluation:
+  cluster: gpu-evaluation
+  tier: dedicated
+  min_nodes: 0
+  max_idle_seconds_before_scale_down: 120
+  subnet: training
+  sharing: whole-node
+  identity: ml-evaluation
+  images: [artifactory.kestrel.mil/ml/training-base]
+  entrypoint: kestrel-train
+  # The evaluation job writes only metrics and its report, never weights.
+  output_datastore: evaluation_results
+  output_path: evaluations/${{name}}/
+  partitions:
+    - { datastore: evaluation_holdout, holds: The held-out partition each certified model's promotion metrics are measured on }
+    - { datastore: evaluation_adversarial, holds: The adversarial and out-of-distribution sets AISP Section 3 sets for the use case }
+  # The rule that assigns each cycle's newly labeled items, so the evaluation set never
+  # drifts into training. An item's partition is fixed by its identifier and never moves.
+  assignment:
+    script: infra/pipeline/scripts/eval_partition.py
+    rule: The first two bytes of the SHA-256 of the item's identifier, read as a number from 0 to 65535. Below the threshold, the item is held out.
+    holdout_share: 0.15
+  # Both halves of the separation, re-attested each quarter by the ML Team lead with an
+  # ISSO, from the role assignments on each datastore's container.
+  attestation:
+    cadence: Periodic (Quarterly)
+    by: [ML Team lead, ISSO]
+    record: infra/identity/recertification
+    attestations: []
+
+# AI-9.3.1 and AI-9.3.2. The fielded retraining pipeline's version of record, which the
+# integrity job compares with the workspace's live state. It resolves each binding to the
+# store it reaches, so a datastore repointed under its old name is a difference. The record
+# is the signed definition manifest (AI-4.12.1) plus this list of what lives in platform
+# state, which the definitions directory also holds as retraining-record.json.
+integrity:
+  script: infra/pipeline/scripts/retraining_integrity.py
+  record: definitions/retraining-record.json
+  # Weekly between cycles, the cadence the SIP sets, and at the start of every cycle.
+  schedule: "23 5 * * 1"
+  at_cycle_start: true
+  surface: [schedule, trigger, create_job, datastore bindings, feature-store repository, compute, identity, promotion target]
+  # A difference no approved change request accounts for alerts and suspends the next
+  # cycle. A running cycle is never stopped, since its output still meets the gate.
+  accounted_by: A change request (CHG) cited in the schedule's kestrel.request tag
+  suspension: The integrity job disables the workspace schedule with az ml schedule disable, and the cycle-start check refuses while an undispositioned difference is open
+  dispositions: [approved change filed after, reverted, incident]
+  detections: infra/splunk/detections/retraining-pipeline.yaml
