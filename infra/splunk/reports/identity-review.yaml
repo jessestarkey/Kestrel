@@ -1,0 +1,33 @@
+# The weekly identity record review. DE-1.8.1, under infra/detection/identity-events.yaml
+# and AMP Section 7.
+#
+# Each Monday the report counts the last four weeks of identity records by class and
+# week, and the share of each class's records that failed. The Security Team reads the
+# lookup it writes in the weekly detection review, looking for a class whose volume or
+# failure share moved away from its own recent weeks, and records what it found there.
+reports:
+  - name: Identity record review
+    description: Each identity event class's records and failures by week over the last four weeks, for the Security Team's weekly review of identity activity for anything inappropriate or unusual. DE-1.8.1.
+    search: >-
+      (index=azure Type IN ("SigninLogs", "AADNonInteractiveUserSignInLogs", "AADServicePrincipalSignInLogs", "AADManagedIdentitySignInLogs", "AuditLogs", "AADUserRiskEvents", "AADRiskyUsers", "AADServicePrincipalRiskEvents", "AADRiskyServicePrincipals"))
+      OR (index=azure Type=AzureActivity OperationNameValue="MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE")
+      OR (index=wineventlog EventCode IN (4624, 4625, 4720, 4722, 4725, 4726, 4728, 4732, 4738, 4756, 4768, 4769, 4771, 4776, 5136))
+      OR index=pam
+      | eval class=case(match(Type, "SignInLogs$|^SigninLogs$"), "authentication-cloud",
+        in(EventCode, "4624", "4625", "4768", "4769", "4771", "4776"), "authentication-directory",
+        index=="pam", "authentication-privileged",
+        Type=="AuditLogs" AND Category=="RoleManagement", "entitlement-grant",
+        Type=="AuditLogs" AND Category=="ApplicationManagement", "consent",
+        Type=="AuditLogs", "directory-change-cloud",
+        Type=="AzureActivity", "entitlement-grant",
+        in(EventCode, "4728", "4732", "4756"), "entitlement-grant",
+        match(Type, "Risk"), "identity-risk",
+        true(), "directory-change-ad")
+      | eval failed=if(ResultType!="0" AND isnotnull(ResultType) OR in(EventCode, "4625", "4771") OR Result=="failure", 1, 0)
+      | bin _time span=1w
+      | stats count AS records sum(failed) AS failures BY _time class
+      | eval failure_share=round(failures / records, 3)
+      | outputlookup kestrel_identity_review.csv
+    schedule: "0 6 * * 1"
+    earliest: -28d@w1
+    latest: "@w1"

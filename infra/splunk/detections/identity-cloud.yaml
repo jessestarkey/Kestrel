@@ -1,0 +1,99 @@
+# Threats to cloud identities at the entitlement layer. DE-1.8.6, under
+# infra/detection/identity-events.yaml.
+#
+# A workload's role assumption, a key used from a new place, or a widened grant produces
+# no interactive sign-in, so these rules read the control-plane records the
+# azure-control-plane source already collects. The landing zone pipeline makes every
+# planned role assignment and federated credential through its runner's identity,
+# runner-landing-zone in infra/landing-zone/spokes/common.tfvars, so the same change by
+# anyone else is the signal. Column names are the AzureActivity, AuditLogs, and
+# AADServicePrincipalSignInLogs tables', confirmed against the first records.
+detections:
+  - name: Azure role assigned outside the pipeline
+    description: An Azure role assignment was written by an identity other than the landing zone pipeline's runner. Every planned grant comes from code, so the Security Team confirms the change against a merged change or removes the grant. DE-1.8.6.
+    search: >-
+      index=azure Type=AzureActivity OperationNameValue="MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE" ActivityStatusValue=Success
+      Caller!="00000000-0000-0000-0000-000000000221"
+      | stats count values(_ResourceId) AS scopes BY Caller SubscriptionId
+    severity: high
+    security_domain: identity
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [Caller, SubscriptionId]
+    drilldown:
+      name: The caller's control-plane operations over the last day
+      search: index=azure Type=AzureActivity Caller="$Caller$" earliest=-24h | table _time OperationNameValue ActivityStatusValue _ResourceId
+
+  - name: Credential added to an application or service principal
+    description: A secret or certificate was added to an application or service principal. Applications may not add passwords under the tenant baseline, so a new credential is how an intruder keeps access through a workload identity. DE-1.8.6.
+    search: >-
+      index=azure Type=AuditLogs Result=success (OperationName="Add service principal credentials" OR OperationName="Update application*Certificates and secrets management*")
+      | stats count values(OperationName) AS operations BY InitiatedBy.user.userPrincipalName InitiatedBy.app.displayName TargetResources{}.displayName
+    severity: high
+    security_domain: identity
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: ["TargetResources{}.displayName"]
+    drilldown:
+      name: Changes to the application over the last week
+      search: index=azure Type=AuditLogs Category=ApplicationManagement "$TargetResources{}.displayName$" earliest=-7d
+
+  - name: Federated credential added to a managed identity
+    description: A federated credential was written to a managed identity by an identity other than the landing zone pipeline's runner. A federated credential lets an outside token issuer act as the identity, so the Security Team confirms the issuer and the subject. DE-1.8.6.
+    search: >-
+      index=azure Type=AzureActivity OperationNameValue="MICROSOFT.MANAGEDIDENTITY/USERASSIGNEDIDENTITIES/FEDERATEDIDENTITYCREDENTIALS/WRITE" ActivityStatusValue=Success
+      Caller!="00000000-0000-0000-0000-000000000221"
+      | stats count values(_ResourceId) AS identities BY Caller
+    severity: high
+    security_domain: identity
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [Caller]
+    drilldown:
+      name: The caller's control-plane operations over the last day
+      search: index=azure Type=AzureActivity Caller="$Caller$" earliest=-24h
+
+  - name: Access keys listed on a resource
+    description: An identity listed a resource's access keys. KESTREL's data services authenticate with Entra ID and their shared keys are disabled, so a key listing is either a configuration that should not exist or a step toward a credential that outlives a sign-in. DE-1.8.6.
+    search: >-
+      index=azure Type=AzureActivity OperationNameValue="*/LISTKEYS/ACTION" ActivityStatusValue=Success
+      | stats count values(_ResourceId) AS resources BY Caller OperationNameValue
+    severity: medium
+    security_domain: identity
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [Caller, OperationNameValue]
+    drilldown:
+      name: Key listings by the caller over the last week
+      search: index=azure Type=AzureActivity OperationNameValue="*/LISTKEYS/ACTION" Caller="$Caller$" earliest=-7d
+
+  - name: Cross-tenant delegation or access setting changed
+    description: A delegation that lets another tenant manage a KESTREL subscription was registered, or the tenant's cross-tenant access settings changed. Either opens KESTREL to identities outside the tenant, so the ISSM confirms each against a board decision. DE-1.8.6.
+    search: >-
+      (index=azure Type=AzureActivity OperationNameValue="MICROSOFT.MANAGEDSERVICES/REGISTRATIONASSIGNMENTS/WRITE" ActivityStatusValue=Success)
+      OR (index=azure Type=AuditLogs Category=CrossTenantAccessSettings Result=success)
+      | eval actor=coalesce(Caller, 'InitiatedBy.user.userPrincipalName')
+      | stats count values(OperationName) AS operations values(OperationNameValue) AS delegations BY actor
+    severity: high
+    security_domain: identity
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [actor]
+    drilldown:
+      name: Cross-tenant changes over the last month
+      search: (index=azure Type=AuditLogs Category=CrossTenantAccessSettings) OR (index=azure Type=AzureActivity OperationNameValue="MICROSOFT.MANAGEDSERVICES/*") earliest=-30d
+
+  - name: Service principal signed in from a new address
+    description: A service principal signed in successfully from an address it has not used in the last 30 days. Workloads sign in from fixed places, so a new address suggests its credential is used elsewhere. The owning team confirms the change. DE-1.8.6.
+    search: >-
+      index=azure Type=AADServicePrincipalSignInLogs ResultType=0
+      | stats min(_time) AS first_seen max(_time) AS last_seen count BY ServicePrincipalId ServicePrincipalName IPAddress
+      | where first_seen >= relative_time(now(), "-1h")
+    severity: medium
+    security_domain: identity
+    schedule: "5 * * * *"
+    earliest: -30d
+    suppress_fields: [ServicePrincipalId, IPAddress]
+    drilldown:
+      name: The service principal's sign-ins over the last week
+      search: index=azure Type=AADServicePrincipalSignInLogs ServicePrincipalId="$ServicePrincipalId$" earliest=-7d | table _time IPAddress ResourceDisplayName ResultType

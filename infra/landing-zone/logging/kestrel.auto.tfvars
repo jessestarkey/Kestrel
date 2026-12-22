@@ -18,6 +18,8 @@ il5_baseline_assignment_id = "/providers/Microsoft.Management/managementGroups/k
 entra_log_categories = [
   "SignInLogs", "NonInteractiveUserSignInLogs", "ServicePrincipalSignInLogs",
   "ManagedIdentitySignInLogs", "AuditLogs", "ProvisioningLogs",
+  # Entra ID Protection's risk records, for identity threat detection. DE-1.8.5.
+  "RiskyUsers", "UserRiskEvents", "RiskyServicePrincipals", "ServicePrincipalRiskEvents",
 ]
 
 # Every table a KESTREL diagnostic setting writes, except AzureDiagnostics, which data export
@@ -42,6 +44,7 @@ exported_tables = [
   "CDBControlPlaneRequests",
   "KubeEvents", "KubePodInventory", "ContainerInventory", "KubeNodeInventory",
   "FunctionAppLogs",
+  "AADUserRiskEvents", "AADRiskyUsers", "AADServicePrincipalRiskEvents", "AADRiskyServicePrincipals",
 ]
 
 tags = {

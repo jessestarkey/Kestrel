@@ -112,6 +112,9 @@ incidents:
     identity: { source: Entra ID, the identity's directory record, manager, and group grants, on_missing: Recorded as an unknown identity, which the analyst reads as a lead }
     prior_incidents: { source: Jira Service Management, incident records on the same entity in the last 180 days, on_missing: None }
     recent_changes: { source: The Change data model, changes to the entity in the last 24 hours, on_missing: None }
+    # DE-1.3.4. Context, never a verdict: a missing match lowers nothing, under
+    # infra/detection/correlation.yaml enrichment.
+    threat_context: { source: "The indicator feed's threat intelligence collections, and the actor, campaign, and malware family the CSSP's collection relates to each matched indicator", on_missing: "Recorded as no known context, which never lowers the finding's severity or closes it" }
   # RS-2.1.3. How records stay in step across the platforms that raise or hold a finding.
   # The incident record is the master for state and closure. A platform that closes its
   # own copy first is recorded on the record, which stays open.

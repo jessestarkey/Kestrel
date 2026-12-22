@@ -149,8 +149,10 @@ custom_roles:
       access: admin
       held_by: The detection content project's protected deploy job, under DE-1.3.6, through its own Splunk service account
       import_roles: []
-      capabilities: [edit_correlationsearches, schedule_search]
-      search_indexes: []
+      # search and the indexes let the same job backtest each changed rule over retained
+      # telemetry before it promotes the rule. DE-1.3.6.
+      capabilities: [edit_correlationsearches, schedule_search, search]
+      search_indexes: [alerts, app, azure, backup, corelight, dns, edge, hsm, k8s, network, os, ot, pam, pan, storage, wineventlog]
       app_write: [kestrel_detections]
       left_out: [admin_all_objects, edit_roles, edit_user, change_authentication, delete_by_keyword, can_delete, rest_apps_management, edit_server, restart_splunkd, install_apps]
   soar:

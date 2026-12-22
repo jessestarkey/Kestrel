@@ -1,0 +1,52 @@
+# Identity record coverage. DE-1.8.1, under infra/detection/identity-events.yaml and AMP
+# Section 7.
+#
+# Each identity event class detection depends on must keep arriving. These searches
+# count each class's records over its silent_after window and raise any class with none,
+# so a class that stops is raised against Infrastructure and Identity Logging rather than
+# found missing in an investigation. check_identity_detection.py holds each class's search
+# here to the register, word for word. A class that is rare by design is counted through
+# the category its records arrive in.
+detections:
+  - name: Identity event class silent for a day
+    description: An identity event class that arrives every day, such as cloud or directory sign-ins or privileged checkouts, has had no record for a day. Detection that reads it is blind until it returns, so the Platform Team restores the source under Infrastructure and Identity Logging. DE-1.8.1.
+    search: >-
+      | makeresults
+      | eval class=split("authentication-cloud,authentication-directory,authentication-privileged", ","), events=0
+      | mvexpand class
+      | append [search index=azure Type IN ("SigninLogs", "AADNonInteractiveUserSignInLogs", "AADServicePrincipalSignInLogs", "AADManagedIdentitySignInLogs") | stats count AS events | eval class="authentication-cloud"]
+      | append [search index=wineventlog EventCode IN (4624, 4625, 4768, 4769, 4771, 4776) | stats count AS events | eval class="authentication-directory"]
+      | append [search index=pam | stats count AS events | eval class="authentication-privileged"]
+      | stats sum(events) AS events BY class
+      | where events = 0
+    severity: high
+    security_domain: audit
+    schedule: "15 * * * *"
+    earliest: -1d
+    suppress_fields: [class]
+    drilldown:
+      name: Records in the identity indexes over the window, by table and event code
+      search: (index=azure Type=*) OR (index=wineventlog EventCode=*) OR index=pam earliest=-1d | stats count BY index Type EventCode
+
+  - name: Identity event class silent for a week
+    description: An identity event class that arrives every week, such as directory changes, entitlement grants, consents, PIM activations, or identity risk, has had no record for seven days. The Platform Team restores the source under Infrastructure and Identity Logging. DE-1.8.1.
+    search: >-
+      | makeresults
+      | eval class=split("directory-change-cloud,directory-change-ad,entitlement-grant,consent,privileged-operation,identity-risk", ","), events=0
+      | mvexpand class
+      | append [search index=azure Type=AuditLogs Category IN ("UserManagement", "GroupManagement") | stats count AS events | eval class="directory-change-cloud"]
+      | append [search index=wineventlog EventCode IN (4720, 4722, 4725, 4726, 4738, 5136) | stats count AS events | eval class="directory-change-ad"]
+      | append [search (index=azure Type=AuditLogs Category=RoleManagement) OR (index=wineventlog EventCode IN (4728, 4732, 4756)) OR (index=azure Type=AzureActivity OperationNameValue="MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE") | stats count AS events | eval class="entitlement-grant"]
+      | append [search index=azure Type=AuditLogs Category=ApplicationManagement | stats count AS events | eval class="consent"]
+      | append [search index=azure Type=AuditLogs Category=RoleManagement LoggedByService="PIM" | stats count AS events | eval class="privileged-operation"]
+      | append [search index=azure Type IN ("AADUserRiskEvents", "AADRiskyUsers", "AADServicePrincipalRiskEvents", "AADRiskyServicePrincipals") | stats count AS events | eval class="identity-risk"]
+      | stats sum(events) AS events BY class
+      | where events = 0
+    severity: medium
+    security_domain: audit
+    schedule: "30 6 * * *"
+    earliest: -7d
+    suppress_fields: [class]
+    drilldown:
+      name: Records in the identity indexes over the window, by table and event code
+      search: (index=azure Type=*) OR (index=wineventlog EventCode=*) OR index=pam earliest=-7d | stats count BY index Type EventCode

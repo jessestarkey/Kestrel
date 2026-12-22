@@ -22,6 +22,7 @@
 
 sources:
   azure-control-plane: { zone: utc, granularity: subsecond }
+  identity-risk: { zone: utc, granularity: subsecond }
   directory: { zone: utc, granularity: subsecond }
   sdn-controller:
     zone: normalized

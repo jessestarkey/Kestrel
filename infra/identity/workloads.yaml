@@ -131,6 +131,7 @@ identities:
       - { spoke: plat-prod, kind: secret, name: apic-drift-private-key, role: Key Vault Secrets User }
       - { spoke: plat-prod, kind: secret, name: gitlab-guard-token, role: Key Vault Secrets User }
       - { spoke: plat-prod, kind: secret, name: splunk-stage-probe-token, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: splunk-detection-token, role: Key Vault Secrets User }
     azure_roles:
       - { spoke: dmz, role: Contributor }
       - { spoke: plat-prod, role: Contributor }

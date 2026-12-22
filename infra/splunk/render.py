@@ -151,6 +151,53 @@ def npe_grants():
     return rows
 
 
+ES_ASSET_COLS = ['ip', 'mac', 'nt_host', 'dns', 'owner', 'priority', 'lat', 'long', 'city', 'country', 'bunit',
+                 'category', 'pci_domain', 'is_expected', 'should_timesync', 'should_update', 'requires_av']
+ES_IDENTITY_COLS = ['identity', 'prefix', 'nick', 'first', 'last', 'suffix', 'email', 'phone', 'managedBy',
+                    'priority', 'bunit', 'category', 'watchlist', 'startDate', 'endDate']
+
+
+def all_hosts(tree=False):
+    """Every host anywhere in the inventory."""
+    if tree is False:
+        tree = yaml.safe_load(open(INVENTORY, encoding='utf-8'))
+    out = set()
+    for v in (tree or {}).values():
+        v = v or {}
+        out |= set((v.get('hosts') or {}).keys())
+        out |= all_hosts(v.get('children') or {})
+    return out
+
+
+def es_lookups(t0_groups):
+    """Enterprise Security's asset and identity rows. DE-1.3.1.
+
+    An asset row carries a host's full and short names, so a record naming either form
+    resolves to it, and a segment row carries its range. An identity row lists every name
+    one principal goes by, pipe-delimited, as Enterprise Security reads the field. People
+    come from the directory through a nightly report, so only the entities KESTREL's own
+    registers hold are written here.
+    """
+    t0 = {h for g in t0_groups for h in (group_hosts(g) or [])}
+    assets = [{'nt_host': h.split('.')[0], 'dns': h, 'bunit': site_of(h), 'category': 'tier0' if h in t0 else 'server',
+               'priority': 'critical' if h in t0 else 'high', 'is_expected': 'true', 'should_timesync': 'true',
+               'should_update': 'true', 'requires_av': 'true'} for h in sorted(all_hosts())]
+    assets += [{'ip': p['cidr'], 'bunit': p['site'], 'category': f"segment|{p['segment']}", 'priority': 'medium'}
+               for p in network_places()]
+    ids = {}
+    for row in npe_grants():
+        ids.setdefault(row['entity'], {'identity': f"{row['entity']}|{row['principal']}", 'nick': row['entity'],
+                                       'bunit': row['owner'], 'category': 'non_person', 'priority': 'medium'})
+    bg = yaml.safe_load(open(os.path.join(IDENTITY, 'break-glass.yaml'), encoding='utf-8'))
+    for st in bg['sets']:
+        for a in st['accounts']:
+            names = [a['id']] + [a[k] for k in ('upn', 'sam') if a.get(k)]
+            ids[a['id']] = {'identity': '|'.join(names), 'nick': a['id'], 'bunit': 'Tier 0', 'category': 'break_glass',
+                            'priority': 'critical', 'watchlist': 'true'}
+    return {'kestrel_es_assets': (ES_ASSET_COLS, assets),
+            'kestrel_es_identities': (ES_IDENTITY_COLS, [ids[k] for k in sorted(ids)])}
+
+
 LZ = os.path.join(HERE, '..', 'landing-zone')
 SEGMENTS = os.path.join(HERE, '..', 'network', 'segments.yaml')
 
@@ -322,11 +369,13 @@ def render():
     # Enterprise Security's head also searches the manager, for the platform health detections.
     files['kestrel_search_head/default/distsearch.conf'] = HEAD + stanza('distributedSearch', {'servers': manager_uri})
     # Custom privileged roles, from infra/identity/roles.yaml. ID-4.1.2. Each imports no
-    # other role and searches no index, so it holds only the capabilities it names, and only
-    # it and admin may write to the apps it deploys into.
+    # other role and searches only the indexes it names, so it holds only the capabilities
+    # it names, and only it and admin may write to the apps it deploys into. The detection
+    # deployer searches the indexes to backtest rules, DE-1.3.6, but never by default.
     custom = yaml.safe_load(open(os.path.join(IDENTITY, 'roles.yaml'), encoding='utf-8')).get('custom_roles', {}).get('splunk', [])
     files['kestrel_search_head/default/authorize.conf'] = HEAD + ''.join(stanza(f"role_{c['role']}", {
-        'importRoles': '', 'srchIndexesAllowed': '', 'srchIndexesDefault': '', **{cap: 'enabled' for cap in c['capabilities']}})
+        'importRoles': '', 'srchIndexesAllowed': ';'.join(c.get('search_indexes') or []), 'srchIndexesDefault': '',
+        **{cap: 'enabled' for cap in c['capabilities']}})
         for c in custom)
     for app in sorted({a for c in custom for a in c['app_write']}):
         writers = ', '.join(['admin'] + [c['role'] for c in custom if app in c['app_write']])
@@ -545,6 +594,12 @@ def render():
         'kestrel_ppsm', {'filename': 'kestrel_ppsm.csv'}) + stanza(
         'kestrel_tier0_hosts', {'filename': 'kestrel_tier0_hosts.csv', 'match_type': 'WILDCARD(host)', 'max_matches': 1}) + stanza(
         'kestrel_segmentation_rules', {'filename': 'kestrel_segmentation_rules.csv'})
+    # Enterprise Security's asset and identity lookups, so every rule resolves a host, an
+    # account, or an address to one entity. DE-1.3.1, under infra/detection/correlation.yaml.
+    for name, (cols, rows) in es_lookups(t0['host_groups']).items():
+        files[f'kestrel_detections/lookups/{name}.csv'] = ','.join(cols) + '\n' + ''.join(
+            ','.join(str(r.get(c, '')) for c in cols) + '\n' for r in rows)
+        files['kestrel_detections/default/transforms.conf'] += stanza(name, {'filename': f'{name}.csv'})
 
     # Reports, dashboards, and the lookups the network and data detections read, from
     # views.py. NE-3.1.2, NE-3.5.2, DE-2.6.2, DE-2.7.4, DE-2.7.5, and DA-1.4.2.

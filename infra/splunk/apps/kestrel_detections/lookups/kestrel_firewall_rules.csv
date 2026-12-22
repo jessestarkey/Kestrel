@@ -1,4 +1,6 @@
 rule,flows,from,to,action
+deny-to-indicator-addresses,,any,any,deny
+deny-from-indicator-addresses,,any,any,deny
 f25-devtest-to-shared-services,F25,plat-devtest ml-devtest mt1-devtest mt2-devtest,plat-prod,allow
 f41-vdi-image-build,F41,vdi,plat-prod,allow
 f51-session-hosts-to-shared-services,F51,vdi,plat-prod,allow

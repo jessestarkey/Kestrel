@@ -28,7 +28,7 @@ CASES = {
     'a gap no custom role fills': ('filled_by: splunk/kestrel_detection_deployer }', 'outcome: ID-4.1.2 }'),
     'a Splunk custom role importing admin': ('      import_roles: []', '      import_roles: [admin]'),
     'a Splunk custom role writing every app': ('      app_write: [kestrel_detections]', '      app_write: []'),
-    'a Splunk custom role holding a refused capability': ('capabilities: [edit_correlationsearches, schedule_search]', 'capabilities: [edit_correlationsearches, schedule_search, delete_by_keyword]'),
+    'a Splunk custom role holding a refused capability': ('capabilities: [edit_correlationsearches, schedule_search, search]', 'capabilities: [edit_correlationsearches, schedule_search, search, delete_by_keyword]'),
     'a custom role that stops naming what it leaves out': ('change_authentication, delete_by_keyword, can_delete,', 'change_authentication, delete_by_keyword,'),
     'a SOAR role editing playbook code': ('        Playbooks: [View, Execute]', '        Playbooks: [View, Execute, Edit Code]'),
     'a SOAR role over every repository': ('      repositories: [kestrel-containment]', "      repositories: ['*']"),

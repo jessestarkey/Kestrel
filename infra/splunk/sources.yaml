@@ -744,6 +744,24 @@ sources:
     gb_per_day: 2
     status: configured
 
+  # Entra ID Protection's risk detections and risky user and service principal states,
+  # which the tenant's diagnostic setting sends to the security workspace beside the
+  # sign-in logs. DE-1.8.5. The alerts source carries only the alerts these raise, and
+  # identity threat detection needs each detection's type, address, and timing.
+  - id: identity-risk
+    outcome: DE-1.8
+    what: Entra ID Protection's user and service principal risk detections, and its risky user and risky service principal records
+    collected_at: cloud
+    transport: Entra ID's tenant diagnostic setting, the security workspace's export to Event Hub, and the Microsoft Cloud Services add-on's Event Hub input
+    index: azure
+    parser: { kind: vendor-addon, product: Microsoft Azure and Entra ID }
+    data_models: [Alerts]
+    cloud: [AADUserRiskEvents, AADRiskyUsers, AADServicePrincipalRiskEvents, AADRiskyServicePrincipals]
+    # A few hundred risk records a day for KESTREL's population, which rounds to nothing
+    # against the license, so no other source gives up volume for it.
+    gb_per_day: 0
+    status: configured
+
 # Indexes, with what they hold. DE-3.2 sets their tiers and retention.
 indexes:
   azure: Cloud control-plane, identity, and data-plane logs

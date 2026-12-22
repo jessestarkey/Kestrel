@@ -1,0 +1,143 @@
+# KESTREL's identity threat detection: the identity records detection depends on, every
+# path a credential can be used through, and the signals that mark a risky sign-in, a
+# compromised account, or a misused cloud identity. DE-1.8.1 to DE-1.8.6, under AMP
+# Section 7.
+#
+# The Security Team owns this file. Collection stays with Infrastructure and Identity
+# Logging (DE-2.1), so every class here names a source in infra/splunk/sources.yaml and
+# never a second collection path. A class that goes missing is raised against that
+# source. check_identity_detection.py holds this file to the sources, the security
+# workspace's export, the detections, the adaptive access register, and AMP Section 7.
+
+# DE-1.8.1. The identity event classes. Each class names its sources, the search that
+# proves its records are present, and how long it may stay silent before a finding says
+# it has stopped. A class that is rare by design is watched through the busier category
+# its records arrive in, with the reason.
+classes:
+  - id: authentication-cloud
+    what: Interactive, non-interactive, service principal, and managed identity sign-ins to Entra ID
+    sources: [azure-control-plane]
+    present: index=azure Type IN ("SigninLogs", "AADNonInteractiveUserSignInLogs", "AADServicePrincipalSignInLogs", "AADManagedIdentitySignInLogs")
+    silent_after: 1d
+  - id: authentication-directory
+    what: Kerberos, NTLM, and logon events on every domain controller
+    sources: [directory]
+    present: index=wineventlog EventCode IN (4624, 4625, 4768, 4769, 4771, 4776)
+    silent_after: 1d
+  - id: authentication-privileged
+    what: CyberArk checkouts and privileged session starts
+    sources: [privileged-access]
+    present: index=pam
+    silent_after: 1d
+  - id: directory-change-cloud
+    what: User, group, and application changes in Entra ID
+    sources: [azure-control-plane]
+    present: index=azure Type=AuditLogs Category IN ("UserManagement", "GroupManagement")
+    silent_after: 7d
+  - id: directory-change-ad
+    what: Account changes and directory object changes in Active Directory
+    sources: [directory]
+    present: index=wineventlog EventCode IN (4720, 4722, 4725, 4726, 4738, 5136)
+    silent_after: 7d
+  - id: entitlement-grant
+    what: Directory role and PIM assignments, group membership grants, and Azure role assignments
+    sources: [azure-control-plane, directory]
+    present: (index=azure Type=AuditLogs Category=RoleManagement) OR (index=wineventlog EventCode IN (4728, 4732, 4756)) OR (index=azure Type=AzureActivity OperationNameValue="MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE")
+    silent_after: 7d
+  - id: consent
+    what: Application consent grants and permission changes made outside the admin consent workflow
+    sources: [azure-control-plane]
+    # User consent is turned off (ID-1.6.1), so a consent record is rare by design. Its
+    # records arrive in the application management category, which changes weekly.
+    present: index=azure Type=AuditLogs Category=ApplicationManagement
+    silent_after: 7d
+    rare_by_design: User consent is off, so the consent records themselves may be silent for months
+  - id: privileged-operation
+    what: PIM activations and the privileged operations made under them
+    sources: [azure-control-plane]
+    present: index=azure Type=AuditLogs Category=RoleManagement LoggedByService="PIM"
+    silent_after: 7d
+  - id: identity-risk
+    what: Entra ID Protection's risk detections and risky user and service principal states
+    sources: [identity-risk]
+    present: index=azure Type IN ("AADUserRiskEvents", "AADRiskyUsers", "AADServicePrincipalRiskEvents", "AADRiskyServicePrincipals")
+    silent_after: 7d
+
+# The weekly review the Security Team holds over the classes, for indications of
+# inappropriate or unusual activity. The report lists each class's volume against its
+# own four-week median, and the review records what it read in the weekly detection review.
+review:
+  report: Identity record review
+  cadence: weekly
+  by: Security Team
+
+# DE-1.8.2. Every path a credential can be used through, and how its use is seen. A path
+# that is blocked is still watched, since an attempt on a blocked path is itself a signal.
+paths:
+  - { id: entra-interactive, what: Certificate sign-in to Entra ID and the applications it federates, state: allowed, seen_by: authentication-cloud }
+  - { id: entra-workload, what: Service principal and managed identity token requests, state: allowed, seen_by: authentication-cloud }
+  - { id: entra-legacy, what: Legacy authentication protocols against Entra ID, state: blocked, seen_by: authentication-cloud, detection: Legacy authentication attempted against Entra ID }
+  - { id: entra-device-code, what: Device code sign-in, state: blocked, seen_by: authentication-cloud, detection: Device code sign-in attempted }
+  - { id: kerberos, what: Kerberos tickets from the domain controllers, state: allowed, seen_by: authentication-directory }
+  - { id: ntlm, what: NTLM authentication against the domain controllers, state: allowed, seen_by: authentication-directory, detection: NTLM authentication by a tiered administrator account }
+  - { id: privileged-checkout, what: CyberArk checkouts and brokered sessions to on-premises and fleet accounts, state: allowed, seen_by: authentication-privileged }
+
+# DE-1.8.3. The risky sign-in patterns, each with what raises it. Entra ID Protection's
+# riskEventType values are Microsoft's names. Tuning names the program's own patterns
+# that would otherwise rate as risk.
+risky_sign_ins:
+  - { pattern: Atypical travel, by: Entra ID Protection, risk_event_type: unlikelyTravel }
+  - { pattern: Anonymizing infrastructure, by: Entra ID Protection, risk_event_type: anonymizedIPAddress }
+  - { pattern: Unfamiliar sign-in properties, by: Entra ID Protection, risk_event_type: unfamiliarFeatures }
+  - { pattern: Password spray against the cloud, by: Entra ID Protection, risk_event_type: passwordSpray }
+  - { pattern: Password spray against the directory, by: Password spray against the directory }
+  - { pattern: A performer laptop that stops reporting as compliant, by: Performer sign-in refused outside the managed egress }
+  - pattern: Multi-factor fatigue prompting
+    by: none
+    reason: KESTREL signs in with certificates only and disables Microsoft Authenticator and every push method (authentication.yaml), so there is no prompt to fatigue
+tuning:
+  # The networks the program signs in from that must not read as unfamiliar or as travel.
+  # Each is a trusted named location the Entra root builds, which lowers the risk Entra
+  # ID Protection assigns to sign-ins from it.
+  trusted_locations: [performer, parent-org]
+  rule: A location is added only through adaptive-access.yaml, with the party's delivery record, never to quiet a finding
+
+# DE-1.8.4. The compromise indications correlated per account. Two or more on one account
+# within a day raise a finding, which routes to RS-3.2's account disablement playbook.
+compromise_signals:
+  - { id: risk, what: A medium or high risk detection or risky user state, from: identity-risk }
+  - { id: token, what: An anomalous token or token issuer anomaly, from: identity-risk, risk_event_types: [anomalousToken, tokenIssuerAnomaly] }
+  - { id: exposure, what: The account's credential found in a breach or leak source, from: "The exposure intake job's leaked-credential findings that name an account, in its container output, and the CSSP's breach notices, which the indicator playbook writes to the app index" }
+  - { id: takeover, what: A new authentication method registered, or an application consent, soon after a risky sign-in, from: azure-control-plane }
+  - { id: leaked, what: Entra ID Protection's own leaked credential detection, from: identity-risk, risk_event_types: [leakedCredentials] }
+compromise:
+  detection: Account shows two or more compromise indications
+  window: 24h
+  # RS-3.2 owns the containment. The action is SOAR's account-disable, under the IRP
+  # Section 5 row for disabling an account, which waits for approval unless the CSSP runs
+  # it under its override.
+  response: account-disable
+  irp_row: Disable an account and revoke its sessions in Entra ID and Defender XDR
+
+# DE-1.8.5. The identity sources joined to the correlation surface. Each keeps the
+# identifier the asset and identity lookups resolve (infra/detection/correlation.yaml),
+# so a finding on one principal joins that principal's endpoint and network activity.
+integration:
+  - { source: azure-control-plane, keeps: [UserPrincipalName, UserId, AppId, ServicePrincipalId, IPAddress] }
+  - { source: identity-risk, keeps: [UserPrincipalName, UserId, ServicePrincipalId, IpAddress] }
+  - { source: directory, keeps: [TargetUserName, TargetDomainName, IpAddress, WorkstationName] }
+  - { source: privileged-access, keeps: [user, dest, src] }
+  - { source: platform-alerts, keeps: [incidentId, evidence] }
+
+# DE-1.8.6. The cloud entitlement layer, where a cloud identity compromise shows itself
+# without an interactive sign-in. Each item names what is watched and what raises it.
+# Defender for Resource Manager (infra/detection/native.yaml) adds Microsoft's own
+# control-plane analytics, so these rules cover what KESTREL's design makes unusual.
+cloud_identity:
+  - { watch: Azure role assignments made outside the landing zone pipeline, by: Azure role assigned outside the pipeline }
+  - { watch: Credentials added to an application or service principal, by: Credential added to an application or service principal }
+  - { watch: Federated credentials added to a managed identity, by: Federated credential added to a managed identity }
+  - { watch: Storage account and other access keys listed, by: Access keys listed on a resource }
+  - { watch: Cross-tenant delegation and cross-tenant access settings, by: Cross-tenant delegation or access setting changed }
+  - { watch: A service principal signing in from an address it has not used, by: Service principal signed in from a new address }
+  - { watch: Microsoft's control-plane analytics, by: Defender for Resource Manager alert }

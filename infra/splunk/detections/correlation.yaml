@@ -1,0 +1,72 @@
+# Cross-source correlation and threat intelligence matches. DE-1.3.2, DE-1.3.4, and
+# DE-1.3.5, under infra/detection/correlation.yaml and CMP Section 11.
+#
+# Two engines correlate. Defender XDR joins the endpoint, directory, and cloud sign-in
+# alerts it receives into one incident, and the platform-alerts source carries each
+# alert's incidentId into Splunk. Enterprise Security correlates everything, and the first
+# search below raises one finding when one entity draws findings from two security domains
+# within a day. Entities are matched after the asset and identity lookups resolve them,
+# so a principal named three ways in three sources counts once. Field names are the
+# notable index's and the Graph alert's, confirmed against the first records.
+detections:
+  - name: Findings from several security domains on one entity
+    description: One host, account, or address drew findings from two or more security domains in the last day, such as an identity finding and an endpoint finding on the same user. The on-call analyst works the findings as one incident, since the combination says more than either alone. DE-1.3.2.
+    search: >-
+      `notable`
+      | search search_name!="KESTREL - Findings from several security domains on one entity"
+      | eval entity=mvdedup(mvappend(user, dest, src))
+      | mvexpand entity
+      | where isnotnull(entity) AND entity!="unknown"
+      | stats dc(security_domain) AS domains values(security_domain) AS security_domains dc(search_name) AS rules values(search_name) AS findings min(_time) AS first max(_time) AS last BY entity
+      | where domains >= 2
+    severity: high
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -24h
+    suppress_fields: [entity]
+    drilldown:
+      name: Every finding on the entity in the last day
+      search: '`notable` | search "$entity$" | table _time search_name security_domain urgency status_label'
+
+  - name: Defender XDR incident joining alerts from several products
+    description: Defender XDR correlated alerts from two or more of Defender for Endpoint, Defender for Identity, and Entra ID Protection into one incident, even where each alert alone sits below the severity that raises a finding. The analyst opens the incident in Defender XDR and joins it to the incident record. DE-1.3.2.
+    search: >-
+      index=alerts serviceSource IN ("microsoftDefenderForEndpoint", "microsoftDefenderForIdentity", "azureAdIdentityProtection") incidentId=*
+      | stats dc(serviceSource) AS products values(serviceSource) AS sources values(title) AS alerts max(severity) AS severity min(_time) AS first max(_time) AS last BY incidentId
+      | where products >= 2
+    severity: high
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -24h
+    suppress_fields: [incidentId]
+    drilldown:
+      name: The incident's alerts
+      search: index=alerts incidentId="$incidentId$" earliest=-7d | table _time serviceSource title severity status alertWebUrl
+
+  - name: Threat intelligence indicator matched
+    description: A record matched an indicator in the indicator feed's threat intelligence collections. The finding carries the indicator's STIX ID, source, and expiry from its description, so the analyst starts from its provenance. An address or domain in the block tier was also refused at the firewalls or the resolvers. DE-1.3.4 and DE-1.3.5.
+    search: >-
+      index=threat_activity
+      | stats count min(_time) AS first max(_time) AS last values(threat_collection) AS collection values(threat_description) AS indicator_context BY threat_match_field threat_match_value src dest
+    severity: high
+    security_domain: threat
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [threat_match_value, src]
+    drilldown:
+      name: Every match on the indicator in the last day
+      search: index=threat_activity threat_match_value="$threat_match_value$" earliest=-24h
+
+  - name: Indicator feed load failed
+    description: The indicator playbook ran a hand-off but failed to load one of the platforms in the last two hours, so that platform holds a stale set and may keep blocking a retired indicator. The Security Team restores the load. DE-1.3.5.
+    search: >-
+      index=app sourcetype="kestrel:app" event=ioc_feed_load result!=success
+      | stats count latest(_time) AS last values(reason) AS reasons BY platform
+    severity: medium
+    security_domain: threat
+    schedule: "0 * * * *"
+    earliest: -120m
+    suppress_fields: [platform]
+    drilldown:
+      name: The feed's loads over the last day
+      search: index=app sourcetype="kestrel:app" event=ioc_feed_load earliest=-24h | table _time platform result entries retired reason

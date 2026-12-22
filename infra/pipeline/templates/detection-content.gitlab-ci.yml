@@ -1,0 +1,62 @@
+# The detection rule pipeline. DE-1.3.3 and DE-1.3.6, under CMP Section 11 and
+# infra/detection/correlation.yaml.
+#
+# Every detection rule lives in infra/splunk/detections/ and reaches Enterprise Security
+# only through these jobs, so each change is reviewed, attributable, and reversible:
+#   1. detection-validate runs on every merge request that touches the rules. It renders
+#      the apps, fails if the committed render differs, and runs the Splunk checks. The
+#      merge also needs a Security Team code owner's approval (infra/gitlab/CODEOWNERS).
+#   2. On the protected main branch, detection-deploy reads the rule versions live on the
+#      head and plans a backtest of every rule whose version differs. It runs each changed
+#      rule over 30 days of retained telemetry, and judges the result against its
+#      severity's budget. A rule that fails to run or would flood its queue stops the
+#      promotion, and the job fails with the reason.
+#   3. The same job then promotes the changed rules and removes the deleted ones. A revert
+#      merge request undoes a rule through the same steps.
+# The deploy job runs on the protected release runner, the one identity F35 admits to
+# the on-premises management interfaces, with the kestrel_detection_deployer token from
+# Key Vault. That role searches the detection indexes and writes only the detection app.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.1.0
+#       file: [azure-workload-identity.gitlab-ci.yml, detection-content.gitlab-ci.yml]
+
+detection-validate:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        paths: ["infra/splunk/**/*", "infra/detection/**/*"]
+  script:
+    - python3.12 infra/splunk/render.py --check
+    - python3.12 infra/splunk/check.py
+    - python3.12 infra/splunk/check_views.py
+    - python3.12 infra/splunk/check_automation.py
+    - python3.12 infra/detection/check_correlation.py
+    - python3.12 infra/detection/check_identity_detection.py
+
+detection-deploy:
+  extends: .azure-workload-identity
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [release]
+  resource_group: detection-deploy
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true"
+      changes:
+        paths: ["infra/splunk/detections/**/*"]
+  variables:
+    SPLUNK_ES: https://splunk-es.kestrel.mil:8089
+  script:
+    - export SPLUNK_DEPLOY_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod splunk-detection-token)"
+    - python3.12 infra/pipeline/scripts/splunk_backtest.py deployed "$SPLUNK_ES" > deployed.json
+    - python3.12 infra/splunk/backtest.py plan deployed.json > plan.json
+    - python3.12 infra/pipeline/scripts/splunk_backtest.py run plan.json "$SPLUNK_ES" > results.json
+    - python3.12 infra/splunk/backtest.py judge plan.json results.json
+    - python3.12 infra/splunk/deploy_detections.py plan.json --send "$SPLUNK_ES"
+  artifacts:
+    when: always
+    paths: [deployed.json, plan.json, results.json]
+    expire_in: 1 year

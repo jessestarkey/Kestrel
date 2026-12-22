@@ -48,9 +48,12 @@ def classify(assets, incidents, surface, dns, ppsm, today):
     inbound = {(e['protocol'], int(e['port'])) for e in ppsm['entries'] if e['boundary'] == 'iap' and e['direction'] == 'inbound'}
     out = []
 
-    def add(cls, subject, detail):
+    def add(cls, subject, detail, account=None):
         c = surface['classes'][cls]
-        out.append({'key': key_of(cls, subject), 'class': cls, 'subject': subject, 'detail': detail, 'owner': c['owner'], 'tier': c['tier']})
+        f = {'key': key_of(cls, subject), 'class': cls, 'subject': subject, 'detail': detail, 'owner': c['owner'], 'tier': c['tier']}
+        if account:
+            f['account'] = account.lower()
+        out.append(f)
 
     for a in assets:
         name, addr = a.get('name'), a.get('address')
@@ -67,8 +70,17 @@ def classify(assets, incidents, surface, dns, ppsm, today):
             if expired or not cert.get('issuer', '').startswith(DOD_ISSUERS):
                 add('certificate', name, f"{name} presents a certificate from {cert.get('issuer')}, valid to {cert['not_after'][:10]}")
     for i in incidents:
-        add('leaked-credential', f"leak:{i['id']}", f"A {i.get('kind', 'secret')} found at {i.get('where', 'a public site')}")
+        add('leaked-credential', f"leak:{i['id']}", f"A {i.get('kind', 'secret')} found at {i.get('where', 'a public site')}", i.get('account'))
     return out
+
+
+def exposure_events(findings):
+    """One credential_exposure record for each new leaked credential that names a KESTREL
+    account. The job prints them, and the cluster's container output carries them to
+    Splunk, where compromised account identification joins them to the account's risk
+    signals. DE-1.8.4. A leaked secret that names no account stays an EXPO ticket only."""
+    return [{'event': 'credential_exposure', 'key': f['key'], 'account': f['account'], 'where': f['detail'],
+             'source': 'leak-monitoring'} for f in findings if f['class'] == 'leaked-credential' and f.get('account')]
 
 
 def due(tiers, tier, first_seen):
@@ -120,7 +132,8 @@ def main():
                           'ports': [{'protocol': 'tcp', 'port': p} for p in a.get('ports.ports') or []],
                           'certificate': ({'issuer': a.get('ssl.issuer'), 'not_after': a.get('ssl.not_after')} if a.get('ssl.issuer') else None)}
                          for a in assets],
-                        [{'id': i['id'], 'kind': i.get('detector', {}).get('display_name', 'secret'), 'where': i.get('url', 'public GitHub')} for i in incidents],
+                        [{'id': i['id'], 'kind': i.get('detector', {}).get('display_name', 'secret'), 'where': i.get('url', 'public GitHub'),
+                          'account': i.get('matched_email')} for i in incidents],
                         surface, dns, ppsm, today)
     project = surface['tracking']['project']
     jql = urllib.parse.quote(f'project = {project} AND statusCategory != Done')
@@ -131,6 +144,8 @@ def main():
         if f['key'] not in known:
             call(f'{jira}/rest/api/2/issue', jtok, 'POST', ticket(f, tiers, surface, today))
             opened += 1
+    for e in exposure_events([f for f in findings if f['key'] not in known]):
+        print(json.dumps(e))
     late = overdue(open_issues, surface, today)
     for k in late:
         call(f'{jira}/rest/api/2/issue/{k}', jtok, 'PUT', {'update': {'labels': [{'add': surface['tracking']['overdue_label']}]}})
