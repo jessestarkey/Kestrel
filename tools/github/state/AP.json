@@ -3025,9 +3025,9 @@
   "AP-3.5.1": "Done",
   "AP-3.5.2": "Done",
   "AP-3.5.3": "Done",
-  "AP-3.6": "Backlog",
-  "AP-3.6.1": "Backlog",
-  "AP-3.6.2": "Backlog",
+  "AP-3.6": "Ready",
+  "AP-3.6.1": "Ready",
+  "AP-3.6.2": "Ready",
   "AP-4": "Ready",
   "AP-4.1": "Ready",
   "AP-4.1.1": "Done",
@@ -3098,7 +3098,7 @@
   "AP-6.1.1": "Done",
   "AP-6.1.2": "Done",
   "AP-6.1.3": "Done",
-  "AP-2.1.4": "Backlog",
-  "AP-2.1.5": "Backlog"
+  "AP-2.1.4": "Ready",
+  "AP-2.1.5": "Ready"
  }
 }

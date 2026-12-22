@@ -364,7 +364,7 @@ STATUSES = [
     ('In Review', 'PURPLE', 'Built and awaiting acceptance by the product owner, the PMO ISSE, or the Configuration Control Board'),
     ('Done', 'GREEN', 'Accepted, with its evidence filed and the SSP updated'),
 ]
-CURRENT_PHASE = 2
+CURRENT_PHASE = 3
 
 
 def met(ref, phase, by_key, kids, done):
