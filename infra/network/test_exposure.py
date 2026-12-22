@@ -8,7 +8,7 @@ import datetime as dt, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from exposure import classify, load, overdue, ticket
+from exposure import classify, exposure_events, load, overdue, ticket
 
 surface, dns, ppsm = load('attack-surface.yaml'), load('dns.yaml'), load('ppsm.yaml')
 tiers = load('tiers.yaml', os.path.join(HERE, '..', 'vpmp'))
@@ -46,6 +46,12 @@ if a[0]['key'] != b[0]['key']:
 t = ticket(a[0], tiers, surface, today)['fields']
 if t['duedate'] != '2028-09-04' or '24 hours' not in t['description'] or t['components'] != [{'name': 'Security Team'}] or t['project'] != {'key': 'EXPO'}:
     failed.append(f'the leaked credential ticket is wrong: {t}')
+
+# A leaked credential naming an account becomes one exposure record for identity threat
+# detection, and one naming no account stays a ticket only. DE-1.8.4.
+ev = exposure_events(classify([], [{'id': 8, 'account': 'JDoe@kestrel.mil'}, {'id': 9}], surface, dns, ppsm, today))
+if [e['account'] for e in ev] != ['jdoe@kestrel.mil'] or ev[0]['event'] != 'credential_exposure':
+    failed.append(f'the exposure records are wrong: {ev}')
 
 # An unrecorded asset is due in 14 days.
 u = classify([{'name': 'staging.kestrel.mil'}], [], surface, dns, ppsm, today)[0]

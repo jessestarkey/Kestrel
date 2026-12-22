@@ -1,0 +1,139 @@
+# KESTREL's correlated threat detection: the one analytic surface, how it names the same
+# thing the same way, which engine correlates what, how alerts are enriched, and how
+# detection rules are written and deployed. DE-1.3.1 to DE-1.3.4 and DE-1.3.6, under CMP
+# Section 11. The indicator lifecycle, DE-1.3.5, is in ioc-feed.yaml.
+#
+# check_correlation.py holds this file to the source register, the endpoint response
+# baseline, the triage automation, the detection files, the rendered Splunk apps, the rule
+# pipeline template, and CMP Section 11.
+
+# DE-1.3.1. The analytic surface. Every source in infra/splunk/sources.yaml lands in one
+# indexer cluster that the Enterprise Security head searches, so no source is correlated
+# anywhere else. Each source either fills CIM data models, which give every rule one
+# schema, or records why none fits and is searched by its own fields.
+surface:
+  platform: Splunk Enterprise Security
+  head: The Enterprise Security search head in infra/splunk/platform.yaml
+  sources_from: infra/splunk/sources.yaml
+
+# DE-1.3.1. Entity resolution. Each kind of entity a rule joins on, the CIM fields that
+# carry it, the forms sources write it in, and the Enterprise Security lookup that maps
+# every form to one entity. render.py writes the lookups from KESTREL's own registers,
+# and a nightly search writes the people from the directory.
+entities:
+  account:
+    fields: [user, src_user]
+    forms:
+      - The user principal name in Entra ID's sign-in, audit, and risk records, such as jdoe@kestrel.mil
+      - The sAMAccountName in Windows Security events and CyberArk records, such as jdoe
+      - The down-level name in Windows events, such as KESTREL\jdoe
+      - The object ID in Graph alerts and Azure activity records
+    lookups:
+      - name: kestrel_es_identities
+        rows: Every non-person entity with its principal ID, from infra/identity/workloads.yaml, and every break-glass account, from infra/identity/break-glass.yaml
+        written_by: render.py
+      - name: kestrel_es_directory_identities
+        rows: Every person and administrator account in Active Directory, with its user principal name, sAMAccountName, down-level name, and mail, which Entra Connect carries to Entra ID unchanged
+        written_by: KESTREL Report - Directory identities for Enterprise Security
+  host:
+    fields: [dest, src, dvc]
+    forms:
+      - The fully qualified name, such as dc-dns-01.kestrel.mil
+      - The short name Windows events and Defender alerts carry, such as dc-dns-01
+    lookups:
+      - name: kestrel_es_assets
+        rows: Every inventory host by name with its site, tier, and priority, and every network segment by range
+        written_by: render.py
+  address:
+    fields: [src_ip, dest_ip]
+    forms: [The address itself, matched to its segment by range]
+    lookups:
+      - name: kestrel_es_assets
+        rows: Every network segment by range
+        written_by: render.py
+  cloud-resource:
+    fields: [object, dest]
+    forms: [The Azure resource ID, which Splunk matches without regard to case]
+    lookups: []
+    why_none: An Azure resource ID is already one unique string in every source that names it, so it needs no mapping
+
+# Enterprise Security registers a lookup as an asset or identity source on its Identity
+# Management page, which the Security Team does once per lookup. The quarterly
+# configuration review confirms each is registered. NOTIONAL: confirmed on the head.
+registration: Each entity lookup is registered on Enterprise Security's Identity Management page, and the quarterly configuration review confirms it
+
+# DE-1.3.2. The correlation engines. Defender XDR correlates the Microsoft alerts it
+# receives into incidents, and every alert reaches Splunk with its incidentId through the
+# platform-alerts source. Enterprise Security correlates everything, including what
+# Defender XDR cannot receive (infra/endpoint/response.yaml).
+engines:
+  defender-xdr:
+    product: Microsoft Defender XDR
+    selected_in: The SIP's Correlated Threat Detection and Analytics selection
+    receives: [Defender for Endpoint, Defender for Identity, Entra ID Protection]
+    reaches_splunk: platform-alerts
+    detection: Defender XDR incident joining alerts from several products
+  splunk-es:
+    product: Splunk Enterprise Security
+    selected_in: The SIP's Correlated Threat Detection and Analytics selection
+    receives: every source in infra/splunk/sources.yaml
+    detection: Findings from several security domains on one entity
+    # One finding per entity, joined to an open record by the triage playbooks' grouping
+    # (infra/splunk/automation.yaml), so cross-source correlation never opens a second
+    # record for the same entity.
+    joins_record_by: automation.yaml incidents.grouping
+
+# DE-1.3.4. Threat intelligence enrichment. The triage playbooks' enrich action adds the
+# threat_context field from the sources below as each finding is raised. Enrichment adds
+# context and never a verdict, so no playbook closes, suppresses, or lowers a finding on a
+# reputation score or on the absence of one.
+enrichment:
+  field: threat_context
+  sources:
+    - The indicator feed's threat intelligence collections, whose description names each matched indicator's STIX ID, source, and expiry
+    - The CSSP's TAXII collection, read by each matched indicator's STIX ID for the threat actor, campaign, and malware family objects related to it
+    - The CSSP advisories of the last 30 days, by the ATT&CK technique the finding carries
+  context_not_verdict: true
+  curated_by: The Threat Intelligence capability, under tools/risk/threat-intel.yaml
+
+# DE-1.3.3 and DE-1.3.6. Detection rules as code. Every rule lives in
+# infra/splunk/detections/, is rendered by render.py into the kestrel_detections app, and
+# reaches Enterprise Security only through the pipeline below, so a rule change is
+# reviewed, attributable, and reversible. There is no second rule store.
+rules:
+  store: infra/splunk/detections
+  rendered_by: infra/splunk/render.py
+  pipeline: infra/pipeline/templates/detection-content.gitlab-ci.yml
+  # A merge request needs a Security Team code owner's approval for infra/splunk/, as
+  # infra/gitlab/CODEOWNERS sets, beyond the author.
+  review: infra/gitlab/CODEOWNERS
+  # After the merge, the protected deploy job backtests each changed rule over retained
+  # telemetry and promotes the set only if every rule stays within its severity's budget.
+  backtest:
+    script: infra/splunk/backtest.py
+    window_days: 30
+    # Findings a day, averaged over the window, past which a rule is too noisy to promote.
+    budget_per_day: { critical: 1, high: 5, medium: 20, low: 50, informational: 200 }
+  deploy:
+    job: detection-deploy
+    runner: release
+    identity: kestrel_detection_deployer
+  # Every finding carries its rule's version (render.py rule_version), so a rule that
+  # stopped firing can be traced to the change that altered it, and a revert merge
+  # request redeploys the previous version through the same pipeline.
+  revert: A revert merge request through the same pipeline
+  # DE-1.3.3. The rules the program wrote for its own environment and threat model, with
+  # the input that called for each. input is threat-model, gap, hunt, or emulation.
+  # Hunts and emulation start in Phase 4, so today's inputs are the threat models and
+  # the coverage gaps the quarterly review names.
+  custom:
+    - { rule: Findings from several security domains on one entity, input: gap, why: No single rule sees an intrusion that crosses identity and endpoint }
+    - { rule: Defender XDR incident joining alerts from several products, input: gap, why: Low alerts Defender XDR joins into one incident raised no finding }
+    - { rule: Threat intelligence indicator matched, input: threat-model, why: The threat models name command and control to known infrastructure }
+    - { rule: Account shows two or more compromise indications, input: threat-model, techniques: [T1078, T1550.001] }
+    - { rule: NTLM authentication by a tiered administrator account, input: threat-model, techniques: [T1078] }
+    - { rule: Password spray against the directory, input: threat-model, techniques: [T1078] }
+    - { rule: Azure role assigned outside the pipeline, input: threat-model, techniques: [T1078.004] }
+    - { rule: Credential added to an application or service principal, input: threat-model, techniques: [T1550.001] }
+    - { rule: Federated credential added to a managed identity, input: threat-model, techniques: [T1078.004] }
+    - { rule: Service principal signed in from a new address, input: threat-model, techniques: [T1078.004] }

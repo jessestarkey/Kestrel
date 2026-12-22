@@ -1,0 +1,24 @@
+# The people half of Enterprise Security's identity lookup. DE-1.3.1, under
+# infra/detection/correlation.yaml.
+#
+# Each night the report reads every user account from Active Directory through the
+# Splunk Supporting Add-on for Active Directory's ldapsearch command, and writes one row
+# per account listing every name the account goes by. Entra Connect carries each
+# account's user principal name to Entra ID unchanged, so one row resolves the account's
+# cloud sign-ins, its Windows events, and its CyberArk records alike. The add-on binds
+# with a read-only directory account whose password Ansible writes from CyberArk.
+# NOTIONAL: the bind and the attribute names are confirmed against the directory.
+reports:
+  - name: Directory identities for Enterprise Security
+    description: Writes every Active Directory user account to the kestrel_es_directory_identities lookup, with its user principal name, sAMAccountName, down-level name, and mail as one pipe-delimited identity, its tier from the account prefix, and its team. Enterprise Security reads the lookup as an identity source. DE-1.3.1.
+    search: >-
+      | ldapsearch domain=default search="(&(objectCategory=person)(objectClass=user))" attrs="sAMAccountName,userPrincipalName,mail,givenName,sn,department,manager,whenCreated,accountExpires"
+      | eval identity=mvjoin(mvdedup(mvappend(sAMAccountName, userPrincipalName, "KESTREL\\".sAMAccountName, mail)), "|")
+      | eval nick=sAMAccountName, first=givenName, last=sn, email=mail, managedBy=manager, bunit=department
+      | eval category=case(like(sAMAccountName, "t0-%"), "tier0", like(sAMAccountName, "t1-%"), "tier1", true(), "person")
+      | eval priority=case(category=="tier0", "critical", category=="tier1", "high", true(), "medium")
+      | eval watchlist=if(category=="person", "false", "true"), startDate=whenCreated
+      | table identity prefix nick first last suffix email phone managedBy priority bunit category watchlist startDate endDate
+      | outputlookup kestrel_es_directory_identities.csv
+    schedule: "15 2 * * *"
+    earliest: -1m

@@ -1,0 +1,100 @@
+# KESTREL's indicator feed: the life of every vetted indicator from the hand-off to the
+# platforms that act on it. DE-1.3.5, under CMP Section 11.
+#
+# Threat intelligence (tools/risk/threat-intel.yaml, RK-2.3.3) hands over one STIX 2.1
+# bundle each hour, holding only admitted indicators, each with its source, its vetted
+# confidence, and its valid_until. ioc_feed.py merges that bundle into the live feed,
+# keeps one entry per observable, retires every entry at its valid_until, and writes what
+# each platform takes. The Splunk SOAR indicator playbook runs it after each hand-off,
+# under the same service identity, and loads each platform's output. check_correlation.py
+# holds this file to the threat intelligence register, the rule base, the DNS register,
+# and the endpoint indicator register.
+#
+# NOTIONAL: the feed state lives in the indicator playbook's SOAR custom list. Platform
+# behavior below is from each vendor's documentation, and the items marked confirm are
+# confirmed on the live platforms before the playbook loads them.
+
+handoff:
+  from: tools/risk/threat-intel.yaml handoff
+  form: STIX 2.1 bundle
+  run_by: The Splunk SOAR indicator playbook, under its own service identity
+  every_minutes: 60
+  # The vetted valid_until is kept as delivered. Feed management never extends it, so an
+  # indicator lives longer only when a later hand-off renews it.
+  keeps: [source, confidence, valid_until]
+
+# Confidence tiers. Every admitted indicator lands in one, since the lowest tier
+# starts at the vetting register's admit_at. A tier names what each platform does with an
+# indicator in it, and none means the platform does not receive it.
+tiers:
+  block:
+    min_confidence: 80
+    why: Confidence high enough that a wrong block costs less than a missed connection
+    firewall: block
+    dns: block
+    endpoint: AlertAndBlock
+    siem: match
+  detect:
+    min_confidence: 50
+    why: Worth an alert on a match, but not certain enough to cut a connection a mission team may need
+    firewall: none
+    dns: none
+    endpoint: Audit
+    siem: match
+
+# Aging. An entry retires at its valid_until, at the first run after it passes, and is
+# removed from every platform in that run. A later hand-off of the same observable with a
+# later valid_until renews it, and the higher confidence of the two is kept.
+aging:
+  retire_at: valid_until
+  renew_on: A later hand-off of the same observable
+  # Entries the feed holds at once. Past this the lowest-confidence entries go to the SIEM
+  # only, so the platforms with hard limits never refuse a load.
+  max_entries: 20000
+
+# What the feed never sends to a blocking platform, whatever the confidence. A block on
+# KESTREL's own addresses or names would cut the program off from itself, so these go to
+# the SIEM only and the analyst is told.
+never_block:
+  networks: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+  # The access point's public addresses, from infra/network/dns.yaml.
+  public_addresses_from: infra/network/dns.yaml public_zone.access_point_addresses
+  domains: [kestrel.mil, kestrel.onmicrosoft.us, apps.mil, microsoft.us, usgovcloudapi.net]
+
+# The platforms. Each takes the observables it can act on, in the form it reads.
+platforms:
+  siem:
+    product: Splunk Enterprise Security
+    # Enterprise Security 8.9 parses STIX 2.0 and 2.1 observable objects, but its
+    # documentation says it does not yet read the pattern in an indicator object, which is
+    # where every vetted indicator carries its value. The feed therefore writes the local
+    # threat intelligence collections, with each indicator's description naming its STIX
+    # ID, source, and expiry. CCB-2027-158's live confirmation stays open (confirm below).
+    form: local threat intelligence collections
+    collections:
+      ipv4-addr: ip_intel
+      domain-name: domains
+      url: http_intel
+      file: file_intel
+    # The collection's weight field, 1 to 100, takes the vetted confidence.
+    weight_from: confidence
+    takes: [ipv4-addr, domain-name, url, file]
+    confirm: Upload of the vetted STIX 2.1 bundle on the running Enterprise Security release, to learn whether it reads indicator patterns, under CCB-2027-158
+  firewall:
+    product: Panorama external dynamic list
+    # The list the hubs' deny rules read, in infra/network/rulebase.yaml.
+    list: kestrel-indicator-addresses
+    url: https://lists.kestrel.mil/edl/kestrel-indicators.txt
+    takes: [ipv4-addr]
+  dns:
+    product: Infoblox Threat Defense response policy zone
+    # The local zone the resolvers apply before the vendor feeds, in infra/network/dns.yaml.
+    zone: cssp.rpz.kestrel.mil
+    takes: [domain-name]
+  endpoint:
+    product: Defender for Endpoint indicators
+    api: https://api-gov.securitycenter.microsoft.us/api/indicators/import
+    # The tenant's 15,000 indicators are shared with the Security Team's own register,
+    # infra/endpoint/indicators.yaml, which keeps this many in reserve.
+    reserve_for_register: 5000
+    takes: [ipv4-addr, domain-name, url, file]

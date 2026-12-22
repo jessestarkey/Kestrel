@@ -8,4 +8,6 @@ dynamic_list_urls = {
   dns-feed-endpoints = "https://lists.kestrel.mil/edl/dns-feed.txt"
   paging-endpoints   = "https://lists.kestrel.mil/edl/paging.txt"
   dod-resolvers      = "https://lists.kestrel.mil/edl/dod-resolvers.txt"
+  # DE-1.3.5. Written by the indicator playbook from infra/detection/ioc_feed.py.
+  kestrel-indicator-addresses = "https://lists.kestrel.mil/edl/kestrel-indicators.txt"
 }

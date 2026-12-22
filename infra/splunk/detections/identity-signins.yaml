@@ -1,0 +1,136 @@
+# Authentication paths, risky sign-ins, and compromised accounts. DE-1.8.2 to DE-1.8.4,
+# under infra/detection/identity-events.yaml and AMP Section 7.
+#
+# Entra ID Protection's risk detections arrive in the identity-risk source's tables, and
+# the sign-in and audit logs in the control-plane source's. Domain controller events come
+# from the directory source. A credential found by the leak monitoring service arrives in
+# the exposure intake job's container output, and a CSSP breach notice from the indicator
+# playbook, each as a credential_exposure record. Column names are Microsoft's for each table and the Windows
+# Security log's, confirmed against the first records each source delivers.
+detections:
+  - name: Legacy authentication attempted against Entra ID
+    description: A sign-in used a legacy authentication protocol, which Conditional Access blocks. An attempt on a blocked path is how a password spray or a stolen password is usually tried first, so the Security Team checks the account and the address. DE-1.8.2.
+    search: >-
+      index=azure Type=SigninLogs ClientAppUsed=* ClientAppUsed!="Browser" ClientAppUsed!="Mobile Apps and Desktop clients"
+      | stats count values(ClientAppUsed) AS protocols values(ResultType) AS results BY UserPrincipalName IPAddress
+    severity: medium
+    security_domain: identity
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [UserPrincipalName, IPAddress]
+    drilldown:
+      name: The account's sign-ins over the last day
+      search: index=azure Type=SigninLogs UserPrincipalName="$UserPrincipalName$" earliest=-24h | table _time ClientAppUsed AppDisplayName IPAddress ResultType ConditionalAccessStatus
+
+  - name: Device code sign-in attempted
+    description: A sign-in used the device code flow, which Conditional Access blocks because it hands a session to another device. Phishing kits use it to capture a session without the user's certificate. DE-1.8.2.
+    search: >-
+      index=azure Type=SigninLogs AuthenticationProtocol=deviceCode
+      | stats count values(AppDisplayName) AS apps values(ResultType) AS results BY UserPrincipalName IPAddress
+    severity: medium
+    security_domain: identity
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [UserPrincipalName]
+    drilldown:
+      name: The account's device code sign-ins over the last week
+      search: index=azure Type=SigninLogs UserPrincipalName="$UserPrincipalName$" AuthenticationProtocol=deviceCode earliest=-7d
+
+  - name: NTLM authentication by a tiered administrator account
+    description: A Tier 0 or Tier 1 administrator account authenticated with NTLM. Those accounts belong to Protected Users and their tier's silo, which refuse NTLM, so an attempt means a tool or an intruder is replaying a credential. DE-1.8.2.
+    search: >-
+      index=wineventlog EventCode=4776 (TargetUserName="t0-*" OR TargetUserName="t1-*")
+      | stats count values(Status) AS results values(Workstation) AS workstations BY TargetUserName host
+    severity: high
+    security_domain: identity
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [TargetUserName]
+    drilldown:
+      name: The account's NTLM and Kerberos events over the last day
+      search: index=wineventlog EventCode IN (4768, 4769, 4771, 4776) TargetUserName="$TargetUserName$" earliest=-24h
+
+  - name: Entra ID Protection risk detection on a sign-in
+    description: Entra ID Protection detected atypical travel, an anonymizing address, unfamiliar sign-in properties, or a password spray at medium or high risk. Conditional Access already forced a fresh certificate sign-in or blocked it, and the Security Team confirms or dismisses the risk. DE-1.8.3.
+    search: >-
+      index=azure Type=AADUserRiskEvents RiskEventType IN ("unlikelyTravel", "anonymizedIPAddress", "unfamiliarFeatures", "passwordSpray") RiskLevel IN ("medium", "high")
+      | stats count values(RiskEventType) AS detections values(IpAddress) AS addresses values(Location.countryOrRegion) AS countries max(RiskLevel) AS risk BY UserPrincipalName
+    severity: medium
+    security_domain: identity
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [UserPrincipalName]
+    drilldown:
+      name: The account's risk detections over the last week
+      search: index=azure Type=AADUserRiskEvents UserPrincipalName="$UserPrincipalName$" earliest=-7d | table _time RiskEventType RiskLevel RiskState IpAddress DetectionTimingType
+
+  - name: Password spray against the directory
+    description: One address failed to authenticate ten or more different directory accounts within ten minutes, the shape of a password spray. The Security Team checks whether any account then succeeded from that address. DE-1.8.3.
+    search: >-
+      index=wineventlog EventCode IN (4625, 4771)
+      | eval src=coalesce(IpAddress, Client_Address)
+      | bin _time span=10m
+      | stats dc(TargetUserName) AS accounts count AS failures BY _time src
+      | where accounts >= 10
+    severity: high
+    security_domain: identity
+    schedule: "*/10 * * * *"
+    earliest: -10m
+    suppress_fields: [src]
+    drilldown:
+      name: Every authentication from the address over the last day
+      search: index=wineventlog EventCode IN (4624, 4625, 4771, 4776) "$src$" earliest=-24h | table _time EventCode TargetUserName host
+
+  - name: Performer sign-in refused outside the managed egress
+    description: A performer account was refused because the sign-in came from outside the performer's managed egress. The performer moves a laptop that fails its posture check off that egress within 15 minutes, so a refused sign-in is the first sign that a laptop stopped reporting as compliant, or that a performer credential is used elsewhere. DE-1.8.3.
+    search: >-
+      index=azure Type=SigninLogs ConditionalAccessStatus=failure "KESTREL performer sessions only from the performer's managed egress"
+      | stats count values(IPAddress) AS addresses values(AppDisplayName) AS apps BY UserPrincipalName
+    severity: medium
+    security_domain: identity
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [UserPrincipalName]
+    drilldown:
+      name: The account's sign-ins over the last day
+      search: index=azure Type=SigninLogs UserPrincipalName="$UserPrincipalName$" earliest=-24h | table _time IPAddress AppDisplayName ResultType ConditionalAccessStatus
+
+  - name: Account shows two or more compromise indications
+    description: One account drew two or more kinds of compromise indication within a day, from risk detections, an anomalous token, a credential found in a breach or leak source, and a new authentication method or consent. The analyst confirms and disables the account and revokes its sessions under RS-3.2, since a stolen refresh token survives a password reset. DE-1.8.4.
+    search: >-
+      (index=azure Type IN ("AADUserRiskEvents", "AADRiskyUsers") RiskLevel IN ("medium", "high"))
+      OR (index=app sourcetype="kestrel:app" event=credential_exposure)
+      OR (index=k8s Type=ContainerLogV2 PodNamespace=dependency-track "credential_exposure")
+      OR (index=azure Type=AuditLogs OperationName IN ("User registered security info", "Consent to application"))
+      | spath input=LogMessage
+      | eval account=lower(coalesce(UserPrincipalName, account, 'InitiatedBy.user.userPrincipalName'))
+      | eval signal=case(Type=="AADUserRiskEvents" AND in(RiskEventType, "anomalousToken", "tokenIssuerAnomaly"), "token",
+        Type=="AADUserRiskEvents" AND RiskEventType=="leakedCredentials", "leaked",
+        Type=="AADUserRiskEvents" OR Type=="AADRiskyUsers", "risk",
+        event=="credential_exposure", "exposure",
+        Type=="AuditLogs", "takeover")
+      | where isnotnull(account)
+      | stats dc(signal) AS indications values(signal) AS signals min(_time) AS first max(_time) AS last BY account
+      | where indications >= 2
+    severity: high
+    security_domain: identity
+    schedule: "*/15 * * * *"
+    earliest: -24h
+    suppress_fields: [account]
+    drilldown:
+      name: The account's risk, exposure, and method changes over the last week
+      search: (index=azure "$account$" Type IN ("AADUserRiskEvents", "AADRiskyUsers", "AuditLogs", "SigninLogs")) OR (index=app event=credential_exposure "$account$") OR (index=k8s Type=ContainerLogV2 "credential_exposure" "$account$") earliest=-7d
+
+  - name: Credential exposure notice not matched to an account
+    description: The CSSP reported a KESTREL credential in a breach source without naming the account it belongs to. The Security Team identifies whose credential it is, since a renamed or shared account still needs its credential revoked. DE-1.8.4.
+    search: >-
+      index=app sourcetype="kestrel:app" event=credential_exposure (NOT account=* OR account="")
+      | stats count values(where) AS found_in BY key
+    severity: medium
+    security_domain: identity
+    schedule: "0 * * * *"
+    earliest: -60m
+    suppress_fields: [key]
+    drilldown:
+      name: The exposure notices over the last week
+      search: index=app sourcetype="kestrel:app" event=credential_exposure earliest=-7d | table _time key account where source

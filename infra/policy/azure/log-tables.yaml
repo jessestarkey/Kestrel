@@ -98,6 +98,11 @@ entra:
   ManagedIdentitySignInLogs: AADManagedIdentitySignInLogs
   AuditLogs: AuditLogs
   ProvisioningLogs: AADProvisioningLogs
+  # Entra ID Protection's risk records, from Microsoft's risk data export page. DE-1.8.5.
+  RiskyUsers: AADRiskyUsers
+  UserRiskEvents: AADUserRiskEvents
+  RiskyServicePrincipals: AADRiskyServicePrincipals
+  ServicePrincipalRiskEvents: AADServicePrincipalRiskEvents
 
 # Container Insights streams and the tables they write, from Microsoft's Kubernetes monitoring
 # page. The AKS module's data collection rule names the streams. DE-2.3.2 and DE-2.3.4.

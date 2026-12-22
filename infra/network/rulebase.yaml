@@ -171,6 +171,11 @@ dynamic_lists:
   paging-endpoints:
     flows: [F29]
     source: The paging service's published API addresses, under its service contract
+  # DE-1.3.5. The block tier of KESTREL's indicator feed, which the indicator playbook
+  # writes each hour from infra/detection/ioc_feed.py. Only the two deny rules read it.
+  kestrel-indicator-addresses:
+    flows: []
+    source: The block tier of the indicator feed, under infra/detection/ioc-feed.yaml
 
 fqdn_addresses:
   dod-time-1: tick.usno.navy.mil
@@ -253,6 +258,26 @@ decryption:
       reason: The gateway and the enterprise cross domain solution authenticate each other by certificate, and the solution's guard inspects every transfer.
 
 rules:
+  # DE-1.3.5. Traffic to or from an address in the indicator feed's block tier is denied
+  # before any allow rule can admit it. The feed never lists KESTREL's own ranges.
+  - name: deny-to-indicator-addresses
+    flows: []
+    from: [any]
+    to: [any]
+    source: [any]
+    destination: [kestrel-indicator-addresses]
+    applications: [any]
+    action: deny
+
+  - name: deny-from-indicator-addresses
+    flows: []
+    from: [any]
+    to: [any]
+    source: [kestrel-indicator-addresses]
+    destination: [any]
+    applications: [any]
+    action: deny
+
   - name: f25-devtest-to-shared-services
     flows: [F25]
     from: [plat-devtest, ml-devtest, mt1-devtest, mt2-devtest]

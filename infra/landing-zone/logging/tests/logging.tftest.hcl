@@ -60,6 +60,19 @@ run "entra_logs_reach_splunk" {
     condition     = alltrue([for t in ["SigninLogs", "AuditLogs", "AADNonInteractiveUserSignInLogs", "AADServicePrincipalSignInLogs", "AADManagedIdentitySignInLogs"] : contains(azurerm_log_analytics_data_export_rule.splunk.table_names, t)])
     error_message = "Every Entra sign-in table and the audit table must be exported to Splunk."
   }
+  # DE-1.8.5. Identity threat detection reads Entra ID Protection's risk records.
+  assert {
+    condition     = alltrue([for t in ["AADUserRiskEvents", "AADRiskyUsers", "AADServicePrincipalRiskEvents", "AADRiskyServicePrincipals"] : contains(azurerm_log_analytics_data_export_rule.splunk.table_names, t)])
+    error_message = "Entra ID Protection's risk tables must be exported to Splunk."
+  }
+}
+
+run "missing_risk_categories_are_refused" {
+  command = plan
+  variables {
+    entra_log_categories = ["SignInLogs", "NonInteractiveUserSignInLogs", "ServicePrincipalSignInLogs", "ManagedIdentitySignInLogs", "AuditLogs"]
+  }
+  expect_failures = [var.entra_log_categories]
 }
 
 run "missing_sign_in_categories_are_refused" {

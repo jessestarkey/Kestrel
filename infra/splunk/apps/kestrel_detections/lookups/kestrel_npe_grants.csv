@@ -53,6 +53,7 @@ runner-release,00000000-0000-0000-0000-000000000216,Platform Team,vault,panorama
 runner-release,00000000-0000-0000-0000-000000000216,Platform Team,vault,apic-drift-private-key,splunk,0
 runner-release,00000000-0000-0000-0000-000000000216,Platform Team,vault,gitlab-guard-token,splunk,0
 runner-release,00000000-0000-0000-0000-000000000216,Platform Team,vault,splunk-stage-probe-token,splunk,0
+runner-release,00000000-0000-0000-0000-000000000216,Platform Team,vault,splunk-detection-token,splunk,0
 runner-release,00000000-0000-0000-0000-000000000216,Platform Team,azure,dmz/Contributor,review,1
 runner-release,00000000-0000-0000-0000-000000000216,Platform Team,azure,plat-prod/Contributor,review,0
 runner-release,00000000-0000-0000-0000-000000000216,Platform Team,azure,ml-prod/Contributor,review,0

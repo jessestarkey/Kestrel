@@ -52,6 +52,7 @@ held_secrets = {
   jira-secret-sweep-token     = "The secret exposure sweep account's read-only token, which reads service desk tickets"
   wiki-secret-sweep-token     = "The secret exposure sweep account's read-only token, which reads Confluence pages"
   splunk-stage-probe-token    = "The read-only search token the stage conformance probe reads the release's security events in Splunk with"
+  splunk-detection-token      = "The token the detection pipeline reads live rule versions, backtests, and promotes detection rules in Splunk with"
   net-state-panorama          = "The Panorama root's OpenTofu state passphrase, which only the release runner reads, for the drift scan"
   net-state-aci               = "The ACI root's OpenTofu state passphrase, which only the release runner reads, for the drift scan"
   panorama-drift-api-key      = "The API key of Panorama's read-only drift scan administrator, which reads configuration and commits nothing"
