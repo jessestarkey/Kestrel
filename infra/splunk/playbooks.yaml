@@ -41,6 +41,13 @@ actions:
   recovery-watch: { platform: splunk, irp_row: "Enrich an alert, open a ticket, or send a notification" }
   identity-suspend: { platform: entra, irp_row: Suspend a workload or AI agent identity, guard: infra/response/identity_guard.py }
   host-isolate: { platform: defender-xdr, irp_row: [Isolate a host outside production with Defender XDR, Isolate a production host with Defender XDR], guard: infra/endpoint/isolation_guard.py }
+  # RS-2.3.1. Evidence collection, which every isolation playbook runs first.
+  evidence-collect: { platform: defender-xdr-evidence, irp_row: Collect evidence from a host before containment, guard: infra/response/collect.py }
+  # RS-3.2.1. Network isolation and its reversals, under infra/response/isolation.yaml.
+  aci-quarantine: { platform: aci, irp_row: Move a data center host into an ACI quarantine endpoint group, guard: infra/response/isolation_guard.py }
+  aci-release: { platform: aci, irp_row: Release a quarantined workload or host after the incident lead releases it, guard: infra/response/isolation_guard.py }
+  workload-release: { platform: panorama, irp_row: Release a quarantined workload or host after the incident lead releases it, guard: infra/response/isolation_guard.py }
+  indicator-block: { platform: indicator-feed, irp_row: "Block an incident's adversary addresses and domains through the indicator feed", guard: infra/response/incident_block.py }
 
 # The identities SOAR calls each platform with. Each holds only what its actions need, and
 # left_out names what a broader grant would have carried. None reaches a break-glass
@@ -88,6 +95,25 @@ identities:
     holder: KESTREL SOAR Endpoint Containment, from infra/endpoint/response.yaml
     permissions: [Machine.Read.All, Machine.Isolate]
     left_out: [Machine.LiveResponse, Machine.Offboard, Machine.CollectForensics]
+  # RS-2.3.1. A separate application, so the isolation identity never gains live response.
+  # Unsigned scripts stay off, so it runs only the signed library, and it cannot add to it.
+  defender-xdr-evidence:
+    holder: KESTREL SOAR Evidence Collection, an application registration in the Microsoft 365 DoD tenant
+    may: Collect an investigation package, and run a live response session limited to the library's collection scripts and memory tools
+    permissions: [Machine.Read.All, Machine.CollectForensics, Machine.LiveResponse]
+    left_out: [Machine.Isolate, Machine.Offboard, Machine.RestrictExecution, Library.Manage]
+  # RS-3.2.1. An APIC user whose security domain reaches only the quarantine endpoint groups.
+  aci:
+    holder: KESTREL SOAR Fabric Quarantine, an APIC local user under the kestrel-quarantine security domain
+    may: Add and remove an IP attribute in a segment's quarantine endpoint group, through the APIC REST API
+    roles: [tenant-epg write, scoped by RBAC rules to the quarantine endpoint groups]
+    left_out: [admin, tenant-admin, tenant-security write on contracts and filters, fabric and access policies]
+  # RS-3.2.1. The indicator playbook's own identity, which already loads the feed.
+  indicator-feed:
+    holder: KESTREL SOAR Indicator Feed, the indicator playbook's service identity under infra/detection/ioc-feed.yaml
+    may: Add an incident bundle to the feed's custom list and start the indicator playbook
+    roles: [Edit on the indicator feed custom list]
+    left_out: [Rule base changes, The never_block lists, SOAR administration]
 
 # Objects no playbook may act on, whatever the action. The guards refuse them before the
 # playbook calls the platform.
@@ -149,7 +175,8 @@ playbooks:
   - { id: PB-AR-07, runbook: AR-07, version: 1, irp_version: "1.4", steps: [identity-suspend] }
   - { id: PB-AR-09, runbook: AR-09, version: 1, irp_version: "1.4", steps: [identity-suspend] }
   # Host isolation is not a runbook step, so it has its own playbook under DI-5.5.4.
-  - { id: PB-HOST-ISOLATE, owner: DI-5.5.4, version: 1, steps: [incident-enrich, host-isolate] }
+  # Version 2 collects evidence first, RS-2.3.1.
+  - { id: PB-HOST-ISOLATE, owner: DI-5.5.4, version: 2, steps: [incident-enrich, evidence-collect, host-isolate] }
   # Account containment, RS-3.2.2. scope account acts on the one account an incident has
   # shown is compromised. scope person acts on every account carrying the holder's DoD ID
   # number, for an individual the incident lead has identified as a significant risk.
@@ -163,3 +190,11 @@ playbooks:
   - { id: PB-ACCOUNT-REINSTATE, owner: RS-3.2.2, version: 1, scope: account, steps: [incident-enrich, account-reinstate] }
   # The recovery watch, RS-3.6.2, run when a recovered system returns to service.
   - { id: PB-RECOVERY-WATCH, owner: RS-3.6.2, version: 1, steps: [incident-enrich, recovery-watch] }
+  # Evidence collection at declaration, RS-2.3.1, for an incident with no containment yet.
+  - { id: PB-EVIDENCE-COLLECT, owner: RS-2.3.1, version: 1, steps: [incident-enrich, evidence-collect] }
+  # Network isolation, RS-3.2.1. A data center host is tagged at the hub firewalls first,
+  # so its traffic leaving the fabric is held while the fabric quarantine is applied.
+  # Each run collects evidence before it changes anything.
+  - { id: PB-DC-HOST-QUARANTINE, owner: RS-3.2.1, version: 1, steps: [incident-enrich, evidence-collect, workload-quarantine, aci-quarantine] }
+  - { id: PB-QUARANTINE-RELEASE, owner: RS-3.2.1, version: 1, steps: [incident-enrich, aci-release, workload-release] }
+  - { id: PB-INDICATOR-BLOCK, owner: RS-3.2.1, version: 1, steps: [incident-enrich, indicator-block] }

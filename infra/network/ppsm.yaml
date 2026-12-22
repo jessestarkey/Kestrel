@@ -79,7 +79,7 @@ entries:
     applications: [ssl]
     boundary: bcap
     direction: outbound
-    rules: [f30-mirror-to-package-sources, f30-dependency-track-to-advisory-feeds, f30-exposure-intake, f29-m365-dod, f29-dns-threat-feed, f12-f13-cds-provider]
+    rules: [f30-mirror-to-package-sources, f30-dependency-track-to-advisory-feeds, f30-exposure-intake, f29-m365-dod, f29-quarantine-sensor, f29-dns-threat-feed, f12-f13-cds-provider]
     flows: [F12, F13, F29, F30]
     justification: Package and advisory pulls, exposure monitoring findings, the Microsoft 365 DoD tenant, the DNS threat feed, and the cross domain gateway's sessions with the enterprise solution
     owner: Platform Team
@@ -105,7 +105,7 @@ entries:
     applications: [ssl]
     boundary: disn-dc
     direction: outbound
-    rules: [f29-m365-dod, f11-f31-cssp, f29-dns-threat-feed, f29-paging]
+    rules: [f29-m365-dod, f29-quarantine-sensor, f11-f31-cssp, f29-dns-threat-feed, f29-paging]
     flows: [F11, F29, F31]
     justification: Telemetry and incident reports to the CSSP and its indicators back, the Microsoft 365 DoD tenant, the DNS threat feed, and paging
     owner: Security Team

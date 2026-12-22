@@ -26,6 +26,30 @@ vault:
   safe: KESTREL-GroundSegment
   rotation: Each replaced credential rotates in the device's next maintenance window, under AMP Section 3
 
+# ID-3.7.5. When each kind of device credential rotates. Every rotation is bound to the
+# weekly maintenance window the zone model defines, because a live change on a station or
+# controller can interrupt a flight. A vaulted password is changed by CyberArk's CPM under
+# the platform named, whose change days and hours match the window, so the CPM never
+# pushes a change outside it. A certificate renews by its own lead, which spans several
+# windows. max_days is the longest a credential may live, and the CPM changes it in the
+# first window after its interval, so a credential is never older than the interval plus
+# one window.
+rotation:
+  window: maintenance-window
+  platform:
+    name: KESTREL-GroundSegment-Window
+    periodic_change: true
+    interval_days: 90
+    execution_days: [Tue]
+    from_hour: 2
+    to_hour: 6
+    after_checkout: true
+  credentials:
+    - { kind: replaced-default, by: The CPM on the platform above, interval_days: 90, max_days: 97 }
+    - { kind: gateway-credential, by: The CPM on the platform above, interval_days: 90, max_days: 97 }
+    - { kind: constrained-certificate, by: The certificate's renewal lead in infra/crypto/pki/renewal.yaml, interval_days: 640, max_days: 730 }
+    - { kind: datalink-key, by: The KMP's datalink key schedule, interval_days: null, max_days: null }
+
 # How a network-identified device is recognized. A device must match at least three,
 # zone placement among them, and at least one bound to the physical port or the address.
 signal_kinds:
@@ -67,6 +91,19 @@ classes:
       kind: network
       signals: [mac-registration, switch-port-binding, traffic-fingerprint, zone-placement]
       why: The fixed controller holds no certificate and has no credential store of its own
+    # ID-3.7.3. The controller cannot authenticate itself at all, so it is reachable only
+    # through an authenticated gateway. Operationally that is the site's operational
+    # station, which proves itself with its program PKI certificate on every admission, and
+    # the controller's zone accepts sessions only from it, over the conduit named. For
+    # maintenance, the station's maintenance function presents the controller's vaulted
+    # password, checked out by a maintainer who signed in with a CAC, so no one types it.
+    self_authenticates: false
+    gateway:
+      through: Ground control stations
+      conduit: C2
+      authenticates_with: The station's program PKI device certificate, by EAP-TLS at admission under NE-1.7
+      maintenance_credential: The controller's vaulted maintenance password, checked out for one window from the ground segment safe and changed at check-in
+      rotation: gateway-credential
   - class: Command and payload datalinks
     zone: aircraft-datalinks
     defaults:

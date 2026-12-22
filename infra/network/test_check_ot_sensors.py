@@ -25,6 +25,8 @@ CASES = {
     'a class with no fingerprint': ('  Launch and recovery equipment:\n', '  Launch equipment:\n'),
     'an identity taken only from a record': ('    identity: { from: passive, how: The tail number in the telemetry preamble }', '    identity: { from: record, how: The fleet record }'),
     'firmware from nowhere': ('    firmware: { from: record, how: The appliance\'s version in the maintenance record }', '    firmware: { from: guess, how: Unknown }'),
+    'a coverage detection that does not exist': ('  detection: Ground segment zone with no sensor telemetry', '  detection: Ground segment zone gone quiet'),
+    'a coverage detection file that is missing': ('  detection_file: infra/splunk/detections/ot-coverage.yaml', '  detection_file: infra/splunk/detections/ot-cover.yaml'),
     'an alert the detection reads but sensors omit': ('alerts: [VI:NEW-LINK, VI:NEW-NODE,', 'alerts: [VI:NEW-NODE,'),
 }
 

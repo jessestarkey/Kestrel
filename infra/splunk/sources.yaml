@@ -695,15 +695,34 @@ sources:
     gb_per_day: 15
     status: configured
 
+  # DE-2.8.1. The add-on polls the Central Management Console, which the sites' sensors
+  # report to over conduit C5, so no Guardian record crosses from OT into IT on its own.
+  # Two sites' alerts and asset records need about 3 GB a day, and the other 2 GB of
+  # DE-2.8's earlier 5 GB went to ground-segment-hosts, so the total stays at the limit.
   - id: ground-segment
     outcome: DE-2.8
     what: Nozomi Guardian alerts and asset records from each operating site
     collected_at: data_center
-    transport: The Central Management Console's Splunk output over the site backhaul
+    transport: The Nozomi Networks Universal Add-on on the heavy forwarders, polling the Central Management Console in the IT/OT DMZ over HTTPS
     index: ot
     parser: { kind: vendor-addon, product: Nozomi Networks }
     data_models: [Intrusion_Detection]
-    gb_per_day: 5
+    gb_per_day: 3
+    status: Waits on the fleet, which integrates in Phase 3
+
+  # DE-2.8.1 to DE-2.8.3. The stations' and site appliances' own logs, normalized onto the
+  # OT common schema by ot_normalize.py on the IT/OT DMZ's relays (infra/network/
+  # ot-telemetry.yaml). Each site writes a few thousand audit events a shift, well under
+  # 1 GB a day for both sites, and 2 GB leaves room for the bench and a maintenance surge.
+  - id: ground-segment-hosts
+    outcome: DE-2.8
+    what: Each station's and site appliance's audit log, and the payload processing workstation's legacy log if it connects, on the OT common schema
+    collected_at: data_center
+    transport: TLS syslog from each station and appliance to the IT/OT DMZ's log relays over F22, translated there by ot_normalize.py, then the relays' forwarding to the heavy forwarders over F10
+    index: ot
+    parser: { kind: kestrel-app, sourcetype: "kestrel:ot:event" }
+    no_cim: The common schema names src, dest, user, and action as the CIM does, so a search joins OT records to identity and network records, but its asset, zone, and site fields fit no CIM model, so the OT detections search the index directly
+    gb_per_day: 2
     status: Waits on the fleet, which integrates in Phase 3
 
   # Each station's link health records, written when a datalink indicator crosses its

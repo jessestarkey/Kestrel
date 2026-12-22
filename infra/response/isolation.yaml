@@ -1,0 +1,84 @@
+# KESTREL's network isolation: where Splunk SOAR contains a host or workload at the network
+# layer, what stays open, and how each action is reversed. RS-3.2.1, under IRP Section 5.
+#
+# Each enforcement point acts through its own API, so containment reaches hosts no agent
+# runs on. The hub firewalls take a tag on the address, the data center fabric takes the
+# address into its segment's quarantine endpoint group, and the indicator feed carries an
+# incident's adversary addresses and domains to the firewalls, DNS, and Defender for
+# Endpoint. Every action has its reversal beside it. The Panorama root builds the
+# quarantine group and rules from ../network/rulebase.yaml, and the ACI root builds the
+# quarantine endpoint groups from this file. check_isolation.py holds this file to both,
+# to the playbooks, to the indicator feed, and to IRP Section 5.
+#
+# NOTIONAL: KESTREL is fictional. The APIC and PAN-OS objects are from each vendor's
+# documentation. Their behavior is confirmed in the exercise environment before the
+# playbooks are activated.
+
+# What a contained host keeps. Its logs still reach security monitoring and its Defender
+# sensor still reaches the tenant, so responders see it and live response reaches it.
+# Administration of a contained data center host goes over the out-of-band network,
+# which no quarantine touches.
+keeps_open:
+  - { path: Logs to security monitoring, flow: F10, firewall_rule: f10-quarantine-telemetry, fabric_contract: security-logging }
+  - { path: The Defender sensor's channel to the DoD tenant, flow: F29, firewall_rule: f29-quarantine-sensor }
+  - { path: Out-of-band administration, fabric_contract: oob-administration, how: The privileged access platform reaches the host's management controller on dc-oob-management, which no quarantine touches }
+
+enforcement_points:
+  hub-firewalls:
+    product: Panorama, for the cloud hub VM-Series pair and the data center hub PA-Series pair
+    reaches: Every cloud workload, and every data center host's traffic leaving the fabric
+    group: kestrel-quarantine
+    contain: workload-quarantine
+    release: workload-release
+  fabric:
+    product: Cisco ACI, on the mission data center fabric
+    reaches: Traffic between data center segments, which never passes the hub firewalls
+    # One microsegmented endpoint group per segment, on the segment's own bridge domain,
+    # named <segment>-quarantine. A host joins it by an IP attribute the action adds.
+    group_suffix: -quarantine
+    consumes: [security-logging]
+    contain: aci-quarantine
+    release: aci-release
+    # Segments with no quarantine group, each contained another way.
+    excluded:
+      - segment: dc-tier0
+        reason: No playbook reaches Tier 0
+        instead: The Tier 0 administrators isolate the host in Defender XDR from a privileged access workstation
+      - segment: dc-oob-management
+        reason: It is the path a contained host is administered over
+        instead: The Platform Team shuts the management controller's switch port at the incident lead's direction
+      - segment: it-ot-dmz
+        reason: It brokers every flow to the operating sites, and no playbook touches fleet systems
+        instead: Fleet Operations cuts the conduit under the manual containment runbook
+      - segment: dc-security-monitoring
+        reason: Every quarantine keeps its logs flowing here, so quarantining it would blind the rest
+        instead: Defender XDR isolation of the one host, under the production isolation row
+      - segment: dc-forensics
+        reason: The segment consumes no contract already, so it reaches nothing a quarantine would cut
+        instead: The forensic workstation is taken offline at its console
+  indicator-feed:
+    product: The indicator feed, infra/detection/ioc-feed.yaml
+    reaches: The firewall list kestrel-indicator-addresses, the DNS response policy zone, and Defender for Endpoint indicators
+    contain: indicator-block
+    release: The entry expires at its valid_until, and the incident lead may retire it sooner
+
+# Not acted on by any playbook, with the reason and the gap it leaves.
+not_automated:
+  - point: Network access control
+    reason: Cisco ISE runs only at the operating sites, and no playbook touches an operating site's admission control. Its ERS write access would also reach every ISE object
+    instead: Fleet Operations shuts the switch port or changes the endpoint's profile under the manual containment runbook
+  - point: Cloud security group membership
+    reason: The spoke network security groups carry no quarantine application security group yet, so traffic between two hosts in the same spoke subnet passes no enforcement point SOAR can change
+    instead: Defender XDR isolation of a host with the sensor, and the hub quarantine for everything leaving the subnet
+    follow_up: A quarantine application security group in each spoke, under the Platform Team
+
+# How an incident's adversary infrastructure is blocked. incident_block.py builds the
+# bundle, and the indicator playbook merges it at once rather than at the next hour.
+indicator_block:
+  confidence: 100
+  hold_days: 30
+  max_per_request: 50
+  source_prefix: "incident:"
+  # The firewall list refreshes hourly, so a firewall block lands within the hour. The DNS
+  # zone and Defender indicators load in the same run.
+  firewall_refresh_minutes: 60

@@ -100,7 +100,11 @@ fingerprints:
 # The Guardian alert types every sensor reports, which the conduit detection reads.
 alerts: [VI:NEW-LINK, VI:NEW-NODE, VI:NEW-FUNC-CODE, VI:KB:UNKNOWN-PROTOCOL]
 
-# DI-1.2.1. Coverage is checked after every change to a site's zones or switches.
+# DI-1.2.1. Coverage is checked after every change to a site's zones or switches. DI-1.2.4
+# compares the zone model with the zones the sensors actually report, every 15 minutes,
+# through the detection named.
 coverage:
+  detection: Ground segment zone with no sensor telemetry
+  detection_file: infra/splunk/detections/ot-coverage.yaml
   checked_by: check_ot_sensors.py on every change to this file or the zone model, and Fleet Operations after each maintenance window that moves equipment
   live: Guardian's network interfaces page shows each capture port's throughput, and a port with no traffic after a change is a coverage gap

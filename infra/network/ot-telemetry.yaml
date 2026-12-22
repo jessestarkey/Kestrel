@@ -1,0 +1,121 @@
+# How the ground segment's telemetry reaches Splunk on one schema. DE-2.8.1 to DE-2.8.3,
+# under CMP Section 11.
+#
+# Three kinds of record leave an operating site. The Guardian sensors' alerts and asset
+# records describe the process network, decoded from SPAN copies without sending
+# anything onto it. The stations and site appliances write their own logs. A legacy
+# system, which today means only the reserved payload processing workstation, writes a
+# format no add-on reads. Every record is resolved to a device in the OT device register
+# and carries the same common fields, so an OT record joins the identity, endpoint, and
+# network records around it on src, dest, user, and asset. ot_normalize.py does the
+# mapping on the IT/OT DMZ's log relays, and check_ot_telemetry.py holds this file to the
+# sensors, the zone model, the device register, and the Splunk sources.
+#
+# NOTIONAL: KESTREL is fictional. The structured data ID uses the documentation
+# enterprise number 32473 from RFC 5612, and the legacy record layout is the one the
+# workstation vendor's delivery describes.
+
+# DE-2.8.2. The common schema every ground segment record carries once normalized. The
+# names follow the Common Information Model where it has one, so a search joins an OT
+# record to an identity or network record without renaming.
+schema:
+  sourcetype: kestrel:ot:event
+  index: ot
+  time_format: '%Y-%m-%dT%H:%M:%S.%3NZ'
+  required:
+    time: UTC time of the event, from the site's holdover reference
+    event_type: What happened, one of the event types below
+    src: The device or address the event came from
+    dest: The device or address the event acted on, or the reporting device itself
+    asset: The OT device register's ID for the reporting device, or unresolved
+    asset_class: The register class of that device, or unresolved
+    zone: The zone the register assigns that class
+    site: The operating site, or bench
+    action: The outcome, one of success, failure, denied, or unknown
+    product: The product that wrote the record
+    format: The input format the record was read from, one of the formats below
+  optional:
+    user: The account that acted, for sign-in and change events
+    signature: The source's own name for the event, kept so nothing is lost in mapping
+    raw_sha256: SHA-256 of the original line, so the translated record can be traced to it
+  event_types: [authentication, session-end, software-load, configuration-change, mode-change, service-state, protocol-alert, asset-observed]
+  actions: [success, failure, denied, unknown]
+  # How a reporting device is resolved. A device is found by its host name, then by its
+  # hardware address, in infra/identity/ot-devices.yaml. An address alone never resolves
+  # a device, because addresses at different sites repeat the same zone octets.
+  resolve_by: [hostname, mac]
+  unresolved: unresolved
+
+# DE-2.8.1. Collection. Each input names where its records come from, how they travel,
+# and the Splunk source that carries them.
+inputs:
+  guardian:
+    what: Guardian alerts and asset records, decoded from the SPAN copies the sensor register places
+    collected_by: The Nozomi Networks Universal Add-on on the data center's heavy forwarders, which polls the Central Management Console over HTTPS
+    cmc: A virtual appliance on the IT/OT DMZ's relay range, to which each site's sensor reports over conduit C5
+    passive: true
+    splunk_source: ground-segment
+    # The add-on maps alerts onto the CIM itself. The common fields are added at search
+    # time by the kestrel_ot_devices lookup on the asset's hardware address, which the
+    # OT device detection already reads.
+    normalized_by: add-on
+  station-logs:
+    what: Each station's and site appliance's own audit log, as RFC 5424 syslog with KESTREL's structured data element
+    collected_by: rsyslog on the IT/OT DMZ's relays, listening for TLS syslog on conduit rule c5-logs-to-relays, which hands each message to ot_normalize.py
+    passive: true
+    splunk_source: ground-segment-hosts
+    format: station
+    normalized_by: ot_normalize.py
+  appliance-legacy:
+    what: The holdover time reference's log, which it writes only as RFC 3164 syslog
+    collected_by: The same relay listener
+    passive: true
+    splunk_source: ground-segment-hosts
+    format: rfc3164
+    normalized_by: ot_normalize.py
+
+# DE-2.8.3. Legacy translation. A legacy system's own log format, and the intermediary that
+# joins its audit path. The payload processing workstation connects only if the AO
+# re-dates CCSD tailoring action 3, so its translator is built and tested now and deployed
+# on that decision.
+legacy:
+  payload-workstation:
+    connected: false
+    format: fixed-width
+    source: evidence/DE-2.8.3/delivery-legacy-log-format.md
+    # Column positions, counted from 0, as the vendor's format describes them.
+    columns:
+      time: [0, 14]
+      host: [14, 30]
+      user: [30, 46]
+      code: [46, 50]
+      result: [50, 51]
+      text: [51, null]
+    time_format: '%Y%m%d%H%M%S'
+    codes:
+      '0100': authentication
+      '0101': session-end
+      '0200': software-load
+      '0300': configuration-change
+    results: { S: success, F: failure, D: denied }
+    intermediary: The station's scheduled export, which copies the workstation's closed log file over conduit C4 each hour and forwards it through the station's own syslog, so the station's audit log records each export
+    deploys_when: The AO re-dates CCSD tailoring action 3
+
+# DE-2.8.1. Protocols the sensors cannot decode. Each is recorded in CMP Section 11 and is
+# not counted as coverage. The datalink payloads are encrypted, so only their frame headers
+# are read, and the payload itself is never claimed as monitored.
+undecodable:
+  - { application: kestrel-uas-command, part: The encrypted command payload, decoded: The frame header only }
+  - { application: kestrel-uas-telemetry, part: The encrypted telemetry and video payload, decoded: The frame header and the status frame preamble only }
+
+# The station event names KESTREL's structured data carries, and the schema event type
+# each maps to.
+station_events:
+  logon: authentication
+  logoff: session-end
+  load: software-load
+  config: configuration-change
+  mode: mode-change
+  service: service-state
+station_results: { ok: success, fail: failure, deny: denied }
+sd_id: kestrel@32473

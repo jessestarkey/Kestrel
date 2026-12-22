@@ -133,7 +133,14 @@ sources:
   ground-segment:
     zone: utc
     granularity: subsecond
-    confirm: Guardian's syslog and the stations' log formats, when the fleet integrates in Phase 3
+    confirm: The Guardian records the add-on polls from the Central Management Console, when the fleet integrates in Phase 3
+  # DE-2.8.2. ot_normalize.py writes every record in UTC with milliseconds, whatever the
+  # input carried. The appliance and legacy inputs carry whole seconds, and their records
+  # end in .000.
+  ground-segment-hosts:
+    zone: utc
+    granularity: subsecond
+    confirm: The stations' structured data element and the time reference's RFC 3164 lines, when the fleet integrates in Phase 3
   station-link-health:
     zone: utc
     granularity: subsecond

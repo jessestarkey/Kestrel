@@ -21,7 +21,7 @@ CASES = {
     'a management network sending more than logs': ('    applications: [ssl]\n    services: [kestrel-syslog-tls]\n    action: allow\n\n  # The vulnerability scanners.', '    applications: [ssl, ssh]\n    services: [kestrel-syslog-tls]\n    action: allow\n\n  # The vulnerability scanners.'),
     'a log rule left on application-default': ('    services: [kestrel-syslog-tls]\n    action: allow\n\n  # The vulnerability scanners.', '    action: allow\n\n  # The vulnerability scanners.'),
     'a Splunk listener port the log services miss': ('kestrel-syslog-tls: { protocol: tcp, port: "6514-6519" }', 'kestrel-syslog-tls: { protocol: tcp, port: "6514-6515" }'),
-    'an undefined service': ('    services: [kestrel-syslog-tls, kestrel-splunk-forwarding, kestrel-splunk-hec]', '    services: [kestrel-syslog-tls, kestrel-splunk-s2s, kestrel-splunk-hec]'),
+    'an undefined service': ('    destination: [dc-security-monitoring]\n    applications: [ssl]\n    services: [kestrel-syslog-tls, kestrel-splunk-forwarding, kestrel-splunk-hec]\n    action: allow\n\n  # One data center', '    destination: [dc-security-monitoring]\n    applications: [ssl]\n    services: [kestrel-syslog-tls, kestrel-splunk-s2s, kestrel-splunk-hec]\n    action: allow\n\n  # One data center'),
     'a connection into a management network': ('    source: [hub-management, dc-oob-management, alt-oob-management]\n    destination: [dc-security-monitoring]', '    source: [dc-security-monitoring]\n    destination: [dc-oob-management]'),
     'an undefined zone': ('    to: [alternate-site]\n', '    to: [alternate]\n'),
 }
