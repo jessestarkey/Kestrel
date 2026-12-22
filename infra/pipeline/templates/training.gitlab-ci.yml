@@ -23,6 +23,10 @@
 #   .ai-bom                 the AI-BOM from the finished run, attested to the model
 #   .hyperparameter-diff    the run's hyperparameters diffed against the approved
 #                           baseline, alerting on a change no request accounts for
+#   .robustness             the evasion, out-of-distribution, poisoning, and privacy
+#                           suites run on the signed candidate and decided by the gate
+#   .model-card             the card generated from the run's evidence and attested
+#   .model-card-publish     the card published once every required reviewer approved it
 #   .offline-package        a certified model packaged and signed for a disconnected place
 #
 #   include:
@@ -47,6 +51,8 @@ variables:
   MODEL_PROVENANCE_TYPE: https://kestrel.mil/attestations/model-provenance/v1
   REFERENCE_RECORD_TYPE: https://kestrel.mil/attestations/reference-record/v1
   TRAINING_AUDIT_TYPE: https://kestrel.mil/attestations/training-audit/v1
+  ROBUSTNESS_TYPE: https://kestrel.mil/attestations/robustness/v1
+  MODEL_CARD_TYPE: https://kestrel.mil/attestations/model-card/v1
   MODEL_REGISTRY: artifactory.kestrel.mil/ml-models
 
 # AI-4.4.1. Runs before the SAST jobs, which scan its artifacts with the checkout.
@@ -304,6 +310,62 @@ training-drift:
   artifacts:
     paths: [ai-bom.cdx.json]
     expire_in: 1 year
+
+# AI-5.3.1, AI-5.3.2, AI-5.5.1, AI-5.5.2, AI-5.6.1, and AI-5.6.2. Once the candidate is
+# signed, the harness runs every suite tools/ai/robustness.yaml defines for MODEL_KEY on
+# the signed artifact, in ML Dev/Test, and the gate decides the results against the
+# model's level. A shortfall with no granted acceptance or approved criterion change
+# fails the job, and so fails the candidate to Certification to Field. The results and
+# the decision are attested to the artifact either way, so a failure is never lost.
+.robustness:
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/robustness-eval:2029.01.1
+  variables:
+    COSIGN_YES: "true"
+  script:
+    - test -n "$MODEL_ARTIFACT" && test -n "$MODEL_KEY" && test -r run-record.json
+    - cosign verify --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog -a "kestrel.run-id=$(jq -r .run_id run-record.json)" "$MODEL_ARTIFACT" > /dev/null
+    - python3 -m kestrel_eval run --register tools/ai/robustness.yaml --model "$MODEL_KEY" --artifact "$MODEL_ARTIFACT" --run "$(jq -r .run_id run-record.json)" --out robustness-results.json
+    - status=0; python3 infra/pipeline/scripts/robustness_gate.py decide robustness-results.json robustness-decision.json "$(date -u +%F)" || status=$?
+    - "jq -s '{results: .[0], decision: .[1]}' robustness-results.json robustness-decision.json > robustness.json"
+    - cosign attest --key "$DEVTEST_SIGNING_KEY" --type "$ROBUSTNESS_TYPE" --predicate robustness.json --tlog-upload=false "$MODEL_ARTIFACT"
+    - exit $status
+  artifacts:
+    when: always
+    paths: [robustness-results.json, robustness-decision.json]
+    expire_in: 1 year
+
+# AI-5.8.1. The card is generated from the run record, the AI-BOM, and the robustness
+# results and decision, never typed. It stays a job artifact until its reviewers approve
+# it, since an unreviewed card must not travel with the model.
+.model-card:
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  script:
+    - test -n "$MODEL_ARTIFACT" && test -n "$MODEL_KEY" && test -r run-record.json && test -r ai-bom.cdx.json && test -r robustness-decision.json
+    - python3 infra/pipeline/scripts/model_card.py generate "$MODEL_KEY" run-record.json ai-bom.cdx.json robustness-results.json robustness-decision.json "$MODEL_ARTIFACT" model-card | tee model-card.sha256
+  artifacts:
+    paths: [model-card/, model-card.sha256]
+    expire_in: 1 year
+
+# AI-5.8.2. Manual, once the reviews are recorded in tools/ai/model-cards.yaml. The job
+# refuses a card any required reviewer has not approved, then attests it to the artifact
+# and attaches it as a referrer, so it travels with the model into every environment.
+# The Platform Team's publisher job then copies the card to the model's Confluence page.
+.model-card-publish:
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/model-intake:2028.08.1
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+  variables:
+    COSIGN_YES: "true"
+  script:
+    - test -n "$MODEL_ARTIFACT" && test -r model-card/model-card.json
+    - python3 infra/pipeline/scripts/model_card.py ready model-card/model-card.json tools/ai/model-cards.yaml
+    - cosign attest --key "$DEVTEST_SIGNING_KEY" --type "$MODEL_CARD_TYPE" --predicate model-card/model-card.json --tlog-upload=false "$MODEL_ARTIFACT"
+    - oras attach --artifact-type application/vnd.kestrel.model-card.v1+json "$MODEL_ARTIFACT" model-card/model-card.json model-card/model-card.md
+    - cosign verify-attestation --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog --type "$MODEL_CARD_TYPE" "$MODEL_ARTIFACT" > /dev/null
 
 # AI-4.18.1 and AI-4.18.2. Once the run ends, its environment record holds the entry
 # point's diff of the hyperparameters it used against the signed baseline. This job fails

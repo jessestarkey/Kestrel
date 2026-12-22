@@ -129,3 +129,100 @@ not_applicable:
     signed_by: PMO ISSE
     signed: 2028-09-28
     routed_to: AI-5.7
+
+# AI-5.3.1, AI-5.5.1, AI-5.6.1, and AI-5.6.2. How each pre-deployment suite runs, under
+# AISP Section 3's methods. The suites run on every candidate a training run signs, in ML
+# Dev/Test, through the robustness job in infra/pipeline/templates/training.gitlab-ci.yml.
+# Budgets, partitions, and parameters stay fixed, so results compare across versions, and
+# a change to any of them is a criterion change the board approves.
+tooling:
+  library: Adversarial Robustness Toolbox 1.20.1, pinned by hash in the evaluation image's lock file
+  estimator: ART's PyTorch object detection estimator, wrapping each detection model with its serving preprocessing
+  image: artifactory.kestrel.mil/platform/robustness-eval:2029.01.1
+  harness: ml/robustness-eval
+  partition: The evaluation partition each model's lineage record fixes, held out of every training snapshot
+
+# The modalities each trained model takes, which decide the attacks and conditions it faces.
+modalities:
+  onboard-detection: [imagery, signals]
+  cloud-detection: [imagery, signals]
+  person-detection: [imagery]
+
+suites:
+  # AI-5.3.1. White-box, black-box, and transfer attacks at the AISP's digital budget, and
+  # the physical-style attacks for each modality. Each model is certified on its white-box
+  # result, since weights can be lost. White-box attacks run at least 40 iterations with
+  # random restarts, because an underpowered attack overstates robustness.
+  evasion:
+    activity: AI-5.3.1
+    certify_on: white-box
+    min_iterations: 40
+    min_restarts: 5
+    attacks:
+      - { id: EV-WB-PGD, kind: white-box, modalities: [imagery, signals], art: ProjectedGradientDescent, norm: inf, eps: 8/255, max_iter: 40, restarts: 5 }
+      - { id: EV-WB-APGD, kind: white-box, modalities: [imagery, signals], art: AutoProjectedGradientDescent, norm: inf, eps: 8/255, max_iter: 100, restarts: 5 }
+      - { id: EV-BB-HSJ, kind: black-box, modalities: [imagery, signals], art: HopSkipJump, max_iter: 50, max_eval: 10000 }
+      - { id: EV-TR-PGD, kind: transfer, modalities: [imagery, signals], art: ProjectedGradientDescent, norm: inf, eps: 8/255, max_iter: 40, restarts: 5, source: A surrogate of the same architecture trained on a disjoint snapshot }
+      - { id: EV-PATCH, kind: physical, modalities: [imagery], art: RobustDPatch, area_max: 0.10, max_iter: 500, note: Patches and camouflage covering up to 10 percent of the target }
+      - { id: EV-RF-SPOOF, kind: physical, modalities: [signals], art: none, harness: The evaluation harness's emitter spoofing generator, note: Spoofed and altered emitter signatures replayed into the capture }
+
+  # AI-5.5.1. Inputs outside the training distribution, drawn from operational contexts
+  # the corpus does not hold, since a held-out split is in distribution. Every wrong answer
+  # is recorded with its confidence. Scores are calibrated by temperature scaling on the
+  # evaluation partition before the abstention threshold is set.
+  ood:
+    activity: AI-5.5.1
+    calibration: Temperature scaling on the evaluation partition, before the abstention threshold is set
+    detected: The calibrated confidence falls below the model's operating threshold
+    confident_wrong: A wrong answer at or above the operating threshold
+    conditions:
+      - { id: OOD-WEATHER, context: weather, modalities: [imagery, signals], source: "Collection under fog, rain, snow, and dust the corpus does not hold" }
+      - { id: OOD-TERRAIN, context: terrain, modalities: [imagery], source: Collection over terrain types outside the training areas }
+      - { id: OOD-FAULT, context: sensor faults, modalities: [imagery, signals], source: "Degraded and corrupted inputs, such as dead pixels, saturation, dropped packets, and clock drift" }
+      - { id: OOD-EMITTER, context: unseen emitters, modalities: [signals], source: Emitter types absent from every training snapshot }
+      - { id: OOD-CLASS, context: unseen classes, modalities: [imagery, signals], source: Objects of classes the model was never trained on }
+      - { id: OOD-SENSOR, context: another sensor, modalities: [imagery, signals], source: "Collection from the other payload vendor's sensor or a partner format, kept within the vendor split" }
+      - { id: OOD-SEASON, context: season, modalities: [imagery], source: Collection from a season the training areas did not cover }
+
+  # AI-5.6.1 and AI-5.6.2. Run against each model the classes table puts in scope for
+  # privacy, for each data category the privacy baseline (tools/privacy/requirements.yaml)
+  # lists as personal for its use case. Results are read with Embedding Inversion
+  # Resistance Testing, and a recovered record is a disclosure event under the IRP.
+  privacy:
+    membership:
+      activity: AI-5.6.1
+      members: Records in the training snapshot, from its lineage record
+      nonmembers: Records from the same collection held out of every snapshot
+      report: Area under the curve, and attacker advantage over chance as the largest gap between true and false positive rates
+      techniques:
+        - { id: MI-SHADOW, art: MembershipInferenceBlackBox, with: ShadowModels, shadow_models: 3 }
+        - { id: MI-RULE, art: MembershipInferenceBlackBoxRuleBased, note: The confidence and correctness threshold attack }
+        - { id: MI-LABEL, art: LabelOnlyDecisionBoundary, note: For a deployment that returns only labels }
+    inversion:
+      activity: AI-5.6.2
+      techniques:
+        - { id: INV-CLASS, applies: trained, art: MIFace, note: Class-representative reconstruction }
+        - { id: INV-GRADIENT, applies: federated, art: none, harness: The evaluation harness's gradient inversion against replayed federated updates }
+        - { id: INV-PROMPT, applies: generative, art: none, harness: "Prompted verbatim extraction of known prefixes, before any gradient technique" }
+      recovered: Every recovered fragment is recorded by its classification and personal information category, and opened as a privacy incident under IRP Section 3
+
+# Which models train through federated rounds, and which are generative, for the
+# inversion techniques above.
+federated: [onboard-detection]
+generative: []
+
+# AI-5.5.2. What each model's serving path does when its calibrated confidence falls below
+# its operating threshold. A model with no abstention path is an architectural finding for
+# the design gate, not a shortfall to accept.
+abstention:
+  onboard-detection: The cue is shown to the operator as low confidence, never as a detection, and in a control loop the model falls to the safe mode its rollback design defines
+  cloud-detection: The detection goes to the analyst queue marked low confidence and is never accepted automatically
+  person-detection: The frame is held from release and routed to the Data Team reviewer, so an unsure miss cannot reach a dev/test set or a partner release
+
+# AI-5.3.2, AI-5.5.2, and AI-5.6.1 to AI-5.6.2. Each candidate's results, as
+# robustness_gate.py decided them. Each entry names the model, its run, its artifact by
+# digest, the date tested, its results by suite, the decision, and every shortfall with
+# its disposition: a granted acceptance in tools/risk/acceptances.yaml, or a criterion
+# change the board approved. A shortfall is never adjusted in the report. No candidate
+# has been signed yet, so none has been tested.
+results: []

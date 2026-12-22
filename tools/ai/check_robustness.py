@@ -17,15 +17,35 @@ The rules:
   (7) Every class that does not apply to a use case carries a rationale the PMO ISSE
       signed and a route to the red team exercise (AI-5.7), and no class that applies is
       recorded as not applicable.
+  (8) Evasion (AI-5.3.1). Every model evasion applies to faces a white-box, a black-box,
+      and a transfer attack in each of its modalities, and a physical-style attack for
+      each modality. Digital attacks use the AISP's budget, white-box attacks run at least
+      the stated iterations and restarts, patches cover at most the AISP's share, and
+      certification uses the white-box figure.
+  (9) Out-of-distribution (AI-5.5.1 and AI-5.5.2). The conditions cover the AISP's
+      weather, terrain, sensor faults, and emitters, unseen classes, and another sensor or
+      season, and every modality of every model OOD applies to. Scores are calibrated
+      before the threshold is set, and every such model has an abstention path.
+  (10) Privacy (AI-5.6.1 and AI-5.6.2). Membership inference uses shadow models and a
+      confidence threshold, and reports advantage over chance. Inversion uses
+      class-representative reconstruction, gradient inversion for each federated model,
+      and prompted extraction for each generative one, and a recovered record goes to the
+      IRP.
+  (11) Results (AI-5.3.2). Every recorded result names a trained model, its run, its
+      artifact by digest, and a test date, and its decision and shortfalls are the ones
+      robustness_gate.py gives.
+  (12) AISP Section 3 points to the gate and the AI Cyber T&E Plans page.
 
 Run from the repository root: python tools/ai/check_robustness.py
 """
-import math, os, re, sys
+import datetime as dt, json, math, os, re, sys
 
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
+OOD_CONTEXTS = {'weather', 'terrain', 'sensor faults', 'unseen emitters', 'unseen classes'}
+OOD_ELSEWHERE = {'another sensor', 'season', 'theater', 'partner format'}
 
 
 def load_all():
@@ -153,7 +173,103 @@ def check(d):
                 errors.append(f"(7) {u['id']}: {name} does not apply, but no signed rationale records why")
             if applies and (u['id'], name) in na:
                 errors.append(f"(7) {u['id']}: {name} applies, so it cannot be recorded as not applicable")
+    errors += check_suites(d)
     return errors
+
+
+def trained(reg, cls):
+    return [m for m, v in reg['models'].items() if required(reg['classes'][cls], v)]
+
+
+def check_suites(d):
+    reg, aisp, errors = d['reg'], d['aisp'], []
+    sec3 = aisp.split('## 3.', 1)[1].split('\n## ', 1)[0]
+    s = reg['suites']
+    if not str(reg['tooling'].get('library', '')).startswith('Adversarial Robustness Toolbox ') or 'pinned' not in reg['tooling']['library']:
+        errors.append('(8) the suites name the toolbox release they pin')
+
+    # (8) Evasion.
+    ev = s['evasion']
+    if ev.get('certify_on') != 'white-box':
+        errors.append('(8) certification uses the white-box figure, since weights can be lost')
+    for a in ev['attacks']:
+        if a['kind'] in ('white-box', 'transfer'):
+            if a.get('eps') != '8/255' or a.get('norm') != 'inf':
+                errors.append(f"(8) {a['id']}: a digital attack uses the AISP's budget of 8/255 under the L-infinity norm")
+            if a.get('max_iter', 0) < ev['min_iterations'] or a.get('restarts', 0) < ev['min_restarts']:
+                errors.append(f"(8) {a['id']}: runs at least {ev['min_iterations']} iterations and {ev['min_restarts']} restarts")
+        if a.get('area_max') is not None and a['area_max'] > 0.10:
+            errors.append(f"(8) {a['id']}: a patch covers at most 10% of the target")
+    if '8/255 under the L-infinity norm' not in sec3 or 'up to 10% of the target' not in sec3:
+        errors.append("(8) the AISP's evasion budget is not the one the suites use")
+    for m in trained(reg, 'evasion'):
+        for mod in reg['modalities'].get(m) or ['none']:
+            kinds = {a['kind'] for a in ev['attacks'] if mod in a['modalities']}
+            for k in ('white-box', 'black-box', 'transfer', 'physical'):
+                if k not in kinds:
+                    errors.append(f'(8) {m}: no {k} attack on {mod}')
+
+    # (9) Out-of-distribution.
+    od = s['ood']
+    ctx = {c['context'] for c in od['conditions']}
+    for need in sorted(OOD_CONTEXTS - ctx):
+        errors.append(f'(9) no condition covers {need}')
+    if not ctx & OOD_ELSEWHERE:
+        errors.append('(9) a condition comes from another sensor, season, theater, or partner format')
+    if 'before' not in str(od.get('calibration', '')):
+        errors.append('(9) scores are calibrated before the abstention threshold is set')
+    for m in trained(reg, 'ood'):
+        for mod in reg['modalities'].get(m) or ['none']:
+            if not any(mod in c['modalities'] for c in od['conditions']):
+                errors.append(f'(9) {m}: no condition for {mod}')
+        if not reg.get('abstention', {}).get(m):
+            errors.append(f'(9) {m}: no abstention path, an architectural finding for the design gate')
+
+    # (10) Privacy.
+    mi = s['privacy']['membership']
+    arts = {t.get('art') for t in mi['techniques']}
+    if not {'MembershipInferenceBlackBox', 'MembershipInferenceBlackBoxRuleBased'} <= arts or not any(t.get('with') == 'ShadowModels' for t in mi['techniques']):
+        errors.append('(10) membership inference uses shadow models and a confidence threshold')
+    if 'advantage over chance' not in str(mi.get('report', '')):
+        errors.append('(10) membership inference reports the advantage over chance')
+    iv = s['privacy']['inversion']
+    applies = {t['applies'] for t in iv['techniques']}
+    if not {'trained', 'federated', 'generative'} <= applies:
+        errors.append('(10) inversion covers class-representative, gradient, and prompted extraction')
+    if 'IRP' not in str(iv.get('recovered', '')):
+        errors.append('(10) a recovered record is opened under the IRP')
+    for m in reg.get('federated', []) + reg.get('generative', []):
+        if m not in reg['models']:
+            errors.append(f'(10) {m} is not a model the register knows')
+
+    # (11) Results.
+    gate = gate_module()
+    if gate:
+        ctxg = gate.load()
+        for r in reg.get('results') or []:
+            rid = f"{r.get('model')} {r.get('run')}"
+            if r.get('model') not in reg['modalities'] or not r.get('run') or '@sha256:' not in str(r.get('artifact')) or not r.get('tested'):
+                errors.append(f'(11) {rid}: names a trained model, its run, its artifact by digest, and its test date')
+                continue
+            when = r['tested'] if isinstance(r['tested'], dt.date) else dt.date.fromisoformat(str(r['tested'])) if str(r['tested']) != 'DATE-PENDING' else dt.date(9999, 1, 1)
+            dec, short, _ = gate.decide(r, reg, ctxg['inv'], ctxg['privacy'], ctxg['acceptances'], ctxg['approved'], when)
+            if r.get('decision') != dec or len(r.get('shortfalls') or []) != len(short):
+                errors.append(f'(11) {rid}: the gate gives {dec} with {len(short)} shortfalls, not what the record says')
+
+    # (12) Pointers.
+    for need in ('robustness_gate.py', '(AI-Cyber-T-and-E-Plans)'):
+        if need not in sec3:
+            errors.append(f'(12) AISP Section 3 does not point to {need}')
+    return errors
+
+
+def gate_module():
+    sys.path.insert(0, os.path.join(ROOT, 'infra', 'pipeline', 'scripts'))
+    try:
+        import robustness_gate
+        return robustness_gate
+    except ImportError:
+        return None
 
 
 if __name__ == '__main__':

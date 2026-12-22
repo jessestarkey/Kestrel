@@ -172,7 +172,11 @@ spokes:
     internal:
       - { from: [aks, workloads], to: private-endpoints, ports: [ssl], serves: Source repository and CI/CD pipeline }
       - { from: [aks], to: workloads, ports: [ssl], serves: Source repository and CI/CD pipeline }
-    apps: []
+    apps:
+      # AP-3.6.1. Fuzz campaigns against the payload vendors' format parsers, seeded only
+      # from synthetic samples. A campaign needs no network, so the namespace allows none.
+      - name: fuzz-campaigns
+        serves: Source repository and CI/CD pipeline
 
   ml-prod:
     team: ML

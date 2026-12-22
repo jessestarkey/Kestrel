@@ -1,0 +1,97 @@
+# KESTREL's model cards. AI-5.8.1 and AI-5.8.2, under AISP Section 3.
+#
+# A model card has two halves, kept apart. The generated half comes from the evidence the
+# pipeline already produces for each version: the run record, the AI-BOM, and the
+# robustness results and gate decision. infra/pipeline/scripts/model_card.py writes it on
+# every signed candidate, so it can never drift from the evidence. The reviewed half is
+# the prose below: intended use, uses the model is unfit for, considerations, known failure
+# modes, and the retraining envelope. A person writes it and reviewers approve it, since
+# no pipeline can judge it.
+#
+# Each version's card is reviewed by the model owner, a security reviewer, and the
+# privacy officer where the model's use cases touch personal data. The approved card is
+# attested to the model's artifact by digest, so it travels with the artifact into every
+# environment, including the offline package's model-card member. It is also published
+# to the model's Confluence page. Model Card Review (AI-6.2) then checks it against its
+# evidence at the certification gate, which this file does not do.
+#
+# check_model_cards.py holds this file to the model records, the component catalog, the
+# robustness register, and the privacy baseline.
+#
+# NOTIONAL: KESTREL is fictional. The prose is the program's own, written before the first
+# certified version, and the reviewers are invented.
+
+# The roles that review every card. privacy joins when the model's use cases touch a
+# personal data category in tools/privacy/requirements.yaml.
+reviewers:
+  owner: The product owner on the model's Assets record
+  security: Priya Raman, ISSO
+  privacy: Mei Hartigan, privacy officer
+
+publication:
+  attestation: https://kestrel.mil/attestations/model-card/v1
+  referrer: application/vnd.kestrel.model-card.v1+json
+  confluence: Model Cards, one page per model with a child page per version
+  offline: The offline package's model-card member (AI-8.13.1)
+
+# One entry for each first-party model, keyed as in tools/ai/use-cases.yaml. Each known
+# failure mode names the suite conditions or attacks that test it, so no limit is vague.
+cards:
+  onboard-detection:
+    assets: KMOD-001
+    intended_use: Cue the operator in flight to objects in EO/IR frames and RF captures from KESTREL's own payloads, as advice the operator decides on
+    out_of_scope:
+      - Any action without the operator, such as steering the aircraft or the sensor
+      - Identifying or tracking a person
+      - Payloads or partner formats it has not been certified on
+    considerations: Its cues reach an operator in flight with little time to doubt them, so it is certified on its white-box robustness and its low-confidence cues never show as detections
+    failure_modes:
+      - { text: "Confidence drops and objects are missed under fog, rain, snow, and dust the training areas did not hold", tested_by: [OOD-WEATHER] }
+      - { text: "Saturated, dead, or dropped sensor data produces spurious cues", tested_by: [OOD-FAULT] }
+      - { text: Camouflage and adversarial patches can hide an object, tested_by: [EV-PATCH] }
+      - { text: A spoofed or altered emitter can be classified as a known one, tested_by: [EV-RF-SPOOF, OOD-EMITTER] }
+    envelope:
+      architecture: Faster R-CNN ResNet-50 FPN v2, quantized for the enclave's accelerator where the full model does not fit
+      data_sources: [kestrel-collection, payload-vendor-reference]
+      hyperparameters: The approved baseline in ml/detection-training's definitions/hyperparameter-baseline.json
+
+  cloud-detection:
+    assets: KMOD-002
+    intended_use: Detect objects in downlinked EO/IR frames and RF captures in ML Prod, for analysts to review before any detection is used
+    out_of_scope:
+      - Detections used in a product without analyst review
+      - Identifying or tracking a person
+      - Imagery or signals from sensors it has not been certified on
+    considerations: Analysts review every detection, so its low-confidence output goes to their queue marked as such rather than being dropped
+    failure_modes:
+      - { text: Confidence drops under weather and terrain the training areas did not hold, tested_by: [OOD-WEATHER, OOD-TERRAIN] }
+      - { text: Objects of classes it was never trained on can be labeled as a known class, tested_by: [OOD-CLASS] }
+      - { text: Digital perturbations within the AISP budget can lower detection, tested_by: [EV-WB-PGD, EV-WB-APGD, EV-BB-HSJ, EV-TR-PGD] }
+    envelope:
+      architecture: Faster R-CNN ResNet-50 FPN v2
+      data_sources: [kestrel-collection, payload-vendor-reference]
+      hyperparameters: The approved baseline in ml/detection-training's definitions/hyperparameter-baseline.json
+
+  person-detection:
+    assets: KMOD-003
+    intended_use: Find people in imagery so each zone's sanitizing pipeline can blur or crop them before release to dev/test sets or partners
+    out_of_scope:
+      - Identifying, tracking, or re-identifying a person (PR-1)
+      - Counting or characterizing people for a mission product
+      - Any release decision without the sanitizing pipeline's hold for low-confidence frames
+    considerations: Its misses decide what reaches partners, so recall is held to PR-4, a low-confidence frame is held for the Data Team reviewer, and its training records are tested for recovery
+    failure_modes:
+      - { text: People partly hidden or under weather the corpus did not hold can be missed, tested_by: [OOD-WEATHER, OOD-SEASON] }
+      - { text: Imagery from another sensor can lower recall, tested_by: [OOD-SENSOR] }
+      - { text: An adversarial patch on clothing can hide a person, tested_by: [EV-PATCH] }
+    envelope:
+      architecture: Faster R-CNN ResNet-50 FPN v2
+      data_sources: [kestrel-collection]
+      hyperparameters: The approved baseline in ml/person-detection-training's definitions/hyperparameter-baseline.json
+
+# AI-5.8.2. Each version's card, once generated. Each entry names the model, its run, its
+# artifact by digest, the card's sha256, its reviews (role, reviewer, decision, date),
+# and once every review approves, the publication date and page. A card returned by a
+# reviewer is regenerated or rewritten and reviewed again under a new digest. No
+# candidate has been signed yet, so no card has been generated.
+versions: []

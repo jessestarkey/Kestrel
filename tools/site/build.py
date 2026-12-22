@@ -67,6 +67,7 @@ DESC = {
     'HSM-Security-World-Ceremony': 'Creating the HSM security world, generating hardware-held keys, and later changes to it.',
     'Incident-Response-Runbooks': 'Step-by-step procedures under the Incident Response Plan for each kind of incident.',
     'AI-Model-Selection-Records': 'How KESTREL chose each model, the candidates it weighed, and why.',
+    'AI-Cyber-T-and-E-Plans': 'Each detection use case' + chr(39) + 's AI Cyber T&E plan, with its suites, thresholds, and results.',
     'AI-Regulatory-Mapping': 'Each AI framework, directive, and policy that reaches KESTREL, and the outcomes that satisfy it.',
 }
 GROUPS = [('Plans', lambda n: n.endswith('-Plan')),
