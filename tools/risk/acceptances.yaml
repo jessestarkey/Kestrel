@@ -195,3 +195,30 @@ acceptances:
     extensions:
       - { date: 2028-12-11, by: PMO ISSE, expires: 2029-02-28, reason: "The workstations move to the new baseline by 2029-02-15, with two weeks of margin. A second extension would go to the AO, as the process requires" }
     reopened: null
+  # Routed by the AI/ML Governance Review Board under GV-4.6.1, which decides treatment
+  # but accepts nothing itself. The request waits for this process's decision.
+  - id: ACC-2028-006
+    request: RACC-6
+    source:
+      kind: Supply chain finding
+      ref: AIVF-001
+      finding: AIVF-001
+      file: tools/ai/vendor-risk.yaml
+    risk: The provider discloses nothing about the foundation and embedding models' training corpora, so a bias or a planted behavior in them could reach an analyst's answer or an agent's draft without KESTREL knowing its source.
+    owner: ML Team
+    blocks: Mission Team 1
+    ccsd_rows: [3, 5, 9, 14]
+    likelihood: 2
+    impact: 3
+    rating: Low
+    scored_by: Marcus Oyelaran
+    compensating:
+      - Injection, jailbreak, and disclosure are tested on KESTREL's own configuration under AISP Section 3 before any use case is certified
+      - A person reviews every mission answer, and approves every agent action, before it is used
+      - The API receives no raw collection, imagery of people, or key material, under the vendor API terms
+    ends_when: The provider attests its corpora, or KESTREL moves its use cases to a model whose corpus is attested.
+    requested: DATE-PENDING
+    status: requested
+    reviews: []
+    extensions: []
+    reopened: null

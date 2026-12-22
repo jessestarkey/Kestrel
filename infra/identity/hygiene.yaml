@@ -1,0 +1,76 @@
+# Account hygiene: dormant, orphaned, and duplicate accounts. ID-1.8.3 and ID-1.8.4, under
+# AMP Section 4.
+#
+# Deprovisioning on a recorded departure (ID-1.8.2) handles the clean case. This file sets
+# the safety net beneath it. Each day account_hygiene.py takes every account in the
+# KESTREL OU, the last sign-in Splunk recorded for it, the latest full personnel extracts,
+# and the non-person entity inventory. It decides which accounts to disable or remove as
+# dormant or orphaned, and which accounts look like duplicates of one person. The
+# account-hygiene.yml playbook applies the decisions. check_hygiene.py holds this file to
+# the AMP, the break-glass register, the enrollment register, the playbook, and the
+# Splunk report.
+#
+# NOTIONAL: KESTREL is fictional. No account data appears here.
+
+# ID-1.8.3. The thresholds AMP Section 4 states, and how dormancy is measured.
+dormancy:
+  disable_days: 35
+  remove_days: 90
+  # Daily at 07:00, an hour after the personnel sync, so a departure is handled first.
+  schedule: "0 7 * * *"
+  # A sign-in at a domain controller or in Entra ID, whichever is later. The Splunk report
+  # keeps each account's latest across runs, so the window it searches is one day.
+  last_sign_in:
+    report: Account last sign-in
+    lookup: kestrel_last_sign_in.csv
+    sources: [directory, azure-control-plane]
+    # Station sign-ins join when the ground segment's logs reach Splunk in Phase 3. Until
+    # then an operator's account counts as signed in only through the directory and Entra.
+    later: ground-segment
+  # A lookup Splunk has not rebuilt for this many hours would make every account look
+  # dormant, so the run stops and opens an issue instead.
+  stale_after_hours: 36
+  # The same guard the personnel sync uses: a run that would disable more than this share
+  # of enabled accounts, or more than the minimum, holds them and opens an issue.
+  halt_share: 0.10
+  halt_minimum: 5
+  # Break-glass accounts sign in only at their quarterly tests, so dormancy never applies.
+  # Emergency Account Testing and Maintenance Procedures confirm their health instead.
+  excluded: break-glass
+  # A Tier 0 account is never changed by the job, which runs with IT Operations' rights.
+  # The job opens a task for the Tier 0 administrators instead.
+  tier0: task
+
+# ID-1.8.3. An account with no valid owner is disabled on the next run, whatever its
+# activity, since an account no one answers for is the one an intruder keeps.
+orphans:
+  person: An enabled account in a team OU that carries no DoD ID number, or one no source's latest full extract holds
+  non_person: An enabled account in a Service Accounts OU that the non-person entity inventory does not hold
+
+# ID-1.8.4. Each rule names accounts that may belong to one person. Detection is the
+# tool's, and reconciliation is a person's decision, so a candidate is never changed by
+# the job. It opens a reconciliation issue for IT Operations, and the ISSM decides any
+# candidate that holds a privileged account.
+duplicates:
+  rules:
+    - id: same-anchor
+      finds: Two enabled accounts carrying one DoD ID number in the same tier. A person holds at most one standard account and one administrative account for each tier they administer
+    - id: cloud-shadow
+      finds: An Entra ID cloud-only member account whose email address matches a synchronized account, so one person signs in through two identities
+    - id: unanchored-match
+      finds: An account with no DoD ID number whose given name, surname, and email address match an anchored account
+  decisions:
+    merged: The duplicate's entitlements were moved to the authoritative account and the duplicate removed
+    disabled: The duplicate was disabled and its entitlements removed, with nothing to keep
+    distinct: The accounts belong to different people, and the record states how that was confirmed
+  # Each quarter IT Operations reviews every open candidate and the quarter's decisions.
+  review: quarterly
+  reviewed_by: IT Operations, with the ISSM for privileged accounts
+
+# Each candidate the job raised, with its decision. Empty until the first run in Phase 2.
+# Fields: id (REC-YYYY-NNN), rule, accounts, found, issue, decision (one of decisions),
+# decided_by, closed, note.
+reconciliations: []
+
+# Each quarterly review. Fields: quarter (YYYY-QN), date, by, open, decided, note.
+reviews: []

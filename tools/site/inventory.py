@@ -136,8 +136,8 @@ select {{ font: inherit; padding: 2px 4px; }}
 </tbody>
 </table>
 <h2>Pending vendor model records</h2>
-<p class="note">Vendor-hosted models get a record once GV-4.6.3 completes their supplier review.</p>
-<ul>{pending}</ul>
+<p class="note">Vendor-hosted models get a record once GV-4.6.3 completes their supplier review. The table above lists those registered.</p>
+<ul>{pending or '<li>None waiting.</li>'}</ul>
 </main>
 <script>
 const rows = [...document.querySelectorAll('tbody tr')];

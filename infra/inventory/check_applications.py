@@ -76,7 +76,8 @@ for kind, rid, r in records:
     for f in ('name', 'product_owner', 'opened'):
         if not r.get(f):
             errors.append(f'{rid}: missing its {f}')
-    if r.get('opened') and dt.date.fromisoformat(str(r['opened'])) > clock:
+    # A registration the board has yet to date reads DATE-PENDING (GV-4.6.3).
+    if r.get('opened') and r['opened'] != 'DATE-PENDING' and dt.date.fromisoformat(str(r['opened'])) > clock:
         errors.append(f'{rid}: opened after today')
     for field, tag in (('owner', 'owner-team'), ('mission_criticality', 'mission-criticality'), ('classification', 'classification')):
         if r.get(field) not in allowed[tag]:

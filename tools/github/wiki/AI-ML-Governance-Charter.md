@@ -280,21 +280,39 @@ The PMO ISSE breaks each source into testable requirements and maps each to the 
 
 ## 6. AI/ML Vendor/Model Risk Tiering
 
-*Traces to GV-4.6.1.*
+*Traces to GV-4.6.1, GV-4.6.2, and GV-4.6.3.*
 
 **NIST Control Mapping:** RA-7 (partial).
 
 **Takes effect in Phase 2.**
 
-Each AI supplier starts at the tier the SCRM plan's vendor process gives it. The board then raises the tier for exposures a standard questionnaire does not ask about.
+**Tiers.** Each AI supplier starts at the tier the SCRM plan's vendor process gave it in the Supplier Register, read rather than rated again. A Tier 1 supplier starts High, Tier 2 Moderate, and Tier 3 or open source Low. The board then raises the tier one step, never above High, when any AI exposure applies that a standard questionnaire does not ask about. The exposures are an unattested training corpus, a model that changes without KESTREL's action, use the provider can end, no supplier behind the component, and a delivered artifact whose integrity KESTREL cannot see. The board reviews every tier each year, and whenever a supplier's SCRM tier changes or a new AI supplier is proposed.
 
-| Supplier and model | Starting tier | AI exposures | AI tier |
+The table below is generated from [`vendor-risk.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/vendor-risk.yaml), which the board's supplier decisions approve.
+
+<!-- ai-vendor-tiers:start -->
+| Supplier | Starting tier | AI exposures | AI tier |
 |---|---|---|---|
-| Microsoft, for the Azure OpenAI foundation model | Moderate | Training corpus not attested. Model versions retire on the provider's schedule. Abuse monitoring is an exemption Microsoft grants, not a setting. If access ends, every LLM use case stops, with no fallback model. | High |
-| OpenHands, the coding agent's open-source framework | Low | No supplier stands behind it. Its releases change agent behavior. | Moderate |
-| Public pretrained backbones for the detection models | Low | Training data not attested, and a backbone could carry a backdoor. Each enters only through Artifactory after scanning. | Moderate |
+| AIV-01: Microsoft, for the Azure OpenAI foundation and embedding models | High | The corpus is not attested. Versions retire on the provider's schedule, and abuse monitoring is an exemption Microsoft grants rather than a setting. If access ends, every LLM use case stops, with no fallback model. | High |
+| AIV-02: The EO/IR and RF payload vendors, for their reference signatures | High | Each signature is trusted as the vendor's own measurement, so a wrong label would reach the detection models unseen. | High |
+| AIV-03: The PyTorch project, for the pretrained detection backbone | Low | The backbone was trained on public photographs, and a backbone could carry a backdoor. It enters only through Artifactory after ModelScan. | Moderate |
+| AIV-04: OpenHands, the coding agent's open-source framework | Low | No supplier stands behind it, and each release can change how the agent behaves. It arrives in Phase 3. | Moderate |
+<!-- ai-vendor-tiers:end -->
 
-Any supplier risk KESTREL chooses to carry goes through Risk Acceptance Process (`RK-1.4`). The board decides treatment but accepts nothing itself. Each vendor-delivered model is registered in Assets once its risk is treated, and each use case certified on it is then linked.
+**Findings.** Each AI supplier or model finding the technical assessments escalate enters the same register with its source, its Section 1 severity, a treatment, an owner, and a target date. The board decides one of four treatments: a supplier fix, a compensating control, an accepted residual, or stopping use of the supplier or model. The board accepts nothing itself, so an accepted residual is routed to Risk Acceptance Process (`RK-1.4`) and stays open until that process grants it. A finding rated Moderate or above also enters the program risk register under the SCRM plan's Section 4.
+
+<!-- ai-vendor-findings:start -->
+| Finding | Supplier | Severity | Treatment | Owner | Target | State |
+|---|---|---|---|---|---|---|
+| AIVF-001: The provider discloses nothing about the foundation and embedding models' training corpora | AIV-01 | Low | Accepted residual, routed to ACC-2028-006 | Ingrid Solberg | 2029-03-31 | Open |
+| AIVF-002: A provider retirement can force a model change on the provider's schedule | AIV-01 | Low | Compensating control | Ingrid Solberg | 2029-03-31 | Closed |
+| AIVF-003: The provider's abuse monitoring exemption is a grant Microsoft can withdraw, after which prompts and responses would be stored | AIV-01 | Very Low | Compensating control | Marcus Oyelaran | 2029-03-31 | Closed |
+| AIVF-004: Every LLM use case stops if access to the foundation model ends, since no fallback model is approved | AIV-01 | Very Low | Compensating control | Ingrid Solberg | 2029-03-31 | Closed |
+| AIVF-005: The vendors' reference signatures are trusted as delivered, so a mislabeled signature would train the detection models unseen | AIV-02 | Low | Supplier fix | Ingrid Solberg | 2029-06-30 | Open |
+| AIVF-006: The detection backbone was trained on public photographs, so its first layers carry features learned from data KESTREL cannot inspect | AIV-03 | Low | Compensating control | Ingrid Solberg | 2029-03-31 | Closed |
+<!-- ai-vendor-findings:end -->
+
+**Registration.** Once the board records a supplier's tier, each model KESTREL reaches through that supplier is registered as a vendor-hosted model record in the Assets inventory, the same records first-party models use. The record names the vendor, the model, the version the model integrity record pins, the endpoint, the owner, and the use cases on it. It links to the tier above and to the vendor API terms rather than restating them. Each use case certified on the model is then added to the record's certified list. [`check_vendor_risk.py`](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/check_vendor_risk.py) holds the tiers, findings, and registrations to their sources.
 
 ---
 
@@ -345,14 +363,14 @@ The measures come from six sources. First, use cases and tiers come from the inv
 | Board conditions | 10 open of 10, the earliest due 2028-09-30 |
 | Threat model conditions | 0 open of 7 |
 | Escalations to the steering committee | 2 |
-| AI suppliers by tier | High 1, Moderate 2, Low 0 |
-| Open AI supplier findings | Not yet tracked, since Section 6's tiers are still proposed |
+| AI suppliers by tier | High 2, Moderate 2, Low 0 |
+| Open AI supplier findings | 2 open of 6, the earliest target 2029-03-31 |
 | Open regulatory gaps | 3, all permanent, in Section 5 |
 | AI threat classes rated High | prompt-injection, supply-chain, from the ranking of 2028-10-18 |
 | Security assistant accuracy | AIUC-006 not yet sampled, not yet in use |
 <!-- ai-posture-measures:end -->
 
-**Model inventory.** Each model's governance fields come from its Assets record, which Model Registration and Inventory Logging completes at certification. Vendor-hosted models are listed here until GV-4.6.3 registers them. Technical fields, such as artifact digests and training runs, stay in the model registry.
+**Model inventory.** Each model's governance fields come from its Assets record, which Model Registration and Inventory Logging completes at certification. Vendor-hosted models carry the Assets record GV-4.6.3 gave them, at their pinned version. Technical fields, such as artifact digests and training runs, stay in the model registry.
 
 <!-- ai-posture-models:start -->
 | Model | Vendor or publisher | Assets record | Approved environments | Accountable owner | Mission criticality | Classification | Use cases | Status |
@@ -360,8 +378,8 @@ The measures come from six sources. First, use cases and tiers come from the inv
 | Onboard EO/IR and RF detection models | KESTREL | KMOD-001 | Ground segment configuration | ML Team lead | mission-critical | CUI | AIUC-001 | In development, not yet certified |
 | Cloud EO/IR and RF detection models | KESTREL | KMOD-002 | ML Prod | ML Team lead | mission-essential | CUI | AIUC-002 | In development, not yet certified |
 | Person-detection model | KESTREL | KMOD-003 | Mission data lake | Data Team lead | mission-essential | CUI | AIUC-003 | In development, not yet certified |
-| Foundation model deployment | Microsoft | None until registered | Azure OpenAI in KESTREL's tenant | ML Team lead | From its registration | CUI | AIUC-004, AIUC-005, AIUC-006, AIUC-007 | Not yet registered, pending GV-4.6.3 |
-| Embedding model | Microsoft | None until registered | Azure OpenAI in KESTREL's tenant | ML Team lead | From its registration | CUI | AIUC-004 | Not yet registered, pending GV-4.6.3 |
+| Foundation model deployment | Microsoft | KMOD-004 | ML Prod, at version 2024-11-20 | ML Team lead | mission-critical | CUI | AIUC-004, AIUC-005, AIUC-006, AIUC-007 | Registered, certified for none |
+| Embedding model | Microsoft | KMOD-005 | ML Prod, at version 2 | ML Team lead | mission-essential | CUI | AIUC-004 | Registered, certified for none |
 <!-- ai-posture-models:end -->
 
 ---
@@ -370,7 +388,7 @@ The measures come from six sources. First, use cases and tiers come from the inv
 
 **Review Board Decision/Condition Tracking Record** *(GV-4.4.3)*: Every board decision, its tier, its conditions and their owners, and proof each condition closed before certification. It is held in Jira from late Phase 1, and `tools/ai/board.yaml` stands in for it.
 
-**AI/ML Vendor/Model Risk Escalation and Remediation Register** *(GV-4.6.2)*: Every AI supplier finding, with its severity, treatment, owner, and target date, held in Jira.
+**AI/ML Vendor/Model Risk Escalation and Remediation Register** *(GV-4.6.2)*: Every AI supplier finding, with its severity, treatment, owner, and target date, in [`vendor-risk.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/vendor-risk.yaml) beside the tiers, with each finding's work tracked in Jira.
 
 **MITRE ATLAS Program-Level Threat Ranking** *(GV-4.2.2)*: The current ranking from Section 2, held in Confluence. [`ai-assessment.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/threat-models/ai-assessment.yaml) stands in for it.
 

@@ -28,7 +28,15 @@ def feature(disc, product):
     return next(f for f in disc['vendor_features'] if f['product'] == product)
 
 
-def run(reg, disc, record=None, tf=None):
+APPS = yaml.safe_load(open(os.path.join(ROOT, 'infra', 'inventory', 'applications.yaml'), encoding='utf-8'))
+
+
+def dev_test(apps):
+    """The inventory with the embedding model's record moved to ML Dev/Test, as a platform model's would be."""
+    apps['models']['embedding']['segment'] = 'ML Dev/Test'
+
+
+def run(reg, disc, record=None, tf=None, apps=None):
     with tempfile.TemporaryDirectory() as tmp:
         paths = [os.path.join(tmp, 'use-cases.yaml'), os.path.join(tmp, 'discovery.yaml')]
         for p, data in zip(paths, (reg, disc)):
@@ -41,6 +49,11 @@ def run(reg, disc, record=None, tf=None):
         if tf:
             open(os.path.join(iac, 'main.tf'), 'w', encoding='utf-8').write(tf)
         env = dict(os.environ, AI_CHECK_RECORDS=records, AI_CHECK_IAC=iac)
+        if apps:
+            inv = copy.deepcopy(APPS)
+            apps(inv)
+            env['AI_CHECK_APPS'] = os.path.join(tmp, 'applications.yaml')
+            yaml.safe_dump(inv, open(env['AI_CHECK_APPS'], 'w', encoding='utf-8'), sort_keys=False)
         r = subprocess.run([sys.executable, os.path.join(HERE, 'check.py')] + paths, capture_output=True, text=True, env=env)
         return r.returncode, r.stdout + r.stderr
 
@@ -59,13 +72,13 @@ def platform(**over):
     return p
 
 
-def case(name, expect, edit=None, record=None, tf=None, iac=None):
+def case(name, expect, edit=None, record=None, tf=None, iac=None, apps=None):
     reg, disc = copy.deepcopy(REG), copy.deepcopy(DISC)
     if edit:
         edit(reg, disc)
     if iac:
         disc['iac'] = iac
-    return name, expect, reg, disc, record, tf
+    return name, expect, reg, disc, record, tf, apps
 
 
 def retire(reg, _):
@@ -98,7 +111,8 @@ CASES = [
     case('a retired use case still linking models fails', 'retired without', retire),
     case('a platform model past its removal review fails', 'past its removal review',
          lambda r, d: r['platform_models'].append({'model': 'embedding', 'sponsor': 'ML Team lead', 'tier': 'Moderate', 'removal_review': ago(5)})),
-    case('a sound platform model passes', None, lambda r, d: r['platform_models'].append(platform())),
+    case('a sound platform model passes', None, lambda r, d: r['platform_models'].append(platform()), apps=dev_test),
+    case('a platform model deployed beyond ML Dev/Test fails', 'beyond ML Dev/Test', lambda r, d: r['platform_models'].append(platform())),
     case('a platform model tiered below its likely uses fails', 'but its likely uses reach High',
          lambda r, d: r['platform_models'].append(platform(tier='Moderate'))),
     case('a platform model with no likely uses fails', 'no likely uses', lambda r, d: r['platform_models'].append(platform(likely_uses=[]))),
@@ -119,14 +133,15 @@ CASES = [
          lambda r, d: d['sweeps'][-1]['found'].append({'what': 'an Azure OpenAI account in Data Dev'})),
     case('a certified version record of the model passes', None, lambda r, d: uc(r, 'AIUC-001')['runs_on'].update({'onboard-detection': 'KMOD-001-v1'})),
     case('a use case naming a model with no linked version fails', 'links versions for', lambda r, d: uc(r, 'AIUC-004')['runs_on'].pop('embedding')),
+    case('a vendor model at a version its registration does not pin fails', 'registration pins', lambda r, d: uc(r, 'AIUC-006')['runs_on'].update({'foundation': '2024-08-06'})),
     case('a version record of another model fails', 'neither uncertified nor a version record', lambda r, d: uc(r, 'AIUC-002')['runs_on'].update({'cloud-detection': 'KMOD-001-v2'})),
     case('a model the inventory does not link back fails', 'but the register links', lambda r, d: (uc(r, 'AIUC-002')['models'].append('person-detection'), uc(r, 'AIUC-002')['runs_on'].update({'person-detection': 'uncertified'}))),
     case('a retired use case still linking versions fails', 'still links model versions', lambda r, d: (retire(r, d), uc(r, 'AIUC-006').update(models=[]))),
 ]
 
 failed = 0
-for name, expect, reg, disc, record, tf in CASES:
-    code, out = run(reg, disc, record, tf)
+for name, expect, reg, disc, record, tf, apps in CASES:
+    code, out = run(reg, disc, record, tf, apps)
     ok = code == 0 if expect is None else (code != 0 and expect in out)
     failed += not ok
     print(('PASS ' if ok else 'FAIL ') + name + ('' if ok else '\n' + out))

@@ -1,0 +1,49 @@
+"""Prove check_vendor_risk.py rejects an AI supplier tier or finding that breaks a rule.
+
+Each case edits a copy of vendor-risk.yaml and runs the check on the copy. Cases match
+stable keys, never a placeholder the coordinator fills.
+Run from the repository root: python tools/ai/test_check_vendor_risk.py
+"""
+import os, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CHECK = os.path.join(HERE, 'check_vendor_risk.py')
+ORIG = open(os.path.join(HERE, 'vendor-risk.yaml'), encoding='utf-8', newline='').read().replace('\r\n', '\n')
+CASES = {
+    'a starting tier rated again': ('    starting_tier: High\n    ai_tier: High\n  - id: AIV-02', '    starting_tier: Moderate\n    ai_tier: High\n  - id: AIV-02'),
+    'an AI tier the rule does not give': ('    starting_tier: Low\n    ai_tier: Moderate\n  - id: AIV-04', '    starting_tier: Low\n    ai_tier: High\n  - id: AIV-04'),
+    'an undefined exposure': ('    exposures: [integrity]\n', '    exposures: [integrity, rumour]\n'),
+    'an outside model with no tier': ('    catalog: [torchvision-detection-checkpoint]\n', '    catalog: []\n'),
+    'a supplier not in the register': ('    supplier: microsoft\n', '    supplier: microsoft-gov\n'),
+    'a finding the board never treated': ('  - id: AIVF-006\n', '  - id: AIVF-007\n'),
+    'a severity off the scale': ('    likelihood: 3\n    impact: 2\n    severity: Low\n', '    likelihood: 3\n    impact: 2\n    severity: Very Low\n'),
+    'an unknown treatment': ('    treatment: supplier fix\n', '    treatment: wait and see\n'),
+    'an open finding past its target': ('    target: 2029-06-30\n', '    target: 2028-01-31\n'),
+    'an accepted residual not routed': ('    routed: ACC-2028-006\n', '    routed: ACC-2028-099\n'),
+    'an accepted residual closed before the grant': ('    routed: ACC-2028-006\n    owner: Ingrid Solberg\n    target: 2029-03-31\n    state: open\n',
+                                                     '    routed: ACC-2028-006\n    owner: Ingrid Solberg\n    target: 2029-03-31\n    state: closed\n'),
+    'a registered model whose catalog entry is untiered': ('    catalog: [azure-openai-chat, azure-openai-embedding]\n', '    catalog: [azure-openai-chat]\n'),
+    'a closed finding with no control': ('    control: Each use case keeps the manual procedure it ran on before the model, and alert triage exercises its fallback before first use\n', ''),
+}
+
+failed = []
+tmp = tempfile.mkdtemp()
+path = os.path.join(tmp, 'vendor-risk.yaml')
+try:
+    for name, (old, new) in CASES.items():
+        assert ORIG.count(old) == 1, f'{name}: the case no longer matches its file'
+        open(path, 'w', encoding='utf-8').write(ORIG.replace(old, new))
+        r = subprocess.run([sys.executable, CHECK, path], capture_output=True, text=True)
+        if r.returncode == 0:
+            failed.append(name)
+        print(f"{'rejected' if r.returncode else 'ACCEPTED'}: {name}")
+    open(path, 'w', encoding='utf-8').write(ORIG)
+    if subprocess.run([sys.executable, CHECK, path], capture_output=True).returncode:
+        failed.append('the unchanged copy')
+finally:
+    if os.path.exists(path):
+        os.remove(path)
+    os.rmdir(tmp)
+if failed:
+    sys.exit(f'{len(failed)} cases went wrong: {", ".join(failed)}')
+print(f'{len(CASES)} broken records rejected, and the unchanged copy passes')

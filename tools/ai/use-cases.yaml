@@ -29,8 +29,8 @@ platform_models: []
 
 # runs_on links each use case to the version of each model it runs on (GV-4.1.4). A
 # first-party model reads uncertified until Certification to Field registers a version, and
-# then names that version's Assets record, such as KMOD-001-v3. A vendor model reads
-# unregistered until GV-4.6.3 registers it, and then names its deployment's model version.
+# then names that version's Assets record, such as KMOD-001-v3. A vendor model names the
+# model version its GV-4.6.3 registration pins, and reads unregistered while it waits.
 # impact.py resolves a model or a version to every use case it affects.
 #
 # The tier criteria, answered for each use case:
@@ -89,7 +89,7 @@ use_cases:
     sponsor: Mission Team 1's mission lead
     purpose: Answers analyst questions from finished mission reports, citing the reports it drew on
     models: [foundation, embedding]
-    runs_on: { foundation: unregistered, embedding: unregistered }
+    runs_on: { foundation: '2024-11-20', embedding: '2' }
     criteria: { affects_flight: false, acts: none, output: mission, reviewed: true, data: [], reach: [internal] }
     can_act: 'No'
     tier: Moderate
@@ -102,7 +102,7 @@ use_cases:
     sponsor: Mission Team 2's mission lead
     purpose: Drafts flight plans and collection plans for an operator to approve
     models: [foundation]
-    runs_on: { foundation: unregistered }
+    runs_on: { foundation: '2024-11-20' }
     criteria: { affects_flight: true, acts: proposes, output: mission, reviewed: true, data: [], reach: [internal] }
     can_act: Yes, it drafts flight plans an operator approves
     tier: High
@@ -115,7 +115,7 @@ use_cases:
     sponsor: ISSM
     purpose: Summarizes Splunk alerts for the analyst on duty, who decides every response
     models: [foundation]
-    runs_on: { foundation: unregistered }
+    runs_on: { foundation: '2024-11-20' }
     criteria: { affects_flight: false, acts: none, output: support, reviewed: true, data: [], reach: [internal] }
     can_act: No, it summarizes and takes no action
     tier: Low
@@ -153,7 +153,7 @@ use_cases:
     sponsor: Engineering lead
     purpose: Proposes code changes as merge requests, keeping notes per repository and developer
     models: [foundation]
-    runs_on: { foundation: unregistered }
+    runs_on: { foundation: '2024-11-20' }
     criteria: { affects_flight: false, acts: proposes, output: code, reviewed: true, data: [], reach: [internal] }
     can_act: Yes, it opens merge requests a developer approves, and keeps notes per repository and developer
     tier: Moderate

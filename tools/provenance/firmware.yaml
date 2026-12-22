@@ -1,0 +1,39 @@
+# KESTREL's firmware provenance and integrity records. GV-3.4.4, under SCRM plan Section 5.
+#
+# Firmware is obtained only from the manufacturer or a channel sources.yaml names for it,
+# and verified against the producer before installation. A signed image is verified
+# against the manufacturer's signing certificate. An unsigned image is verified by its
+# SHA-256 against the manufacturer's signed release list, with verify_firmware.py, which
+# also records the result. Each verified version is then recorded on the device's record
+# in Jira Service Management Assets, the same inventory DI-3.5.3's approved firmware
+# attribute lives in, so what is running can be traced to where it came from.
+# check.py holds every record here to sources.yaml and to the approved OT firmware in
+# infra/network/ot-baselines.yaml.
+#
+# NOTIONAL: KESTREL is fictional. Model names, versions, and Assets keys are invented,
+# and every verification date the board records reads DATE-PENDING.
+
+# How each kind of firmware evidence is checked. A source whose evidence includes signed
+# firmware is verified by signature, and one with only a published hash by hash.
+methods:
+  signature: The manufacturer's update tool or the device's own loader validates the image's signature against the manufacturer's signing certificate, and refuses an image that fails
+  hash: verify_firmware.py compares the image's SHA-256 with the manufacturer's signed release list, and refuses an image that is absent or differs
+
+# The device inventory every record is written to.
+recorded_in: Jira Service Management Assets, the Verified firmware attribute on each device record
+
+# One record per model and version verified. A rejected image is recorded too, with what
+# happened to it. Fleet models are verified on the spares bench in Phase 2, ahead of the
+# fleet, and each fielded device takes a record of its own when it is loaded.
+verifications:
+  - { id: FW-2028-001, class: hsm, model: nShield 5c, version: 13.6.3 (Notional), source: manufacturer, method: signature, result: verified, by: Owen Pritchard, date: DATE-PENDING, assets: KHW-0101 }
+  - { id: FW-2028-002, class: hub-firewalls, model: PA-5450, version: PAN-OS 11.1 (Notional), source: manufacturer, method: signature, result: verified, by: Lena Marsh, date: DATE-PENDING, assets: KHW-0102 }
+  - { id: FW-2028-003, class: fabric, model: Nexus 9300 leaf and spine, version: ACI 6.0 (Notional), source: reseller, method: signature, result: verified, by: Lena Marsh, date: DATE-PENDING, assets: KHW-0103 }
+  - { id: FW-2028-004, class: time-servers, model: SyncServer S650, version: 5.2 (Notional), source: manufacturer, method: signature, result: verified, by: Owen Pritchard, date: DATE-PENDING, assets: KHW-0104 }
+  - { id: FW-2028-005, class: object-store, model: StorageGRID SG6160, version: 11.9 (Notional), source: reseller, method: signature, result: verified, by: Lena Marsh, date: DATE-PENDING, assets: KHW-0105 }
+  - { id: FW-2028-006, class: rf-sensors, model: Bastille sensor, version: 4.8 (Notional), source: manufacturer, method: signature, result: verified, by: Owen Pritchard, date: DATE-PENDING, assets: KHW-0106 }
+  # The spares bench, against the approved firmware DI-3.5.3 records for each OT model.
+  - { id: FW-2028-007, class: aircraft, model: KUAS-200 air vehicle, version: 4.2.1, source: manufacturer, method: signature, result: verified, by: Fleet Operations' operations lead, date: DATE-PENDING, assets: KHW-0201 }
+  - { id: FW-2028-008, class: ground-control-stations, model: KGCS-2 station, version: 3.8.0, source: manufacturer, method: signature, result: verified, by: Fleet Operations' operations lead, date: DATE-PENDING, assets: KHW-0202 }
+  - { id: FW-2028-009, class: ground-control-stations, model: KLRC-1 controller, version: 2.1.4, source: manufacturer, method: signature, result: verified, by: Fleet Operations' operations lead, date: DATE-PENDING, assets: KHW-0203 }
+  - { id: FW-2028-010, class: ground-control-stations, model: KGDT-5 ground data terminal, version: 5.0.2, source: manufacturer, method: signature, result: verified, by: Fleet Operations' operations lead, date: DATE-PENDING, assets: KHW-0204 }

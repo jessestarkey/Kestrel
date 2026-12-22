@@ -9,6 +9,8 @@ Run from the repository root: python tools/ai/test_check_assistants.py
 """
 import datetime, json, os, shutil, subprocess, sys, tempfile
 
+import yaml
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
@@ -27,11 +29,14 @@ def quarters_before_clock(start):
     return out[:-1]
 
 
+RUNS = str(next(u for u in yaml.safe_load(open(os.path.join(HERE, 'use-cases.yaml'), encoding='utf-8'))['use_cases'] if u['id'] == 'AIUC-006')['runs_on']['foundation'])
 START = datetime.date(clock.year - 1, 1, 1)
 QUARTERS = quarters_before_clock(START)
 
 
-def samples(missed=0, unsupported=0, version='unregistered', drop=None, size=50, withdrawn=None):
+def samples(missed=0, unsupported=0, version=None, drop=None, size=50, withdrawn=None):
+    # The version AIUC-006 runs, from the inventory, unless a case names another.
+    version = version or RUNS
     rows = []
     for q in QUARTERS:
         if q == drop:

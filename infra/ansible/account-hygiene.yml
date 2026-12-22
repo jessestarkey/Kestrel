@@ -1,0 +1,196 @@
+---
+# Disables or removes dormant and orphaned accounts, and raises possible duplicates.
+# ID-1.8.3 and ID-1.8.4, under AMP Section 4 and infra/identity/hygiene.yaml.
+#
+# Ansible Automation Platform runs it daily at 07:00, an hour after sync-personnel.yml, so
+# a recorded departure is handled first and this job catches what slipped past it. It
+# reads the last sign-in lookup the Account last sign-in report keeps in Splunk, every
+# account in the KESTREL OU, the latest full personnel extracts, and the Entra ID
+# cloud-only members. infra/identity/account_hygiene.py decides. The play disables each
+# dormant or orphaned account, removes each account dormant past the removal threshold,
+# and stamps the reason in the account's description, which the identity posture
+# dashboard reads. A Tier 0 account is never touched here: the play opens a Tier 0 task.
+# A possible duplicate is never changed either: the play opens a reconciliation issue for
+# IT Operations. A stale lookup, or a run that would disable too many accounts, stops the
+# run and opens an issue instead, since a Splunk outage would make every account look
+# dormant.
+# Credentials come from Ansible Automation Platform: splunk_token for the search head,
+# graph_token for the Entra automation identity, and jira_token for the service desk.
+# Run from infra/ansible: ansible-playbook account-hygiene.yml -e feed_dir=...
+- name: Decide and apply account hygiene in Active Directory
+  hosts: domain_controllers[0]
+  gather_facts: false
+  vars:
+    enrollment: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/enrollment.yaml') | from_yaml }}"
+    workloads: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/workloads.yaml') | from_yaml }}"
+    jira_url: https://servicedesk.plat-prod.az.kestrel.mil
+    splunk_url: https://splunk-sh.dc.kestrel.mil:8089
+    graph: https://dod-graph.microsoft.us/v1.0
+  tasks:
+    - name: Refuse a run without the feed folder
+      ansible.builtin.assert:
+        that: feed_dir is defined
+        fail_msg: Name the folder the personnel extracts arrive in
+
+    - name: Read the last sign-in lookup from Splunk
+      ansible.builtin.uri:
+        url: "{{ splunk_url }}/services/search/v2/jobs/export"
+        method: POST
+        headers: { Authorization: "Bearer {{ splunk_token }}" }
+        body_format: form-urlencoded
+        body:
+          search: "| inputlookup kestrel_last_sign_in.csv"
+          output_mode: json_rows
+        return_content: true
+      delegate_to: localhost
+      register: hygiene_lookup
+      no_log: true
+
+    - name: Read each source's latest full extract
+      community.general.read_csv:
+        path: "{{ feed_dir }}/{{ item.id }}/full.csv"
+      loop: "{{ enrollment.feeds }}"
+      loop_control:
+        label: "{{ item.id }}"
+      delegate_to: localhost
+      register: hygiene_extracts
+
+    - name: List the Entra ID cloud-only member accounts
+      ansible.builtin.uri:
+        url: "{{ graph }}/users?$filter=onPremisesSyncEnabled ne true and userType eq 'Member'&$select=userPrincipalName,mail&$count=true"
+        headers: { Authorization: "Bearer {{ graph_token }}", ConsistencyLevel: eventual }
+      delegate_to: localhost
+      register: hygiene_cloud
+      no_log: true
+
+    - name: List every account in the KESTREL OU
+      ansible.windows.win_powershell:
+        parameters:
+          Anchor: "{{ enrollment.binding.anchor_attribute }}"
+        script: |
+          param($Anchor)
+          $Ansible.Changed = $false
+          $domain = (Get-ADDomain).DistinguishedName
+          Get-ADUser -SearchBase "OU=KESTREL,$domain" -Filter * -Properties $Anchor, mail, Surname, GivenName, whenCreated | ForEach-Object {
+            $dn = $_.DistinguishedName
+            $tier = if ($dn -match 'OU=Tier 0,') { 'tier0' } elseif ($dn -match 'OU=Tier 1,') { 'tier1' } else { 'user' }
+            [pscustomobject]@{
+              sam = $_.SamAccountName; upn = $_.UserPrincipalName; dod_id = $_.$Anchor; enabled = $_.Enabled
+              kind = if ($dn -match 'OU=Service Accounts,') { 'service' } else { 'person' }
+              tier = $tier; tier0 = $tier -eq 'tier0'; created = $_.whenCreated.ToUniversalTime().ToString('s')
+              given = $_.GivenName; surname = $_.Surname; email = $_.mail
+            }
+          }
+      register: hygiene_accounts
+
+    - name: Decide what is dormant, orphaned, or duplicated
+      ansible.builtin.command:
+        argv: [python3, "{{ playbook_dir }}/../identity/account_hygiene.py", /dev/stdin]
+        stdin: "{{ hygiene_input | to_json }}"
+      vars:
+        hygiene_input:
+          now: "{{ now(utc=true).strftime('%Y-%m-%dT%H:%M:%S') }}"
+          accounts: "{{ hygiene_accounts.output }}"
+          lookup: "{{ hygiene_lookup.json | default({}) }}"
+          extract_ids: "{{ hygiene_extracts.results | map(attribute='list') | flatten | map(attribute='dod_id') | list }}"
+          service_accounts: "{{ workloads.service_accounts.accounts | map(attribute='name') | list }}"
+          cloud_only: "{{ hygiene_cloud.json.value }}"
+      delegate_to: localhost
+      changed_when: false
+      register: hygiene_raw
+
+    - name: Hold the decisions
+      ansible.builtin.set_fact:
+        hygiene: "{{ hygiene_raw.stdout | from_json }}"
+
+    - name: Disable each dormant or orphaned account and record why
+      ansible.windows.win_powershell:
+        parameters:
+          Sam: "{{ item.sam }}"
+          Reason: "{{ item.reason }}"
+        script: |
+          param($Sam, $Reason)
+          Disable-ADAccount -Identity $Sam
+          Set-ADUser -Identity $Sam -Description "Hygiene $(Get-Date -Format yyyy-MM-dd): disable, $Reason"
+      loop: "{{ hygiene.disable }}"
+      loop_control:
+        label: "{{ item.sam }}: {{ item.reason }}"
+
+    - name: Remove each account dormant past the removal threshold
+      ansible.windows.win_powershell:
+        parameters:
+          Sam: "{{ item.sam }}"
+          Reason: "{{ item.reason }}"
+        script: |
+          param($Sam, $Reason)
+          Set-ADUser -Identity $Sam -Description "Hygiene $(Get-Date -Format yyyy-MM-dd): remove, $Reason"
+          Remove-ADUser -Identity $Sam -Confirm:$false
+      loop: "{{ hygiene.remove }}"
+      loop_control:
+        label: "{{ item.sam }}: {{ item.reason }}"
+
+    - name: Open a Tier 0 task for each Tier 0 account the job may not change
+      ansible.builtin.uri:
+        url: "{{ jira_url }}/rest/api/2/issue"
+        method: POST
+        headers: { Authorization: "Bearer {{ jira_token }}" }
+        body_format: json
+        body:
+          fields:
+            project: { key: KSD }
+            issuetype: { name: Task }
+            labels: [tier0, account-hygiene]
+            summary: "{{ item.action | capitalize }} Tier 0 account {{ item.sam }}"
+            description: "{{ item.reason }}. AMP Section 4 requires the Tier 0 administrators to act on it."
+        status_code: [201]
+      loop: "{{ hygiene.tier0 }}"
+      loop_control:
+        label: "{{ item.sam }}"
+      delegate_to: localhost
+      changed_when: true
+      no_log: true
+
+    - name: Open a reconciliation issue for each possible duplicate
+      ansible.builtin.uri:
+        url: "{{ jira_url }}/rest/api/2/issue"
+        method: POST
+        headers: { Authorization: "Bearer {{ jira_token }}" }
+        body_format: json
+        body:
+          fields:
+            project: { key: KSD }
+            issuetype: { name: Task }
+            labels: [duplicate-identity, account-hygiene]
+            summary: "Reconcile possible duplicate accounts: {{ item.accounts | join(', ') }}"
+            description: "Rule {{ item.rule }}. Decide merged, disabled, or distinct under AMP Section 4, and record it in hygiene.yaml."
+        status_code: [201]
+      loop: "{{ hygiene.duplicates }}"
+      loop_control:
+        label: "{{ item.rule }}: {{ item.accounts | join(', ') }}"
+      delegate_to: localhost
+      changed_when: true
+      no_log: true
+
+    - name: Open an issue for IT Operations when the run stopped
+      ansible.builtin.uri:
+        url: "{{ jira_url }}/rest/api/2/issue"
+        method: POST
+        headers: { Authorization: "Bearer {{ jira_token }}" }
+        body_format: json
+        body:
+          fields:
+            project: { key: KSD }
+            issuetype: { name: Task }
+            labels: [account-hygiene]
+            summary: Account hygiene stopped without disabling or removing any account
+            description: "{{ hygiene.halt | join('. ') }}"
+        status_code: [201]
+      when: hygiene.halt
+      delegate_to: localhost
+      changed_when: true
+      no_log: true
+
+    - name: Fail the job when the run stopped
+      ansible.builtin.assert:
+        that: not hygiene.halt
+        fail_msg: Account hygiene stopped, and its service desk issue holds the reason
