@@ -36,7 +36,7 @@ CASES = {
     'an outcome assessed scheduled that is due': [('gaps.yaml', '    AP-3.5: absent\n', '    AP-3.5: scheduled\n')],
     'a shortfall with no gap': [('gaps.yaml', '    AP-4.4: { platform: operating, data: operating,', '    AP-4.4: { platform: operating, data: partial,')],
     'a gap that answers no shortfall': [('gaps.yaml', '    AP-1.4: { platform: operating, data: partial,', '    AP-1.4: { platform: operating, data: operating,')],
-    'a sweeping gap': [('gaps.yaml', '    gap: No penetration test has run against KESTREL, and no testing provider is under contract\n', '    gap: Application security testing is immature\n')],
+    'a sweeping gap': [('gaps.yaml', '    gap: No penetration test has run against KESTREL. The provider is under contract C28, and the first full test, PT-2029-01, is scheduled for February 2029\n', '    gap: Application security testing is immature\n')],
     'an impact other than the SADD\'s': [('gaps.yaml', '    impact: High\n', '    impact: Moderate\n')],
     'a target inside the current phase': [('gaps.yaml', G05, '    rank: 5\n    target: 2028-12-01\n')],
     'a broken run of ranks': [('gaps.yaml', G05, '    rank: 7\n    target: 2029-05-31\n')],

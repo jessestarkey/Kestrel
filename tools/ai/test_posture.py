@@ -43,6 +43,11 @@ def escalate(src):
     src['board']['escalations'] = [{'decision': 'AIRB-2027-007', 'date': '2028-09-02'}]
 
 
+def close_findings(src):
+    for f in src['vendor_risk']['findings']:
+        f['state'] = 'closed'
+
+
 def close_threat_models(src):
     for d in src['board']['decisions']:
         d['threat_model']['closed'] = '2028-08-05'
@@ -57,7 +62,10 @@ CASES = [
     ('a closed condition leaves the open count', changed(close_one), 'Board conditions', lambda v: v.startswith(f'{total - 1} open of {total}')),
     ('an escalation is counted', changed(escalate), 'Escalations to the steering committee', lambda v: v == '1'),
     ('closed threat model conditions are counted', changed(close_threat_models), 'Threat model conditions', lambda v: v.startswith('0 open')),
-    ('the supplier tiers come from Section 6', BASE, 'AI suppliers by tier', lambda v: v == 'High 1, Moderate 2, Low 0'),
+    ('the supplier tiers come from the vendor risk register', BASE, 'AI suppliers by tier',
+     lambda v: v == ', '.join(f"{t} {sum(s['ai_tier'] == t for s in BASE['vendor_risk']['suppliers'])}" for t in posture.TIERS)),
+    ('a closed supplier finding leaves the open count', changed(close_findings), 'Open AI supplier findings',
+     lambda v: v == f"0 open of {len(BASE['vendor_risk']['findings'])}"),
     ('the regulatory gaps come from Section 5', BASE, 'Open regulatory gaps', lambda v: v.startswith('3,')),
 ]
 failed = []
@@ -68,7 +76,7 @@ for label, src, name, ok_fn in CASES:
     failed += [] if ok else [label]
 
 models = posture.models(BASE)
-for label, ok in (('every Assets model record is listed', all(f"| {m['name']} | KESTREL | {m['assets']} |" in '\n'.join(models) for m in BASE['inventory']['models'].values())),
+for label, ok in (('every Assets model record is listed', all(f"| {m['name']} | " in '\n'.join(models) and f" | {m['assets']} |" in '\n'.join(models) for m in BASE['inventory']['models'].values())),
                   ('each vendor model lists the use cases on it', any('Foundation model deployment' in r and 'AIUC-005' in r for r in models)),
                   ('a retired use case leaves the vendor model row', not any('Foundation model deployment' in r and 'AIUC-004' in r for r in posture.models(changed(lambda s: s['use_cases']['use_cases'][3].update(status='retired'))))),
                   ('base tables unchanged by the cases', row(BASE, 'Board conditions') == base_cond)):

@@ -20,7 +20,10 @@ The rules:
       source and volume against the plan, the finding queue by age, response times, and
       the improvement items. DE-3.1.5. The leadership posture dashboard shows the risk
       register, the POA&M, compliance status, open findings, the AI governance measures,
-      and the steering committee's open items. GV-1.4.4.
+      and the steering committee's open items. GV-1.4.4. The identity posture dashboard
+      shows dormant accounts against the AMP's thresholds from the last sign-in record,
+      the orphaned and dormant accounts the hygiene job acted on, entitlement sprawl,
+      access review completion, and duplicate identity reconciliation. ID-1.8.5.
   (6) A dashboard limited to readers names roles, and the backup dashboard is limited.
 
 Run from the repository root: python infra/splunk/check_views.py [reports-dir] [dashboards-dir] [detections-dir]
@@ -113,6 +116,10 @@ NEEDS = {
     'kestrel_leadership_posture': {'the risk register': 'kestrel_risks', 'the POA&M': 'kestrel_poam',
                                    'compliance status': 'kestrel:compliance:status', 'open findings': '`notable`',
                                    'the AI governance measures': 'kestrel_ai_posture', 'the steering committee log': 'kestrel_governance_items'},
+    'kestrel_identity_posture': {'dormant accounts against the thresholds': 'kestrel_account_hygiene',
+                                 'the last sign-in record': 'kestrel_last_sign_in.csv', 'orphaned and dormant accounts the job acted on': 'Hygiene *',
+                                 'entitlement sprawl': 'EventCode IN (4728, 4732, 4756)', 'access review completion': 'kestrel_access_campaigns',
+                                 'duplicate identity reconciliation': 'kestrel_identity_reconciliations'},
 }
 for did, needs in NEEDS.items():
     text = '\n'.join(panels.get(did, []))

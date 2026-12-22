@@ -115,6 +115,7 @@ Generated from the register. The authority is the role that made the latest deci
 | ACC-2028-003 | The DMZ gateway has no recorded containment disposition, so an analyst could quarantine it during an incident without knowing it cuts every user off from Confluence and the other applications behind it. | Threat model, TM-001 | Security Team | Moderate (2 x 4) | The government AO | 2028-03-27 | 2028-09-30 | 1 | 2028-09-30, close | Closed |
 | ACC-2028-004 | A vulnerability found in PostgreSQL 15 after its end of life gets no community fix, so the automation controller's database could stay exposed until the platform upgrade. | Other, DI-2.3.3 refresh forecast | IT Operations | Low (2 x 3) | The PMO ISSE | 2028-05-12 | 2028-12-31 | 2 | 2028-09-26, extend | Granted |
 | ACC-2028-005 | A Windows vulnerability published after 25H2's end of support on 2028-10-11 gets no fix for the privileged access workstations, so an administrator's workstation could stay exposed until the new baseline reaches it. | Other, DI-2.3.3 refresh forecast | Platform Team | Low (2 x 3) | The PMO ISSE | 2028-10-06 | 2029-02-28 | 1 | 2028-12-11, extend | Granted |
+| ACC-2028-006 | The provider discloses nothing about the foundation and embedding models' training corpora, so a bias or a planted behavior in them could reach an analyst's answer or an agent's draft without KESTREL knowing its source. | Supply chain finding, AIVF-001 | ML Team | Low (2 x 3) | Pending | Pending | None | 0 | None yet | Requested |
 <!-- acceptances:end -->
 
 ---

@@ -1,0 +1,457 @@
+# KESTREL's supply chain risk assessment, dependency map, and finding register. GV-3.3.1
+# to GV-3.3.3, under Section 4 of the Supply Chain Risk Management Plan.
+#
+# This file stands in for three restricted pages in the SCRM Confluence space and the
+# finding queue in the SCRM Jira project. The assessment looks at each source KESTREL buys
+# through a purchase order, since Dependency Review already covers pipeline components.
+# The map traces each dependency the business impact analysis names to the suppliers
+# behind it and one tier below them, and reads each dependency's criticality from that
+# analysis rather than rating it again. The finding register tracks each finding to
+# closure or to a risk decision. A vendor assessment finding stays in the supplier
+# register, and the map points to it rather than copying it.
+# check_supply_chain_risk.py holds this file to the supplier register, the business
+# impact analysis, the SCRM plan's trigger events, the risk appetite, and the registers
+# a decision may name.
+#
+# NOTIONAL: KESTREL is fictional. The assessment notes, scores, countries of manufacture,
+# and Jira keys are invented, and every date the board records reads DATE-PENDING.
+
+# GV-3.3.1. How each source is assessed, which SCRM plan Section 4 states in prose.
+method:
+  scale: Risk Management Program Charter, Section 1
+  factors:
+    origin: Where the source and its key parts are made
+    ownership: Who owns and controls it, and any foreign ownership, control, or influence
+    practice: Its development and delivery practice
+    support: Its support commitments, and how long they run
+  scope: Every Tier 1 supplier in the supplier register, and every other supplier a mapped dependency names
+  cadence_days: 365
+  # A material change is assessed within this many days of the supply chain lead
+  # learning of it. The SCRM plan's trigger events are the record of each one.
+  change_window_days: 30
+
+# GV-3.3.1. Each assessment scores every source in scope on the charter's scale. A
+# source's findings are named by their Jira key, in this register or the supplier
+# register. updates records each re-assessment a material change forced.
+assessments:
+  - id: SCRA-2028
+    date: DATE-PENDING
+    by: Nadia Okafor, supply chain lead
+    reviewed_by: [ISSM, PMO ISSE]
+    sources:
+      microsoft:
+        origin: United States. Azure Government runs in US Gov Virginia and US Gov Arizona.
+        ownership: Publicly held, with no foreign control reported.
+        practice: Security Development Lifecycle, with the FedRAMP High package KESTREL inherits.
+        support: Product lifecycle policy, with published retirement dates for each model version.
+        likelihood: 1
+        impact: 4
+        rating: Low
+        findings: [SCRM-18]
+      gitlab:
+        origin: United States, with a distributed engineering workforce.
+        ownership: Publicly held, with no foreign control reported.
+        practice: SOC 2 Type II and ISO/IEC 27001, with signed releases.
+        support: Monthly releases, with security fixes backported to the last three minor versions.
+        likelihood: 2
+        impact: 2
+        rating: Low
+        findings: []
+      jfrog:
+        origin: United States headquarters, with main engineering in Israel, referred to the PSO.
+        ownership: Publicly held, with no foreign control reported beyond the referral.
+        practice: SOC 2 Type II, with the release signing sites named under its 2027 condition.
+        support: Long-term support releases for the self-hosted product.
+        likelihood: 2
+        impact: 2
+        rating: Low
+        findings: []
+      cyberark:
+        origin: United States and Israel, under its parent.
+        ownership: Owned by Palo Alto Networks since February 2026.
+        practice: SOC 2 Type II.
+        support: Its roadmap keeps the self-hosted product supported through 2030.
+        likelihood: 2
+        impact: 3
+        rating: Low
+        findings: [SCRM-16]
+      palo-alto:
+        origin: United States, with hardware made by contract manufacturers.
+        ownership: Publicly held, and now the parent of CyberArk.
+        practice: SOC 2 Type II, with signed PAN-OS images.
+        support: Published end-of-life dates for each PAN-OS release and hardware model.
+        likelihood: 2
+        impact: 3
+        rating: Low
+        findings: [SCRM-16]
+      entrust:
+        origin: nShield HSMs are made in the United Kingdom.
+        ownership: Privately held, with no foreign control reported.
+        practice: FIPS 140-3 validated modules, with signed firmware.
+        support: Next business day replacement, and a published end-of-sale notice period.
+        likelihood: 1
+        impact: 4
+        rating: Low
+        findings: [SCRM-22]
+      keyfactor:
+        origin: United States.
+        ownership: Privately held, with no foreign control reported.
+        practice: SOC 2 Type II, with signed releases.
+        support: Supported releases for the self-hosted product.
+        likelihood: 1
+        impact: 3
+        rating: Very Low
+        findings: []
+      red-hat:
+        origin: United States.
+        ownership: Owned by IBM, with no foreign control reported.
+        practice: Signed packages and a published product security process.
+        support: Ten-year lifecycle for each RHEL major release.
+        likelihood: 1
+        impact: 3
+        rating: Very Low
+        findings: [SCRM-19]
+      pomerium:
+        origin: United States.
+        ownership: Privately held, with no foreign control reported.
+        practice: SOC 2 Type II, with signed container images.
+        support: Supported releases for the enterprise edition.
+        likelihood: 2
+        impact: 2
+        rating: Low
+        findings: []
+      contrast:
+        origin: United States.
+        ownership: Privately held, with no foreign control reported.
+        practice: SOC 2 Type II.
+        support: Supported releases for the on-premises edition.
+        likelihood: 1
+        impact: 2
+        rating: Very Low
+        findings: []
+      yubico:
+        origin: Sweden, with keys made in Sweden and the United States.
+        ownership: Publicly held in Sweden, referred to the PSO.
+        practice: FIPS 140-3 validated keys, with firmware that cannot be changed in the field.
+        support: Replacement of failed keys under warranty.
+        likelihood: 1
+        impact: 3
+        rating: Very Low
+        findings: []
+      aircraft-manufacturer:
+        origin: United States, with avionics and datalink modules from named subtier suppliers.
+        ownership: No foreign control reported.
+        practice: Signed firmware and a component bill of materials for each production block.
+        support: The depot exchange for spares and repairs, for the life of the contract.
+        likelihood: 1
+        impact: 4
+        rating: Low
+        findings: [SCRM-21]
+      payload-vendor-a:
+        origin: United States.
+        ownership: No foreign control reported.
+        practice: Signed sensor firmware and a component bill of materials.
+        support: Repair and calibration under its contract.
+        likelihood: 2
+        impact: 2
+        rating: Low
+        findings: [SCRM-23]
+      payload-vendor-b:
+        origin: United States, with sensor firmware from a named subtier firmware house.
+        ownership: No foreign control reported.
+        practice: Signed sensor firmware and a component bill of materials.
+        support: Repair and calibration under its contract.
+        likelihood: 2
+        impact: 2
+        rating: Low
+        findings: [SCRM-23]
+      pentest:
+        origin: United States.
+        ownership: No foreign control reported.
+        practice: CMMC Level 2, with testers re-vetted by the PSO.
+        support: Engagements under contract C28.
+        likelihood: 1
+        impact: 3
+        rating: Very Low
+        findings: []
+      trellix:
+        origin: United States.
+        ownership: Not yet asked.
+        practice: Supported releases for the legacy operating system under contract C32.
+        support: Support ends with the legacy workstation.
+        likelihood: 2
+        impact: 2
+        rating: Low
+        findings: [SCRM-24]
+      performer:
+        origin: United States.
+        ownership: No foreign control reported.
+        practice: CMMC Level 2, under the prime contract.
+        support: Engineering and operations for the life of the prime contract.
+        likelihood: 1
+        impact: 3
+        rating: Very Low
+        findings: []
+      atlassian:
+        origin: United States headquarters since 2022, with engineering in Australia, referred to the PSO.
+        ownership: Publicly held, with no foreign control reported beyond the referral.
+        practice: SOC 2 Type II, with signed Data Center releases.
+        support: Long-term support releases for Data Center.
+        likelihood: 1
+        impact: 2
+        rating: Very Low
+        findings: []
+      splunk:
+        origin: United States.
+        ownership: Owned by Cisco since March 2024.
+        practice: SOC 2 Type II, with signed releases.
+        support: Published end-of-support dates for each release.
+        likelihood: 1
+        impact: 3
+        rating: Very Low
+        findings: []
+      corelight:
+        origin: United States.
+        ownership: Privately held, with no foreign control reported.
+        practice: SOC 2 Type II.
+        support: Supported sensor releases.
+        likelihood: 1
+        impact: 2
+        rating: Very Low
+        findings: []
+      nozomi:
+        origin: United States and Switzerland, under its parent.
+        ownership: Owned by Mitsubishi Electric of Japan since January 2026, under PSO review.
+        practice: Signed sensor releases, taken only through Artifactory.
+        support: Supported releases for Guardian and the console.
+        likelihood: 2
+        impact: 2
+        rating: Low
+        findings: [SCRM-15]
+      netapp:
+        origin: United States, with hardware made by contract manufacturers.
+        ownership: Publicly held, with no foreign control reported.
+        practice: Signed StorageGRID releases.
+        support: Four-hour parts replacement.
+        likelihood: 1
+        impact: 3
+        rating: Very Low
+        findings: []
+      cisco:
+        origin: United States, with hardware made by contract manufacturers.
+        ownership: Publicly held, and the parent of Splunk.
+        practice: Signed images and a published product security incident response process.
+        support: Four-hour onsite hardware replacement.
+        likelihood: 1
+        impact: 3
+        rating: Very Low
+        findings: []
+    updates: []
+
+# GV-3.3.2. The map. Each dependency the business impact analysis names takes the
+# suppliers behind it and what sits one tier below them, so a shared manufacturer,
+# certificate authority, or cloud region shows. A dependency with no qualified second
+# source names none as its alternative. A subtier the program cannot see is itself a
+# finding, named under visibility. No dependency carries a criticality here.
+dependency_map:
+  date: DATE-PENDING
+  by: Nadia Okafor, supply chain lead
+  # SCRM plan Section 4's concentration criteria. check_supply_chain_risk.py derives each
+  # concentration from the map and requires a finding for every one it finds.
+  criteria:
+    shared-supplier: One supplier, or suppliers under one parent, behind more than one mission-critical dependency
+    single-source: A dependency with one source and no qualified alternative
+    country-of-concern: A key part made in a country the SCRM team names, at any tier
+  # The foreign adversaries 15 CFR 791.4 names, which the SCRM team adopted as its list.
+  countries_of_concern: [China, Cuba, Iran, North Korea, Russia, Venezuela]
+  dependencies:
+    Ground segment configuration:
+      suppliers: [aircraft-manufacturer, palo-alto]
+      subtier:
+        - { what: Avionics and datalink modules, source: The manufacturer's named module suppliers, country: United States }
+        - { what: The ground segment firewall's hardware, source: Palo Alto Networks' contract manufacturers, country: United States }
+      alternative: none
+    Payload sensors:
+      serves: [Collecting and ingesting data]
+      suppliers: [payload-vendor-a, payload-vendor-b]
+      subtier:
+        - { what: Payload B sensor firmware, source: Payload Vendor B's named firmware house, country: United States }
+      alternative: none
+    Identity provider and directory:
+      suppliers: [microsoft, red-hat]
+      subtier:
+        - { what: Entra ID, source: Azure Government, US Gov Virginia and US Gov Arizona, country: United States }
+        - { what: The KVM hosts' server hardware, visibility: none, finding: SCRM-17 }
+      alternative: The second domain controller site and Entra ID's own regional redundancy, from the same suppliers
+    PKI and HSMs:
+      suppliers: [entrust, keyfactor, microsoft]
+      subtier:
+        - { what: nShield 5 HSMs, source: Entrust's own manufacturing, country: United Kingdom }
+        - { what: The DoD root of trust for CAC validation, source: DoD PKI, country: United States }
+      alternative: none
+    Firewall rule base:
+      suppliers: [palo-alto]
+      subtier:
+        - { what: PA-Series hardware, source: Palo Alto Networks' contract manufacturers, country: United States }
+      alternative: Panorama holds the rule base, so a replacement chassis takes it on arrival
+    Security monitoring platform:
+      suppliers: [splunk, corelight, nozomi]
+      subtier:
+        - { what: Splunk Enterprise and SOAR, source: Cisco, as Splunk's parent, country: United States }
+      alternative: The CSSP's own monitoring, from the telemetry it already receives
+    IT/OT staging servers:
+      suppliers: [red-hat]
+      subtier:
+        - { what: The staging servers' hardware, visibility: none, finding: SCRM-17 }
+      alternative: The site's spare station reads mission storage modules while a server is replaced
+    Source repository and CI/CD pipeline:
+      suppliers: [gitlab, red-hat]
+      subtier:
+        - { what: GitLab runners' base images, source: Iron Bank, country: United States }
+      alternative: none qualified, though the repositories restore from backup to any GitLab instance
+    Artifact and model registry:
+      suppliers: [jfrog]
+      subtier:
+        - { what: Artifactory releases, source: JFrog's named release signing sites, country: United States }
+      alternative: none qualified, though the registry restores from backup
+    Privileged access platform:
+      suppliers: [cyberark]
+      subtier:
+        - { what: Privileged Access Manager releases, source: CyberArk, under Palo Alto Networks, country: United States }
+      alternative: The break-glass accounts and their sealed credentials
+    Spoke Key Vaults:
+      suppliers: [microsoft]
+      subtier:
+        - { what: Key Vault Premium HSMs, source: Azure Government, US Gov Virginia and US Gov Arizona, country: United States }
+      alternative: The recovery keys held on premises in the nShield HSMs
+    Vulnerability monitor:
+      suppliers: []
+      open_source: [OWASP Dependency-Track]
+      subtier:
+        - { what: Vulnerability data, source: The NVD, GitHub advisories, and OSV, country: United States }
+      alternative: Artifactory Xray scans the same components
+    Documentation platform:
+      suppliers: [atlassian]
+      subtier:
+        - { what: Confluence Data Center releases, source: Atlassian, country: United States }
+      alternative: The wiki's exported copies in the evidence repository
+    Mission data lake:
+      suppliers: [netapp, cisco]
+      subtier:
+        - { what: StorageGRID nodes, source: NetApp's contract manufacturers, country: United States }
+      alternative: none qualified, though erasure coding survives a node loss
+    Data center application hosts:
+      suppliers: [red-hat]
+      subtier:
+        - { what: The application hosts' hardware, visibility: none, finding: SCRM-17 }
+      alternative: Free capacity in each site's cluster
+    Mission team applications and databases:
+      suppliers: [microsoft, performer]
+      subtier:
+        - { what: Azure compute and databases, source: Azure Government, US Gov Virginia and US Gov Arizona, country: United States }
+      alternative: The second region, under the Contingency Plan
+    Model serving:
+      suppliers: [microsoft]
+      subtier:
+        - { what: Azure Machine Learning and Azure OpenAI, source: Azure Government, US Gov Virginia and US Gov Arizona, country: United States }
+      alternative: Each use case's manual procedure
+    Edge services:
+      suppliers: [microsoft, pomerium]
+      subtier:
+        - { what: Application Gateway WAF, source: Azure Government, US Gov Virginia, country: United States }
+      alternative: none qualified
+    Training and experimentation:
+      suppliers: [microsoft, performer]
+      subtier:
+        - { what: Azure Machine Learning compute, source: Azure Government, US Gov Virginia, country: United States }
+      alternative: Training waits, which the 7-day objective allows
+  # Every concentration the criteria find, each with the finding that treats it.
+  concentrations:
+    - { criterion: shared-supplier, subject: Microsoft, finding: SCRM-18 }
+    - { criterion: shared-supplier, subject: Red Hat, finding: SCRM-19 }
+    - { criterion: shared-supplier, subject: Palo Alto Networks, finding: SCRM-16 }
+    - { criterion: single-source, subject: Ground segment configuration, finding: SCRM-21 }
+    - { criterion: single-source, subject: Payload sensors, finding: SCRM-23 }
+    - { criterion: single-source, subject: PKI and HSMs, finding: SCRM-22 }
+
+# GV-3.3.3. The supply chain risk finding register. Each finding names its owner, its
+# score, the CCSD rows it touches, its treatment path, and its target date. It closes by a
+# supplier fix, a second source, a compensating control, a decision to stop using the
+# supplier, a risk carried within its tolerance tier, or an acceptance granted under
+# Risk Acceptance Process. A finding rated Moderate or above also names its risk register
+# entry, as SCRM plan Section 7 requires.
+findings:
+  - id: SCRM-18
+    source: { kind: dependency-map, ref: shared-supplier Microsoft }
+    summary: Microsoft is behind the cloud, Entra ID, the Active Directory certificate authorities, the spoke Key Vaults, and the foundation model, so one supplier's failure reaches three mission-critical dependencies.
+    ccsd_rows: [12, 13]
+    likelihood: 1
+    impact: 4
+    rating: Low
+    owner: Supply chain lead
+    treatment: The recovery keys and the issuing authorities' HSMs stay on premises in Entrust HSMs, and the offline root never touches Azure, so a Microsoft compromise cannot reach the roots of trust.
+    target: 2029-03-31
+    state: closed
+    closure: compensating control
+    closed: DATE-PENDING
+  - id: SCRM-19
+    source: { kind: dependency-map, ref: shared-supplier Red Hat }
+    summary: Red Hat's hypervisor and operating system run the identity servers, the IT/OT staging servers, and the GitLab hosts.
+    ccsd_rows: [9, 11]
+    likelihood: 1
+    impact: 3
+    rating: Very Low
+    owner: Supply chain lead
+    treatment: Carried within the mission data tier, since the hosts restore from Ansible baselines and backups whatever the supplier does.
+    target: 2029-03-31
+    state: closed
+    closure: within tolerance
+    closed: DATE-PENDING
+  - id: SCRM-21
+    source: { kind: dependency-map, ref: single-source Ground segment configuration }
+    summary: The aircraft manufacturer is the only source of the aircraft, the ground control stations, the launch equipment, and their repairs.
+    ccsd_rows: [6]
+    likelihood: 1
+    impact: 4
+    rating: Low
+    owner: Supply chain lead
+    treatment: Hold a spare station at each operating site, and at the next modification of contract C26 add escrow of the station software and its build environment, so a lapse in the manufacturer's support cannot ground the fleet.
+    target: 2029-09-30
+    state: open
+  - id: SCRM-22
+    source: { kind: dependency-map, ref: single-source PKI and HSMs }
+    summary: Entrust is the only qualified source of HSMs, and the security world format ties KESTREL's keys to nShield.
+    ccsd_rows: [12, 13]
+    likelihood: 1
+    impact: 4
+    rating: Low
+    owner: Supply chain lead
+    treatment: An uninitialized spare HSM sits in the Tier 0 safe at each site, and the security world restores to it under the KMP, so a failed module or a late delivery does not stop issuance.
+    target: 2029-03-31
+    state: closed
+    closure: compensating control
+    closed: DATE-PENDING
+  - id: SCRM-23
+    source: { kind: dependency-map, ref: single-source Payload sensors }
+    summary: Each payload has a single vendor, so a vendor's failure removes one sensor type from collection.
+    ccsd_rows: [1]
+    likelihood: 2
+    impact: 2
+    rating: Low
+    owner: Supply chain lead
+    treatment: Carried within the mission data tier, since the other payload keeps collecting and the vendors' repair terms run for the life of their contract.
+    target: 2029-03-31
+    state: closed
+    closure: within tolerance
+    closed: DATE-PENDING
+  - id: SCRM-24
+    source: { kind: assessment, ref: SCRA-2028 trellix }
+    summary: Trellix, Acalvio, and AttackIQ have not answered the ownership questions, so foreign ownership, control, or influence is unknown for three suppliers.
+    ccsd_rows: [1, 11]
+    likelihood: 2
+    impact: 2
+    rating: Low
+    owner: Supply chain lead
+    treatment: The contracting officer asks each supplier for its ownership answers in writing, and any answer naming a foreign parent goes to the PSO.
+    target: 2029-03-31
+    state: open

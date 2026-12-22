@@ -1,0 +1,10 @@
+campaign,cadence,reviewer,run_by,first
+Privileged,quarterly,"ISSM, with the Platform Team lead",entra,2029-01-04
+Privileged,quarterly,"ISSM, with the Platform Team lead",cyberark-export,2029-01-04
+Operators,quarterly,Fleet Operations' operations lead,entra,2029-01-04
+Partners,quarterly,Each user's KESTREL sponsor,entra,from phase 3
+External parties,quarterly,The sponsor named in each agreement or case,entra,2029-01-04
+VDI host pools,quarterly,The approver each pool's access package names,access-package,when its scope is built
+Team members,semiannual,"Each bundle's approver, the team's product owner or lead",entra,2029-01-04
+Workloads and agents,semiannual,"Each owning team lead, with the Platform Team for the pipelines",npe-recertification,when its scope is built
+Training platform,semiannual,"The ML Team lead, with the ISSO",training-register,when its scope is built

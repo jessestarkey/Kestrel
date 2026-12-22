@@ -4,7 +4,8 @@ The report draws every figure from the register that owns it and recomputes none
   use cases and their tiers      tools/ai/use-cases.yaml (AI/ML Use Case Inventory)
   decisions, conditions, escalations
                                  tools/ai/board.yaml (Review Board Decision Tracking)
-  supplier tiers                 the charter's Section 6 table (Vendor/Model Risk Tiering)
+  supplier tiers and findings    tools/ai/vendor-risk.yaml (Vendor/Model Risk Tiering, and
+                                 the Escalation and Remediation Register)
   regulatory gaps                the charter's Section 5 gap table (Regulatory Mapping)
   the AI threat ranking          threat-models/ai-assessment.yaml (Program-Level AI Threat
                                  Assessment)
@@ -34,6 +35,7 @@ def load():
     return {'use_cases': y('tools', 'ai', 'use-cases.yaml'), 'board': y('tools', 'ai', 'board.yaml'),
             'inventory': y('infra', 'inventory', 'applications.yaml'),
             'assessment': y('threat-models', 'ai-assessment.yaml'), 'samples': y('tools', 'ai', 'assistant-samples.yaml'),
+            'vendor_risk': y('tools', 'ai', 'vendor-risk.yaml'),
             'charter': open(CHARTER, encoding='utf-8').read().replace('\r\n', '\n')}
 
 
@@ -51,7 +53,10 @@ def measures(src):
     open_c = [c for c in conds if not c.get('closed')]
     tm = [d['threat_model'] for d in board.get('decisions', []) if d.get('threat_model')]
     tm_open = [t for t in tm if not t.get('closed')]
-    suppliers = table_rows(src['charter'], '## 6. AI/ML Vendor/Model Risk Tiering', 'Supplier and model')
+    suppliers = src['vendor_risk']['suppliers']
+    findings = src['vendor_risk'].get('findings') or []
+    open_f = [f for f in findings if f['state'] == 'open']
+    next_f = min((str(f['target']) for f in open_f), default=None)
     gaps = table_rows(src['charter'], '## 5. AI/ML Regulatory and Framework Mapping', 'Gap')
     by_tier = ', '.join(f"{t} {sum(u['tier'] == t for u in uc)}" for t in TIERS)
     earliest = min((str(c['due']) for c in open_c), default=None)
@@ -62,8 +67,8 @@ def measures(src):
         ('Board conditions', f"{len(open_c)} open of {len(conds)}" + (f", the earliest due {earliest}" if earliest else '')),
         ('Threat model conditions', f"{len(tm_open)} open of {len(tm)}"),
         ('Escalations to the steering committee', str(len(board.get('escalations') or []))),
-        ('AI suppliers by tier', ', '.join(f"{t} {sum(r[3] == t for r in suppliers)}" for t in TIERS)),
-        ('Open AI supplier findings', "Not yet tracked, since Section 6's tiers are still proposed"),
+        ('AI suppliers by tier', ', '.join(f"{t} {sum(s['ai_tier'] == t for s in suppliers)}" for t in TIERS)),
+        ('Open AI supplier findings', f"{len(open_f)} open of {len(findings)}" + (f", the earliest target {next_f}" if next_f else '')),
         ('Open regulatory gaps', f"{len(gaps)}, all permanent, in Section 5"),
         ('AI threat classes rated High', ', '.join(r['class'] for r in src['assessment']['ranking']['classes'] if r['rating'] in ('High', 'Very High'))
          + f", from the ranking of {src['assessment']['ranking']['assessed']}"),
@@ -98,6 +103,13 @@ def models(src):
            '|---|---|---|---|---|---|---|---|---|']
     for key, m in inv['models'].items():
         where = m.get('segment') or m.get('system')
+        if m.get('origin') == 'third-party':
+            # A vendor-hosted model registered under GV-4.6.3, listing the use cases still on it.
+            cases = ', '.join(sorted(u for u, x in uc.items() if key in x['models'] and x['status'] != 'retired'))
+            certified = ', '.join(m.get('certified') or []) or 'none'
+            out.append(f"| {m['name']} | {m['vendor'].capitalize()} | {m['assets']} | {where}, at version {m['version']} | {m['product_owner']} | "
+                       f"{m['mission_criticality']} | {m['classification']} | {cases} | Registered, certified for {certified} |")
+            continue
         cases = ', '.join(sorted(m.get('use_cases', [])))
         out.append(f"| {m['name']} | KESTREL | {m['assets']} | {where} | {m['product_owner']} | {m['mission_criticality']} | "
                    f"{m['classification']} | {cases} | {m['lifecycle'].capitalize()}, not yet certified |")

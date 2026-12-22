@@ -1,0 +1,90 @@
+# The identity and access posture dashboard. ID-1.8.5, the Identity focus area's Visualize
+# instance, under AMP Sections 4 and 6.
+#
+# The PMO ISSE and the program office read it before each steering committee meeting, and
+# IT Operations works from it between the daily hygiene runs. It reports what other
+# records decide and remediates nothing. Dormancy comes from the last sign-in record the
+# Account last sign-in report keeps, held to the AMP's thresholds through a lookup
+# render.py builds from hygiene.yaml. The accounts the hygiene job disabled or removed
+# come from the description it stamps, which the domain controllers log as a directory
+# service change. Entitlement sprawl comes from group membership changes, access review
+# completion from Entra ID's audit log against the campaigns in access-reviews.yaml, and
+# duplicate identity reconciliation from hygiene.yaml. Every search reads data Splunk
+# already collects, and none adds a source. Field names are the Windows and Microsoft
+# Cloud Services add-ons' own, confirmed against the first records.
+#
+# The view names accounts, so readers limits it to Splunk's administrators and the
+# Security Team's and the CSSP's readers, as the leadership view does.
+id: kestrel_identity_posture
+label: KESTREL Identity and Access Posture
+description: Dormant and orphaned accounts against the AMP's thresholds, entitlement sprawl, access review completion, and duplicate identity reconciliation. ID-1.8.5.
+readers: [admin, user]
+rows:
+  - - title: Accounts past the disable threshold
+      viz: single
+      search: |
+        | inputlookup kestrel_last_sign_in.csv
+        | eval k="dormancy", idle_days=floor((now() - last_sign_in) / 86400)
+        | lookup kestrel_account_hygiene k OUTPUT disable_days remove_days
+        | where idle_days >= disable_days
+        | stats count AS dormant
+    - title: Accounts by days since their last sign-in
+      viz: chart
+      chart: bar
+      search: |
+        | inputlookup kestrel_last_sign_in.csv
+        | eval k="dormancy", idle_days=floor((now() - last_sign_in) / 86400)
+        | lookup kestrel_account_hygiene k OUTPUT disable_days remove_days
+        | eval band=case(idle_days >= remove_days, "past removal", idle_days >= disable_days, "past disable", idle_days >= disable_days - 7, "within a week of disable", true(), "active")
+        | stats count BY band
+    - title: Hours since the last sign-in record was built
+      viz: single
+      search: |
+        | inputlookup kestrel_last_sign_in.csv
+        | stats max(built) AS built
+        | eval hours=round((now() - built) / 3600, 1)
+        | table hours
+  - - title: Accounts the hygiene job disabled or removed, last 30 days
+      viz: table
+      earliest: -30d
+      search: |
+        index=wineventlog EventCode=5136 AttributeLDAPDisplayName="description" OperationType="%%14674" AttributeValue="Hygiene *"
+        | rex field=AttributeValue "^Hygiene (?<date>\S+): (?<action>disable|remove|tier0), (?<reason>orphaned|dormant)"
+        | stats count BY action reason
+    - title: Orphaned accounts the job disabled, by week
+      viz: chart
+      chart: column
+      earliest: -90d
+      search: |
+        index=wineventlog EventCode=5136 AttributeLDAPDisplayName="description" OperationType="%%14674" AttributeValue="Hygiene *orphaned*"
+        | timechart span=1w count AS orphaned
+  - - title: Accounts gaining the most groups, last 90 days
+      viz: table
+      earliest: -90d
+      search: |
+        index=wineventlog EventCode IN (4728, 4732, 4756, 4729, 4733, 4757)
+        | eval change=if(EventCode IN (4728, 4732, 4756), 1, -1)
+        | stats sum(change) AS net_groups dc(TargetUserName) AS groups_touched BY MemberName
+        | where net_groups > 0
+        | sort - net_groups
+        | head 20
+    - title: Access review instances ended against each campaign, last 200 days
+      viz: table
+      earliest: -200d
+      search: |
+        | inputlookup kestrel_access_campaigns
+        | join type=left campaign [ search index=azure Type=AuditLogs Category="AccessReviews" OperationName="Access review ended" | rex field=TargetResources{}.displayName "^KESTREL (?<campaign>[^-]+?) -" | stats count AS ended latest(_time) AS last_ended BY campaign ]
+        | fillnull value=0 ended
+        | eval last_ended=if(ended > 0, strftime(last_ended, "%Y-%m-%d"), "none yet")
+        | table campaign cadence reviewer first ended last_ended
+  - - title: Duplicate identity candidates by decision
+      viz: table
+      search: |
+        | inputlookup kestrel_identity_reconciliations
+        | stats count BY rule decision
+    - title: Candidates open more than one quarter
+      viz: single
+      search: |
+        | inputlookup kestrel_identity_reconciliations where decision="open"
+        | where strptime(found, "%Y-%m-%d") < relative_time(now(), "-90d")
+        | stats count AS overdue

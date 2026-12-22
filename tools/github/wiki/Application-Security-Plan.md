@@ -482,6 +482,26 @@ Every event goes to Splunk. No application deviates from this default yet. A dev
 
 ---
 
+## 7. Penetration Testing
+
+*Traces to AP-3.5.1, AP-3.5.2, and AP-3.5.3. From Phase 2.*
+
+**NIST Control Mapping:** CA-8 (full), CA-8(1) (partial), SA-11(5) (partial).
+
+**Provider and independence.** The penetration testing provider tests under contract C28, whose clause KC-84 requires rules of engagement for each test. The provider designs, builds, and operates no part of KESTREL. Its testers report to the ISSM, who scopes each engagement, so the PMO ISSE never scopes a check on the design they wrote. Testers are enrolled as outside defenders under AMP Section 1, and they hold the engagement's group only for its window.
+
+**Schedule.** All of KESTREL is tested at least once a year, and the paths reachable from outside every six months. The annual cadence is a floor. A new spoke or segment, a new or changed interconnection, a new external API, a change to how people or workloads authenticate, or a major mission release schedules a test of what changed. That test runs before the change is fielded, or within 30 days after when the AO accepts the schedule. The first full test, PT-2029-01, runs from 2029-02-05 to 2029-02-23, with its report due 2029-03-09. The first external test follows in August 2029.
+
+**Rules of engagement.** Every engagement's rules include production, credential theft and reuse, privilege escalation toward Tier 0, and the key integrations. Those are the interconnections, the cross domain transfer paths, the Entra ID and Active Directory trust, and the pipeline. Testers also try again the vendor split and the Dev/Test to production deny that the segmentation probe checks. Denial of service, changes to mission data, and testing of live aircraft are forbidden. Fleet systems are tested only on a spare ground control station and spare datalink equipment on the bench, or on the simulator. The tester stops and calls the ISSM on reaching mission data in the clear, on any sign of a real intruder, or on any effect on operations. The CSSP is told of each window five days ahead.
+
+**Findings.** *Traces to AP-3.5.2.* Each finding enters the VPMP's remediation path, as a vulnerability disclosure finding does. The tester rates the VPMP's four inputs for what the finding gave them, and the tier and deadline follow from the VPMP's decision model. The finding is then ranked with every other vulnerability under the Risk Management Program Charter's Section 5. The report also rates each finding on the charter's Section 1 scale, and one rated Moderate or above enters the risk register. A finding that misses its deadline becomes a POA&M item with the source Penetration test. A proposed fix is validated by repeating the technique that produced the finding, not by reading the fix against the finding's description. The record says whether the fix removed the one instance or the pattern behind it.
+
+**Retest and closure.** *Traces to AP-3.5.3.* The tester who found a finding retests it by retrying the original attack path, and the finding closes only when that attempt fails. The retest record states what was retried and what happened. A finding closed by a compensating control rather than a fix also needs a granted acceptance under Risk Acceptance Process. Its retest shows what the control blocks, for that decision.
+
+**The record.** [`pentest.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/pentest/pentest.yaml) holds the scope, the rules every engagement must include, the schedule, and each finding. [`check.py`](https://github.com/jessestarkey/Kestrel/blob/main/tools/pentest/check.py) holds it to the contract, the VPMP, the ranking model, the POA&M, and the risk register. [`rank.py`](https://github.com/jessestarkey/Kestrel/blob/main/tools/pentest/rank.py) gives each open finding to the remediation ranking.
+
+---
+
 ## Appendix: Reference Catalogs and Configuration Baselines
 
 Each item below is living data that the pipeline or a team consults, kept where its tool reads it.

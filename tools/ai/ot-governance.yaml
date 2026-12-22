@@ -72,7 +72,8 @@ assessments:
     reach: station
     assessed: 2028-12-12
     next_due: 2029-12-01
-    registry: unregistered
+    # The foundation model's version, as its GV-4.6.3 registration pins it.
+    registry: "2024-11-20"
     threat_model: threat-models/gate/TM-009-mission-planning-agent.json
     robustness: AIUC-005
     safety: { determination: SSA-2028-02, delivery: evidence/AI-1.8.2/delivery-safety-determination.md, risk: Serious }

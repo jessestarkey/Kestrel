@@ -1,4 +1,5 @@
-# KESTREL's hardware sourcing requirements and receipt inspections. GV-3.4.1 and GV-3.4.2.
+# KESTREL's hardware sourcing requirements, inspections, rescans, and disposals. GV-3.4.1
+# to GV-3.4.3, and GV-3.4.5. Firmware verification is in firmware.yaml (GV-3.4.4).
 #
 # Each manufacturer KESTREL buys hardware from, the channels it may be bought through,
 # and the provenance evidence the manufacturer delivered. Then the counterfeit and tamper
@@ -117,7 +118,60 @@ gaps:
 # the SCRM team's approval, a risk acceptance under RK-1.4, and heightened inspection.
 exceptions: []
 
-# GV-3.4.2: inspections. A receipt or return from service is recorded the day it happens.
+# GV-3.4.3. The standing rescan of fielded hardware, under CCSD tailoring action 4. It
+# runs on a fixed cadence, whatever receipts and returns happen between, so equipment
+# that never changes custody is still looked at. Every class in service is rescanned
+# within the cadence of its last baseline or rescan. Each rescan checks the same four
+# indicators, and reads each device's running firmware against firmware.yaml. The
+# less-controlled sites go first, and parts that entered through vendor service since
+# the last scan get the closest look. Fleet classes join when the fleet arrives.
+rescan:
+  cadence_days: 365
+  order: [Each operating site, The alternate site, The data center]
+  focus: Parts that entered through vendor service, repair, or the depot exchange since the last scan
+  firmware: Each device's running version is read and compared with its verified record in firmware.yaml
+  results_in: The device inventory in Jira Service Management Assets, as an inspection on each device's record
+
+# GV-3.4.5. How each component class is disposed of when it is retired, or replaced for a
+# supply chain reason. decommissioning names the class's entry in
+# infra/inventory/decommissioning.yaml, which names the media types and so the media
+# sanitization methods in tools/media/media.yaml. physical says what happens to the rest
+# of the component, so nobody can recover it for resale, for counterfeit reintroduction,
+# or for the intelligence value of its design and configuration. Every class is CUI, and
+# a class that held CCSD row 13 key material is zeroized before it is destroyed.
+disposal:
+  never: [Resale, Return to the vendor for credit, Donation, Recycling before destruction]
+  certificate: The certificate of sanitization or destruction, signed by a performer and a different verifier, attached to the asset's Assets record
+  classes:
+    hsm: { decommissioning: hsm, physical: Destroyed through the manufacturer's witnessed destruction process after zeroization }
+    hub-firewalls: { decommissioning: datacenter-server, physical: Chassis and boards crushed on site after the drives are removed }
+    fabric: { decommissioning: datacenter-server, physical: Chassis and boards crushed on site after the drives are removed }
+    time-servers: { decommissioning: datacenter-server, physical: Chassis and boards crushed on site }
+    object-store: { decommissioning: datacenter-server, physical: Chassis and boards crushed on site after the drives are removed }
+    rf-sensors: { decommissioning: datacenter-server, physical: Boards crushed on site }
+    security-keys: { decommissioning: none, physical: Shredded on site, since a key holds no media KESTREL can sanitize }
+    identity-servers: { decommissioning: datacenter-server, physical: Chassis and boards crushed on site after the drives are removed }
+    backup-repositories: { decommissioning: datacenter-server, physical: Chassis and boards crushed on site after the drives are removed }
+    ground-control-stations: { decommissioning: ground-station, physical: Boards and enclosure destroyed on site after the crypto module is zeroized }
+    aircraft: { decommissioning: aircraft, physical: Avionics boards destroyed on site, and the airframe returned only to the manufacturer's depot under a demilitarization record }
+    payload-a: { decommissioning: none, physical: Sensor electronics destroyed on site after the vendor's zeroization procedure }
+    payload-b: { decommissioning: none, physical: Sensor electronics destroyed on site after the vendor's zeroization procedure }
+
+# GV-3.4.5. Each disposal. A suspect counterfeit is kept as evidence until GIDEP and its
+# source close the report, and only then destroyed. A disposal looks like this:
+#   - id: DISP-2029-001
+#     class: hub-firewalls
+#     asset: the Assets key of the retired unit
+#     reason: retired             # retired, supply-chain replacement, or suspect counterfeit
+#     sanitized: certificate ID, for a class with media
+#     destroyed: certificate ID
+#     performed_by: a named person
+#     verified_by: a different named person
+#     date: 2029-02-01
+#     gidep_closed: 2029-01-20    # for a suspect counterfeit only
+disposals: []
+
+# GV-3.4.2 and GV-3.4.3: inspections. A receipt or return from service is recorded the day it happens.
 # The baseline entries record the first inspection of hardware already in service when the
 # requirement took effect, against the same indicators and the manufacturers' records.
 inspections:

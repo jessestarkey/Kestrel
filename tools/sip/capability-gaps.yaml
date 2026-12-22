@@ -104,12 +104,12 @@ gaps:
   - id: G-02
     outcome: AP-3.5
     team: program
-    gap: No penetration test has run against KESTREL, and no testing provider is under contract
+    gap: No penetration test has run against KESTREL. The provider is under contract C28, and the first full test, PT-2029-01, is scheduled for February 2029
     impact: Moderate
     owner: Security Team (ISSM)
     rank: 2
     target: 2029-03-31
-    resourcing: { staff: The ISSM for scoping and the contracting officer for the award, staff_fte: 0.2, tooling: None, licensing: None, one_time_k: 185, recurring_k: 150 }
+    resourcing: { staff: The ISSM for scoping and each owning team for remediation and retests, staff_fte: 0.2, tooling: None, licensing: None, one_time_k: 185, recurring_k: 150 }
   - id: G-03
     outcome: AP-3.2
     team: ml

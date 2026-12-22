@@ -27,6 +27,7 @@ CASES = {
                                                     '        | inputlookup kestrel_feeds where status="configured"\n        | join type=left index sourcetype [| tstats latest(_time) AS last_seen WHERE index=* earliest=-24h'),
     'an operations view without improvement items': ('dashboards/security-operations.yaml', '        | inputlookup kestrel_improvements\n', '        | inputlookup kestrel_sources\n'),
     'a backup view without health checks': ('dashboards/backup-posture.yaml', 'rule_name="Backup health check failed"', 'rule_name="Backup job failed"'),
+    'an identity view without access review completion': ('dashboards/identity-posture.yaml', '| inputlookup kestrel_access_campaigns\n', '| makeresults\n'),
 }
 
 failed = []

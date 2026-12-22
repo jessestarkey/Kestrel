@@ -150,7 +150,7 @@ A supplier moves up a tier when what it can reach grows. The AI/ML Governance Ch
 
 ## 4. Supply Chain Risk Assessment and Dependency Mapping
 
-*Traces to GV-3.3.1 and GV-3.3.2. From Phase 2.*
+*Traces to GV-3.3.1, GV-3.3.2, and GV-3.3.3. From Phase 2.*
 
 **The assessment.** Each year the supply chain lead assesses every Tier 1 supplier and the products KESTREL depends on most. Each source is examined for:
 
@@ -171,6 +171,21 @@ Each finding is scored on the risk charter's scale, from likelihood and impact, 
 - Any of the above one tier below a direct supplier, found from its questionnaire and SBOMs
 
 **Known concentrations.** Microsoft provides the cloud, the Microsoft 365 tenant, Windows, and the foundation model. The aircraft manufacturer is the single source for the aircraft, stations, and launch equipment. Entrust is the single source for the HSMs. Each is recorded in the map with its treatment.
+
+**Countries of concern.** The SCRM team names the foreign adversaries that 15 CFR 791.4 lists: China, Cuba, Iran, North Korea, Russia, and Venezuela. A key part made in one of them is a concentration at whatever tier the map finds it.
+
+**Finding tracking.** *Traces to GV-3.3.3.* Each finding from the assessment or the map is recorded with its owner, its score, the CCSD rows it touches, its treatment path, and its target date. A treatment path is a concrete step, such as qualifying a second source, holding spares, or renegotiating at renewal. A finding closes in one of six ways:
+
+- A supplier fix
+- A qualified second source
+- A compensating control
+- A decision to stop using the supplier
+- A risk carried within its tolerance tier under Section 7
+- An acceptance granted under Risk Acceptance Process (`RK-1.4`)
+
+A finding whose only honest treatment is acceptance goes to that process, and the SCRM team never accepts it alone. A finding rated Moderate or above is also entered in the risk register. A vendor assessment finding stays in the Supplier Register, and the map names it rather than copying it.
+
+**The record.** The assessment, the map, and the finding register are held in [`supply-chain-risk.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/suppliers/supply-chain-risk.yaml), which stands in for their restricted Confluence pages and Jira queue. A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/suppliers/check_supply_chain_risk.py) in the Validate infrastructure workflow fails on four conditions. First, a Tier 1 or mapped supplier goes unassessed. Second, a dependency the business impact analysis names is missing from the map. Third, a concentration the criteria find has no finding. Fourth, a finding passes its target, or is carried outside its tolerance tier.
 
 ---
 
@@ -193,11 +208,13 @@ Each finding is scored on the risk charter's scale, from likelihood and impact, 
 
 The Platform Team inspects data center hardware from Phase 1, and its receiving staff are trained on the indicators. Fleet Operations inspects fleet equipment from Phase 3, after the same training. Hardware already in service when this section took effect received a baseline inspection against the same indicators.
 
-**Rescans.** Under CCSD tailoring action 4, stations and aircraft avionics are rescanned for counterfeit parts each year, at a maintenance window. Parts that entered through vendor service channels since the last scan are the focus.
+**Rescans.** Under CCSD tailoring action 4, fielded hardware is rescanned against the same four indicators each year, whether or not it changed custody. Every class in service is rescanned within a year of its baseline or its last rescan. The rescan starts at the operating sites, then the alternate site, then the data center, since the less-controlled sites carry more risk. Parts that entered through vendor service, repair, or the depot exchange since the last scan get the closest look. Each rescan also reads every device's running firmware and compares it with the device's verified record. Data center hardware is rescanned from Phase 2, at a maintenance window, and stations and aircraft avionics join in Phase 3, when the fleet arrives. Each result is recorded as an inspection on the device's record in Jira Service Management Assets.
 
 **Suspect parts.** A suspect part is quarantined at once and is never installed. The supply chain lead reports it to its source, to GIDEP, to the contracting officer, and to the ISSM.
 
-**Firmware.** Firmware comes only from the manufacturer or its authorized channel. Its signature is verified before it is installed. If it is unsigned, its hash is checked against the manufacturer's published value instead. Each verified version is recorded against its device in Jira Service Management Assets.
+**Firmware.** Firmware comes only from the manufacturer or its authorized channel. Its signature is verified before it is installed. If it is unsigned, its hash is checked against the manufacturer's signed release list instead, with [`verify_firmware.py`](https://github.com/jessestarkey/Kestrel/blob/main/tools/provenance/verify_firmware.py). An image that fails either check is quarantined and reported as a suspect part, and never installed. Each verified version is recorded against its device in Jira Service Management Assets, with its source channel, its method, and who verified it. Fleet models are verified on the spares bench in Phase 2, against the approved firmware CMP Section 4 records for each model. The [firmware record](https://github.com/jessestarkey/Kestrel/blob/main/tools/provenance/firmware.yaml) stands in for those Assets attributes.
+
+**Checks.** The [provenance check](https://github.com/jessestarkey/Kestrel/blob/main/tools/provenance/check.py) in the Validate infrastructure workflow fails on four conditions. First, a class in service has no baseline or rescan within the year. Second, firmware was obtained through a channel its source does not offer. Third, firmware was verified by a method its source's evidence does not call for. Fourth, a fleet model was verified at a version other than its approved one.
 
 ---
 
@@ -214,7 +231,9 @@ Some components are retired from service, or replaced for a supply chain reason.
 | Aircraft avionics and station boards | Keys zeroized and storage wiped, then physically destroyed |
 | A suspect counterfeit part | Kept as evidence until GIDEP and the source close the report, then destroyed. It is never returned for credit. |
 
-Each disposal is recorded in Jira Service Management Assets with its method and a certificate of destruction.
+A component is never resold, returned to a vendor for credit, donated, or recycled before it is destroyed. Its storage is sanitized first, by the media methods in the Media Protection Procedures, through the secure decommissioning record (`DI-2.3`). The rest of the component is then destroyed on site, so its design and configuration cannot be studied and its parts cannot re-enter the supply chain. A performer and a different verifier sign each certificate.
+
+Each disposal is recorded in Jira Service Management Assets with its method and a certificate of destruction. The [sourcing record](https://github.com/jessestarkey/Kestrel/blob/main/tools/provenance/sources.yaml) holds the technique for every component class, and its check fails on a class with no technique or a disposal verified by its own performer. It also fails on a suspect part destroyed before GIDEP closes its report.
 
 ---
 
@@ -247,11 +266,11 @@ Each item below is living data kept where the team works with it.
 
 **Standard Security Clause Library, full text** *(GV-3.2.1)*: Held in Confluence with the contracting officer and program counsel, organized by the clause sets in Section 3. Its index, each contract's sets, and every verification and review are in the [Contract Security Register](Contract-Security-Register).
 
-**Critical Component/Vendor Dependency Map** *(GV-3.3.2, from Phase 2)*: Held in Confluence, with each concentration finding and its treatment.
+**Critical Component/Vendor Dependency Map** *(GV-3.3.2, from Phase 2)*: Held in Confluence, with each concentration finding and its treatment. [`supply-chain-risk.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/suppliers/supply-chain-risk.yaml) stands in for it.
 
 **Vendor Assessment Findings Register and Supply Chain Risk Finding Register** *(GV-3.1.3, GV-3.3.3)*: Held in Jira, and each vendor finding is listed in the [Supplier Register](Supplier-Register). A vendor finding the supplier will not close goes to the steering committee.
 
-**Software/Hardware Supply Chain Risk Assessment, completed report** *(GV-3.3.1, from Phase 2)*: Held in Confluence, updated each year.
+**Software/Hardware Supply Chain Risk Assessment, completed report** *(GV-3.3.1, from Phase 2)*: Held in Confluence, updated each year and within 30 days of a material change. The same file stands in for it.
 
 **Third-Party Application Registry** *(GV-3.1.4)*: Each self-hosted third-party product's record in Jira Service Management Assets, added once its assessment passes and listed in the [Supplier Register](Supplier-Register). It links to the supplier's tier and contract rather than restating them.
 

@@ -1,0 +1,25 @@
+# Identity reports. ID-1.8.3, under AMP Section 4 and infra/identity/hygiene.yaml.
+#
+# The last sign-in report keeps each account's latest successful sign-in at a domain
+# controller or in Entra ID. Each run searches the last day and merges it into the lookup
+# it wrote before, so an account's record outlives any search window. The account hygiene
+# job reads the lookup and the time it was written, and stops if the lookup is stale.
+# Entra ID sign-ins are keyed on the on-premises account name Entra Connect Sync carries,
+# so a synchronized person has one row whichever side they signed in on. Field names are
+# the Windows and Microsoft Cloud Services add-ons' own. The report reads the directory
+# and Entra ID sign-in data Splunk already collects, and adds no source.
+reports:
+  - name: Account last sign-in
+    description: Each account's latest successful sign-in at a domain controller or in Entra ID, merged into the lookup each day, for the account hygiene job's dormancy decisions and the identity posture dashboard. ID-1.8.3.
+    search: >-
+      (index=wineventlog EventCode IN (4624, 4768) Keywords="Audit Success") OR (index=azure Type IN ("SigninLogs", "AADNonInteractiveUserSignInLogs") ResultType=0)
+      | eval account=lower(coalesce(OnPremisesSamAccountName, mvindex(split(UserPrincipalName, "@"), 0), TargetUserName)), via=if(index="azure", "entra", "directory")
+      | where isnotnull(account) AND NOT match(account, "\$$")
+      | stats max(_time) AS last_sign_in latest(via) AS via BY account
+      | inputlookup append=true kestrel_last_sign_in.csv
+      | stats max(last_sign_in) AS last_sign_in latest(via) AS via BY account
+      | eval built=now()
+      | outputlookup kestrel_last_sign_in.csv
+    schedule: "30 6 * * *"
+    earliest: -1d@d
+    latest: "@d"

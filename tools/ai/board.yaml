@@ -188,3 +188,19 @@ policy_decisions:
     present: [chair, pmo-isse, privacy, counsel, ml-lead]
     outcome: approved
     policy: tools/ai/ot-governance.yaml
+
+# The board's decisions on AI supplier tiers and supplier findings, under the charter's
+# Section 6. GV-4.6.1 and GV-4.6.2. Each names the suppliers it tiered and the findings it
+# treated, and accepts nothing: a residual to carry is routed to Risk Acceptance Process.
+# Quorum is the catalog decisions' quorum, and check_vendor_risk.py holds each to the
+# supplier register in tools/ai/vendor-risk.yaml.
+supplier_decisions:
+  # The first tiering, with the treatments for the six findings the technical
+  # assessments escalated.
+  - id: AIRB-2028-005
+    received: DATE-PENDING
+    date: DATE-PENDING
+    present: [chair, pmo-isse, privacy, counsel, ml-lead]
+    outcome: approved
+    suppliers: [AIV-01, AIV-02, AIV-03, AIV-04]
+    findings: [AIVF-001, AIVF-002, AIVF-003, AIVF-004, AIVF-005, AIVF-006]

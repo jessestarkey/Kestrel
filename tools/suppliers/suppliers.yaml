@@ -124,7 +124,7 @@ suppliers:
         state: open
         jira: SCRM-16
         escalated: 2028-03-31
-        decision: The steering committee kept the award, since nothing yet shows a change to the self-hosted product. CyberArk's roadmap, recorded at its 2028-05-12 reassessment, keeps the self-hosted product supported with no interface change announced. The finding stays open as a concentration of firewalls and privileged access under one parent, until the Phase 2 dependency map records its treatment.
+        decision: The steering committee kept the award, since nothing yet shows a change to the self-hosted product. CyberArk's roadmap, recorded at its 2028-05-12 reassessment, keeps the self-hosted product supported with no interface change announced. The finding stays open as a concentration of firewalls and privileged access under one parent. The Phase 2 dependency map records it as a shared-supplier concentration, treated by requiring notice of any change to the self-hosted product at the C07 renewal, under GOV-2028-004.
 
   palo-alto:
     name: Palo Alto Networks

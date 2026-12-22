@@ -180,6 +180,34 @@ def ai_posture():
     return [{'measure': a.strip(), 'value': b.strip()} for a, b in rows]
 
 
+def account_hygiene():
+    """The dormancy thresholds AMP Section 4 sets, from hygiene.yaml. ID-1.8.3 and ID-1.8.5."""
+    d = _y(HERE, '..', 'identity', 'hygiene.yaml')['dormancy']
+    return [{'k': 'dormancy', 'disable_days': d['disable_days'], 'remove_days': d['remove_days'],
+             'stale_after_hours': d['stale_after_hours']}]
+
+
+def identity_reconciliations():
+    """Each duplicate identity candidate and its decision, from hygiene.yaml. ID-1.8.4 and ID-1.8.5."""
+    h = _y(HERE, '..', 'identity', 'hygiene.yaml')
+    return [{'id': r['id'], 'rule': r['rule'], 'found': r['found'], 'decision': r.get('decision') or 'open',
+             'closed': r.get('closed') or ''} for r in h.get('reconciliations') or []]
+
+
+def access_campaigns():
+    """Each access review campaign, its cadence, and its first instance, from access-reviews.yaml. ID-1.9 and ID-1.8.5."""
+    a = _y(HERE, '..', 'identity', 'access-reviews.yaml')
+    return [{'campaign': c['campaign'], 'cadence': c['cadence'], 'reviewer': c['reviewer'], 'run_by': c['run_by'],
+             'first': first(c)} for c in a['campaigns']]
+
+
+def first(c):
+    """A campaign's first instance, or why it has none yet."""
+    if c.get('first'):
+        return c['first']
+    return f"from phase {c['phase']}" if c.get('phase') else 'when its scope is built'
+
+
 def stanza(name, settings):
     return f'[{name}]\n' + ''.join(f'{k} = {v}\n' for k, v in settings.items()) + '\n'
 
@@ -273,6 +301,9 @@ def render_views(places):
         'kestrel_governance_items': (['id', 'kind', 'source', 'owner', 'due', 'status'], governance_items(), {}),
         'kestrel_ai_posture': (['measure', 'value'], ai_posture(), {}),
         'kestrel_investigation_runbooks': (['runbook', 'query_sets', 'macros'], investigation_runbooks(), {}),
+        'kestrel_account_hygiene': (['k', 'disable_days', 'remove_days', 'stale_after_hours'], account_hygiene(), {}),
+        'kestrel_identity_reconciliations': (['id', 'rule', 'found', 'decision', 'closed'], identity_reconciliations(), {}),
+        'kestrel_access_campaigns': (['campaign', 'cadence', 'reviewer', 'run_by', 'first'], access_campaigns(), {}),
     }
     trans = ''
     for name, (cols, rows, opts) in lookups.items():

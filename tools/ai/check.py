@@ -22,7 +22,8 @@ The rules, from the GV-4.1 design and the AI/ML Governance Charter's Section 1:
       was inventoried or switched off.
   (9) Every current use case links each model it names to the version it runs on, and
       nothing else. A first-party version is uncertified or an Assets version record of
-      that model, and a vendor version is unregistered until GV-4.6.3 registers it. Each
+      that model. A vendor model awaiting GV-4.6.3 names any version, and once registered
+      it runs at the version its registration pins. Each
       first-party model's application inventory record lists exactly the current use
       cases that name it, and each vendor model is listed there (GV-4.1.4).
 
@@ -209,7 +210,11 @@ for u in reg['use_cases']:
     if set(links) != set(u.get('models') or []):
         errors.append(f'(9) {u["id"]} links versions for {sorted(links)}, but names models {sorted(u.get("models") or [])}')
     for m, v in links.items():
-        if m in first:
+        if m in first and first[m].get('origin') == 'third-party':
+            # A vendor-hosted model registered under GV-4.6.3 runs at its pinned version.
+            if str(v) != str(first[m].get('version')):
+                errors.append(f'(9) {u["id"]} runs {m} at {v}, but its registration pins {first[m].get("version")}')
+        elif m in first:
             if v != 'uncertified' and not re.fullmatch(re.escape(first[m]['assets']) + r'-v\d+', str(v)):
                 errors.append(f'(9) {u["id"]} runs {m} at {v}, which is neither uncertified nor a version record of {first[m]["assets"]}')
         elif m in vendor:

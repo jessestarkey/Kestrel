@@ -1,0 +1,148 @@
+# KESTREL's AI/ML supplier tiers and supplier finding register. GV-4.6.1 and GV-4.6.2,
+# under the AI/ML Governance Charter's Section 6.
+#
+# Each AI supplier, and each model or dataset KESTREL adopts from one, starts at the tier
+# the SCRM plan's vendor process already gave the supplier, read from the supplier
+# register rather than rated again. The board then raises it for exposures a standard
+# questionnaire does not ask about. The finding register holds each AI supplier or model
+# finding the technical assessments escalate, with the treatment the board decided. The
+# board decides treatment but accepts nothing itself: a residual KESTREL elects to carry
+# is routed to Risk Acceptance Process (RK-1.4), and the finding stays open until that
+# process decides it. check_vendor_risk.py holds this file to the supplier register, the
+# component catalog, the board's decisions, the acceptance register, and the inventory.
+# build.py writes the charter's Section 6 table from it.
+#
+# NOTIONAL: KESTREL is fictional. Decisions, owners' findings, and dates are invented,
+# and every date the board records reads DATE-PENDING.
+
+# GV-4.6.1. The tiers, the starting point, and the rule that raises a tier.
+tiers: [Low, Moderate, High]
+start:
+  supplier_tier: { 1: High, 2: Moderate, 3: Low }
+  # Open source has no supplier to assess, and enters only through the catalog.
+  open_source: Low
+rule: The AI tier is the starting tier raised one step when any AI exposure is present, and never above High
+exposures:
+  training-data: The training corpus is not disclosed or not attested
+  silent-change: The model behind a stable endpoint or release can change without KESTREL's action
+  availability: License terms, retirement, or the provider's discretion can end or restrict use
+  no-supplier: No supplier stands behind the component, so no contract binds its behavior
+  integrity: A delivered artifact could carry a backdoor or a mislabel KESTREL cannot see
+
+suppliers:
+  - id: AIV-01
+    name: Microsoft, for the Azure OpenAI foundation and embedding models
+    supplier: microsoft
+    catalog: [azure-openai-chat, azure-openai-embedding]
+    exposures: [training-data, silent-change, availability]
+    notes: The corpus is not attested. Versions retire on the provider's schedule, and abuse monitoring is an exemption Microsoft grants rather than a setting. If access ends, every LLM use case stops, with no fallback model.
+    starting_tier: High
+    ai_tier: High
+  - id: AIV-02
+    name: The EO/IR and RF payload vendors, for their reference signatures
+    supplier: [payload-vendor-a, payload-vendor-b]
+    catalog: [payload-vendor-reference]
+    exposures: [integrity]
+    notes: Each signature is trusted as the vendor's own measurement, so a wrong label would reach the detection models unseen.
+    starting_tier: High
+    ai_tier: High
+  - id: AIV-03
+    name: The PyTorch project, for the pretrained detection backbone
+    supplier: null
+    catalog: [torchvision-detection-checkpoint]
+    exposures: [training-data, integrity, no-supplier]
+    notes: The backbone was trained on public photographs, and a backbone could carry a backdoor. It enters only through Artifactory after ModelScan.
+    starting_tier: Low
+    ai_tier: Moderate
+  - id: AIV-04
+    name: OpenHands, the coding agent's open-source framework
+    supplier: null
+    catalog: []
+    product: openhands
+    exposures: [no-supplier, silent-change]
+    notes: No supplier stands behind it, and each release can change how the agent behaves. It arrives in Phase 3.
+    starting_tier: Low
+    ai_tier: Moderate
+
+# GV-4.6.2. Each finding names where it came from, its severity on the charter's Section 1
+# scale, the treatment the board decided, its owner, and its target date. It closes on a
+# supplier fix, a compensating control, an accepted residual, or a decision to stop using
+# the supplier or model. An accepted residual names the acceptance it was routed to, and
+# closes only once that acceptance is granted.
+findings:
+  - id: AIVF-001
+    supplier: AIV-01
+    source: { kind: model-selection, ref: "tools/ai/selections.yaml, foundation and embedding residual risks" }
+    finding: The provider discloses nothing about the foundation and embedding models' training corpora
+    likelihood: 2
+    impact: 3
+    severity: Low
+    treatment: accepted residual
+    routed: ACC-2028-006
+    owner: Ingrid Solberg
+    target: 2029-03-31
+    state: open
+  - id: AIVF-002
+    supplier: AIV-01
+    source: { kind: model-selection, ref: "tools/ai/selections.yaml, foundation residual risk" }
+    finding: A provider retirement can force a model change on the provider's schedule
+    likelihood: 3
+    impact: 2
+    severity: Low
+    treatment: compensating control
+    control: Each deployment pins its version with NoAutoUpgrade under the model integrity record, and each retirement date drives the AISP Section 3 re-test well before it
+    owner: Ingrid Solberg
+    target: 2029-03-31
+    state: closed
+    closed: DATE-PENDING
+  - id: AIVF-003
+    supplier: AIV-01
+    source: { kind: dependency-governance, ref: "tools/ai/vendor-apis.yaml, azure-openai terms" }
+    finding: The provider's abuse monitoring exemption is a grant Microsoft can withdraw, after which prompts and responses would be stored
+    likelihood: 1
+    impact: 3
+    severity: Very Low
+    treatment: compensating control
+    control: The ISSM confirms the exemption in writing each year under the vendor API terms, and no CCSD row the API may not receive is ever sent
+    owner: Marcus Oyelaran
+    target: 2029-03-31
+    state: closed
+    closed: DATE-PENDING
+  - id: AIVF-004
+    supplier: AIV-01
+    source: { kind: dependency-governance, ref: "tools/ai/use-cases.yaml, the four use cases on the foundation model" }
+    finding: Every LLM use case stops if access to the foundation model ends, since no fallback model is approved
+    likelihood: 1
+    impact: 3
+    severity: Very Low
+    treatment: compensating control
+    control: Each use case keeps the manual procedure it ran on before the model, and alert triage exercises its fallback before first use
+    owner: Ingrid Solberg
+    target: 2029-03-31
+    state: closed
+    closed: DATE-PENDING
+  - id: AIVF-005
+    supplier: AIV-02
+    source: { kind: label-integrity, ref: "tools/ai/catalog.yaml, payload-vendor-reference label trust" }
+    finding: The vendors' reference signatures are trusted as delivered, so a mislabeled signature would train the detection models unseen
+    likelihood: 2
+    impact: 3
+    severity: Low
+    treatment: supplier fix
+    control: Each vendor states, with its next signed delivery manifest, how each signature was measured and checked, and the Data Team samples each delivery against it
+    owner: Ingrid Solberg
+    target: 2029-06-30
+    state: open
+  - id: AIVF-006
+    supplier: AIV-03
+    source: { kind: model-selection, ref: "tools/ai/selections.yaml, person-detection residual risk" }
+    finding: The detection backbone was trained on public photographs, so its first layers carry features learned from data KESTREL cannot inspect
+    likelihood: 2
+    impact: 2
+    severity: Low
+    treatment: compensating control
+    control: The checkpoint enters only through intake with its digest verified and ModelScan passed, and every derived model passes the AISP Section 3 robustness and backdoor tests before certification
+    owner: Ingrid Solberg
+    target: 2029-03-31
+    state: closed
+    closed: DATE-PENDING

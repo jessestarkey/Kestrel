@@ -92,7 +92,8 @@ else:
 # (5) Scorers trained before they scored.
 since = day(reg['applies_from'])
 for a in acc.values():
-    if day(a['decided']) < since:
+    # A request not yet decided has no decision date to hold the scorer's training to.
+    if not a.get('decided') or day(a['decided']) < since:
         continue
     ok = any(a['scored_by'] in s['attendees'] and fresh(day(s['date']), day(a['decided'])) for s in sessions)
     if not ok:
