@@ -209,7 +209,7 @@ The reviewer approves on that assessed risk, not on the change alone. Every chan
 
 **Emergency changes.** An emergency change is one that cannot wait for the weekly board without leaving an incident uncontained or a mission service down. The incident lead or the Platform Team lead declares it. It runs through CyberArk, with the justification recorded on the change record when it is made. The board reviews it within two business days and confirms it, adjusts it, or reverses it. The emergency record names who declared it and the CyberArk or PIM session used. CyberArk does not reliably require a reason when a session connects, so the session's ID on the record is what ties the two together.
 
-**Citing the record.** PIM asks for a ticket number on every activation. A change cites its CHG record, and incident work cites its IR record. A [Splunk detection](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/detections/change-control.yaml) flags an activation citing neither, and the board reviews the change it served. Jira Service Management's records do not reach Splunk, so the detection checks the citation's form, not that the record exists.
+**Citing the record.** PIM asks for a ticket number on every activation. A change cites its CHG record, and incident work cites its INC record. A [Splunk detection](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/detections/change-control.yaml) flags an activation citing neither, and the board reviews the change it served. Jira Service Management's records do not reach Splunk, so the detection checks the citation's form, not that the record exists.
 
 ---
 

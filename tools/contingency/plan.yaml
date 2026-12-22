@@ -96,7 +96,7 @@ disclosure:
     - recipient: A partner nation
       may_share: That a release is delayed, and when it is expected
       handling: CUI, cleared for release
-      released_by: Program manager
+      released_by: Program manager, or the chief engineer if the program manager cannot be reached
       through: The foreign disclosure officer, first
     - recipient: The parent organization or another agency giving mutual aid
       may_share: The services down, the sites affected, and the help asked for

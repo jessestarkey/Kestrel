@@ -87,5 +87,5 @@ board:
 # neither. DI-2.2.5.
 privileged_citation:
   pim_ticket_required: true
-  incident_record_id: 'IR-\d{4}-\d{4}'
+  incident_record_id: 'INC-\d{4}-\d{4}'
   detection: Privileged activation cites no change or incident record

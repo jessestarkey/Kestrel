@@ -22,9 +22,9 @@ def report(rid, refs, **drop):
 
 
 INCIDENTS = [
-    {'key': 'INC-101', 'indicators': ['203.0.113.7'], 'cves': [], 'techniques': []},
-    {'key': 'INC-102', 'indicators': [], 'cves': ['CVE-2028-10001'], 'techniques': ['T1078']},
-    {'key': 'INC-103', 'indicators': ['198.51.100.9'], 'cves': [], 'techniques': []},
+    {'key': 'INC-2099-0101', 'indicators': ['203.0.113.7'], 'cves': [], 'techniques': []},
+    {'key': 'INC-2099-0102', 'indicators': [], 'cves': ['CVE-2028-10001'], 'techniques': ['T1078']},
+    {'key': 'INC-2099-0103', 'indicators': ['198.51.100.9'], 'cves': [], 'techniques': []},
 ]
 bundle = {'type': 'bundle', 'objects': [IND, VUL, TTP,
                                         report('report--a', ['indicator--1']),
@@ -33,8 +33,8 @@ bundle = {'type': 'bundle', 'objects': [IND, VUL, TTP,
                                         report('report--d', ['indicator--1'], published=True)]}
 got = {r['advisory']: r for r in route(bundle, INCIDENTS)}
 checks = {
-    'an indicator match lands on its incident only': [h['incident'] for h in got['report--a'].get('comment_on', [])] == ['INC-101'],
-    'a CVE and technique match name both reasons': got['report--b'].get('comment_on') == [{'incident': 'INC-102', 'matched_on': ['cves', 'techniques']}],
+    'an indicator match lands on its incident only': [h['incident'] for h in got['report--a'].get('comment_on', [])] == ['INC-2099-0101'],
+    'a CVE and technique match name both reasons': got['report--b'].get('comment_on') == [{'incident': 'INC-2099-0102', 'matched_on': ['cves', 'techniques']}],
     'an advisory matching nothing goes to the queue': got['report--c'].get('queue') and 'no open incident' in got['report--c']['reason'],
     'a malformed report goes to the queue with its reason': got['report--d'].get('queue') and 'published' in got['report--d']['reason'],
     'no advisory is dropped': set(got) == {'report--a', 'report--b', 'report--c', 'report--d'},

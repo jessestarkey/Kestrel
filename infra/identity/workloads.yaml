@@ -454,6 +454,78 @@ service_accounts:
     - { name: svc-assets-defender, application: jira, secret: assets-defender-token, purpose: Discovery writes on-premises servers and workstations from the Defender for Endpoint device inventory into the KESTREL Inventory schema }
     - { name: svc-assets-apic, application: jira, secret: assets-apic-token, purpose: Discovery writes data center fabric endpoints from the APIC into the KESTREL Inventory schema }
 
+# Identities of on-premises services that sign in to a cloud or application API, which are
+# neither cloud workload identities nor directory service accounts. Today these are the
+# identities Splunk SOAR's containment playbooks call each platform with, whose grants
+# infra/splunk/playbooks.yaml holds under the key named in grants. RS-3.1.1 and RS-3.2.2,
+# entered under CCB-2027-155. They share this inventory so Non-Person Entity Account
+# Recertification reviews them with the rest, from the first campaign after entered.
+#   kind        app-registration, arc-managed-identity, or application-local
+#   credential  what the identity signs in with, where it is held, and how often it changes
+# The identity guard refuses every identity marked soar, so no playbook can suspend the
+# identities the playbooks run as.
+application_identities:
+  - name: KESTREL SOAR Identity Containment
+    soar: true
+    kind: app-registration
+    owner: Security Team
+    grants: entra
+    purpose: Revokes sessions, strips administrative group memberships, and suspends the workload and agent identities it owns
+    credential: { kind: certificate, profile: service-account, held_in: "Splunk SOAR's asset configuration", rotation: Keyfactor renewal }
+    entered: DATE-PENDING
+  - name: KESTREL SOAR Endpoint Containment
+    soar: true
+    kind: app-registration
+    owner: Security Team
+    grants: defender-xdr
+    purpose: Isolates hosts through Defender for Endpoint's API, under the endpoint response baseline
+    credential: { kind: certificate, profile: service-account, held_in: "Splunk SOAR's asset configuration", rotation: Keyfactor renewal }
+    entered: DATE-PENDING
+  - name: KESTREL SOAR Cloud Response
+    soar: true
+    kind: arc-managed-identity
+    owner: Security Team
+    grants: azure
+    purpose: Updates Defender for Cloud alerts and snapshots disks into the evidence subscription
+    credential: { kind: none, held_in: "The SOAR server's Azure Arc agent, which obtains its own tokens", rotation: none needed }
+    entered: DATE-PENDING
+  - name: KESTREL SOAR Account Containment
+    soar: true
+    kind: application-local
+    application: Ansible Automation Platform
+    owner: Security Team
+    grants: aap
+    purpose: Launches the contain-account job template and no other
+    credential: { kind: token, held_in: "Splunk SOAR's asset configuration", rotation_days: 90 }
+    entered: DATE-PENDING
+  - name: KESTREL SOAR Service Desk
+    soar: true
+    kind: application-local
+    application: Jira Service Management
+    owner: Security Team
+    grants: jira
+    purpose: Writes each playbook step to the incident record in the Security Incidents and Security Triage queues
+    credential: { kind: token, held_in: "Splunk SOAR's asset configuration", rotation_days: 90 }
+    entered: DATE-PENDING
+  - name: KESTREL SOAR Quarantine
+    soar: true
+    kind: application-local
+    application: Panorama
+    owner: Security Team
+    grants: panorama
+    purpose: Adds and removes addresses in the quarantine dynamic address group by tag
+    credential: { kind: token, held_in: "Splunk SOAR's asset configuration", rotation_days: 90 }
+    entered: DATE-PENDING
+  - name: KESTREL SOAR Recovery Watch
+    soar: true
+    kind: application-local
+    application: Splunk Enterprise Security
+    owner: Security Team
+    grants: splunk
+    purpose: Writes recovery watch events and the incident's indicators to local threat intelligence
+    credential: { kind: token, held_in: "Splunk SOAR's asset configuration", rotation_days: 90 }
+    entered: DATE-PENDING
+
 # How every KESTREL service proves itself and authenticates its callers. ID-3.4.1 to
 # ID-3.4.3, under AMP Section 2.
 #

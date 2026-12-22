@@ -11,7 +11,8 @@ The rules, from the SADD's ID-3.1 and ID-3.2 designs and AMP Sections 4 and 6:
   (3) Recertification runs at least every 184 days, and every team owning an entity has
       a named attester. The latest record covers every entity in the inventory, each with
       its team's attester and a keep or disable decision, and no disabled entity is
-      still in the inventory. With no record yet, the demo clock has not passed the first
+      still in the inventory. An application identity entered after the latest record
+      closed is due at the next campaign instead. With no record yet, the demo clock has not passed the first
       due date, and a record falls due one cadence after the last.
   (4) Every stored-credential kind is eliminated, denied, or vaulted. An eliminated one's
       setting is in its root, every storage account in the landing zone turns shared key
@@ -78,6 +79,14 @@ entities.update({a['name']: a['owner'] for a in inv['service_accounts']['account
 owner_of_app = {s['name']: s['owner'] for s in secrets['secrets']}
 for a in inv['service_accounts'].get('application_accounts', []):
     entities[a['name']] = owner_of_app.get(a['secret'], 'unknown')
+# Application identities, such as SOAR's. A placeholder entry date counts as the clock's.
+entered = {}
+for a in inv.get('application_identities') or []:
+    entities[a['name']] = a.get('owner', 'unknown')
+    try:
+        entered[a['name']] = dt.date.fromisoformat(str(a.get('entered')))
+    except ValueError:
+        entered[a['name']] = clock
 for team in sorted(set(entities.values()) - set(k for k, v in rc['attesters'].items() if v)):
     errors.append(f'{team}: owns a non-person entity but has no named attester')
 records = sorted(p for p in glob.glob(os.path.join(ROOT, rc['records'], '*.yaml')) if re.fullmatch(r'\d{4}-H[12]\.yaml', os.path.basename(p)))
@@ -91,6 +100,8 @@ else:
         errors.append(f"the last recertification closed {when}, more than {rc['cadence_days']} days ago")
     seen = {e['entity']: e for e in rec['entities']}
     for n in sorted(set(entities) - set(seen)):
+        if n in entered and entered[n] > when:
+            continue
         errors.append(f'{n}: not recertified in {os.path.basename(records[-1])}')
     for n, e in seen.items():
         if e.get('decision') not in ('keep', 'disable'):

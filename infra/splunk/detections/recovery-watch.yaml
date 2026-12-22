@@ -1,0 +1,44 @@
+# Heightened monitoring after an incident. RS-3.6.2, under infra/response/recovery.yaml.
+#
+# When a recovered system returns to service, the PB-RECOVERY-WATCH playbook writes one
+# recovery_watch event per host and account with the incident, the watch's end, and the
+# incident's indicators, and adds those indicators to Enterprise Security's local threat
+# intelligence. Enterprise Security's own threat activity search then alerts on any
+# indicator anywhere. These detections add what that search does not: activity on a
+# watched entity that would pass unremarked on any other host, and a watch that lapses
+# with no decision. A stand-down is a recovery_watch event with status=stood_down, which
+# the playbook writes when the incident lead records the decision.
+detections:
+  - name: Persistence activity on a system under recovery watch
+    description: A host or account under the 30-day recovery watch created a service or scheduled task, added an account, or had an administrator sign in. Each is routine elsewhere, but on a recovered system it may be the adversary returning. The analyst checks it against the incident's record, and a confirmed return reopens the original incident rather than opening a new one. RS-3.6.2.
+    search: >-
+      (index=wineventlog OR index=os) EventCode IN (4697, 4698, 4702, 4720, 4732, 7045, 4672)
+      [search index=app sourcetype="kestrel:app" event=recovery_watch earliest=-35d
+       | stats latest(status) AS status latest(until) AS until BY entity
+       | where status="watching" AND until > now()
+       | eval host=entity
+       | fields host]
+      | stats count AS events values(EventCode) AS codes latest(_time) AS last_seen BY host
+    severity: high
+    security_domain: endpoint
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [host]
+    drilldown:
+      name: The host's events and its watch entry
+      search: ((index=wineventlog OR index=os) host="$host$") OR (index=app sourcetype="kestrel:app" event=recovery_watch entity="$host$") earliest=-24h
+
+  - name: Recovery watch ended without a stand-down decision
+    description: A recovery watch passed its end date and the incident lead recorded no decision to return monitoring to baseline. The watch stays in force until the decision is recorded on the incident record, so monitoring never drifts back by default. RS-3.6.2.
+    search: >-
+      index=app sourcetype="kestrel:app" event=recovery_watch earliest=-60d
+      | stats latest(status) AS status latest(until) AS until values(incident) AS incident BY entity
+      | where status="watching" AND until < now()
+    severity: medium
+    security_domain: audit
+    schedule: "0 6 * * *"
+    earliest: -60d
+    suppress_fields: [entity]
+    drilldown:
+      name: The watch entries for the entity
+      search: index=app sourcetype="kestrel:app" event=recovery_watch entity="$entity$" earliest=-60d

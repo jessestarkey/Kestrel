@@ -1,0 +1,125 @@
+# Contingency plan exercises: the yearly full-scale failover, the half-yearly tabletop,
+# and every finding either one exposes. RC-3.3.1 to RC-3.3.3, under the CP's Section 5.
+#
+# The full-scale exercise fails the mission-critical systems over to the alternate site
+# and the US Gov Arizona recovery spokes, runs the mission from there, and fails back. It
+# cannot run until the Arizona rebuild prerequisites exist, which POAM-2028-002 builds, so
+# its first cycle is planned after that item's completion date. The tabletop needs no
+# live system, so it runs now and every half year after. Each finding is logged against
+# the CP section, procedure, architecture element, or objective responsible for it, with
+# an owner and a due date before that exercise's next cycle. Findings stay separate from
+# the IRP's improvement register, since they feed this plan and its owner.
+# check_exercises.py holds this file to the CP, the alternate site register, the backup
+# coverage baseline, the business impact analysis, and the POA&M.
+#
+# NOTIONAL: KESTREL is fictional. The tabletop's scenario, decisions, and findings are
+# invented to show what a completed tabletop records.
+
+owner: Platform Team
+coordinated_with: [ISSM, for the IRP's handoff, The CSSP, The parent organization's facility manager, Microsoft, The circuit carriers, Fleet Operations' operations lead]
+
+# RC-3.3.1. The full-scale failover exercise, as a plan until its first cycle runs.
+full_scale:
+  cadence: Periodic (Annual)
+  status: planned
+  # The Arizona rebuild prerequisites must exist first. The spoke rebuild in the item's
+  # third milestone is a component rehearsal that satisfies the IATT's condition C2, and
+  # does not count as this exercise.
+  prerequisite: POAM-2028-002
+  rehearsal: "POAM-2028-002's third milestone, which rebuilds one spoke in US Gov Arizona"
+  window: { start: 2029-05-14, end: 2029-05-17 }
+  cycle_due: 2029-06-30
+  run_from: The alternate site, from its privileged access workstations, with the people who would staff it in a real activation
+  # What fails over. Every staged system at the alternate site, and the cloud's 4-hour
+  # services in the Arizona recovery spokes.
+  scope:
+    alternate_site: [Identity provider and directory, Data center DNS, PKI and HSMs, Backup key manager, Privileged access platform, Firewall rule base, Backup repository]
+    arizona: [The source repository and its runners, One mission team's prod spoke, rebuilt by OpenTofu, The Platform Prod spoke's vault and registry]
+    # Control systems and the fleet take part only in simulation or discussion.
+    simulated: [The ground control stations, on the simulator, The operating sites' admission control, in discussion]
+  participants: [Platform Team, The Tier 0 administrators, IT Operations, Security Team, with the IRP's incident lead role, The CSSP, The alternate site's facility manager, Microsoft, The circuit carriers, Fleet Operations, on the simulator]
+  operate_hours: 8
+  failback: true
+  # Success, measured per system and recorded in infra/backup/objective-validation.yaml.
+  success:
+    - Every system at the 4-hour objective is in service within 4 hours of activation, with no more than 15 minutes of data lost
+    - Every system at the 24-hour objective in scope is in service within 24 hours, with no more than 24 hours of data lost
+    - The mission runs from the alternate site for the full operating period, including one planned sortie on the simulator
+    - Failback returns every system to the data center with no data lost from the operating period
+    - Staff enter the site, sign in at its workstations, and find every license and image they need without help from the data center
+  measurements_to: infra/backup/objective-validation.yaml
+
+# RC-3.3.2. The half-yearly tabletop, against the CP itself, without failing over any
+# live system. Each walks activation authority, recovery order, and the handoffs between
+# roles, and records every decision the group could not reach as a finding.
+tabletop:
+  cadence: Periodic (Semi-Annual)
+  facilitator: The ISSM, who holds no contingency role, so the facilitator is never also deciding
+  tests: [activation authority, recovery order, handoffs]
+  next_due: [2029-06-30, 2029-12-31]
+  records:
+    - id: TT-2028-H2
+      held: DATE-PENDING
+      facilitator: Marcus Oyelaran
+      participants: [Dana Whitfield, program manager, Ruth Castellanos, chief engineer, Owen Pritchard, Tier 0 recovery, Lena Marsh, Tier 0 recovery, The Platform Team lead, recovery coordinator, The IT Operations lead, Priya Raman, ISSO for the IRP handoff, The CSSP's operations lead, Fleet Operations' operations lead, The alternate site's facility manager, by phone]
+      scenario: >-
+        Notional. At 02:10 on a weekday, ransomware encrypts the data center's virtualization
+        hosts while one aircraft is airborne. The IRP's incident lead contains it by isolating
+        the data center, which is fallback trigger FB-T4. The directory's standby at the
+        alternate site has replicated for six hours since the earliest confirmed activity.
+      injects:
+        - The program manager is on a flight and cannot be reached for three hours
+        - The alternate site's standby directory shows the attacker's new account
+        - A partner nation asks at 08:00 when its daily release will arrive
+        - The printed call tree at the alternate site lists an IT Operations lead who left in October
+      decisions_reached:
+        - The chief engineer activated the alternate site as the roster's backup authority, and the program manager confirmed on landing
+        - Fleet Operations moved the airborne aircraft's station to station-only operation at once, under the CP's Section 5
+      findings: [F-2028-H2-01, F-2028-H2-02, F-2028-H2-03, F-2028-H2-04, F-2028-H2-05]
+
+# RC-3.3.3. Every defect either exercise exposed. target says what it is logged against:
+#   cp-section  a CP section, fixed by revising the plan
+#   procedure   a written procedure or the printed roster
+#   architecture  a design or build element, carried by the POA&M item named in poam
+#   objective   a missed objective, carried as a gap in objective-validation.yaml
+# Each is due before its exercise's next cycle, and closes with what changed.
+findings:
+  - id: F-2028-H2-01
+    exercise: TT-2028-H2
+    finding: "The group could not agree whether the recovery coordinator may start the standby directory before the IRP's incident lead clears it, when the standby may hold the adversary's changes"
+    target: { kind: cp-section, ref: "3. Recovery Objectives and Restoration Priorities" }
+    owner: Platform Team lead
+    due: 2029-04-30
+    status: closed
+    closed_by: "The CP's Section 3 now makes every restore, standbys included, wait for the IRP's clean-state gate"
+    marker: "no restore of a system starts until the IRP's clean-state gate approves its source"
+  - id: F-2028-H2-02
+    exercise: TT-2028-H2
+    finding: "Nobody could say who may tell a partner nation of a delayed release when the program manager cannot be reached"
+    target: { kind: cp-section, ref: "7. Coordination with Related Plans and Information Sharing" }
+    owner: Program manager
+    due: 2029-04-30
+    status: closed
+    closed_by: "The CP's Section 7 now names the chief engineer as the backup releasing authority for a partner delay notice"
+    marker: "or the chief engineer if the program manager cannot be reached"
+  - id: F-2028-H2-03
+    exercise: TT-2028-H2
+    finding: "The CSSP asked to monitor the alternate site before the directory returned, while the restoration order puts Splunk fifth, and the group did not settle which comes first"
+    target: { kind: cp-section, ref: "3. Recovery Objectives and Restoration Priorities" }
+    owner: Platform Team lead, with the ISSM
+    due: 2029-05-31
+    status: open
+  - id: F-2028-H2-04
+    exercise: TT-2028-H2
+    finding: "The printed call tree at the alternate site was out of date, so the recovery coordinator paged a departed lead"
+    target: { kind: procedure, ref: The printed roster's quarterly update in tools/contingency/plan.yaml }
+    owner: Platform Team lead
+    due: 2029-03-31
+    status: open
+  - id: F-2028-H2-05
+    exercise: TT-2028-H2
+    finding: "The cloud's 4-hour services could not be walked past the repository restore, since the Arizona rebuild prerequisites do not exist yet"
+    target: { kind: architecture, ref: The US Gov Arizona rebuild prerequisites, poam: POAM-2028-002 }
+    owner: Platform Team
+    due: 2029-03-31
+    status: open

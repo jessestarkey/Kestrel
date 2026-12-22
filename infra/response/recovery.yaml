@@ -1,0 +1,65 @@
+# Recovery and return-to-operations validation. RS-3.6.1 and RS-3.6.2, under IRP
+# Section 5 and the Contingency Plan's Section 3.
+#
+# The Contingency Plan restores, and this register decides first what it may restore
+# from. The clean-state gate approves one source per system before any restore of it
+# begins, so the two never run in parallel. Once the system returns to service it stays
+# under a recovery watch until the incident lead records the decision to end it.
+# restore_gate.py makes the gate's decision, and check_recovery.py holds this file to the
+# backup coverage baseline, the playbooks, the detections, and the two plans.
+
+# RS-3.6.1. The gate.
+gate:
+  decided_by: The incident lead
+  recorded_on: The incident record, before the Contingency Plan's restoration of the system begins
+  # A source qualifies only when both hold. The margin covers uncertainty in the earliest
+  # confirmed activity, since the first evidence is rarely the first act.
+  margin_hours: 24
+  rules:
+    - The source was created before the earliest confirmed adversary activity, less the margin
+    - The source passed a scan for the incident's indicators, and none of the artifacts eradication removed is in it
+  # How each kind of source is scanned. The scan reads the source before it is restored.
+  sources:
+    veeam: { what: Veeam restore points, scan: "Veeam Secure Restore, with the antivirus scan and YARA rules built from the incident's file indicators" }
+    azure-backup: { what: Azure Backup recovery points, scan: "Restored first to the isolated restore network, then scanned by Defender for Endpoint before any production route opens" }
+    artifactory: { what: Signed releases and model versions in Artifactory, scan: "Signature verification, and the digest checked against the incident's indicators and the withdrawn versions list" }
+    golden-image: { what: Packer golden images, scan: "The image's build date and signature, and the image rebuilt from source if either fails" }
+    opentofu: { what: OpenTofu roots in the source repository, scan: "The root's commit is a reviewed merge to the default branch, older than the activity or reviewed again" }
+  # With no qualifying source, the system is rebuilt rather than restored.
+  no_clean_source: Rebuild from the Packer golden image or the OpenTofu root, then restore only data, each data set checked against the incident's indicators
+  # The CP's restoration order runs unchanged. The gate decides only which source each
+  # step restores from.
+  cp_section: "3. Recovery Objectives and Restoration Priorities"
+
+# How far back the backups reach, against how long an adversary plausibly goes unseen. A
+# system whose deepest copy is shallower than this cannot always offer a clean source, so
+# it is listed with its answer and raised against the backup coverage baseline at its
+# next review.
+dwell:
+  plausible_days: 90
+  raised_to: The backup coverage baseline's annual review, RC-1.1.3, due 2029-09-30
+  shallow:
+    - { system: Documentation platform, answer: "Rebuilt from its OpenTofu root, with pages restored from the shared home's 1-year locked copy" }
+    - { system: Vulnerability monitor, answer: "Rebuilt from its OpenTofu root, and its findings rebuilt by the next scan of every asset" }
+    - { system: Vulnerability scanners, answer: "Rebuilt from the golden image, since a scanner holds no data the next scan does not recreate" }
+    - { system: IT/OT staging servers, answer: "Rebuilt from the golden image, with staged files fetched again from their sources" }
+    - { system: Mission team applications and databases, answer: "Applications redeployed from signed releases, and data restored from the newest point that passes the indicator scan, reviewed by the owning team" }
+    - { system: Training and experimentation, answer: "Rebuilt from code, with experiments rerun from registered dataset snapshots" }
+    - { system: Dev/test spokes, answer: "Rebuilt from their OpenTofu roots, since dev/test holds nothing not in the source repository" }
+
+# RS-3.6.2. The watch.
+watch:
+  days: 30
+  playbook: PB-RECOVERY-WATCH
+  # What the watch covers: every host and account of the recovered systems, and the
+  # network paths they use, by the incident's indicators.
+  covers: [The recovered systems' hosts, The accounts the incident touched, The incident's network indicators]
+  indicators_to: Enterprise Security local threat intelligence, for the watch period
+  # Indicators worth keeping beyond the watch are vetted and handed to indicator feed
+  # management through the existing tool.
+  durable_indicators_to: tools/risk/indicators.py
+  detections:
+    - Persistence activity on a system under recovery watch
+    - Recovery watch ended without a stand-down decision
+  stand_down: The incident lead records the decision to return monitoring to baseline on the incident record, and the playbook writes it to the watch
+  reinfection: A confirmed return inside the window reopens the original incident, rather than opening a new one

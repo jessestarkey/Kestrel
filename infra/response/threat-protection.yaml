@@ -80,11 +80,35 @@ actions:
     how: The Panorama quarantine playbook, tagging the workload's address into the quarantine group
     runs: soar-approval
     irp_row: Move a cloud workload into a Panorama quarantine policy
+  # RS-3.2.2. Active Directory is the source of authority for every synchronized account,
+  # so the account is disabled there and Entra Connect Sync carries the change to Entra ID.
   account-disable:
-    does: Disable a person's account and revoke its sessions
-    how: Entra ID's account disable and sign-in session revocation, through the containment playbook
+    does: Disable a person's account, or every account of a person found to pose a significant risk
+    how: The contain-account.yml job template in Ansible Automation Platform, launched by the containment playbook
     runs: soar-approval
-    irp_row: Disable an account and revoke its sessions in Entra ID and Defender XDR
+    irp_row: Disable an account in Active Directory and revoke its Entra ID sessions
+  session-revoke:
+    does: Revoke the account's Entra ID sessions and refresh tokens, so every application asks it to sign in again
+    how: Microsoft Graph revokeSignInSessions, through the containment playbook
+    runs: soar-approval
+    irp_row: Disable an account in Active Directory and revoke its Entra ID sessions
+  privilege-strip:
+    does: Remove the account's eligible and active memberships of every administrative group, so no role is left to activate
+    how: Microsoft Graph PIM for Groups schedule requests with action adminRemove, through the containment playbook
+    runs: soar-approval
+    irp_row: Remove an account's eligible and active administrative group memberships
+  account-reinstate:
+    does: Re-enable an account the containment disabled, once the incident lead releases it, without restoring any privilege
+    how: The contain-account.yml job template in Ansible Automation Platform, in reinstate mode
+    runs: soar-approval
+    irp_row: Re-enable a contained account after the incident lead releases it
+  # RS-3.6.2. Writes the recovered systems and accounts to the recovery watch and
+  # promotes the incident's indicators to local threat intelligence. Changes no system.
+  recovery-watch:
+    does: Place a recovered system's hosts and accounts under the 30-day recovery watch with the incident's indicators
+    how: The recovery watch playbook, writing recovery_watch events and Enterprise Security local threat intelligence
+    runs: soar-unattended
+    irp_row: Enrich an alert, open a ticket, or send a notification
   identity-suspend:
     does: Suspend a workload or AI agent identity, so it can obtain no new token
     how: Disable the service principal, through the containment playbook

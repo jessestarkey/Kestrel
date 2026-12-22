@@ -34,7 +34,11 @@ actions:
   dfc-alert-state: { platform: azure, irp_row: "Enrich an alert, open a ticket, or send a notification" }
   disk-snapshot: { platform: azure, irp_row: "Enrich an alert, open a ticket, or send a notification" }
   workload-quarantine: { platform: panorama, irp_row: Move a cloud workload into a Panorama quarantine policy, guard: infra/response/workload_guard.py }
-  account-disable: { platform: entra, irp_row: Disable an account and revoke its sessions in Entra ID and Defender XDR, guard: infra/response/identity_guard.py }
+  account-disable: { platform: aap, irp_row: Disable an account in Active Directory and revoke its Entra ID sessions, guard: infra/response/identity_guard.py }
+  session-revoke: { platform: entra, irp_row: Disable an account in Active Directory and revoke its Entra ID sessions, guard: infra/response/identity_guard.py }
+  privilege-strip: { platform: entra, irp_row: "Remove an account's eligible and active administrative group memberships", guard: infra/response/identity_guard.py }
+  account-reinstate: { platform: aap, irp_row: Re-enable a contained account after the incident lead releases it, guard: infra/response/identity_guard.py }
+  recovery-watch: { platform: splunk, irp_row: "Enrich an alert, open a ticket, or send a notification" }
   identity-suspend: { platform: entra, irp_row: Suspend a workload or AI agent identity, guard: infra/response/identity_guard.py }
   host-isolate: { platform: defender-xdr, irp_row: [Isolate a host outside production with Defender XDR, Isolate a production host with Defender XDR], guard: infra/endpoint/isolation_guard.py }
 
@@ -43,25 +47,43 @@ actions:
 # account, a Tier 0 object, or a fleet system.
 identities:
   jira:
-    holder: "The Splunk SOAR Jira app's asset, with a Jira Service Management account local to the service desk"
+    holder: "KESTREL SOAR Service Desk, a Jira Service Management account local to the service desk, held in the Splunk SOAR Jira app's asset"
     may: Create, update, and comment on requests in the Security Incidents and Security Triage queues
     left_out: [Jira administration, other projects and queues, Assets schema changes]
   azure:
-    holder: A managed identity on the SOAR server, from the data center's Azure Arc enrollment
+    holder: KESTREL SOAR Cloud Response, a managed identity on the SOAR server from the data center's Azure Arc enrollment
     may: Read and update Defender for Cloud alerts, and create snapshots in the evidence subscription
     roles: [Security Admin on the hub and every spoke, Disk Snapshot Contributor on the evidence resource group]
     left_out: [Contributor, Owner, User Access Administrator]
   panorama:
-    holder: A Panorama administrator account for SOAR, under an admin role profile
+    holder: KESTREL SOAR Quarantine, a Panorama administrator account under an admin role profile
     may: Add and remove an address in the quarantine dynamic address group by tag, through the XML API
     left_out: [Commit or push of any policy, rule edits, device configuration]
   entra:
     holder: KESTREL SOAR Identity Containment, an application registration
-    permissions: [User.Read.All, User.EnableDisableAccount.All, User.RevokeSessions.All, Application.ReadWrite.OwnedBy]
+    permissions: [User.Read.All, User.RevokeSessions.All, Application.ReadWrite.OwnedBy, PrivilegedEligibilitySchedule.Remove.AzureADGroup, PrivilegedAssignmentSchedule.Remove.AzureADGroup]
     # Application.ReadWrite.OwnedBy reaches only the service principals this app owns, so
     # only workload and agent identities made suspendable by naming it as owner can be
-    # suspended. Tier 0 identities are never given that owner.
-    left_out: [User.ReadWrite.All, Application.ReadWrite.All, Directory.ReadWrite.All, Policy.ReadWrite.ConditionalAccess, RoleManagement.ReadWrite.Directory]
+    # suspended. Tier 0 identities are never given that owner. The two Remove permissions
+    # delete PIM for Groups schedules and cannot create one, so the identity can strip an
+    # administrative membership but never grant one. RS-3.2.2.
+    # User.EnableDisableAccount.All is left out because every person account is
+    # synchronized from Active Directory, which is its source of authority.
+    left_out: [User.ReadWrite.All, User.EnableDisableAccount.All, Application.ReadWrite.All, Directory.ReadWrite.All, Policy.ReadWrite.ConditionalAccess, RoleManagement.ReadWrite.Directory, PrivilegedEligibilitySchedule.ReadWrite.AzureADGroup, PrivilegedAssignmentSchedule.ReadWrite.AzureADGroup]
+  # RS-3.2.2. The account disable runs in Active Directory through a job template, so SOAR
+  # holds no directory credential. The job runs under the Ansible Automation Platform's
+  # own directory credential, as the personnel sync does.
+  aap:
+    holder: KESTREL SOAR Account Containment, an Ansible Automation Platform local account
+    may: Launch the contain-account job template, with its survey limited to the account, the scope, the mode, and the incident record
+    roles: [Execute on the contain-account job template]
+    left_out: [System Administrator, Job template Admin, Credential Use, Inventory Admin, Execute on any other job template]
+  # RS-3.6.2. The recovery watch writes events and local threat intelligence in Splunk.
+  splunk:
+    holder: KESTREL SOAR Recovery Watch, a Splunk token for a local role
+    may: Write recovery_watch events to the app index and rows to Enterprise Security's local threat intelligence lookups
+    roles: [kestrel_recovery_watch]
+    left_out: [admin, ess_admin, Delete on any index, Edit of any saved search]
   defender-xdr:
     holder: KESTREL SOAR Endpoint Containment, from infra/endpoint/response.yaml
     permissions: [Machine.Read.All, Machine.Isolate]
@@ -73,7 +95,7 @@ never:
   - Break-glass accounts, from infra/identity/break-glass.yaml
   - Tier 0 accounts and hosts, from the Tier 0 account group and device group
   - Fleet and ground segment systems, which containment.yaml marks prohibited
-  - The SOAR identities themselves
+  - The SOAR identities themselves, from the application_identities section of infra/identity/workloads.yaml
 
 # How each action is approved before it runs. RS-3.1.3. The class is set by the target's
 # asset class and the action's consequence, not by the action's name, so the same isolation
@@ -128,3 +150,16 @@ playbooks:
   - { id: PB-AR-09, runbook: AR-09, version: 1, irp_version: "1.4", steps: [identity-suspend] }
   # Host isolation is not a runbook step, so it has its own playbook under DI-5.5.4.
   - { id: PB-HOST-ISOLATE, owner: DI-5.5.4, version: 1, steps: [incident-enrich, host-isolate] }
+  # Account containment, RS-3.2.2. scope account acts on the one account an incident has
+  # shown is compromised. scope person acts on every account carrying the holder's DoD ID
+  # number, for an individual the incident lead has identified as a significant risk.
+  # Each disables in Active Directory first, so the account cannot sign in again, then
+  # revokes the sessions and refresh tokens it still holds, then strips its
+  # administrative memberships. Reinstatement re-enables the account only, and any
+  # privilege returns through an ordinary access request. account_containment.py decides
+  # each target, and check_account_containment.py holds this to the reinstatement rules.
+  - { id: PB-ACCOUNT-CONTAIN, owner: RS-3.2.2, version: 1, scope: account, steps: [incident-enrich, account-disable, session-revoke, privilege-strip] }
+  - { id: PB-PERSON-CONTAIN, owner: RS-3.2.2, version: 1, scope: person, steps: [incident-enrich, account-disable, session-revoke, privilege-strip] }
+  - { id: PB-ACCOUNT-REINSTATE, owner: RS-3.2.2, version: 1, scope: account, steps: [incident-enrich, account-reinstate] }
+  # The recovery watch, RS-3.6.2, run when a recovered system returns to service.
+  - { id: PB-RECOVERY-WATCH, owner: RS-3.6.2, version: 1, steps: [incident-enrich, recovery-watch] }

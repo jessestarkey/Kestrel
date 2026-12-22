@@ -22,6 +22,7 @@ CASES = [
     ('an ordinary account', identity_guard.decide({'kind': 'user', 'userPrincipalName': 'ana.silva@kestrel.mil', 'memberOf': []}), 'approval'),
     ('a user with no name', identity_guard.decide({'kind': 'user'}), 'refuse'),
     ("SOAR's own identity", identity_guard.decide({'kind': 'servicePrincipal', 'displayName': OWNER, 'owners': [OWNER]}), 'refuse'),
+    ("a SOAR identity entered in the inventory", identity_guard.decide({'kind': 'servicePrincipal', 'displayName': 'KESTREL SOAR Recovery Watch', 'owners': [OWNER]}), 'refuse'),
     ('an agent identity SOAR owns', identity_guard.decide({'kind': 'servicePrincipal', 'displayName': 'mission-planning-agent', 'owners': [OWNER]}), 'approval'),
     ('an identity SOAR does not own', identity_guard.decide({'kind': 'servicePrincipal', 'displayName': 'release-runner', 'owners': []}), 'refuse'),
     ('a device object', identity_guard.decide({'kind': 'device', 'displayName': 'x'}), 'refuse'),

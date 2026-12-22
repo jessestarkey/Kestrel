@@ -83,7 +83,7 @@ custody:
   # Captures are named by incident and item, so a capture's place shows its incident.
   item_format: "captures/{incident}/{item}"
   item_pattern: "^EV-[0-9]{4}-[0-9]{4}$"
-  incident_pattern: "^INC-[0-9]+$"
+  incident_pattern: "^INC-[0-9]{4}-[0-9]{4}$"
 
 # RS-2.3.4. Each class of evidence and how long it is held after its incident closes,
 # as program counsel, the PSO, and the AO set them. The IRP's retention table is the same.

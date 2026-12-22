@@ -1,0 +1,72 @@
+# Account and access control containment. RS-3.2.2, under IRP Section 5.
+#
+# Splunk SOAR contains a person's account through the PB-ACCOUNT-CONTAIN,
+# PB-PERSON-CONTAIN, and PB-ACCOUNT-REINSTATE playbooks in infra/splunk/playbooks.yaml.
+# Every person account is synchronized from Active Directory, so the account is disabled
+# there by the contain-account.yml job template, and Entra Connect Sync carries the change
+# to Entra ID. SOAR then revokes the account's Entra ID sessions and refresh tokens, which
+# forces every application to ask it to sign in again, and strips its administrative
+# group memberships through PIM for Groups. account_containment.py decides each target,
+# and check_account_containment.py holds this file to the playbooks, the IRP, and the
+# job template.
+
+# The two triggers, each with who establishes it and the scope the playbook takes.
+triggers:
+  compromised:
+    established_by: The incident lead, on the incident record
+    scope: account
+    playbook: PB-ACCOUNT-CONTAIN
+    note: The incident has shown that this one account is in an adversary's hands
+  significant_risk:
+    established_by: The incident lead, with the ISSM where the incident lead is an ISSO
+    scope: person
+    playbook: PB-PERSON-CONTAIN
+    sources: [A User and Entity Behavior Analytics insider threat finding, A referral from the PSO, A referral from the person's supervisor through the PSO]
+    note: The incident has identified the holder as a significant risk, so every account carrying their DoD ID number is disabled, not only the one in the finding
+
+# AC-2(13). The defined period, from the incident lead's determination on the record to
+# the account being disabled. It holds outside working hours, since the playbook runs
+# on the on-call ISSO's approval or the CSSP's own authority.
+disable_within_minutes: 60
+
+# The AD attribute the job writes on each account it disables, so reinstatement can find
+# only accounts this containment disabled, and nothing the personnel sync or dormancy did.
+marker:
+  attribute: info
+  format: "Contained under {incident}"
+
+# Accounts no playbook acts on. A Tier 0 account becomes a task for the Tier 0
+# administrators, who disable it from a privileged access workstation within the same
+# period. Break-glass accounts are cloud-only, so the job never finds them, and the
+# identity guard refuses them anyway.
+tier0:
+  action: task
+  queue: The Tier 0 task queue in the KESTREL Service Desk
+  within_minutes: 60
+refused: [Break-glass accounts, from infra/identity/break-glass.yaml, "SOAR's own identities"]
+
+# The reinstatement path for each action, with its owner. Nothing is reinstated by the
+# same run that contained it.
+reinstatement:
+  owner: IT Operations
+  approved_by: The incident lead, by releasing the account on the incident record
+  playbook: PB-ACCOUNT-REINSTATE
+  # Every condition must hold before the account is re-enabled.
+  conditions:
+    - The incident lead records the release on the incident record
+    - Eradication has rotated every credential the account could reach, under Post-Compromise Credential and Secret Reset/Rotation
+    - The account's smart card binding is reissued under revoke-cac-binding.yml where the card or its certificate was in the incident's scope
+  # How each containment action is reversed.
+  actions:
+    account-disable: The job template's reinstate mode re-enables the account and clears the marker, only where the marker names this incident
+    session-revoke: Not reversed. The holder signs in again with their card once the account is enabled
+    privilege-strip: Not reversed by the playbook. The holder requests each administrative group again through the Access Request, which its bundle's approver decides
+  # A significant-risk holder is reinstated only with the PSO's concurrence as well.
+  significant_risk_concurrence: The PSO
+
+# What the job template takes from SOAR, so a run cannot be pointed at anything else.
+job_template:
+  name: contain-account
+  playbook: infra/ansible/contain-account.yml
+  survey: [account, scope, mode, incident]
+  modes: [disable, reinstate]

@@ -1,0 +1,41 @@
+---
+# Checks the account containment job template without reaching a host. RS-3.2.2.
+# Run from infra/ansible: ansible-playbook tests/contain-account.yml
+- name: Check the account containment job template
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    play: "{{ lookup('ansible.builtin.file', '../contain-account.yml') | from_yaml }}"
+    containment: "{{ lookup('ansible.builtin.file', '../../response/account-containment.yaml') | from_yaml }}"
+    contain_tasks: "{{ play[0].tasks }}"
+    disable: "{{ (contain_tasks | selectattr('name', 'search', '^Disable') | first) }}"
+    reinstate: "{{ (contain_tasks | selectattr('name', 'search', '^Re-enable') | first) }}"
+    tier0_task: "{{ (contain_tasks | selectattr('name', 'search', 'Tier 0 task') | first) }}"
+    decide: "{{ (contain_tasks | selectattr('name', 'search', '^Decide') | first)['ansible.builtin.command'] }}"
+  tasks:
+    - name: Every target comes from the decision script, which reads the containment register
+      ansible.builtin.assert:
+        that:
+          - "'account_containment.py' in (decide.argv | join(' '))"
+          - disable.loop is search('contain\\.disable ')
+          - reinstate.loop is search('contain\\.reinstate ')
+          - tier0_task.loop is search('contain\\.tier0 ')
+
+    - name: A disable marks the account with the incident, and a reinstatement clears only that marker
+      ansible.builtin.assert:
+        that:
+          - "'Disable-ADAccount' in disable['ansible.windows.win_powershell'].script"
+          - "'-Replace @{ $Marker = $Text }' in disable['ansible.windows.win_powershell'].script"
+          - "'Enable-ADAccount' in reinstate['ansible.windows.win_powershell'].script"
+          - "'-Clear $Marker' in reinstate['ansible.windows.win_powershell'].script"
+          - "'Enable-ADAccount' not in disable['ansible.windows.win_powershell'].script"
+
+    - name: The survey takes only the register's modes, and a Tier 0 account becomes a task
+      ansible.builtin.assert:
+        that:
+          - containment.job_template.modes == ['disable', 'reinstate']
+          - "'Disable-ADAccount' not in (tier0_task | to_json)"
+          - tier0_task.no_log
+          - containment.disable_within_minutes <= 60
+          - containment.tier0.within_minutes <= containment.disable_within_minutes

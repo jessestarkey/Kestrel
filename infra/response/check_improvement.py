@@ -134,7 +134,7 @@ for it in IM.get('items') or []:
     src, ref = it.get('source'), str(it.get('source_ref', ''))
     if src == 'exercise' and ref not in cycles:
         errors.append(f'{iid}: comes from exercise {ref!r}, which exercises.yaml does not schedule')
-    elif src == 'incident' and not re.fullmatch(r'INC-\d+', ref):
+    elif src == 'incident' and not re.fullmatch(r'INC-\d{4}-\d{4}', ref):
         errors.append(f'{iid}: comes from incident {ref!r}, which is not an incident record key')
     elif src not in ('exercise', 'incident'):
         errors.append(f'{iid}: its source must be exercise or incident')

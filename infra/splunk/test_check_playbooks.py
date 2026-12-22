@@ -19,7 +19,7 @@ CASES = {
     'a step the catalog lacks': ('reg', 'steps: [incident-enrich, host-isolate]', 'steps: [incident-enrich, host-wipe]'),
     'an action under a different IRP row': ('reg', '  identity-suspend: { platform: entra, irp_row: Suspend a workload or AI agent identity,', '  identity-suspend: { platform: entra, irp_row: "Enrich an alert, open a ticket, or send a notification",'),
     'an action calling a platform with no identity': ('reg', '  workload-quarantine: { platform: panorama,', '  workload-quarantine: { platform: fortinet,'),
-    'an identity holding a tenant-wide write': ('reg', 'permissions: [User.Read.All, User.EnableDisableAccount.All, User.RevokeSessions.All, Application.ReadWrite.OwnedBy]', 'permissions: [User.Read.All, User.ReadWrite.All, User.RevokeSessions.All, Application.ReadWrite.OwnedBy]'),
+    'an identity holding a tenant-wide write': ('reg', 'permissions: [User.Read.All, User.RevokeSessions.All, Application.ReadWrite.OwnedBy,', 'permissions: [User.Read.All, User.ReadWrite.All, User.RevokeSessions.All, Application.ReadWrite.OwnedBy,'),
     'an identity holding what it left out': ('reg', '    permissions: [Machine.Read.All, Machine.Isolate]\n', '    permissions: [Machine.Read.All, Machine.Isolate, Machine.Offboard]\n'),
     'a disruptive action with no guard': ('reg', ', guard: infra/response/workload_guard.py }', ' }'),
     'a high class that runs unattended': ('reg', '    high: { runs: approval }\n', '    high: { runs: unattended }\n'),

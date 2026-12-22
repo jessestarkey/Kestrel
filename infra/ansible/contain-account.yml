@@ -1,0 +1,120 @@
+---
+# Contains or reinstates a person's directory accounts for an incident. RS-3.2.2, under
+# IRP Section 5 and infra/response/account-containment.yaml.
+#
+# Splunk SOAR launches this as the contain-account job template in Ansible Automation
+# Platform, after the Security Team approves the step, with the account, the scope, the
+# mode, and the incident record as survey answers. Active Directory is the source of
+# authority for every person account, so the account is disabled here and Entra Connect
+# Sync carries the change to Entra ID. SOAR revokes the Entra ID sessions and strips the
+# administrative memberships itself, from the cloud list this job returns.
+# infra/response/account_containment.py decides every target. A Tier 0 account is never
+# touched here: the job opens a Tier 0 task instead. Credentials come from Ansible
+# Automation Platform: the directory credential the personnel sync uses, and jira_token
+# for the service desk.
+# Run from infra/ansible: ansible-playbook contain-account.yml -e mode=disable
+#   -e scope=account -e account=<sam> -e incident=INC-YYYY-NNNN
+- name: Contain or reinstate a person's accounts in Active Directory
+  hosts: domain_controllers[0]
+  gather_facts: false
+  vars:
+    containment: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../response/account-containment.yaml') | from_yaml }}"
+    enrollment: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/enrollment.yaml') | from_yaml }}"
+    jira_url: https://servicedesk.plat-prod.az.kestrel.mil
+  tasks:
+    - name: Refuse a run without its survey answers
+      ansible.builtin.assert:
+        that:
+          - mode | default('') in containment.job_template.modes
+          - scope | default('') in ['account', 'person']
+          - account is defined
+          - incident is defined
+        fail_msg: Name the mode, the scope, the account, and the incident record
+
+    - name: List every person account with its marker
+      ansible.windows.win_powershell:
+        parameters:
+          Anchor: "{{ enrollment.binding.anchor_attribute }}"
+          Marker: "{{ containment.marker.attribute }}"
+        script: |
+          param($Anchor, $Marker)
+          $Ansible.Changed = $false
+          $domain = (Get-ADDomain).DistinguishedName
+          Get-ADUser -SearchBase "OU=KESTREL,$domain" -Filter "$Anchor -like '*'" -Properties $Anchor, $Marker | ForEach-Object {
+            [pscustomobject]@{
+              sam = $_.SamAccountName; upn = $_.UserPrincipalName; dod_id = $_.$Anchor; enabled = $_.Enabled
+              tier0 = $_.DistinguishedName -match 'OU=Tier 0,'; info = $_.$Marker
+            }
+          }
+      register: contain_accounts
+
+    - name: Decide the targets
+      ansible.builtin.command:
+        argv: [python3, "{{ playbook_dir }}/../response/account_containment.py", "-"]
+        stdin: "{{ contain_input | to_json }}"
+      vars:
+        contain_input:
+          request: { mode: "{{ mode }}", scope: "{{ scope }}", account: "{{ account }}", incident: "{{ incident }}", release: "{{ release | default({}) }}" }
+          accounts: "{{ contain_accounts.output }}"
+      delegate_to: localhost
+      changed_when: false
+      register: contain_raw
+
+    - name: Hold the decisions
+      ansible.builtin.set_fact:
+        contain: "{{ contain_raw.stdout | from_json }}"
+
+    - name: Disable each account and mark it with the incident
+      ansible.windows.win_powershell:
+        parameters:
+          Sam: "{{ item.sam }}"
+          Marker: "{{ containment.marker.attribute }}"
+          Text: "{{ item.marker }}"
+        script: |
+          param($Sam, $Marker, $Text)
+          Disable-ADAccount -Identity $Sam
+          Set-ADUser -Identity $Sam -Replace @{ $Marker = $Text }
+      loop: "{{ contain.disable }}"
+      loop_control:
+        label: "{{ item.sam }}"
+
+    - name: Re-enable each account this incident's containment disabled
+      ansible.windows.win_powershell:
+        parameters:
+          Sam: "{{ item.sam }}"
+          Marker: "{{ containment.marker.attribute }}"
+        script: |
+          param($Sam, $Marker)
+          Enable-ADAccount -Identity $Sam
+          Set-ADUser -Identity $Sam -Clear $Marker
+      loop: "{{ contain.reinstate }}"
+      loop_control:
+        label: "{{ item.sam }}"
+
+    - name: Open a Tier 0 task for each Tier 0 account in scope
+      ansible.builtin.uri:
+        url: "{{ jira_url }}/rest/api/2/issue"
+        method: POST
+        headers: { Authorization: "Bearer {{ jira_token }}" }
+        body_format: json
+        body:
+          fields:
+            project: { key: KSD }
+            issuetype: { name: Task }
+            labels: [tier0, containment]
+            summary: "{{ mode | capitalize }} Tier 0 account {{ item.sam }} for {{ incident }} within {{ item.within_minutes }} minutes"
+            description: "IRP Section 5 requires a Tier 0 administrator to act on this account from a privileged access workstation."
+        status_code: [201]
+      loop: "{{ contain.tier0 }}"
+      loop_control:
+        label: "{{ item.sam }}"
+      delegate_to: localhost
+      changed_when: true
+      no_log: true
+
+    # SOAR reads this artifact to revoke the sessions and strip the memberships of the
+    # same accounts, and writes the whole decision to the incident record.
+    - name: Return the decision to SOAR
+      ansible.builtin.set_stats:
+        data:
+          containment: "{{ contain }}"

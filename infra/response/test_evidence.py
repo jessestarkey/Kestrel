@@ -19,9 +19,9 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
-base = {'item': 'EV-2099-0001', 'incident': 'INC-4242', 'actor': 'priya.raman@kestrel.mil', 'location': 'captures/INC-4242/EV-2099-0001'}
+base = {'item': 'EV-2099-0001', 'incident': 'INC-2099-4242', 'actor': 'priya.raman@kestrel.mil', 'location': 'captures/INC-2099-4242/EV-2099-0001'}
 chain = [evidence.append([], {**base, 'event': 'collect', 'sha384': digest}, T)]
-chain.append(evidence.append(chain, {**base, 'event': 'copy', 'reason': 'Working copy for memory analysis', 'location': 'working/INC-4242/EV-2099-0001'}, T))
+chain.append(evidence.append(chain, {**base, 'event': 'copy', 'reason': 'Working copy for memory analysis', 'location': 'working/INC-2099-4242/EV-2099-0001'}, T))
 chain.append(evidence.append(chain, {**base, 'event': 'hold', 'actor': 'marcus.oyelaran@kestrel.mil', 'reason': 'Program counsel placed a litigation hold'}, T))
 assert evidence.verify(chain, digest) == [], evidence.verify(chain, digest)
 

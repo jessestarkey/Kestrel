@@ -1,0 +1,113 @@
+# Eradication and threat removal. RS-3.4.1 to RS-3.4.3, under IRP Section 5.
+#
+# The owning team eradicates at the ISSM's direction, and Fleet Operations does so only in
+# a maintenance window or after landing. Eradication has three parts, and an incident
+# cannot close until all three are recorded complete on its record:
+#   persistence  every foothold the adversary could have left is hunted and removed, or
+#                the system is rebuilt (RS-3.4.1)
+#   rotation     every credential, token, key, and secret the adversary could have reached
+#                is rotated, in an order that keeps consumers working, and no consumer
+#                still presents the old one (RS-3.4.2)
+#   closure      the way in is closed on every instance in the environment, and a rescan
+#                or test shows it (RS-3.4.3)
+# eradication.py writes each incident's worksheet from its scope, and
+# check_eradication.py holds this file to the identity, key, and scanning code it names.
+
+incident_pattern: 'INC-\d{4}-\d{4}'
+directed_by: The ISSM
+performed_by: The owning team of each affected system
+fleet: Fleet Operations eradicates only in a maintenance window or after landing, under the airborne rule in IRP Section 5
+close_gate: [persistence, rotation, closure]
+
+# RS-3.4.1. The persistence classes hunted on each affected system, by platform. Each hunt
+# names its source: a Splunk source from infra/splunk/sources.yaml, or Defender XDR's
+# advanced hunting table. remove_by is the group from infra/identity/roles.yaml whose
+# member removes what the hunt finds. A hunt covers the incident's window from the
+# earliest confirmed activity, not just the alert's.
+persistence:
+  - { id: P-01, what: Scheduled tasks, platforms: [windows], hunt: { source: windows-hosts, finds: "Event 4698 and 4702, task created or changed" }, remove_by: KESTREL Platform Server Administrators }
+  - { id: P-02, what: Services, platforms: [windows], hunt: { source: windows-hosts, finds: "Event 4697 and 7045, service installed" }, remove_by: KESTREL Platform Server Administrators }
+  - { id: P-03, what: Startup entries, platforms: [windows], hunt: { source: endpoint-response, finds: "DeviceRegistryEvents under Run and RunOnce keys, and files in Startup folders" }, remove_by: KESTREL EDR Responders }
+  - { id: P-04, what: WMI event subscriptions, platforms: [windows], hunt: { source: endpoint-response, finds: "DeviceEvents of ActionType WmiBindEventFilterToConsumer" }, remove_by: KESTREL EDR Responders }
+  - { id: P-05, what: Cron jobs and systemd units, platforms: [rhel], hunt: { source: endpoint-response, finds: "DeviceFileEvents under /etc/cron*, /var/spool/cron, and /etc/systemd/system" }, remove_by: KESTREL Platform Server Administrators }
+  - { id: P-06, what: SSH authorized keys and accounts added to a host, platforms: [rhel], hunt: { source: linux-hosts, finds: "Audit records under the identity key, and DeviceFileEvents on authorized_keys files" }, remove_by: KESTREL Platform Server Administrators }
+  - { id: P-07, what: Container images and running workloads not from a signed release, platforms: [aks], hunt: { source: clusters, finds: "Admission events for images whose digest no signed release names" }, remove_by: KESTREL Platform Cluster Administrators }
+  - { id: P-08, what: Serverless function code and settings, platforms: [serverless], hunt: { source: serverless, finds: "Deployments and setting changes outside the release pipeline" }, remove_by: KESTREL Platform Cloud Administrators }
+  - { id: P-09, what: Application registrations and service principal credentials added, platforms: [entra], hunt: { source: azure-control-plane, finds: "AuditLogs Add application, Add service principal credentials, and Update application certificates and secrets" }, remove_by: KESTREL Tier 0 Identity Administrators }
+  - { id: P-10, what: OAuth consent grants, platforms: [entra], hunt: { source: azure-control-plane, finds: "AuditLogs Consent to application and Add delegated permission grant" }, remove_by: KESTREL Tier 0 Identity Administrators }
+  - { id: P-11, what: Federation trusts and domain authentication changes, platforms: [entra], hunt: { source: azure-control-plane, finds: "AuditLogs Set domain authentication and Set federation settings on domain" }, remove_by: KESTREL Tier 0 Identity Administrators }
+  - { id: P-12, what: Azure role assignments and PIM eligibility added, platforms: [azure], hunt: { source: azure-control-plane, finds: "AzureActivity role assignment writes and AuditLogs PIM eligibility additions" }, remove_by: KESTREL Tier 0 Identity Administrators }
+  - { id: P-13, what: Directory persistence, such as AdminSDHolder changes, SID history, and Group Policy edits, platforms: [directory], hunt: { source: directory, finds: "Events 5136 on AdminSDHolder and Group Policy objects, and 4765 SID history added" }, remove_by: KESTREL Tier 0 Identity Administrators }
+  - { id: P-14, what: Model versions and pipeline definitions changed outside the release path, platforms: [model], hunt: { source: registry-events, finds: "Registry writes and promotions with no signed training run" }, remove_by: KESTREL ML Cloud Administrators }
+
+# When removal is not enough, and the system is rebuilt from a known-good source instead.
+# Any one criterion requires the rebuild.
+rebuild:
+  when:
+    - The adversary ran code as SYSTEM, root, or a Tier 0 or Tier 1 administrator on the system
+    - The adversary loaded a kernel driver, changed the boot chain, or tampered with the endpoint sensor
+    - A hunt found a foothold the class list above does not cover
+    - The owning team cannot show every hunt for the system's platform completed
+  from:
+    servers: The Packer golden image for its role, then its Ansible roles, under infra/images
+    cloud: Its OpenTofu root, from the source repository
+    containers: The last signed release, redeployed through the release pipeline
+  # Control-system devices and aircraft are never rebuilt in the field. The vendor's
+  # supported reflash runs in a maintenance window, with Fleet Operations.
+  ot: A vendor-supported reflash of the device's signed firmware, in a maintenance window or after landing, with Fleet Operations
+  data: Data is restored selectively, from a source the clean-state gate in recovery.yaml approves
+
+# RS-3.4.2. What the adversary could have reached, scoped from the incident's
+# established scope rather than from what it was seen using. Each kind of credential is
+# rotated through the mechanism the Identity focus area already fields, named by its
+# file, and lands in one of four stages. A stage starts only when the one before it is
+# verified, so a consumer is moved to its new secret before the vault credential it reads
+# with changes.
+rotation:
+  reach:
+    host: Every workload identity and service account that runs on it, every secret the host held, and the credentials of every account that signed in to it during the window
+    workload_identity: Every vault object and role its grants in infra/identity/workloads.yaml reach
+    service_account: Its own credential, and every system its consumer reaches with it
+    vault: Every secret and key in the vault
+    person_account: Its smart card binding, and every secret it could read through its groups
+    tier0: Everything above, the krbtgt key, and every Tier 0 service account
+  stages:
+    - { id: 1, name: consumers first, kinds: [rotator, owner] }
+    - { id: 2, name: state and signing, kinds: [pipeline, signing-key, cmk] }
+    - { id: 3, name: vault access, kinds: [certificate, cpm, gmsa, cac-binding] }
+    - { id: 4, name: directory root, kinds: [krbtgt] }
+  mechanisms:
+    rotator: { file: infra/identity/rotate_secrets.py, how: "Run the rotator for the pair at once, which changes the inactive role and restarts the consumer", verify: "The consumer's pods restarted, and the old role has no sessions" }
+    owner: { file: infra/identity/secrets.yaml, how: "The owner issues a new value at the issuer, writes it to the vault, restarts each consumer, then revokes the old value", verify: "The issuer shows the old value revoked, and no consumer logs an authentication failure" }
+    pipeline: { file: infra/identity/secrets.yaml, how: "A Tier 0 administrator replaces the passphrase through OpenTofu's fallback key, so the state is re-encrypted", verify: "Each root's next plan reads its state with the new passphrase only" }
+    signing-key: { file: tools/github/wiki/Key-Management-Plan.md, how: "KMP Section 3's signing key compromise procedure: remove the public key from the trust files, create a new key version, and re-sign every current release", verify: "Admission refuses an image signed with the old key" }
+    cmk: { file: infra/ansible/rotate-cmk.yml, how: "Rotate the customer-managed key, so new writes use the new version", verify: "Every service the key register names reports the new key version" }
+    certificate: { file: infra/crypto/pki/revocation.yaml, how: "Revoke the certificate under the compromise case and issue a new one through Keyfactor", verify: "The revocation is published and the new certificate is in use" }
+    cpm: { file: infra/identity/privileged.yaml, how: "CyberArk's central policy manager changes the password at once, and updates the Windows service where delivery is cpm-usage", verify: "No logon failure for the account after the change" }
+    gmsa: { file: infra/ansible/service-accounts.yml, how: "Replace the group Managed Service Account with a new one for the same retrievers, since its password cannot be changed on demand, then remove the old one", verify: "The service runs under the new account and the old one is deleted" }
+    cac-binding: { file: infra/ansible/revoke-cac-binding.yml, how: "Remove the card binding and have the holder bind a reissued card", verify: "The old certificate is revoked and no longer maps to the account" }
+    krbtgt: { file: infra/ansible/rotate-krbtgt.yml, how: "Reset the krbtgt key twice, at least ten hours apart, after the domain controllers replicate", verify: "Both resets replicated to every domain controller" }
+  # Native identities hold nothing to rotate. A suspended workload identity stays
+  # suspended until every token it was issued has expired.
+  native: Workload identities and managed identities hold no stored secret. They stay suspended under the identity-suspend step until their issued tokens expire
+  # A consumer still presenting a rotated credential raises this detection.
+  verification_detection: Non-person entity presents a rotated or invalid credential
+
+# RS-3.4.3. The way in, closed everywhere it exists.
+closure:
+  vectors:
+    vulnerability: { find_all: "ACAS and Defender Vulnerability Management, across every host the vulnerability's product runs on", verify: An authenticated rescan of every instance shows the vulnerability absent }
+    misconfiguration: { find_all: "The compliance scan and the configuration drift job, across every system on the same baseline", verify: The control's check passes on every instance }
+    exposed-service: { find_all: "The ports, protocols, and services matrix and the attack surface scan, across every boundary", verify: A reachability test from outside the boundary fails to connect }
+    vendor-product: { find_all: "Every deployment of the product and version in the asset inventory", verify: "The vendor's fix is installed on every instance and a rescan shows it, recorded on the vendor coordination record in reporting.yaml" }
+  # A completed change record is not verification.
+  not_verification: A closed change record or a patch job's success alone
+  # When no fix exists. The compensating control is recorded on the incident and carried
+  # into the vulnerability backlog, ranked from its VPMP tier in tools/risk/ranking.yaml.
+  no_fix: Record the compensating control on the incident record, and open a VPMP backlog item ranked from its tier
+  return_to_service: Affected systems return to service only after closure is verified
+
+# Each incident's eradication record, once any is opened. Each names the incident, and
+# each part's status, evidence, and who verified it.
+record_fields: [incident, systems, persistence_hunted, rebuilt, credentials_rotated, rotation_verified, vector, instances, verified_by, compensating_control, closed]
+records: []

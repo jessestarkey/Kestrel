@@ -88,7 +88,7 @@ These runbooks are the step layer under the [Incident Response Plan](Incident-Re
 
 **Contain.**
 
-1. Disable a person's account and revoke its sessions (`account-disable`, Splunk SOAR, after Security Team approval)
+1. Disable a person's account, or every account of a person found to pose a significant risk (`account-disable`, Splunk SOAR, after Security Team approval)
 2. Suspend a workload or AI agent identity, so it can obtain no new token (`identity-suspend`, Splunk SOAR, after Security Team approval)
 3. Remove a role assignment the attacker added or abused (`role-assignment-remove`, KESTREL Tier 0 Identity Administrators)
 
@@ -239,7 +239,7 @@ These runbooks are the step layer under the [Incident Response Plan](Incident-Re
 
 **Contain.**
 
-1. Disable a person's account and revoke its sessions (`account-disable`, Splunk SOAR, after Security Team approval)
+1. Disable a person's account, or every account of a person found to pose a significant risk (`account-disable`, Splunk SOAR, after Security Team approval)
 
 **Collect evidence.**
 
@@ -492,7 +492,11 @@ A SOAR action runs only under the IRP Section 5 row it names. A manual action is
 | `incident-enrich` | Copy the finding's fields, the asset's owner and criticality from Assets, and recent changes onto the incident record | The Splunk SOAR enrichment playbook, through the Jira Service Management request API | Splunk SOAR, unattended | Enrich an alert, open a ticket, or send a notification |
 | `disk-snapshot` | Snapshot a virtual machine's disks into the evidence subscription before anything changes | az snapshot create, run by the RS-2.3 evidence playbook | Splunk SOAR, unattended | Enrich an alert, open a ticket, or send a notification |
 | `workload-quarantine` | Move a cloud workload into a Panorama quarantine policy | The Panorama quarantine playbook, tagging the workload's address into the quarantine group | Splunk SOAR, after Security Team approval | Move a cloud workload into a Panorama quarantine policy |
-| `account-disable` | Disable a person's account and revoke its sessions | Entra ID's account disable and sign-in session revocation, through the containment playbook | Splunk SOAR, after Security Team approval | Disable an account and revoke its sessions in Entra ID and Defender XDR |
+| `account-disable` | Disable a person's account, or every account of a person found to pose a significant risk | The contain-account.yml job template in Ansible Automation Platform, launched by the containment playbook | Splunk SOAR, after Security Team approval | Disable an account in Active Directory and revoke its Entra ID sessions |
+| `session-revoke` | Revoke the account's Entra ID sessions and refresh tokens, so every application asks it to sign in again | Microsoft Graph revokeSignInSessions, through the containment playbook | Splunk SOAR, after Security Team approval | Disable an account in Active Directory and revoke its Entra ID sessions |
+| `privilege-strip` | Remove the account's eligible and active memberships of every administrative group, so no role is left to activate | Microsoft Graph PIM for Groups schedule requests with action adminRemove, through the containment playbook | Splunk SOAR, after Security Team approval | Remove an account's eligible and active administrative group memberships |
+| `account-reinstate` | Re-enable an account the containment disabled, once the incident lead releases it, without restoring any privilege | The contain-account.yml job template in Ansible Automation Platform, in reinstate mode | Splunk SOAR, after Security Team approval | Re-enable a contained account after the incident lead releases it |
+| `recovery-watch` | Place a recovered system's hosts and accounts under the 30-day recovery watch with the incident's indicators | The recovery watch playbook, writing recovery_watch events and Enterprise Security local threat intelligence | Splunk SOAR, unattended | Enrich an alert, open a ticket, or send a notification |
 | `identity-suspend` | Suspend a workload or AI agent identity, so it can obtain no new token | Disable the service principal, through the containment playbook | Splunk SOAR, after Security Team approval | Suspend a workload or AI agent identity |
 | `storage-network-off` | Close a storage account to every network and to anonymous reads | az storage account update --public-network-access Disabled --allow-blob-public-access false | By hand | KESTREL Platform Cloud Administrators |
 | `storage-keys-renew` | Regenerate both access keys and revoke every user delegation key, which voids every SAS token issued from them | az storage account keys renew, for each key, then az storage account revoke-delegation-keys | By hand | KESTREL Platform Cloud Administrators |

@@ -22,7 +22,9 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 EXIT = {'approval': 3, 'refuse': 4}
-SOAR_APPS = {'KESTREL SOAR Identity Containment', 'KESTREL SOAR Endpoint Containment'}
+# SOAR's own identities, from the non-person entity inventory, so a new one is refused
+# as soon as it is entered there. RS-3.2.2.
+SOAR_APPS = {a['name'] for a in yaml.safe_load(open(os.path.join(ROOT, 'infra', 'identity', 'workloads.yaml'), encoding='utf-8')).get('application_identities') or [] if a.get('soar')}
 
 
 def protected():

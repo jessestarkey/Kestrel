@@ -1,0 +1,25 @@
+# Verifying post-compromise rotation. RS-3.4.2, under infra/response/eradication.yaml.
+#
+# Once eradication rotates a credential, any consumer still presenting the old one fails
+# to sign in. The vault side is already watched by "Rotated secret not picked up by its
+# consumer" in secret-use.yaml. This detection watches the other two places a rotated
+# credential is presented: a directory service account's logon, and a service
+# principal's sign-in to Entra ID. Either is also how a guessed or stolen credential
+# looks, so the finding goes to the Security Team rather than the owner alone. Field names
+# are those the admin tiering and secret use detections already read.
+detections:
+  - name: Non-person entity presents a rotated or invalid credential
+    description: A directory service account failed to log on with a wrong password, or a service principal presented a credential Entra ID no longer accepts. After an eradication rotation this means a consumer was missed, so the owning team updates it before the step is verified. Outside a rotation it may be a stolen or guessed credential, so the analyst checks the incident record first. RS-3.4.2.
+    search: >-
+      ((index=wineventlog OR index=os) ((EventCode=4625 SubStatus="0xC000006A") OR (EventCode=4771 Failure_Code="0x18")) (TargetUserName="svc-*" OR TargetUserName="gmsa-*"))
+      OR (index=azure Type=AADServicePrincipalSignInLogs ResultType IN ("7000215", "7000222", "700027"))
+      | eval entity=coalesce(TargetUserName, ServicePrincipalName), reason=coalesce(SubStatus, Failure_Code, ResultType)
+      | stats count AS failures values(reason) AS reasons values(host) AS hosts latest(_time) AS last_failure BY entity
+    severity: medium
+    security_domain: identity
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [entity]
+    drilldown:
+      name: The entity's sign-ins over the last day
+      search: ((index=wineventlog OR index=os) TargetUserName="$entity$") OR (index=azure Type=AADServicePrincipalSignInLogs ServicePrincipalName="$entity$") earliest=-24h
