@@ -44,7 +44,7 @@ This charter is the single reference for KESTREL's governance leadership. It bin
 
 ## 1. Purpose, Scope, and Policy Framework
 
-*Traces to GV-1.1.1, GV-1.1.2, GV-1.1.3, GV-2.1.1, GV-2.1.2, GV-2.1.3, and GV-2.1.4.*
+*Traces to GV-1.1.1, GV-1.1.2, GV-1.1.3, GV-2.1.1, GV-2.1.2, GV-2.1.3, GV-2.1.4, and GV-2.1.5.*
 
 **NIST Control Mapping:** PM-1 (partial).
 
@@ -96,6 +96,8 @@ This charter is the single reference for KESTREL's governance leadership. It bin
 **Publication.** An approved document is published in Confluence, whose page history is its version control. Every population the document binds reads it through a KESTREL account. Only the document's owner and the ISSM may publish a page, under the space's page restrictions. A generated page, such as the System Security Policy, is published only by the pipeline's service account from the reviewed main branch, over transfer path T10. Every page carries its version, date, and approving authority in its Document Control table, and a version history whose last row matches them. No path carries documents into the ground segment, so its stations hold printed copies of the documents that bind them. Each copy shows its version and date, and Fleet Operations' operations lead replaces it within 5 business days of a new version.
 
 **Retirement.** A new version names the version it supersedes in its version history. The superseded version leaves Confluence's working space the day the new one is published, and is archived read-only for 6 years. A document retired with no successor names the document, decision, or change that ends the need for it. Either way, the authority that approves the tier approves the retirement, and every population the document binds is told. Fleet Operations' operations lead collects and destroys the ground segment's printed copies within 5 business days. Policies a machine can enforce are also written as code in GitLab, such as the admission and OPA policies. The code cites the document it enforces, and changes or is removed in the same merge request as that document. The policy framework register lists every retired document with its last version, date, and successor or reason.
+
+**Policy as code.** *Traces to GV-2.1.5.* A statement a system can evaluate is written as code that its enforcement point reads directly, rather than as prose an engineer transcribes. Such a statement names a checkable value, such as a permitted region, a required tag, a minimum TLS version, or an admission rule. The [policy as code index](https://github.com/jessestarkey/Kestrel/blob/main/tools/policy/as-code.yaml) (`tools/policy/as-code.yaml`) lists each one with the standard and section that state it, the values a machine checks, and the Azure Policy, OPA, and Gatekeeper files that enforce it. A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/policy/check_as_code.py) fails when a policy file enforces no indexed statement, when a statement's phrase leaves its section, or when a value it names no longer appears in the code. Each policy file also cites the activity it implements, so an assessor can follow a rule from the standard to the code and back. The index excludes fielded controllers, since no policy engine runs on a station or an aircraft. Their machine-enforceable rules are the IEC 62443 conduit rules in the CMP's Section 8.
 
 ---
 
@@ -233,7 +235,7 @@ Every letter follows the [Appointment Letter Template](Appointment-Letter-Templa
 
 ## 5. Policy Exception Authority
 
-*Traces to GV-2.2.1 and GV-2.2.2.*
+*Traces to GV-2.2.1, GV-2.2.2, and GV-2.2.3.*
 
 **NIST Control Mapping:** None. The SABER leaves this outcome unmapped, since the exception path serves every policy rather than one control.
 
@@ -252,6 +254,8 @@ The approver is never the team whose delivery the requirement blocks. No excepti
 **Where exceptions are held.** An exception a gate or scan reads stays in that tool's own register, beside the rule it relaxes, so the tool keeps enforcing its end date. Examples are the hardening waivers and the branch protection exceptions. Every other exception is held in the policy register. The [Policy Exception Register](Policy-Exception-Register) lists every exception from every register on one page, and a check holds them all to this section. A new tool register fails that check until it joins the index.
 
 **At expiry.** The owner and the approver are notified 30 days before an exception ends. Before the end date, the owner remediates the departure, re-justifies the exception through a new request, or escalates it. An exception already renewed once goes to the steering committee before it is renewed again. An exception that reaches its end date unresolved fails the check, and one left to expire becomes an open finding.
+
+**Trends.** *Traces to GV-2.2.3.* Each quarter from 2029-06-30, the ISSM reports the exception population to the steering committee. The report groups every exception by the requirement it departs from, its control family, its owner, its age, and its renewal count. Grouping by requirement rather than requester shows when one requirement keeps needing exceptions, which points at the requirement rather than the teams. A requirement or family holding three exceptions, or one exception renewed three times, is a design signal the committee sends to the requirement's owner. The report feeds the leadership posture dashboard, and the ISSM files it in the policy register, where a check fails a quarter that goes unreported.
 
 ---
 
@@ -349,7 +353,7 @@ Meetings held: SC-2028-01 (2028-10-06), SC-2028-02 (2028-10-30), SC-2028-03 (202
 
 **Board Decision and Escalation Log** *(GV-1.5.3)*: Every change the Configuration Control Board approved, rejected, or escalated, held in Jira with its rationale and source process. It runs from Phase 1, since the board approves the first rule base and plans. The log is kept at [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log).
 
-**Policy Exception Register and Trend Report** *(GV-2.2.2 and GV-2.2.3)*: Every granted exception with its owner, approver, compensating measures, and end date, gathered from every register on the [Policy Exception Register](Policy-Exception-Register) page. Requests are held in Jira Service Management. From Phase 3, the ISSM reports exception trends to the steering committee each quarter.
+**Policy Exception Register and Trend Report** *(GV-2.2.2 and GV-2.2.3)*: Every granted exception with its owner, approver, compensating measures, and end date, gathered from every register on the [Policy Exception Register](Policy-Exception-Register) page. Requests are held in Jira Service Management. The quarterly trend report, from 2029-06-30, is filed in [`register.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/exceptions/register.yaml) and grouped on the same page.
 
 **User Acknowledgment Record** *(GV-2.4.2)*: Each user's signed acknowledgment of the rules of behavior, held in Jira Service Management with the signed form. The version, date, and request of the latest signature are also written to the person's account, where the daily sweep reads them, under [`prerequisites.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/prerequisites.yaml).
 

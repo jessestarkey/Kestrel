@@ -8,7 +8,7 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 
 **NIST Control Mapping:** None for the charter as a whole. It bundles the Risk focus area's methods for the people who apply them, and each section carries its own mapping.
 
-> **When each section takes effect.** Sections 1, 2, and 6 take effect in Phase 1, since the first findings, acceptances, and backup objectives need them. Sections 3, 4, and 5 take effect in Phase 2. That is when the Security Team names its threat intelligence analyst and the ranking model is built.
+> **When each section takes effect.** Sections 1, 2, and 6 take effect in Phase 1, since the first findings, acceptances, and backup objectives need them. Sections 3, 4, and 5 take effect in Phase 2. That is when the Security Team names its threat intelligence analyst and the ranking model is built. Section 7 takes effect in Phase 3, when the first technologies reach adoption discussions.
 
 ---
 
@@ -298,6 +298,22 @@ The register records each trigger, the processes it affects, and when each was r
 
 ---
 
+## 7. Emerging Technology Risk Assessment
+
+*Traces to RK-1.9.2 and RK-1.9.3.*
+
+**When a technology is assessed.** A technology on the watch list is assessed once it reaches a serious adoption discussion. That means a named lead proposes it for a dated decision. The PMO ISSE assesses it, with the ML lead for an AI or ML technology and the chief engineer for one that changes the system.
+
+**What the assessment finds.** It finds the exposures the technology would introduce and scores each under Section 1. For each, it names the controls that bear on it and whether the tailored control set already covers it. An exposure nothing covers is a gap, and the assessment names the design answer needed before fielding. The gap matters more than the score, since a gap found after purchase is a gap the program must carry. An environment where the technology cannot be fielded is recorded as a scoped exclusion with its reason.
+
+**Where it is handed.** An AI or ML technology goes to the AI/ML Use Case Inventory, against each use case it would serve, and to the AI/ML Vendor/Model Risk Assessment. Any technology that changes the system goes to the Security Impact Analysis once it is adopted.
+
+**Into the risk register.** Each material exposure enters the [risk register](Risk-Register) through its emerging-technology route, scored the same way. An exposure is material when it is rated Moderate or above, or left as a gap. An entry for a declined or deferred technology is closed with its reasoning rather than deleted, since the question usually returns. An entry for a gap stays open while the technology is pending or adopted.
+
+**How it is kept.** The assessments are filed in [`emerging.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/risk/emerging.yaml), and a [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/risk/check_emerging.py) holds each one to these rules and to its register entries. The first three assessments are notional: a new foundation model generation, Model Context Protocol servers for the two agents, and a low earth orbit satellite terminal. The steering committee declined the terminal, so its two entries are closed. The watch list itself is kept from Phase 4.
+
+---
+
 ## Appendix: Reference Data and Live Registers
 
 **Tolerance-to-Acceptance-Authority Tier Table** *(RK-1.2.2)*: Generated from the approved statement. The [Risk Acceptance Process](Risk-Acceptance-Process), Policy Exception Management, the AI/ML Governance Review Board, and the AI/ML Vendor/Model Risk Assessment read it by name.
@@ -332,6 +348,7 @@ If the entitled role is unavailable, the request waits, as Section 2 sets out.
 | 4. Threat Landscape Monitoring and Reporting | The ISSM, reported to the steering committee | Pending |
 | 5. Enterprise Remediation Ranking Model | The PMO ISSE, with the weekly forum | Approved 2028-10-18, under [CCB-2027-146](Configuration-Control-Board-Decision-Log) |
 | 6. Business Impact Analysis Methodology and Impact Ratings | The program manager | Approved 2027-11-19 |
+| 7. Emerging Technology Risk Assessment | The PMO ISSE, reported to the steering committee | Pending |
 
 **Circulated To:** every team lead, the Security Team, the steering committee, the intelligence mission leads, Fleet Operations, and IT Operations.
 
@@ -347,4 +364,5 @@ Each section revises on its own trigger:
 - **Threat landscape:** each monthly brief, and the register as actors change
 - **Ranking model:** each quarter, and when the risk scales, the tolerance bands, the VPMP's tiers, or the mission criticality ratings change, or when deviations keep pointing one way
 - **Business impact analysis:** each year, and when a process takes on or retires a function
+- **Emerging technology:** each year, and when an assessment misses an exposure that a later Security Impact Analysis finds
 - **Any section:** a product substitution recorded in the Security Implementation Plan, for any product the section names

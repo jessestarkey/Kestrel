@@ -6,7 +6,7 @@ This page lists every exception to a KESTREL policy, standard, or procedure, whe
 
 **NIST Control Mapping:** None. The SABER leaves Policy Exception Management unmapped.
 
-*Traces to GV-2.2.1 and GV-2.2.2.*
+*Traces to GV-2.2.1, GV-2.2.2, and GV-2.2.3.*
 
 **How it is kept.** This page is generated from [`register.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/exceptions/register.yaml) and the registers it indexes. A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/exceptions/check.py) in the Validate infrastructure workflow fails when an exception passes its end date, runs longer than 1 year from its approval, or lacks its owner, approver, or compensating measures. It reports each exception that ends within 30 days, so the owner can remediate, re-justify, or escalate it in time. It also fails when an exception-shaped list appears anywhere in the repository outside this index.
 
@@ -26,6 +26,33 @@ Every exception in force, from every register. An exception that is recorded but
 |---|---|---|---|---|---|---|
 | Threat prevention promotion extensions | CCB-2027-097 | Security Team | Security Team (ISSO, Kendra Voss) | 2028-10-30 | 2029-01-31 | 0 |
 | Hardening waivers | HW-001 | Platform Team | CCB-2027-130 | 2028-08-24 | 2029-02-28 | 0 |
+
+---
+
+## Trends
+
+The ISSM reports the exception population to the steering committee every 3 months, from 2029-06-30, and the report feeds the Security Program Metrics/Posture Dashboard for Leadership Reporting. The report groups exceptions by the requirement they depart from, not by who asked, since repeated exceptions to one requirement point at the requirement. A requirement or control family holding 3 exceptions, or an exception renewed 3 times, is a design signal the committee sends to the requirement's owner. The groupings below cover the exceptions in force, and [`trends.py`](https://github.com/jessestarkey/Kestrel/blob/main/tools/exceptions/trends.py) adds each one's age and renewal count for the quarter's report.
+
+| Requirement | Exceptions | Most renewals | Earliest approved |
+|---|---|---|---|
+| AP-2.16, Hardening waivers | 1 | 0 | 2028-08-24 |
+| NE-3.2, Threat prevention promotion extensions | 1 | 0 | 2028-10-30 |
+
+| Control family | Exceptions | Most renewals | Earliest approved |
+|---|---|---|---|
+| CM | 1 | 0 | 2028-08-24 |
+| SI | 1 | 0 | 2028-10-30 |
+
+| Owner | Exceptions | Most renewals | Earliest approved |
+|---|---|---|---|
+| Platform Team | 1 | 0 | 2028-08-24 |
+| Security Team | 1 | 0 | 2028-10-30 |
+
+**Design signals in force:** None.
+
+**Reports filed:**
+
+None yet. The first falls due 2029-06-30.
 
 ---
 

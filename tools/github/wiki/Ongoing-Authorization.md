@@ -104,9 +104,68 @@ The ISSM and the AO agreed these criteria in advance, so nobody decides after th
 
 The report leads with exceptions. A condition off track, a trigger met, or a control that moved against the decision comes first, and everything on track is a table entry.
 
-**How it is built.** The ISSM drafts it with [`status_report.py`](https://github.com/jessestarkey/Kestrel/blob/main/tools/authorization/status_report.py). The script reads the authorization record, the POA&M, the trigger criteria, the evidence filed in the quarter, and the Security Impact Analysis records not yet reported. The ISSM then adds the monthly continuous monitoring summaries and writes the determination. From Phase 3, the Splunk posture view under Continuous Monitoring Data Feed into Authorization Posture (`GV-5.10.1`) supplies the figures instead.
+**How it is built.** The ISSM drafts it with [`status_report.py`](https://github.com/jessestarkey/Kestrel/blob/main/tools/authorization/status_report.py). The script reads the authorization record, the POA&M, the trigger criteria, the evidence filed in the quarter, and the Security Impact Analysis records not yet reported. The ISSM then adds the monthly continuous monitoring summaries and writes the determination. From Phase 3, the conditions and the controls touching the basis come from the authorization posture in Section 3 instead.
 
 **After it is sent.** The ISSM marks each reported Security Impact Analysis record with the report's cycle, so no record is reported twice or missed. The report is filed as the cycle's record in the evidence repository, and the cycle's issue on the board closes with it.
+
+---
+
+## 3. Authorization Posture
+
+*Traces to GV-5.10.1.*
+
+**What it answers.** Between decisions, the ISSM must know whether each condition of the authorization still holds, and whether each control the decision rested on still holds. The [posture](https://github.com/jessestarkey/Kestrel/blob/main/tools/authorization/posture.py) answers both from what continuous monitoring already produces, recomputing none of it.
+
+**What it reads.** For each condition, it reads the authorization record and the POA&M item the condition rests on. It shows the item's next milestone and the margin between the item's completion and the condition's due date. For each control KESTREL implements, it reads the SCTM status, the open POA&M items, the open risk register entries, the open compliance findings, and the date the newest evidence stays current until.
+
+**What it flags.** A condition is at risk when its item is delayed or finishes after the condition is due. A control touches the basis when it has an open POA&M item, an open risk above its tolerance tier, or no evidence record. A flag is a question for the ISSM, who judges it against the trigger criteria in Section 1. The answer is a reauthorization trigger, an entry in the next status report, or neither.
+
+**Where it is read.** The ISSM reads the [authorization posture dashboard](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/dashboards/authorization-posture.yaml) in Splunk, which judges evidence age and milestone dates against the current day. Only Splunk's administrators and the Security Team's and the CSSP's readers may open it. The tables below come from the same rows, so the page and the dashboard cannot disagree.
+
+<!-- posture:start -->
+**Conditions** (generated from the authorization record and the POA&M):
+
+| Condition | Owner | Due | POA&M item | Next milestone | Item completes | Margin in days | Standing |
+|---|---|---|---|---|---|---|---|
+| C1 | Platform Team | 2028-06-30 | POAM-2028-001 | None | 2028-06-30 | 0 | Closed |
+| C2 | Platform Team | 2029-02-28 | POAM-2028-002 | Back up GitLab and Artifactory to the immutable store and copy each root's OpenTofu state to Arizona, 2029-01-12 | 2029-02-28 | 0 | At risk |
+| C3 | Security Team | 2029-02-28 | POAM-2028-003 | Replace or reconfigure any use that has no validated module, 2029-02-15 | 2029-02-28 | 0 | At risk |
+| C4 | Security Team | 2029-06-30 | None | None | Not applicable | Not applicable | On track |
+| C5 | Security Team | 2029-06-30 | None | None | Not applicable | Not applicable | On track |
+
+**Controls touching the basis** (28 of the 368 controls KESTREL implements):
+
+| Control | SCTM | Open POA&M items | Open risks | What touches it |
+|---|---|---|---|---|
+| AC-17(4) | System-Specific, implemented | None | None | no evidence record |
+| AC-18(1) | System-Specific, implemented | None | None | no evidence record |
+| AC-3 | System-Specific, partially implemented | None | RISK-2028-005 RISK-2029-101 | risk above tolerance |
+| AC-6 | System-Specific, partially implemented | None | RISK-2029-101 RISK-2029-103 | risk above tolerance |
+| AU-6(6) | System-Specific, partially implemented | None | None | no evidence record |
+| CA-2(2) | System-Specific, planned | None | None | no evidence record |
+| CA-7 | System-Specific, partially implemented | None | RISK-2028-011 | risk above tolerance |
+| CM-12(1) | System-Specific, implemented | POAM-2028-008 | None | open POA&M item |
+| CM-2(7) | System-Specific, implemented | None | None | no evidence record |
+| CM-3 | System-Specific, partially implemented | None | RISK-2028-011 | risk above tolerance |
+| CM-7 | System-Specific, implemented | None | RISK-2029-102 | risk above tolerance |
+| CP-10 | System-Specific, implemented | POAM-2028-002 | RISK-2028-001 | open POA&M item, risk above tolerance, no evidence record |
+| CP-7 | System-Specific, implemented | POAM-2028-002 | RISK-2028-001 | open POA&M item, risk above tolerance |
+| IA-5 | System-Specific, partially implemented | None | RISK-2029-103 | risk above tolerance |
+| IA-8 | System-Specific, partially implemented | None | None | no evidence record |
+| IA-8(1) | System-Specific, partially implemented | None | None | no evidence record |
+| IA-8(4) | System-Specific, partially implemented | None | None | no evidence record |
+| MA-5 | Hybrid, planned | None | None | no evidence record |
+| PM-14 | System-Specific, planned | None | None | no evidence record |
+| RA-3 | System-Specific, partially implemented | POAM-2028-004 POAM-2028-005 POAM-2028-006 | RISK-2028-003 RISK-2028-004 RISK-2028-010 | open POA&M item, risk above tolerance |
+| SA-11 | System-Specific, partially implemented | POAM-2028-006 | RISK-2028-010 | open POA&M item, risk above tolerance |
+| SA-15 | System-Specific, partially implemented | POAM-2028-004 POAM-2028-005 | RISK-2028-003 RISK-2028-004 | open POA&M item, risk above tolerance |
+| SA-22 | System-Specific, implemented | POAM-2028-007 | RISK-2028-008 RISK-2028-009 | open POA&M item |
+| SA-5 | System-Specific, planned | None | None | no evidence record |
+| SC-13 | System-Specific, implemented | POAM-2028-003 | RISK-2028-002 | open POA&M item |
+| SI-10 | System-Specific, partially implemented | None | RISK-2029-102 | risk above tolerance |
+| SI-2 | System-Specific, partially implemented | POAM-2028-007 | RISK-2028-008 RISK-2028-009 | open POA&M item |
+| SI-4(20) | System-Specific, implemented | None | None | no evidence record |
+<!-- posture:end -->
 
 ---
 

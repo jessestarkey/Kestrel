@@ -1,4 +1,4 @@
-"""Write the item table on the Plan of Action and Milestones wiki page from poam.yaml. RK-1.8.
+"""Write the item table on the Plan of Action and Milestones wiki page from poam.yaml. RK-1.8 and RK-1.3.4.
 
 The procedure on the page is written by hand. Only the part between the items markers is
 generated, so the page and the register cannot disagree. Once the register holds an
@@ -19,13 +19,17 @@ PAGE = os.path.join(ROOT, 'tools', 'github', 'wiki', 'Plan-of-Action-and-Milesto
 OSCAL = os.path.join(ROOT, 'docs', '07-poam', 'kestrel-poam.oscal.json')
 START, END = '<!-- items:start -->', '<!-- items:end -->'
 items = yaml.safe_load(open(os.path.join(HERE, 'poam.yaml'), encoding='utf-8')).get('items') or []
+# RK-1.3.4. Each item's risk register entry, from the link the register holds.
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'risk'))
+from links import risks_of_items  # noqa: E402
+risk_of = risks_of_items(yaml.safe_load(open(os.path.join(ROOT, 'tools', 'risk', 'register.yaml'), encoding='utf-8')))
 
 if items:
-    rows = ['| Item | Weakness | Source | Controls | Severity | Owner | Next milestone | Scheduled completion | Status |', '|---|---|---|---|---|---|---|---|---|']
+    rows = ['| Item | Weakness | Source | Controls | Severity | Owner | Next milestone | Scheduled completion | Status | Risk register entry |', '|---|---|---|---|---|---|---|---|---|---|']
     for i in items:
         nxt = next((m for m in i['milestones'] if not m.get('done')), None)
         rows.append(f"| {i['id']} | {i['weakness']} | {i['source']['kind']}, {i['source']['ref']} | {', '.join(i['controls'])} | {i['severity']} | {i['owner']} | "
-                    f"{nxt['action'] + ', ' + str(nxt['due']) if nxt else 'None'} | {i['scheduled_completion']} | {i['status']} |")
+                    f"{nxt['action'] + ', ' + str(nxt['due']) if nxt else 'None'} | {i['scheduled_completion']} | {i['status']} | {', '.join(risk_of.get(i['id'], [])) or 'None'} |")
     table = '\n'.join(rows)
 else:
     table = 'No items are open or closed. The first comes from the first finding KESTREL will fix rather than accept.'

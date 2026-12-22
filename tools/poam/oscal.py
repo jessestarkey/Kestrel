@@ -1,4 +1,5 @@
-"""Build KESTREL's OSCAL POA&M from poam.yaml. RK-1.8, for GV-5.7's package.
+"""Build KESTREL's OSCAL POA&M from poam.yaml. RK-1.8, for GV-5.7's package, with each item's
+risk register entry under RK-1.3.4.
 
 Each register item becomes an OSCAL observation (how the weakness was found), a risk
 (the weakness, its deadline, and the remediation with one task per milestone), and a
@@ -19,6 +20,11 @@ NS = uuid.UUID('6f1d4c2a-9b7e-4e1f-8a35-2c0d5e7b9a41')
 METHOD = {'scan': 'TEST', 'test': 'TEST', 'inspection': 'EXAMINE', 'review': 'EXAMINE'}
 
 items = yaml.safe_load(open(os.path.join(HERE, 'poam.yaml'), encoding='utf-8')).get('items') or []
+# RK-1.3.4. Each item carries its risk register entry, from the link the register holds.
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'risk'))
+from links import risks_of_items  # noqa: E402
+risk_of = risks_of_items(yaml.safe_load(open(os.path.join(ROOT, 'tools', 'risk', 'register.yaml'), encoding='utf-8')))
+NS_RISK = 'https://github.com/jessestarkey/Kestrel/ns/risk-register'
 clock = json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of']
 ssp = json.load(open(os.path.join(ROOT, 'docs', '06-ssp', 'kestrel-ssp.oscal.json'), encoding='utf-8'))['system-security-plan']
 
@@ -53,7 +59,7 @@ for i in items:
         'related-observations': [{'observation-uuid': obs}]})
     poam_items.append({
         'uuid': uid(iid, 'item'), 'title': iid, 'description': i['weakness'],
-        'props': [{'name': 'POAM-ID', 'value': iid}],
+        'props': [{'name': 'POAM-ID', 'value': iid}] + [{'name': 'risk-register-entry', 'ns': NS_RISK, 'value': r} for r in risk_of.get(iid, [])],
         'related-observations': [{'observation-uuid': obs}],
         'related-risks': [{'risk-uuid': risk}]})
 

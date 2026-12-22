@@ -42,6 +42,10 @@ expect('the lookup has the fields Enterprise Security reads', list(es[0].keys())
 expect('a mission-critical host is critical priority under its owning team', es[0]['priority'] == 'critical' and es[0]['bunit'] == 'Identity' and es[0]['dns'] == 'dc-adds-01.kestrel.mil')
 expect('an administrative cloud resource is low priority, with no DNS name', es[1]['priority'] == 'low' and es[1]['dns'] == '' and es[1]['nt_host'] == 'kv-kestrel-mt1-devtest')
 expect('the category carries segment, environment, exposure, and criticality', es[0]['category'] == 'dc-tier0|prod|exposure-internal|mission-critical|domain-controller')
+# RS-2.4.2. An asset with no rating is scored as mission-essential, never lowest.
+unrated = list(csv.DictReader(io.StringIO(ax.es_lookup(ax.flatten({'objectEntries': [
+    obj('dc-new-01.kestrel.mil', **{'Name': 'dc-new-01.kestrel.mil', **dict(tags, **{'mission-criticality': ''})})]})))))
+expect('an unrated asset takes high priority and is marked unrated', unrated[0]['priority'] == 'high' and 'unrated' in unrated[0]['category'].split('|'))
 
 # check_operations.py against broken registers.
 REG = os.path.join(HERE, 'operations.yaml')

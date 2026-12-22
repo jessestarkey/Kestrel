@@ -1,0 +1,180 @@
+# KESTREL's emerging technology risk assessments. RK-1.9.2 and RK-1.9.3, under Section 7
+# of the Risk Management Program Charter.
+#
+# A technology on the watch list is assessed once it reaches a serious adoption
+# discussion: a named lead proposes it for a dated decision. The assessment finds the
+# exposures the technology would introduce, the controls KESTREL would need before fielding
+# it, and the exposures the tailored control set cannot cover. It scores each exposure
+# under the charter's Section 1. The control gap matters more than the score, since an
+# exposure nothing covers needs a design answer before purchase.
+#
+# Each material exposure, rated Moderate or above or left as a gap, enters the risk
+# register through the emerging-technology route, scored the same way. An entry for a
+# declined technology is closed with its reasoning, never deleted, since the question
+# usually returns. check_emerging.py holds this file and those entries to these rules.
+#
+# An assessment looks like this:
+#   - id: ETA-2029-001
+#     technology: What is proposed, in one line
+#     proposed_by: The person proposing it, with the team
+#     discussion: The decision it is proposed for
+#     ai: true                          # an AI or ML technology
+#     assessed_by: Jordan Ellery, PMO ISSE
+#     assessed: 2029-03-10              # DATE-PENDING until the board records it
+#     exposures:
+#       - id: E1
+#         exposure: What the technology would expose, in one sentence
+#         likelihood: 3                 # Section 1's scales
+#         impact: 4
+#         rating: Moderate
+#         controls: [SA-11]             # controls in the SCTM it bears on
+#         coverage: gap                 # covered or gap
+#         covered_by: The existing outcome that covers it, for covered
+#         design_answer: What must be built before fielding, for a gap
+#         risk: RISK-2029-101           # the register entry, for a material exposure
+#     excluded_environments:            # where it cannot be fielded, each with why
+#       - { environment: fleet, why: the reason }
+#     routes:                           # where the assessment is handed
+#       - { to: GV-4.1, ref: AIUC-004 } # an AI use case, for an AI technology
+#       - { to: GV-4.6, ref: AIV-01 }   # an AI supplier, or new for one opened on adoption
+#       - { to: GV-5.11, ref: on adoption }   # a Security Impact Analysis, for a change to the system
+#     decision: pending                 # pending, adopt-with-controls, deferred, or declined
+#     decided_by: Steering committee    # once decided
+#     decided: 2029-04-01
+#     reason: Why, for a deferred or declined technology
+#
+# NOTIONAL: KESTREL is fictional. The technologies are generic, and the scores invented.
+
+process:
+  trigger: A named lead proposes a watch-list technology for a dated adoption decision
+  assessed_by: The PMO ISSE, with the ML lead for an AI or ML technology and the chief engineer for one that changes the system
+  scoring: Section 1 of the Risk Management Program Charter
+  material: [Moderate, High, Very High]
+  environments: [cloud, data center, alternate site, fleet]
+  decisions: [pending, adopt-with-controls, deferred, declined]
+  routes:
+    GV-4.1: AI/ML Use Case Inventory, for an AI or ML technology, in tools/ai/use-cases.yaml
+    GV-4.6: AI/ML Vendor/Model Risk Assessment, for an AI or ML technology, in tools/ai/vendor-risk.yaml
+    GV-5.11: Security Impact Analysis, for any technology that changes the system once adopted
+
+assessments:
+  - id: ETA-2029-001
+    technology: The next foundation model generation the IL5 cloud provider offers for the chat deployment
+    proposed_by: Ingrid Solberg, ML lead, for the ML Team
+    discussion: Whether the analyst assistant and the mission-planning agent move to the new generation in Phase 4
+    ai: true
+    assessed_by: Jordan Ellery, PMO ISSE
+    assessed: DATE-PENDING
+    exposures:
+      - id: E1
+        exposure: The new generation follows instructions differently, so injection defenses tested against the pinned version may not hold against it
+        likelihood: 2
+        impact: 3
+        rating: Low
+        controls: [SA-11, SI-10]
+        coverage: covered
+        covered_by: The AISP's Section 3 re-test, which every model version change must pass before deployment
+        risk: null
+      - id: E2
+        exposure: The new generation can request several tool calls in one turn, which the mission-planning agent's approval gate checks only one at a time
+        likelihood: 3
+        impact: 4
+        rating: Moderate
+        controls: [AC-3, AC-6]
+        coverage: gap
+        design_answer: The agent's tool gate must hold each call in a batch to the same approval as a single call, or the deployment must turn batched calls off
+        risk: RISK-2029-101
+      - id: E3
+        exposure: A longer context window lets one prompt carry more retrieved reports, so a single leak exposes more CUI at once
+        likelihood: 2
+        impact: 3
+        rating: Low
+        controls: [AC-4]
+        coverage: covered
+        covered_by: The retrieval filter that admits only reports the analyst may already read
+        risk: null
+    excluded_environments:
+      - { environment: fleet, why: No large language model runs on the aircraft or the ground control stations }
+    routes:
+      - { to: GV-4.1, ref: AIUC-004 }
+      - { to: GV-4.1, ref: AIUC-005 }
+      - { to: GV-4.6, ref: AIV-01 }
+    decision: pending
+  - id: ETA-2029-002
+    technology: Model Context Protocol servers, giving the mission-planning agent and the coding agent tools through one interface
+    proposed_by: Ruth Castellanos, chief engineer
+    discussion: Whether the two agents reach their tools through Model Context Protocol servers rather than through tools coded into each agent
+    ai: true
+    assessed_by: Jordan Ellery, PMO ISSE
+    assessed: DATE-PENDING
+    exposures:
+      - id: E1
+        exposure: A server's tool descriptions reach the model as trusted text, so a changed description could steer the agent toward a tool or an argument nobody approved
+        likelihood: 3
+        impact: 4
+        rating: Moderate
+        controls: [SI-10, CM-7]
+        coverage: gap
+        design_answer: Each server's tool manifest must be pinned by digest, reviewed at intake, and refused at run time when it differs
+        risk: RISK-2029-102
+      - id: E2
+        exposure: A server acting on the agent's behalf could use one token for every tool, so a compromised server reaches systems no single tool needs
+        likelihood: 2
+        impact: 4
+        rating: Moderate
+        controls: [AC-6, IA-5]
+        coverage: gap
+        design_answer: Each server must hold its own workload identity scoped to its own tools, never a token the agent passes through
+        risk: RISK-2029-103
+      - id: E3
+        exposure: Community servers arrive as third-party code with no supplier behind them
+        likelihood: 2
+        impact: 3
+        rating: Low
+        controls: [SR-3, SA-9]
+        coverage: covered
+        covered_by: The Artifactory intake and the supply chain risk assessment every open-source component passes
+        risk: null
+    excluded_environments:
+      - { environment: fleet, why: Neither agent runs on the aircraft or the ground control stations }
+    routes:
+      - { to: GV-4.1, ref: AIUC-005 }
+      - { to: GV-4.1, ref: AIUC-007 }
+      - { to: GV-4.6, ref: new }
+    decision: pending
+  - id: ETA-2029-003
+    technology: A commercial low earth orbit satellite terminal on the aircraft for beyond line of sight command and control
+    proposed_by: Ruth Castellanos, chief engineer, with Fleet Operations
+    discussion: Whether the Phase 4 aircraft refit adds a low earth orbit datalink beside the line of sight links
+    ai: false
+    assessed_by: Jordan Ellery, PMO ISSE
+    assessed: DATE-PENDING
+    exposures:
+      - id: E1
+        exposure: Command traffic would cross a commercial ground segment outside DoD control
+        likelihood: 2
+        impact: 5
+        rating: Moderate
+        controls: [SC-8(1), SC-12]
+        coverage: covered
+        covered_by: The datalink's end-to-end encryption under the Key Management Plan, which no relay can read or alter
+        risk: RISK-2029-104
+      - id: E2
+        exposure: The provider updates the terminal's firmware over the air, outside KESTREL's configuration control and the fleet maintenance window
+        likelihood: 3
+        impact: 5
+        rating: High
+        controls: [CM-3, SI-7]
+        coverage: gap
+        design_answer: The terminal must accept firmware only through the fleet maintenance window, signed and verified like every other aircraft load
+        risk: RISK-2029-105
+    excluded_environments:
+      - { environment: cloud, why: The terminal is aircraft equipment }
+      - { environment: data center, why: The terminal is aircraft equipment }
+      - { environment: alternate site, why: The terminal is aircraft equipment }
+    routes:
+      - { to: GV-5.11, ref: on adoption }
+    decision: declined
+    decided_by: Steering committee
+    decided: DATE-PENDING
+    reason: No terminal on offer lets KESTREL control its firmware updates, so the gap cannot be closed before the refit. The question returns when a terminal with operator-controlled updates is offered
