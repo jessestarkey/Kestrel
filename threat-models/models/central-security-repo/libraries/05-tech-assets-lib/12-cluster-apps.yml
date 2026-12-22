@@ -258,6 +258,45 @@ technical_assets:
     data_formats_accepted: []
     communication_links: {}
 
+  # component: Source repository and CI/CD pipeline
+  # iac: infra/network/flows.yaml spokes.plat-devtest.apps.fuzz-campaigns
+  Platform Dev/Test Fuzz Campaigns:
+    id: fuzz-campaigns-plat-devtest
+    description: Kubernetes Jobs in Platform Dev/Test that fuzz each payload vendor's format parser from synthetic
+      seeds, with no network access. This instance runs in the fuzz-campaigns namespace of the Platform Dev/Test Dev
+      cluster.
+    type: process
+    usage: devops
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: null
+    size: service
+    technology: build-pipeline
+    tags:
+    - feature:dynamic-code-execution
+    internet: false
+    machine: container
+    encryption: none
+    owner: Data Team
+    confidentiality: confidential
+    integrity: operational
+    availability: operational
+    justification_cia_rating: 'Confidentiality (Confidential): Holds vendor format parsers and their synthetic seed
+      corpora.
+
+      Integrity (Operational): A tampered campaign hides crashes but changes no released artifact.
+
+      Availability (Operational): Campaigns resume from the stored corpus after an outage.
+
+      '
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: true
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
   # component: Detection model serving
   # iac: infra/network/flows.yaml spokes.ml-prod.apps.detection-serving
   ML Prod Detection Model Serving:

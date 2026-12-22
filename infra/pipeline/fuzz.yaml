@@ -1,0 +1,152 @@
+# KESTREL's application fuzz testing. AP-3.6.1 and AP-3.6.2, under ASP Section 5.
+#
+# Coverage-guided fuzzing of every first-party parser that takes untrusted input: the
+# feedback endpoints that accept products released from the IL6 enclave, the partner API,
+# and the ingest code that parses each payload vendor's raw formats. The training
+# pipeline's loaders are fuzzed under AI-4.9 (training.yaml), so they are not listed here.
+#
+# Each target runs in two ways. A change to its parser or harness runs the harness for ten
+# minutes in the merge request's pipeline (fuzz-change). The campaign then runs against the
+# default branch's build without a pipeline timeout (fuzz-campaign): each scheduled run
+# resumes from the stored corpus and merges what it found back, so coverage accumulates
+# from run to run. The fuzzed build carries coverage and sanitizer instrumentation, stays
+# in the job's workspace or the campaign namespace, and is never pushed to a release path.
+#
+# Vendor-format parsers are fuzzed only in Platform Dev/Test's fuzz-campaigns namespace,
+# from synthetic samples, so raw vendor data never leaves its zone. The namespace allows no
+# network traffic (infra/network/flows.yaml).
+#
+# fuzz_triage.py groups each crash by its signature and drafts a finding for each new one.
+# A person judges exploitability. check_fuzz.py holds this file to the flows, the runners,
+# the template, the VPMP, the ranking model, and the ASP.
+#
+# NOTIONAL: KESTREL is fictional. The parser paths and languages are invented.
+
+template: infra/pipeline/templates/fuzz.gitlab-ci.yml
+
+# What each engine fuzzes. The harness language decides the engine, so a target never
+# picks one that cannot instrument its code.
+engines:
+  libFuzzer: { languages: [C, C++], sanitizers: [address, undefined] }
+  AFL++: { languages: [C, C++], sanitizers: [address] }
+  Atheris: { languages: [Python], sanitizers: [address] }
+  Jazzer: { languages: [Java], sanitizers: [] }
+
+# How long each kind of run lasts, in seconds, and where corpora live between runs.
+runs:
+  change_seconds: 600
+  campaign_seconds: 20700
+  campaign_schedule: "0 */6 * * *"
+  corpus_store: artifactory.kestrel.mil/fuzz-corpus
+  corpus_retention_days: 365
+
+# The surfaces the design names. Every one needs at least one target.
+surfaces:
+  - feedback endpoints
+  - partner API
+  - payload vendor formats
+
+# Each target:
+#   id, surface, application (an app in infra/network/flows.yaml), spokes (where the app
+#   runs), owner (its team), parser (the code the harness calls), input, language,
+#   engines, runner (the team's runner from runners.yaml), runs_in (where the campaign
+#   runs), seeds (where the seed corpus comes from), exposed (whether untrusted input
+#   reaches the parser from outside KESTREL, the VPMP input), status (running, or waits
+#   with its task)
+targets:
+  - id: AF-01
+    surface: feedback endpoints
+    application: feedback-endpoint
+    spokes: [mt1-prod, mt2-prod]
+    owner: Mission Team 1
+    parser: feedback/unpack.py, the product archive reader
+    input: Product archives released from the IL6 enclave through the transfer gateway
+    language: Python
+    engines: [Atheris]
+    runner: mt1
+    runs_in: CI
+    seeds: Sanitized product archives from Mission Team 1's dev/test set, and archives the harness generates
+    exposed: false
+    status: running
+  - id: AF-02
+    surface: feedback endpoints
+    application: feedback-endpoint
+    spokes: [mt1-prod, mt2-prod]
+    owner: Mission Team 1
+    parser: The native image decoders the archive reader calls, built with sanitizers
+    input: Imagery inside released product archives
+    language: C
+    engines: [libFuzzer, AFL++]
+    runner: mt1
+    runs_in: CI
+    seeds: Synthetic images in every format the release profile allows
+    exposed: false
+    status: running
+  - id: AF-03
+    surface: partner API
+    application: partner-api
+    spokes: [mt2-prod]
+    owner: Mission Team 2
+    parser: The search request deserializer and the product query parser
+    input: Search requests from partner nations' systems
+    language: Java
+    engines: [Jazzer]
+    runner: mt2
+    runs_in: CI
+    seeds: Requests generated from the partner products schema, and Mission Team 2's stage test requests
+    exposed: true
+    status: running
+  - id: AF-04
+    surface: payload vendor formats
+    application: fuzz-campaigns
+    spokes: [plat-devtest]
+    owner: Data Team
+    parser: The ingest pipeline's EO/IR frame decoder for Payload Vendor A
+    input: Payload Vendor A's raw EO/IR frame files
+    language: C++
+    engines: [libFuzzer, AFL++]
+    runner: platform
+    runs_in: plat-devtest
+    seeds: Synthetic frame files Payload Vendor A delivered from its format specification
+    exposed: false
+    status: running
+  - id: AF-05
+    surface: payload vendor formats
+    application: fuzz-campaigns
+    spokes: [plat-devtest]
+    owner: Data Team
+    parser: The ingest pipeline's RF capture reader for Payload Vendor B
+    input: Payload Vendor B's raw RF capture files
+    language: C
+    engines: [libFuzzer, AFL++]
+    runner: platform
+    runs_in: plat-devtest
+    seeds: Synthetic capture files Payload Vendor B delivered from its format specification
+    exposed: false
+    status: running
+
+# AP-3.6.2. Triage. fuzz_triage.py groups crashes by signature: the sanitizer's error kind,
+# or the Java exception class, and the top three frames inside the project. A signature
+# already recorded below is a duplicate and adds only a count. A new one becomes a finding
+# with its minimized reproducer. Exploitability is a person's judgment, never the tool's.
+triage:
+  signature_frames: 3
+  assessed_by: [Security Team (ISSO), the owning team's lead]
+  # The VPMP inputs a fuzz finding takes. No fuzz finding names a CVE, so kev is false.
+  # Exposure comes from the target. Automatable and total come from the assessment.
+  kev: false
+  # Exploitability ratings. memory-write and code-execution make total true, and any
+  # rating but not-reachable makes automatable true, since a fuzzer already automated it.
+  exploitability: [code-execution, memory-write, memory-read, denial-of-service, not-reachable]
+  backlog: The owning team's GitLab project, as a confidential issue labeled fuzz-finding
+
+# Findings, as triaged. Each entry:
+#   id (AFZ-NNN), target, signature, kind (crash, hang, leak, or sanitizer), found,
+#   reproducer (sha256 of the minimized input, stored with the campaign's corpus),
+#   minimized (true), exploitability (a rating above), assessed_by, owner, ticket, tier,
+#   deadline, criticality and effort (for the remediation ranking), status (open or
+#   closed), and when closed, fix (the commit) and replayed (the reproducer no longer
+#   crashes the fixed build).
+#
+# The campaigns start with Phase 3, so no crash has been triaged yet.
+findings: []

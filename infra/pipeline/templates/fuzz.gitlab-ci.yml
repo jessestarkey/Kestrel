@@ -1,0 +1,113 @@
+# Application fuzz testing, for every project that owns a target in
+# infra/pipeline/fuzz.yaml. AP-3.6.1 and AP-3.6.2.
+#
+# A project keeps one harness per target under fuzz/, named for the target, with its seed
+# corpus under fuzz/seeds/<target>. The fuzzed build is compiled with coverage and
+# sanitizer instrumentation into fuzz-build/, which is a job artifact only and is never
+# pushed to a registry or a release path.
+#   fuzz-change      ten minutes per harness when its parser or harness changes
+#   .fuzz-campaign   a scheduled run without a pipeline timeout, resuming from the stored
+#                    corpus and merging what it found back
+#   .fuzz-triage     group the run's crashes into signatures and draft new findings
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: fuzz.gitlab-ci.yml
+#   variables: { FUZZ_TARGET: AF-03, FUZZ_ENGINE: Jazzer, FUZZ_PATHS: "src/main/java/partner/search/**/*" }
+#   campaign: { extends: .fuzz-campaign }
+#   triage: { extends: .fuzz-triage, needs: [campaign] }
+#
+# The vendor-format targets (AF-04 and AF-05) run their campaign in Platform Dev/Test's
+# fuzz-campaigns namespace instead, through .fuzz-campaign-devtest, from the Platform
+# Team's campaigns project, so only synthetic samples are ever fuzzed.
+
+variables:
+  FUZZ_CORPUS_STORE: fuzz-corpus
+  FUZZ_CHANGE_SECONDS: "600"
+  FUZZ_CAMPAIGN_SECONDS: "20700"
+  FUZZ_IMAGE: artifactory.kestrel.mil/platform/fuzz-base:2029.01.1
+
+# The build every fuzz job runs first, with coverage-guided instrumentation and sanitizers.
+.fuzz-build:
+  image: $FUZZ_IMAGE
+  before_script:
+    - test -n "$FUZZ_TARGET" && test -n "$FUZZ_ENGINE"
+    - ./fuzz/build.sh "$FUZZ_ENGINE" fuzz-build
+
+# AP-3.6.1. On a merge request that changes the target's parser or harness.
+fuzz-change:
+  extends: .fuzz-build
+  stage: test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: ["$FUZZ_PATHS", "fuzz/**/*"]
+  script:
+    - ./fuzz/run.sh "$FUZZ_ENGINE" fuzz-build "fuzz/seeds/$FUZZ_TARGET" "$FUZZ_CHANGE_SECONDS" findings
+  artifacts:
+    when: always
+    paths: [findings/]
+    expire_in: 90 days
+
+# AP-3.6.1. The campaign. Each scheduled run downloads the stored corpus, fuzzes for its
+# time, minimizes the merged corpus, and uploads it, so the campaign continues across
+# runs. The project's job timeout is set above the campaign's seconds.
+.fuzz-campaign:
+  extends: .fuzz-build
+  stage: test
+  timeout: 6h
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $FUZZ_CAMPAIGN == "true"
+  id_tokens:
+    JFROG_OIDC_TOKEN:
+      aud: https://artifactory.kestrel.mil
+  script:
+    - jf config add kestrel --url https://artifactory.kestrel.mil --oidc-provider-name gitlab --oidc-provider-type GenericOidc --oidc-token-id "$JFROG_OIDC_TOKEN" --interactive=false
+    - mkdir -p corpus && jf rt dl "$FUZZ_CORPUS_STORE/$FUZZ_TARGET/" corpus/ --flat || true
+    - cp -n fuzz/seeds/$FUZZ_TARGET/* corpus/ 2>/dev/null || true
+    - ./fuzz/run.sh "$FUZZ_ENGINE" fuzz-build corpus "$FUZZ_CAMPAIGN_SECONDS" findings
+    - ./fuzz/minimize.sh "$FUZZ_ENGINE" fuzz-build corpus corpus-min
+    - jf rt u "corpus-min/*" "$FUZZ_CORPUS_STORE/$FUZZ_TARGET/" --flat
+  artifacts:
+    when: always
+    paths: [findings/]
+    expire_in: 1 year
+
+# AP-3.6.1. The vendor-format campaigns, from the Platform Team's campaigns project. The
+# job starts the harness as a Kubernetes Job in Platform Dev/Test's fuzz-campaigns
+# namespace, whose policies allow no traffic, and collects its findings when it ends. The
+# corpus and the reproducers stay on the campaign's volume, so the log carries each report
+# with its reproducer's digest for triage.
+.fuzz-campaign-devtest:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  timeout: 6h
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $FUZZ_CAMPAIGN == "true"
+  script:
+    - test -n "$FUZZ_TARGET" && test -n "$AKS_CLUSTER" && test -n "$AKS_RESOURCE_GROUP"
+    - az cloud set --name AzureUSGovernment && az login --federated-token "$(cat "$AZURE_FEDERATED_TOKEN_FILE")" --service-principal -u "$AZURE_CLIENT_ID" -t "$AZURE_TENANT_ID" > /dev/null
+    - az aks command invoke -g "$AKS_RESOURCE_GROUP" -n "$AKS_CLUSTER" --command "kubectl -n fuzz-campaigns apply -f campaign-$FUZZ_TARGET.yaml" --file "campaigns/campaign-$FUZZ_TARGET.yaml"
+    - az aks command invoke -g "$AKS_RESOURCE_GROUP" -n "$AKS_CLUSTER" --command "kubectl -n fuzz-campaigns wait --for=condition=complete --timeout=21000s job/campaign-${FUZZ_TARGET,,}"
+    - mkdir -p findings && az aks command invoke -g "$AKS_RESOURCE_GROUP" -n "$AKS_CLUSTER" --command "kubectl -n fuzz-campaigns logs job/campaign-${FUZZ_TARGET,,}" -o json | jq -r .logs > findings/campaign.log
+  artifacts:
+    when: always
+    paths: [findings/]
+    expire_in: 1 year
+
+# AP-3.6.2. Groups the run's crashes into signatures against the register and drafts each
+# new one for assessment. A new signature fails the job, which Splunk raises to the owning
+# team and the Security Team.
+.fuzz-triage:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - test -d findings || exit 0
+    - python3 infra/pipeline/scripts/fuzz_triage.py group "$FUZZ_TARGET" findings infra/pipeline/fuzz.yaml > triage.json
+    - jq -e '.new | length == 0' triage.json > /dev/null || { jq '.new' triage.json; exit 1; }
+  artifacts:
+    when: always
+    paths: [triage.json]
+    expire_in: 1 year

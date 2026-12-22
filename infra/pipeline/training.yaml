@@ -27,6 +27,8 @@ repositories:
   - { project: ml/person-detection-training, owner: ML Team, holds: [training, data-loader], models: [person-detection] }
   - { project: ml/feature-engineering, owner: ML Team, holds: [feature-engineering] }
   - { project: ml/federated-aggregation, owner: ML Team, holds: [data-loader] }
+  # AI-5.3.1 to AI-5.6.2. The robustness and privacy attack harness the robustness job runs.
+  - { project: ml/robustness-eval, owner: ML Team, holds: [evaluation] }
 
 # AI-4.4.1. The scanned set is every file a training job may run. The job gate refuses a
 # job whose code directory reaches outside it, and notebooks reach SAST only as the

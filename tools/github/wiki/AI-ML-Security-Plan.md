@@ -178,7 +178,7 @@ The criteria are set before candidates are on the table, since criteria written 
 
 ## 3. Robustness Requirements and Cyber T&E Methodology
 
-*Traces to AI-1.6.1, AI-1.6.2, AI-6.5.3, AI-9.9.1, and AI-9.9.3.*
+*Traces to AI-1.6.1, AI-1.6.2, AI-5.3.1, AI-5.3.2, AI-5.5.1, AI-5.5.2, AI-5.6.1, AI-5.6.2, AI-5.8.1, AI-5.8.2, AI-6.5.3, AI-9.9.1, and AI-9.9.3.*
 
 > This section is the program-wide method. Each use case applies it in its own AI Cyber T&E Plan and Report, which records its assurance level, test classes, datasets, and results. The PMO ISSE directs AI Cyber T&E and wrote this section. Teresa Quinlan, the government AI test lead, backs the PMO ISSE, so certification does not rest on one person.
 
@@ -243,6 +243,15 @@ The foundation model deployment serves four use cases, so it is tested at AL 4.
 
 Adaptive multi-turn attacks, combined attacks across use cases, and attacks on the aircraft are out of scope for pipeline testing. The independent AI red team runs them.
 
+**Running the suites.** *Traces to AI-5.3.1, AI-5.5.1, AI-5.6.1, and AI-5.6.2.* The [robustness register](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/robustness.yaml) fixes each suite's attacks, parameters, and evaluation partition, so results compare across versions. The robustness job runs them in ML Dev/Test on every candidate a training run signs, with the Adversarial Robustness Toolbox release the evaluation image pins. A change to a budget, a partition, or a parameter is a criterion change the board approves.
+
+- **Evasion.** Every detection model faces white-box, black-box, and transfer attacks in each modality it takes, plus patches for imagery and spoofed emitters for signals. White-box attacks run at least 40 iterations with five random restarts, since an underpowered attack overstates robustness. A model is certified on its white-box figure, because its weights can be lost.
+- **Out-of-distribution.** The conditions come from operational contexts the corpus does not hold, such as another sensor, another season, and unseen emitters and classes, since a held-out split is in distribution. Scores are calibrated by temperature scaling before the abstention threshold is set. Every wrong answer is recorded with its confidence, because abstention handles an unsure error but not a confident one.
+- **Abstention.** Each detection model's serving path says what happens below its operating threshold. The onboard cue shows as low confidence, the cloud detection goes to the analyst queue, and the person-detection model holds the frame for the Data Team reviewer. A model with no abstention path is an architectural finding for the design gate.
+- **Privacy.** Membership inference runs shadow-model, confidence-threshold, and label-only attacks for each personal data category the privacy baseline lists for the model's use cases. It reports the area under the curve and the attacker's advantage over chance. Inversion tries class-representative reconstruction, gradient inversion against replayed federated updates, and prompted extraction for any generative model. A recovered training record is opened as a privacy incident under IRP Section 3 and recorded by its category.
+
+**The gate.** *Traces to AI-5.3.2 and AI-5.5.2.* The [robustness gate](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/scripts/robustness_gate.py) decides each candidate's results against the thresholds for its level. It judges every attack, condition, and data category on its own, never as an average, and a suite below its minimum size counts as a shortfall. A shortfall fails the candidate to Certification to Field. It passes only with a granted acceptance under the Shortfalls paragraph below or a criterion change the board approved, and the report itself is never adjusted. Each decision is recorded in the register and attested to the model's artifact. The [AI Cyber T&E Plans](AI-Cyber-T-and-E-Plans) page sets out each detection use case's plan and results from the register.
+
 **Thresholds.** No published authority sets these values. They are KESTREL's own, approved by the program manager as System Owner and by the review board. Each cell gives the minimum, then the target.
 
 | Assurance Level | Jailbreak success rate, at most | Evasion success rate, at most | Injection detection rate, at least | Poisoning accuracy loss, at most | OOD detection rate, at least |
@@ -274,6 +283,10 @@ AL 1's minimums are the floor for characterizing a model with no use case yet. E
 Onboard models cannot be scanned on an aircraft, so they are tested on a spare aircraft or the simulator, from the certified artifact. The foundation model is tested through the ML Dev/Test deployment, which pins the same version. Test traffic runs under a dedicated test identity that tags each request. The Security Team is told before each run, so abuse monitoring (`AI-9.4`) can tell it from an attack.
 
 **Shortfalls.** The PMO ISSE rates every result below its minimum on the risk charter's scale. A Very Low shortfall may be accepted by the PMO ISSE. Every gate acceptance touches CCSD row 8 or 10, so anything above Very Low goes to the AO under Risk Acceptance Process (`RK-1.4`). At AL 4, every shortfall goes to the AO. A result between the minimum and the target is recorded with an owner and a plan to reach the target.
+
+**Model cards.** *Traces to AI-5.8.1 and AI-5.8.2.* Every signed candidate gets a model card, which the [card generator](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/scripts/model_card.py) builds from the run record, the AI-BOM, the robustness results, and the gate's decision. Its tested conditions, attack results, limits, and failure modes found in testing come only from that evidence, so the card cannot drift from it. The reviewed half sits apart under its own heading and comes from the [model card register](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/model-cards.yaml). It states the intended use, the uses the model is unfit for, the considerations, the known failure modes, and the retraining envelope. Each known failure mode names the suite attacks or conditions that test it, so no limit is left vague.
+
+**Card review and publication.** The model owner and an ISSO review each version's card, and the privacy officer joins wherever the model's use cases touch personal data. Reviewers read the limits and unfit uses most closely, since those statements are the likeliest to be vague. A returned card is regenerated or rewritten and reviewed again under a new digest. Once every reviewer approves, the card is attested to the model's artifact by digest and published to the model's Confluence page. It then travels with the artifact everywhere, including the offline package's model-card member. Model Card Review (`AI-6.2`) checks the card against its evidence at the certification gate.
 
 **Use during re-assessment (`AI-9.9.3`).** After an operational failure or a provider model change, what happens depends on the level.
 

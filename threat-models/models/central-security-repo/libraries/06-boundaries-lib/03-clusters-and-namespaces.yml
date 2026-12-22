@@ -905,6 +905,15 @@ trust_boundaries:
     - icon:k8s-namespace
     technical_assets_inside: []
     trust_boundaries_nested: []
+  Platform Dev/Test Dev Fuzz Campaigns Namespace:
+    id: ns-plat-devtest-dev-fuzz-campaigns
+    description: The fuzz-campaigns app's namespace. It starts from the default-deny baseline and allows only the
+      flows the approved-flow baseline maps for the app.
+    type: network-policy-namespace-isolation
+    tags:
+    - icon:k8s-namespace
+    technical_assets_inside: []
+    trust_boundaries_nested: []
   Platform Dev/Test Dev AKS Cluster:
     id: aks-plat-devtest-dev-cluster
     description: 'The dev AKS cluster in Platform Dev/Test: a private API server, Entra ID authentication with local
@@ -919,6 +928,7 @@ trust_boundaries:
     - ns-plat-devtest-dev-aks-istio-system
     - ns-plat-devtest-dev-kube-system
     - ns-plat-devtest-dev-gatekeeper-system
+    - ns-plat-devtest-dev-fuzz-campaigns
   Platform Dev/Test Test AKS Istio Ingress Namespace:
     id: ns-plat-devtest-test-aks-istio-ingress
     description: The internal Istio ingress gateway, which receives traffic from the DMZ edge and routes it to each
@@ -954,6 +964,15 @@ trust_boundaries:
     - icon:k8s-namespace
     technical_assets_inside: []
     trust_boundaries_nested: []
+  Platform Dev/Test Test Fuzz Campaigns Namespace:
+    id: ns-plat-devtest-test-fuzz-campaigns
+    description: The fuzz-campaigns app's namespace. It starts from the default-deny baseline and allows only the
+      flows the approved-flow baseline maps for the app.
+    type: network-policy-namespace-isolation
+    tags:
+    - icon:k8s-namespace
+    technical_assets_inside: []
+    trust_boundaries_nested: []
   Platform Dev/Test Test AKS Cluster:
     id: aks-plat-devtest-test-cluster
     description: 'The test AKS cluster in Platform Dev/Test: a private API server, Entra ID authentication with
@@ -968,6 +987,7 @@ trust_boundaries:
     - ns-plat-devtest-test-aks-istio-system
     - ns-plat-devtest-test-kube-system
     - ns-plat-devtest-test-gatekeeper-system
+    - ns-plat-devtest-test-fuzz-campaigns
   Platform Dev/Test Stage AKS Istio Ingress Namespace:
     id: ns-plat-devtest-stage-aks-istio-ingress
     description: The internal Istio ingress gateway, which receives traffic from the DMZ edge and routes it to each
@@ -1003,6 +1023,15 @@ trust_boundaries:
     - icon:k8s-namespace
     technical_assets_inside: []
     trust_boundaries_nested: []
+  Platform Dev/Test Stage Fuzz Campaigns Namespace:
+    id: ns-plat-devtest-stage-fuzz-campaigns
+    description: The fuzz-campaigns app's namespace. It starts from the default-deny baseline and allows only the
+      flows the approved-flow baseline maps for the app.
+    type: network-policy-namespace-isolation
+    tags:
+    - icon:k8s-namespace
+    technical_assets_inside: []
+    trust_boundaries_nested: []
   Platform Dev/Test Stage AKS Cluster:
     id: aks-plat-devtest-stage-cluster
     description: 'The stage AKS cluster in Platform Dev/Test: a private API server, Entra ID authentication with
@@ -1017,6 +1046,7 @@ trust_boundaries:
     - ns-plat-devtest-stage-aks-istio-system
     - ns-plat-devtest-stage-kube-system
     - ns-plat-devtest-stage-gatekeeper-system
+    - ns-plat-devtest-stage-fuzz-campaigns
   Platform Prod AKS Istio Ingress Namespace:
     id: ns-plat-prod-aks-istio-ingress
     description: The internal Istio ingress gateway, which receives traffic from the DMZ edge and routes it to each

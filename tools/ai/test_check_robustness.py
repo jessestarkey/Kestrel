@@ -15,6 +15,10 @@ def uc(d, i):
     return next(u for u in d['reg']['use_cases'] if u['id'] == i)
 
 
+def attack(d, i):
+    return next(a for a in d['reg']['suites']['evasion']['attacks'] if a['id'] == i)
+
+
 def aisp(old, new):
     def f(d):
         assert old in d['aisp'], old
@@ -41,6 +45,23 @@ CASES = {
     'a rationale nobody signed': (lambda d: d['reg']['not_applicable'][0].update(signed_by='ML Team lead'), 'PMO ISSE signed'),
     'a rationale not routed to red teaming': (lambda d: d['reg']['not_applicable'][1].pop('routed_to'), 'route to AI-5.7'),
     'an applicable class recorded as not applicable': (lambda d: d['reg']['not_applicable'][0]['use_cases'].append('AIUC-004'), 'cannot be recorded'),
+    'certification on the black-box figure': (lambda d: d['reg']['suites']['evasion'].update(certify_on='black-box'), 'white-box figure'),
+    'a looser digital budget': (lambda d: attack(d, 'EV-WB-PGD').update(eps='16/255'), "AISP's budget"),
+    'an underpowered white-box attack': (lambda d: attack(d, 'EV-WB-APGD').update(restarts=1), 'restarts'),
+    'a patch over the AISP share': (lambda d: attack(d, 'EV-PATCH').update(area_max=0.2), 'at most 10%'),
+    'signals with no physical attack': (lambda d: d['reg']['suites']['evasion'].update(attacks=[a for a in d['reg']['suites']['evasion']['attacks'] if a['id'] != 'EV-RF-SPOOF']), 'no physical attack on signals'),
+    'no transfer attack': (lambda d: d['reg']['suites']['evasion'].update(attacks=[a for a in d['reg']['suites']['evasion']['attacks'] if a['kind'] != 'transfer']), 'no transfer attack'),
+    'no weather condition': (lambda d: d['reg']['suites']['ood'].update(conditions=[c for c in d['reg']['suites']['ood']['conditions'] if c['context'] != 'weather']), 'covers weather'),
+    'only in-distribution conditions': (lambda d: d['reg']['suites']['ood'].update(conditions=[c for c in d['reg']['suites']['ood']['conditions'] if c['context'] not in ('another sensor', 'season')]), 'another sensor'),
+    'a threshold before calibration': (lambda d: d['reg']['suites']['ood'].update(calibration='Temperature scaling'), 'calibrated'),
+    'a model with no abstention path': (lambda d: d['reg']['abstention'].pop('cloud-detection'), 'no abstention path'),
+    'membership inference with no shadow models': (lambda d: d['reg']['suites']['privacy']['membership'].update(techniques=d['reg']['suites']['privacy']['membership']['techniques'][1:]), 'shadow models'),
+    'raw accuracy instead of advantage': (lambda d: d['reg']['suites']['privacy']['membership'].update(report='Attack accuracy'), 'advantage over chance'),
+    'no gradient inversion': (lambda d: d['reg']['suites']['privacy']['inversion'].update(techniques=[t for t in d['reg']['suites']['privacy']['inversion']['techniques'] if t['applies'] != 'federated']), 'gradient'),
+    'a recovered record kept from the IRP': (lambda d: d['reg']['suites']['privacy']['inversion'].update(recovered='Recorded'), 'IRP'),
+    'a result the gate decides differently': (lambda d: d['reg'].update(results=[{'model': 'cloud-detection', 'run': 'r1', 'artifact': 'a@sha256:' + 'c' * 64, 'tested': '2099-01-01', 'results': {}, 'decision': 'pass', 'shortfalls': []}]), 'the gate gives fail'),
+    'a result with no artifact': (lambda d: d['reg'].update(results=[{'model': 'cloud-detection', 'run': 'r1', 'tested': '2099-01-01'}]), 'artifact by digest'),
+    'an AISP that drops the plans page': (aisp('(AI-Cyber-T-and-E-Plans)', '(somewhere)'), 'AI-Cyber-T-and-E-Plans'),
 }
 
 failed = []
