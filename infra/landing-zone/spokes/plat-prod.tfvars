@@ -57,6 +57,7 @@ held_secrets = {
   net-state-aci               = "The ACI root's OpenTofu state passphrase, which only the release runner reads, for the drift scan"
   panorama-drift-api-key      = "The API key of Panorama's read-only drift scan administrator, which reads configuration and commits nothing"
   apic-drift-private-key      = "The private key of the APIC's read-only drift scan user, whose certificate the APIC holds"
+  tofu-state-ai-gateway       = "The ai-gateway root's OpenTofu state passphrase, which only the landing zone pipeline reads"
   tofu-state-databases        = "The databases root's OpenTofu state passphrase, which only the landing zone pipeline reads"
   tofu-state-edge             = "The edge root's OpenTofu state passphrase, which only the landing zone pipeline reads"
   tofu-state-file-shares      = "The file-shares root's OpenTofu state passphrase, which only the landing zone pipeline reads"

@@ -148,6 +148,7 @@ spokes:
         egress:
           - { to: workloads, ports: [ssl] }
           - { to: private-endpoints, ports: [ssl] }
+          - { to: ml-prod-ai-gateway, ports: [ssl] }
       - name: service-desk
         serves: Service desk platform
         ingress: [gateway, confluence]
@@ -183,6 +184,8 @@ spokes:
     environment: prod
     internal:
       - { from: [aks], to: private-endpoints, ports: [ssl], serves: Detection model serving }
+      - { from: [apim], to: private-endpoints, ports: [ssl], serves: Foundation model deployment }
+      - { from: [apim], to: aks, ports: [ssl], serves: Detection model serving }
     apps:
       - name: detection-serving
         serves: Detection model serving
@@ -230,19 +233,19 @@ spokes:
           - { to: private-endpoints, ports: [ssl] }
           - { to: dc-mt1-data-lake, ports: [ssl] }
           - { to: dc-shared-reports, ports: [ssl] }
-          - { to: ml-prod, ports: [ssl] }
+          - { to: ml-prod-ai-gateway, ports: [ssl] }
       - name: llm-assistant
         serves: LLM analyst assistant
         ingress: [analyst-portal]
         egress:
           - { to: report-index, ports: [app] }
-          - { to: ml-prod, ports: [ssl] }
+          - { to: ml-prod-ai-gateway, ports: [ssl] }
       - name: report-index
         serves: Mission report index
         ingress: [llm-assistant]
         egress:
           - { to: private-endpoints, ports: [ssl] }
-          - { to: ml-prod, ports: [ssl] }
+          - { to: ml-prod-ai-gateway, ports: [ssl] }
           - { to: dc-mt1-data-lake, ports: [ssl] }
           - { to: dc-shared-reports, ports: [ssl] }
       - name: feedback-endpoint
@@ -287,7 +290,7 @@ spokes:
           - { to: private-endpoints, ports: [ssl] }
           - { to: dc-mt2-data-lake, ports: [ssl] }
           - { to: dc-shared-reports, ports: [ssl] }
-          - { to: ml-prod, ports: [ssl] }
+          - { to: ml-prod-ai-gateway, ports: [ssl] }
       - name: partner-api
         serves: Partner API
         ingress: [gateway]
@@ -299,7 +302,7 @@ spokes:
         ingress: [gateway]
         egress:
           - { to: agent-tools, ports: [ssl] }
-          - { to: ml-prod, ports: [ssl] }
+          - { to: ml-prod-ai-gateway, ports: [ssl] }
       - name: feedback-endpoint
         serves: Feedback endpoints
         ingress: [gateway]

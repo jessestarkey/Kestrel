@@ -123,7 +123,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: allow-to-ml-prod
+  name: allow-to-ml-prod-ai-gateway
   namespace: report-index
 spec:
   podSelector: {}
@@ -132,7 +132,7 @@ spec:
   egress:
   - to:
     - ipBlock:
-        cidr: 10.20.96.0/20
+        cidr: 10.20.105.0/27
     ports:
     - protocol: TCP
       port: 443

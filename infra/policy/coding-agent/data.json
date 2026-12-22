@@ -1,0 +1,15 @@
+{
+  "coding_agent": {
+    "comment": "The coding agent's sandbox action policy settings. AP-2.1.4, under ASP Section 3. infra/coding-agent/check.py holds this file to the agent's configuration. Every list is an allowlist, so anything it does not name is denied.",
+    "workspace": "/workspace",
+    "action_kinds": ["run", "read", "write", "edit", "load_instructions", "delegate", "finish", "message", "think"],
+    "commands": ["git", "python", "python3", "pip", "pytest", "go", "cargo", "npm", "npx", "node", "make", "ls", "cat", "head", "tail", "grep", "rg", "sed", "awk", "find", "wc", "diff", "sort", "uniq", "mkdir", "cp", "mv", "touch", "echo", "true", "test", "cd", "pwd", "tofu", "opa", "yamllint", "ruff", "black", "gofmt"],
+    "git_subcommands": ["status", "diff", "log", "show", "add", "commit", "checkout", "switch", "branch", "fetch", "pull", "push", "restore", "stash", "rev-parse", "ls-files", "blame", "merge-base"],
+    "destructive_git": ["push --force", "push -f", "push --force-with-lease", "push --delete", "push --mirror", "reset --hard", "clean -f", "clean -d", "branch -D", "branch --delete --force", "rebase", "filter-branch", "filter-repo", "commit --amend", "reflog expire", "gc --prune", "update-ref -d", "tag -d"],
+    "denied_paths": ["/root", "/home", "/etc", "/proc", "/sys", "/var/run/secrets", "/run/secrets"],
+    "credential_names": [".git-credentials", ".netrc", ".ssh", ".docker/config.json", "~/.openhands", ".openhands-state", ".azure", "id_rsa", "id_ed25519", ".env", "settings.json"],
+    "protected_files": [".gitlab-ci.yml", ".gitlab/", "CODEOWNERS", ".gitleaks.toml", "prompts/"],
+    "instruction_files": ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".agents/", ".openhands/"],
+    "setup_script": ".openhands/setup.sh"
+  }
+}

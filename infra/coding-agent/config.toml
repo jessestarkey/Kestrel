@@ -1,0 +1,51 @@
+# The coding agent service's OpenHands configuration. AP-2.1.4 and AP-2.1.5, under ASP
+# Section 3.
+#
+# The service runs in Platform Prod's coding-agent namespace, and developers reach it from
+# the developer VDI pool over F54. Keys follow OpenHands' V0 configuration reference,
+# which is the release KESTREL pins in the component catalog. check.py holds this file to
+# the design: KESTREL's security analyzer rules on every action, the browsing agent and
+# Jupyter are off, repository instructions are not loaded on their own, conversations are
+# not stored, the sandbox has no host network, and no model or tool key appears here.
+# NOTIONAL: the image tag and limits are planning values.
+
+[core]
+runtime = "docker"
+default_agent = "CodeActAgent"
+# Conversation state lives in memory and ends with the session, so no transcript of
+# KESTREL code is stored.
+file_store = "memory"
+max_iterations = 100
+max_budget_per_task = 0.0
+
+[llm]
+# Every model call goes to the AI gateway in ML Prod under the service's own workload
+# identity (AI-8.2.1). The service's token broker attaches the Entra token to each call,
+# so no key is configured, stored, or shown to a session.
+model = "azure/gpt-4o"
+base_url = "https://apim-kestrel-ai.ml-prod.az.kestrel.mil/openai/chat"
+api_version = "2024-10-21"
+
+[agent]
+enable_browsing = false
+enable_jupyter = false
+# Repository instructions such as AGENTS.md are not loaded automatically. The service
+# shows the developer each instruction file and setup script, and loads a file only after
+# the developer approves its digest, through the analyzer's load_instructions action.
+enable_prompt_extensions = false
+
+[sandbox]
+# The sandbox image comes from Artifactory, which serves only cached, approved packages
+# with upstream fetch disabled.
+base_container_image = "artifactory.kestrel.mil/platform-images/coding-agent-sandbox:1.0.0"
+use_host_network = false
+runtime_extra_deps = ""
+timeout = 120
+user_id = 1000
+
+[security]
+# KESTREL's analyzer sends every proposed action to the sandbox action policy and blocks
+# it when the policy denies it or cannot be reached. Confirmation mode is on, so no action
+# the framework rates risky runs on its own, while the analyzer's refusal stays final.
+security_analyzer = "kestrel-opa"
+confirmation_mode = true

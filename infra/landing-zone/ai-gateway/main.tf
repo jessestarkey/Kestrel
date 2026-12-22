@@ -1,0 +1,197 @@
+# The AI gateway: API Management in ML Prod's apim subnet, in front of every model
+# endpoint. AI-8.2.1 and AI-8.2.2, from infra/network/ai-gateway.yaml.
+#
+# The instance is injected in internal mode, so it has no public endpoint, and the hub
+# firewall admits callers in other spokes only to it. The gateway policy validates each
+# caller's Entra token, names the principal from the register, and refuses a principal
+# the register does not admit to the API, or one that is blocked. Each API's policy then
+# applies its caller class's limits, counted per principal and, for a class that serves
+# people, per signed-in user. Gateway logs go to the security workspace in
+# resource-specific mode, which exports them to Splunk's edge index with the DMZ
+# gateway's (DE-2.4.2).
+
+provider "azurerm" {
+  features {}
+  environment     = "usgovernment"
+  subscription_id = var.subscription_id
+}
+
+locals {
+  reg = yamldecode(file("${path.module}/../../network/ai-gateway.yaml"))
+
+  # Every class with the same shape, so a class with no per-user limit carries null.
+  classes = { for name, c in local.reg.classes : name => {
+    per_workload = c.per_workload
+    per_user     = lookup(c, "per_user", null)
+  } }
+
+  # Each principal's class and the APIs it may call, keyed by principal.
+  principals = { for c in local.reg.callers : c.principal => c }
+
+  # C# dictionary entries for the gateway policy: application ID to principal, principal
+  # to class, and principal to its APIs.
+  caller_map = join(", ", [for p, id in var.caller_app_ids : "{ \"${id}\", \"${p}\" }"])
+  class_map  = join(", ", [for p, c in local.principals : "{ \"${p}\", \"${c.class}\" }"])
+  api_map    = join(", ", [for p, c in local.principals : "{ \"${p}\", \"${join(",", c.apis)}\" }"])
+  # Each principal's owning team, from the application inventory, so the logs correlate
+  # a team's principals as one (AI-8.2.2).
+  apps      = yamldecode(file("${path.module}/../../inventory/applications.yaml")).applications
+  owner_map = join(", ", [for p, c in local.principals : "{ \"${p}\", \"${local.apps[c.application].owner}\" }"])
+  per_user  = join(",", [for name, c in local.classes : name if c.per_user != null])
+
+  # The classes whose principals call each API, so each API's policy carries only those.
+  api_classes = { for api, a in local.reg.apis : api => {
+    for name, c in local.classes : name => c
+    if contains([for p in local.reg.callers : p.class if contains(p.apis, api)], name)
+  } }
+
+  blocked = [for b in local.reg.blocking.blocked : b.principal]
+}
+
+resource "azurerm_resource_group" "gateway" {
+  name     = "rg-ml-prod-ai-gateway"
+  location = var.location
+  tags     = var.tags
+}
+
+resource "azurerm_api_management" "gateway" {
+  name                          = local.reg.gateway.name
+  location                      = var.location
+  resource_group_name           = azurerm_resource_group.gateway.name
+  publisher_name                = "KESTREL ML Team"
+  publisher_email               = var.apim_publisher_email
+  sku_name                      = "Premium_1"
+  zones                         = ["1"]
+  virtual_network_type          = "Internal"
+  public_network_access_enabled = false
+  tags                          = var.tags
+
+  virtual_network_configuration {
+    subnet_id = var.apim_subnet_id
+  }
+
+  identity {
+    type = "SystemAssigned"
+  }
+
+  # TLS 1.2 and later only, on both sides, with no legacy protocols or ciphers, as the
+  # DMZ gateway sets.
+  security {
+    backend_ssl30_enabled                               = false
+    backend_tls10_enabled                               = false
+    backend_tls11_enabled                               = false
+    frontend_ssl30_enabled                              = false
+    frontend_tls10_enabled                              = false
+    frontend_tls11_enabled                              = false
+    tls_ecdhe_ecdsa_with_aes128_cbc_sha_ciphers_enabled = false
+    tls_ecdhe_ecdsa_with_aes256_cbc_sha_ciphers_enabled = false
+    tls_ecdhe_rsa_with_aes128_cbc_sha_ciphers_enabled   = false
+    tls_ecdhe_rsa_with_aes256_cbc_sha_ciphers_enabled   = false
+    tls_rsa_with_aes128_cbc_sha256_ciphers_enabled      = false
+    tls_rsa_with_aes128_cbc_sha_ciphers_enabled         = false
+    tls_rsa_with_aes128_gcm_sha256_ciphers_enabled      = false
+    tls_rsa_with_aes256_cbc_sha256_ciphers_enabled      = false
+    tls_rsa_with_aes256_cbc_sha_ciphers_enabled         = false
+    tls_rsa_with_aes256_gcm_sha384_ciphers_enabled      = false
+    triple_des_ciphers_enabled                          = false
+  }
+
+  lifecycle {
+    precondition {
+      condition     = length(setsubtract(keys(local.principals), keys(var.caller_app_ids))) == 0 && length(setsubtract(keys(var.caller_app_ids), keys(local.principals))) == 0
+      error_message = "Every principal the register admits has an application ID, and no other ID is admitted."
+    }
+  }
+}
+
+# The durable block list, which a reviewed change edits under the CMP. AI-8.2.2.
+resource "azurerm_api_management_named_value" "blocked" {
+  name                = "blocked-callers"
+  resource_group_name = azurerm_resource_group.gateway.name
+  api_management_name = azurerm_api_management.gateway.name
+  display_name        = "blocked-callers"
+  value               = length(local.blocked) > 0 ? join(",", local.blocked) : "none"
+}
+
+resource "azurerm_api_management_policy" "gateway" {
+  api_management_id = azurerm_api_management.gateway.id
+  xml_content = templatefile("${path.module}/policies/global.xml.tftpl", {
+    tenant_id      = var.tenant_id
+    audience       = var.gateway_audience
+    client_ids     = sort(values(var.caller_app_ids))
+    caller_header  = local.reg.gateway.caller_header
+    user_header    = local.reg.gateway.user_header
+    caller_map     = local.caller_map
+    class_map      = local.class_map
+    api_map        = local.api_map
+    owner_map      = local.owner_map
+    per_user       = local.per_user
+    concurrency    = { for name, c in local.classes : name => c.per_workload.concurrency }
+    refusals       = local.reg.blocking.automatic.refusals
+    window_seconds = local.reg.blocking.automatic.window_seconds
+    block_seconds  = local.reg.blocking.automatic.block_seconds
+  })
+
+  depends_on = [azurerm_api_management_named_value.blocked]
+}
+
+resource "azurerm_api_management_api" "model" {
+  for_each              = local.reg.apis
+  name                  = each.key
+  resource_group_name   = azurerm_resource_group.gateway.name
+  api_management_name   = azurerm_api_management.gateway.name
+  revision              = "1"
+  display_name          = each.key
+  path                  = each.value.path
+  protocols             = ["https"]
+  service_url           = each.value.backend
+  subscription_required = false
+}
+
+resource "azurerm_api_management_api_policy" "model" {
+  for_each            = local.reg.apis
+  api_name            = azurerm_api_management_api.model[each.key].name
+  api_management_name = azurerm_api_management.gateway.name
+  resource_group_name = azurerm_resource_group.gateway.name
+  xml_content = templatefile("${path.module}/policies/model.xml.tftpl", {
+    api         = each.key
+    unit        = each.value.unit
+    classes     = local.api_classes[each.key]
+    user_header = local.reg.gateway.user_header
+  })
+}
+
+resource "azurerm_monitor_diagnostic_setting" "gateway" {
+  name                           = "to-security-logging"
+  target_resource_id             = azurerm_api_management.gateway.id
+  log_analytics_workspace_id     = var.log_analytics_workspace_id
+  log_analytics_destination_type = "Dedicated"
+
+  enabled_log {
+    category = "GatewayLogs"
+  }
+}
+
+# Every call is logged with the principal and user the gateway resolved, and every
+# refusal with its reason, so abuse is followed per caller. Sampling stays at 100 percent
+# so no refused call is dropped. No body is logged, since prompts carry report
+# excerpts. DE-2.4.2 and AI-8.2.2.
+resource "azurerm_api_management_diagnostic" "azure_monitor" {
+  identifier               = "azuremonitor"
+  resource_group_name      = azurerm_resource_group.gateway.name
+  api_management_name      = azurerm_api_management.gateway.name
+  api_management_logger_id = "${azurerm_api_management.gateway.id}/loggers/azuremonitor"
+  sampling_percentage      = 100
+  always_log_errors        = true
+  log_client_ip            = true
+  verbosity                = "information"
+
+  frontend_request {
+    body_bytes = 0
+  }
+
+  backend_request {
+    body_bytes     = 0
+    headers_to_log = [local.reg.gateway.caller_header, local.reg.gateway.user_header]
+  }
+}

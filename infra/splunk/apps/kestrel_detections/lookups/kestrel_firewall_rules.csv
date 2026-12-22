@@ -40,6 +40,7 @@ f7-edge-to-mission-prod,F7,dmz,mt1-prod mt2-prod,allow
 f14-f38-f40-edge-to-platform,F14 F38 F40 F44,dmz,plat-prod,allow
 f13-cds-to-feedback-endpoints,F13,dmz,mt1-prod mt2-prod,allow
 f9-f16-mission-to-models,F9 F16,mt1-prod mt2-prod,ml-prod,allow
+f39-coding-agent-to-foundation-model,F39,plat-prod,ml-prod,allow
 f8-mt1-to-data-lake,F8,mt1-prod,datacenter,allow
 f8-mt2-to-data-lake,F8,mt2-prod,datacenter,allow
 f10-telemetry-to-monitoring,F10,dmz vdi plat-devtest plat-prod ml-devtest ml-prod mt1-devtest mt1-prod mt2-devtest mt2-prod alternate-site it-ot-dmz,datacenter,allow

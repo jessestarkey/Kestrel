@@ -196,6 +196,17 @@ trust_boundaries:
     - icon:azure-nsg
     technical_assets_inside: []
     trust_boundaries_nested: []
+  ML Prod APIM Subnet:
+    id: snet-ml-prod-apim
+    description: The apim subnet of the ML Prod network, 10.20.105.0/27, where its NSG admits only the flows the
+      approved-flow baseline and the rule base allow.
+    type: network-cloud-security-group
+    tags:
+    - zone:restricted
+    - icon:azure-subnet
+    - icon:azure-nsg
+    technical_assets_inside: []
+    trust_boundaries_nested: []
   ML Prod VNet:
     id: vnet-ml-prod
     description: The ML Prod spoke network. It peers only with the hub, and its routes send all traffic leaving
@@ -208,6 +219,7 @@ trust_boundaries:
     trust_boundaries_nested:
     - snet-ml-prod-aks
     - snet-ml-prod-private-endpoints
+    - snet-ml-prod-apim
   Mission Team 1 Dev/Test AKS Subnet:
     id: snet-mt1-devtest-aks
     description: The aks subnet of the Mission Team 1 Dev/Test network, 10.20.112.0/21, where its NSG admits only

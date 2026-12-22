@@ -93,6 +93,9 @@ addresses:
   dc-paws: 10.10.9.0/27
   dc-backup: 10.10.60.0/24
   ml-prod-foundation-model: 10.20.104.0/24
+  # The AI gateway in ML Prod's apim subnet, the only address callers in other spokes
+  # reach for a model. AI-8.2.1, under infra/network/ai-gateway.yaml.
+  ml-prod-ai-gateway: 10.20.105.0/27
   datacenter: 10.10.0.0/16
   dc-mission-data-lake: 10.10.20.0/22
   dc-mt1-data-lake: 10.10.20.0/24
@@ -462,7 +465,7 @@ rules:
     from: [datacenter]
     to: [ml-prod]
     source: [dc-security-monitoring]
-    destination: [ml-prod-foundation-model]
+    destination: [ml-prod-ai-gateway]
     applications: [ssl]
     action: allow
 
@@ -657,12 +660,26 @@ rules:
     applications: [ssl]
     action: allow
 
+  # Mission workloads reach the models only through the AI gateway, which counts each
+  # caller's use (AI-8.2.1).
   - name: f9-f16-mission-to-models
     flows: [F9, F16]
     from: [mt1-prod, mt2-prod]
     to: [ml-prod]
     source: [mt1-prod, mt2-prod]
-    destination: [ml-prod]
+    destination: [ml-prod-ai-gateway]
+    applications: [ssl]
+    action: allow
+
+  # The coding agent service makes every model call for its sessions, through the AI
+  # gateway. Its sandboxes run in the same cluster and hold no credential the gateway
+  # admits. AP-2.1.4.
+  - name: f39-coding-agent-to-foundation-model
+    flows: [F39]
+    from: [plat-prod]
+    to: [ml-prod]
+    source: [plat-prod-cluster]
+    destination: [ml-prod-ai-gateway]
     applications: [ssl]
     action: allow
 

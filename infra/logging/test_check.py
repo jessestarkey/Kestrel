@@ -67,13 +67,33 @@ except ValueError:
     pass
 checks.append(('a failed invocation is recorded as an error', sent[-1]['result'] == 'error'))
 
+r = prod.agent('tool-call', 'denied', tool='git', parameters={'command': 'git push --force', 'token': 'x'}, plan_step='3',
+              approval='none', delegation=['dev1@kestrel.mil', 'coding-agent'], policy_decision='deny', policy_reason='force push',
+              disposition='blocked', agent_session='s-1', user='dev1@kestrel.mil', src='sandbox', trace_id=TID)
+checks += [
+    ('a blocked tool call is recorded with its policy decision', r['class'] == 'agent' and r['disposition'] == 'blocked' and r['policy_reason'] == 'force push'),
+    ('a credential in tool parameters is dropped', 'token' not in r['parameters'] and r.get('redacted') == ['parameters.token']),
+]
+try:
+    test.agent('tool-call', 'success', tool='git', parameters={}, plan_step='1', approval='none', delegation=['u'], policy_decision='allow',
+               policy_reason='allowed', disposition='dispatched', agent_session='s-1', user='u', src='sandbox', trace_id=TID)
+    checks.append(('a dispatched call with no result fails in test', False))
+except kestrel_log.SchemaError:
+    checks.append(('a dispatched call with no result fails in test', True))
+try:
+    test.agent('session-end', 'success', delegation=['u'], agent_session='s-1', user='u', src='sandbox', trace_id=TID)
+    checks.append(('a session end with no termination reason fails in test', False))
+except kestrel_log.SchemaError:
+    checks.append(('a session end with no termination reason fails in test', True))
+
 # The check, against broken copies.
 FILES = ['infra/logging/check.py', 'infra/logging/schema.yaml', 'infra/logging/coverage.yaml', 'infra/logging/kestrel_log.py',
          'infra/kubernetes/runtime-baseline/probe.py', 'infra/splunk/sources.yaml', 'infra/splunk/render.py',
          'infra/inventory/applications.yaml', 'infra/landing-zone/edge/kestrel.auto.tfvars', 'infra/landing-zone/edge/api-management.tf',
          'infra/landing-zone/edge/policies/global.xml.tftpl', 'infra/network/api-protection.yaml',
          'infra/policy/azure/initiatives/kestrel-resource-logging.json', 'infra/policy/azure/definitions/kestrel-log-function-apps.json',
-         'infra/policy/azure/log-tables.yaml', 'tools/github/wiki/Application-Security-Plan.md']
+         'infra/policy/azure/log-tables.yaml', 'tools/github/wiki/Application-Security-Plan.md', 'infra/network/ai-gateway.yaml',
+         'infra/landing-zone/ai-gateway/main.tf', 'infra/landing-zone/ai-gateway/policies/global.xml.tftpl', 'tools/ai/use-cases.yaml']
 COV, SCH = 'infra/logging/coverage.yaml', 'infra/logging/schema.yaml'
 
 
@@ -113,6 +133,10 @@ CASES = {
     'no caller trace in the gateway policy': [('infra/landing-zone/edge/policies/global.xml.tftpl', 'name="partner-nation"', 'name="caller"')],
     'a trace below the diagnostic verbosity': [('infra/landing-zone/edge/policies/global.xml.tftpl', 'source="kestrel-gateway" severity="information"', 'source="kestrel-gateway" severity="verbose"')],
     'function apps outside the logging initiative': [('infra/policy/azure/initiatives/kestrel-resource-logging.json', '"policyDefinitionName": "kestrel-log-function-apps"', '"policyDefinitionName": "kestrel-log-cosmosdb"')],
+    'an agent record without its delegation chain': [(SCH, '  agent: [agent_session, delegation]', '  agent: [agent_session]')],
+    'an agent that writes no agent records': [(COV, '    classes: [web, security, workflow, agent]', '    classes: [web, security, workflow]')],
+    'the AI gateway left out of the gateway list': [(COV, '  apim-kestrel-ai:\n', '  apim-kestrel-other:\n')],
+    'no caller trace in the AI gateway policy': [('infra/landing-zone/ai-gateway/policies/global.xml.tftpl', 'name="caller"', 'name="who"')],
     'the ASP not naming the schema': [('tools/github/wiki/Application-Security-Plan.md', 'infra/logging/schema.yaml', 'the schema')],
 }
 for name, edits in CASES.items():

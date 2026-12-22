@@ -260,6 +260,7 @@ ml-prod:
   sources:
   - 10.10.8.20/32
   - 10.10.9.0/27
+  - 10.20.105.0/27
   - 10.20.96.0/21
   - 10.30.9.0/27
   destinations:
@@ -328,6 +329,26 @@ ml-prod:
   ports:
   - '443'
   cites: Detection model serving
+- name: internal-2-to-private-endpoints-tcp
+  priority: 201
+  protocol: Tcp
+  sources:
+  - 10.20.105.0/27
+  destinations:
+  - 10.20.104.0/24
+  ports:
+  - '443'
+  cites: Foundation model deployment
+- name: internal-3-to-aks-tcp
+  priority: 202
+  protocol: Tcp
+  sources:
+  - 10.20.105.0/27
+  destinations:
+  - 10.20.96.0/21
+  ports:
+  - '443'
+  cites: Detection model serving
 - name: fw-f42-key-import-tcp
   priority: 300
   protocol: Tcp
@@ -355,7 +376,7 @@ ml-prod:
   sources:
   - 10.10.30.0/24
   destinations:
-  - 10.20.104.0/24
+  - 10.20.105.0/27
   ports:
   - '443'
   cites: F32
@@ -366,10 +387,20 @@ ml-prod:
   - 10.20.128.0/20
   - 10.20.160.0/20
   destinations:
-  - 10.20.96.0/20
+  - 10.20.105.0/27
   ports:
   - '443'
   cites: F9, F16
+- name: fw-f39-coding-agent-to-foundation-model-tcp
+  priority: 304
+  protocol: Tcp
+  sources:
+  - 10.20.64.0/21
+  destinations:
+  - 10.20.105.0/27
+  ports:
+  - '443'
+  cites: F39
 mt1-devtest:
 - name: vault-kv-kestrel-mt1-devtest-admit-tcp
   priority: 100

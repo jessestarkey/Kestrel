@@ -15,10 +15,13 @@ nsg-ml-devtest,internal-1-to-private-endpoints-tcp,yes
 nsg-ml-devtest,internal-2-to-training-tcp,yes
 nsg-ml-devtest,vault-kv-kestrel-ml-devtest-admit-tcp,yes
 nsg-ml-prod,fw-f32-triage-to-foundation-model-tcp,yes
+nsg-ml-prod,fw-f39-coding-agent-to-foundation-model-tcp,yes
 nsg-ml-prod,fw-f42-key-import-tcp,yes
 nsg-ml-prod,fw-f50-paw-vault-administration-tcp,yes
 nsg-ml-prod,fw-f9-f16-mission-to-models-tcp,yes
 nsg-ml-prod,internal-1-to-private-endpoints-tcp,yes
+nsg-ml-prod,internal-2-to-private-endpoints-tcp,yes
+nsg-ml-prod,internal-3-to-aks-tcp,yes
 nsg-ml-prod,vault-kv-kestrel-ml-prod-admit-tcp,yes
 nsg-mt1-devtest,fw-f23-mt1-zone-to-mt1-devtest-tcp,yes
 nsg-mt1-devtest,fw-f24-runners-to-devtest-tcp,yes
@@ -121,6 +124,7 @@ panorama,f30-mirror-to-package-sources,yes
 panorama,f32-triage-to-foundation-model,yes
 panorama,f35-releases-to-datacenter,yes
 panorama,f37-vendor-pool-to-privileged-access,yes
+panorama,f39-coding-agent-to-foundation-model,yes
 panorama,f4-training-zone-to-ml-devtest,yes
 panorama,f41-vdi-image-build,yes
 panorama,f42-key-import,yes

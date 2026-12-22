@@ -6,6 +6,7 @@ address_space   = "10.20.96.0/20"
 subnets = {
   aks               = "10.20.96.0/21"
   private-endpoints = "10.20.104.0/24"
+  apim              = "10.20.105.0/27"
 }
 
 tags = {

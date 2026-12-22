@@ -96,6 +96,9 @@ samples:
   kestrel-s3-secret-key:
     finds: 'lakefs_secret_access_key: NotionalSampleAAAAAAAAAAAAAAAAAAAAAAAAAA'
     passes: 'lakefs_secret_access_key: ${LAKEFS_SECRET_ACCESS_KEY}'
+  kestrel-agent-api-key:
+    finds: 'api_key = "NotionalSample-agent-key-0042"'
+    passes: 'api_key = "${LLM_API_KEY}"'
 
 # The first full-history sweep. The program's repositories stand in for KESTREL's GitLab
 # projects, and this repository's own history was swept with Gitleaks v8.24.2 and its
