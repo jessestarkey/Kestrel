@@ -95,6 +95,7 @@ nsg-vdi,fw-f48-scanning-tcp,yes
 nsg-vdi,fw-f50-paw-vault-administration-tcp,yes
 nsg-vdi,internal-1-to-private-endpoints-tcp,yes
 nsg-vdi,vault-kv-kestrel-vdi-admit-tcp,yes
+panorama,f10-quarantine-telemetry,yes
 panorama,f10-telemetry-to-monitoring,yes
 panorama,f11-cssp-telemetry-forwarding,yes
 panorama,f11-f31-cssp,yes
@@ -115,6 +116,7 @@ panorama,f29-dns-forwarding,yes
 panorama,f29-dns-threat-feed,yes
 panorama,f29-m365-dod,yes
 panorama,f29-paging,yes
+panorama,f29-quarantine-sensor,yes
 panorama,f29-revocation,yes
 panorama,f29-time,yes
 panorama,f3-staging-to-data-lake,yes

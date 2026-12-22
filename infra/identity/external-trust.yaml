@@ -1,5 +1,5 @@
-# KESTREL's certificate trust store and external users as data. ID-1.2.1, ID-1.2.2,
-# ID-1.2.4, ID-1.2.5, and ID-1.2.6, under AMP Sections 1, 2, and 3 and the AMP Appendix.
+# KESTREL's certificate trust store and external users as data. ID-1.2.1 to
+# ID-1.2.6, under AMP Sections 1, 2, and 3 and the AMP Appendix.
 #
 # Entra ID accepts a certificate sign-in only from a certificate authority in its PKI
 # trust store. The Entra root builds the store and the certificate sign-in method from
@@ -51,6 +51,46 @@ anchors:
 # Partner nations' PKIs join in Phase 3, when each memorandum of agreement is signed.
 # Adding one is a CCSD revision trigger.
 partners: { phase: 3, scope: partner_users, anchors: [] }
+
+# ID-1.2.3. Partner identity provider federation. A nation whose memorandum of agreement
+# names its own identity provider, rather than its PKI, federates it with Entra ID as a
+# SAML identity provider for guest users. KESTREL decides whose assertions it believes
+# here, while the anchors above decide whose certificates it validates. Each trust pins
+# the partner's issuer and signing certificate, and Entra renews the certificate from the
+# metadata URL 30 days before it expires. KESTREL raises its own alert 60 days ahead, so
+# a missed renewal never breaks the federation. federation_request.py builds the Graph
+# request from an entry, and refuses one whose agreement is not signed.
+federation:
+  protocol: saml
+  graph: POST /directory/federationConfigurations/microsoft.graph.samlOrWsFedExternalDomainFederation
+  permission: IdentityProvider.ReadWrite.All
+  role: External Identity Provider Administrator
+  # The only claims KESTREL reads from a partner's assertion, and what each becomes.
+  accepted_claims:
+    nameid: { format: "urn:oasis:names:tc:SAML:2.0:nameid-format:persistent", becomes: The guest account's federated identity, bound to the sponsored local record under ID-1.2.4 }
+    emailaddress: { becomes: The guest account's mail, which must sit in a domain the trust names }
+  # Every other claim is dropped. Roles and groups come only from the app role
+  # assignments the sponsor's access package grants, so a partner cannot grant access by
+  # asserting a role. Nationality and affiliation come from the sponsor's record as
+  # extensionAttribute1 partner and the display prefix PTR with the nation code.
+  dropped: [role, groups, clearance, nationality, any claim not listed above]
+  namespace:
+    affiliation: { attribute: extensionAttribute1, value: partner, from: The sponsor record }
+    nation: { attribute: displayName prefix, value: PTR and the nation code, from: The memorandum of agreement }
+  rollover:
+    metadata_url: required
+    provider_renews_days: 30
+    alert_days: 60
+  trusts:
+    - agreement: partner-b
+      nation_code: PNB
+      domains: [partner-b.example]
+      issuer_uri: https://idp.partner-b.example/saml
+      passive_sign_in_uri: https://idp.partner-b.example/saml/sso
+      metadata_url: https://idp.partner-b.example/saml/metadata
+      signing_certificate: { sha256: NOTIONAL-PNB-SIGNING, expires: 2030-04-30 }
+      source: evidence/ID-1.2.3/delivery-partner-b-metadata.md
+      status: staged
 
 # External people. Each is sponsored, bound to one certificate, limited to its
 # entitlements, and reviewed monthly by its sponsor.

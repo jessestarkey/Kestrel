@@ -13,10 +13,12 @@ The rules:
       Identity always comes from the traffic, and an attribute from a record names how.
   (5) The sensors report every Guardian alert type the conduit detection reads, and the
       inventory schema has the ground segment device and aircraft types discovery feeds.
+  (6) DI-1.2.4. The coverage detection the register names exists, reads the sensors'
+      records, and leaves out exactly the reserved zones, so every live zone is checked.
 
 Run from the repository root: python infra/network/check_ot_sensors.py [ot-sensors.yaml]
 """
-import os, sys
+import os, re, sys
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -99,6 +101,20 @@ if 'Guardian' not in str(types.get('Ground segment device', {}).get('source')):
     errors.append('the inventory schema has no Ground segment device type fed by the Guardian sensors')
 if 'tail number' not in str(types.get('Aircraft', {}).get('key')):
     errors.append('the inventory schema has no Aircraft type keyed by tail number')
+
+# (6) Coverage validation.
+cov = reg['coverage']
+det_path = os.path.join(ROOT, cov.get('detection_file', ''))
+dets = yaml.safe_load(open(det_path, encoding='utf-8'))['detections'] if os.path.isfile(det_path) else []
+det = next((d for d in dets if d['name'] == cov.get('detection')), None)
+if not det:
+    errors.append('coverage: the detection the register names does not exist')
+else:
+    q = det['search']
+    reserved = {z for z, v in zones['zones'].items() if v.get('reserved')}
+    left_out = set(re.findall(r'NOT segment="\*-([a-z-]+)"', q))
+    if 'index=ot' not in q or left_out != reserved:
+        errors.append(f'coverage: the detection must read index=ot and leave out exactly the reserved zones {sorted(reserved)}, not {sorted(left_out)}')
 
 if errors:
     print('\n'.join(errors))

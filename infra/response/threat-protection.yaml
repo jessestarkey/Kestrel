@@ -75,6 +75,34 @@ actions:
     how: az snapshot create, run by the RS-2.3 evidence playbook
     runs: soar-unattended
     irp_row: Enrich an alert, open a ticket, or send a notification
+  # RS-2.3.1. Collection runs before any containment step, so memory and volatile state
+  # are taken while the host still runs as the adversary left it.
+  evidence-collect:
+    does: Capture a host's memory, volatile state, and investigation package into the evidence store, in volatility order
+    how: Defender for Endpoint runliveresponse and collectInvestigationPackage, in the order infra/response/collect.py plans
+    runs: soar-unattended
+    irp_row: Collect evidence from a host before containment
+  # RS-3.2.1. The fabric quarantine and the releases, under infra/response/isolation.yaml.
+  aci-quarantine:
+    does: Move a data center host into its segment's quarantine endpoint group, which keeps only its logs and its sensor channel
+    how: An IP attribute added to the segment's quarantine endpoint group through the APIC REST API
+    runs: soar-approval
+    irp_row: Move a data center host into an ACI quarantine endpoint group
+  aci-release:
+    does: Return a data center host from its quarantine endpoint group to its segment
+    how: The host's IP attribute removed from the quarantine endpoint group through the APIC REST API
+    runs: soar-approval
+    irp_row: Release a quarantined workload or host after the incident lead releases it
+  workload-release:
+    does: Remove a workload or host from the Panorama quarantine group
+    how: The quarantine tag unregistered from the address through the XML API
+    runs: soar-approval
+    irp_row: Release a quarantined workload or host after the incident lead releases it
+  indicator-block:
+    does: Block an incident's confirmed adversary addresses and domains at the firewalls, in DNS, and on endpoints
+    how: A STIX bundle from infra/response/incident_block.py, merged into the indicator feed by the indicator playbook at once
+    runs: soar-approval
+    irp_row: "Block an incident's adversary addresses and domains through the indicator feed"
   workload-quarantine:
     does: Move a cloud workload into a Panorama quarantine policy
     how: The Panorama quarantine playbook, tagging the workload's address into the quarantine group

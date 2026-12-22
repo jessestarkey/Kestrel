@@ -180,6 +180,15 @@ dynamic_lists:
     flows: []
     source: The block tier of the indicator feed, under infra/detection/ioc-feed.yaml
 
+# RS-3.2.1. Dynamic address groups, whose members are addresses the Splunk SOAR quarantine
+# identity tags through the XML API. The rules below name the group, so a tagged address
+# is contained at once without a commit, and removing the tag releases it.
+dynamic_groups:
+  kestrel-quarantine:
+    filter: "'kestrel-quarantine'"
+    tagged_by: The workload-quarantine action, under infra/response/isolation.yaml
+    released_by: The workload-release action
+
 fqdn_addresses:
   dod-time-1: tick.usno.navy.mil
   dod-time-2: tock.usno.navy.mil
@@ -253,6 +262,9 @@ decryption:
     - rule: f29-m365-dod
       class: owner-guidance
       reason: Microsoft asks that Microsoft 365 domains bypass TLS decryption and packet inspection, in its Microsoft 365 network connectivity principles. The tenant applies its own data loss prevention.
+    - rule: f29-quarantine-sensor
+      class: owner-guidance
+      reason: The same Microsoft 365 endpoints as f29-m365-dod, under Microsoft's Microsoft 365 network connectivity principles. Only a quarantined host's Defender sensor uses this rule.
     - rule: f11-cssp-telemetry-forwarding
       class: client-authentication
       reason: The CSSP's receiver authenticates each indexer by its forwarding certificate, which a forward proxy cannot pass on. The data center hub still limits the destination to the CSSP's published list.
@@ -278,6 +290,47 @@ rules:
     to: [any]
     source: [kestrel-indicator-addresses]
     destination: [any]
+    applications: [any]
+    action: deny
+
+  # RS-3.2.1. A quarantined address keeps two paths and loses every other: its logs to
+  # security monitoring, and its Defender sensor's channel to the DoD tenant, so
+  # responders still see it and live response still reaches it. Management of a
+  # quarantined host goes out of band. These come before every allow rule.
+  - name: f10-quarantine-telemetry
+    flows: [F10]
+    from: [dmz, vdi, plat-devtest, plat-prod, ml-devtest, ml-prod, mt1-devtest, mt1-prod, mt2-devtest, mt2-prod, recovery-keys, datacenter]
+    to: [datacenter]
+    source: [kestrel-quarantine]
+    destination: [dc-security-monitoring]
+    applications: [ssl]
+    services: [kestrel-syslog-tls, kestrel-splunk-forwarding, kestrel-splunk-hec]
+    action: allow
+
+  - name: f29-quarantine-sensor
+    flows: [F29]
+    from: [dmz, vdi, plat-devtest, plat-prod, ml-devtest, ml-prod, mt1-devtest, mt1-prod, mt2-devtest, mt2-prod, recovery-keys, datacenter]
+    to: [outside]
+    source: [kestrel-quarantine]
+    destination: [m365-dod-endpoints]
+    applications: [ssl]
+    action: allow
+
+  - name: deny-from-quarantine
+    flows: []
+    from: [any]
+    to: [any]
+    source: [kestrel-quarantine]
+    destination: [any]
+    applications: [any]
+    action: deny
+
+  - name: deny-to-quarantine
+    flows: []
+    from: [any]
+    to: [any]
+    source: [any]
+    destination: [kestrel-quarantine]
     applications: [any]
     action: deny
 

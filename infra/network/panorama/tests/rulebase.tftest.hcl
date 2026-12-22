@@ -201,3 +201,16 @@ run "every_zone_has_flood_and_spoofing_protection" {
     error_message = "Each threshold alarms before it throttles, and throttles before it drops."
   }
 }
+
+run "quarantine_is_a_dynamic_group_denied_before_every_allow" {
+  command = plan
+
+  assert {
+    condition     = panos_address_group.dynamic["kestrel-quarantine"].dynamic.filter == "'kestrel-quarantine'"
+    error_message = "The quarantine group takes its members from the quarantine tag."
+  }
+  assert {
+    condition     = index([for r in panos_security_policy.shared.rules : r.name], "deny-from-quarantine") < index([for r in panos_security_policy.shared.rules : r.name], "f25-devtest-to-shared-services")
+    error_message = "The quarantine denies come before the first ordinary allow rule."
+  }
+}

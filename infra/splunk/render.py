@@ -458,6 +458,8 @@ def render():
              'kestrel:encryption:scan': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
              # The stations' datalink health records. NE-2.8.3.
              'kestrel:station:link': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%S.%3NZ'},
+             # The ground segment's records on the OT common schema. DE-2.8.2.
+             'kestrel:ot:event': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%S.%3NZ'},
              'nshield:audit': {'SHOULD_LINEMERGE': 'false'},
              # Artifactory's webhook events. DE-2.3.3. The payload carries no time, so each
              # record takes the time the collector receives it.

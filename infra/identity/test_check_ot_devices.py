@@ -3,7 +3,7 @@
 Each case writes an edited copy of ot-devices.yaml and expects the check to fail.
 Run from the repository root: python infra/identity/test_check_ot_devices.py
 """
-import os, subprocess, sys, tempfile
+import os, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ORIG = open(os.path.join(HERE, 'ot-devices.yaml'), encoding='utf-8').read().replace('\r\n', '\n')
@@ -27,18 +27,34 @@ CASES = {
     'a device with no switch port': ('mac: "02:4b:53:00:02:01", switch_port: bench-sw-01 Gi1/0/2,', 'mac: "02:4b:53:00:02:01",'),
     'a device of the disconnected workstation': ('  - { id: gs-spares-nios-02, class: Operating site services,', '  - { id: gs-spares-nios-02, class: Payload processing workstation,'),
     'a connected class with no device on the bench': ('  - { id: spare-gdt-01, class: Command and payload datalinks, mac: "02:4b:53:00:04:01", switch_port: bench-sw-01 Gi1/0/4, remediated: 2028-08-04 }\n', ''),
+    'a gateway class that holds no certificate': ('      through: Ground control stations\n', '      through: Ground segment network\n'),
+    'a gateway over a conduit that does not reach the zone': ('      conduit: C2\n', '      conduit: C3\n'),
+    'a gateway credential with no rotation kind': ('      rotation: gateway-credential\n', '      rotation: whenever\n'),
+    'a device that cannot authenticate with no gateway': ('    self_authenticates: false\n    gateway:\n      through:', '    self_authenticates: false\n    proxy:\n      through:'),
+    'rotation outside the window days': ('    execution_days: [Tue]\n', '    execution_days: [Tue, Fri]\n'),
+    'rotation outside the window hours': ('    to_hour: 6\n', '    to_hour: 9\n'),
+    'rotation on no window': ('  window: maintenance-window\n', '  window: weekend\n'),
+    'a password interval over 90 days': ('    interval_days: 90\n    execution_days', '    interval_days: 180\n    execution_days'),
+    'no change after checkout': ('    after_checkout: true\n', '    after_checkout: false\n'),
+    'a password living two windows past its interval': ('kind: replaced-default, by: The CPM on the platform above, interval_days: 90, max_days: 97 }', 'kind: replaced-default, by: The CPM on the platform above, interval_days: 90, max_days: 104 }'),
+    'a certificate outliving its profile': ('interval_days: 640, max_days: 730 }', 'interval_days: 640, max_days: 1095 }'),
     'a detection that does not exist': ('  file: infra/splunk/detections/ot-device-identity.yaml', '  file: infra/splunk/detections/ot-devices.yaml'),
 }
 failed = []
-for name, (old, new) in CASES.items():
-    assert ORIG.count(old) == 1, f'{name}: the case no longer matches ot-devices.yaml'
-    with tempfile.NamedTemporaryFile('w', suffix='.yaml', delete=False, encoding='utf-8', dir=HERE) as f:
-        f.write(ORIG.replace(old, new))
-    r = subprocess.run([sys.executable, os.path.join(HERE, 'check_ot_devices.py'), f.name], capture_output=True, text=True)
-    os.unlink(f.name)
-    if r.returncode == 0:
-        failed.append(name)
-    print(f"{'rejected' if r.returncode else 'ACCEPTED'}: {name}")
+# Copies are written outside the repository, so a killed run leaves nothing behind.
+tmp = tempfile.mkdtemp()
+try:
+    for name, (old, new) in CASES.items():
+        assert ORIG.count(old) == 1, f'{name}: the case no longer matches ot-devices.yaml'
+        path = os.path.join(tmp, 'ot-devices.yaml')
+        with open(path, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(ORIG.replace(old, new))
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'check_ot_devices.py'), path], capture_output=True, text=True)
+        if r.returncode == 0:
+            failed.append(name)
+        print(f"{'rejected' if r.returncode else 'ACCEPTED'}: {name}")
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
 if failed:
     sys.exit(f'{len(failed)} broken registers passed the check')
 print(f'{len(CASES)} broken registers rejected')

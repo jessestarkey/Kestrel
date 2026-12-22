@@ -16,7 +16,7 @@ CASES = {
     'a runbook with SOAR steps and no playbook': ('reg', '  - { id: PB-AR-09, runbook: AR-09, version: 1, irp_version: "1.4", steps: [identity-suspend] }\n', ''),
     'a playbook behind its runbook': ('reg', '{ id: PB-CR-02, runbook: CR-02, version: 1, irp_version: "1.4"', '{ id: PB-CR-02, runbook: CR-02, version: 1, irp_version: "1.3"'),
     'a duplicate playbook ID': ('reg', '{ id: PB-CR-05,', '{ id: PB-CR-04,'),
-    'a step the catalog lacks': ('reg', 'steps: [incident-enrich, host-isolate]', 'steps: [incident-enrich, host-wipe]'),
+    'a step the catalog lacks': ('reg', 'steps: [incident-enrich, evidence-collect, host-isolate]', 'steps: [incident-enrich, evidence-collect, host-wipe]'),
     'an action under a different IRP row': ('reg', '  identity-suspend: { platform: entra, irp_row: Suspend a workload or AI agent identity,', '  identity-suspend: { platform: entra, irp_row: "Enrich an alert, open a ticket, or send a notification",'),
     'an action calling a platform with no identity': ('reg', '  workload-quarantine: { platform: panorama,', '  workload-quarantine: { platform: fortinet,'),
     'an identity holding a tenant-wide write': ('reg', 'permissions: [User.Read.All, User.RevokeSessions.All, Application.ReadWrite.OwnedBy,', 'permissions: [User.Read.All, User.ReadWrite.All, User.RevokeSessions.All, Application.ReadWrite.OwnedBy,'),

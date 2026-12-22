@@ -106,3 +106,24 @@ run "access_ports_shut_down_on_a_storm" {
     error_message = "Each storm limit is a small share of the port's bandwidth."
   }
 }
+
+run "quarantine_keeps_only_telemetry_and_the_firewall" {
+  command = plan
+
+  assert {
+    condition     = length(aci_application_epg.quarantine) > 0 && alltrue([for k, e in aci_application_epg.quarantine : e.useg_epg == "yes" && e.intra_epg_isolation == "enforced"])
+    error_message = "Each quarantine group is microsegmented, and its hosts cannot reach each other."
+  }
+  assert {
+    condition     = !contains(keys(aci_application_epg.quarantine), "dc-tier0") && !contains(keys(aci_application_epg.quarantine), "it-ot-dmz") && !contains(keys(aci_application_epg.quarantine), "dc-oob-management")
+    error_message = "Tier 0, the IT/OT DMZ, and the management network have no quarantine group."
+  }
+  assert {
+    condition     = alltrue([for b in aci_epg_to_contract.quarantine : b.contract_type == "consumer" && b.contract_dn == aci_contract.flow["security-logging"].id])
+    error_message = "A quarantine group consumes only the security logging contract inside the fabric."
+  }
+  assert {
+    condition     = alltrue([for k, e in aci_application_epg.quarantine : e.relation_to_bridge_domain.bridge_domain_name == aci_bridge_domain.segment[k].name])
+    error_message = "Each quarantine group sits on its own segment's bridge domain."
+  }
+}

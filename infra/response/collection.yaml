@@ -1,0 +1,121 @@
+# KESTREL's evidence collection at incident declaration. RS-2.3.1, under IRP Section 4.
+#
+# The evidence playbook collects in volatility order, most volatile first, and writes each
+# capture to the evidence store with its SHA-384 before any containment step runs.
+# collect.py plans the steps for one target and refuses what this file keeps out of the
+# playbook. check_collection.py holds this file to the endpoint coverage baseline, the
+# live response library, the evidence store, the forensic toolchain, the playbooks, and
+# the IRP.
+#
+# Each class below is a class of the endpoint coverage baseline, by name, or a platform
+# kind the baseline does not cover. Steps name the capture kinds forensics.yaml reads.
+#
+# NOTIONAL: KESTREL is fictional. The Defender for Endpoint calls are from Microsoft's API
+# documentation: collectInvestigationPackage needs Machine.CollectForensics, and
+# runliveresponse needs Machine.LiveResponse and runs PutFile, RunScript, and GetFile in
+# order. Their behavior in the US Government tenant is confirmed on the live system.
+
+# When collection runs, and what it runs before.
+trigger: The incident lead declares the incident, or a playbook reaches a containment step
+before: [host-isolate, workload-quarantine, aci-quarantine]
+# The actions that collect. A playbook that takes a step in before must take one of these
+# earlier, for the same target.
+collect_actions: [evidence-collect, disk-snapshot]
+
+# How each capture reaches the store. SOAR's evidence writer holds PutObject only, so it
+# cannot read a capture back or remove one.
+writes:
+  principal: soar-evidence
+  key: captures/{incident}/{item}
+  hash: evidence.py hashes each capture as it streams in and writes the collect entry
+  # A capture whose hash on the host and at the store differ is kept, and the custody
+  # entry records both values, so a responder decides whether to collect again.
+  on_mismatch: keep both hashes, flag the item, and page the incident lead
+
+# The memory capture tools. Neither is in the repository: each is built from its
+# project's signed release with the forensic toolchain, signed with the program's code
+# signing certificate, and uploaded to the live response library under a change record.
+memory_tools:
+  windows: { tool: WinPmem, library_name: kestrel-winpmem.exe, status: confirm }
+  rhel: { tool: AVML, library_name: kestrel-avml, status: confirm }
+
+# The collection steps, in volatility order. Each is one capture kind from forensics.yaml.
+steps:
+  memory-capture:
+    order: 1
+    how: Live response putfile of the platform's memory tool, then run it, then getfile of the image
+    api: runliveresponse
+  volatile-state:
+    order: 2
+    kind: file-collection
+    how: Live response run of the volatile state script, then getfile of its output
+    api: runliveresponse
+    script: { windows: kestrel-collect-volatile.ps1, rhel: kestrel-collect-volatile.sh }
+  investigation-package:
+    order: 3
+    kind: file-collection
+    how: Defender's investigation package, which holds autoruns, installed programs, network state, prefetch, scheduled tasks, and event logs
+    api: collectInvestigationPackage
+  cloud-disk-snapshot:
+    order: 4
+    how: The disk-snapshot action, into the evidence subscription
+  log-export:
+    order: 5
+    how: A Splunk export of every event for the target's hosts and accounts from 30 days before the first alert, plus the platform's own audit and configuration state
+
+# What each class collects, and who runs it.
+classes:
+  - class: RHEL servers
+    runs: playbook
+    os: rhel
+    steps: [memory-capture, volatile-state, investigation-package, log-export]
+  - class: Payload vendor hosts
+    runs: playbook
+    os: rhel
+    steps: [memory-capture, volatile-state, investigation-package, log-export]
+  - class: KVM hosts
+    runs: playbook
+    os: rhel
+    steps: [memory-capture, volatile-state, investigation-package, log-export]
+  - class: VDI session hosts
+    runs: playbook
+    os: windows
+    steps: [memory-capture, volatile-state, investigation-package, cloud-disk-snapshot, log-export]
+  # Defender for Endpoint does not run on AKS nodes, so the platform holds the evidence.
+  - class: AKS nodes
+    runs: playbook
+    steps: [log-export]
+    platform_state: The cluster's audit log, the workload's manifests and events from the API server, and the node pool's activity log, exported to the store
+  - class: Azure platform resources
+    runs: playbook
+    steps: [log-export]
+    platform_state: The resource's configuration from Azure Resource Graph and its activity log for the same 30 days, exported to the store
+  # Tier 0 hosts hold key material in memory, and no playbook reaches Tier 0.
+  - class: Tier 0 Windows servers and workstations
+    runs: Tier 0 administrators
+    os: windows
+    steps: [volatile-state, investigation-package, log-export]
+    excludes: [memory-capture]
+    reason: A memory image of a domain controller or an issuing authority holds key material, which the evidence store never takes
+  - class: Tier 0 RHEL servers
+    runs: Tier 0 administrators
+    os: rhel
+    steps: [volatile-state, investigation-package, log-export]
+    excludes: [memory-capture]
+    reason: The HSM clients and key import hosts hold key material in memory
+  # Fleet and ground segment equipment, under the manual containment runbook.
+  - class: Fleet and ground segment equipment
+    runs: Fleet Operations
+    steps: [log-export]
+    when: In a maintenance window or after the aircraft has landed, with the operations lead's concurrence
+    how: The manufacturer's supported export of station logs and configuration, taken with a Fleet Operations engineer and a responder present
+    reason: A collection on running control equipment can disturb a flight, and only the manufacturer's procedure is supported
+
+# Never collected, by any route. Each is a coverage exclusion or a fleet component.
+never:
+  - what: HSMs
+    reason: FIPS 140-3 modules whose contents are key material, so their own audit log in Splunk is the evidence
+  - what: Datalink crypto modules
+    reason: Controlled cryptographic items whose keys are row 13 material
+  - what: Backup key manager
+    reason: The KeyControl appliances hold the backup encryption keys

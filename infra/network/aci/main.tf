@@ -171,6 +171,48 @@ resource "aci_l3_ext_subnet" "everything" {
   scope                                = ["import-security"]
 }
 
+# Quarantine, from ../../response/isolation.yaml. RS-3.2.1.
+#
+# Each segment the file does not exclude has a microsegmented endpoint group on its own
+# bridge domain. Splunk SOAR moves a host into it by adding an IP attribute, which the
+# fabric applies without a change to this root. The group consumes only the contracts
+# that keep the host visible, plus the hub firewall contract, so the rule base's
+# quarantine rules decide what leaves the fabric. Hosts inside it cannot reach each other.
+locals {
+  fabric_quarantine = yamldecode(file("${path.module}/../../response/isolation.yaml")).enforcement_points.fabric
+  quarantined       = { for k, v in local.segments : k => v if !contains([for e in local.fabric_quarantine.excluded : e.segment], k) }
+  quarantine_bindings = merge([for k in keys(local.quarantined) : {
+    for c in local.fabric_quarantine.consumes : "${k}/${c}" => { segment = k, contract = c }
+  }]...)
+}
+
+resource "aci_application_epg" "quarantine" {
+  for_each                 = local.quarantined
+  parent_dn                = aci_application_profile.mission.id
+  name                     = "${each.key}${local.fabric_quarantine.group_suffix}"
+  description              = "Quarantine for ${each.key}, RS-3.2.1"
+  useg_epg                 = "yes"
+  intra_epg_isolation      = "enforced"
+  epg_useg_block_statement = { match = "any" }
+  relation_to_bridge_domain = {
+    bridge_domain_name = aci_bridge_domain.segment[each.key].name
+  }
+}
+
+resource "aci_epg_to_contract" "quarantine" {
+  for_each           = local.quarantine_bindings
+  application_epg_dn = aci_application_epg.quarantine[each.value.segment].id
+  contract_dn        = aci_contract.flow[each.value.contract].id
+  contract_type      = "consumer"
+}
+
+resource "aci_epg_to_contract" "quarantine_hub" {
+  for_each           = aci_application_epg.quarantine
+  application_epg_dn = each.value.id
+  contract_dn        = aci_contract.hub_firewall.id
+  contract_type      = "consumer"
+}
+
 # The APIC's management plane, from ../device-baselines.yaml. NE-1.2.2.
 #
 # Administrators sign in against two domain controllers over LDAPS, with the local

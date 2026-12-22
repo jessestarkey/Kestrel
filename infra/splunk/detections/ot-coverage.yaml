@@ -1,0 +1,31 @@
+# Ground segment zones the passive sensors have stopped seeing. DI-1.2.4, under CMP
+# Section 11.
+#
+# The zone model (infra/network/ot-zones.yaml) is the topology of record, and the segment
+# lookup names every operating site's zones from it. A live zone at a site whose telemetry
+# is configured must appear in the Guardian records within the hour. A zone that does not
+# has lost its SPAN session or its sensor, so discovery and passive monitoring are blind
+# there. Reserved zones hold nothing and are left out. check_ot_sensors.py confirms the
+# search leaves out exactly the reserved zones. The bench sensor sits outside the segment
+# plan, so Fleet Operations reads its capture port on Guardian's network interfaces page
+# after each maintenance window instead.
+detections:
+  - name: Ground segment zone with no sensor telemetry
+    description: A live zone at an operating site has produced no Guardian sensor record for an hour, although its site's telemetry is configured. Its SPAN session, capture port, or sensor has likely failed, so the zone is a discovery and monitoring blind spot. Fleet Operations checks the sensor and its SPAN session and records any new placement under Passive Sensor/Tap Deployment, and the CSSP is told the zone is unwatched until it returns. DI-1.2.4.
+    search: >-
+      index=ot sourcetype!="kestrel:*" ip=* earliest=-24h
+      | lookup kestrel_network_segments cidr AS ip OUTPUT segment
+      | stats max(_time) AS last BY segment
+      | append [ | inputlookup kestrel_network_segments where site="operating_sites" AND status="configured" | search NOT segment="*-payload-workstation" | fields segment ]
+      | stats max(last) AS last count BY segment
+      | where like(segment, "os%") AND NOT like(segment, "%-payload-workstation") AND (isnull(last) OR last < relative_time(now(), "-60m"))
+      | eval silent_minutes=if(isnull(last), "over 1440", round((now() - last) / 60, 0))
+      | table segment last silent_minutes
+    severity: medium
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -24h
+    suppress_fields: [segment]
+    drilldown:
+      name: The zone's Guardian records over the last day
+      search: index=ot sourcetype!="kestrel:*" earliest=-24h | lookup kestrel_network_segments cidr AS ip OUTPUT segment | search segment="$segment$"

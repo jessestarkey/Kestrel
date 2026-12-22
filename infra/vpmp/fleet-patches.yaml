@@ -1,0 +1,53 @@
+# Fixes for fleet equipment, each held to VPMP Section 4's gates. DI-4.8.5.
+#
+# A fleet fix moves through five states, and each state needs the record before it:
+#   validated    the manufacturer has validated the fix for the exact model and
+#                configuration KESTREL runs, and the validation is filed
+#   trialed      Fleet Operations has tried it on a spare of the class on the bench, or on
+#                the simulator for a class with no spare, and the trial passed
+#   scheduled    it is assigned a maintenance window on the schedule the zone model sets,
+#                inside the deadline its tier allows
+#   loaded       every post-window check passed before the window closed
+#   rolled-back  a check failed, and the prior load was restored in the same window
+# The Configuration Manager and Ansible rings never carry a fleet fix (rings.yaml), and a
+# fix to a datalink crypto module's firmware must be FIPS 140-3 validated. check_fleet.py
+# holds this file to the OT device register, the zone model's window, the VPMP, and the
+# remediation tiers.
+#
+# NOTIONAL: KESTREL is fictional. The advisory, versions, and baseline names are invented.
+
+# VPMP Section 4. A fix for a finding in one of the urgent tiers is loaded within 30 days
+# of the manufacturer's validated release. Every other fix joins the next semiannual
+# baseline update, the first maintenance window of June or December.
+window: maintenance-window
+urgent_tiers: [3-day-triage, 3-day, 14-day]
+urgent_days: 30
+baseline_months: [6, 12]
+
+# The checks Fleet Operations confirms before each window closes, in VPMP Section 4's
+# order. applies_to names the classes a check covers.
+post_window_checks:
+  - { id: station-baseline, does: The station boots to its baseline and passes a compliance scan, applies_to: [Ground control stations] }
+  - { id: datalink-test, does: The command and payload datalinks pass their link test with a spare aircraft or the simulator, applies_to: [Ground control stations, Command and payload datalinks, Aircraft] }
+  - { id: launch-self-test, does: Launch and recovery equipment completes its self-test, applies_to: [Launch and recovery equipment] }
+  - { id: guardian-profile, does: Nozomi Guardian shows the zone's traffic back to its learned profile, applies_to: all }
+
+patches:
+  - id: FP-2029-001
+    class: Ground control stations
+    fix: Ground control station software 7.4.2, from the station manufacturer's advisory SA-2029-01 (Notional)
+    replaces: 7.4.1
+    tier: 60-day
+    released: 2029-01-22
+    validation:
+      by: The station manufacturer
+      model: The KESTREL ground control station, hardware revision C
+      configuration: The KESTREL station baseline the CMP sets, with the program PKI device certificate and the datalink terminal software in use
+      record: evidence/DI-4.8.5/delivery-station-validation.md
+    trial:
+      device: spare-gcs-01
+      simulator: true
+      result: passed
+      date: DATE-PENDING
+    window: 2029-06-05
+    status: scheduled

@@ -104,7 +104,8 @@ if all(l['disposition'] == 'disabled' for l in locs):
         if ipaddress.ip_network(cidr).version != 4:
             errors.append(f'rule base address {name} is IPv6 in an IPv4-only network')
     for r in rb['rules']:
-        if r['action'] == 'allow' and not set(r['source'] + r['destination']) & set(rb['addresses']):
+        # A dynamic group's members are registered IPv4 addresses, RS-3.2.1.
+        if r['action'] == 'allow' and not set(r['source'] + r['destination']) & (set(rb['addresses']) | set(rb.get('dynamic_groups') or {})):
             errors.append(f"{r['name']}: names no IPv4 address, so IPv6 could match it")
 for r in rb['rules']:
     if r['action'] == 'allow':

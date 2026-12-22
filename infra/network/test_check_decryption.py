@@ -11,7 +11,7 @@ CASES = {
     'an outbound rule neither decrypted nor exempt': ('    - f29-paging\n', ''),
     'a rule both decrypted and exempt': ('    - f29-paging\n', '    - f29-paging\n    - f29-m365-dod\n'),
     'a listed rule that does not exist': ('    - f29-paging\n', '    - f29-paging\n    - f29-no-such-rule\n'),
-    'an exemption with no reason class': ('      class: owner-guidance\n', '      class: convenience\n'),
+    'an exemption with no reason class': ('    - rule: f29-m365-dod\n      class: owner-guidance\n', '    - rule: f29-m365-dod\n      class: convenience\n'),
     'an exemption with no reason': ('      reason: The gateway and the enterprise cross domain solution authenticate each other by certificate, and the solution\'s guard inspects every transfer.\n', '      reason: ""\n'),
     'no workload exemption': ('    name: no-decrypt-workload-mtls\n', ''),
     'expired certificates passed on': ('      block_expired_certificate: true\n', '      block_expired_certificate: false\n'),

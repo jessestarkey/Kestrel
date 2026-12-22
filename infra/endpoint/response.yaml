@@ -162,6 +162,14 @@ library:
   - name: kestrel-restore-quarantined-file.ps1
     os: windows
     does: Restores one quarantined threat by name from the Defender quarantine after a false positive decision, and reports the result
+  # RS-2.3.1. The evidence playbook runs these before any containment step, under
+  # infra/response/collection.yaml.
+  - name: kestrel-collect-volatile.ps1
+    os: windows
+    does: Records processes, connections, neighbors, the DNS cache, logon sessions, services, and scheduled tasks to one file, changes nothing, and prints its SHA-384
+  - name: kestrel-collect-volatile.sh
+    os: rhel
+    does: Records processes, sockets, neighbors, routes, sessions, modules, units, timers, and deleted open files to one file, changes nothing, and prints its SHA-384
 
 # DI-5.5.4 and DI-5.5.5. The tenant's advanced features, confirmed each quarter.
 settings:

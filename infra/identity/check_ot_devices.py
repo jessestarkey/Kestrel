@@ -1,4 +1,4 @@
-"""Check KESTREL's OT and legacy device identities. ID-3.7.1, ID-3.7.2, and ID-3.7.4.
+"""Check KESTREL's OT and legacy device identities. ID-3.7.1 to ID-3.7.5.
 
 The rules, from the SADD's ID-3.7 design and AMP Section 3:
   (1) Every class the system description deploys as a Cyber-Physical System (OT/ICS) has
@@ -17,6 +17,14 @@ The rules, from the SADD's ID-3.7 design and AMP Section 3:
       defaults. Every connected class has a device on the spares bench.
   (6) The detection that compares what the sensors see with this file exists and reads
       the lookup, and render.py writes that lookup from this file.
+  (7) ID-3.7.3. A class that cannot authenticate itself names a gateway class that holds a
+      certificate, and every conduit rule into its zone comes only from the gateway's zone
+      over the conduit named, so the device is reachable only through the gateway.
+  (8) ID-3.7.5. Rotation is bound to a schedule the zone model defines. The vault
+      platform changes passwords only on that schedule's days and inside its hours, at
+      most every 90 days, so no password outlives its interval plus one weekly window. A
+      constrained certificate lives no longer than its profile's validity and renews by
+      its lead. AMP Section 3 names the platform and the interval.
 
 Run from the repository root: python infra/identity/check_ot_devices.py [ot-devices.yaml]
 """
@@ -28,7 +36,8 @@ INFRA = os.path.dirname(HERE)
 ROOT = os.path.dirname(INFRA)
 reg = yaml.safe_load(open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'ot-devices.yaml'), encoding='utf-8'))
 priv = yaml.safe_load(open(os.path.join(HERE, 'privileged.yaml'), encoding='utf-8'))
-zones = yaml.safe_load(open(os.path.join(INFRA, 'network', 'ot-zones.yaml'), encoding='utf-8'))['zones']
+ozones = yaml.safe_load(open(os.path.join(INFRA, 'network', 'ot-zones.yaml'), encoding='utf-8'))
+zones = ozones['zones']
 profiles = {p['id']: p for p in yaml.safe_load(open(os.path.join(INFRA, 'crypto', 'pki', 'certificate-profiles.yaml'), encoding='utf-8'))['profiles']}
 renewal = yaml.safe_load(open(os.path.join(INFRA, 'crypto', 'pki', 'renewal.yaml'), encoding='utf-8'))
 desc = open(os.path.join(ROOT, 'docs', '01-system-description.md'), encoding='utf-8').read()
@@ -128,6 +137,47 @@ if not os.path.exists(det) or reg['monitoring']['lookup'] not in open(det, encod
     errors.append(f"{reg['monitoring']['file']}: the detection must exist and read {reg['monitoring']['lookup']}")
 if 'ot-devices.yaml' not in render or f"{reg['monitoring']['lookup']}.csv" not in render:
     errors.append(f"render.py must write {reg['monitoring']['lookup']}.csv from ot-devices.yaml")
+
+# (7) Gateways.
+rot = reg.get('rotation') or {}
+kinds = {c['kind']: c for c in rot.get('credentials') or []}
+for n, c in live.items():
+    if c.get('self_authenticates') is not False:
+        continue
+    g = c.get('gateway') or {}
+    gw = live.get(g.get('through'))
+    if not gw or (gw.get('identity') or {}).get('kind') != 'certificate':
+        errors.append(f"{n}: cannot authenticate itself, so it needs a gateway class that holds a certificate, not {g.get('through')!r}")
+        continue
+    con = next((x for x in ozones['conduits'] if x['id'] == g.get('conduit')), None)
+    into = [r for x in ozones['conduits'] for r in x['rules'] if c['zone'] in (r['to'] if isinstance(r['to'], list) else [r['to']])]
+    if not con or not into or any((r['from'] if isinstance(r['from'], list) else [r['from']]) != [gw['zone']] or r not in con['rules'] for r in into):
+        errors.append(f"{n}: every conduit rule into zone {c['zone']} must come only from {gw['zone']} over {g.get('conduit')}")
+    if g.get('rotation') not in kinds:
+        errors.append(f'{n}: its gateway credential names no rotation kind')
+
+# (8) Rotation.
+sched = (ozones.get('schedules') or {}).get(rot.get('window'), {}).get('weekly', {})
+pf = rot.get('platform') or {}
+days = {d[:3].lower() for d in sched}
+spans = [tuple(int(h.split(':')[0]) for h in w.split('-')) for ws in sched.values() for w in ws]
+if not sched:
+    errors.append(f"rotation: window {rot.get('window')!r} is not a schedule the zone model defines")
+elif {d.lower() for d in pf.get('execution_days', [])} - days or not pf.get('execution_days') or not any(a <= pf.get('from_hour', -1) and pf.get('to_hour', 99) <= b for a, b in spans):
+    errors.append('rotation: the vault platform may change passwords only on the window days and inside its hours')
+if pf.get('periodic_change') is not True or not 0 < (pf.get('interval_days') or 0) <= 90 or pf.get('after_checkout') is not True:
+    errors.append('rotation: the vault platform changes each password at least every 90 days and after every checkout')
+for k in ('replaced-default', 'gateway-credential'):
+    x = kinds.get(k) or {}
+    if x.get('interval_days') != pf.get('interval_days') or (x.get('max_days') or 0) > pf.get('interval_days', 0) + 7:
+        errors.append(f'rotation: {k} follows the platform interval and lives at most one weekly window past it')
+cp = profiles.get('aircraft-station', {})
+cc = kinds.get('constrained-certificate') or {}
+if cc.get('max_days') != cp.get('validity_days') or cc.get('interval_days') != cp.get('validity_days', 0) - cp.get('renewal_days', 0):
+    errors.append('rotation: a constrained certificate lives its profile validity and renews by its lead')
+sec3 = amp[amp.find('## 3. Credential and Secret Rotation'):amp.find('## 4.')]
+if pf.get('name', '#') not in sec3 or f"every {pf.get('interval_days')} days" not in sec3:
+    errors.append(f"AMP Section 3 must name the {pf.get('name')} platform and its change every {pf.get('interval_days')} days")
 
 if errors:
     sys.exit('\n'.join(errors))

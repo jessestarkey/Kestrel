@@ -62,6 +62,17 @@ resource "panos_addresses" "kestrel" {
   depends_on = [panos_device_group.hubs]
 }
 
+# The quarantine group, RS-3.2.1. Membership comes from tags the SOAR quarantine identity
+# registers on an address, so containment and release need no commit.
+resource "panos_address_group" "dynamic" {
+  for_each    = try(local.rb.dynamic_groups, {})
+  location    = local.where
+  name        = each.key
+  description = "Tagged by ${each.value.tagged_by}"
+  dynamic     = { filter = each.value.filter }
+  depends_on  = [panos_device_group.hubs]
+}
+
 resource "panos_external_dynamic_list" "owners" {
   for_each = local.rb.dynamic_lists
   location = local.where
@@ -321,7 +332,7 @@ resource "panos_security_policy" "shared" {
     log_setting           = panos_log_forwarding_profile.splunk.name
     profile_setting       = r.action == "allow" ? { group = [local.group_of[r.name]] } : null
   }]
-  depends_on = [panos_addresses.kestrel, panos_external_dynamic_list.owners, panos_custom_url_category.allowed, panos_service.kestrel, panos_security_profile_group.kestrel]
+  depends_on = [panos_addresses.kestrel, panos_address_group.dynamic, panos_external_dynamic_list.owners, panos_custom_url_category.allowed, panos_service.kestrel, panos_security_profile_group.kestrel]
 }
 
 # Outbound TLS inspection, from the decryption section of ../rulebase.yaml. NE-2.4.8.
@@ -387,5 +398,5 @@ resource "panos_decryption_policy" "outbound" {
     log_fail    = true
     log_setting = panos_log_forwarding_profile.splunk.name
   })]
-  depends_on = [panos_addresses.kestrel, panos_external_dynamic_list.owners, panos_custom_url_category.allowed, panos_service.kestrel]
+  depends_on = [panos_addresses.kestrel, panos_address_group.dynamic, panos_external_dynamic_list.owners, panos_custom_url_category.allowed, panos_service.kestrel]
 }

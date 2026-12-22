@@ -1,6 +1,10 @@
 rule,flows,from,to,action
 deny-to-indicator-addresses,,any,any,deny
 deny-from-indicator-addresses,,any,any,deny
+f10-quarantine-telemetry,F10,dmz vdi plat-devtest plat-prod ml-devtest ml-prod mt1-devtest mt1-prod mt2-devtest mt2-prod recovery-keys datacenter,datacenter,allow
+f29-quarantine-sensor,F29,dmz vdi plat-devtest plat-prod ml-devtest ml-prod mt1-devtest mt1-prod mt2-devtest mt2-prod recovery-keys datacenter,outside,allow
+deny-from-quarantine,,any,any,deny
+deny-to-quarantine,,any,any,deny
 f25-devtest-to-shared-services,F25,plat-devtest ml-devtest mt1-devtest mt2-devtest,plat-prod,allow
 f41-vdi-image-build,F41,vdi,plat-prod,allow
 f51-session-hosts-to-shared-services,F51,vdi,plat-prod,allow
