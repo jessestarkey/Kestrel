@@ -36,6 +36,20 @@ max_days: 365
 notice_days: 30
 renewals_before_committee: 1
 
+# GV-2.2.3. The quarterly trend report, which trends.py drafts from every register
+# below. The ISSM files each report here once it reaches the steering committee. A
+# requirement or family holding signal exceptions, or an exception renewed signal
+# times, is a design signal sent to the requirement's owner. The first report covers the
+# second quarter of 2029, the first full quarter of Phase 3 on the board.
+trend_reporting:
+  cadence_months: 3
+  first_due: 2029-06-30
+  to: Steering committee
+  feeds: Security Program Metrics/Posture Dashboard for Leadership Reporting
+  signal: 3
+# Each report: quarter, date, delivered_to, feeds, counts { recorded, active }, and signals.
+trend_reports: []
+
 # The tool registers. fields maps the common names to the register's own: id, reason,
 # compensating, approver, approved, ends, owner, and renewals. A value starting with "="
 # is a fixed value for every entry. Where a register keeps no reason or compensating

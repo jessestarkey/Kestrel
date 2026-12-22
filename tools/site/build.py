@@ -9,8 +9,9 @@ document itself, and lists every wiki page source in tools/github/wiki, so a new
 appears without editing this script. The dependency graph is built by
 tools/sip/graph.py into dependencies/, and the landing zone console by
 tools/site/landing_zone.py into landing-zone/, the inventory by
-tools/site/inventory.py into inventory/, and the asset inventory dashboard by
-tools/site/asset_dashboard.py into asset-inventory/.
+tools/site/inventory.py into inventory/, the asset inventory dashboard by
+tools/site/asset_dashboard.py into asset-inventory/, and the compliance posture view by
+tools/site/compliance_posture.py into compliance-posture/.
 
 Run from the repository root: python tools/site/build.py _site [--threat-model-reports DIR]
 """
@@ -125,6 +126,7 @@ tools = [card('dependencies/', 'Outcome Dependency Graph', '', 'Every outcome as
          card('landing-zone/', 'Landing Zone Console', '', 'The policies, the hub and spokes, the firewall rules with the data flows they carry, and the guardrail tests, read from the code itself.'),
          card('inventory/', 'Application and Model Inventory', '', 'Every application and model KESTREL builds or adopts, with its owner, mission criticality, AI use cases, and threat model.'),
          card('asset-inventory/', 'Asset Inventory Dashboard', '', 'Inventory coverage, drift between discovery and the record, and the unmanaged assets and subscriptions, from the hourly sync.'),
+         card('compliance-posture/', 'Compliance Posture', '', 'Each control\'s status beside the age of its evidence, the open findings by source and severity, and the POA&M against its milestones.'),
          card('checklists/', 'STIG Checklists', '', 'Every DISA STIG checklist filed as evidence, with the status, finding, and controls of each rule.'),
          card(BOARD_URL, 'Project Board', '', 'The work items, standing in for Jira, with each one\'s phase, team, and status.'),
          card(WIKI_URL, 'Program Wiki', '', 'The program space, standing in for Confluence, where the governing documents live.'),
@@ -397,4 +399,5 @@ subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'site', 'checklists.
 subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'site', 'threat_models.py'), os.path.join(OUT, 'threat-models')] + ([TM_REPORTS] if TM_REPORTS else []), check=True)
 subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'site', 'inventory.py'), os.path.join(OUT, 'inventory', 'index.html')], check=True)
 subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'site', 'asset_dashboard.py'), os.path.join(OUT, 'asset-inventory', 'index.html')], check=True)
+subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'site', 'compliance_posture.py'), os.path.join(OUT, 'compliance-posture', 'index.html')], check=True)
 print(f'{OUT}: homepage with {len(core)} core documents and {len(pages)} wiki pages')

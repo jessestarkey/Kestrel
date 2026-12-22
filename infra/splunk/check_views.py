@@ -23,8 +23,12 @@ The rules:
       and the steering committee's open items. GV-1.4.4. The identity posture dashboard
       shows dormant accounts against the AMP's thresholds from the last sign-in record,
       the orphaned and dormant accounts the hygiene job acted on, entitlement sprawl,
-      access review completion, and duplicate identity reconciliation. ID-1.8.5.
-  (6) A dashboard limited to readers names roles, and the backup dashboard is limited.
+      access review completion, and duplicate identity reconciliation. ID-1.8.5. The
+      risk posture dashboard shows the register by rating band and owner, the POA&M
+      against its next milestone, and the threshold breaches with how each is held.
+      RK-1.3.5.
+  (6) A dashboard limited to readers names roles, and the backup and risk posture
+      dashboards are limited.
 
 Run from the repository root: python infra/splunk/check_views.py [reports-dir] [dashboards-dir] [detections-dir]
 """
@@ -120,6 +124,9 @@ NEEDS = {
                                  'the last sign-in record': 'kestrel_last_sign_in.csv', 'orphaned and dormant accounts the job acted on': 'Hygiene *',
                                  'entitlement sprawl': 'EventCode IN (4728, 4732, 4756)', 'access review completion': 'kestrel_access_campaigns',
                                  'duplicate identity reconciliation': 'kestrel_identity_reconciliations'},
+    'kestrel_risk_posture': {'the register by rating band': 'OVER rating', 'the register by owner': 'OVER owner',
+                             'the POA&M against its next milestone': 'next_due', 'the threshold breaches': 'above_tolerance="yes"',
+                             'how each breach is held': 'held_as'},
 }
 for did, needs in NEEDS.items():
     text = '\n'.join(panels.get(did, []))
@@ -135,8 +142,9 @@ for d in dashboards:
     readers = d.get('readers')
     if readers is not None and (not readers or '*' in readers):
         errors.append(f"dashboard {d.get('id')}: readers must name roles, not every role")
-if not any(d.get('id') == 'kestrel_backup_posture' and d.get('readers') for d in dashboards):
-    errors.append('dashboard kestrel_backup_posture: must be limited to named readers')
+for limited in ('kestrel_backup_posture', 'kestrel_risk_posture'):
+    if not any(d.get('id') == limited and d.get('readers') for d in dashboards):
+        errors.append(f'dashboard {limited}: must be limited to named readers')
 
 if errors:
     print('\n'.join(errors))

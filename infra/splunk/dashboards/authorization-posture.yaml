@@ -1,0 +1,52 @@
+# The authorization posture dashboard. GV-5.10.1, under Section 3 of the Ongoing
+# Authorization page.
+#
+# The ISSM reads it between decisions to see whether each condition of the authorization,
+# and each control the decision rested on, still holds. Both lookups come
+# from tools/authorization/posture.py, which reads the authorization record, the POA&M,
+# the risk register, the compliance finding register, the SCTM, and the evidence records.
+# This view recomputes none of them. It judges evidence age and milestone dates against
+# now(), so the lookups hold no clock-dependent value.
+#
+# A flagged control is a question, not a verdict. The ISSM judges it against the trigger
+# criteria in tools/authorization/triggers.yaml. The quarterly status report draws its
+# figures from this view.
+#
+# The view names every weakness the decision rests on, so readers limits it to Splunk's
+# administrators and the Security Team's and the CSSP's readers.
+id: kestrel_authorization_posture
+label: KESTREL Authorization Posture
+description: Each authorization condition against the POA&M item it rests on, and each control the decision rested on with its open POA&M items, open risks, open findings, and evidence currency. GV-5.10.1.
+readers: [admin, user]
+rows:
+  - - title: Open conditions at risk
+      viz: single
+      search: |
+        | inputlookup kestrel_authorization_conditions where status="Open" standing="At risk"
+        | stats count AS at_risk
+    - title: Controls touching the basis
+      viz: single
+      search: |
+        | inputlookup kestrel_authorization_controls where touches!="none"
+        | stats count AS touching
+    - title: Controls whose evidence has passed its window
+      viz: single
+      search: |
+        | inputlookup kestrel_authorization_controls where evidence_until!="none" evidence_until!="continuous"
+        | where strptime(evidence_until, "%Y-%m-%d") < now()
+        | stats count AS stale
+  - - title: Conditions against the POA&M items they rest on
+      viz: table
+      search: |
+        | inputlookup kestrel_authorization_conditions
+        | eval days_to_due=if(status="Open", round((strptime(due, "%Y-%m-%d") - now()) / 86400), "")
+        | eval days_to_milestone=if(next_due!="", round((strptime(next_due, "%Y-%m-%d") - now()) / 86400), "")
+        | eval order=case(standing="At risk", 0, status="Open", 1, true(), 2)
+        | sort order due
+        | table id owner due days_to_due poam item_status next_milestone next_due days_to_milestone item_completion margin_days standing
+  - - title: Controls the decision rested on that something now touches
+      viz: table
+      search: |
+        | inputlookup kestrel_authorization_controls where touches!="none"
+        | sort touches control
+        | table control sctm poam risks findings evidence_until touches

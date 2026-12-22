@@ -499,6 +499,11 @@
           {
             "name": "POAM-ID",
             "value": "POAM-2028-002"
+          },
+          {
+            "name": "risk-register-entry",
+            "ns": "https://github.com/jessestarkey/Kestrel/ns/risk-register",
+            "value": "RISK-2028-001"
           }
         ],
         "related-observations": [
@@ -520,6 +525,11 @@
           {
             "name": "POAM-ID",
             "value": "POAM-2028-003"
+          },
+          {
+            "name": "risk-register-entry",
+            "ns": "https://github.com/jessestarkey/Kestrel/ns/risk-register",
+            "value": "RISK-2028-002"
           }
         ],
         "related-observations": [
@@ -541,6 +551,11 @@
           {
             "name": "POAM-ID",
             "value": "POAM-2028-004"
+          },
+          {
+            "name": "risk-register-entry",
+            "ns": "https://github.com/jessestarkey/Kestrel/ns/risk-register",
+            "value": "RISK-2028-003"
           }
         ],
         "related-observations": [
@@ -562,6 +577,11 @@
           {
             "name": "POAM-ID",
             "value": "POAM-2028-005"
+          },
+          {
+            "name": "risk-register-entry",
+            "ns": "https://github.com/jessestarkey/Kestrel/ns/risk-register",
+            "value": "RISK-2028-004"
           }
         ],
         "related-observations": [
@@ -583,6 +603,11 @@
           {
             "name": "POAM-ID",
             "value": "POAM-2028-006"
+          },
+          {
+            "name": "risk-register-entry",
+            "ns": "https://github.com/jessestarkey/Kestrel/ns/risk-register",
+            "value": "RISK-2028-010"
           }
         ],
         "related-observations": [

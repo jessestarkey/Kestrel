@@ -1,0 +1,50 @@
+# KESTREL's adjudication log for each authorization decision. GV-5.7.2, under Section 2
+# of the Authorization to Operate page.
+#
+# This file stands in for the decision workflow the ISSM tracks in eMASS. Each decision
+# moves from not submitted, to under review once the package reaches the government AO, to
+# determined once the AO records a decision. Along the way it logs every request for
+# information (RFI) from the AO or the SCA, and the answer KESTREL returned. Once
+# determined, it records the terms: the decision type, its duration, the conditions, the
+# inherited common controls accepted, and any residual risk the AO carries through the
+# Risk Acceptance Process.
+#
+# The interim authorization to test is already determined. Its terms live in iatt.yaml,
+# so this log points there rather than copying them, and check_adjudication.py holds the
+# two in step. The ATO package is not yet submitted, since the ATO assessment runs until
+# 2029-05-31. Its entry carries the decision date the package plan serves.
+#
+# An RFI looks like this:
+#   - id: RFI-2029-001
+#     from: The government AO        # or the SCA
+#     received: 2029-06-18
+#     question: The question as asked
+#     answered: 2029-06-20           # null while open
+#     answer: Where the answer is filed, such as an eMASS artifact or an evidence record
+#
+# NOTIONAL: KESTREL is fictional.
+response_days: 5    # an RFI is answered within this many days of receipt
+
+decisions:
+  - id: IATT-2028
+    type: Interim authorization to test
+    record: tools/authorization/iatt.yaml
+    status: determined
+    submitted: 2028-02-03
+    determined: 2028-02-04
+    ends: 2029-06-30
+    # The terms are the decision record's own: its scope, connections, data, delegation,
+    # and conditions C1 to C5.
+    terms: tools/authorization/iatt.yaml
+    # The interim authorization to test accepted no provider's assessment results. The
+    # government AO accepts each provider's results once, with the ATO decision, under
+    # Control Assessment Scheduling's leveraged list.
+    inherited_accepted: []
+    residual_risk: []
+    rfis: []
+  - id: ATO-2029
+    type: Authorization to operate
+    package: tools/authorization/package.yaml
+    status: not submitted
+    expected: 2029-06-30
+    rfis: []

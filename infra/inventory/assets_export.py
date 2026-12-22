@@ -24,8 +24,11 @@ REQUIRED = yaml.safe_load(open(os.path.join(HERE, 'assets-schema.yaml'), encodin
 # the live Assets instance.
 IDENT = {'Name': 'name', 'Resource ID': 'id', 'Type': 'type', 'Subscription': 'subscription', 'IP Address': 'ip',
          'Segment ID': 'segment_id', 'Asset Type': 'asset_type', 'Class': 'class', 'Status': 'status'}
-# Enterprise Security's priority from the asset's mission criticality.
+# Enterprise Security's priority from the asset's mission criticality. An asset with no
+# rating takes mission-essential's priority, the default the severity model and the
+# incident enrichment use, so an untracked asset is never scored lowest. RS-2.4.2.
 PRIORITY = {'mission-critical': 'critical', 'mission-essential': 'high', 'mission-support': 'medium', 'administrative': 'low'}
+UNRATED = 'mission-essential'
 ES_FIELDS = ['ip', 'mac', 'nt_host', 'dns', 'owner', 'priority', 'lat', 'long', 'city', 'country', 'bunit', 'category',
              'pci_domain', 'is_expected', 'should_timesync', 'should_update', 'requires_av']
 
@@ -54,11 +57,11 @@ def es_lookup(rows):
         name = r.get('name', '')
         host = '.' in name and not r.get('id')
         w.writerow({'ip': r.get('ip', ''), 'nt_host': name.split('.')[0], 'dns': name if host else '',
-                    'owner': r.get('owner_team', ''), 'priority': PRIORITY.get(r.get('mission_criticality'), 'unknown'),
+                    'owner': r.get('owner_team', ''), 'priority': PRIORITY.get(r.get('mission_criticality') or UNRATED, PRIORITY[UNRATED]),
                     'bunit': r.get('owner_team', ''),
                     'category': '|'.join(x for x in (r.get('segment', ''), r.get('environment', ''), f"exposure-{r['exposure']}" if r.get('exposure') else '',
-                                                     r.get('mission_criticality', ''), r.get('asset_type', '')) if x),
-                    'is_expected': 'true' if r.get('mission_criticality') in ('mission-critical', 'mission-essential') else 'false',
+                                                     r.get('mission_criticality') or 'unrated', r.get('asset_type', '')) if x),
+                    'is_expected': 'true' if (r.get('mission_criticality') or UNRATED) in ('mission-critical', 'mission-essential') else 'false',
                     'should_update': 'true', 'requires_av': 'true' if host else 'false'})
     return out.getvalue()
 

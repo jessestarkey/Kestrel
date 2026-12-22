@@ -163,7 +163,9 @@ The Security Team has confirmed it can staff these frequencies. A frequency nobo
 
 **Evidence.** Every result is filed in the program evidence repository, held in immutable Blob storage, under Compliance Evidence Collection and Retention (`CO-1.3`). Each artifact is tagged to its control and outcome. Fleet and OT evidence is entered by hand after each maintenance window.
 
-**Feeding each assessment.** Before each cycle, the ISSOs check the repository for gaps and stale artifacts. The ISSM hands the SCA the monitoring results for the cycle's controls. The SCA's Security Assessment Plan then tests what monitoring does not already show, rather than repeating it.
+**Checking the evidence first.** *Traces to CO-1.3.3.* At least 30 days before each cycle in the assessment calendar opens, an ISSO runs the [completeness report](https://github.com/jessestarkey/Kestrel/blob/main/tools/evidence/completeness.py) for the cycle's controls. It lists controls with no evidence apart from controls whose evidence has passed its window. A missing control is a collection gap, sent to the activity that should have filed, and a stale one is a cadence problem, sent to the cycle that should have run. Automation cannot tell whether a record shows what it is tagged as showing, so the ISSO then samples at least five of the cycle's records by hand. A record that does not show its control becomes a follow-up task. Each review is filed in [`quality.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/evidence/quality.yaml), and a check fails a cycle whose review is late. The first reviews fall due 2029-06-01, ahead of the cycles opening on 2029-07-01.
+
+**Feeding each assessment.** The ISSM hands the SCA the monitoring results for the cycle's controls. The SCA's Security Assessment Plan then tests what monitoring does not already show, rather than repeating it.
 
 ---
 

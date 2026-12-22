@@ -1,0 +1,30 @@
+# The ISSOs' evidence completeness and quality reviews. CO-1.3.3, under Continuous
+# Monitoring Plan Section 4.
+#
+# Ahead of each assessment cycle, an ISSO runs completeness.py for the cycle, records the
+# controls it finds missing and stale, and samples the cycle's evidence records by hand.
+# A sample shows its control when the record demonstrates the setting or event it is
+# tagged with, not merely that a tool ran. A record that does not show it becomes a
+# follow-up task for the activity that filed it. Missing controls go to the activity that
+# should have filed evidence, and stale ones to the cycle that should have run.
+# completeness.py --check holds each review to these terms.
+#
+# A review looks like this:
+#   - cycles: [quarterly-keys-2029-Q3]  # the calendar's cycles opening on one day
+#     date: 2029-05-30                  # at least lead_days before the cycle opens
+#     reviewer: Kendra Voss             # an ISSO
+#     missing: 0                        # the report's counts on that date
+#     stale: 2
+#     samples:
+#       - { record: evidence/DA-3.2.1/README.md, result: shows }
+#       - { record: evidence/DA-3.6.1/README.md, result: does-not-show, follow_up: the task key }
+#
+# NOTIONAL: KESTREL is fictional.
+
+# The ConMon threshold is any gap 30 days before the cycle, so the review runs by then.
+lead_days: 30
+sample_size: 5
+# The ATO assessment opened on 2029-01-02, before this procedure. The first cycles it
+# covers are the first three-year cycle's, which open on 2029-07-01.
+first_cycle_opens: 2029-07-01
+reviews: []

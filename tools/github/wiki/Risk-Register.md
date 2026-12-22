@@ -35,7 +35,7 @@ This procedure sets how KESTREL receives every risk into one register, assigns i
 
 ## Purpose and Scope
 
-The register holds every risk KESTREL knows of, whatever found it and wherever it sits, in the cloud, the data center, the alternate site, or the fleet. It records the risk, while the POA&M records the fix and the Risk Acceptance Process records each decision to carry a risk. The three are linked by record ID rather than copied, since the POA&M lives in eMASS. Integration of the three into one store and the leadership dashboard follow in Phase 3.
+The register holds every risk KESTREL knows of, whatever found it and wherever it sits, in the cloud, the data center, the alternate site, or the fleet. It records the risk, while the POA&M records the fix and the Risk Acceptance Process records each decision to carry a risk. The three are linked by record ID rather than copied, since the POA&M lives in eMASS. Section 4 sets how those links generate every other view, and Section 5 the dashboard leadership reads.
 
 ---
 
@@ -80,7 +80,7 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 |---|---|---|---|
 | Very High | 0 | 0 | 0 |
 | High | 0 | 0 | 0 |
-| Moderate | 2 | 2 | 0 |
+| Moderate | 5 | 2 | 0 |
 | Low | 1 | 5 | 0 |
 | Very Low | 0 | 0 | 0 |
 
@@ -88,11 +88,12 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 
 | Owner | Treating | Accepted | Escalated or open | Highest rating |
 |---|---|---|---|---|
-| Ingrid Solberg | 1 | 0 | 0 | Moderate |
+| Ingrid Solberg | 2 | 0 | 0 | Moderate |
 | Jordan Ellery | 1 | 0 | 0 | Moderate |
 | Kendra Voss | 1 | 0 | 0 | Low |
 | Marisol Vega | 0 | 1 | 0 | Low |
 | Owen Pritchard | 3 | 3 | 0 | Moderate |
+| Ruth Castellanos | 2 | 0 | 0 | Moderate |
 
 **Above tolerance:**
 
@@ -102,7 +103,54 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 | RISK-2028-003 | Moderate | Mission data | Treated |
 | RISK-2028-010 | Moderate | Mission data | Treated |
 | RISK-2028-011 | Moderate | Mission data | Treated |
+| RISK-2029-101 | Moderate | Mission data | Treated |
+| RISK-2029-102 | Moderate | Mission data | Treated |
+| RISK-2029-103 | Moderate | Mission data | Treated |
 <!-- report:end -->
+
+## 4. Integration with the POA&M and the SCTM
+
+*Traces to RK-1.3.4.*
+
+**One link, kept once.** A risk, the remediation that answers it, and the control it bears on are each kept in one place. The risk lives in the register, the remediation in the POA&M, and the control in the SCTM. The link between a risk and its POA&M items is held only on the register entry, so nothing is synchronized between copies. Every other view is generated from that link. The POA&M page and the OSCAL POA&M in the authorization package show each item's register entry, and the table below shows each control's open risks and items beside its SCTM status.
+
+**What the links must show.** The [links check](https://github.com/jessestarkey/Kestrel/blob/main/tools/risk/links.py) holds the three stores to five rules. First, every control a risk or an item names is in the SCTM. Second, a risk lists every control its linked items fix, so the register never understates what a risk bears on. Third, no item is linked from two open risks. Fourth, every open authorization condition that rests on an item has an open risk linked to that item. Fifth, a risk still treating once all its items are complete must be re-scored or closed at the owner's next update.
+
+**Why links rather than one database.** On one hand, a single tool holding all three would remove the links entirely. On the other hand, the POA&M must stay in eMASS for the AO, and the SCTM must stay in OSCAL for the package. KESTREL therefore keeps each record where its authority needs it and generates the cross-views, which is the same result without a second copy to drift.
+
+<!-- risk-controls:start -->
+| Control | SCTM designation and status | Open risks | Open POA&M items |
+|---|---|---|---|
+| AC-3 | System-Specific, partially implemented | RISK-2028-005, RISK-2029-101 | None |
+| AC-6 | System-Specific, partially implemented | RISK-2029-101, RISK-2029-103 | None |
+| CA-7 | System-Specific, partially implemented | RISK-2028-011 | None |
+| CM-12(1) | System-Specific, implemented | None | POAM-2028-008 |
+| CM-3 | System-Specific, partially implemented | RISK-2028-011 | None |
+| CM-7 | System-Specific, implemented | RISK-2029-102 | None |
+| CP-10 | System-Specific, implemented | RISK-2028-001 | POAM-2028-002 |
+| CP-7 | System-Specific, implemented | RISK-2028-001 | POAM-2028-002 |
+| IA-2 | System-Specific, implemented | RISK-2028-006 | None |
+| IA-3 | System-Specific, partially implemented | RISK-2028-005 | None |
+| IA-5 | System-Specific, partially implemented | RISK-2029-103 | None |
+| RA-3 | System-Specific, partially implemented | RISK-2028-003, RISK-2028-004, RISK-2028-010 | POAM-2028-004, POAM-2028-005, POAM-2028-006 |
+| SA-11 | System-Specific, partially implemented | RISK-2028-010 | POAM-2028-006 |
+| SA-15 | System-Specific, partially implemented | RISK-2028-003, RISK-2028-004 | POAM-2028-004, POAM-2028-005 |
+| SA-22 | System-Specific, implemented | RISK-2028-008, RISK-2028-009 | POAM-2028-007 |
+| SC-13 | System-Specific, implemented | RISK-2028-002 | POAM-2028-003 |
+| SC-23 | System-Specific, implemented | RISK-2028-006 | None |
+| SI-10 | System-Specific, partially implemented | RISK-2029-102 | None |
+| SI-2 | System-Specific, partially implemented | RISK-2028-008, RISK-2028-009 | POAM-2028-007 |
+<!-- risk-controls:end -->
+
+---
+
+## 5. Risk Posture Dashboard
+
+*Traces to RK-1.3.5.*
+
+**What it shows.** The [risk posture dashboard](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/dashboards/risk-posture.yaml) in Splunk shows three things. First, it shows the open register by rating band and by owner. Second, it shows each open POA&M item against its next milestone date, with the days left or overdue. Third, its threshold breach panel lists every entry above its tolerance tier's carried bands, held as treated, accepted, or neither. That panel matters most, since an entry above tolerance and held as neither is a decision nobody has made.
+
+**Where it reads from.** It reads lookups rendered from the register and the POA&M on every change, never an export assembled before a meeting. The tolerance tier and the breach flag come from the same rules the report above uses, so the dashboard and this page cannot disagree. It feeds the leadership posture dashboard's risk panels rather than repeating them, and only Splunk's administrators and the Security Team's and the CSSP's readers may open it.
 
 ---
 
@@ -122,6 +170,11 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 | RISK-2028-009 | A Windows vulnerability published after 25H2's end of support gets no fix for the privileged access workstations, so an administrator's workstation could stay exposed until the new baseline reaches it | risk-acceptance, ACC-2028-005 | 2 x 3, Low | accept | Owen Pritchard, Platform Team lead | ACC-2028-005 | 2029-03-31 | accepted |
 | RISK-2028-010 | An injection technique found against one use case on the shared foundation model deployment could succeed against the other three, since each use case's suite tests only its own content path | ai-threat-assessment, AIA-2028-001 | 3 x 4, Moderate | mitigate | Ingrid Solberg, ML Team lead | POAM-2028-006 | 2029-03-31 | treating |
 | RISK-2028-011 | Live confirmations under four board conditions have missed three dates, so a component could reach test traffic or the authorization package with a setting never shown to work as designed | continuous-monitoring, GV-1.5.3 2028-11 review, CCB-2027-103, CCB-2027-116, and CCB-2027-117 | 3 x 3, Moderate | avoid | Owen Pritchard, Platform Team lead | None | 2029-02-28 | treating |
+| RISK-2029-101 | The next foundation model generation can batch tool calls, which the mission-planning agent's approval gate checks only one at a time, so an unapproved call could ride in a batch | emerging-technology, ETA-2029-001 E2 | 3 x 4, Moderate | avoid | Ingrid Solberg, ML Team lead | None | 2029-06-30 | treating |
+| RISK-2029-102 | A Model Context Protocol server's tool descriptions reach the model as trusted text, so a changed description could steer an agent toward a tool or argument nobody approved | emerging-technology, ETA-2029-002 E1 | 3 x 4, Moderate | avoid | Ruth Castellanos, Chief engineer | None | 2029-06-30 | treating |
+| RISK-2029-103 | A Model Context Protocol server holding the agent's token for every tool would let one compromised server reach systems no single tool needs | emerging-technology, ETA-2029-002 E2 | 2 x 4, Moderate | avoid | Ruth Castellanos, Chief engineer | None | 2029-06-30 | treating |
+| RISK-2029-104 | Command traffic over a commercial low earth orbit terminal would cross a ground segment outside DoD control | emerging-technology, ETA-2029-003 E1 | 2 x 5, Moderate | avoid | Ruth Castellanos, Chief engineer | None | 2029-06-30 | closed |
+| RISK-2029-105 | A commercial low earth orbit terminal whose provider updates its firmware over the air would put aircraft equipment outside KESTREL's configuration control | emerging-technology, ETA-2029-003 E2 | 3 x 5, High | avoid | Ruth Castellanos, Chief engineer | None | 2029-06-30 | closed |
 <!-- register:end -->
 
 ---

@@ -2,6 +2,9 @@
 []
 access = read : [ * ], write : [ admin, kestrel_detection_deployer ]
 
+[views/kestrel_authorization_posture]
+access = read : [ admin, user ], write : [ admin ]
+
 [views/kestrel_backup_posture]
 access = read : [ admin, user ], write : [ admin ]
 
@@ -15,6 +18,9 @@ access = read : [ admin, kestrel_insider_risk ], write : [ admin ]
 access = read : [ admin, user ], write : [ admin ]
 
 [views/kestrel_leadership_posture]
+access = read : [ admin, user ], write : [ admin ]
+
+[views/kestrel_risk_posture]
 access = read : [ admin, user ], write : [ admin ]
 
 [views/kestrel_vulnerability_posture]

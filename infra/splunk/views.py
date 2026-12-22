@@ -8,7 +8,7 @@ the Platform Team, the Security Team, and the CSSP's readers see the same view
 (NE-3.1.2 and DE-2.7.5). Every lookup is generated from the register that decides it,
 so the searches and the design cannot differ.
 """
-import glob, html, ipaddress, os
+import glob, html, ipaddress, os, sys
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -149,17 +149,37 @@ def leadership_risks():
     tiers = _y(root, 'appetite.yaml')['tiers']
     rows = []
     for r in _y(root, 'register.yaml')['risks']:
-        tier = next((t['name'] for t in tiers if set(r.get('ccsd_rows') or []) & set(t['ccsd_rows'])), tiers[-1]['name'])
-        rows.append({'id': r['id'], 'rating': r['rating'], 'tier': tier, 'treatment': r['treatment'], 'status': r['status'],
-                     'owner': r['owner'], 'review_date': r['review_date']})
+        t = next((t for t in tiers if set(r.get('ccsd_rows') or []) & set(t['ccsd_rows'])), tiers[-1])
+        # RK-1.3.5. Above tolerance when the rating is outside the tier's carried bands, as
+        # register_report.py judges it, and held as treated, accepted, or neither.
+        above = r['rating'] not in t['carried']
+        held = {'treating': 'Treated', 'accepted': 'Accepted'}.get(r['status'], 'Closed' if r['status'] == 'closed' else 'Neither')
+        rows.append({'id': r['id'], 'rating': r['rating'], 'tier': t['name'], 'treatment': r['treatment'], 'status': r['status'],
+                     'owner': r['owner'], 'review_date': r['review_date'], 'opened': r.get('opened', ''),
+                     'above_tolerance': 'yes' if above else 'no', 'held_as': held})
     return rows
 
 
 def leadership_poam():
     """Every POA&M item, for the leadership posture view. GV-1.4.4."""
-    return [{'id': i['id'], 'severity': i['severity'], 'status': i['status'], 'owner': i['owner'],
-             'scheduled_completion': i['scheduled_completion'], 'rebaselines': len(i.get('rebaselines') or [])}
-            for i in _y(HERE, '..', '..', 'tools', 'poam', 'poam.yaml')['items']]
+    rows = []
+    for i in _y(HERE, '..', '..', 'tools', 'poam', 'poam.yaml')['items']:
+        # RK-1.3.5 and CO-1.3.4. The next open milestone, so a dashboard ages each item against it.
+        nxt = next((m for m in i['milestones'] if not m.get('done')), None)
+        rows.append({'id': i['id'], 'severity': i['severity'], 'status': i['status'], 'owner': i['owner'],
+                     'scheduled_completion': i['scheduled_completion'], 'rebaselines': len(i.get('rebaselines') or []),
+                     'source': i['source']['kind'], 'next_milestone': nxt['action'] if nxt else '',
+                     'next_due': nxt['due'] if nxt else i['scheduled_completion']})
+    return rows
+
+
+def authorization_posture():
+    """The authorization conditions and the controls the decision rested on. GV-5.10.1.
+    Both come from tools/authorization/posture.py, so this view and the Ongoing
+    Authorization page read one answer."""
+    sys.path.insert(0, os.path.join(HERE, '..', '..', 'tools', 'authorization'))
+    import posture
+    return posture.rows()
 
 
 def governance_items():
@@ -285,6 +305,7 @@ def render_views(places):
         rep += stanza(f"KESTREL Report - {r['name']}", {
             'description': r['description'], 'search': r['search'].strip(), 'cron_schedule': r['schedule'],
             'dispatch.earliest_time': r['earliest'], 'dispatch.latest_time': r.get('latest', 'now'), 'enableSched': 1})
+    conditions, controls = authorization_posture()
     lookups = {
         'kestrel_data_zones': (['bucket', 'zone', 'vendor', 'admits'], data_zones(places), {}),
         'kestrel_segment_vendors': (['segment', 'vendor'], segment_vendors(), {}),
@@ -296,8 +317,13 @@ def render_views(places):
         'kestrel_cds_rules': (['rule', 'flow', 'marking'], cds_rules(), {}),
         'kestrel_sources': (['source', 'index', 'sourcetype', 'gb_per_day', 'status'], monitored_sources(), {}),
         'kestrel_improvements': (['id', 'source', 'source_ref', 'target_kind', 'target', 'owner', 'opened', 'due', 'status', 'closed'], improvement_items(), {}),
-        'kestrel_risks': (['id', 'rating', 'tier', 'treatment', 'status', 'owner', 'review_date'], leadership_risks(), {}),
-        'kestrel_poam': (['id', 'severity', 'status', 'owner', 'scheduled_completion', 'rebaselines'], leadership_poam(), {}),
+        'kestrel_risks': (['id', 'rating', 'tier', 'treatment', 'status', 'owner', 'review_date', 'opened', 'above_tolerance', 'held_as'],
+                          leadership_risks(), {}),
+        'kestrel_poam': (['id', 'severity', 'status', 'owner', 'scheduled_completion', 'rebaselines', 'source', 'next_milestone', 'next_due'],
+                         leadership_poam(), {}),
+        'kestrel_authorization_conditions': (['id', 'owner', 'due', 'status', 'poam', 'item_status', 'next_milestone', 'next_due',
+                                              'item_completion', 'margin_days', 'standing'], conditions, {}),
+        'kestrel_authorization_controls': (['control', 'sctm', 'poam', 'risks', 'findings', 'evidence_until', 'touches'], controls, {}),
         'kestrel_governance_items': (['id', 'kind', 'source', 'owner', 'due', 'status'], governance_items(), {}),
         'kestrel_ai_posture': (['measure', 'value'], ai_posture(), {}),
         'kestrel_investigation_runbooks': (['runbook', 'query_sets', 'macros'], investigation_runbooks(), {}),

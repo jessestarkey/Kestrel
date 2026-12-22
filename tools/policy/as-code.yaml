@@ -1,0 +1,217 @@
+# KESTREL's policy as code index. GV-2.1.5, under Governance Program Charter Section 1.
+#
+# A statement belongs here when a system can evaluate it: it names a checkable value,
+# such as a permitted region, a required tag, a minimum TLS version, or an admission rule,
+# and it traces to an approved standard. Each entry names the document and section that
+# state it, a phrase from that section, the values a machine checks, and the policy files
+# the enforcement points read directly, so no engineer transcribes prose into a
+# configuration by hand. check_as_code.py holds every entry to its document and its code,
+# and fails on any policy file that enforces no statement here.
+#
+# Fielded controllers are outside this index. The ground segment's stations, launch and
+# recovery equipment, and the aircraft take their machine-enforceable rules from the
+# conduit rules of IT/OT Zone and Conduit Segmentation (IEC 62443), in the CMP's
+# Section 8, since no policy engine runs on a fielded controller.
+#
+# NOTIONAL: KESTREL is fictional.
+
+# Every policy file an enforcement point reads: Azure Policy, the pipeline's Conftest gate
+# and the decision services through OPA, and Gatekeeper at admission.
+scope:
+  - infra/policy/azure/definitions/*.json
+  - infra/policy/azure/initiatives/*.json
+  - infra/policy/**/*.rego
+  - infra/kubernetes/admission/policies/templates/*.yaml
+  - infra/kubernetes/admission/policies/constraints/*.yaml
+
+# Files in scope that encode no statement of their own, each with its reason.
+excluded:
+  - { path: infra/policy/opa/lib.rego, why: Shared helpers the plan rules import. It states no rule of its own }
+  - { path: infra/policy/opa/plan_test.rego, why: The plan rules' tests }
+  - { path: infra/policy/opa/ai_models_test.rego, why: The hosted model rule's tests }
+  - { path: infra/policy/opa/training_test.rego, why: The training platform rules' tests }
+  - { path: infra/policy/abac/bucket_conformance_test.rego, why: The bucket conformance tests }
+  - { path: infra/policy/abac/data_access_test.rego, why: The data access policy's tests }
+  - { path: infra/policy/abac/data_flow_test.rego, why: The data flow policy's tests }
+  - { path: infra/policy/abac/probes_test.rego, why: The probe cases' tests }
+  - { path: infra/policy/network/network_test.rego, why: The network gate's tests }
+  - { path: infra/policy/ot-actuation/plan_release_test.rego, why: The release gate's tests }
+  - { path: infra/policy/provenance/provenance_test.rego, why: The provenance gate's tests }
+  - { path: infra/policy/runtime-baseline/runtime_test.rego, why: The runtime baseline gate's tests }
+
+statements:
+  - id: PAC-01
+    statement: Resources run only in the two US Gov regions KESTREL's IL5 authorization covers
+    document: cmp
+    section: 1
+    text: Resources only in the two US Gov IL5 regions
+    values: [usgovvirginia, usgovarizona]
+    paths: [infra/policy/azure/definitions/kestrel-allowed-locations.json]
+  - id: PAC-02
+    statement: Every taggable resource carries the eight required tags, each with a value the tagging framework allows
+    document: cmp
+    section: 1
+    text: The eight required tags, each with a value the tagging framework allows
+    values: [mission-criticality, end-of-support]
+    paths:
+      - infra/policy/azure/definitions/kestrel-required-tags.json
+      - infra/policy/azure/definitions/kestrel-allowed-tag-values.json
+      - infra/policy/azure/initiatives/kestrel-il5-secure-configuration.json
+      - infra/policy/opa/secure_config.rego
+  - id: PAC-03
+    statement: No spoke holds a public IP address or a route to the internet, and every data service refuses public network access
+    document: cmp
+    section: 1
+    text: No public IP address in any spoke, and public network access disabled
+    values: [Microsoft.Network/publicIPAddresses, publicNetworkAccess, azurerm_public_ip]
+    paths:
+      - infra/policy/azure/definitions/kestrel-deny-public-ip.json
+      - infra/policy/azure/definitions/kestrel-deny-internet-paths.json
+      - infra/policy/azure/definitions/kestrel-*-public-network-disabled.json
+      - infra/policy/azure/definitions/kestrel-*-firewall-default-deny.json
+      - infra/policy/opa/secure_config.rego
+  - id: PAC-04
+    statement: Services authenticate callers through Entra ID only, with key, admin, and anonymous access off
+    document: cmp
+    section: 4
+    text: requires Entra-only authentication on Azure SQL
+    values: [disableLocalAuth, allowSharedKeyAccess, azureADOnlyAuthentication, allowBlobPublicAccess]
+    paths:
+      - infra/policy/azure/definitions/kestrel-*-local-auth-disabled.json
+      - infra/policy/azure/definitions/kestrel-acr-admin-disabled.json
+      - infra/policy/azure/definitions/kestrel-acr-anonymous-pull-disabled.json
+      - infra/policy/azure/definitions/kestrel-storage-shared-key-disabled.json
+      - infra/policy/azure/definitions/kestrel-storage-blob-anonymous-access-disabled.json
+      - infra/policy/azure/definitions/kestrel-storage-cross-tenant-replication-disabled.json
+      - infra/policy/azure/definitions/kestrel-sql-entra-only.json
+  - id: PAC-05
+    statement: Each PostgreSQL server logs connections, disconnections, checkpoints, and pgaudit's DDL and role changes
+    document: cmp
+    section: 4
+    text: Each PostgreSQL server also logs connections, disconnections, and checkpoints
+    values: [log_connections, pgaudit.log]
+    paths: [infra/policy/azure/definitions/kestrel-postgresql-*.json]
+  - id: PAC-06
+    statement: Insecure protocols and debugging paths are off on every web application
+    document: cmp
+    section: 6
+    text: Telnet, FTP, and TFTP
+    values: [ftpsState, remoteDebuggingEnabled, httpsOnly]
+    paths:
+      - infra/policy/azure/definitions/kestrel-web-ftp-disabled.json
+      - infra/policy/azure/definitions/kestrel-web-remote-debugging-off.json
+      - infra/policy/azure/definitions/kestrel-web-https-only.json
+  - id: PAC-07
+    statement: Every resource's logs reach the security workspace through a diagnostic setting
+    document: cmp
+    section: 13
+    text: It deploys a diagnostic setting that sends every log to the security workspace
+    values: [Microsoft.Insights/diagnosticSettings]
+    paths:
+      - infra/policy/azure/definitions/kestrel-log-*.json
+      - infra/policy/azure/initiatives/kestrel-resource-logging.json
+  - id: PAC-08
+    statement: Services KESTREL terminates accept only TLS 1.2 or later and HTTPS, and keys meet the KMP's floor
+    document: kmp
+    section: 1
+    text: Every service KESTREL terminates accepts only TLS 1.2 or later
+    values: [TLS1_2, '3072', P-384]
+    paths:
+      - infra/policy/azure/definitions/kestrel-*-min-tls.json
+      - infra/policy/azure/definitions/kestrel-storage-https-only.json
+      - infra/policy/azure/definitions/kestrel-keyvault-key-strength.json
+      - infra/policy/azure/initiatives/kestrel-crypto-baseline.json
+      - infra/policy/opa/crypto.rego
+  - id: PAC-09
+    statement: Disks encrypt at the host and every store that holds data takes a customer-managed key, with a second layer on storage
+    document: kmp
+    section: 2
+    text: denies a virtual machine or node pool without encryption at the host
+    values: [encryptionAtHost, Microsoft.Keyvault]
+    paths:
+      - infra/policy/azure/definitions/kestrel-*-cmk.json
+      - infra/policy/azure/definitions/kestrel-*-encryption-at-host.json
+      - infra/policy/azure/definitions/kestrel-storage-double-encryption.json
+      - infra/policy/azure/initiatives/kestrel-encryption-at-rest.json
+      - infra/policy/opa/encryption.rego
+  - id: PAC-10
+    statement: Every key vault keeps 90 days of soft delete with purge protection on
+    document: kmp
+    section: 2
+    text: 90-day soft delete with purge protection
+    values: [enablePurgeProtection, '90']
+    paths: [infra/policy/azure/definitions/kestrel-keyvault-purge-protection.json]
+  - id: PAC-11
+    statement: No one holds the Key Vault roles that bypass separation, no person holds a key use role, and vaults use Azure RBAC
+    document: kmp
+    section: 5
+    text: it denies Key Vault Administrator, Purge Operator, and Data Access Administrator to everyone
+    values: [enableRbacAuthorization, Microsoft.Authorization/roleAssignments]
+    paths:
+      - infra/policy/azure/definitions/kestrel-keyvault-role-separation.json
+      - infra/policy/azure/definitions/kestrel-keyvault-rbac-authorization.json
+  - id: PAC-12
+    statement: A pod starts only in a namespace that still denies all traffic both ways, and a release carries only approved flows
+    document: asp
+    section: 3
+    text: admission refuses a pod whose namespace has lost its default-deny policy
+    values: [KestrelDefaultDeny, NetworkPolicy]
+    paths:
+      - infra/kubernetes/admission/policies/templates/default-deny.yaml
+      - infra/kubernetes/admission/policies/constraints/default-deny.yaml
+      - infra/policy/network/network.rego
+  - id: PAC-13
+    statement: Containers run images from the approved registry, with a read-only root filesystem and resource limits set, and each release meets the runtime baseline
+    document: asp
+    section: Appendix
+    text: Admission refuses a pod that breaks the image, privilege, filesystem, resource, or network policy settings
+    values: [readOnlyRootFilesystem, limits, KestrelAllowedRegistry]
+    paths:
+      - infra/kubernetes/admission/policies/templates/allowed-registry.yaml
+      - infra/kubernetes/admission/policies/constraints/allowed-registry.yaml
+      - infra/kubernetes/admission/policies/templates/read-only-root.yaml
+      - infra/kubernetes/admission/policies/constraints/read-only-root.yaml
+      - infra/kubernetes/admission/policies/templates/resource-limits.yaml
+      - infra/kubernetes/admission/policies/constraints/resource-limits.yaml
+      - infra/policy/runtime-baseline/runtime.rego
+  - id: PAC-14
+    statement: A release missing its signature, provenance attestation, or SBOM does not ship
+    document: asp
+    section: 5
+    text: A missing signature, provenance attestation, or SBOM, or one that names another image
+    values: [slsa]
+    paths: [infra/policy/provenance/provenance.rego]
+  - id: PAC-15
+    statement: Only the experimentation workspaces' namespace schedules onto accelerators, and the training platform meets its baseline
+    document: aisp
+    section: 6
+    text: Only the experimentation workspaces' namespace schedules onto accelerators
+    values: [KestrelAcceleratorScope, nvidia.com/gpu]
+    paths:
+      - infra/kubernetes/admission/policies/templates/accelerator-scope.yaml
+      - infra/kubernetes/admission/policies/constraints/accelerator-scope.yaml
+      - infra/policy/opa/training.rego
+  - id: PAC-16
+    statement: Each hosted model deployment serves only the version its selection record approved, with automatic upgrades off
+    document: aisp
+    section: 6
+    text: Each hosted deployment pins the version its selection record approved, with automatic upgrades off
+    values: [version_upgrade_option]
+    paths: [infra/policy/opa/ai_models.rego]
+  - id: PAC-17
+    statement: A plan reaches a station only with a second operator's fresh, single-use approval of that exact plan
+    document: aisp
+    section: 5
+    text: The approval queue asks an OPA policy before it releases any plan toward a station
+    values: [sha256]
+    paths: [infra/policy/ot-actuation/plan_release.rego]
+  - id: PAC-18
+    statement: Data access is decided from the listed attributes alone, data moves between zones only on a named flow, and no bucket policy grants more than the policy would
+    document: dmp
+    section: 1
+    text: One policy, in the OPA policy decision service, decides data access from these attributes
+    values: [citizenship, NOFORN]
+    paths:
+      - infra/policy/abac/data_access.rego
+      - infra/policy/abac/data_flow.rego
+      - infra/policy/abac/bucket_conformance.rego

@@ -1,0 +1,161 @@
+# KESTREL's ATO package requirements and submission plan. GV-5.7.1, under Section 1 of
+# the Authorization to Operate page.
+#
+# This file stands in for the package checklist the ISSM keeps in eMASS. It has three parts:
+#   requirements  What the government AO requires in the package, as the AO's staff stated
+#                 it (evidence/GV-5.7.1/delivery-ao-package-requirements.md). Notional.
+#   submission    The path, the planned submission date, and the decision date it serves.
+#   artifacts     Each artifact the package holds, the requirements it answers, where it
+#                 comes from, and when it must be ready. Authorization Package Compilation
+#                 (GV-5.8) assembles them. This activity confirms them before submission.
+#
+# Before submission, the ISSM records each artifact as packaged with the SHA-256 digest
+# of each source file at that moment. package.py --check then fails any artifact whose
+# source has changed since, because the package would carry a superseded version. The
+# ISSM repackages it or records why the change does not bear on the decision.
+#
+# The ATO assessment runs from 2029-01-02 to 2029-05-31, so nothing here is packaged or
+# submitted yet. Every artifact is planned.
+#
+# NOTIONAL: KESTREL is fictional. The AO's requirements and the dates are invented.
+requirements:
+  received: evidence/GV-5.7.1/delivery-ao-package-requirements.md
+  lead_days: 14     # the package reaches the AO at least this many days before the decision
+  items:
+    - id: R1
+      text: The package is submitted through eMASS under KESTREL's system record, with every artifact uploaded as a separate file
+    - id: R2
+      text: The SSP and the SCTM are submitted in OSCAL JSON as well as in a readable form, and the two agree
+    - id: R3
+      text: The SCA's Security Assessment Report covers every control the SCTM lists as implemented in whole or in part
+    - id: R4
+      text: The Risk Assessment Report states the residual risk of each open weakness the SAR found
+    - id: R5
+      text: The POA&M holds every weakness the SAR found that is not accepted, exported from eMASS in OSCAL
+    - id: R6
+      text: The CCSD is the version the AO approved, with any later change approved too
+    - id: R7
+      text: The governing plans are current, namely the Continuous Monitoring Plan, the IRP, and the CP
+    - id: R8
+      text: Every interconnection has its agreement and every port, protocol, and service is registered
+    - id: R9
+      text: The privacy impact assessment covers every collection of personal information
+    - id: R10
+      text: The hardware, software, and model inventories match the deployed system
+    - id: R11
+      text: Each inherited provider's authorization is current, with the controls KESTREL inherits
+    - id: R12
+      text: The PMO ISSE attests that the package matches what was built
+    - id: R13
+      text: Each AI model in scope carries its test and evaluation evidence
+    - id: R14
+      text: No artifact in the package has been superseded since it was packaged
+
+submission:
+  path: eMASS
+  by: Marcus Oyelaran, ISSM
+  planned: 2029-06-16
+  decision: 2029-06-30
+  status: planned      # planned, packaged, or submitted
+  submitted: null      # the date, once submitted
+
+# produced_by names the outcome that produces the artifact. Where the SIP sets that
+# outcome a target date, ready_by falls on or after it. An artifact with no repository
+# source, such as the SAR, arrives from that outcome when it is done.
+artifacts:
+  - id: ssp
+    name: System Security Plan, in OSCAL and readable form
+    answers: [R1, R2]
+    source: [docs/06-ssp/kestrel-ssp.oscal.json, docs/06-ssp/index.md]
+    produced_by: GV-5.3
+    ready_by: 2029-06-15
+  - id: sctm
+    name: Security Control Traceability Matrix
+    answers: [R1, R2]
+    source: [docs/05-sctm/index.md]
+    produced_by: GV-5.9
+    ready_by: 2029-06-15
+  - id: sar
+    name: Security Assessment Report
+    answers: [R1, R3]
+    source: []
+    produced_by: RK-1.6
+    ready_by: 2029-05-31
+  - id: rar
+    name: Risk Assessment Report
+    answers: [R1, R4]
+    source: []
+    produced_by: RK-1.7
+    ready_by: 2029-06-09
+  - id: poam
+    name: Plan of Action and Milestones
+    answers: [R1, R5]
+    source: [docs/07-poam/kestrel-poam.oscal.json]
+    produced_by: RK-1.8
+    ready_by: 2029-06-15
+  - id: ccsd
+    name: Categorization and Control Selection Document
+    answers: [R1, R6]
+    source: [docs/02-ccsd.md]
+    produced_by: GV-5.4
+    ready_by: 2029-06-15
+  - id: sadd
+    name: Security Architecture and Design Document
+    answers: [R1]
+    source: [docs/03-sadd/index.md]
+    produced_by: GV-5.1
+    ready_by: 2029-06-15
+  - id: conmon
+    name: Continuous Monitoring Plan
+    answers: [R1, R7]
+    source: [tools/github/wiki/Continuous-Monitoring-Plan.md]
+    produced_by: CO-2.1
+    ready_by: 2029-06-15
+  - id: irp
+    name: Incident Response Plan
+    answers: [R1, R7]
+    source: [tools/github/wiki/Incident-Response-Plan.md]
+    produced_by: RS-4.1
+    ready_by: 2029-06-15
+  - id: cp
+    name: Contingency Plan
+    answers: [R1, R7]
+    source: [tools/github/wiki/Contingency-Plan.md]
+    produced_by: RC-4.1
+    ready_by: 2029-06-15
+  - id: interconnections
+    name: Interconnection agreements and the ports, protocols, and services matrix
+    answers: [R1, R8]
+    source: [tools/github/wiki/Interconnection-Agreement-Register.md, tools/github/wiki/Ports-Protocols-and-Services-Matrix.md]
+    produced_by: GV-5.6
+    ready_by: 2029-06-15
+  - id: pia
+    name: Privacy Impact Assessment
+    answers: [R1, R9]
+    source: [tools/github/wiki/Privacy-Impact-Assessment.md]
+    produced_by: CO-4.2
+    ready_by: 2029-06-15
+  - id: inventories
+    name: Hardware, software, and model inventories
+    answers: [R1, R10]
+    source: [infra/inventory/applications.yaml]
+    produced_by: DI-1.1
+    ready_by: 2029-06-15
+  - id: providers
+    name: Inherited provider authorizations
+    answers: [R1, R11]
+    source: [tools/github/wiki/Provider-Authorization-Register.md]
+    produced_by: GV-5.12
+    ready_by: 2029-06-15
+  - id: attestation
+    name: Package Accuracy Attestation
+    answers: [R1, R12, R14]
+    source: []
+    produced_by: GV-5.8
+    ready_by: 2029-06-15
+  - id: model-annex
+    name: Model evidence annex
+    answers: [R1, R13]
+    source: []
+    produced_by: AI-6.1
+    ready_by: 2029-06-15

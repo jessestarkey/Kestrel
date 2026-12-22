@@ -319,3 +319,90 @@ risks:
     updates:
       - { date: 2028-11-30, by: Owen Pritchard, status: treating, note: "Entered at the 2028-11 decision log review, after the four conditions missed a third date. Condition C4 keeps each component from test traffic until its condition closes, so the conditions now fall due before that event rather than on a fourth date. GOV-2028-016 adds two contract engineers to the Platform Team from 2029-01-02 to clear them" }
       - { date: 2028-12-28, by: Owen Pritchard, status: treating, note: "No change this month, since none of the four conditions was confirmed in December, and no component they name carries test traffic yet. The contract engineers start on 2029-01-02, and the owner reports their progress each month" }
+  - id: RISK-2029-101
+    risk: The next foundation model generation can batch tool calls, which the mission-planning agent's approval gate checks only one at a time, so an unapproved call could ride in a batch
+    source: { route: emerging-technology, ref: ETA-2029-001 E2 }
+    controls: [AC-3, AC-6]
+    ccsd_rows: [5]
+    likelihood: 3
+    impact: 4
+    rating: Moderate
+    treatment: avoid
+    owner: Ingrid Solberg
+    owner_role: ML Team lead
+    program_owned: true
+    opened: DATE-PENDING
+    review_date: 2029-06-30
+    status: treating
+    updates:
+      - { date: DATE-PENDING, by: Ingrid Solberg, status: treating, note: "Entered from the emerging technology assessment ETA-2029-001. The agents stay on the pinned version until the tool gate holds every call in a batch to the same approval, or batched calls are turned off" }
+  - id: RISK-2029-102
+    risk: A Model Context Protocol server's tool descriptions reach the model as trusted text, so a changed description could steer an agent toward a tool or argument nobody approved
+    source: { route: emerging-technology, ref: ETA-2029-002 E1 }
+    controls: [SI-10, CM-7]
+    ccsd_rows: [5, 9]
+    likelihood: 3
+    impact: 4
+    rating: Moderate
+    treatment: avoid
+    owner: Ruth Castellanos
+    owner_role: Chief engineer
+    program_owned: true
+    opened: DATE-PENDING
+    review_date: 2029-06-30
+    status: treating
+    updates:
+      - { date: DATE-PENDING, by: Ruth Castellanos, status: treating, note: "Entered from the emerging technology assessment ETA-2029-002. No agent uses a Model Context Protocol server until each server's tool manifest is pinned by digest, reviewed at intake, and refused when it differs" }
+  - id: RISK-2029-103
+    risk: A Model Context Protocol server holding the agent's token for every tool would let one compromised server reach systems no single tool needs
+    source: { route: emerging-technology, ref: ETA-2029-002 E2 }
+    controls: [AC-6, IA-5]
+    ccsd_rows: [5, 9, 12]
+    likelihood: 2
+    impact: 4
+    rating: Moderate
+    treatment: avoid
+    owner: Ruth Castellanos
+    owner_role: Chief engineer
+    program_owned: true
+    opened: DATE-PENDING
+    review_date: 2029-06-30
+    status: treating
+    updates:
+      - { date: DATE-PENDING, by: Ruth Castellanos, status: treating, note: "Entered from the emerging technology assessment ETA-2029-002. No agent uses a Model Context Protocol server until each server holds its own workload identity scoped to its own tools" }
+  - id: RISK-2029-104
+    risk: Command traffic over a commercial low earth orbit terminal would cross a ground segment outside DoD control
+    source: { route: emerging-technology, ref: ETA-2029-003 E1 }
+    controls: [SC-8(1), SC-12]
+    ccsd_rows: [6, 13]
+    likelihood: 2
+    impact: 5
+    rating: Moderate
+    treatment: avoid
+    owner: Ruth Castellanos
+    owner_role: Chief engineer
+    program_owned: true
+    opened: DATE-PENDING
+    review_date: 2029-06-30
+    status: closed
+    updates:
+      - { date: DATE-PENDING, by: Ruth Castellanos, status: treating, note: Entered from the emerging technology assessment ETA-2029-003 }
+      - { date: DATE-PENDING, by: Ruth Castellanos, status: closed, note: "Closed when the steering committee declined the terminal for the Phase 4 refit. The datalink encryption would cover this exposure, but the terminal's firmware gap blocks adoption. The entry stays for when the question returns" }
+  - id: RISK-2029-105
+    risk: A commercial low earth orbit terminal whose provider updates its firmware over the air would put aircraft equipment outside KESTREL's configuration control
+    source: { route: emerging-technology, ref: ETA-2029-003 E2 }
+    controls: [CM-3, SI-7]
+    ccsd_rows: [6, 13]
+    likelihood: 3
+    impact: 5
+    rating: High
+    treatment: avoid
+    owner: Ruth Castellanos
+    owner_role: Chief engineer
+    program_owned: true
+    opened: DATE-PENDING
+    review_date: 2029-06-30
+    status: closed
+    updates:
+      - { date: DATE-PENDING, by: Ruth Castellanos, status: treating, note: Entered from the emerging technology assessment ETA-2029-003 }
+      - { date: DATE-PENDING, by: Ruth Castellanos, status: closed, note: "Closed when the steering committee declined the terminal for the Phase 4 refit, since no terminal on offer lets KESTREL control its firmware. The entry stays for when a terminal with operator-controlled updates is offered" }
