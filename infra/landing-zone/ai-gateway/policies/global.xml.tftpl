@@ -1,0 +1,129 @@
+<!--
+  The AI gateway policy, applied to every model API. AI-8.2.1 and AI-8.2.2, under
+  infra/network/ai-gateway.yaml. Every API's own policy begins with base, so none skips it.
+  Inbound, it validates the caller's Entra token, names the principal from the register,
+  and refuses a principal that is unknown, not admitted to this API, on the block list, or
+  blocked by the gateway for retrying against its limits. On error, it counts each limit
+  refusal per principal in the internal cache, and a principal that reaches the threshold
+  inside the window stays blocked for the block period.
+-->
+<policies>
+  <inbound>
+    <set-header name="${caller_header}" exists-action="delete" />
+    <validate-azure-ad-token tenant-id="${tenant_id}" authentication-endpoint="https://login.microsoftonline.us" output-token-variable-name="jwt" failed-validation-httpcode="401" failed-validation-error-message="A KESTREL workload token is required">
+      <client-application-ids>
+%{ for id in client_ids ~}
+        <application-id>${id}</application-id>
+%{ endfor ~}
+      </client-application-ids>
+      <audiences>
+        <audience>${audience}</audience>
+      </audiences>
+    </validate-azure-ad-token>
+    <set-variable name="caller" value="@{
+      var callers = new Dictionary&lt;string, string&gt;(StringComparer.OrdinalIgnoreCase) { ${caller_map} };
+      var jwt = context.Variables.GetValueOrDefault&lt;Jwt&gt;(&quot;jwt&quot;);
+      var app = jwt.Claims.GetValueOrDefault(&quot;appid&quot;, jwt.Claims.GetValueOrDefault(&quot;azp&quot;, &quot;&quot;));
+      return callers.ContainsKey(app) ? callers[app] : &quot;&quot;;
+    }" />
+    <set-variable name="callerClass" value="@{
+      var classes = new Dictionary&lt;string, string&gt; { ${class_map} };
+      var caller = (string)context.Variables[&quot;caller&quot;];
+      return classes.ContainsKey(caller) ? classes[caller] : &quot;&quot;;
+    }" />
+    <set-variable name="callerApis" value="@{
+      var apis = new Dictionary&lt;string, string&gt; { ${api_map} };
+      var caller = (string)context.Variables[&quot;caller&quot;];
+      return apis.ContainsKey(caller) ? apis[caller] : &quot;&quot;;
+    }" />
+    <set-variable name="owner" value="@{
+      var owners = new Dictionary&lt;string, string&gt; { ${owner_map} };
+      var caller = (string)context.Variables[&quot;caller&quot;];
+      return owners.ContainsKey(caller) ? owners[caller] : &quot;unknown&quot;;
+    }" />
+    <set-variable name="perUser" value="@(&quot;${per_user}&quot;.Split(',').Contains((string)context.Variables[&quot;callerClass&quot;]))" />
+    <set-variable name="user" value="@((bool)context.Variables[&quot;perUser&quot;] ? context.Request.Headers.GetValueOrDefault(&quot;${user_header}&quot;, &quot;&quot;) : &quot;&quot;)" />
+    <cache-lookup-value key="@(&quot;ai-refusals-&quot; + (string)context.Variables[&quot;caller&quot;])" variable-name="refusals" default-value="0" caching-type="internal" />
+    <!--
+      The gateway's admission decision, named once so the log carries it and the choose
+      below acts on it. A refused call never reaches a limit, so its decision is the reason.
+    -->
+    <set-variable name="decision" value="@{
+      var caller = (string)context.Variables[&quot;caller&quot;];
+      if (caller == &quot;&quot;) { return &quot;unadmitted&quot;; }
+      if (!((string)context.Variables[&quot;callerApis&quot;]).Split(',').Contains(context.Api.Name)) { return &quot;not-admitted-to-api&quot;; }
+      if (&quot;{{blocked-callers}}&quot;.Split(',').Contains(caller)) { return &quot;blocked&quot;; }
+      if (Convert.ToInt32(context.Variables[&quot;refusals&quot;]) &gt;= ${refusals}) { return &quot;auto-blocked&quot;; }
+      if ((bool)context.Variables[&quot;perUser&quot;] &amp;&amp; string.IsNullOrEmpty((string)context.Variables[&quot;user&quot;])) { return &quot;no-user&quot;; }
+      return &quot;admitted&quot;;
+    }" />
+    <!-- The principal, its owner, its class, its user, and the decision, for Application/API Logging (DE-2.4.2). -->
+    <trace source="kestrel-ai-gateway" severity="information">
+      <message>@(&quot;caller &quot; + ((string)context.Variables[&quot;caller&quot;] == &quot;&quot; ? &quot;unadmitted&quot; : (string)context.Variables[&quot;caller&quot;]) + &quot; owner &quot; + ((string)context.Variables[&quot;owner&quot;]).Replace(&quot; &quot;, &quot;_&quot;) + &quot; decision &quot; + (string)context.Variables[&quot;decision&quot;])</message>
+      <metadata name="caller" value="@((string)context.Variables[&quot;caller&quot;] == &quot;&quot; ? &quot;unadmitted&quot; : (string)context.Variables[&quot;caller&quot;])" />
+      <metadata name="owner" value="@((string)context.Variables[&quot;owner&quot;])" />
+      <metadata name="caller-class" value="@((string)context.Variables[&quot;callerClass&quot;])" />
+      <metadata name="user" value="@((string)context.Variables[&quot;user&quot;])" />
+      <metadata name="api" value="@(context.Api.Name)" />
+      <metadata name="decision" value="@((string)context.Variables[&quot;decision&quot;])" />
+    </trace>
+    <choose>
+      <when condition="@((string)context.Variables[&quot;decision&quot;] == &quot;no-user&quot;)">
+        <return-response>
+          <set-status code="400" reason="The signed-in user is required" />
+        </return-response>
+      </when>
+      <when condition="@((string)context.Variables[&quot;decision&quot;] != &quot;admitted&quot;)">
+        <return-response>
+          <set-status code="403" reason="Caller not admitted or blocked" />
+        </return-response>
+      </when>
+    </choose>
+    <set-header name="${caller_header}" exists-action="override">
+      <value>@((string)context.Variables["caller"])</value>
+    </set-header>
+    <choose>
+      <when condition="@(!(bool)context.Variables[&quot;perUser&quot;])">
+        <set-header name="${user_header}" exists-action="delete" />
+      </when>
+    </choose>
+  </inbound>
+  <backend>
+    <!-- Concurrency per principal, by its class. A caller with no class never gets here. -->
+    <choose>
+%{ for name, max in concurrency ~}
+      <when condition="@((string)context.Variables[&quot;callerClass&quot;] == &quot;${name}&quot;)">
+        <limit-concurrency key="@(&quot;ai-concurrency-&quot; + (string)context.Variables[&quot;caller&quot;])" max-count="${max}">
+          <forward-request />
+        </limit-concurrency>
+      </when>
+%{ endfor ~}
+      <otherwise>
+        <return-response>
+          <set-status code="403" reason="Caller not admitted" />
+        </return-response>
+      </otherwise>
+    </choose>
+  </backend>
+  <outbound>
+    <set-header name="X-Powered-By" exists-action="delete" />
+    <set-header name="Server" exists-action="delete" />
+  </outbound>
+  <on-error>
+    <!--
+      AI-8.2.2. Each limit refusal adds one to the principal's count, which expires after
+      the window. Reaching the threshold stores it for the block period instead.
+    -->
+    <choose>
+      <when condition="@(context.LastError.Reason == &quot;RateLimitExceeded&quot; || context.LastError.Reason == &quot;QuotaExceeded&quot; || context.LastError.Source == &quot;llm-token-limit&quot; || context.LastError.Source == &quot;limit-concurrency&quot;)">
+        <cache-lookup-value key="@(&quot;ai-refusals-&quot; + (string)context.Variables[&quot;caller&quot;])" variable-name="seen" default-value="0" caching-type="internal" />
+        <cache-store-value key="@(&quot;ai-refusals-&quot; + (string)context.Variables[&quot;caller&quot;])" value="@((Convert.ToInt32(context.Variables[&quot;seen&quot;]) + 1).ToString())" duration="@(Convert.ToInt32(context.Variables[&quot;seen&quot;]) + 1 &gt;= ${refusals} ? ${block_seconds} : ${window_seconds})" caching-type="internal" />
+        <trace source="kestrel-ai-gateway" severity="information">
+          <message>@(&quot;limit refusal for &quot; + (string)context.Variables[&quot;caller&quot;])</message>
+          <metadata name="caller" value="@((string)context.Variables[&quot;caller&quot;])" />
+          <metadata name="decision" value="@(context.LastError.Reason)" />
+        </trace>
+      </when>
+    </choose>
+  </on-error>
+</policies>

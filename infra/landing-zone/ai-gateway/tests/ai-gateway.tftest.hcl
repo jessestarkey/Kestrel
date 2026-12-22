@@ -1,0 +1,92 @@
+# Tests for the AI gateway, against a mock provider so they need no tenant.
+# Run from infra/landing-zone/ai-gateway: tofu test
+
+mock_provider "azurerm" {
+  mock_resource "azurerm_api_management" {
+    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000006/resourceGroups/rg-ml-prod-ai-gateway/providers/Microsoft.ApiManagement/service/apim-kestrel-ai" }
+  }
+}
+
+variables {
+  state_passphrase = "test-only-passphrase"
+}
+
+run "the_gateway_is_private_only" {
+  command = plan
+
+  assert {
+    condition     = azurerm_api_management.gateway.virtual_network_type == "Internal" && azurerm_api_management.gateway.public_network_access_enabled == false
+    error_message = "The AI gateway is injected in internal mode with no public access."
+  }
+}
+
+run "every_model_api_has_a_policy_that_runs_the_gateway_policy" {
+  command = plan
+
+  assert {
+    condition     = length(azurerm_api_management_api_policy.model) == length(azurerm_api_management_api.model) && alltrue([for p in azurerm_api_management_api_policy.model : strcontains(p.xml_content, "<base />")])
+    error_message = "Each model API has its own policy, and each begins with the gateway policy."
+  }
+  assert {
+    condition     = alltrue([for k, p in azurerm_api_management_api_policy.model : strcontains(p.xml_content, "<otherwise>")])
+    error_message = "A caller class with no branch for the API is refused."
+  }
+}
+
+run "the_gateway_validates_tokens_and_counts_per_principal" {
+  command = plan
+
+  assert {
+    condition     = strcontains(azurerm_api_management_policy.gateway.xml_content, "validate-azure-ad-token") && strcontains(azurerm_api_management_policy.gateway.xml_content, "https://login.microsoftonline.us")
+    error_message = "The gateway validates each caller's Entra token against the Azure Government sign-in endpoint."
+  }
+  assert {
+    condition     = !strcontains(azurerm_api_management_policy.gateway.xml_content, "context.Request.IpAddress") && !strcontains(azurerm_api_management_api_policy.model["ai-foundation-chat"].xml_content, "IpAddress")
+    error_message = "No limit counts by source address."
+  }
+  assert {
+    condition     = strcontains(azurerm_api_management_api_policy.model["ai-foundation-chat"].xml_content, "llm-token-limit") && strcontains(azurerm_api_management_api_policy.model["ai-detection-inference"].xml_content, "quota-by-key") && !strcontains(azurerm_api_management_api_policy.model["ai-detection-inference"].xml_content, "llm-token-limit")
+    error_message = "Generative APIs count tokens, and detection counts calls."
+  }
+}
+
+run "the_block_list_is_the_registers" {
+  command = plan
+
+  assert {
+    condition     = azurerm_api_management_named_value.blocked.value == "none"
+    error_message = "The named value carries the register's block list, which is empty."
+  }
+  assert {
+    condition     = strcontains(azurerm_api_management_policy.gateway.xml_content, "{{blocked-callers}}")
+    error_message = "The gateway policy refuses a blocked caller."
+  }
+}
+
+run "an_unregistered_application_id_is_refused" {
+  command = plan
+
+  variables {
+    caller_app_ids = {
+      llm-assistant    = "00000000-0000-0000-0000-00000000a101"
+      report-index     = "00000000-0000-0000-0000-00000000a102"
+      planning-agent   = "00000000-0000-0000-0000-00000000a103"
+      coding-agent     = "00000000-0000-0000-0000-00000000a104"
+      alert-triage     = "00000000-0000-0000-0000-00000000a105"
+      analyst-portal   = "00000000-0000-0000-0000-00000000a106"
+      detection-ingest = "00000000-0000-0000-0000-00000000a107"
+      stranger         = "00000000-0000-0000-0000-00000000a199"
+    }
+  }
+
+  expect_failures = [azurerm_api_management.gateway]
+}
+
+run "logs_carry_the_caller_and_never_a_body" {
+  command = plan
+
+  assert {
+    condition     = azurerm_api_management_diagnostic.azure_monitor.sampling_percentage == 100 && azurerm_api_management_diagnostic.azure_monitor.backend_request[0].body_bytes == 0 && contains(azurerm_api_management_diagnostic.azure_monitor.backend_request[0].headers_to_log, "X-Kestrel-Caller")
+    error_message = "Every call is logged with its principal, and no prompt body is logged."
+  }
+}

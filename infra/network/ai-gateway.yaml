@@ -1,0 +1,134 @@
+# The AI gateway in front of every model endpoint. AI-8.2.1 and AI-8.2.2, under AISP
+# Section 7.
+#
+# API Management in ML Prod's apim subnet fronts the foundation model deployment, the
+# embedding endpoint, and detection model serving, and the firewall admits callers in
+# other spokes only to it (F9, F16, F32, and F39). The ai-gateway root
+# (infra/landing-zone/ai-gateway) builds it from this file. It is a second instance
+# rather than more APIs on the DMZ gateway, because the DMZ gateway's global policy
+# admits only partner certificates, and every API there must run it.
+#
+# Every limit counts per authenticated principal, never per address, since the hub
+# firewall and the cluster ingress collapse many callers into a few addresses. The
+# gateway validates each caller's Entra token, takes the calling application's ID from
+# it, and counts against that. A language model use case also names the signed-in user
+# in the user header, which the gateway trusts only from a caller whose class counts
+# per user. Generative endpoints count tokens, and detection inference counts calls.
+# check_ai_gateway.py holds this file to the application inventory, the use cases, the
+# vendor API register, and the root's policies.
+#
+# NOTIONAL: KESTREL is fictional, so the limits and capacities are planning figures, set
+# from each use case's expected load and resized under the CMP as load is measured.
+
+gateway:
+  name: apim-kestrel-ai
+  spoke: ml-prod
+  subnet: apim
+  # Headers the gateway writes from the validated token and logs on every backend call.
+  # It strips any copy a caller sends, so a caller cannot name another principal.
+  caller_header: X-Kestrel-Caller
+  # The signed-in user's object ID, which the calling service sets from the user's own
+  # validated token. A caller whose class does not count per user has it stripped.
+  user_header: X-Kestrel-User
+
+# The model APIs the gateway publishes, each named with the ai- prefix so the DMZ
+# gateway's detections, which share the edge index, leave them out. model names the use case inventory's model, and
+# unit says what a limit counts.
+apis:
+  ai-foundation-chat:
+    model: foundation
+    catalog_id: azure-openai-chat
+    path: openai/chat
+    backend: https://oai-kestrel-ml-prod.privatelink.openai.azure.us
+    unit: tokens
+    # The deployment's provisioned capacity, in tokens a minute. No single workload may
+    # hold more than a quarter of it, so a runaway caller leaves the rest serving.
+    capacity_tokens_per_minute: 400000
+  ai-embedding:
+    model: embedding
+    catalog_id: azure-openai-embedding
+    path: openai/embeddings
+    backend: https://oai-kestrel-ml-prod.privatelink.openai.azure.us
+    unit: tokens
+    capacity_tokens_per_minute: 240000
+  ai-detection-inference:
+    model: cloud-detection
+    catalog_id: null
+    application: cloud-detection
+    path: detection/v2
+    backend: https://detection-serving.ml-prod.az.kestrel.mil
+    unit: calls
+    capacity_calls_per_minute: 6000
+
+# Caller classes. Each sets the request rate, the concurrency, and the total consumption
+# a principal in that class may use. per_user applies on top of per_workload for a class
+# that serves signed-in people. AI-8.2.1.
+classes:
+  interactive:
+    description: A language model use case answering a signed-in person
+    per_workload: { calls_per_minute: 120, concurrency: 20, tokens_per_minute: 60000, tokens_per_day: 20000000 }
+    per_user: { calls_per_minute: 10, tokens_per_minute: 8000, tokens_per_day: 400000 }
+  agent:
+    description: An agent working for a signed-in person, which loops on the model
+    per_workload: { calls_per_minute: 120, concurrency: 20, tokens_per_minute: 80000, tokens_per_day: 30000000 }
+    per_user: { calls_per_minute: 20, tokens_per_minute: 20000, tokens_per_day: 1500000 }
+  automation:
+    description: A service calling for itself, with no person behind each call
+    per_workload: { calls_per_minute: 60, concurrency: 10, tokens_per_minute: 40000, tokens_per_day: 10000000 }
+  inference:
+    description: A workload sending imagery to a detection model
+    per_workload: { calls_per_minute: 1200, concurrency: 50, calls_per_day: 1000000 }
+
+# Every principal the gateway admits, by the application inventory record of the service
+# behind it. A principal not listed is refused, so a new caller is a reviewed change.
+callers:
+  - application: analyst-assistant
+    principal: llm-assistant
+    class: interactive
+    apis: [ai-foundation-chat, ai-embedding]
+  - application: analyst-assistant
+    principal: report-index
+    class: automation
+    apis: [ai-embedding]
+  - application: mission-planning-agent
+    principal: planning-agent
+    class: agent
+    apis: [ai-foundation-chat]
+  - application: coding-agent
+    principal: coding-agent
+    class: agent
+    apis: [ai-foundation-chat]
+  - application: alert-triage
+    principal: alert-triage
+    class: automation
+    apis: [ai-foundation-chat]
+  - application: cloud-detection
+    principal: analyst-portal
+    class: inference
+    apis: [ai-detection-inference]
+  - application: cloud-detection
+    principal: detection-ingest
+    class: inference
+    apis: [ai-detection-inference]
+
+# AI-8.2.2. The gateway blocks a caller on its own, and a person decides anything longer.
+blocking:
+  # A caller refused this many times inside the window, after the limit already told it
+  # to wait, is retrying against enforcement. The gateway refuses every call from it for
+  # the block period, then admits it again.
+  automatic:
+    refusals: 50
+    window_seconds: 300
+    block_seconds: 3600
+  # The patterns the AI gateway detections in infra/splunk/detections/ai-gateway.yaml
+  # raise, each correlated to the owning team so a workload spread across principals
+  # shows as one.
+  detections:
+    repeated-exhaustion: Throttled or over quota in at least 8 of the last 12 five-minute windows
+    retry-against-enforcement: Blocked automatically by the gateway more than once in a day
+    evasion: Calls from principals the gateway does not admit, or several of one team's principals throttled together
+  # A caller the Security Team blocks for longer is added below, and the root turns the
+  # list into the gateway's blocked-callers named value. Each block is a change under the
+  # CMP, so the list is an accountable configuration item.
+  reinstatement: The owning team fixes the cause and asks through Jira Service Management. The ISSO confirms the fix, and removing the entry is a reviewed merge request under the CMP.
+  blocked: []

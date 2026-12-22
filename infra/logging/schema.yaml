@@ -1,4 +1,4 @@
-# KESTREL's structured application log schema. DE-2.4.5, under ASP Section 3.
+# KESTREL's structured application log schema. DE-2.4.5 and DE-2.4.8, under ASP Section 3.
 #
 # Every record a KESTREL application writes through the shared logging library
 # (kestrel_log.py, published to Artifactory as kestrel-log) carries the required fields
@@ -47,6 +47,17 @@ optional:
   tool: The tool an agent called
   guardrail: The guardrail decision on an AI request
   redacted: The fields the library removed under the forbidden list
+  # DE-2.4.8. The fields of an agent's tool-call record.
+  agent_session: The agent session's identifier, the same on every record of one run
+  plan_step: The step of the agent's plan the call serves
+  parameters: The parameters the agent passed, with forbidden keys dropped like any other field
+  tool_result: The result the tool returned, summarized to its status and object identifiers, never its content
+  approval: The human approval behind the call, as the approver and decision, or none where the policy needs none
+  delegation: The chain of principals the call acts for, from the signed-in person through each agent and sub-agent
+  policy_decision: The tool-call policy's decision, allow or deny
+  policy_reason: Why the policy decided as it did
+  disposition: Whether the call was dispatched, blocked, or escalated to a person
+  termination_reason: Why an agent session ended, such as completed, stopped by the developer, timed out, or killed by policy
 
 results: [success, failure, denied, rejected, error]
 envs: [dev, test, stage, prod]
@@ -71,6 +82,11 @@ classes:
     activity: DE-2.4.3
     # One record per invocation, written when it completes, so it carries the duration.
     actions: [function-invocation]
+  agent:
+    activity: DE-2.4.8
+    # One record per tool call or action, whether dispatched, blocked, or escalated, and
+    # one when the session ends. Every record of a run carries its trace ID.
+    actions: [tool-call, session-end]
 
 # What each class must add to the required fields.
 class_fields:
@@ -78,6 +94,15 @@ class_fields:
   security: [reason]
   workflow: [workflow, step, object, initiator]
   invocation: [trigger, identity, duration_ms]
+  agent: [agent_session, delegation]
+
+# What each action adds to its class's fields, where actions differ. A dispatched tool
+# call also carries tool_result, which the library enforces.
+action_fields:
+  agent:
+    tool-call: [tool, parameters, plan_step, approval, policy_decision, policy_reason, disposition]
+    session-end: [termination_reason]
+dispositions: [dispatched, blocked, escalated]
 
 # The runtime baseline's logging probe (RB-16) looks for these actions from every
 # application's stage tests, so each must stay in the catalog.

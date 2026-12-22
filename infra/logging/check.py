@@ -1,4 +1,4 @@
-"""Check application logging against the rest of the repository. DE-2.4.1 to DE-2.4.5 and DE-2.4.7.
+"""Check application logging against the rest of the repository. DE-2.4.1 to DE-2.4.5, DE-2.4.7, and DE-2.4.8.
 
 The rules:
   (1) The schema answers AU-3: its required fields include the event type, time, place,
@@ -14,12 +14,15 @@ The rules:
   (4) Every workflow belongs to an application that writes workflow events, passes
       through initiation, approval, and completion, and uses only the schema's workflow
       actions. Every application that writes workflow events has a workflow.
-  (5) Every API Management instance in the edge root is listed, its diagnostic samples
-      every call at the register's rate, and the gateway policy traces the calling
-      principal at a severity the diagnostic's verbosity keeps.
+  (5) Every API Management instance in the edge and AI gateway roots is listed, its
+      diagnostic samples every call at the register's rate, and its gateway policy traces
+      the calling principal at a severity the diagnostic's verbosity keeps.
   (6) Function apps are covered by the register's policy, which is in the resource
       logging initiative and writes a table log-tables.yaml routes.
   (7) ASP Section 3 names the schema and the coverage register.
+  (8) DE-2.4.8. The agent class's tool-call record carries every field the design names,
+      and every application whose use case can act writes agent records and names where
+      they come from.
 
 A root argument points the check at a copy of the repository, for the tests.
 Run from the repository root: python infra/logging/check.py [root]
@@ -119,21 +122,25 @@ for k, a in apps.items():
         errors.append(f'{k}: writes workflow events but has no workflow in the register')
 
 # (5) API gateways.
-apim_tf = read('infra', 'landing-zone', 'edge', 'api-management.tf')
-api = load('infra', 'network', 'api-protection.yaml')
-names = {api['gateway']['name']} if 'resource "azurerm_api_management" ' in apim_tf else set()
+ROOTS = {load('infra', 'network', 'api-protection.yaml')['gateway']['name']: 'infra/landing-zone/edge/api-management.tf',
+         load('infra', 'network', 'ai-gateway.yaml')['gateway']['name']: 'infra/landing-zone/ai-gateway/main.tf'}
+names = {n for n, f in ROOTS.items() if 'resource "azurerm_api_management" ' in read(*f.split('/'))}
 if names != set(cov.get('gateways') or {}):
-    errors.append('every API Management instance in the edge root, and only those, is in the gateway list')
+    errors.append('every API Management instance in the edge and AI gateway roots, and only those, is in the gateway list')
 for k, g in (cov.get('gateways') or {}).items():
+    if ROOTS.get(k) != g.get('root') or not g.get('policy') or not g.get('principal_trace'):
+        errors.append(f'{k}: names its root, its gateway policy, and the trace metadata that carries the principal')
+        continue
+    apim_tf = read(*g['root'].split('/'))
     diag = re.search(r'resource "azurerm_api_management_diagnostic" "\w+" \{(.*?)\n\}', apim_tf, re.S)
     rate = re.search(r'sampling_percentage\s*=\s*(\d+)', diag.group(1)) if diag else None
     verbosity = re.search(r'verbosity\s*=\s*"(\w+)"', diag.group(1)) if diag else None
     if not rate or int(rate.group(1)) != g.get('sampling_percentage') or g.get('sampling_percentage') != 100:
         errors.append(f'{k}: the diagnostic must sample every call')
-    policy = read('infra', 'landing-zone', 'edge', 'policies', 'global.xml.tftpl')
+    policy = read(*g['policy'].split('/'))
     trace = re.search(r'<trace [^>]*severity="(\w+)"[^>]*>(.*?)</trace>', policy, re.S)
     order = ['verbose', 'information', 'error']
-    if not trace or 'partner-nation' not in trace.group(2):
+    if not trace or f'name="{g["principal_trace"]}"' not in trace.group(2):
         errors.append(f'{k}: the gateway policy must trace the calling principal')
     elif not verbosity or order.index(trace.group(1)) < order.index(verbosity.group(1)):
         errors.append(f'{k}: the trace\'s severity is below the diagnostic\'s verbosity, so it would not be logged')
@@ -157,6 +164,22 @@ sec3 = asp.split('## 3. ', 1)[-1].split('\n## 4. ', 1)[0]
 for f in ('infra/logging/schema.yaml', 'infra/logging/coverage.yaml'):
     if f not in sec3:
         errors.append(f'ASP Section 3 must name {f}')
+
+# (8) Agentic tool-call records.
+DESIGN = {'tool', 'parameters', 'tool_result', 'plan_step', 'approval', 'delegation', 'policy_decision', 'policy_reason',
+          'agent_session', 'trace_id', 'termination_reason', 'disposition', 'time'}
+agent_fields = set(schema.get('required', {})) | set((schema.get('class_fields') or {}).get('agent', [])) | \
+    {f for fs in ((schema.get('action_fields') or {}).get('agent') or {}).values() for f in fs} | ({'tool_result'} if 'tool_result' in fields else set())
+if 'agent' not in classes or DESIGN - agent_fields:
+    errors.append(f'the agent class does not carry {", ".join(sorted(DESIGN - agent_fields)) or "its records"}')
+if set(schema.get('dispositions') or []) != {'dispatched', 'blocked', 'escalated'}:
+    errors.append('an agent record is dispatched, blocked, or escalated')
+uses = {u['id']: u for u in load('tools', 'ai', 'use-cases.yaml')['use_cases']}
+for k, r in inv.items():
+    if str(uses.get(r.get('ai_use_case'), {}).get('can_act', '')).startswith('Yes'):
+        a = apps.get(by_inv.get(k), {})
+        if 'agent' not in (a.get('classes') or []) or not a.get('agent_records_from'):
+            errors.append(f'{k}: its use case can act, so it writes agent records and names where they come from')
 
 if errors:
     print('\n'.join(errors))

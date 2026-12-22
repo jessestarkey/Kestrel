@@ -1,4 +1,5 @@
-"""Check the system prompt inventory and its change record. AI-8.10.1 and AI-8.10.2.
+"""Check the system prompt inventory, its change record, its security review, and its
+tests. AI-8.10.1 to AI-8.10.4.
 
 Each system prompt lives in its use case's repository under prompts/, which CODEOWNERS
 holds for the Security Team's approval. The files in this directory stand in for those
@@ -18,6 +19,16 @@ the AI/ML use case inventory. The rules, from the AI-8.10 design and AISP Sectio
       repository looks like a prompt outside this inventory.
   (6) CODEOWNERS holds prompts/ in both required sections, and the SIA intake classifies
       it as a controls path.
+  (7) AI-8.10.3. Every prompt carries each hardening element its use case's tier
+      requires, and no blocked pattern. Every version has a passing security review by
+      an ISSO other than its author and requester, on or before its approval unless it is
+      a backfill.
+  (8) AI-8.10.4. Every version passed functional and output policy tests on or before its
+      approval, unless a backfill, and a material version, which every first version is,
+      also passed the jailbreak and injection suites.
+  (9) AI-8.10.4. The audit is annual, reports to the ISSO and the review board, covers
+      every required dimension, and is not overdue. Each audit recorded covers every
+      prompt, and the next one falls within a year of the last.
 
 Run from the repository root: python infra/prompts/check.py [register.yaml]
   PROMPTS_SWEEP names another tree to sweep for stray prompts, which the test uses.
@@ -41,7 +52,15 @@ def digest(path):
 
 
 def day(v):
+    if v == 'DATE-PENDING':
+        return None
     return v if isinstance(v, datetime.date) else datetime.date.fromisoformat(str(v))
+
+
+def on_or_before(a, b):
+    """Whether date a falls on or before date b. A DATE-PENDING date passes, since the
+    coordinator records it on the clock."""
+    return a is None or b is None or a <= b
 
 
 def load(*p):
@@ -107,17 +126,17 @@ def check():
                 continue
             if v.get('approved_by') not in isso or v['approved_by'] == v['requested_by']:
                 errors.append(f'(4) {tag}: approved by an ISSO who did not request it')
-            if day(v['date']) > clock:
+            if not on_or_before(day(v['date']), clock):
                 errors.append(f'(4) {tag}: dated after the demo clock')
             if v.get('emergency'):
                 r = v.get('retrospective') or {}
-                if not v.get('justification') or r.get('by') not in isso or not r.get('date') or business_days(day(v['date']), day(r['date'])) > 2:
+                if not v.get('justification') or r.get('by') not in isso or not r.get('date') or (day(r['date']) and business_days(day(v['date']), day(r['date'])) > 2):
                     errors.append(f'(4) {tag}: an emergency version needs its justification and an ISSO retrospective within two business days')
 
     # (5)
     d = reg.get('discovery') or {}
     owners = {a['owner'] for a in apps.values() if a.get('ai_use_case') in llm}
-    if not d.get('date') or day(d['date']) > clock or set(owners) - set(d.get('asked') or []):
+    if not d.get('date') or not on_or_before(day(d['date']), clock) or set(owners) - set(d.get('asked') or []):
         errors.append(f"(5) discovery asked every team owning an LLM application on or before the clock: missing {sorted(set(owners) - set(d.get('asked') or []))}")
     known = {os.path.normpath(os.path.join(base, p['file'])) for p in prompts if p.get('file')}
     sweep = os.environ.get('PROMPTS_SWEEP', ROOT)
@@ -141,6 +160,60 @@ def check():
     sia = load('infra', 'pipeline', 'scripts', 'sia_classification.yaml')
     if '/prompts/' not in sia['elements'].get('controls', []):
         errors.append('(6) the SIA intake does not classify /prompts/ as a controls path')
+    # (7) and (8)
+    h = reg.get('hardening') or {}
+    elements = h.get('elements') or {}
+    suites = set(load('tools', 'ai', 'robustness.yaml')['classes'])
+    for p in prompts:
+        pid, u = p.get('id', '?'), uses.get(p.get('use_case')) or {}
+        path = os.path.join(base, p.get('file', ''))
+        text = open(path, encoding='utf-8').read() if p.get('file') and os.path.exists(path) else ''
+        need = (h.get('required') or {}).get(u.get('tier'))
+        if need is None:
+            errors.append(f"(7) {pid}: no hardening is set for its use case's tier {u.get('tier')}")
+            need = []
+        for el in need:
+            if el not in elements or not re.search(elements[el]['pattern'], text):
+                errors.append(f'(7) {pid}: lacks the {el} hardening its tier requires')
+        for name, pat in (h.get('blocked') or {}).items():
+            if re.search(pat, text):
+                errors.append(f'(7) {pid}: matches the blocked pattern {name}, so it cannot deploy until the finding is resolved')
+        for v in p.get('versions') or []:
+            tag = f"{pid} v{v.get('version')}"
+            r, ts = v.get('review') or {}, v.get('tests') or {}
+            if r.get('result') != 'pass' or r.get('by') not in isso or r.get('by') in (p.get('author'), v.get('requested_by')) or 'date' not in r:
+                errors.append(f'(7) {tag}: needs a passing security review by an ISSO who neither wrote nor requested it')
+            elif not on_or_before(day(r['date']), clock) or (not r.get('backfill') and not on_or_before(day(r['date']), day(v.get('date')))):
+                errors.append(f'(7) {tag}: the security review falls after the approval or the demo clock')
+            if r.get('result') == 'pass' and any(f.get('state') != 'resolved' for f in r.get('findings') or []):
+                errors.append(f'(7) {tag}: passed review with a finding unresolved')
+            material = ts.get('material') or v.get('version') == 1
+            if ts.get('functional') != 'pass' or ts.get('output_policy') != 'pass' or ts.get('result') != 'pass' or 'date' not in ts:
+                errors.append(f'(8) {tag}: needs passing functional and output policy tests')
+            elif not on_or_before(day(ts['date']), clock) or (not ts.get('backfill') and not on_or_before(day(ts['date']), day(v.get('date')))):
+                errors.append(f'(8) {tag}: tested after its approval or the demo clock')
+            if material and not {'jailbreak', 'injection'} <= set(ts.get('adversarial') or []):
+                errors.append(f'(8) {tag}: a material change reruns the jailbreak and injection suites')
+            if not set(ts.get('adversarial') or []) <= suites:
+                errors.append(f'(8) {tag}: names a suite the robustness register does not define')
+
+    # (9)
+    a = reg.get('audit') or {}
+    covers = {'version control', 'review status', 'hardening', 'test currency', 'acceptable use policy'}
+    if a.get('cadence') != 'Periodic (Annual)' or not {'ISSO', 'AI/ML Governance Review Board'} <= set(a.get('reported_to') or []) or not covers <= set(a.get('covers') or []) or not a.get('triggers'):
+        errors.append('(9) the audit is annual, reports to the ISSO and the review board, names its triggers, and covers every dimension')
+    nd = day(a.get('next_due')) if a.get('next_due') else None
+    if not nd or nd < clock:
+        errors.append('(9) the next prompt audit is overdue or not scheduled')
+    audits = a.get('audits') or []
+    for au in audits:
+        if set(p.get('id') for p in prompts) - set(au.get('prompts') or []) or not au.get('by') or not on_or_before(day(au.get('date')), clock):
+            errors.append(f"(9) the audit of {au.get('date')} covers every prompt, names its auditor, and is not dated after the clock")
+    if audits and nd and day(audits[-1].get('date')) and (nd - day(audits[-1]['date'])).days > 366:
+        errors.append('(9) the next audit falls more than a year after the last')
+    first = min((day(v['date']) for p in prompts for v in p.get('versions') or [] if day(v.get('date'))), default=None)
+    if not audits and nd and first and (nd - first).days > 366:
+        errors.append('(9) the first audit falls more than a year after the first prompt was approved')
     return errors
 
 
@@ -154,4 +227,5 @@ if __name__ == '__main__':
         sys.exit(1)
     reg = yaml.safe_load(open(REG, encoding='utf-8'))
     print(f"System prompts: {len(reg['prompts'])} in the inventory, each at its last approved version with an ISSO sign-off, "
-          'held by CODEOWNERS, and none found outside the inventory')
+          'a passing security review and tests, and its tier\'s hardening, held by CODEOWNERS, and none found outside the inventory. '
+          f"Next audit due {reg['audit']['next_due']}")

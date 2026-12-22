@@ -80,6 +80,17 @@ regex = '''(?i)(?:lakefs|storagegrid|s3)[\w.-]{0,30}secret[\w.-]{0,20}\s*[:=]\s*
 secretGroup = 1
 keywords = ["lakefs", "storagegrid", "s3"]
 
+# A literal model or tool API key in an AI coding agent's settings or environment, such
+# as an agent framework's config.toml or LLM_API_KEY. KESTREL's coding agent holds no key,
+# since its server reaches the model with workload identity, so a literal is a leak.
+# AP-2.1.5.
+[[rules]]
+id = "kestrel-agent-api-key"
+description = "Literal model or tool API key in an AI coding agent's settings"
+regex = '''(?i)\b(?:llm_|openai_|azure_openai_)?api_key\s*[:=]\s*["']?([^"'$\s{][^"'\s]{15,})'''
+secretGroup = 1
+keywords = ["api_key"]
+
 
 # Findings adjudicated as false positives by the Security Team, from the history sweep
 # in settings.yaml. Each regex matches one value exactly, so a real secret near it is

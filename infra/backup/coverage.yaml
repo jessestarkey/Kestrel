@@ -328,8 +328,10 @@ systems:
     workstream: unsupported
   - name: Edge services
     segment: DMZ
+    # The API Management types also cover the AI gateway in ML Prod, which is rebuilt the same way (AI-8.2.1).
     resource_types: [azurerm_application_gateway, azurerm_web_application_firewall_policy, azurerm_api_management, azurerm_api_management_api,
-                     azurerm_api_management_api_policy, azurerm_api_management_policy, azurerm_api_management_diagnostic]
+                     azurerm_api_management_api_policy, azurerm_api_management_policy, azurerm_api_management_diagnostic,
+                     azurerm_api_management_named_value]
     recovery_objective: 24h
     why_objective: Analyst and partner access enter through them.
     mechanism: Rebuilt from code. They hold configuration only, which is in the source repository.

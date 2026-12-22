@@ -1,5 +1,5 @@
 # Which application events each KESTREL application, gateway, workflow, and function
-# writes. DE-2.4.1 to DE-2.4.5 and DE-2.4.7, under ASP Section 3.
+# writes. DE-2.4.1 to DE-2.4.5, DE-2.4.7, and DE-2.4.8, under ASP Section 3.
 #
 # check.py holds this register to the application inventory, the edge, API Management,
 # the logging policies, and Splunk. Its rules are in its docstring.
@@ -65,12 +65,18 @@ applications:
   coding-agent:
     owner: Platform
     inventory: coding-agent
-    classes: [web, security]
+    classes: [web, security, agent]
+    # The OpenHands framework is not KESTREL code, so KESTREL's security analyzer, which
+    # every sandbox action passes through, writes each agent record (AP-2.1.4).
+    agent_records_from: infra/coding-agent/analyzer.py
     from_phase: 3
   mission-planning-agent:
     owner: Mission Team 2
     inventory: mission-planning-agent
-    classes: [web, security, workflow]
+    classes: [web, security, workflow, agent]
+    # A Semantic Kernel function invocation filter in the agent's repository writes each
+    # agent record, after the tool-call policy decides and before the tool runs.
+    agent_records_from: The agent repository's function invocation filter
     from_phase: 3
   onboard-detection:
     owner: ML
@@ -98,7 +104,18 @@ gateways:
     # The diagnostic samples every call. The gateway policy's trace adds the partner
     # nation it resolved and its decision, which land in each record's TraceRecords.
     sampling_percentage: 100
+    policy: infra/landing-zone/edge/policies/global.xml.tftpl
+    principal_trace: partner-nation
     principal: The registered partner nation the gateway policy resolves from the client certificate, recorded by its trace
+  apim-kestrel-ai:
+    root: infra/landing-zone/ai-gateway/main.tf
+    # Every model endpoint logs its callers and quota decisions here. The trace adds the
+    # principal, its owning team, its user, and the admission decision, and each limit
+    # refusal adds another trace on error (AI-8.2.1 and AI-8.2.2).
+    sampling_percentage: 100
+    policy: infra/landing-zone/ai-gateway/policies/global.xml.tftpl
+    principal_trace: caller
+    principal: The Entra principal the gateway policy resolves from the caller's validated token, recorded by its trace
 
 serverless:
   # Function apps arrive in Phase 3 with the feedback endpoints. The policy deploys the

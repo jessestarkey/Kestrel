@@ -23,6 +23,15 @@ CASES = {
     'an accepted residual closed before the grant': ('    routed: ACC-2028-006\n    owner: Ingrid Solberg\n    target: 2029-03-31\n    state: open\n',
                                                      '    routed: ACC-2028-006\n    owner: Ingrid Solberg\n    target: 2029-03-31\n    state: closed\n'),
     'a registered model whose catalog entry is untiered': ('    catalog: [azure-openai-chat, azure-openai-embedding]\n', '    catalog: [azure-openai-chat]\n'),
+    'a vendor API supplier with no posture review': ('    - supplier: AIV-01\n      api: azure-openai\n', '    - supplier: AIV-02\n      api: azure-openai\n'),
+    'a posture review not by the ISSM': ('      by: Marcus Oyelaran\n      attestations:\n', '      by: Priya Raman\n      attestations:\n'),
+    'a posture review overdue': ('      next_due: 2029-12-31\n', '      next_due: 2028-01-31\n'),
+    'a posture review more than a year out': ('      next_due: 2029-12-31\n', '      next_due: 2099-12-31\n'),
+    'an attestation that does not cover the product': ('          covers_product: true\n          checked: The provider delivered', '          covers_product: false\n          checked: The provider delivered'),
+    'a pending attestation with no delivery': ('          delivery: evidence/AI-8.3.3/delivery-soc2-scope.md\n', '          delivery: evidence/AI-8.3.3/missing.md\n'),
+    'a lapse that is no finding': ('      lapses: []\n', '      lapses: [AIVF-099]\n'),
+    'a posture review missing the subprocessors': ('      subprocessors: Checked against', '      subprocessor_list: Checked against'),
+    'a posture cadence other than annual': ('  cadence: Periodic (Annual)\n  reviewer: ISSM\n', '  cadence: Periodic (Triennial)\n  reviewer: ISSM\n'),
     'a closed finding with no control': ('    control: Each use case keeps the manual procedure it ran on before the model, and alert triage exercises its fallback before first use\n', ''),
 }
 

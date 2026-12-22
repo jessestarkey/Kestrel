@@ -16,6 +16,7 @@ gmsa-adfs,gmsa-adfs,Platform Team,directory,Log on as a service on the AD FS far
 gmsa-adfs,gmsa-adfs,Platform Team,directory,Read the AD FS configuration container,splunk,0
 runner-data,00000000-0000-0000-0000-000000000212,Data Team,vault,devtest-signing,splunk,0
 runner-data,00000000-0000-0000-0000-000000000212,Data Team,vault,gitlab-guard-token,splunk,0
+runner-landing-zone,00000000-0000-0000-0000-000000000221,Platform Team,vault,tofu-state-ai-gateway,splunk,1
 runner-landing-zone,00000000-0000-0000-0000-000000000221,Platform Team,vault,tofu-state-databases,splunk,1
 runner-landing-zone,00000000-0000-0000-0000-000000000221,Platform Team,vault,tofu-state-edge,splunk,1
 runner-landing-zone,00000000-0000-0000-0000-000000000221,Platform Team,vault,tofu-state-file-shares,splunk,1

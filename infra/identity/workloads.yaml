@@ -156,6 +156,7 @@ identities:
     owner: Platform Team
     purpose: The protected landing zone runner's jobs, which plan and apply the pipeline roots after review
     vault_grants:
+      - { spoke: plat-prod, kind: secret, name: tofu-state-ai-gateway, role: Key Vault Secrets User }
       - { spoke: plat-prod, kind: secret, name: tofu-state-databases, role: Key Vault Secrets User }
       - { spoke: plat-prod, kind: secret, name: tofu-state-edge, role: Key Vault Secrets User }
       - { spoke: plat-prod, kind: secret, name: tofu-state-file-shares, role: Key Vault Secrets User }

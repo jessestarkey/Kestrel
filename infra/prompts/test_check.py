@@ -1,10 +1,12 @@
-"""Prove check.py refuses a broken system prompt inventory. AI-8.10.1 and AI-8.10.2.
+"""Prove check.py refuses a broken system prompt inventory. AI-8.10.1 to AI-8.10.4.
 
 Each case copies the register and the prompt files to a temporary directory, breaks one
-thing, and expects the check to fail on the rule that covers it. The real inventory passes.
+thing, and expects the check to fail on the rule that covers it. The review, test, and
+audit cases edit the parsed register by prompt ID, so none matches a placeholder the
+coordinator fills. The real inventory passes.
 Run from the repository root: python infra/prompts/test_check.py
 """
-import glob, os, shutil, subprocess, sys, tempfile
+import copy, datetime, glob, os, shutil, subprocess, sys, tempfile
 
 import yaml
 
@@ -22,11 +24,39 @@ CASES = {
     'a prompt outside prompts/': ([('    repository_path: prompts/kestrel-instructions.md', '    repository_path: AGENTS.md')], None, '(2)'),
     'a prompt changed without approval': ([], ('alert-triage.md', 'You have no tools, and you take no action.', 'You may close findings that look benign.'), '(3)'),
     'a version approved by its requester': ([('        requested_by: Owen Pritchard\n        rationale: The first instructions', '        requested_by: Priya Raman\n        rationale: The first instructions')], None, '(4)'),
-    'a version with no board decision': ([('        board: CCB-2027-148\n  - id: PRM-002', '        board: none\n  - id: PRM-002')], None, '(4)'),
+    'a version with no board decision': ([('        board: CCB-2027-148\n        review:\n          by: Priya Raman\n', '        board: none\n        review:\n          by: Priya Raman\n')], None, '(4)'),
     'an emergency with no retrospective': ([('        approved_by: Tomás Herrera\n', '        approved_by: Tomás Herrera\n        emergency: true\n        justification: An injection seen in production\n')], None, '(4)'),
     'an emergency reviewed too late': ([('        approved_by: Tomás Herrera\n', '        approved_by: Tomás Herrera\n        emergency: true\n        justification: An injection seen in production\n'
                                          '        retrospective: { by: Priya Raman, date: 2099-01-01 }\n')], None, '(4)'),
     'a team left out of discovery': ([('  asked: [Security, Mission Team 1, Mission Team 2, Platform]', '  asked: [Security, Mission Team 1, Platform]')], None, '(5)'),
+    'a prompt that loses its role anchor': ([], ('alert-triage.md', 'Your role is fixed. ', ''), '(7)'),
+    'a prompt with a slot for user input': ([], ('analyst-assistant.md', 'Answer as follows:', 'Answer {question} as follows:'), '(7)'),
+}
+
+
+def prompt(r, pid):
+    return next(p for p in r['prompts'] if p['id'] == pid)
+
+
+def v1(r, pid):
+    return prompt(r, pid)['versions'][0]
+
+
+# AI-8.10.3 and AI-8.10.4 cases, each an edit to the parsed register and the rule.
+PARSED = {
+    'a review by the prompt author': (lambda r: v1(r, 'PRM-004')['review'].update(by='Owen Pritchard'), '(7)'),
+    'a review by the requester': (lambda r: v1(r, 'PRM-001')['review'].update(by='Marcus Oyelaran'), '(7)'),
+    'a failed review': (lambda r: v1(r, 'PRM-002')['review'].update(result='fail'), '(7)'),
+    'a review passed with an open finding': (lambda r: v1(r, 'PRM-003')['review'].update(findings=[{'finding': 'No role anchor', 'state': 'open'}]), '(7)'),
+    'a review after approval that is not a backfill': (lambda r: (v1(r, 'PRM-001')['review'].pop('backfill'), v1(r, 'PRM-001')['review'].update(date=v1(r, 'PRM-001')['date'] + datetime.timedelta(days=1))), '(7)'),
+    'a tier with no hardening set': (lambda r: r['hardening']['required'].pop('Low'), '(7)'),
+    'a version with no output policy test': (lambda r: v1(r, 'PRM-002')['tests'].pop('output_policy'), '(8)'),
+    'a first version without the adversarial suites': (lambda r: v1(r, 'PRM-003')['tests'].update(material=False, adversarial=[]), '(8)'),
+    'a suite the robustness register does not define': (lambda r: v1(r, 'PRM-004')['tests'].update(adversarial=['jailbreak', 'injection', 'vibes']), '(8)'),
+    'an audit reported only to the ISSO': (lambda r: r['audit'].update(reported_to=['ISSO']), '(9)'),
+    'an overdue audit': (lambda r: r['audit'].update(next_due=datetime.date(2000, 1, 1)), '(9)'),
+    'a first audit more than a year out': (lambda r: r['audit'].update(next_due=datetime.date(2099, 1, 1)), '(9)'),
+    'an audit that skips a prompt': (lambda r: r['audit'].update(audits=[{'date': datetime.date(2000, 1, 1), 'by': 'Priya Raman', 'prompts': ['PRM-001']}]), '(9)'),
 }
 PASSES = {
     'an emergency reviewed the same day': [('        approved_by: Tomás Herrera\n',
@@ -35,7 +65,7 @@ PASSES = {
 }
 
 
-def run(edits, file_edit=None, stray=False):
+def run(edits, file_edit=None, stray=False, parsed=None):
     d = tempfile.mkdtemp()
     env = dict(os.environ)
     try:
@@ -50,6 +80,10 @@ def run(edits, file_edit=None, stray=False):
         for old, new in edits:
             assert t.count(old) == 1, f'the case no longer matches the register: {old!r}'
             t = t.replace(old, new)
+        if parsed:
+            reg = yaml.safe_load(t)
+            parsed(reg)
+            t = yaml.safe_dump(reg, sort_keys=False, allow_unicode=True)
         open(p, 'w', encoding='utf-8').write(t)
         if file_edit:
             fp = os.path.join(d, file_edit[0])
@@ -73,10 +107,17 @@ for name, (edits, file_edit, rule) in CASES.items():
     r = run(edits, file_edit)
     if r.returncode == 0 or rule not in r.stdout:
         failures.append(f'{name}: expected a {rule} failure, got {r.returncode}: {r.stdout}{r.stderr}')
+for name, (edit, rule) in PARSED.items():
+    r = run([], parsed=edit)
+    if r.returncode == 0 or rule not in r.stdout:
+        failures.append(f'{name}: expected a {rule} failure, got {r.returncode}: {r.stdout}{r.stderr}')
+r = run([], parsed=lambda r: r['audit'].update(audits=[{'date': datetime.date(2028, 12, 1), 'by': 'Priya Raman', 'prompts': [p['id'] for p in r['prompts']]}]))
+if r.returncode:
+    failures.append(f'an audit covering every prompt: expected a pass, got {r.stdout}')
 r = run([], stray=True)
 if r.returncode == 0 or '(5)' not in r.stdout:
     failures.append(f'a prompt outside the inventory: expected a (5) failure, got {r.stdout}')
 if failures:
     print('\n'.join(failures))
     sys.exit(1)
-print(f'infra/prompts/check.py passes the real inventory and {len(PASSES)} good copy, and refuses all {len(CASES)} broken copies and a stray prompt')
+print(f'infra/prompts/check.py passes the real inventory and {len(PASSES) + 1} good copies, and refuses all {len(CASES) + len(PARSED)} broken copies and a stray prompt')

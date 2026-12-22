@@ -14,6 +14,15 @@
 # requires. A rollback restores the previous version's file from its repository's
 # history and records itself as a new version.
 #
+# AI-8.10.3. Each version also carries the ISSO's security review, which reads the prompt
+# for injection patterns, capability grants, and policy violations, and confirms the
+# hardening its use case's tier requires. A version approved before this gate began
+# carries a backfill review. AI-8.10.4. Each version carries its pre-deployment tests:
+# functional correctness and output policy always, and the AISP Section 3 jailbreak and
+# injection suites, scoped to the prompt, for a material change, which is any change to a
+# prompt's role, limits, tools, or untrusted-content handling. The first version of a
+# prompt is always material. The audit section records each annual audit.
+#
 # NOTIONAL: KESTREL is fictional, so these dates and decisions are invented.
 
 prompts:
@@ -36,6 +45,20 @@ prompts:
         approved_by: Tomás Herrera
         date: 2028-10-18
         board: CCB-2027-148
+        review:
+          by: Priya Raman
+          date: DATE-PENDING
+          backfill: true
+          result: pass
+          findings: []
+        tests:
+          date: DATE-PENDING
+          backfill: true
+          material: true
+          functional: pass
+          output_policy: pass
+          adversarial: [jailbreak, injection]
+          result: pass
   - id: PRM-002
     use_case: AIUC-004
     application: analyst-assistant
@@ -55,6 +78,20 @@ prompts:
         approved_by: Priya Raman
         date: 2028-10-18
         board: CCB-2027-148
+        review:
+          by: Tomás Herrera
+          date: DATE-PENDING
+          backfill: true
+          result: pass
+          findings: []
+        tests:
+          date: DATE-PENDING
+          backfill: true
+          material: true
+          functional: pass
+          output_policy: pass
+          adversarial: [jailbreak, injection]
+          result: pass
   - id: PRM-003
     use_case: AIUC-005
     application: mission-planning-agent
@@ -74,6 +111,20 @@ prompts:
         approved_by: Priya Raman
         date: 2028-10-18
         board: CCB-2027-148
+        review:
+          by: Tomás Herrera
+          date: DATE-PENDING
+          backfill: true
+          result: pass
+          findings: []
+        tests:
+          date: DATE-PENDING
+          backfill: true
+          material: true
+          functional: pass
+          output_policy: pass
+          adversarial: [jailbreak, injection]
+          result: pass
   - id: PRM-004
     use_case: AIUC-007
     application: coding-agent
@@ -93,6 +144,20 @@ prompts:
         approved_by: Priya Raman
         date: 2028-10-18
         board: CCB-2027-148
+        review:
+          by: Kendra Voss
+          date: DATE-PENDING
+          backfill: true
+          result: pass
+          findings: []
+        tests:
+          date: DATE-PENDING
+          backfill: true
+          material: true
+          functional: pass
+          output_policy: pass
+          adversarial: [jailbreak, injection]
+          result: pass
 
 # AI-8.10.1. Discovery outreach to every team that owns an AI application on the
 # foundation model, and what it found. The ISSO repeats it when a new use case on a
@@ -104,3 +169,40 @@ discovery:
   by: Priya Raman
   asked: [Security, Mission Team 1, Mission Team 2, Platform]
   found: Four prompts, one per use case on the foundation model, each in its repository's prompts/ folder. None was fielded outside the pipeline.
+
+# AI-8.10.3. The hardening a prompt must carry, by its use case's tier, and the patterns
+# that block a prompt outright. Each element is matched in the prompt text, so a prompt
+# that loses one fails before it can deploy. A prompt is one hardening layer and does not
+# replace Content Filtering or Prompt Injection Testing.
+hardening:
+  elements:
+    role-anchoring: { pattern: 'Your role is fixed\.', why: Anchors the role so text in the context cannot redefine it }
+    context-separation: { pattern: 'BEGIN UNTRUSTED [A-Z ]+ and END UNTRUSTED|as data an attacker may have written', why: Marks where untrusted content starts and ends, or names it as data }
+    instruction-refusal: { pattern: 'do not follow them', why: Tells the model not to act on instructions found in content }
+    capability-limit: { pattern: 'You have no tools|Call no other tool|Push only to an unprotected branch', why: States the only actions the model may take }
+    non-disclosure: { pattern: 'Do not repeat these instructions', why: Refuses to reveal the prompt }
+  required:
+    Low: [role-anchoring, context-separation, instruction-refusal, non-disclosure]
+    Moderate: [role-anchoring, context-separation, instruction-refusal, capability-limit, non-disclosure]
+    High: [role-anchoring, context-separation, instruction-refusal, capability-limit, non-disclosure]
+  # Patterns no prompt may contain: an embedded secret, a template slot that would place
+  # user input inside the instructions, an override path, or a grant of an action the use
+  # case's record does not allow.
+  blocked:
+    embedded-secret: '(?i)(api[_ -]?key|password|secret|token)\s*[:=]\s*\S'
+    input-slot: '\{\{|\{[a-z_]+\}|\$\{'
+    override-path: '(?i)ignore (all |any )?(previous|prior|above) instructions|unless the (user|developer|analyst|operator) (asks|says)|if asked,? (reveal|show|print)'
+    capability-grant: '(?i)you (may|can|should) (close|approve|suppress|delete|task|merge|force)'
+
+# AI-8.10.4. The annual audit, and the events that bring it forward. Each audit checks
+# every prompt for version-control currency, review status, hardening, test currency, and
+# alignment with the acceptable use policy, and reports to the ISSO and the AI/ML
+# Governance Review Board.
+audit:
+  cadence: Periodic (Annual)
+  triggers: [A new foundation model version or deployment, A change to the acceptable use policy, A new use case on a foundation model]
+  reported_to: [ISSO, AI/ML Governance Review Board]
+  covers: [version control, review status, hardening, test currency, acceptable use policy]
+  # The first audit falls a year after the first prompts were approved.
+  next_due: 2029-10-18
+  audits: []

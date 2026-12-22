@@ -1,0 +1,43 @@
+<!--
+  One model API's limits. AI-8.2.1, under infra/network/ai-gateway.yaml.
+  The gateway policy runs first and names the caller's principal and class. Each class
+  that calls this API gets its own branch, counted per principal and, for a class that
+  serves people, per signed-in user as well. A generative API counts tokens, and a
+  detection API counts calls. Each counter key carries the API's name, so one API's
+  consumption never draws down another's.
+-->
+<policies>
+  <inbound>
+    <base />
+    <choose>
+%{ for name, c in classes ~}
+      <when condition="@((string)context.Variables[&quot;callerClass&quot;] == &quot;${name}&quot;)">
+        <rate-limit-by-key calls="${c.per_workload.calls_per_minute}" renewal-period="60" counter-key="@(&quot;${api}-calls-&quot; + (string)context.Variables[&quot;caller&quot;])" />
+%{ if unit == "tokens" ~}
+        <llm-token-limit counter-key="@(&quot;${api}-tokens-&quot; + (string)context.Variables[&quot;caller&quot;])" tokens-per-minute="${c.per_workload.tokens_per_minute}" token-quota="${c.per_workload.tokens_per_day}" token-quota-period="Daily" estimate-prompt-tokens="true" />
+%{ else ~}
+        <quota-by-key calls="${c.per_workload.calls_per_day}" renewal-period="86400" counter-key="@(&quot;${api}-day-&quot; + (string)context.Variables[&quot;caller&quot;])" />
+%{ endif ~}
+%{ if c.per_user != null ~}
+        <rate-limit-by-key calls="${c.per_user.calls_per_minute}" renewal-period="60" counter-key="@(&quot;${api}-user-calls-&quot; + (string)context.Variables[&quot;caller&quot;] + &quot;-&quot; + (string)context.Variables[&quot;user&quot;])" />
+        <llm-token-limit counter-key="@(&quot;${api}-user-tokens-&quot; + (string)context.Variables[&quot;caller&quot;] + &quot;-&quot; + (string)context.Variables[&quot;user&quot;])" tokens-per-minute="${c.per_user.tokens_per_minute}" token-quota="${c.per_user.tokens_per_day}" token-quota-period="Daily" estimate-prompt-tokens="true" />
+%{ endif ~}
+      </when>
+%{ endfor ~}
+      <otherwise>
+        <return-response>
+          <set-status code="403" reason="Caller not admitted to this API" />
+        </return-response>
+      </otherwise>
+    </choose>
+  </inbound>
+  <backend>
+    <base />
+  </backend>
+  <outbound>
+    <base />
+  </outbound>
+  <on-error>
+    <base />
+  </on-error>
+</policies>

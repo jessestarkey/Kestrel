@@ -146,3 +146,42 @@ findings:
     target: 2029-03-31
     state: closed
     closed: 2028-12-30
+
+# AI-8.3.3. Each supplier behind a vendor-hosted model API in the serving path gets a
+# posture review each year, beside the quarterly status check every inherited provider
+# gets (tools/inherited/providers.yaml). The review reads each attestation's scope and
+# exceptions and confirms it names the model-serving product KESTREL uses, not only the
+# provider's cloud. It also reads the published subprocessor and architecture changes,
+# and checks the incident notification commitment against what the provider actually
+# did. A lapse is entered as a finding above, which the board treats like any other. A
+# scope the public pages cannot confirm is asked of the provider and tracked as a
+# delivery until it arrives.
+posture:
+  cadence: Periodic (Annual)
+  reviewer: ISSM
+  covers: [attestation scope, attestation exceptions, subprocessors, architecture changes, incident notification, retirement notices]
+  reviews:
+    - supplier: AIV-01
+      api: azure-openai
+      date: DATE-PENDING
+      by: Marcus Oyelaran
+      attestations:
+        - name: FedRAMP High provisional authorization, Azure Government
+          covers_product: true
+          checked: Azure OpenAI is listed in the Azure Government FedRAMP High audit scope
+          source: https://learn.microsoft.com/en-us/azure/azure-government/compliance/azure-services-in-fedramp-auditscope
+        - name: DoD IL5 provisional authorization, Azure Government
+          covers_product: true
+          checked: Azure OpenAI is listed in the IL5 audit scope, on the condition that content is encrypted at rest with customer-managed keys, which the AI-8.3 tailoring already requires
+          source: https://learn.microsoft.com/en-us/azure/azure-government/documentation-government-impact-level-5
+        - name: SOC 2 Type 2, Microsoft Azure
+          covers_product: true
+          checked: The provider delivered the report's in-scope service list, since the public pages name Azure as its scope but list no services, and the list names Azure OpenAI
+          delivery: evidence/AI-8.3.3/delivery-soc2-scope.md
+      exceptions: Read in each report's auditor opinion once the provider delivers it. The two provisional authorizations carry no exception that names Azure OpenAI.
+      subprocessors: Checked against the provider's published subprocessor list. NOTIONAL. No change in the period touched the Azure Government model-serving service.
+      architecture: Model retirements in Azure Government follow the published notice of at least 60 days before a generally available model retires. KESTREL's deployments pin their versions, so a retirement starts the AISP Section 3 re-test.
+      retirement_source: https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements-gov
+      incident_notification: The commitment in the provider's data protection terms, which the ISSM confirms in writing with the abuse monitoring exemption each year. NOTIONAL. No security incident affecting KESTREL's deployments was notified or observed in the period.
+      lapses: []
+      next_due: 2029-12-31

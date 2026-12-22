@@ -1,4 +1,4 @@
-"""KESTREL's shared application logging library. DE-2.4.1, DE-2.4.3, DE-2.4.4, DE-2.4.5, DE-2.4.7.
+"""KESTREL's shared application logging library. DE-2.4.1, DE-2.4.3, DE-2.4.4, DE-2.4.5, DE-2.4.7, DE-2.4.8.
 
 Published to Artifactory as kestrel-log, with schema.yaml packaged beside it. Every
 first-party application writes its security events through a Logger, which builds each
@@ -17,6 +17,10 @@ in Splunk.
 
     @log.invocation(trigger='queue', identity=client_id)
     def handle(message, *, src, trace_id): ...
+
+    log.agent('tool-call', 'denied', tool='git', parameters={'command': 'git push --force'}, plan_step='3',
+              approval='none', delegation=[upn, 'coding-agent'], policy_decision='deny', policy_reason='force push',
+              disposition='blocked', agent_session=sid, user=upn, src='sandbox', trace_id=tid)
 """
 import datetime as dt
 import functools
@@ -74,6 +78,12 @@ def problems(record):
         if record.get('action') not in cls['actions']:
             out.append(f'action {record.get("action")} is not in class {record.get("class")}')
         out += [f'class {record["class"]} needs {f}' for f in SCHEMA['class_fields'][record['class']] if record.get(f) in (None, '')]
+        extra = (SCHEMA.get('action_fields') or {}).get(record['class'], {}).get(record.get('action'), [])
+        out += [f'{record["class"]}/{record.get("action")} needs {f}' for f in extra if record.get(f) in (None, '', [])]
+        if 'disposition' in extra and record.get('disposition') not in SCHEMA['dispositions']:
+            out.append(f'unknown disposition {record.get("disposition")}')
+        if record.get('disposition') == 'dispatched' and record.get('tool_result') in (None, ''):
+            out.append('a dispatched tool call needs tool_result')
     if record.get('result') not in SCHEMA['results']:
         out.append(f'unknown result {record.get("result")}')
     if record.get('env') not in SCHEMA['envs']:
@@ -134,6 +144,11 @@ class Logger:
     # DE-2.4.4: each step of a business transaction, with the principal behind it.
     def workflow(self, step_action, result='success', **fields):
         return self.emit('workflow', step_action, result, **fields)
+
+    # DE-2.4.8: one record per agent tool call or action, dispatched, blocked, or escalated,
+    # and one when the session ends.
+    def agent(self, action, result, **fields):
+        return self.emit('agent', action, result, **fields)
 
     # DE-2.4.3: one record per function invocation, with its trigger, identity, and duration.
     def invocation(self, trigger, identity):

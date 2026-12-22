@@ -592,7 +592,7 @@ sources:
 
   - id: edge
     outcome: DE-2.6
-    what: Application Gateway WAF logs, and API Management's rate-limit and schema rejections
+    what: Application Gateway WAF logs, API Management's rate-limit and schema rejections, and every AI gateway call with its caller and quota decision
     collected_at: cloud
     transport: Diagnostic settings in resource-specific tables, the Event Hub export, and routing on each record's table
     index: edge

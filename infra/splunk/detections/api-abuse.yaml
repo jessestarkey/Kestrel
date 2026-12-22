@@ -10,7 +10,7 @@ detections:
   - name: One API caller refused authorization repeatedly
     description: One partner certificate was refused authorization on many calls, or on many different object identifiers. A registered caller reaching for records outside its nation's release is enumerating object identifiers, so the owning team suspends the partner's registration while the Security Team asks its sponsor. DE-2.6.3.
     search: >-
-      index=edge Type=ApiManagementGatewayLogs ResponseCode IN (401, 403)
+      index=edge Type=ApiManagementGatewayLogs NOT ApiId="ai-*" ResponseCode IN (401, 403)
       | rex field=RequestHeaders "X-Kestrel-Client-Fingerprint\W+(?<caller>[0-9A-Fa-f]{40})"
       | eval caller=coalesce(caller, "unverified"), object_id=mvindex(split(Url, "/"), -1)
       | stats count AS refused dc(object_id) AS objects values(OperationId) AS operations BY caller ApiId
@@ -23,12 +23,12 @@ detections:
     suppress_fields: [caller, ApiId]
     drilldown:
       name: The caller's calls over the last day
-      search: index=edge Type=ApiManagementGatewayLogs RequestHeaders="*$caller$*" earliest=-24h
+      search: index=edge Type=ApiManagementGatewayLogs NOT ApiId="ai-*" RequestHeaders="*$caller$*" earliest=-24h
 
   - name: API caller walking sequential object identifiers
     description: One caller requested a run of numeric object identifiers in close sequence, or many distinct records in a short time, whatever the responses. Scraping and enumeration look like this even when every call succeeds, so the Security Team compares the volume with what the partner's mission needs. DE-2.6.3.
     search: >-
-      index=edge Type=ApiManagementGatewayLogs Method=GET
+      index=edge Type=ApiManagementGatewayLogs NOT ApiId="ai-*" Method=GET
       | rex field=RequestHeaders "X-Kestrel-Client-Fingerprint\W+(?<caller>[0-9A-Fa-f]{40})"
       | eval caller=coalesce(caller, "unverified"), object_id=tonumber(mvindex(split(Url, "/"), -1))
       | sort 0 caller OperationId _time
@@ -44,12 +44,12 @@ detections:
     suppress_fields: [caller, OperationId]
     drilldown:
       name: The caller's calls to the operation over the last day
-      search: index=edge Type=ApiManagementGatewayLogs OperationId="$OperationId$" RequestHeaders="*$caller$*" earliest=-24h
+      search: index=edge Type=ApiManagementGatewayLogs NOT ApiId="ai-*" OperationId="$OperationId$" RequestHeaders="*$caller$*" earliest=-24h
 
   - name: API caller throttled or over quota repeatedly
     description: One caller hit its per-certificate limit in most of the last hour, not in one burst. A partner client stuck in a retry loop does this, and so does a stolen certificate being used for collection, so the owning team contacts the nation's sponsor. DE-2.6.3.
     search: >-
-      index=edge Type=ApiManagementGatewayLogs ResponseCode IN (429, 403) LastErrorReason IN ("RateLimitExceeded", "QuotaExceeded")
+      index=edge Type=ApiManagementGatewayLogs NOT ApiId="ai-*" ResponseCode IN (429, 403) LastErrorReason IN ("RateLimitExceeded", "QuotaExceeded")
       | rex field=RequestHeaders "X-Kestrel-Client-Fingerprint\W+(?<caller>[0-9A-Fa-f]{40})"
       | eval caller=coalesce(caller, "unverified")
       | bin _time span=5m
@@ -64,4 +64,4 @@ detections:
     suppress_fields: [caller, ApiId]
     drilldown:
       name: The caller's refused calls over the last day
-      search: index=edge Type=ApiManagementGatewayLogs ResponseCode=429 RequestHeaders="*$caller$*" earliest=-24h
+      search: index=edge Type=ApiManagementGatewayLogs NOT ApiId="ai-*" ResponseCode=429 RequestHeaders="*$caller$*" earliest=-24h

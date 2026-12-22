@@ -19,6 +19,11 @@ The rules:
       API register, the version the model integrity record pins, its endpoint, and
       certified use cases among its own. Once a model's catalog entry is tiered, it is
       registered rather than left waiting (GV-4.6.3).
+  (6) AI-8.3.3. Every supplier behind a vendor API in the serving path has a posture
+      review on the annual cadence, by the ISSM, covering every dimension, with its next
+      review due within a year and not passed. Each attestation either covers the
+      model-serving product or is pending with a delivery record that exists. Each lapse
+      names a finding here against that supplier.
 
 A date still reading DATE-PENDING is allowed until the coordinator records it.
 Run from the repository root: python tools/ai/check_vendor_risk.py [vendor-risk.yaml]
@@ -35,7 +40,9 @@ catalog = {e['id']: e for e in load('tools', 'ai', 'catalog.yaml')['entries']}
 board = load('tools', 'ai', 'board.yaml')
 acc = {a['id']: a for a in load('tools', 'risk', 'acceptances.yaml')['acceptances']}
 inv = load('infra', 'inventory', 'applications.yaml')
-apis = {a['id'] for a in load('tools', 'ai', 'vendor-apis.yaml')['apis']}
+api_reg = load('tools', 'ai', 'vendor-apis.yaml')['apis']
+apis = {a['id'] for a in api_reg}
+issm = {l['holder'] for l in load('tools', 'appointments', 'register.yaml')['letters'] if l['role'] == 'ISSM' and l['status'] == 'current'}
 pinned = {h['catalog_id']: h for h in load('infra', 'pipeline', 'model-integrity.yaml')['hosted_models']}
 clock = dt.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
 TREATMENTS = ('supplier fix', 'compensating control', 'accepted residual', 'stop use')
@@ -154,6 +161,42 @@ for mid, r in (inv.get('models') or {}).items():
 tiered = {m for t in sup.values() for c in t.get('catalog') or [] for m in catalog.get(c, {}).get('used_by') or []}
 for mid in sorted(set(inv.get('vendor_models') or {}) & tiered):
     errors.append(f'{mid}: its supplier is tiered, so it is registered under GV-4.6.3 rather than left waiting')
+
+# (6) Posture reviews of the suppliers behind each vendor API.
+post = reg.get('posture') or {}
+COVERS = {'attestation scope', 'attestation exceptions', 'subprocessors', 'architecture changes', 'incident notification', 'retirement notices'}
+if post.get('cadence') != 'Periodic (Annual)' or post.get('reviewer') != 'ISSM' or not COVERS <= set(post.get('covers') or []):
+    errors.append('posture: the review is annual, by the ISSM, and covers every dimension')
+reviews = post.get('reviews') or []
+for a in api_reg:
+    behind = {sid for sid, s in sup.items() if set(a['catalog_ids']) & set(s.get('catalog') or [])}
+    for sid in sorted(behind):
+        if not any(r.get('supplier') == sid and r.get('api') == a['id'] for r in reviews):
+            errors.append(f"posture: {sid} stands behind the {a['id']} API but has no posture review")
+for r in reviews:
+    tag = f"posture {r.get('supplier')}"
+    if r.get('supplier') not in sup or r.get('api') not in apis:
+        errors.append(f'{tag}: names a supplier or API that does not exist')
+    if r.get('by') not in issm:
+        errors.append(f'{tag}: reviewed by {r.get("by")}, who is not the current ISSM')
+    d, nd = day(r.get('date')), day(r.get('next_due'))
+    if d is False or (d and d > clock) or not nd or nd < clock or (nd - (d or clock)).days > 366:
+        errors.append(f'{tag}: the review is dated on or before the clock, and the next falls within a year of it and has not passed')
+    if not r.get('attestations'):
+        errors.append(f'{tag}: names the attestations it read')
+    for at in r.get('attestations') or []:
+        if at.get('delivery') and not os.path.exists(os.path.join(ROOT, at['delivery'])):
+            errors.append(f"{tag}: {at.get('name')} names a delivery record that does not exist")
+        if at.get('covers_product') is True:
+            continue
+        if at.get('covers_product') != 'pending' or not at.get('delivery'):
+            errors.append(f"{tag}: {at.get('name')} must cover the model-serving product, or be pending with a delivery record")
+    for k in ('exceptions', 'subprocessors', 'architecture', 'incident_notification'):
+        if not r.get(k):
+            errors.append(f'{tag}: records what it found for {k}')
+    for fid in r.get('lapses') or []:
+        if fin.get(fid, {}).get('supplier') != r.get('supplier'):
+            errors.append(f'{tag}: lapse {fid} is not a finding against this supplier')
 
 if errors:
     print('\n'.join(errors))

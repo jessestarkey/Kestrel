@@ -1,0 +1,71 @@
+# Abusive callers at the AI gateway. AI-8.2.2, under AISP Section 7 and
+# infra/network/ai-gateway.yaml.
+#
+# The AI gateway writes each call to ApiManagementGatewayLogs, which reaches the edge
+# index with the DMZ gateway's records, so every search keeps to the ai- APIs. The
+# gateway's trace names the principal, its owning team, and its admission decision, so a
+# caller is its Entra principal and a team's principals are seen together. The gateway
+# blocks a caller retrying against its limits on its own for an hour. These detections
+# find the patterns a person must judge: sustained exhaustion, repeated automatic
+# blocks, and a team's callers evading their limits. A durable block is a change to the
+# register's block list under the CMP. Column names are Microsoft's for
+# ApiManagementGatewayLogs.
+detections:
+  - name: AI gateway caller exhausting its limits for an hour
+    description: One principal was throttled or over its token or call quota in most five-minute windows of the last hour, not in one burst. An agent stuck in a loop does this, and so does a stolen workload credential used for bulk extraction, so the owning team checks the workload while the Security Team decides whether the caller goes on the block list. AI-8.2.2.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" ResponseCode IN (429, 403)
+      | rex field=TraceRecords "caller (?<caller>\S+) owner (?<owner>\S+) decision (?<decision>\S+)"
+      | where decision="admitted"
+      | bin _time span=5m
+      | stats count AS refused BY caller owner ApiId _time
+      | stats count AS windows sum(refused) AS refused BY caller owner ApiId
+      | where windows >= 8
+      | eval pattern="repeated exhaustion"
+    severity: medium
+    security_domain: access
+    schedule: "0 * * * *"
+    earliest: -60m
+    suppress_fields: [caller, ApiId]
+    drilldown:
+      name: The caller's refused calls over the last day
+      search: index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" TraceRecords="*caller $caller$ *" ResponseCode IN (429, 403) earliest=-24h
+
+  - name: AI gateway caller blocked automatically more than once in a day
+    description: The gateway blocked one principal for retrying against its limits on more than one occasion today. A caller that keeps retrying after a block is not backing off, so the Security Team opens a ticket to place it on the durable block list until the owning team fixes it. AI-8.2.2.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs ApiId="ai-*"
+      | rex field=TraceRecords "caller (?<caller>\S+) owner (?<owner>\S+) decision (?<decision>\S+)"
+      | where decision="auto-blocked"
+      | bin _time span=1h
+      | stats count AS refused BY caller owner _time
+      | stats count AS blocked_hours sum(refused) AS refused BY caller owner
+      | where blocked_hours >= 2
+      | eval pattern="retry against enforcement"
+    severity: high
+    security_domain: access
+    schedule: "0 * * * *"
+    earliest: -24h
+    suppress_fields: [caller]
+    drilldown:
+      name: The caller's blocked calls over the last day
+      search: index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" TraceRecords="*caller $caller$ *decision auto-blocked*" earliest=-24h
+
+  - name: AI gateway calls from unadmitted principals or a team throttled across principals
+    description: Calls carried a valid token from a principal the gateway does not admit, or several principals of one owning team were throttled in the same hour. Either pattern shows a workload rotating credentials or spreading across identities to get past its limits, so the Security Team traces the principals to their owner before any is admitted. AI-8.2.2.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" ResponseCode IN (429, 403)
+      | rex field=TraceRecords "caller (?<caller>\S+) owner (?<owner>\S+) decision (?<decision>\S+)"
+      | eval owner=if(decision="unadmitted", "unadmitted", owner)
+      | where decision IN ("unadmitted", "not-admitted-to-api") OR decision="admitted"
+      | stats count AS refused dc(caller) AS principals values(caller) AS callers values(decision) AS decisions BY owner
+      | where (owner="unadmitted" AND refused >= 5) OR principals >= 2
+      | eval pattern="evasion"
+    severity: high
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -60m
+    suppress_fields: [owner]
+    drilldown:
+      name: The team's refused calls over the last day
+      search: index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" TraceRecords="*owner $owner$ *" ResponseCode IN (429, 403) earliest=-24h
