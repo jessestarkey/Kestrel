@@ -115,6 +115,11 @@ meetings:
     present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Fleet Operations, Data Team, ML Team, Security Team]
     carried: [GOV-2028-002, GOV-2028-003, GOV-2028-004, GOV-2028-007, GOV-2028-008, GOV-2028-009]
     dashboard: Read the leadership posture dashboard, the remediation forum's November report, which recorded no deviation, and the first monthly vulnerability posture report
+  - id: SC-2028-05
+    date: 2028-12-14
+    present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Data Team, ML Team, Security Team]
+    carried: [GOV-2028-002, GOV-2028-003, GOV-2028-004, GOV-2028-007, GOV-2028-008, GOV-2028-009]
+    dashboard: Read the leadership posture dashboard and the remediation forum's report for the first two weeks of December, which recorded no deviation
 
 items:
   # Four supplier findings the SCRM team escalated before the committee was chartered. The
@@ -191,8 +196,9 @@ items:
     owner: Jordan Ellery
     owner_role: PMO ISSE
     due: 2029-02-28
-    status: open
-    outcome: The committee moved two ML Team engineers to the models for one sprint. The PMO ISSE reports the count of models still open at each meeting. At SC-2028-02 all ten were still open, so the milestone for the seven platform models moved to 2028-12-15 under GOV-2028-011.
+    status: closed
+    closed: SC-2028-05
+    outcome: The committee moved two ML Team engineers to the models for one sprint. The PMO ISSE reports the count of models still open at each meeting. At SC-2028-02 all ten were still open, so the milestone for the seven platform models moved to 2028-12-15 under GOV-2028-011. At SC-2028-05 all ten were still open, so the committee replaced this action with decision GOV-2028-017.
   - id: GOV-2028-008
     kind: action
     title: The analyst assistant's two board conditions passed 2028-09-30 unmet, since the foundation model deployment they are tested on is not built
@@ -293,3 +299,26 @@ items:
     status: closed
     closed: SC-2028-04
     outcome: Funded two contract engineers for the Platform Team from 2029-01-02 to 2029-06-30, about 180,000 dollars within the program manager's reprogramming authority (Notional), to clear the live confirmations. The eleven conditions on a first or second miss move to 2029-02-28. The four on a third miss fall due before their components carry test traffic under condition C4, with the risk entered on the register rather than given a fourth date.
+  # The fifth meeting's own business.
+  - id: GOV-2028-017
+    kind: decision
+    title: The seven platform threat models will miss their 2028-12-15 milestone, the item's fourth slip, and none of the ten models has reached the register
+    source: { kind: risk-register, ref: RISK-2028-003 }
+    opened: SC-2028-05
+    owner: Dana Whitfield
+    owner_role: program manager
+    due: 2028-12-14
+    status: closed
+    closed: SC-2028-05
+    outcome: Funded one contract threat modeler from 2029-01-02 to 2029-04-30, about 60,000 dollars within the program manager's reprogramming authority (Notional), to build the ten models on the register's engine while the PMO ISSE reviews each gate. The seven platform models move to 2029-03-15 and the other three to 2029-04-13, with the item completing 2029-04-30. No authorization condition rests on the item, so the committee decided the move itself.
+  - id: GOV-2028-018
+    kind: decision
+    title: Five cryptographic uses with no validated module, and the RHEL crypto policy change, will miss their 2028-12-22 replacement milestone, which puts POAM-2028-003 past condition C3's 2028-12-31 date
+    source: { kind: risk-register, ref: RISK-2028-002 }
+    opened: SC-2028-05
+    owner: Dana Whitfield
+    owner_role: program manager
+    due: 2028-12-14
+    status: closed
+    closed: SC-2028-05
+    outcome: Recommended that the government AO move condition C3 to 2029-02-28, since the slip exceeds the committee's 30 days and the authorization depends on the deliverable. The replacements join the work of GOV-2028-016's contract engineers from 2029-01-02, due 2029-02-15. The ISSM sends the recommendation with the rebaseline on 2028-12-14.

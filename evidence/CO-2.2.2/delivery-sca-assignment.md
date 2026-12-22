@@ -6,7 +6,7 @@
 |---|---|
 | Party | The Security Control Assessor (SCA), on behalf of the government AO |
 | Delivered | The SCA's acceptance of the ATO assessment, its team lead, and its coordination terms with the ISSM (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-30 |
 | Received by | ISSM Marcus Oyelaran |
 | Unblocks | CO-2.2.2 |
 

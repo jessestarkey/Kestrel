@@ -68,6 +68,7 @@ acceptances:
     reviews:
       - { date: 2028-06-27, by: PMO ISSE, decision: continue, note: Re-scored at the same Low. Azure Files NFS still supports no client or user authentication, so nothing retires it }
       - { date: 2028-09-26, by: PMO ISSE, decision: continue, note: Re-scored at the same Low. Azure Files NFS still supports no client or user authentication }
+      - { date: 2028-12-22, by: PMO ISSE, decision: continue, note: "Re-scored at the same Low against the bands in force. Azure Files NFS still supports no client or user authentication, and the four compensating measures still hold. The PMO ISSE decides at the 2029-Q1 re-review whether to extend it past 2029-02-28" }
     extensions: []
     reopened: null
 
@@ -89,7 +90,7 @@ acceptances:
     compensating:
       - A session ends after 15 minutes idle and 8 hours at most, under the AMP's session lifetimes, which limits how long a stolen cookie stays useful
       - Every sign-in needs a CAC through Entra ID, so a stolen cookie cannot start a new session
-    ends_when: Token Binding and Proof-of-Possession (ID-2.6.6), scheduled for Phase 2, binds the session to the device.
+    ends_when: Confluence issues a session that ID-2.6.6's token binding can bind to the device. ID-2.6.6 was built on 2028-11-24, but Confluence keeps a bearer session cookie, so each re-review asks whether a release has changed that.
     requested: 2028-03-27
     granted_by: PMO ISSE
     decided: 2028-03-27
@@ -98,7 +99,9 @@ acceptances:
     reviews:
       - { date: 2028-06-27, by: PMO ISSE, decision: continue, note: Re-scored 2 x 3 Low against the bands in force. The session limits and the CAC at every sign-in still hold, and ID-2.6.6 is still scheduled for Phase 2 }
       - { date: 2028-09-26, by: PMO ISSE, decision: continue, note: Re-scored 2 x 3 Low. The session limits and the CAC at every sign-in still hold, and ID-2.6.6 remains in Phase 2 ahead of the 2028-12-31 expiry }
-    extensions: []
+      - { date: 2028-12-22, by: PMO ISSE, decision: extend, note: "Re-scored 2 x 3 Low against the bands in force. ID-2.6.6 was built on 2028-11-24, but its session register lists Confluence as unbound, since Confluence keeps a bearer session cookie. The owner asked for a renewal on 2028-12-01 on the same compensating measures, which still hold" }
+    extensions:
+      - { date: 2028-12-22, by: PMO ISSE, expires: 2029-06-30, reason: "No planned change binds Confluence's session, so the acceptance runs to the ATO decision. A second extension would go to the AO, as the process requires" }
     reopened: null
 
   - id: ACC-2028-003
@@ -152,7 +155,7 @@ acceptances:
       - pg_hba.conf admits only the automation controller nodes
       - The host sits in the management segment, which no user network reaches
       - pgaudit records every DDL and role change, and Splunk alerts on them
-    ends_when: The Ansible Automation Platform upgrade moves the database to a supported PostgreSQL release, due 2028-12-31 under CMP Section 2.
+    ends_when: The Ansible Automation Platform upgrade moves the database to a supported PostgreSQL release, due 2029-03-31 under POAM-2028-007.
     requested: 2028-05-12
     granted_by: PMO ISSE
     decided: 2028-05-12
@@ -161,9 +164,11 @@ acceptances:
     reviews:
       - { date: 2028-06-27, by: PMO ISSE, decision: extend, note: Re-scored at the same Low. The platform upgrade has not started, since Red Hat's supported release for KESTREL's controller version is still in test }
       - { date: 2028-09-26, by: AO, decision: extend, note: Re-scored at the same Low. Red Hat's supported release for KESTREL's controller version is still in test, so the upgrade has not started }
+      - { date: 2028-12-22, by: AO, decision: extend, note: "Re-scored at the same Low against the bands in force. Red Hat's supported release is still in test, so the upgrade cannot finish by 2028-12-31. The owner opened POAM-2028-007 on 2028-12-22 as the finding about the program that a third extension brings. The AO extended the acceptance only so the database does not run past support with nothing authorizing it" }
     extensions:
       - { date: 2028-06-27, by: PMO ISSE, expires: 2028-09-30, reason: The Ansible Automation Platform upgrade moved to 2028-09-30 under CMP Section 2. A second extension goes to the AO }
       - { date: 2028-09-26, by: AO, expires: 2028-12-31, reason: The upgrade moved to 2028-12-31 under CMP Section 2. A third extension would be a finding about the program }
+      - { date: 2028-12-22, by: AO, expires: 2029-03-31, reason: "The upgrade is now tracked as POAM-2028-007, which is due to complete on 2029-03-31. This third extension is recorded against the program in that item, and the AO will grant no fourth" }
     reopened: null
   - id: ACC-2028-005
     request: RACC-5
@@ -217,7 +222,7 @@ acceptances:
       - A person reviews every mission answer, and approves every agent action, before it is used
       - The API receives no raw collection, imagery of people, or key material, under the vendor API terms
     ends_when: The provider attests its corpora, or KESTREL moves its use cases to a model whose corpus is attested.
-    requested: DATE-PENDING
+    requested: 2028-12-30
     status: requested
     reviews: []
     extensions: []

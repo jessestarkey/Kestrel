@@ -13,8 +13,8 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.7 |
-| Date | 2028-10-18 |
+| Charter Version | 0.8 |
+| Date | 2028-12-31 |
 | Prepared By | PMO ISSE, with the ISSM, the program manager, and the chief engineer |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
@@ -32,6 +32,7 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 | 0.5 | 2028-06-30 | PMO ISSE | Set the policy lifecycle in Section 1, rewrote Section 5 around the exception register, and moved the rules of behavior to their own page in Section 7. The AO approved Sections 5 and 7 |
 | 0.6 | 2028-07-18 | PMO ISSE | Expanded policy retirement and supersession in Section 1 |
 | 0.7 | 2028-10-18 | PMO ISSE | Approved Section 3, the steering committee, with its membership, decision authority, decision log, and posture dashboard |
+| 0.8 | 2028-12-31 | PMO ISSE | Added the privacy officer appointment to Section 2, the zero trust assessment and roadmap to Section 6, and steering committee meeting SC-2028-05 with decisions GOV-2028-017 and GOV-2028-018 to Section 3 |
 
 ---
 
@@ -269,7 +270,7 @@ The approver is never the team whose delivery the requirement blocks. No excepti
 **Tracking.** Progress goes to the steering committee each quarter. An entry closes when its outcomes are Done on the board, and the check fails until the closure is recorded and the capability re-rated. The assessment is re-run each year against the department's current target, since that target moves. The [zero trust register](https://github.com/jessestarkey/Kestrel/blob/main/tools/governance/zero-trust.yaml) holds the mapping, the ratings, and the roadmap, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/governance/check_zero_trust.py) in the Validate infrastructure workflow writes the tables below.
 
 <!-- zero-trust:start -->
-The assessment of DATE-PENDING rated 45 capabilities across the seven pillars. 35 are at target level or beyond, and 10 are below it.
+The assessment of 2028-12-30 rated 45 capabilities across the seven pillars. 36 are at target level or beyond, and 9 are below it.
 
 | Pillar | Capabilities | Advanced | Target | Partial | Not met |
 |---|---|---|---|---|---|
@@ -278,7 +279,7 @@ The assessment of DATE-PENDING rated 45 capabilities across the seven pillars. 3
 | Application and Workload | 5 | 2 | 3 | 0 | 0 |
 | Data | 7 | 2 | 5 | 0 | 0 |
 | Network and Environment | 4 | 3 | 1 | 0 | 0 |
-| Automation and Orchestration | 7 | 0 | 4 | 1 | 2 |
+| Automation and Orchestration | 7 | 0 | 5 | 0 | 2 |
 | Visibility and Analytics | 6 | 0 | 2 | 1 | 3 |
 
 | Rank | Entry | Capability | Rated | Outcomes to finish | Owner | Target |
@@ -286,7 +287,7 @@ The assessment of DATE-PENDING rated 45 capabilities across the seven pillars. 3
 | 1 | ZT-01 | 1.5 Identity Federation and User Credentialing | Partial | ID-1.2 | IT Operations | 2029-06-30 |
 | 2 | ZT-02 | 7.2 Security Information and Event Management | Partial | DE-3.1 | Security Team | 2029-12-31 |
 | 3 | ZT-03 | 2.5 Partially and Fully Automated Asset | Partial | DI-4.8 | IT Operations, with the Platform Team and Fleet Operations | 2029-06-30 |
-| 4 | ZT-04 | 6.2 Critical Process Automation | Partial | ID-1.8 | IT Operations | 2029-06-30 |
+| 4 | ZT-04 | 6.2 Critical Process Automation | Target | ID-1.8 | IT Operations | 2029-06-30 |
 | 5 | ZT-05 | 6.3 Machine Learning | Not met | DE-1.6 | Security Team | 2029-06-30 |
 | 6 | ZT-06 | 7.4 User and Entity Behavior Analytics | Not met | DE-1.6 | Security Team | 2029-06-30 |
 | 7 | ZT-07 | 2.7 Endpoint and Extended Detection and Response | Not met | DI-5.4, DI-5.5 | Platform Team, with the Security Team | 2029-12-31 |
@@ -328,7 +329,7 @@ The assessment of DATE-PENDING rated 45 capabilities across the seven pillars. 3
 | GOV-2028-004 | Action | CyberArk and Palo Alto Networks now share a parent, so one company is behind both the firewalls and privileged access | SCRM-16 | Nadia Okafor, supply chain lead | 2029-06-30 | Open |
 | GOV-2028-005 | Decision | Ratify the Configuration Control Board's charter, approved by the program manager in 2027 pending this committee | Governance Program Charter Section 4 | Dana Whitfield, program manager | 2029-02-28 | Closed at SC-2028-01 |
 | GOV-2028-006 | Decision | Adopt the committee's charter, cadence, and decision tiers, and recommend them to the AO for concurrence | Governance Program Charter Section 3 | Dana Whitfield, program manager | 2029-02-28 | Closed at SC-2028-01 |
-| GOV-2028-007 | Action | The threat model POA&M item is Delayed after two rebaselines, and the seven platform models it needs are not yet modeled | RISK-2028-003 | Jordan Ellery, PMO ISSE | 2029-02-28 | Open |
+| GOV-2028-007 | Action | The threat model POA&M item is Delayed after two rebaselines, and the seven platform models it needs are not yet modeled | RISK-2028-003 | Jordan Ellery, PMO ISSE | 2029-02-28 | Closed at SC-2028-05 |
 | GOV-2028-008 | Action | The analyst assistant's two board conditions passed 2028-09-30 unmet, since the foundation model deployment they are tested on is not built | AIRB-2027-003 | Ingrid Solberg, ML Team lead, with Mission Team 1's mission lead | 2029-03-31 | Open |
 | GOV-2028-009 | Action | The coding agent's board condition on OPA-authorized memory writes passed 2028-09-30 unmet, since the memory store and its policy are not built | AIRB-2027-004 | Owen Pritchard, Platform Team lead | 2029-03-31 | Open |
 | GOV-2028-010 | Decision | Renew the east-west threat prevention alert window a third time, past its 2028-10-31 end, since an exception renewed once comes here before it is renewed again | threat-prevention CCB-2027-097 | Kendra Voss, ISSO, Security Team | 2029-01-31 | Closed at SC-2028-02 |
@@ -338,8 +339,10 @@ The assessment of DATE-PENDING rated 45 capabilities across the seven pillars. 3
 | GOV-2028-014 | Decision | Review the risk appetite statement at its first annual review, due 2028-11-18 | Risk Management Program Charter Section 2 | Dana Whitfield, program manager | 2028-11-18 | Closed at SC-2028-03 |
 | GOV-2028-015 | Decision | The Arizona rebuild prerequisites will miss their 2028-12-05 milestone, a fourth slip, which puts the failover exercise after condition C2's 2028-12-31 date | RISK-2028-001 | Dana Whitfield, program manager | 2028-11-30 | Closed at SC-2028-04 |
 | GOV-2028-016 | Decision | The Platform Team holds fifteen board conditions due 2028-11-30, four of them on a third miss, because its engineers are on the Arizona backups | The 2028-10 decision log review | Dana Whitfield, program manager | 2028-11-30 | Closed at SC-2028-04 |
+| GOV-2028-017 | Decision | The seven platform threat models will miss their 2028-12-15 milestone, the item's fourth slip, and none of the ten models has reached the register | RISK-2028-003 | Dana Whitfield, program manager | 2028-12-14 | Closed at SC-2028-05 |
+| GOV-2028-018 | Decision | Five cryptographic uses with no validated module, and the RHEL crypto policy change, will miss their 2028-12-22 replacement milestone, which puts POAM-2028-003 past condition C3's 2028-12-31 date | RISK-2028-002 | Dana Whitfield, program manager | 2028-12-14 | Closed at SC-2028-05 |
 
-Meetings held: SC-2028-01 (2028-10-06), SC-2028-02 (2028-10-30), SC-2028-03 (2028-11-14), SC-2028-04 (2028-11-29).
+Meetings held: SC-2028-01 (2028-10-06), SC-2028-02 (2028-10-30), SC-2028-03 (2028-11-14), SC-2028-04 (2028-11-29), SC-2028-05 (2028-12-14).
 <!-- steering-items:end -->
 
 **Security Program Metrics/Posture Dashboard** *(GV-1.4.4)*: The [leadership posture dashboard](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/dashboards/leadership-posture.yaml) in Splunk. It reads the risk register, the POA&M, the compliance status store, the AI/ML Governance Posture Report's measures, the detection queue, and this log, and recomputes none of them.

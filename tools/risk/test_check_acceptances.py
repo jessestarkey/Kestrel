@@ -77,7 +77,7 @@ CASES = {
     'a review by someone not entitled': (setv('ACC-2028-001', reviews=[{'date': CLOCK, 'by': 'ISSM', 'decision': 'continue'}]), 'not entitled'),
     'an accepted threat model finding with no acceptance': (drop, 'cites no granted acceptance'),
     'a source finding that does not exist': (finding, 'does not hold'),
-    'an expiration the threat model does not state': (setv('ACC-2028-002', expires=dt.date(2028, 11, 30)), 'Expiration: 2028-11-30'),
+    'an expiration the threat model does not state': (setv('ACC-2028-001', expires=dt.date(2029, 1, 31)), 'Expiration: 2029-01-31'),
     'a source of no listed kind': (kind, 'listed kinds'),
     'a duplicate ID': (setv('ACC-2028-002', id='ACC-2028-001'), 'unique ID'),
     'a closed acceptance whose finding is still accepted': (setv('ACC-2028-002', status='closed'), 'still marked accepted'),

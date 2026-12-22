@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 2.16 |
-| Date | 2028-11-24 |
+| AMP Version | 2.17 |
+| Date | 2028-12-31 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -59,6 +59,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 2.14 | 2028-11-06 | KESTREL ISSM | Added service authentication to Section 2, and the Defender XDR responder roles to the role catalog |
 | 2.15 | 2028-11-24 | KESTREL ISSM | Added the access review scope, reviewers, setup, evaluations, outcome actions, and reminders to Section 6, and session risk, continuous access evaluation, token binding, and concurrent sessions to Section 7 |
 | 2.16 | 2028-11-24 | KESTREL ISSM | Removed the expired IdenTrust ECA Component S23 authority from the Appendix's approved external certificate authorities |
+| 2.17 | 2028-12-31 | KESTREL ISSM | Added dormant, orphaned, and duplicate account handling to Section 4, and identity threat monitoring to Section 7 |
 
 ---
 

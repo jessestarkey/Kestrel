@@ -6,7 +6,7 @@
 |---|---|
 | Party | Microsoft, as the IL5 cloud provider for Azure OpenAI in Azure Government |
 | Delivered | A statement of the models and versions behind KESTREL's deployments, their retirement dates, and the status of the abuse monitoring exemption |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-30 |
 | Received by | Ingrid Solberg, ML lead, with Marcus Oyelaran, ISSM |
 | Unblocks | AI/ML Vendor/Model Risk Assessment (`GV-4.6`) |
 

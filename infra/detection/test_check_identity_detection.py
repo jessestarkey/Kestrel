@@ -32,7 +32,7 @@ CASES = {
     'a pattern nothing raises with no reason': ('identity-events.yaml', '    reason: KESTREL signs in with certificates only', '    note: KESTREL signs in with certificates only'),
     'a trusted location that is no party': ('identity-events.yaml', '  trusted_locations: [performer, parent-org]', '  trusted_locations: [performer, home-office]'),
     'a token signal the correlation does not read': ('identity-events.yaml', 'risk_event_types: [anomalousToken, tokenIssuerAnomaly] }', 'risk_event_types: [anomalousToken, tokenReplay] }'),
-    'a response under the wrong IRP row': ('identity-events.yaml', '  irp_row: Disable an account and revoke its sessions in Entra ID and Defender XDR', '  irp_row: Suspend a workload or AI agent identity'),
+    'a response under the wrong IRP row': ('identity-events.yaml', '  irp_row: Disable an account in Active Directory and revoke its Entra ID sessions', '  irp_row: Suspend a workload or AI agent identity'),
     'an integration source that does not exist': ('identity-events.yaml', '  - { source: platform-alerts, keeps:', '  - { source: graph-alerts, keeps:'),
     'a cloud watch with no detection': ('identity-events.yaml', 'by: Access keys listed on a resource }', 'by: Keys listed }'),
     'a cloud rule exempting another identity': ('identity-cloud.yaml', 'Caller!="00000000-0000-0000-0000-000000000221"\n      | stats count values(_ResourceId) AS identities', 'Caller!="00000000-0000-0000-0000-000000000211"\n      | stats count values(_ResourceId) AS identities'),

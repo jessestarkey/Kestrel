@@ -6,7 +6,7 @@
 |---|---|
 | Party | The parent organization, which hosts KESTREL's alternate site |
 | Delivered | The facility manager's confirmation of the exercise window, the work seats, and the badge list for the exercise staff (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-30 |
 | Received by | Platform Team |
 | Unblocks | RC-3.3.1 |
 

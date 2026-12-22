@@ -446,8 +446,10 @@ risk_tracking:
       Accepted by the PMO ISSE under the AO's delegation, as ACC-2028-002 in the risk
       acceptance register, rated Low (2 x 3). Confluence's session cookie is not bound to the
       device that signed in, so a stolen cookie works from another host until the session
-      ends. The AMP's 15-minute idle limit and CAC sign-in are the compensating measures, and
-      ID-2.6.6's token binding in Phase 2 ends the acceptance. Expiration: 2028-12-31.
+      ends. The AMP's 15-minute idle limit and CAC sign-in are the compensating measures.
+      ID-2.6.6's token binding cannot bind Confluence's bearer cookie, so the PMO ISSE extended
+      the acceptance on 2028-12-22. A Confluence release whose session the binding can hold
+      ends the acceptance. Expiration: 2029-06-30.
     ticket: ACC-2028-002
     date: 2028-03-27
     checked_by: Jordan Ellery

@@ -125,6 +125,6 @@ slip_report_days: 30
 records:
   - cycle: ato-2029
     status: assigned
-    assigned: DATE-PENDING
+    assigned: 2028-12-30
     assessor: sca
     coordination: evidence/CO-2.2.2/delivery-sca-assignment.md

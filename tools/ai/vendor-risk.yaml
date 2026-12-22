@@ -13,7 +13,7 @@
 # build.py writes the charter's Section 6 table from it.
 #
 # NOTIONAL: KESTREL is fictional. Decisions, owners' findings, and dates are invented,
-# and every date the board records reads DATE-PENDING.
+# and every date the board records reads 2028-12-30.
 
 # GV-4.6.1. The tiers, the starting point, and the rule that raises a tier.
 tiers: [Low, Moderate, High]
@@ -94,7 +94,7 @@ findings:
     owner: Ingrid Solberg
     target: 2029-03-31
     state: closed
-    closed: DATE-PENDING
+    closed: 2028-12-30
   - id: AIVF-003
     supplier: AIV-01
     source: { kind: dependency-governance, ref: "tools/ai/vendor-apis.yaml, azure-openai terms" }
@@ -107,7 +107,7 @@ findings:
     owner: Marcus Oyelaran
     target: 2029-03-31
     state: closed
-    closed: DATE-PENDING
+    closed: 2028-12-30
   - id: AIVF-004
     supplier: AIV-01
     source: { kind: dependency-governance, ref: "tools/ai/use-cases.yaml, the four use cases on the foundation model" }
@@ -120,7 +120,7 @@ findings:
     owner: Ingrid Solberg
     target: 2029-03-31
     state: closed
-    closed: DATE-PENDING
+    closed: 2028-12-30
   - id: AIVF-005
     supplier: AIV-02
     source: { kind: label-integrity, ref: "tools/ai/catalog.yaml, payload-vendor-reference label trust" }
@@ -145,4 +145,4 @@ findings:
     owner: Ingrid Solberg
     target: 2029-03-31
     state: closed
-    closed: DATE-PENDING
+    closed: 2028-12-30

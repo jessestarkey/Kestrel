@@ -17,8 +17,8 @@ The [Continuous Monitoring Plan](Continuous-Monitoring-Plan) and the [Privacy Pr
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Plan Version | 0.1 |
-| Date | 2026-11-26 |
+| Plan Version | 0.2 |
+| Date | 2028-12-31 |
 | Prepared By | PMO ISSE, with the ISSM, the parent organization's internal review office, and program legal counsel |
 | Approved By | Each section's own authority, as Approval sets out |
 | Source SADD Version | 0.9 |
@@ -30,6 +30,7 @@ The [Continuous Monitoring Plan](Continuous-Monitoring-Plan) and the [Privacy Pr
 | Version | Date | Author | Description of Changes |
 |---|---|---|---|
 | 0.1 | 2026-11-26 | PMO ISSE | Initial draft for review |
+| 0.2 | 2028-12-31 | PMO ISSE | Added the regulatory register and its watch to Section 1, and the assessment calendar and assessor coordination to Section 2 |
 
 ---
 

@@ -112,4 +112,4 @@ The inventory and the gap analysis are re-run, as a diff against this register, 
 
 | Sitting | Found | Re-run |
 |---|---|---|
-| DATE-PENDING | The first sitting set the baseline of 13 instruments and 29 general requirements, alongside the AI slice. No contract modification since award adds a clause, and the subcontract terms flow down only DFARS 252.204-7012. DoDM 8140.03's position coding has no owning outcome yet, so it was entered as a gap owned by the ISSM. | Yes |
+| 2028-12-30 | The first sitting set the baseline of 13 instruments and 29 general requirements, alongside the AI slice. No contract modification since award adds a clause, and the subcontract terms flow down only DFARS 252.204-7012. DoDM 8140.03's position coding has no owning outcome yet, so it was entered as a gap owned by the ISSM. | Yes |

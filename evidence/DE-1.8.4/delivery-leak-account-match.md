@@ -6,7 +6,7 @@
 |---|---|
 | Party | GitGuardian, the exposure and leak monitoring service the SIP selects (notional) |
 | Delivered | KESTREL's monitored perimeter configured with its email domains, and the matched account added to each public incident the service reports (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-30 |
 | Received by | Security Team |
 | Unblocks | DE-1.8.4 |
 

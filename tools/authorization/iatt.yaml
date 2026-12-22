@@ -78,7 +78,11 @@ conditions:
   - id: C3
     condition: Name a validated module for every use in the cryptographic inventory before the ATO package is submitted
     owner: Security Team
-    due: 2028-12-31
+    # The government AO moved C3 from 2028-12-31 to 2029-02-28 on 2028-12-18, accepting
+    # the steering committee's recommendation GOV-2028-018, which the ISSM sent on 2028-12-14.
+    # The AO set the same two terms as for C2 on the move. No further move will be granted,
+    # and each monthly report shows POAM-2028-003's milestones against this date.
+    due: 2029-02-28
     poam: POAM-2028-003
     status: Open
   - id: C4

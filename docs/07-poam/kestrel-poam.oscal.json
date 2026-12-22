@@ -3,8 +3,8 @@
     "uuid": "8c25d1b6-3ff4-5c2c-b74a-8b0689ca7ad8",
     "metadata": {
       "title": "KESTREL Plan of Action and Milestones",
-      "last-modified": "2028-12-13T00:00:00Z",
-      "version": "2028-12-13",
+      "last-modified": "2028-12-31T00:00:00Z",
+      "version": "2028-12-31",
       "oscal-version": "1.1.2",
       "remarks": "Notional. Built from tools/poam/poam.yaml by tools/poam/oscal.py."
     },
@@ -87,6 +87,30 @@
           "finding"
         ],
         "collected": "2028-10-18T00:00:00Z"
+      },
+      {
+        "uuid": "ad77c5d4-22f9-5208-8ad0-6f51bec9946a",
+        "title": "POAM-2028-007: how the weakness was found",
+        "description": "Found by review from Continuous monitoring, RK-1.4.3 2028-Q4 re-review, ACC-2028-004's third extension.",
+        "methods": [
+          "EXAMINE"
+        ],
+        "types": [
+          "finding"
+        ],
+        "collected": "2028-12-22T00:00:00Z"
+      },
+      {
+        "uuid": "f902893d-6c65-505a-a60d-876b805db02f",
+        "title": "POAM-2028-008: how the weakness was found",
+        "description": "Found by review from Continuous monitoring, GV-1.5.3 2028-12 decision log review, CCB-2027-112's third missed date.",
+        "methods": [
+          "EXAMINE"
+        ],
+        "types": [
+          "finding"
+        ],
+        "collected": "2028-12-29T00:00:00Z"
       }
     ],
     "risks": [
@@ -192,7 +216,7 @@
         "description": "Six uses in the cryptographic inventory name no validated module, so KESTREL cannot yet show they run on FIPS 140-3 validated cryptography",
         "statement": "Affects SC-13. Severity Medium on the VPMP's scale. Owner: Security Team.",
         "status": "open",
-        "deadline": "2028-12-31T00:00:00Z",
+        "deadline": "2029-02-28T00:00:00Z",
         "remediations": [
           {
             "uuid": "7645b57a-799e-5b17-adfe-d2b70eee5547",
@@ -216,7 +240,7 @@
                 "title": "Replace or reconfigure any use that has no validated module",
                 "timing": {
                   "on-date": {
-                    "date": "2028-12-22T00:00:00Z"
+                    "date": "2029-02-15T00:00:00Z"
                   }
                 }
               }
@@ -235,7 +259,7 @@
         "description": "Ten products in the threat model register passed or will pass their model due dates unmodeled, so they run without a reviewed design gate",
         "statement": "Affects SA-15, RA-3. Severity Medium on the VPMP's scale. Owner: Security Team.",
         "status": "open",
-        "deadline": "2028-12-31T00:00:00Z",
+        "deadline": "2029-04-30T00:00:00Z",
         "remediations": [
           {
             "uuid": "fb297c54-2b4f-50f2-864e-213b149c2382",
@@ -249,7 +273,7 @@
                 "title": "Model the seven platform products due 2028-04-30 and review their gates",
                 "timing": {
                   "on-date": {
-                    "date": "2028-12-15T00:00:00Z"
+                    "date": "2029-03-15T00:00:00Z"
                   }
                 }
               },
@@ -259,7 +283,7 @@
                 "title": "Model GitLab",
                 "timing": {
                   "on-date": {
-                    "date": "2028-12-31T00:00:00Z"
+                    "date": "2029-04-13T00:00:00Z"
                   }
                 }
               }
@@ -355,6 +379,92 @@
         "related-observations": [
           {
             "observation-uuid": "e0da8c45-a8ab-5850-97e1-b0fd2d9a041a"
+          }
+        ]
+      },
+      {
+        "uuid": "93ebea0c-c7c0-5652-a7ef-3e09a2e9893d",
+        "title": "POAM-2028-007",
+        "description": "The automation controller's database runs PostgreSQL 15, past its end of life on 2027-11-11, and its risk acceptance needed a third extension",
+        "statement": "Affects SA-22, SI-2. Severity Low on the VPMP's scale. Owner: IT Operations.",
+        "status": "open",
+        "deadline": "2029-03-31T00:00:00Z",
+        "remediations": [
+          {
+            "uuid": "ad29e579-8122-5150-b6bc-e166e408989e",
+            "lifecycle": "planned",
+            "title": "POAM-2028-007 remediation",
+            "description": "IT Operations, with the Platform Team for the change window, to upgrade Ansible Automation Platform once Red Hat supports the release for KESTREL's controller version",
+            "tasks": [
+              {
+                "uuid": "a3b65d6a-0ab1-536f-8b89-7d68a9a06b06",
+                "type": "milestone",
+                "title": "Upgrade the test controller on Red Hat's supported release and rehearse the database move with a tested rollback",
+                "timing": {
+                  "on-date": {
+                    "date": "2029-02-15T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "9f73f8c5-100f-55c6-97c7-502c450855a6",
+                "type": "milestone",
+                "title": "Upgrade the production controller under CMP Section 2 and retire PostgreSQL 15",
+                "timing": {
+                  "on-date": {
+                    "date": "2029-03-15T00:00:00Z"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "ad77c5d4-22f9-5208-8ad0-6f51bec9946a"
+          }
+        ]
+      },
+      {
+        "uuid": "4e50e37e-79bf-5351-b792-85756439f0e4",
+        "title": "POAM-2028-008",
+        "description": "The catalog host that sweeps every data store for unlabeled columns is not built, so no store has had its first report-only pass and the catalog's view of where information lives is unverified",
+        "statement": "Affects CM-12(1). Severity Low on the VPMP's scale. Owner: Data Team.",
+        "status": "open",
+        "deadline": "2029-03-31T00:00:00Z",
+        "remediations": [
+          {
+            "uuid": "376191ee-02cf-5b27-93cb-6a0a4bf492d6",
+            "lifecycle": "planned",
+            "title": "POAM-2028-008 remediation",
+            "description": "The Data Team, with the Platform Team for the host, its scan credentials, and its evidence reader grant",
+            "tasks": [
+              {
+                "uuid": "9766df76-3089-5949-bb7b-1c12bd384903",
+                "type": "milestone",
+                "title": "Run the column sweep's first pass and build the catalog host with its scan credentials and evidence reader grant",
+                "timing": {
+                  "on-date": {
+                    "date": "2029-02-15T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "25f0e8d6-b53e-5888-ab66-ee57b70a5a79",
+                "type": "milestone",
+                "title": "Run the first report-only pass over every registered store and record its result",
+                "timing": {
+                  "on-date": {
+                    "date": "2029-03-15T00:00:00Z"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "f902893d-6c65-505a-a60d-876b805db02f"
           }
         ]
       }
@@ -483,6 +593,48 @@
         "related-risks": [
           {
             "risk-uuid": "1ffb85bb-88d6-5216-b7f6-facb9eb4dbe1"
+          }
+        ]
+      },
+      {
+        "uuid": "6f08418d-4428-5d5b-a0b9-f8ccde45dc81",
+        "title": "POAM-2028-007",
+        "description": "The automation controller's database runs PostgreSQL 15, past its end of life on 2027-11-11, and its risk acceptance needed a third extension",
+        "props": [
+          {
+            "name": "POAM-ID",
+            "value": "POAM-2028-007"
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "ad77c5d4-22f9-5208-8ad0-6f51bec9946a"
+          }
+        ],
+        "related-risks": [
+          {
+            "risk-uuid": "93ebea0c-c7c0-5652-a7ef-3e09a2e9893d"
+          }
+        ]
+      },
+      {
+        "uuid": "d5136f42-e69f-54f8-bb7b-aafda9c44273",
+        "title": "POAM-2028-008",
+        "description": "The catalog host that sweeps every data store for unlabeled columns is not built, so no store has had its first report-only pass and the catalog's view of where information lives is unverified",
+        "props": [
+          {
+            "name": "POAM-ID",
+            "value": "POAM-2028-008"
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "f902893d-6c65-505a-a60d-876b805db02f"
+          }
+        ],
+        "related-risks": [
+          {
+            "risk-uuid": "4e50e37e-79bf-5351-b792-85756439f0e4"
           }
         ]
       }

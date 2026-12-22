@@ -6,7 +6,7 @@
 |---|---|
 | Party | The penetration testing provider, under contract C28 |
 | Delivered | A signed acceptance of the rules of engagement for PT-2029-01, the test team roster, and the provider's test plan |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-30 |
 | Received by | Marcus Oyelaran, ISSM |
 | Unblocks | Penetration Testing (`AP-3.5`) |
 

@@ -116,7 +116,7 @@ not_hostable:
 # board shows.
 assessment:
   by: Program Office (PMO ISSE)
-  date: DATE-PENDING
+  date: 2028-12-30
   phase: 2
   cadence: Periodic (Annual)
   ratings:
@@ -153,7 +153,7 @@ assessment:
     '5.3': advanced
     '5.4': advanced
     '6.1': target
-    '6.2': partial
+    '6.2': target
     '6.3': not met
     '6.4': not met
     '6.5': target
@@ -175,7 +175,7 @@ roadmap:
   - { id: ZT-01, rank: 1, capability: '1.5', outcomes: [ID-1.2], owner: IT Operations, target: 2029-06-30, funded: true }
   - { id: ZT-02, rank: 2, capability: '7.2', outcomes: [DE-3.1], owner: Security Team, target: 2029-12-31, funded: true }
   - { id: ZT-03, rank: 3, capability: '2.5', outcomes: [DI-4.8], owner: 'IT Operations, with the Platform Team and Fleet Operations', target: 2029-06-30, funded: true }
-  - { id: ZT-04, rank: 4, capability: '6.2', outcomes: [ID-1.8], owner: IT Operations, target: 2029-06-30, funded: true }
+  - { id: ZT-04, rank: 4, capability: '6.2', outcomes: [ID-1.8], owner: IT Operations, target: 2029-06-30, funded: true, closed: 2028-12-31 }
   - { id: ZT-05, rank: 5, capability: '6.3', outcomes: [DE-1.6], owner: Security Team, target: 2029-06-30, funded: true }
   - { id: ZT-06, rank: 6, capability: '7.4', outcomes: [DE-1.6], owner: Security Team, target: 2029-06-30, funded: true }
   - { id: ZT-07, rank: 7, capability: '2.7', outcomes: [DI-5.4, DI-5.5], owner: 'Platform Team, with the Security Team', target: 2029-12-31, funded: true }

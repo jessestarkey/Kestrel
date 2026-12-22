@@ -15,8 +15,8 @@ This plan sets who KESTREL buys from, what it requires of them, and how it check
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SCRM Version | 1.1 |
-| Date | 2028-11-24 |
+| SCRM Version | 1.2 |
+| Date | 2028-12-31 |
 | Prepared By | Supply chain lead, with the SCRM team |
 | Reviewed By | ISSM and PMO ISSE |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -35,6 +35,7 @@ This plan sets who KESTREL buys from, what it requires of them, and how it check
 | 0.5 | 2028-06-03 | Supply chain lead, with the PMO ISSE | Cited the system security policy, and rewrote Section 3 around the clause library, the CMMC rule, flow-down, compliance monitoring, and CUI. Rewrote Section 5 around authorized channels, provenance evidence, and inspection at receipt |
 | 1.0 | 2028-10-18 | Supply chain lead, with the PMO ISSE | Added the supply chain risk strategy as Section 7, marking and storage, and the periodic review, and approved by the board |
 | 1.1 | 2028-11-24 | Supply chain lead, with the PMO ISSE | Added vendor SBOM intake to Section 3 |
+| 1.2 | 2028-12-31 | Supply chain lead, with the PMO ISSE | Added the yearly supply chain risk assessment, the dependency map, and finding treatment to Sections 4 to 6 |
 
 ---
 

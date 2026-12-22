@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [RS-3.4](STORY-PENDING) |
-| Issue | ISSUE-PENDING |
+| As of | 2028-12-31, on the demo clock |
+| Story | [RS-3.4](https://github.com/jessestarkey/Kestrel/issues/1264) |
+| Issue | [#1266](https://github.com/jessestarkey/Kestrel/issues/1266) |
 | Performed by | Owning teams, at the ISSM's direction |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-159](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | IA-5 (partial), IR-4 (partial) |
 
 ## What Was Done

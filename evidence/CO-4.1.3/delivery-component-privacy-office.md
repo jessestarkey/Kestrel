@@ -6,7 +6,7 @@
 |---|---|
 | Party | The DoD component privacy office |
 | Delivered | The office's terms for appeals of denied amendments to KESTREL records, and its review of the Privacy Record Request type (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-30 |
 | Received by | Privacy officer Mei Hartigan |
 | Unblocks | CO-4.1.3 |
 

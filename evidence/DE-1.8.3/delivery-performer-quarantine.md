@@ -6,7 +6,7 @@
 |---|---|
 | Party | The performer's device management team, under the performer agreement |
 | Delivered | A notice to the Security Team within an hour whenever a laptop that reaches KESTREL is quarantined for a security reason, naming the user and the reason (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-30 |
 | Received by | Security Team |
 | Unblocks | DE-1.8.3 |
 

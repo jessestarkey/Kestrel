@@ -9,7 +9,8 @@ The rules:
   (3) Every rule an agreement names exists in the firewall rule base and carries at
       least one of its flows, and every flow an agreement names has a rule.
   (4) A signed agreement has signatories from both sides, a signing date on or before
-      the demo clock, and a review due within a year of it and not yet passed.
+      the demo clock, and a review due within a year of its signing or its last renewal, and
+      not yet passed. A renewal falls after the signing and on or before the clock.
   (5) A drafted agreement has an owner, a date it is needed by, and a gate that keeps
       its exchange shut until it is signed.
   (6) No expired or terminated agreement is the only cover for a rule that still allows
@@ -74,7 +75,9 @@ for aid, a in agreements.items():
             errors.append(f'{aid}: needs signatories from both sides')
         if not a.get('signed') or day(a['signed']) > clock:
             errors.append(f'{aid}: a signed agreement needs a signing date on or before the clock')
-        elif not a.get('review_due') or day(a['review_due']) > day(a['signed']) + dt.timedelta(days=366):
+        elif a.get('renewed') and not day(a['signed']) <= day(a['renewed']) <= clock:
+            errors.append(f'{aid}: a renewal must fall after the signing and on or before the clock')
+        elif not a.get('review_due') or day(a['review_due']) > day(a.get('renewed') or a['signed']) + dt.timedelta(days=366):
             errors.append(f'{aid}: needs a review within a year')
         elif day(a['review_due']) < clock:
             errors.append(f'{aid}: its review is overdue')

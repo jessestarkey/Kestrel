@@ -66,8 +66,9 @@ models:
     status: pending
     # Due 2028-03-31, re-dated under POAM-2028-004 to 2028-06-30, and again at its
     # 2028-06-30 rebaseline, to 2028-11-30 at its 2028-08-31 one, and to 2028-12-31 at its
-    # 2028-10-31 one, since no model was started.
-    due: 2028-12-31
+    # 2028-10-31 one, since no model was started. Re-dated to 2029-04-13 at its 2028-12-14
+    # rebaseline, after the seven platform models.
+    due: 2029-04-13
 
   - id: TM-003
     application: Artifactory
@@ -76,8 +77,9 @@ models:
     status: pending
     # Due 2028-03-31, re-dated under POAM-2028-004 to 2028-06-30, and again at its
     # 2028-06-30 rebaseline, to 2028-11-30 at its 2028-08-31 one, and to 2028-12-31 at its
-    # 2028-10-31 one, since no model was started.
-    due: 2028-12-31
+    # 2028-10-31 one, since no model was started. Re-dated to 2029-04-13 at its 2028-12-14
+    # rebaseline, after the seven platform models.
+    due: 2029-04-13
 
   - id: TM-004
     application: Dependency-Track
@@ -86,8 +88,9 @@ models:
     status: pending
     # Due 2028-03-31, re-dated under POAM-2028-004 to 2028-06-30, and again at its
     # 2028-06-30 rebaseline, to 2028-11-30 at its 2028-08-31 one, and to 2028-12-31 at its
-    # 2028-10-31 one, since no model was started.
-    due: 2028-12-31
+    # 2028-10-31 one, since no model was started. Re-dated to 2029-04-13 at its 2028-12-14
+    # rebaseline, after the seven platform models.
+    due: 2029-04-13
 
   - id: TM-005
     application: Onboard detection
@@ -258,8 +261,9 @@ models:
     rigor: data-flow
     status: pending
     # Due 2028-04-30, re-dated under POAM-2028-004 to 2028-08-31, then to 2028-10-31, and
-    # to 2028-12-15 at its 2028-10-31 rebaseline, since no model was started.
-    due: 2028-12-15
+    # to 2028-12-15 at its 2028-10-31 rebaseline, since no model was started. Re-dated to
+    # 2029-03-15 at its 2028-12-14 rebaseline, under GOV-2028-017's contract threat modeler.
+    due: 2029-03-15
 
   - id: TM-013
     application: Splunk Enterprise, Enterprise Security, and SOAR
@@ -267,8 +271,9 @@ models:
     rigor: data-flow
     status: pending
     # Due 2028-04-30, re-dated under POAM-2028-004 to 2028-08-31, then to 2028-10-31, and
-    # to 2028-12-15 at its 2028-10-31 rebaseline, since no model was started.
-    due: 2028-12-15
+    # to 2028-12-15 at its 2028-10-31 rebaseline, since no model was started. Re-dated to
+    # 2029-03-15 at its 2028-12-14 rebaseline, under GOV-2028-017's contract threat modeler.
+    due: 2029-03-15
 
   - id: TM-014
     application: Privileged Access Manager
@@ -276,8 +281,9 @@ models:
     rigor: full
     status: pending
     # Due 2028-04-30, re-dated under POAM-2028-004 to 2028-08-31, then to 2028-10-31, and
-    # to 2028-12-15 at its 2028-10-31 rebaseline, since no model was started.
-    due: 2028-12-15
+    # to 2028-12-15 at its 2028-10-31 rebaseline, since no model was started. Re-dated to
+    # 2029-03-15 at its 2028-12-14 rebaseline, under GOV-2028-017's contract threat modeler.
+    due: 2029-03-15
 
   - id: TM-015
     application: Keyfactor Command
@@ -285,8 +291,9 @@ models:
     rigor: data-flow
     status: pending
     # Due 2028-04-30, re-dated under POAM-2028-004 to 2028-08-31, then to 2028-10-31, and
-    # to 2028-12-15 at its 2028-10-31 rebaseline, since no model was started.
-    due: 2028-12-15
+    # to 2028-12-15 at its 2028-10-31 rebaseline, since no model was started. Re-dated to
+    # 2029-03-15 at its 2028-12-14 rebaseline, under GOV-2028-017's contract threat modeler.
+    due: 2029-03-15
 
   - id: TM-016
     application: Panorama
@@ -294,8 +301,9 @@ models:
     rigor: data-flow
     status: pending
     # Due 2028-04-30, re-dated under POAM-2028-004 to 2028-08-31, then to 2028-10-31, and
-    # to 2028-12-15 at its 2028-10-31 rebaseline, since no model was started.
-    due: 2028-12-15
+    # to 2028-12-15 at its 2028-10-31 rebaseline, since no model was started. Re-dated to
+    # 2029-03-15 at its 2028-12-14 rebaseline, under GOV-2028-017's contract threat modeler.
+    due: 2029-03-15
 
   - id: TM-017
     application: Pomerium Enterprise
@@ -303,8 +311,9 @@ models:
     rigor: data-flow
     status: pending
     # Due 2028-04-30, re-dated under POAM-2028-004 to 2028-08-31, then to 2028-10-31, and
-    # to 2028-12-15 at its 2028-10-31 rebaseline, since no model was started.
-    due: 2028-12-15
+    # to 2028-12-15 at its 2028-10-31 rebaseline, since no model was started. Re-dated to
+    # 2029-03-15 at its 2028-12-14 rebaseline, under GOV-2028-017's contract threat modeler.
+    due: 2029-03-15
 
   - id: TM-018
     application: Ansible Automation Platform
@@ -312,5 +321,6 @@ models:
     rigor: data-flow
     status: pending
     # Due 2028-04-30, re-dated under POAM-2028-004 to 2028-08-31, then to 2028-10-31, and
-    # to 2028-12-15 at its 2028-10-31 rebaseline, since no model was started.
-    due: 2028-12-15
+    # to 2028-12-15 at its 2028-10-31 rebaseline, since no model was started. Re-dated to
+    # 2029-03-15 at its 2028-12-14 rebaseline, under GOV-2028-017's contract threat modeler.
+    due: 2029-03-15

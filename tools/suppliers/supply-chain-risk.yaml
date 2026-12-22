@@ -14,7 +14,7 @@
 # a decision may name.
 #
 # NOTIONAL: KESTREL is fictional. The assessment notes, scores, countries of manufacture,
-# and Jira keys are invented, and every date the board records reads DATE-PENDING.
+# and Jira keys are invented, and every date the board records reads 2028-12-30.
 
 # GV-3.3.1. How each source is assessed, which SCRM plan Section 4 states in prose.
 method:
@@ -35,7 +35,7 @@ method:
 # register. updates records each re-assessment a material change forced.
 assessments:
   - id: SCRA-2028
-    date: DATE-PENDING
+    date: 2028-12-30
     by: Nadia Okafor, supply chain lead
     reviewed_by: [ISSM, PMO ISSE]
     sources:
@@ -254,7 +254,7 @@ assessments:
 # source names none as its alternative. A subtier the program cannot see is itself a
 # finding, named under visibility. No dependency carries a criticality here.
 dependency_map:
-  date: DATE-PENDING
+  date: 2028-12-30
   by: Nadia Okafor, supply chain lead
   # SCRM plan Section 4's concentration criteria. check_supply_chain_risk.py derives each
   # concentration from the map and requires a finding for every one it finds.
@@ -393,7 +393,7 @@ findings:
     target: 2029-03-31
     state: closed
     closure: compensating control
-    closed: DATE-PENDING
+    closed: 2028-12-30
   - id: SCRM-19
     source: { kind: dependency-map, ref: shared-supplier Red Hat }
     summary: Red Hat's hypervisor and operating system run the identity servers, the IT/OT staging servers, and the GitLab hosts.
@@ -406,7 +406,7 @@ findings:
     target: 2029-03-31
     state: closed
     closure: within tolerance
-    closed: DATE-PENDING
+    closed: 2028-12-30
   - id: SCRM-21
     source: { kind: dependency-map, ref: single-source Ground segment configuration }
     summary: The aircraft manufacturer is the only source of the aircraft, the ground control stations, the launch equipment, and their repairs.
@@ -430,7 +430,7 @@ findings:
     target: 2029-03-31
     state: closed
     closure: compensating control
-    closed: DATE-PENDING
+    closed: 2028-12-30
   - id: SCRM-23
     source: { kind: dependency-map, ref: single-source Payload sensors }
     summary: Each payload has a single vendor, so a vendor's failure removes one sensor type from collection.
@@ -443,7 +443,7 @@ findings:
     target: 2029-03-31
     state: closed
     closure: within tolerance
-    closed: DATE-PENDING
+    closed: 2028-12-30
   - id: SCRM-24
     source: { kind: assessment, ref: SCRA-2028 trellix }
     summary: Trellix, Acalvio, and AttackIQ have not answered the ownership questions, so foreign ownership, control, or influence is unknown for three suppliers.

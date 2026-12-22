@@ -473,7 +473,7 @@ application_identities:
     grants: entra
     purpose: Revokes sessions, strips administrative group memberships, and suspends the workload and agent identities it owns
     credential: { kind: certificate, profile: service-account, held_in: "Splunk SOAR's asset configuration", rotation: Keyfactor renewal }
-    entered: DATE-PENDING
+    entered: 2028-12-30
   - name: KESTREL SOAR Endpoint Containment
     soar: true
     kind: app-registration
@@ -481,7 +481,7 @@ application_identities:
     grants: defender-xdr
     purpose: Isolates hosts through Defender for Endpoint's API, under the endpoint response baseline
     credential: { kind: certificate, profile: service-account, held_in: "Splunk SOAR's asset configuration", rotation: Keyfactor renewal }
-    entered: DATE-PENDING
+    entered: 2028-12-30
   - name: KESTREL SOAR Cloud Response
     soar: true
     kind: arc-managed-identity
@@ -489,7 +489,7 @@ application_identities:
     grants: azure
     purpose: Updates Defender for Cloud alerts and snapshots disks into the evidence subscription
     credential: { kind: none, held_in: "The SOAR server's Azure Arc agent, which obtains its own tokens", rotation: none needed }
-    entered: DATE-PENDING
+    entered: 2028-12-30
   - name: KESTREL SOAR Account Containment
     soar: true
     kind: application-local
@@ -498,7 +498,7 @@ application_identities:
     grants: aap
     purpose: Launches the contain-account job template and no other
     credential: { kind: token, held_in: "Splunk SOAR's asset configuration", rotation_days: 90 }
-    entered: DATE-PENDING
+    entered: 2028-12-30
   - name: KESTREL SOAR Service Desk
     soar: true
     kind: application-local
@@ -507,7 +507,7 @@ application_identities:
     grants: jira
     purpose: Writes each playbook step to the incident record in the Security Incidents and Security Triage queues
     credential: { kind: token, held_in: "Splunk SOAR's asset configuration", rotation_days: 90 }
-    entered: DATE-PENDING
+    entered: 2028-12-30
   - name: KESTREL SOAR Quarantine
     soar: true
     kind: application-local
@@ -516,7 +516,7 @@ application_identities:
     grants: panorama
     purpose: Adds and removes addresses in the quarantine dynamic address group by tag
     credential: { kind: token, held_in: "Splunk SOAR's asset configuration", rotation_days: 90 }
-    entered: DATE-PENDING
+    entered: 2028-12-30
   - name: KESTREL SOAR Recovery Watch
     soar: true
     kind: application-local
@@ -525,7 +525,7 @@ application_identities:
     grants: splunk
     purpose: Writes recovery watch events and the incident's indicators to local threat intelligence
     credential: { kind: token, held_in: "Splunk SOAR's asset configuration", rotation_days: 90 }
-    entered: DATE-PENDING
+    entered: 2028-12-30
 
 # How every KESTREL service proves itself and authenticates its callers. ID-3.4.1 to
 # ID-3.4.3, under AMP Section 2.

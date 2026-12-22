@@ -262,14 +262,20 @@ access:
       problem: The pipeline identity can change compute clusters, datastores, and role-free workspace settings, when it needs only to submit jobs
       remedy: Move the training workspace into rg-kestrel-ml-devtest-training, scope runner-ml's Contributor to the spoke's other resource groups, and give it KESTREL Training Submitter on the training group
       owner: Platform Team
-      due: 2028-12-15
+      # Re-decided by the Platform Team lead on 2028-12-15 with the ISSM. The training workspace
+      # and cluster are not built yet, so no job runs under the grant, and the move into the
+      # training group lands with their OpenTofu build under CCB-2027-132's condition. Both
+      # moved to 2029-02-28 under GOV-2028-016, since the Platform Team's engineers are on the
+      # Arizona backups until the contract engineers start.
+      due: 2029-02-28
     - holder: KESTREL ML Cloud Administrators
       kind: group
       scope: PIM-eligible Contributor on the ML Dev/Test subscription
       problem: ML engineers can activate a privileged role over the training cluster, which the design gives only to the Platform Team under Just in Time Access
       remedy: Scope the group's eligibility to the spoke's other resource groups, and make the Platform Team's cloud administrators eligible on rg-kestrel-ml-devtest-training
       owner: Platform Team
-      due: 2028-12-15
+      # Re-decided with runner-ml's finding on 2028-12-15, for the same reason.
+      due: 2029-02-28
   # AI-4.2.2. The review campaign runs inside the Identity focus area's access reviews.
   review:
     cadence: Periodic (Semi-Annual)

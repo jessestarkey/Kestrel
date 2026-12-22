@@ -6,7 +6,7 @@
 |---|---|
 | Party | The CSSP, under its existing service agreement |
 | Delivered | A credential notice in each STIX bundle the CSSP sends when a breach or combolist source holds a KESTREL address, with the address and the source named (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-30 |
 | Received by | Security Team |
 | Unblocks | DE-1.8.4 |
 

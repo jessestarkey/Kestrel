@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [CO-2.2](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-12-31, on the demo clock |
+| Story | [CO-2.2](https://github.com/jessestarkey/Kestrel/issues/1584) |
+| Issue | [#1586](https://github.com/jessestarkey/Kestrel/issues/1586) |
 | Performed by | Security Team (ISSM), Marcus Oyelaran |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log), with the government AO's acceptance of each provider's assessment |
+| Approved by | Configuration Control Board, [CCB-2027-161](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log), with the government AO's acceptance of each provider's assessment |
 | Controls supported | CA-2 (partial), CA-2(1) (full), CA-2(3) (full), CA-7(1) (full) |
 
 ## What Was Done

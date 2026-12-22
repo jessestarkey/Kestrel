@@ -17,8 +17,8 @@ CASES = {
     'compensating measures restated rather than read': (
         '      component: entra-id\n      disposition: accepted\n      compensating: from the acceptance\n',
         '      component: entra-id\n      disposition: accepted\n      compensating: [Session limits]\n'),
-    "a review after the acceptance's expiry": ('      component: entra-id\n      disposition: accepted\n      compensating: from the acceptance\n    opened: 2028-09-28\n    review_date: 2028-12-31\n',
-                                             '      component: entra-id\n      disposition: accepted\n      compensating: from the acceptance\n    opened: 2028-09-28\n    review_date: 2029-06-30\n'),
+    "a review after the acceptance's expiry": ('      component: entra-id\n      disposition: accepted\n      compensating: from the acceptance\n    opened: 2028-09-28\n    review_date: 2029-06-30\n',
+                                             '      component: entra-id\n      disposition: accepted\n      compensating: from the acceptance\n    opened: 2028-09-28\n    review_date: 2029-09-30\n'),
     'a deferred risk with an acceptance': ('      component: agw-dmz-edge\n      disposition: accepted\n', '      component: agw-dmz-edge\n      disposition: deferred\n'),
     'a design risk entered through another route': ('    source: { route: architecture-risk, ref: TM-001 entra-id }', '    source: { route: risk-acceptance, ref: ACC-2028-002 }'),
     'an entry on the route with no architecture block': (

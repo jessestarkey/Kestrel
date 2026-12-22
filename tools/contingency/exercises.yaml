@@ -59,7 +59,7 @@ tabletop:
   next_due: [2029-06-30, 2029-12-31]
   records:
     - id: TT-2028-H2
-      held: DATE-PENDING
+      held: 2028-12-30
       facilitator: Marcus Oyelaran
       participants: [Dana Whitfield, program manager, Ruth Castellanos, chief engineer, Owen Pritchard, Tier 0 recovery, Lena Marsh, Tier 0 recovery, The Platform Team lead, recovery coordinator, The IT Operations lead, Priya Raman, ISSO for the IRP handoff, The CSSP's operations lead, Fleet Operations' operations lead, The alternate site's facility manager, by phone]
       scenario: >-

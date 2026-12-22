@@ -6,7 +6,7 @@
 |---|---|
 | Party | The Tier 1 suppliers, among them the aircraft manufacturer, both payload vendors, Microsoft, Red Hat, Palo Alto Networks, and Entrust |
 | Delivered | Answers to the dependency map's sub-tier questions: parent organization, country of origin, and the sources one level below each product |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-12-30 |
 | Received by | Nadia Okafor, supply chain lead |
 | Unblocks | Supply Chain Risk Assessment and Dependency Mapping (`GV-3.3`) |
 

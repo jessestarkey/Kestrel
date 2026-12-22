@@ -117,7 +117,7 @@ compromise:
   # Section 5 row for disabling an account, which waits for approval unless the CSSP runs
   # it under its override.
   response: account-disable
-  irp_row: Disable an account and revoke its sessions in Entra ID and Defender XDR
+  irp_row: Disable an account in Active Directory and revoke its Entra ID sessions
 
 # DE-1.8.5. The identity sources joined to the correlation surface. Each keeps the
 # identifier the asset and identity lookups resolve (infra/detection/correlation.yaml),

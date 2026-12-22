@@ -41,13 +41,18 @@ ORIG = open(os.path.join(HERE, 'coverage-gaps.yaml'), encoding='utf-8').read()
 MOVED = ("    # Moved from 2028-11-30 on 2028-11-30 under GOV-2028-016, with CCB-2027-129's\n"
          "    # condition, since the Platform Team's engineers were on the Arizona backups under\n"
          "    # GOV-2028-012. The November gap review (RC-1.7.2) confirmed the new date on 2028-12-07.\n")
+# The comments BCG-003 and BCG-004 carry since they moved at the 2028-12 decision log review.
+MOVED3 = ("    # Moved from 2028-12-31 on 2028-12-29 at the 2028-12 decision log review, with\n"
+          "    # CCB-2027-129's condition. Confirming vaulted retention in US Gov Virginia falls to the\n"
+          "    # Platform Team, whose engineers are on the Arizona backups, so it joins GOV-2028-016's\n"
+          "    # contract engineers' work.\n")
 CASES = {
     'a coverage gap with no entry': ('  - id: BCG-002\n    kind: coverage\n    system: Data center application hosts\n', '  - id: BCG-002\n    kind: retention\n    system: Data center application hosts\n', 'register entries, not one'),
     'an entry for a system that is covered': ('    system: Security monitoring platform\n', '    system: Edge services\n', 'no longer a coverage gap'),
     'a gap with no owner': ('    disposition: bind\n    owner: Platform Team\n    ticket: Notional, in the service desk\'s backup queue\n' + MOVED + '    due: 2029-02-28\n\n  - id: BCG-002',
                             '    disposition: bind\n    ticket: Notional, in the service desk\'s backup queue\n' + MOVED + '    due: 2029-02-28\n\n  - id: BCG-002', 'needs an owner'),
-    'a bind past its date': ('    due: 2028-12-31\n\n  - id: BCG-004', '    due: 2027-12-31\n\n  - id: BCG-004', 'clock has not passed'),
-    'an exception with no acceptance': ('    disposition: bind\n    owner: Platform Team\n    ticket: Notional, in the service desk\'s backup queue\n    due: 2028-12-31\n\n  - id: BCG-004',
+    'a bind past its date': (MOVED3 + '    due: 2029-02-28\n\n  - id: BCG-004', MOVED3 + '    due: 2027-12-31\n\n  - id: BCG-004', 'clock has not passed'),
+    'an exception with no acceptance': ('    disposition: bind\n    owner: Platform Team\n    ticket: Notional, in the service desk\'s backup queue\n' + MOVED3 + '    due: 2029-02-28\n\n  - id: BCG-004',
                                         '    disposition: exception\n    owner: Platform Team\n    ticket: Notional, in the service desk\'s backup queue\n    approved_by: ISSM\n\n  - id: BCG-004', 'names its approval and its risk acceptance'),
     'a retirement with no change': ('    finding: Dependency-Track\'s database keeps 35 days of point-in-time restore, but the 4h policy keeps 12 monthly copies.\n    disposition: bind',
                                     '    finding: Dependency-Track\'s database keeps 35 days of point-in-time restore, but the 4h policy keeps 12 monthly copies.\n    disposition: retire', 'names its change request'),

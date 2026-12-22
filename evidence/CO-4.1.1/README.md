@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [CO-4.1](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-12-31, on the demo clock |
+| Story | [CO-4.1](https://github.com/jessestarkey/Kestrel/issues/1603) |
+| Issue | [#1604](https://github.com/jessestarkey/Kestrel/issues/1604) |
 | Performed by | Program Office (privacy officer), Mei Hartigan |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log), with the program manager as the official accountable for privacy risk |
+| Approved by | Configuration Control Board, [CCB-2027-161](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log), with the program manager as the official accountable for privacy risk |
 | Controls supported | PT-1 (full), PM-18 (full), PT-7(2) (full), PM-5(1) (full), AT-3(5) (full) |
 
 ## What Was Done

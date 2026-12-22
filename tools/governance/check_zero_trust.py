@@ -11,7 +11,7 @@ The rules, from Section 6 of the Governance Program Charter:
       advanced outcome Done as well. GV-1.6.1.
   (3) A capability an environment cannot host names the scope, the reason, and the SADD
       outcome its rating rests on there instead.
-  (4) Every capability below target has exactly one roadmap entry, and every entry answers
+  (4) Every capability below target has exactly one roadmap entry, and every open entry answers
       one. An entry names target outcomes of its capability, an owner that is the SIP
       team of its outcomes, and a target at the end of the SIP phase that finishes them.
       Ranks run from 1 without a break, and an entry ranks after any entry whose outcomes
@@ -111,7 +111,7 @@ def check(z, src):
     by_outcome = {}
     for e in rm:
         eid, c = e.get('id'), caps.get(e.get('capability'))
-        if e.get('capability') not in below:
+        if e.get('capability') not in below and not e.get('closed'):
             errors.append(f"(4) {eid} answers {e.get('capability')}, which is not rated below target")
         if not c or not e.get('outcomes') or not set(e['outcomes']) <= set(c['target']):
             errors.append(f'(4) {eid} must name target outcomes of its capability')

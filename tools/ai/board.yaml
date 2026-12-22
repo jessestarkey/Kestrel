@@ -198,8 +198,8 @@ supplier_decisions:
   # The first tiering, with the treatments for the six findings the technical
   # assessments escalated.
   - id: AIRB-2028-005
-    received: DATE-PENDING
-    date: DATE-PENDING
+    received: 2028-12-30
+    date: 2028-12-30
     present: [chair, pmo-isse, privacy, counsel, ml-lead]
     outcome: approved
     suppliers: [AIV-01, AIV-02, AIV-03, AIV-04]

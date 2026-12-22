@@ -17,8 +17,8 @@
 charter:
   page: Privacy-Program-Charter-and-Policy
   approved_by: Configuration Control Board
-  decision: CCB-PENDING
-  approved: DATE-PENDING
+  decision: CCB-2027-161
+  approved: 2028-12-30
   accountable_official: program manager
   # The Privacy Overlay tier the CCSD sets.
   overlay_tier: Low
@@ -114,20 +114,20 @@ requests:
     - id: PRR-2028-001
       exercise: true
       kind: correction
-      received: DATE-PENDING
-      acknowledged: DATE-PENDING
+      received: 2028-12-30
+      acknowledged: 2028-12-30
       records: [accounts]
       correction: A user's team attribute still named the team the user left
       system_of_record: active-directory
       steward: IT Operations lead
       disposition: approved
       propagated_to: [entra-id, cyberark, service-desk]
-      closed: DATE-PENDING
+      closed: 2028-12-30
     - id: PRR-2028-002
       exercise: true
       kind: correction
-      received: DATE-PENDING
-      acknowledged: DATE-PENDING
+      received: 2028-12-30
+      acknowledged: 2028-12-30
       records: [accounts]
       correction: A misspelled surname, which comes from the CAC
       system_of_record: active-directory
@@ -135,7 +135,7 @@ requests:
       disposition: redirected
       reason: CAC attributes are corrected at their source, and KESTREL takes the corrected value at its next synchronization
       propagated_to: []
-      closed: DATE-PENDING
+      closed: 2028-12-30
 
 # CO-4.1.4. The first review falls due a year after the charter's approval.
 reviews:

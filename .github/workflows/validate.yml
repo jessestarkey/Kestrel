@@ -5,9 +5,9 @@ name: Validate infrastructure
 on:
   push:
     branches: [main]
-    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/governance/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, tools/policy/**, tools/contracts/**, tools/provenance/**, tools/cssp/**, tools/evidence/**, tools/contingency/**, tools/exceptions/**, tools/privacy/**, tools/conmon/**, tools/ai/**, tools/ssp/reviews.yaml, tools/ssp/check_reviews.py, tools/ssp/test_check_reviews.py, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/governance/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, tools/policy/**, tools/contracts/**, tools/provenance/**, tools/cssp/**, tools/evidence/**, tools/contingency/**, tools/exceptions/**, tools/privacy/**, tools/conmon/**, tools/ai/**, tools/pentest/**, tools/compliance/**, tools/ssp/reviews.yaml, tools/ssp/check_reviews.py, tools/ssp/test_check_reviews.py, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
   pull_request:
-    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/governance/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, tools/policy/**, tools/contracts/**, tools/provenance/**, tools/cssp/**, tools/evidence/**, tools/contingency/**, tools/exceptions/**, tools/privacy/**, tools/conmon/**, tools/ai/**, tools/ssp/reviews.yaml, tools/ssp/check_reviews.py, tools/ssp/test_check_reviews.py, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/governance/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, tools/policy/**, tools/contracts/**, tools/provenance/**, tools/cssp/**, tools/evidence/**, tools/contingency/**, tools/exceptions/**, tools/privacy/**, tools/conmon/**, tools/ai/**, tools/pentest/**, tools/compliance/**, tools/ssp/reviews.yaml, tools/ssp/check_reviews.py, tools/ssp/test_check_reviews.py, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
   workflow_dispatch:
 
 permissions:
@@ -117,6 +117,11 @@ jobs:
         run: |
           python3 tools/provenance/check.py
           python3 tools/provenance/test_check.py
+          python3 tools/provenance/test_verify_firmware.py
+      - name: Check the supply chain risk assessment, dependency map, and findings
+        run: |
+          python3 tools/suppliers/check_supply_chain_risk.py
+          python3 tools/suppliers/test_check_supply_chain_risk.py
       - name: Check the CSSP agreement
         run: |
           python3 tools/cssp/check.py
@@ -155,6 +160,15 @@ jobs:
           python3 infra/response/test_spill_trace.py
           python3 infra/response/check_anomaly_triage.py
           python3 infra/response/test_check_anomaly_triage.py
+          python3 infra/response/check_incident_ids.py
+          python3 infra/response/check_account_containment.py
+          python3 infra/response/test_account_containment.py
+          python3 infra/response/check_eradication.py
+          python3 infra/response/test_eradication.py
+          python3 infra/response/check_recovery.py
+          python3 infra/response/test_recovery.py
+          python3 tools/contingency/check_exercises.py
+          python3 tools/contingency/test_check_exercises.py
       - name: Check the exercises, improvement register, security contacts, and vulnerability disclosure program
         run: |
           python3 infra/response/check_improvement.py
@@ -286,6 +300,10 @@ jobs:
           python3 tools/ai/test_impact.py
           python3 tools/ai/check_ot.py
           python3 tools/ai/test_check_ot.py
+      - name: Check AI supplier tiers and findings
+        run: |
+          python3 tools/ai/check_vendor_risk.py
+          python3 tools/ai/test_check_vendor_risk.py
       - name: Check AI model selection, regulatory mapping, the AISP review, and catalog suspension
         run: |
           python3 tools/ai/check_selection.py
@@ -940,6 +958,36 @@ jobs:
         run: |
           python3 infra/identity/check_sessions.py
           python3 infra/identity/test_check_sessions.py
+      - name: Check penetration testing
+        run: |
+          python3 tools/pentest/check.py
+          python3 tools/pentest/test_check.py
+      - name: Check account hygiene
+        run: |
+          python3 infra/identity/check_hygiene.py
+          python3 infra/identity/test_check_hygiene.py
+          python3 infra/identity/test_account_hygiene.py
+      - name: Check regulatory mapping, assessment scheduling, the privacy program, and zero trust maturity
+        run: |
+          python3 tools/compliance/check_regulatory.py
+          python3 tools/compliance/test_check_regulatory.py
+          python3 tools/compliance/check_assessments.py
+          python3 tools/compliance/test_check_assessments.py
+          python3 tools/privacy/check_program.py
+          python3 tools/privacy/test_check_program.py
+          python3 tools/governance/check_zero_trust.py
+          python3 tools/governance/test_check_zero_trust.py
+      - name: Check identity threat detection
+        run: |
+          python3 infra/detection/check_identity_detection.py
+          python3 infra/detection/test_check_identity_detection.py
+      - name: Check correlated threat detection and the indicator feed
+        run: |
+          python3 infra/detection/test_ioc_feed.py
+          python3 infra/detection/check_correlation.py
+          python3 infra/detection/test_check_correlation.py
+          python3 infra/splunk/test_backtest.py
+          python3 infra/splunk/test_deploy_detections.py
       - name: Check application capability gaps
         run: |
           python3 tools/sip/check_gaps.py
@@ -1283,6 +1331,9 @@ jobs:
         working-directory: infra/ansible
       - name: Test the training enforcement playbook
         run: ansible-playbook tests/training-enforcement.yml
+        working-directory: infra/ansible
+      - name: Test the account containment playbook
+        run: ansible-playbook tests/contain-account.yml
         working-directory: infra/ansible
 
   packer:

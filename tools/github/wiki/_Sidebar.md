@@ -44,6 +44,7 @@
 - [Policy Exception Register](Policy-Exception-Register)
 - [AI Model Selection Records](AI-Model-Selection-Records)
 - [AI Regulatory Mapping](AI-Regulatory-Mapping)
+- [Regulatory Compliance Mapping](Regulatory-Compliance-Mapping)
 - [AI Component Catalog](AI-Component-Catalog)
 - [Plan of Action and Milestones](Plan-of-Action-and-Milestones)
 - [Interim Authorization to Test](Interim-Authorization-to-Test)

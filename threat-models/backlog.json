@@ -24,7 +24,7 @@
    "kind": "acceptance",
    "owner": "Program Office (PMO ISSE)",
    "severity": "high",
-   "due": "2028-12-31",
+   "due": "2029-06-30",
    "converted": "2028-03-27",
    "categories": [
     "missing-token-binding"

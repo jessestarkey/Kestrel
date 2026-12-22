@@ -66,8 +66,9 @@ findings:
     # Moved from 2028-10-12 on 2028-10-12, from 2028-11-15 on 2028-11-14, and from
     # 2028-12-08 on 2028-12-08, each time with POAM-2028-003 and past the Moderate limit.
     # No module was confirmed by 2028-12-08, so under GOV-2028-013 the use is treated as
-    # having no validated module and is replaced or reconfigured by milestone 2.
-    due: 2028-12-22
+    # having no validated module and is replaced or reconfigured by milestone 2. Moved
+    # from 2028-12-22 on 2028-12-14 with milestone 2, under GOV-2028-018.
+    due: 2029-02-15
     poam: POAM-2028-003
     action: Enable NIOS FIPS mode on a validated release and record its module, or move syslog to the TLS path the PAN-OS senders use
   - id: CF-2028-003
@@ -81,8 +82,9 @@ findings:
     # Moved from 2028-10-12 on 2028-10-12, from 2028-11-15 on 2028-11-14, and from
     # 2028-12-08 on 2028-12-08, each time with POAM-2028-003 and past the Moderate limit.
     # No module was confirmed by 2028-12-08, so under GOV-2028-013 the use is treated as
-    # having no validated module and is replaced or reconfigured by milestone 2.
-    due: 2028-12-22
+    # having no validated module and is replaced or reconfigured by milestone 2. Moved
+    # from 2028-12-22 on 2028-12-14 with milestone 2, under GOV-2028-018.
+    due: 2029-02-15
     poam: POAM-2028-003
     action: Sign the zones on a validated NIOS release in FIPS mode and record its module, as CF-2028-002 does for the same appliance
   - id: CF-2028-004
@@ -96,8 +98,9 @@ findings:
     # Moved from 2028-10-12 on 2028-10-12, from 2028-11-15 on 2028-11-14, and from
     # 2028-12-08 on 2028-12-08, each time with POAM-2028-003 and past the Moderate limit.
     # No module was confirmed by 2028-12-08, so under GOV-2028-013 the use is treated as
-    # having no validated module and is replaced or reconfigured by milestone 2.
-    due: 2028-12-22
+    # having no validated module and is replaced or reconfigured by milestone 2. Moved
+    # from 2028-12-22 on 2028-12-14 with milestone 2, under GOV-2028-018.
+    due: 2029-02-15
     poam: POAM-2028-003
     action: Run Dependency-Track on a Java runtime with a validated security provider, and record the module it uses
   - id: CF-2028-005
@@ -111,8 +114,9 @@ findings:
     # Moved from 2028-10-12 on 2028-10-12, from 2028-11-15 on 2028-11-14, and from
     # 2028-12-08 on 2028-12-08, each time with POAM-2028-003 and past the Moderate limit.
     # No module was confirmed by 2028-12-08, so under GOV-2028-013 the use is treated as
-    # having no validated module and is replaced or reconfigured by milestone 2.
-    due: 2028-12-22
+    # having no validated module and is replaced or reconfigured by milestone 2. Moved
+    # from 2028-12-22 on 2028-12-14 with milestone 2, under GOV-2028-018.
+    due: 2029-02-15
     poam: POAM-2028-003
     action: Move the mesh proxies to a build that runs a validated TLS library, or record why none exists and carry the gap under the Risk Acceptance Process
   - id: CF-2028-006
@@ -126,8 +130,9 @@ findings:
     # Moved from 2028-10-12 on 2028-10-12, from 2028-11-15 on 2028-11-14, and from
     # 2028-12-08 on 2028-12-08, each time with POAM-2028-003 and past the Moderate limit.
     # No module was confirmed by 2028-12-08, so under GOV-2028-013 the use is treated as
-    # having no validated module and is replaced or reconfigured by milestone 2.
-    due: 2028-12-22
+    # having no validated module and is replaced or reconfigured by milestone 2. Moved
+    # from 2028-12-22 on 2028-12-14 with milestone 2, under GOV-2028-018.
+    due: 2029-02-15
     poam: POAM-2028-003
     action: Run a cert-manager build compiled against a validated cryptographic module, and record that module
   - id: CF-2028-007
@@ -157,8 +162,9 @@ findings:
     # Moved from 2028-10-12 on 2028-10-12, from 2028-11-15 on 2028-11-14, and from
     # 2028-12-08 on 2028-12-08, each time with POAM-2028-003 and past the Moderate limit.
     # The crypto policy change still waits on a patch window with a tested rollback, so
-    # it moves with milestone 2.
-    due: 2028-12-22
+    # it moves with milestone 2. Moved again from 2028-12-22 on 2028-12-14 with
+    # milestone 2, under GOV-2028-018.
+    due: 2029-02-15
     poam: POAM-2028-003
     action: Extend the KESTREL-CNSA crypto policy module from SSH to OpenSSL and GnuTLS, so TLS on RHEL offers only P-384 and the KMP's suites, as mitigation M6 left open
   - id: CF-2028-009

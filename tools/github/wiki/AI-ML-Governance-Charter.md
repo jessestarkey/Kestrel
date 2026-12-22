@@ -17,8 +17,8 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.13 |
-| Date | 2028-12-13 |
+| Charter Version | 0.14 |
+| Date | 2028-12-31 |
 | Prepared By | PMO ISSE, with the chief engineer as board chair, the privacy officer, program legal counsel, the ML Team lead, and the intelligence mission leads |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 1.0 |
@@ -42,6 +42,7 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | 0.11 | 2028-11-06 | PMO ISSE | Approved Section 2, the AI threat assessment, Section 3, the responsible AI policy, and Section 7, AI assistance in security functions |
 | 0.12 | 2028-11-24 | PMO ISSE | Mapped the disclosure commitment in Section 3 to Output Validation, closing the AI marking gap |
 | 0.13 | 2028-12-13 | PMO ISSE | Recorded the prohibited use case register and its board approval in Section 4. Moved each use case's reassessment date in Section 1 after the 2028-12-08 reassessment, which kept every tier |
+| 0.14 | 2028-12-31 | PMO ISSE | Added AI supplier tiers, findings, and third-party model registration to Section 6 |
 
 ---
 

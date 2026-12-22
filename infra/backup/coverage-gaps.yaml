@@ -51,7 +51,11 @@ gaps:
     disposition: bind
     owner: Platform Team
     ticket: Notional, in the service desk's backup queue
-    due: 2028-12-31
+    # Moved from 2028-12-31 on 2028-12-29 at the 2028-12 decision log review, with
+    # CCB-2027-129's condition. Confirming vaulted retention in US Gov Virginia falls to the
+    # Platform Team, whose engineers are on the Arizona backups, so it joins GOV-2028-016's
+    # contract engineers' work.
+    due: 2029-02-28
 
   - id: BCG-004
     kind: retention
@@ -60,4 +64,5 @@ gaps:
     disposition: bind
     owner: Platform Team
     ticket: Notional, in the service desk's backup queue
-    due: 2028-12-31
+    # Moved with BCG-003, on the same date and for the same reason.
+    due: 2029-02-28

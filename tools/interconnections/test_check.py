@@ -7,6 +7,9 @@ import os, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ORIG = open(os.path.join(HERE, 'agreements.yaml'), encoding='utf-8').read()
+# The comment each signed agreement carries since its renewal at the 2028 annual review.
+RENEWED = ('    # Renewed at the 2028 annual review with no change to the terms, after the counterpart\n'
+           '    # revalidated its side and its onward exchanges.\n')
 CASES = {
     'a boundary flow with no cover': ('    flows: [F28]\n', '    flows: []\n'),
     'a flow the system description lacks': ('    flows: [F37]\n', '    flows: [F37, F99]\n'),
@@ -15,7 +18,8 @@ CASES = {
     'a rule carrying none of its flows': ('    rules: [f29-dns-threat-feed]\n', '    rules: [f29-dns-threat-feed, f42-key-import]\n'),
     'a flow with no rule': ('    flows: [F12, F13]\n    rules: [f12-f13-cds-provider, f13-cds-to-feedback-endpoints]\n', '    flows: [F12, F13]\n    rules: [f13-cds-to-feedback-endpoints]\n'),
     'a signed agreement with one signatory': ('    signatories: [Dana Whitfield, Graham Osei (Notional), parent organization CIO]\n', '    signatories: [Dana Whitfield]\n'),
-    'a review more than a year out': ("contracts officer (Notional)]\n    status: signed\n    signed: 2027-12-30\n    review_due: 2028-12-30\n", "contracts officer (Notional)]\n    status: signed\n    signed: 2027-12-30\n    review_due: 2029-06-30\n"),
+    'a review more than a year out': ('contracts officer (Notional)]\n    status: signed\n' + RENEWED + '    signed: 2027-12-30\n    renewed: 2028-12-28\n    review_due: 2029-12-28\n', 'contracts officer (Notional)]\n    status: signed\n' + RENEWED + '    signed: 2027-12-30\n    renewed: 2028-12-28\n    review_due: 2030-01-31\n'),
+    'a renewal after the clock': ('contracts officer (Notional)]\n    status: signed\n' + RENEWED + '    signed: 2027-12-30\n    renewed: 2028-12-28\n    review_due: 2029-12-28\n', 'contracts officer (Notional)]\n    status: signed\n' + RENEWED + '    signed: 2027-12-30\n    renewed: 2029-01-15\n    review_due: 2029-12-28\n'),
     'a drafted agreement with no gate': ('    gate: The partner\'s root certificate stays out of the edge\'s trust store, so no one from Partner Nation B can sign in, until the MOA is signed.\n', ''),
     'a lapsed agreement whose rule stays open': ("account manager (Notional)]\n    status: signed\n", "account manager (Notional)]\n    status: expired\n"),
 }
