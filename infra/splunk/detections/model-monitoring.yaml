@@ -1,5 +1,5 @@
 # Detections over the daily model monitoring jobs and the monthly model registry hygiene
-# job. AI-9.2.2, AI-9.5.2, and AI-9.7.2, under AISP Section 7.
+# job. AI-9.1.2, AI-9.2.2, AI-9.5.2, and AI-9.7.2, under AISP Section 7.
 #
 # Each job fails when it finds something, and the heavy forwarders keep their job events
 # (render.py's KEPT_JOBS), so each detection reads the source control source's gitlab:job
@@ -47,3 +47,35 @@ detections:
     drilldown:
       name: The project's model registry hygiene runs over the last year
       search: index=app sourcetype="gitlab:job" project_name="$project_name$" build_name="model-registry-hygiene" earliest=-365d
+
+  - name: Output drift past a fielded model's limits
+    description: The daily output drift job found a fielded model or use case whose output class balance, confidence, rejection rate, or accuracy moved past its model card's limits, for long enough to alert or past its critical limit at once. The job has already opened a retraining cycle in the training project, and at the critical limit tripped the target's kill switch through kill_switch.py. The ML Team and the owning team confirm the action in the job's decisions and find the cause. AI-9.1.2.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="output-drift" build_status=failed
+      | stats latest(build_status_changed_at) AS failed_at BY project_name pipeline_id
+    severity: medium
+    security_domain: threat
+    schedule: "10 6 * * *"
+    earliest: -24h
+    suppress_fields: [project_name, pipeline_id]
+    drilldown:
+      name: Each target's output windows over the last month
+      search: index=app sourcetype="kestrel:app" class=model action=output-window earliest=-30d | table _time model object reason drift_findings{}.metric
+
+  - name: Output drift coinciding with abuse or poisoning
+    description: A fielded model's output drift reached its alert or critical level within seven days of an escalated abuse pattern, an input drift finding, or a feedback channel alert. Drift alongside an attack is a security event rather than an operating change, so the Security Team takes it under runbook AR-06 with the ML lead, and no retraining candidate built in the window is certified until the event is closed. AI-9.1.2.
+    search: >-
+      index=app sourcetype="kestrel:app" class=model action=output-window reason IN ("alert", "critical") earliest=-24h
+      | stats latest(_time) AS drift_at values(reason) AS level BY model
+      | appendcols [ search `notable` earliest=-7d | search rule_name IN ("Production abuse pattern escalated", "Input drift finding on a fielded model", "Burst of feedback submissions for one model", "One submitter holds a large share of a model's retraining window", "New submitters together hold a large share of a retraining window") | stats values(rule_name) AS related ]
+      | eventstats values(related) AS related
+      | where isnotnull(model) AND isnotnull(related)
+      | table model drift_at level related
+    severity: high
+    security_domain: threat
+    schedule: "20 6 * * *"
+    earliest: -7d
+    suppress_fields: [model]
+    drilldown:
+      name: The model's output windows and the related findings
+      search: index=app sourcetype="kestrel:app" class=model action=output-window model="$model$" earliest=-30d

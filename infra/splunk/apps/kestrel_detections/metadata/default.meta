@@ -23,6 +23,9 @@ access = read : [ admin, user ], write : [ admin ]
 [views/kestrel_leadership_posture]
 access = read : [ admin, user ], write : [ admin ]
 
+[views/kestrel_model_health]
+access = read : [ admin, kestrel_model_health ], write : [ admin ]
+
 [views/kestrel_risk_posture]
 access = read : [ admin, user ], write : [ admin ]
 

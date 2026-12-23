@@ -1,0 +1,110 @@
+# Personal information at inference time. AI-8.8.1 and AI-8.8.2, under AISP Section 1.
+#
+# This file applies the privacy baseline (requirements.yaml) to what reaches a model and
+# to what the serving path keeps. Like training.yaml, it sets no technique of its own.
+# The first part maps each gateway principal's inputs to a baseline category, and the AI
+# gateway sends every request whose inputs carry free text through the output guard's
+# redact path before the request reaches the model or the provider (model.xml.tftpl, the
+# last step of inbound). The guard applies the category's technique with the same Presidio
+# settings release.yaml sets for released datasets. inference.py redact is that step.
+# The second part names every place the serving path writes a record about an inference,
+# what personal information each record carries, why the privacy assessment needs it, and
+# the DMP class whose retention applies. inference.py check holds this file to the
+# baseline, the gateway, the logging schema, the PIA, the DMP, and Splunk's retention.
+#
+# NOTIONAL: KESTREL is fictional.
+
+baseline_version: '1.0'
+
+# AI-8.8.1. Each principal's inputs. scan names the request fields the guard redacts:
+# user messages on the chat API, or the input on the embedding API. A principal whose
+# inputs hold no free text a person typed scans nothing, and says why.
+#
+# The baseline has one free-text category, training-text, whose technique is Presidio
+# removal-masking. Text a person types into a prompt takes that technique too, since it
+# carries the same risk of naming a person or quoting a contact detail. The privacy
+# officer adds an inference category at the baseline's next revision (see below).
+principals:
+  - principal: llm-assistant
+    use_case: AIUC-004
+    inputs:
+      - { input: The analyst's question, scan: [user], category: training-text, applied_by: presidio }
+      - { input: Retrieved report passages, scan: [], category: finished-reports, applied_by: none }
+  - principal: report-index
+    use_case: AIUC-004
+    inputs:
+      - { input: Finished report chunks for embedding, scan: [], category: finished-reports, applied_by: none }
+  - principal: planning-agent
+    use_case: AIUC-005
+    inputs:
+      - { input: The operator's request, scan: [user], category: training-text, applied_by: presidio }
+      - { input: Collection requests and mission plans from its tools, scan: [], category: mission-plans, applied_by: none }
+  - principal: alert-triage
+    use_case: AIUC-006
+    # PR-9. The summary may name the accounts in a finding, to attribute its events, so
+    # account names pass. The finding carries no free text a person typed.
+    inputs:
+      - { input: The finding's fields and the raw events attached to it, scan: [], category: security-telemetry, applied_by: none, retained_under: PR-9 }
+  - principal: coding-agent
+    use_case: AIUC-007
+    inputs:
+      - { input: The developer's instruction, scan: [user], category: training-text, applied_by: presidio }
+      - { input: Source code and pipeline definitions, scan: [], category: source-code, applied_by: none }
+      - { input: The developer's own user notes, scan: [], category: agent-user-notes, applied_by: none, retained_under: PR-10 }
+  - principal: analyst-portal
+    use_case: AIUC-002
+    inputs:
+      - { input: Image chips, scan: [], category: mission-collection, applied_by: none, retained_under: PR-2 }
+  - principal: detection-ingest
+    use_case: AIUC-002
+    inputs:
+      - { input: Image chips, scan: [], category: mission-collection, applied_by: none, retained_under: PR-2 }
+
+# What the guard does when it cannot screen a request. The request is refused rather than
+# sent unscreened, since redaction must happen before the request leaves the boundary.
+unscreened: refuse
+
+# Residuals the redaction does not reach, each sent to the ISSM as a risk acceptance
+# request for the program risk register, as training.yaml's residuals are.
+residuals:
+  - what: Personal details in free text that Presidio scores below its threshold, such as a misspelled name or a nickname, in a prompt a person typed
+    acceptance_request: SEC-2143
+  - what: Personal details inside source code or a code comment a developer pastes, which the guard does not scan as free text
+    acceptance_request: SEC-2144
+
+# A baseline change this file waits on, raised with the privacy officer under the
+# baseline's revision triggers.
+baseline_requests:
+  - Add a category for text a person types into a prompt, so inference takes its technique from its own category rather than training-text's
+
+# AI-8.8.2. Every record the serving path writes about an inference. elements lists the
+# personal information it carries, each one the PIA's telemetry collection names. No
+# record carries a prompt, a response, or a retrieved passage, so the feedback path has no
+# logs to read: retraining takes only the corrections the feedback endpoints admit.
+logs:
+  - store: ai-gateway
+    what: API Management's GatewayLogs for every model call, with the gateway's traces, exported to Splunk's edge index
+    elements: [account name, source address, action, result]
+    need: Limits, blocks, and abuse are decided and investigated per calling principal and signed-in user
+    content: none
+    dmp: { row: 14, what: Security event logs }
+  - store: application-records
+    what: The shared logging library's records from each use case's service, in Splunk's app index
+    elements: [account name, source address, action, object, result]
+    need: Attributing each use case's decisions and refusals to the person or workload that asked
+    content: none
+    dmp: { row: 14, what: Security event logs }
+  - store: guard-traces
+    what: The output guard's verdicts and the redaction counts, traced at the gateway
+    elements: [account name, action, result]
+    need: Showing which caller's responses were withheld or redacted, without the text that caused it
+    content: none
+    dmp: { row: 14, what: Security event logs }
+  - store: drift-summaries
+    what: The model monitoring job's window summaries, as histograms over fixed bins
+    elements: []
+    need: Drift is measured on distributions, so no record names a person
+    content: none
+    dmp: { row: 8, what: "Models, lineage, and model cards" }
+# The provider's side, which the vendor API register records.
+provider: The provider keeps no prompt or response, under the abuse monitoring exemption in tools/ai/vendor-apis.yaml

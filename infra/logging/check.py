@@ -47,8 +47,9 @@ fields = set(schema.get('required', {})) | set(schema.get('optional', {}))
 classes = schema.get('classes', {})
 for name, c in classes.items():
     # Feedback records are defined by Continuous Authentication of Feedback/Retraining
-    # Data rather than by an Application/API Logging activity.
-    if not re.fullmatch(r'DE-2\.4\.\d|AI-7\.4\.1', str(c.get('activity', ''))):
+    # Data, and model records by Model Drift Detection and Alerting, rather than by an
+    # Application/API Logging activity.
+    if not re.fullmatch(r'DE-2\.4\.\d|AI-7\.4\.1|AI-9\.1\.1', str(c.get('activity', ''))):
         errors.append(f'class {name} names no Application/API Logging activity')
     for f in (schema.get('class_fields') or {}).get(name, []):
         if f not in fields:

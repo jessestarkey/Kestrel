@@ -1,0 +1,85 @@
+# Production abuse monitoring across every model endpoint and use case. AI-9.4.1 and
+# AI-9.4.2, under AISP Section 7.
+#
+# Each serving-layer detector already decides on its own and writes its verdict where
+# Splunk reads it. This file names those verdicts, keys them to the calling principal and
+# its owning team, and sets the aggregate patterns that escalate to the Security Team. It
+# ingests each verdict as the detector wrote it and never re-scores one, so a detector's
+# threshold stays its own outcome's to tune. A caller just under every detector's
+# threshold shows up only in the combined row. The correlation searches are in
+# infra/splunk/detections/ai-abuse.yaml, and check_ai_abuse.py holds the two together and
+# to the gateway, the runbooks, and the routing.
+#
+# NOTIONAL: KESTREL is fictional. The pattern thresholds are planning figures, tuned in the
+# weekly detection review once the endpoints carry production traffic.
+
+# AI-9.4.1. The verdicts, each from the outcome that owns its detector. marker is the text
+# the detector writes, which the correlation search matches.
+detectors:
+  - id: input-validation
+    owner: Input Validation and Adversarial Input Detection
+    verdict: A request refused for its schema, size, encoding, nesting, or hidden characters, at the gateway or the detection transformer
+    source: The AI gateway's trace, and the transformer's input-rejected security event
+    marker: input refused for
+  - id: quota
+    owner: Rate Limiting and Quota Enforcement
+    verdict: A call refused at its caller's rate limit or quota
+    source: The AI gateway's log, as status 429 for an admitted caller
+    marker: ResponseCode=429
+  - id: extraction
+    owner: Extraction Abuse Monitoring
+    verdict: A caller whose extraction level is reduced, throttled, or suspended
+    source: The AI gateway's extraction trace
+    marker: extraction caller
+  - id: content-filter
+    owner: Content Filtering
+    verdict: A request the provider's content filter refused
+    source: The AI gateway's log, as backend status 400 on the chat API
+    marker: BackendResponseCode=400
+  - id: output-guard
+    owner: Output Validation
+    verdict: A response the output guard withheld
+    source: The AI gateway's output trace
+    marker: output caller
+
+# Correlation keys. Every verdict is keyed to the gateway principal, and each principal to
+# its owning team from the application inventory, so one team's principals spread across
+# endpoints still show as one.
+keys: [caller, owner]
+
+# AI-9.4.2. The aggregate patterns that escalate, written in advance. Each names its
+# detection, its severity, and the runbook the incident process starts from when the
+# finding is confirmed.
+escalation:
+  - id: several-detectors
+    detection: Production abuse pattern escalated
+    pattern: Verdicts from at least three different detectors on one principal within a day
+    severity: high
+    runbooks: { extraction: AR-04, content-filter: AR-03, output-guard: AR-05, default: AR-03 }
+  - id: spread-across-team
+    detection: Production abuse pattern spread across one team's principals
+    pattern: Verdicts from at least three different detectors across two or more of one team's principals within a day
+    severity: high
+    runbooks: { extraction: AR-04, content-filter: AR-03, output-guard: AR-05, default: AR-03 }
+  - id: slow-campaign
+    detection: Production abuse pattern building over a week
+    pattern: Verdicts on one principal on at least five of the last seven days, from at least two detectors
+    severity: medium
+    runbooks: { extraction: AR-04, default: AR-03 }
+
+# What travels with every escalated finding, as its drilldowns, so the analyst starts from
+# the serving-layer record rather than rebuilding it.
+evidence:
+  - The principal's query history at the gateway over the last seven days, without bodies
+  - Every detector verdict on the principal and its team in the window
+  - The quota and rate limit refusals, and any automatic block
+  - The content filter refusals and output guard withholds
+
+# The handoff. The finding lands in the Security Team's on-call queue, which the CSSP sees
+# through forwarded telemetry under its service agreement. The analyst confirms it and
+# declares an incident under IRP Section 2, starting from the runbook the pattern names.
+# This outcome ends at the handoff, and the response belongs to the Response focus area.
+handoff:
+  queue: security-team-on-call
+  process: IRP Section 2
+  cssp: Sees every finding through forwarded telemetry, under its service agreement

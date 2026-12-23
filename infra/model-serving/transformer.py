@@ -1,4 +1,5 @@
-"""The detection predictor's transformer checks. AI-8.5.1, AI-8.1.1, and AI-8.1.2.
+"""The detection predictor's transformer checks. AI-8.5.1, AI-8.1.1, AI-8.1.2, AI-8.6.1,
+and AI-8.6.3.
 
 The transformer sits in front of each detection predictor in KServe and runs these
 functions on every request, under the contract in contracts.yaml for the model version
@@ -8,7 +9,9 @@ it serves:
     image = decode(...)                            the certified preprocessing
     problems = check_tensor(shape, dtype, lo, hi, contract)
     detections = predict(...)
-    body, headers = shape_response(detections, gray_9x8, detail, version, contract)
+    body, headers = shape_response(detections, gray_9x8, detail, version, contract, mark)
+    problems = check_response(body, width, height, detail, contract)
+                                                   refuse with the safe default if any
 
 The KServe Model subclass that calls them is a thin wrapper in the model's serving
 repository. Image decoding and the model stay there, so these checks need only the
@@ -18,6 +21,13 @@ A refused request is never coerced into one that passes. The transformer does no
 an image outside the contract's dimensions, pad a short tensor, or clip values out of
 range. It refuses the request, and the reason is written as a security event
 (input-rejected) through the shared logging library.
+
+The response is checked the same way before it leaves the transformer or is stored. A
+response that breaks the output contract is refused with the safe default outputs.yaml
+names, a refusal rather than an empty list, since an empty list would read as nothing
+found. The reason is written as a security event (schema-violation). Each body also
+carries the AI participation attribute (tools/ai/participation.yaml), so a stored
+detection keeps it.
 """
 import base64, binascii, struct
 
@@ -136,7 +146,7 @@ def on_boundary(detections, contract):
     return False
 
 
-def shape_response(detections, gray_9x8, detail, version, contract):
+def shape_response(detections, gray_9x8, detail, version, contract, mark=None):
     """The response body and the headers the gateway reads. Full detail carries each label,
     box, and rounded score, and reduced detail drops the score and rounds the box to whole
     pixels. Any level the gateway did not name is treated as reduced."""
@@ -158,4 +168,36 @@ def shape_response(detections, gray_9x8, detail, version, contract):
         'X-Kestrel-Boundary': '1' if on_boundary(detections, contract) else '0',
         'X-Kestrel-Model-Version': version,
     }
-    return {'detections': body}, headers
+    out = {'detections': body}
+    if mark:
+        out['ai_participation'] = mark
+    return out, headers
+
+
+def check_response(body, width, height, detail, contract):
+    """Why a shaped response breaks the model's output contract, or an empty list. AI-8.6.1.
+    Every detection names a contract label and a box inside the image, at most the
+    contract's count. A full-detail detection carries a score from the threshold to 1 at
+    the contract's places, and a reduced one carries none."""
+    spec = contract['output']
+    dets = body.get('detections') if isinstance(body, dict) else None
+    if not isinstance(dets, list):
+        return ['the response carries no detection list']
+    out = []
+    if len(dets) > spec['max_detections']:
+        out.append(f"{len(dets)} detections, over the contract's {spec['max_detections']}")
+    for i, d in enumerate(dets):
+        if d.get('label') not in spec['labels']:
+            out.append(f"detection {i}: label {d.get('label')} is not in the contract")
+        box = d.get('box')
+        if not (isinstance(box, list) and len(box) == 4 and all(isinstance(v, (int, float)) for v in box)):
+            out.append(f'detection {i}: the box is not four numbers')
+        elif not (0 <= box[0] < box[2] <= width and 0 <= box[1] < box[3] <= height):
+            out.append(f'detection {i}: the box {box} is not inside the {width} by {height} image')
+        score = d.get('score')
+        if detail == 'full':
+            if not isinstance(score, (int, float)) or not spec['detection_threshold'] <= score <= 1 or round(score, spec['score_places']) != score:
+                out.append(f'detection {i}: the score {score} is outside the threshold to 1, or carries more places than the contract')
+        elif score is not None:
+            out.append(f'detection {i}: a reduced response carries no score')
+    return out

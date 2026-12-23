@@ -60,6 +60,8 @@ optional:
   termination_reason: Why an agent session ended, such as completed, stopped by the developer, timed out, or killed by policy
   # AI-7.4.1. The registered submitter class of a feedback record, from infra/pipeline/feedback.yaml.
   feedback_source: The submitter class a feedback submission was authenticated as
+  # AI-9.1.1. The drift findings of one output window, each a segment, metric, value, and limit.
+  drift_findings: The metrics past their limits in one output drift window, with no output itself
 
 results: [success, failure, denied, rejected, error]
 envs: [dev, test, stage, prod]
@@ -94,6 +96,11 @@ classes:
     # One record per feedback submission the endpoint decides, admitted or refused, which the
     # feedback channel detections read (AI-7.4.2).
     actions: [accepted, rejected]
+  model:
+    activity: AI-9.1.1
+    # One record per target per output drift window, which the model health dashboard
+    # reads (AI-9.1.3). The model monitoring job writes it, not an application.
+    actions: [output-window]
 
 # What each class must add to the required fields.
 class_fields:
@@ -103,6 +110,7 @@ class_fields:
   invocation: [trigger, identity, duration_ms]
   agent: [agent_session, delegation]
   feedback: [object, model, feedback_source, reason]
+  model: [model, object, reason, drift_findings]
 
 # What each action adds to its class's fields, where actions differ. A dispatched tool
 # call also carries tool_result, which the library enforces.

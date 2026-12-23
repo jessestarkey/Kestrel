@@ -43,8 +43,9 @@ record_attributes: [origin, lifecycle, owner, product_owner, mission_criticality
 # What a Model record carries beyond them. AI-6.7.2 sets the enrichment, and the
 # certification gate appends each certified version as one JSON entry in versions, through
 # infra/pipeline/scripts/register_model.py (AI-6.7.1). infra/inventory/check_models.py
-# checks them.
-model_attributes: [accountable_owner, mission_criticality, classification_corpus, classification_inference, publisher, enriched, versions]
+# checks them. disposal is the per-model disposal asset list (AI-9.8.2), which
+# tools/ai/check_disposal.py checks.
+model_attributes: [accountable_owner, mission_criticality, classification_corpus, classification_inference, publisher, enriched, versions, disposal]
 # What the deployment inventory observes running, written daily beside the authorized
 # release attributes and never over them, so drift stays visible. AP-5.5.1.
 observed_attributes: [observed_version, observed_image, observed_environment, observed_at]

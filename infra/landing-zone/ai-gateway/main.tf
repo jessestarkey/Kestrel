@@ -64,6 +64,36 @@ locals {
     max_depth        = a.input.max_depth
     max_prompt_chars = lookup(a.input, "max_prompt_chars", null)
   } }
+
+  # AI-8.6.1, AI-8.6.2, and AI-8.8.1. The output guard, which screens each generative
+  # API's requests for personal information on the way in and its responses on the way
+  # out, from infra/model-serving/outputs.yaml and tools/privacy/inference.yaml. A
+  # principal is screened on the way in when any of its inputs scans a field.
+  outputs   = yamldecode(file("${path.module}/../../model-serving/outputs.yaml"))
+  inference = yamldecode(file("${path.module}/../../../tools/privacy/inference.yaml"))
+  guard = {
+    url     = local.outputs.guard.service
+    output  = local.outputs.guard.paths.output
+    redact  = local.outputs.guard.paths.redact
+    timeout = local.outputs.guard.timeout_seconds
+  }
+  pii_callers = join(",", [for p in local.inference.principals : p.principal if length(flatten([for i in p.inputs : i.scan])) > 0])
+  safe = { for api, c in local.outputs.contracts : api => {
+    status = c.safe_default.status
+    header = c.safe_default.header
+    body   = jsonencode(c.safe_default.body)
+  } }
+
+  # AI-8.6.3. The participation attribute every response carries, from
+  # tools/ai/participation.yaml. A third-party model's version is the one its record
+  # pins, and a first-party model's comes from the version header its transformer sets.
+  part     = yamldecode(file("${path.module}/../../../tools/ai/participation.yaml"))
+  models   = yamldecode(file("${path.module}/../../inventory/applications.yaml")).models
+  role_map = join(", ", [for p in local.part.products : "{ \"${p.principal}\", \"${p.role}\" }"])
+  part_model = { for api, a in local.reg.apis : api => {
+    model   = try(local.models[a.model].model, a.model)
+    version = try(local.models[a.model].version, null)
+  } }
 }
 
 resource "azurerm_resource_group" "gateway" {
@@ -224,6 +254,12 @@ resource "azurerm_api_management_api_policy" "model" {
     rules       = local.reg.input_rules
     schema_id   = azurerm_api_management_global_schema.input[each.key].schema_id
     extraction  = contains(local.reg.extraction.apis, each.key) ? local.reg.extraction : null
+    guard       = each.value.unit == "tokens" ? local.guard : null
+    pii_callers = local.pii_callers
+    safe        = local.safe[each.key]
+    part_header = local.part.header
+    part_model  = local.part_model[each.key]
+    role_map    = local.role_map
   })
 
   depends_on = [azurerm_api_management_named_value.switch, azurerm_api_management_named_value.containment]

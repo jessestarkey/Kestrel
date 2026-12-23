@@ -1,0 +1,94 @@
+# Which products carry an AI participation mark, and what each mark says. AI-8.6.3,
+# under AISP Section 7 and RAI-5 in tools/ai/principles.yaml.
+#
+# Every model response carries an attribute naming the model, its version, and its role.
+# The AI gateway sets it on every response as the X-Kestrel-AI-Participation header, and
+# the detection transformer also writes it into each detection record, so a stored
+# detection keeps it after the call ends. The application that builds a product from a
+# response copies the attribute into the product beside its classification and
+# dissemination markings, so any copy of the product keeps it. When a product leaves
+# KESTREL, through the partner API, a cross domain release, or a printed report, the mark
+# is displayed in the product's banner line under its markings.
+#
+# The AI/ML Governance Review Board recommends which product types carry the mark and the
+# wording of each role, and the Configuration Control Board approves the list. A new use
+# case, or a new product type from an existing one, is added here before it is fielded.
+# check_outputs.py holds this file to the use case inventory, the gateway register, and
+# the gateway policy.
+#
+# NOTIONAL: KESTREL is fictional.
+
+approval:
+  recommended_by: AI/ML Governance Review Board
+  approved_by: Configuration Control Board
+  decision: CCB-PENDING
+  date: DATE-PENDING
+
+header: X-Kestrel-AI-Participation
+# The attribute's form, written the same way in the header, the detection record, and
+# the product. role is one of the roles below.
+format: "model={model}; version={version}; role={role}"
+
+roles:
+  drafted: The model wrote a draft that a person reviewed and released
+  summarized: The model summarized sources a person can open, which the product cites
+  detected: The model found the objects the product shows, which an analyst reviewed
+  none: The response is an internal value, such as an embedding, that no product displays
+
+# One entry per gateway principal, with the product its responses become. carried_by
+# names the application that copies the mark into the product, and displayed_at where
+# the mark is shown once the product leaves the system.
+products:
+  - principal: llm-assistant
+    use_case: AIUC-004
+    product: Analyst assistant answers, and any report text an analyst pastes from one
+    role: summarized
+    carried_by: analyst-assistant
+    displayed_at: The answer's first line, and the banner line of any report built from it
+  - principal: report-index
+    use_case: AIUC-004
+    product: Report embeddings in the search index, which no person reads
+    role: none
+    carried_by: none
+    displayed_at: none
+  - principal: planning-agent
+    use_case: AIUC-005
+    product: Draft mission plans in the operator approval queue
+    role: drafted
+    carried_by: mission-planning-agent
+    displayed_at: The draft's banner line in the queue, and the approved plan's header
+  - principal: alert-triage
+    use_case: AIUC-006
+    product: Finding summaries in Splunk Enterprise Security
+    role: summarized
+    carried_by: alert-triage
+    displayed_at: The summary's first line on the finding
+  - principal: coding-agent
+    use_case: AIUC-007
+    product: Merge requests and commits the coding agent drafts
+    role: drafted
+    carried_by: coding-agent
+    displayed_at: An AI-Assisted-By trailer on each commit, and a label on the merge request
+  - principal: analyst-portal
+    use_case: AIUC-002
+    product: Detections shown to analysts and released to partners
+    role: detected
+    carried_by: cloud-detection
+    displayed_at: Each detection's overlay label, and the banner line of a partner release
+  - principal: detection-ingest
+    use_case: AIUC-002
+    product: Detections stored with the processed products
+    role: detected
+    carried_by: cloud-detection
+    displayed_at: The banner line of any product or partner release built from the stored detections
+
+# Models whose outputs never pass the gateway. Each carries the mark in its own record.
+outside_gateway:
+  - use_case: AIUC-001
+    product: Onboard cues on the operator's display
+    role: detected
+    carried_by: The onboard detection record, which the ground control station stages with each recording
+  - use_case: AIUC-003
+    product: Blurred imagery in the sanitizing pipelines' output
+    role: detected
+    carried_by: The sanitizing record each blurred object already carries, naming the model version

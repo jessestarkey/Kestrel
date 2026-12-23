@@ -1,0 +1,84 @@
+# Production abuse patterns across every model endpoint and use case. AI-9.4.1 and
+# AI-9.4.2, under AISP Section 7 and infra/detection/ai-abuse.yaml.
+#
+# Each search gathers the verdicts the serving-layer detectors already wrote, as those
+# detectors wrote them: input refusals, quota refusals, extraction levels, content filter
+# refusals, and output guard withholds. It keys them to the principal and its owning team,
+# and raises the aggregate patterns the register escalates. No verdict is re-scored here.
+# Each finding names the runbook the incident process starts from, and its drilldown
+# brings back the principal's query history, verdicts, and refusals for the analyst. The
+# CSSP sees the same findings through forwarded telemetry.
+detections:
+  - name: Production abuse pattern escalated
+    description: One principal drew verdicts from at least three different serving-layer detectors in the last day, such as input refusals, quota refusals, extraction levels, content filter refusals, or output guard withholds. No single detector's threshold was reached, but together they show a campaign. The Security Team confirms the finding with the owning team and declares an incident under IRP Section 2, starting from the runbook the finding names, with the drilldown as the serving-layer evidence. AI-9.4.1 and AI-9.4.2.
+    search: >-
+      (index=edge Type=ApiManagementGatewayLogs ApiId="ai-*") OR (index=app sourcetype="kestrel:app" class=security action=input-rejected) earliest=-24h
+      | rex field=TraceRecords "caller (?<gw_caller>\S+) owner (?<gw_owner>\S+) decision (?<decision>\S+)"
+      | rex field=TraceRecords "input refused for (?<in_caller>\S+):"
+      | rex field=TraceRecords "extraction caller (?<x_caller>\S+) owner (?<x_owner>\S+) level (?<x_level>\S+)"
+      | rex field=TraceRecords "output caller (?<o_caller>\S+) owner (?<o_owner>\S+) verdict (?<o_verdict>\S+)"
+      | eval caller=coalesce(o_caller, x_caller, in_caller, gw_caller, user), owner=coalesce(o_owner, x_owner, gw_owner)
+      | eval detector=case(isnotnull(in_caller) OR action="input-rejected", "input-validation", isnotnull(x_level) AND x_level!="normal", "extraction", o_verdict="withhold", "output-guard", ResponseCode=429, "quota", ApiId="ai-foundation-chat" AND BackendResponseCode=400, "content-filter")
+      | where isnotnull(detector)
+      | eventstats values(owner) AS owner BY caller
+      | stats dc(detector) AS detectors values(detector) AS verdicts count AS events values(ApiId) AS apis BY caller owner
+      | where detectors >= 3
+      | eval runbook=case(isnotnull(mvfind(verdicts, "^extraction$")), "AR-04", isnotnull(mvfind(verdicts, "^output-guard$")), "AR-05", true(), "AR-03")
+      | eval pattern="several detectors on one principal"
+    severity: high
+    security_domain: threat
+    schedule: "15 * * * *"
+    earliest: -24h
+    suppress_fields: [caller]
+    drilldown:
+      name: The principal's gateway records and detector verdicts over the last week
+      search: (index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" TraceRecords="*$caller$*") OR (index=app sourcetype="kestrel:app" class=security action=input-rejected user="$caller$") earliest=-7d | table _time ApiId ResponseCode BackendResponseCode TraceRecords action reason
+
+  - name: Production abuse pattern spread across one team's principals
+    description: Two or more principals of one owning team together drew verdicts from at least three different serving-layer detectors in the last day, a campaign spread across workloads so no one principal stands out. The Security Team confirms it with the owning team and declares an incident under IRP Section 2, starting from the runbook the finding names. AI-9.4.1 and AI-9.4.2.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" earliest=-24h
+      | rex field=TraceRecords "caller (?<gw_caller>\S+) owner (?<gw_owner>\S+) decision (?<decision>\S+)"
+      | rex field=TraceRecords "input refused for (?<in_caller>\S+):"
+      | rex field=TraceRecords "extraction caller (?<x_caller>\S+) owner (?<x_owner>\S+) level (?<x_level>\S+)"
+      | rex field=TraceRecords "output caller (?<o_caller>\S+) owner (?<o_owner>\S+) verdict (?<o_verdict>\S+)"
+      | eval caller=coalesce(o_caller, x_caller, in_caller, gw_caller), owner=coalesce(o_owner, x_owner, gw_owner)
+      | eval detector=case(isnotnull(in_caller), "input-validation", isnotnull(x_level) AND x_level!="normal", "extraction", o_verdict="withhold", "output-guard", ResponseCode=429, "quota", ApiId="ai-foundation-chat" AND BackendResponseCode=400, "content-filter")
+      | where isnotnull(detector) AND isnotnull(owner)
+      | stats dc(detector) AS detectors dc(caller) AS principals values(caller) AS callers values(detector) AS verdicts count AS events BY owner
+      | where detectors >= 3 AND principals >= 2
+      | eval runbook=case(isnotnull(mvfind(verdicts, "^extraction$")), "AR-04", isnotnull(mvfind(verdicts, "^output-guard$")), "AR-05", true(), "AR-03")
+      | eval pattern="several detectors across one team"
+    severity: high
+    security_domain: threat
+    schedule: "15 * * * *"
+    earliest: -24h
+    suppress_fields: [owner]
+    drilldown:
+      name: The team's gateway records over the last week
+      search: index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" TraceRecords="*owner $owner$ *" earliest=-7d | table _time ApiId ResponseCode BackendResponseCode TraceRecords
+
+  - name: Production abuse pattern building over a week
+    description: One principal drew serving-layer detector verdicts on at least five of the last seven days, from at least two detectors, a slow campaign that stays under each day's pattern. The Security Team reviews it with the owning team and declares an incident under IRP Section 2 if the use explains none of it. AI-9.4.1 and AI-9.4.2.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" earliest=-7d@d
+      | rex field=TraceRecords "caller (?<gw_caller>\S+) owner (?<gw_owner>\S+) decision (?<decision>\S+)"
+      | rex field=TraceRecords "input refused for (?<in_caller>\S+):"
+      | rex field=TraceRecords "extraction caller (?<x_caller>\S+) owner (?<x_owner>\S+) level (?<x_level>\S+)"
+      | rex field=TraceRecords "output caller (?<o_caller>\S+) owner (?<o_owner>\S+) verdict (?<o_verdict>\S+)"
+      | eval caller=coalesce(o_caller, x_caller, in_caller, gw_caller), owner=coalesce(o_owner, x_owner, gw_owner)
+      | eval detector=case(isnotnull(in_caller), "input-validation", isnotnull(x_level) AND x_level!="normal", "extraction", o_verdict="withhold", "output-guard", ResponseCode=429, "quota", ApiId="ai-foundation-chat" AND BackendResponseCode=400, "content-filter")
+      | where isnotnull(detector)
+      | bin _time span=1d
+      | stats dc(_time) AS days dc(detector) AS detectors values(detector) AS verdicts values(owner) AS owner BY caller
+      | where days >= 5 AND detectors >= 2
+      | eval runbook=if(isnotnull(mvfind(verdicts, "^extraction$")), "AR-04", "AR-03")
+      | eval pattern="slow campaign on one principal"
+    severity: medium
+    security_domain: threat
+    schedule: "30 6 * * *"
+    earliest: -7d@d
+    suppress_fields: [caller]
+    drilldown:
+      name: The principal's gateway records over the last week
+      search: index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" TraceRecords="*$caller$*" earliest=-7d | table _time ApiId ResponseCode BackendResponseCode TraceRecords
