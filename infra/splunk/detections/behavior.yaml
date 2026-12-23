@@ -1,0 +1,23 @@
+# Non-person entities whose behavior strays from their profile. DE-1.6.2, under CMP
+# Section 11 and infra/detection/behavior.yaml.
+#
+# The nightly scoring report gives every principal a running score. A pipeline, workload,
+# or agent identity behaves the same way each day, so a score at the investigation tier
+# most likely means a stolen credential or a changed workload, and it raises an ordinary
+# finding for the owning team. A person's score never raises a finding here. It stays in
+# the restricted behavior view, which only the reviewers' role may open.
+detections:
+  - name: Non-person entity behavior past its investigation threshold
+    description: A pipeline, workload, or agent identity reached the investigation tier of the behavior score, from new destinations, new sources, unusual hours, volume far above its own history or its peers, or reads a data lake zone refused. The Security Team asks the owning team whether the workload changed, and treats an unexplained deviation as a compromised credential under the IRP's account row. DE-1.6.2.
+    search: >-
+      | inputlookup kestrel_behavior_scores.csv
+      | search category="non_person" tier IN ("investigate", "refer")
+      | table principal team day score tier s_volume s_scope s_source s_timing s_peers s_refused
+    severity: medium
+    security_domain: identity
+    schedule: "45 1 * * *"
+    earliest: -24h
+    suppress_fields: [principal]
+    drilldown:
+      name: The entity's authentications over the last week
+      search: '| tstats count FROM datamodel=Authentication.Authentication WHERE Authentication.user="*$principal$*" earliest=-7d BY Authentication.dest, Authentication.src, Authentication.action'

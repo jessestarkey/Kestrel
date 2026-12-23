@@ -1,0 +1,44 @@
+# The behavior analytics view. DE-1.6.1 to DE-1.6.3, under CMP Section 11 and
+# infra/detection/behavior.yaml.
+#
+# Each principal's running behavior score, the signals behind it, and the insider threat
+# cases the correlation report opened. A person's score is personnel-sensitive, so only
+# the reviewers' role may open the view, the same role the Data focus area's insider risk
+# view admits. The Security Team lead reads it each working day, and the alerts point
+# here rather than carrying names.
+id: kestrel_behavior_analytics
+label: KESTREL Behavior Analytics
+description: Each principal's behavior score and tier with the signals behind it, and the insider threat cases waiting for triage. DE-1.6.1 to DE-1.6.3.
+readers: [admin, kestrel_insider_risk]
+rows:
+  - - title: Principals by tier and category
+      viz: chart
+      chart: bar
+      search: |
+        | inputlookup kestrel_behavior_scores.csv
+        | search tier!="none"
+        | chart count OVER tier BY category
+    - title: Open insider threat cases
+      viz: single
+      search: |
+        | inputlookup kestrel_insider_cases.csv
+        | stats count AS cases
+  - - title: Insider threat cases, with the classes behind each
+      viz: table
+      search: |
+        | inputlookup kestrel_insider_cases.csv
+        | sort - score
+        | table principal tier score classes indicator_classes opened
+  - - title: People at the review tier or above, with the signals behind each score
+      viz: table
+      search: |
+        | inputlookup kestrel_behavior_scores.csv
+        | search category!="non_person" tier IN ("review", "investigate", "refer")
+        | sort - score
+        | table principal team tier score daily s_volume s_scope s_source s_timing s_peers s_refused
+  - - title: Profiles with fewer than 30 days of history, scored against peers only
+      viz: table
+      search: |
+        | inputlookup kestrel_behavior_baselines.csv
+        | where days_seen < 30
+        | table principal category team days_seen

@@ -1,0 +1,48 @@
+# Sign-ins at consoles inside controlled areas with no badge-in to that area. ID-1.10.3,
+# under AMP Section 7 and infra/identity/pacs.yaml.
+#
+# The PSO's systems post each badge transaction to the pacs index, naming the person by
+# DoD ID number, and the kestrel_dod_ids lookup resolves each account to that number. A
+# console sits inside one controlled area, so a sign-in there by someone with no granted
+# badge-in to that area in the last 12 hours means a shared, stolen, or spoofed
+# credential, or a badge that was tailgated. A station checks its sign-ins locally, so the
+# mismatch raises an alert and never a denial. check_pacs.py confirms each search reads
+# the badge events and the lookup and names the areas pacs.yaml gives its consoles. The
+# alternate site's facility sends no badge events, so its workstation is not compared.
+detections:
+  - name: Station sign-in with no badge-in at that site
+    description: An operator signed in at a ground control station although their badge shows no granted entry to that site's station room in the last 12 hours. The shift lead confirms who is at the station, and the Security Team investigates the account as a possible shared or stolen credential. A station is never locked for it while its aircraft is airborne. ID-1.10.3.
+    search: >-
+      index=ot sourcetype="kestrel:ot:event" event_type="authentication" action="success" asset_class="Ground control stations" earliest=-30m
+      | eval principal=lower(mvindex(split(replace(user, "^.*\\\\", ""), "@"), 0)), area=site."-stations"
+      | lookup kestrel_dod_ids.csv principal OUTPUT dod_id
+      | join type=left dod_id area [search index=pacs sourcetype="kestrel:pacs:event" area IN ("os1-stations", "os2-stations") direction="in" result="granted" earliest=-13h | stats max(_time) AS badge_in BY dod_id area]
+      | where isnull(badge_in) OR _time - badge_in > 43200 OR badge_in > _time
+      | table _time site asset user principal dod_id area badge_in
+    severity: high
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -30m
+    suppress_fields: [user, asset]
+    drilldown:
+      name: The person's badge transactions and station sign-ins over the last day
+      search: (index=pacs sourcetype="kestrel:pacs:event" dod_id="$dod_id$") OR (index=ot sourcetype="kestrel:ot:event" event_type="authentication" user="$user$") earliest=-24h
+
+  - name: Tier 0 workstation sign-in with no badge-in to the Tier 0 room
+    description: An account signed in at a privileged access workstation in the data center's Tier 0 room although the person's badge shows no granted entry to that room in the last 12 hours. A Tier 0 administrator confirms who is at the workstation, and the Security Team treats the account as compromised until that is settled. ID-1.10.3.
+    search: >-
+      index=wineventlog EventCode=4624 LogonType IN (2, 11) host="KPAW-DC-*" NOT TargetUserName="*$" earliest=-30m
+      | eval principal=lower(TargetUserName), area="dc-tier0"
+      | lookup kestrel_dod_ids.csv principal OUTPUT dod_id
+      | join type=left dod_id area [search index=pacs sourcetype="kestrel:pacs:event" area="dc-tier0" direction="in" result="granted" earliest=-13h | stats max(_time) AS badge_in BY dod_id area]
+      | where isnull(badge_in) OR _time - badge_in > 43200 OR badge_in > _time
+      | rename TargetUserName AS user
+      | table _time host user principal dod_id area badge_in
+    severity: critical
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -30m
+    suppress_fields: [user, host]
+    drilldown:
+      name: The person's badge transactions and workstation logons over the last day
+      search: (index=pacs sourcetype="kestrel:pacs:event" dod_id="$dod_id$") OR (index=wineventlog EventCode=4624 TargetUserName="$user$" host="KPAW-DC-*") earliest=-24h

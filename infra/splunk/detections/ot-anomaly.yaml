@@ -1,0 +1,80 @@
+# Ground segment anomalies read beside the activity around them. DE-1.7.2, under CMP
+# Section 11 and infra/network/ot-telemetry.yaml.
+#
+# The passive sensors and the control room already alert on a zone's own deviations
+# (DI-1.2). These rules add what only the enterprise correlation surface can see: an OT
+# event joined to the identity, network, or finding records around it. Each reads the
+# normalized OT records on the common schema, so its fields are the schema's, and each is
+# read-only. Every finding goes to the fleet operations watch, where the shift lead and
+# the Security Team's on-call analyst adjudicate it together under IRP Section 5, and
+# the ot index keeps SOAR from acting on any of them. check_ot_telemetry.py holds these
+# rules to the schema and the queue.
+detections:
+  - name: Ground segment change by an account with an open identity finding
+    description: An account loaded software, changed a configuration, or changed a mode on a ground segment device within a day of an identity finding on the same account, such as a risky sign-in or a compromise indication. A stolen credential used on fleet equipment looks like this. The shift lead confirms with the account's owner whether the change was planned, and the Security Team holds the account's ground segment access until it is settled. DE-1.7.2.
+    search: >-
+      index=ot sourcetype="kestrel:ot:event" event_type IN ("software-load", "configuration-change", "mode-change") action="success"
+      | eval principal=lower(mvindex(split(replace(user, "^.*\\\\", ""), "@"), 0))
+      | join type=inner principal [search `notable` security_domain="identity" earliest=-24h | eval principal=lower(mvindex(split(replace(user, "^.*\\\\", ""), "@"), 0)) | stats values(search_name) AS identity_findings BY principal]
+      | stats earliest(_time) AS first latest(_time) AS last values(event_type) AS changes values(asset) AS assets values(site) AS sites values(identity_findings) AS identity_findings BY user
+    severity: high
+    security_domain: network
+    queue: fleet-operations-watch
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [user]
+    drilldown:
+      name: The account's ground segment records over the last day
+      search: index=ot sourcetype="kestrel:ot:event" user="$user$" earliest=-24h
+
+  - name: Ground segment protocol alert followed by a change on the same device
+    description: A device drew a protocol alert and then, within the hour, a software load, a configuration change, or a mode change. An alert on its own may be noise, but one followed by a change on the same device is the pattern of an intrusion turning into action. The finding lists any other finding on the device that day. Fleet Operations' OT maintainer checks the device's state and the change record, and the Security Team reads the alert's traffic. DE-1.7.2.
+    search: >-
+      index=ot sourcetype="kestrel:ot:event" event_type IN ("protocol-alert", "software-load", "configuration-change", "mode-change") asset!="unresolved"
+      | eval alert_time=if(event_type="protocol-alert", _time, null()), change_time=if(event_type!="protocol-alert", _time, null())
+      | stats min(alert_time) AS alert_time max(change_time) AS change_time values(signature) AS signatures values(event_type) AS events values(user) AS users BY asset asset_class site
+      | where isnotnull(alert_time) AND isnotnull(change_time) AND change_time > alert_time AND change_time - alert_time <= 3600
+      | join type=left asset [search `notable` earliest=-24h | stats values(search_name) AS related_findings BY dest | rename dest AS asset]
+    severity: high
+    security_domain: network
+    queue: fleet-operations-watch
+    schedule: "*/15 * * * *"
+    earliest: -75m
+    suppress_fields: [asset]
+    drilldown:
+      name: The device's ground segment records over the last day
+      search: index=ot sourcetype="kestrel:ot:event" asset="$asset$" earliest=-24h
+
+  - name: Ground segment sign-in failures across several devices from one source
+    description: One source failed to sign in to three or more ground segment devices within 15 minutes. An operator mistypes at one station, but failures spread across devices mean a source trying credentials. The finding names the source's network segment, so the shift lead identifies the host, and the Security Team reads its endpoint and network records for the same window. DE-1.7.2.
+    search: >-
+      index=ot sourcetype="kestrel:ot:event" event_type="authentication" action IN ("failure", "denied")
+      | stats dc(asset) AS devices values(asset) AS assets values(user) AS users count BY src site
+      | where devices >= 3
+      | lookup kestrel_network_segments cidr AS src OUTPUT segment AS src_segment
+    severity: medium
+    security_domain: network
+    queue: fleet-operations-watch
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [src]
+    drilldown:
+      name: The source's ground segment records over the last day
+      search: index=ot sourcetype="kestrel:ot:event" src="$src$" earliest=-24h
+
+  - name: Ground segment sign-in from outside the site's zones
+    description: A ground segment device accepted a sign-in from an address that sits in no zone of that operating site, such as an IT segment or another site. The conduits carry no interactive sign-in from IT, so the session crossed a path the zone model does not allow, or an address was spoofed. Fleet Operations ends the session, and the Security Team traces the address through the network records. DE-1.7.2.
+    search: >-
+      index=ot sourcetype="kestrel:ot:event" event_type="authentication" action="success" src=*
+      | lookup kestrel_network_segments cidr AS src OUTPUT segment AS src_segment
+      | where isnull(src_segment) OR NOT like(src_segment, site."%")
+      | stats earliest(_time) AS first latest(_time) AS last values(asset) AS assets values(user) AS users BY src src_segment site
+    severity: high
+    security_domain: network
+    queue: fleet-operations-watch
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [src]
+    drilldown:
+      name: The address's ground segment and firewall records over the last day
+      search: (index=ot sourcetype="kestrel:ot:event" src="$src$") OR (index=pan src_ip="$src$") earliest=-24h

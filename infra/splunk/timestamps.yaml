@@ -141,6 +141,11 @@ sources:
     zone: utc
     granularity: subsecond
     confirm: The stations' structured data element and the time reference's RFC 3164 lines, when the fleet integrates in Phase 3
+  badge-events:
+    zone: utc
+    granularity: second
+    flagged: The PSO's head end stamps each badge transaction in whole seconds, and the correlation compares a sign-in with badge-ins over hours
+    confirm: The head end's time format, against the first transactions it sends
   station-link-health:
     zone: utc
     granularity: subsecond

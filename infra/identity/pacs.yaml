@@ -7,7 +7,8 @@
 # access. pacs_roster.py builds the roster from the directory's anchored accounts, and
 # check_pacs.py holds this file to the entitlement catalog, the role catalog, and the
 # delivery records. Provisioning and removal in step with the account lifecycle, and the
-# correlation of badge events with sign-ins, follow in Phase 3 (ID-1.10.2 and ID-1.10.3).
+# correlation of badge events with sign-ins (ID-1.10.2 and ID-1.10.3), and the quarterly
+# reconciliation (ID-1.10.4), are set below.
 # NOTIONAL: the systems, areas, and terms are invented.
 
 # The person's anchor, which every roster row and every badge record carries. The badge
@@ -59,3 +60,63 @@ roster:
   runs: daily
   # A person absent from the roster loses every area at the next import.
   absent_means: remove
+
+# ID-1.10.2. Removal in step with the account lifecycle. The daily roster already adds and
+# removes areas as roles change. A departure cannot wait for it, so the personnel sync
+# opens a Physical Access Removal request for every departed person on the same signal
+# that disables their accounts, and each badge office removes the person's KESTREL areas
+# within removal_within_hours. A new grant still waits for the next roster, since a badge
+# that arrives a day late costs nothing. The request names every KESTREL site, since the
+# sync does not hold the person's last roster, and a site where they held no area closes
+# it with nothing to do.
+lifecycle:
+  removal_request: Physical Access Removal
+  trigger: departure
+  sent_by: sync-personnel.yml
+  removal_within_hours: 4
+  additions: next roster
+  delivery:
+    - evidence/ID-1.10.2/delivery-pso-same-day-removal.md
+    - evidence/ID-1.10.2/delivery-alternate-site-terms.md
+
+# ID-1.10.3. Physical and logical access correlation. The PSO's systems post each badge
+# transaction to Splunk, and a detection compares each sign-in at a console inside a
+# controlled area with the person's badge-ins at that area. A station checks its sign-ins
+# locally, so a mismatch raises an alert rather than a denial (AMP Section 7).
+correlation:
+  source: badge-events
+  sourcetype: "kestrel:pacs:event"
+  fields: [time, dod_id, site, area, reader, direction, result]
+  # Splunk resolves an account to its person through this lookup, which a nightly report
+  # writes from the directory's anchor attribute.
+  identity_lookup: kestrel_dod_ids.csv
+  window_hours: 12
+  consoles:
+    - { what: Ground control station sign-ins, areas: [os1-stations, os2-stations], detection: Station sign-in with no badge-in at that site }
+    - { what: Privileged access workstation sign-ins at the data center, hosts: KPAW-DC-*, areas: [dc-tier0], detection: Tier 0 workstation sign-in with no badge-in to the Tier 0 room }
+  # Sites whose badge events KESTREL does not receive, and why.
+  not_correlated:
+    - { site: alternate-site, reason: "The facility's system sends no badge events under its agreement, so sign-ins at KPAW-ALT-01 are not compared with badges" }
+  delivery: evidence/ID-1.10.3/delivery-pso-badge-events.md
+
+# ID-1.10.4. Reconciliation. Each quarter every operator exports the badges holding a
+# KESTREL area, and pacs_reconcile.py compares the export with the roster the directory
+# gives that day. Each finding opens a Physical Access Removal request, closed within
+# close_within_days. A badge office cannot match a card it has not registered, so a
+# roster area missing from a badge is reported for the record and is not a finding.
+reconciliation:
+  cadence: quarterly
+  script: pacs_reconcile.py
+  export_fields: [dod_id, areas, card_status]
+  findings:
+    no-identity: The badge carries a DoD ID number no KESTREL account holds
+    not-authorized: The person's accounts are disabled or grant no area, so the roster has no row
+    extra-area: The badge holds a KESTREL area the person's roster row does not name
+  close_within_days: 10
+  delivery:
+    - evidence/ID-1.10.4/delivery-pso-assignment-export.md
+    - evidence/ID-1.10.2/delivery-alternate-site-terms.md
+# Each quarterly run, by ID: its date, the sites it covered, and each finding with its
+# removal request and the date it closed. The first run falls in the quarter after the
+# procedure is approved.
+reconciliations: []

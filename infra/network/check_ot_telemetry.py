@@ -11,10 +11,14 @@ The rules:
   (4) A legacy system's layout is complete and ordered, its codes and results map onto the
       schema, its connection state matches the OT device register, its format source is
       filed, and the intermediary in its audit path rides a conduit the zone model holds.
+  (5) Every detection that reads the normalized records compares only the schema's fields,
+      names only its event types and actions, writes nothing, and goes to the fleet
+      watch. The detection content file exists, and each of its rules reads a joined
+      record beside the OT ones. DE-1.7.2.
 
-Run from the repository root: python infra/network/check_ot_telemetry.py [ot-telemetry.yaml]
+Run from the repository root: python infra/network/check_ot_telemetry.py [ot-telemetry.yaml] [detections-dir]
 """
-import os, re, sys
+import glob, os, re, sys
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -91,6 +95,42 @@ for k, l in (reg.get('legacy') or {}).items():
     via = re.findall(r'conduit (C\d+)', l.get('intermediary', ''))
     if not via or any(c not in conduits for c in via):
         errors.append(f'{k}: the intermediary in its audit path must ride a conduit the zone model holds')
+
+# (5) Detection content over the normalized records.
+dc = reg.get('detection_content') or {}
+DET = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, 'infra', 'splunk', 'detections')
+fields = set(sch['required']) | set(sch['optional']) | {'index', 'sourcetype', 'earliest', 'latest'}
+WRITES = re.compile(r'\|\s*(collect|outputlookup|sendalert|sendemail|delete|outputcsv)\b')
+reads = {}
+for f in sorted(glob.glob(os.path.join(DET, '*.yaml'))):
+    for d in yaml.safe_load(open(f, encoding='utf-8'))['detections']:
+        if f'sourcetype="{sch["sourcetype"]}"' in d['search']:
+            reads.setdefault(os.path.basename(f), []).append(d)
+for fname, ds in reads.items():
+    for d in ds:
+        q = ' '.join(d['search'].split())
+        for seg in re.findall(r'index=ot sourcetype="kestrel:ot:event"([^|\]]*)', q):
+            for name in re.findall(r'(\w+)\s*(?:!=|=|\s+IN\s*\()', seg):
+                if name not in fields:
+                    errors.append(f"{d['name']}: compares {name}, which is not a schema field")
+        for v in re.findall(r'event_type(?:!=|=)"([^"]+)"', q) + [x for g in re.findall(r'event_type IN \(([^)]*)\)', q) for x in re.findall(r'"([^"]+)"', g)]:
+            if v not in sch['event_types']:
+                errors.append(f"{d['name']}: names event type {v}, which the schema lacks")
+        for v in re.findall(r'\baction(?:!=|=)"([^"]+)"', q) + [x for g in re.findall(r'\baction IN \(([^)]*)\)', q) for x in re.findall(r'"([^"]+)"', g)]:
+            if v not in sch['actions']:
+                errors.append(f"{d['name']}: names action {v}, which the schema lacks")
+        if WRITES.search(q):
+            errors.append(f"{d['name']}: writes records, but OT detection content is read-only")
+        if d.get('queue') != dc.get('queue') and fname == dc.get('file'):
+            errors.append(f"{d['name']}: goes to {d.get('queue')}, not the fleet watch")
+own = reads.get(dc.get('file')) if dc else None
+if not own:
+    errors.append(f"the detection content file {dc.get('file')} holds no rule over the normalized records")
+for d in own or []:
+    if not any(j in d['search'] for j in dc.get('joins') or []):
+        errors.append(f"{d['name']}: reads no identity, network, or finding record beside the OT ones")
+if 'OT anomaly content' not in sec11:
+    errors.append('CMP Section 11 must describe the OT anomaly content')
 
 if errors:
     print('\n'.join(errors))

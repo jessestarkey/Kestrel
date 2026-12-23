@@ -12,8 +12,18 @@ The rules:
   (4) The list is reviewed each quarter. The latest review's counts match the list, and
       it is dated no later than the demo clock and within 100 days of it, unless it awaits
       its date.
+  (5) Every uncovered technique belongs to one open gap, never two, and every technique a gap
+      holds is in the list. Each gap names an owner from a KESTREL team, a closure kind, a
+      plan, and a due date. An open gap is due after the demo clock and holds only
+      uncovered techniques. A new-product gap names a native service that is held and
+      lists the gap under closes. An acceptance names an entry in the program risk
+      register. A closed gap has its closing date, and none of its techniques is still
+      uncovered. DE-1.1.3.
+  (6) The coverage dashboard reads the statement through the lookup render.py builds from
+      it, and shows each technique's status, detections, basis, emulation record, and
+      gap, and the open gaps' owners and due dates. DE-1.1.5.
 
-Run from the repository root: python infra/detection/check_coverage.py [coverage.yaml]
+Run from the repository root: python infra/detection/check_coverage.py [coverage.yaml] [dashboard.yaml]
 """
 import datetime, glob, json, os, re, sys
 import yaml
@@ -22,6 +32,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 TM = os.path.join(ROOT, 'threat-models')
 STATUSES = ('covered', 'partial', 'uncovered')
+CLOSURES = ('custom-rule', 'telemetry-source', 'new-product', 'acceptance')
+TEAMS = ('Security Team', 'Platform Team', 'ML Team', 'Data Team', 'Fleet Operations', 'IT Operations', 'Program Office')
 
 
 def named_techniques():
@@ -43,10 +55,30 @@ def named_techniques():
     return found
 
 
+DASHBOARD = os.path.join(ROOT, 'infra', 'splunk', 'dashboards', 'detection-coverage.yaml')
+SHOWN = ('status', 'detections', 'basis', 'validated_by', 'gap', 'gap_owner', 'gap_due')
+
+
+def check_dashboard(path):
+    if not os.path.exists(path):
+        return ['dashboard: the detection coverage dashboard is missing']
+    d = yaml.safe_load(open(path, encoding='utf-8'))
+    searches = [p.get('search', '') for row in d.get('rows') or [] for p in row]
+    errors = []
+    if not searches or any('inputlookup kestrel_detection_coverage' not in s for s in searches):
+        errors.append('dashboard: every panel reads the kestrel_detection_coverage lookup')
+    text = ' '.join(searches)
+    for f in SHOWN:
+        if not re.search(rf'\b{f}\b', text):
+            errors.append(f'dashboard: no panel shows {f}')
+    return errors
+
+
 def check(reg):
     errors = []
     clock = datetime.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
-    native = {s['id'] for s in yaml.safe_load(open(os.path.join(HERE, 'native.yaml'), encoding='utf-8'))['services']}
+    native_services = {s['id']: s for s in yaml.safe_load(open(os.path.join(HERE, 'native.yaml'), encoding='utf-8'))['services']}
+    native = set(native_services)
     detections = set()
     for f in glob.glob(os.path.join(ROOT, 'infra', 'splunk', 'detections', '*.yaml')):
         detections |= {d['name'] for d in yaml.safe_load(open(f, encoding='utf-8'))['detections']}
@@ -93,12 +125,53 @@ def check(reg):
         d = last.get('date')
         if d != 'DATE-PENDING' and (not isinstance(d, datetime.date) or d > clock or (clock - d).days > 100):
             errors.append('review: the latest review is dated no later than the demo clock and within 100 days of it')
+    # (5) Addressing Detection Gaps.
+    risks = {r['id'] for r in yaml.safe_load(open(os.path.join(ROOT, 'tools', 'risk', 'register.yaml'), encoding='utf-8'))['risks']}
+    held_by = {}
+    for g in reg.get('gaps') or []:
+        gid = g.get('id', '?')
+        for t in g.get('techniques') or []:
+            if t not in techs:
+                errors.append(f'{gid}: {t} is not in the coverage list')
+            if g.get('status') == 'open':
+                held_by.setdefault(t, []).append(gid)
+        if not str(g.get('owner', '')).startswith(TEAMS):
+            errors.append(f'{gid}: its owner is not a KESTREL team')
+        if g.get('closure') not in CLOSURES:
+            errors.append(f'{gid}: closure must be one of {CLOSURES}')
+        if not g.get('plan') or not g.get('techniques'):
+            errors.append(f'{gid}: a gap names its techniques and its plan')
+        if g.get('closure') == 'new-product':
+            s = native_services.get(g.get('product'))
+            if not s or not s.get('held') or gid not in (s.get('closes') or []):
+                errors.append(f'{gid}: a new-product gap names a held native service that lists it under closes')
+        if g.get('closure') == 'acceptance' and g.get('risk') not in risks:
+            errors.append(f'{gid}: an accepted gap names its entry in the program risk register')
+        due = g.get('due')
+        if g.get('status') == 'open':
+            if not isinstance(due, datetime.date) or due <= clock:
+                errors.append(f'{gid}: an open gap is due after the demo clock')
+            for t in g.get('techniques') or []:
+                if (techs.get(t) or {}).get('status') != 'uncovered':
+                    errors.append(f'{gid}: {t} is no longer uncovered, so the gap closes')
+        elif g.get('status') == 'closed':
+            if not g.get('closed'):
+                errors.append(f'{gid}: a closed gap has its closing date')
+            for t in g.get('techniques') or []:
+                if (techs.get(t) or {}).get('status') == 'uncovered':
+                    errors.append(f'{gid}: closed, but {t} is still uncovered')
+        else:
+            errors.append(f'{gid}: status must be open or closed')
+    for t, v in techs.items():
+        if (v or {}).get('status') == 'uncovered' and len(held_by.get(t, [])) != 1:
+            errors.append(f'{t}: an uncovered technique belongs to one open gap, not {held_by.get(t, [])}')
     return errors, techs
 
 
 if __name__ == '__main__':
     path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'coverage.yaml')
     errs, techs = check(yaml.safe_load(open(path, encoding='utf-8')))
+    errs += check_dashboard(sys.argv[2] if len(sys.argv) > 2 else DASHBOARD)
     if errs:
         print('\n'.join(errs))
         sys.exit(1)

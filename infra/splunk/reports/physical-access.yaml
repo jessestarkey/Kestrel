@@ -1,0 +1,18 @@
+# Each account's DoD ID number, for Physical-Logical Access Correlation. ID-1.10.3, under
+# AMP Section 7 and infra/identity/pacs.yaml.
+#
+# A badge transaction names a person by DoD ID number, and a sign-in names an account.
+# Each night the report reads every user account's anchor attribute from Active Directory
+# through the same ldapsearch command and read-only bind the identity report uses, and
+# writes one row per account. A person's separate tier accounts carry the same number, so
+# a Tier 0 sign-in resolves to the same badge as the person's own account.
+reports:
+  - name: Directory accounts by DoD ID number
+    description: Writes every Active Directory user account that carries a DoD ID number to the kestrel_dod_ids lookup, keyed by its lowercased account name, so a sign-in resolves to the badge of the person behind it. ID-1.10.3.
+    search: >-
+      | ldapsearch domain=default search="(&(objectCategory=person)(objectClass=user)(employeeID=*))" attrs="sAMAccountName,employeeID"
+      | eval principal=lower(sAMAccountName), dod_id=employeeID
+      | table principal dod_id
+      | outputlookup kestrel_dod_ids.csv
+    schedule: "25 2 * * *"
+    earliest: -1m

@@ -152,7 +152,7 @@ custom_roles:
       # search and the indexes let the same job backtest each changed rule over retained
       # telemetry before it promotes the rule. DE-1.3.6.
       capabilities: [edit_correlationsearches, schedule_search, search]
-      search_indexes: [alerts, app, azure, backup, corelight, dns, edge, hsm, k8s, network, os, ot, pam, pan, storage, wineventlog]
+      search_indexes: [alerts, app, azure, backup, corelight, dns, edge, hsm, k8s, network, os, ot, pacs, pam, pan, storage, wineventlog]
       app_write: [kestrel_detections]
       left_out: [admin_all_objects, edit_roles, edit_user, change_authentication, delete_by_keyword, can_delete, rest_apps_management, edit_server, restart_splunkd, install_apps]
   soar:

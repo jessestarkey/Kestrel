@@ -121,3 +121,13 @@ station_events:
   service: service-state
 station_results: { ok: success, fail: failure, deny: denied }
 sd_id: kestrel@32473
+
+# DE-1.7.2. The enterprise detection content over the normalized records. Each rule in
+# file joins an OT record to the identity, network, or finding records around it, reads
+# only the schema's fields, writes nothing, and goes to queue, where Fleet Operations and
+# the Security Team adjudicate it together. joins names what a rule may read beside the
+# OT records, and each rule reads at least one of them.
+detection_content:
+  file: ot-anomaly.yaml
+  queue: fleet-operations-watch
+  joins: ['`notable`', kestrel_network_segments, index=pan, index=wineventlog, index=azure, index=corelight]

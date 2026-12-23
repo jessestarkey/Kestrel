@@ -781,6 +781,22 @@ sources:
     gb_per_day: 0
     status: configured
 
+  # The PSO's badge transactions, which Physical-Logical Access Correlation compares with
+  # sign-ins at the consoles inside controlled areas. ID-1.10.3, under AMP Section 7. The
+  # PSO's systems post each transaction to the HTTP Event Collector, so KESTREL reaches
+  # into none of them. KESTREL's areas see a few thousand badge transactions a day, which
+  # rounds to nothing against the license, so no other source gives up volume for it.
+  - id: badge-events
+    outcome: ID-1.10
+    what: Badge transactions at KESTREL's controlled areas in the data center and both operating sites, each with the DoD ID number, site, area, reader, direction, and result
+    collected_at: data_center
+    transport: "The PSO's physical access control system head end posts each transaction as JSON to the HTTP Event Collector on the data center's heavy forwarders, over the parent organization's connection under KESTREL-ISA-2027-04"
+    index: pacs
+    parser: { kind: kestrel-app, sourcetype: "kestrel:pacs:event" }
+    no_cim: A badge transaction is physical presence, which no CIM data model describes, so the correlation detections search the index directly
+    gb_per_day: 0
+    status: configured
+
 # Indexes, with what they hold. DE-3.2 sets their tiers and retention.
 indexes:
   azure: Cloud control-plane, identity, and data-plane logs
@@ -799,3 +815,4 @@ indexes:
   dns: DNS queries and threat hits
   ot: Ground segment alerts
   alerts: Platform-native detection alerts
+  pacs: Badge transactions from the PSO's physical access control systems

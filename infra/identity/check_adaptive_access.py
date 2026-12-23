@@ -46,10 +46,16 @@ for r in rows:
 entra = ''.join(open(f, encoding='utf-8').read() for f in glob.glob(os.path.join(ROOT, 'infra', 'identity', 'entra', '*.tf')))
 names = set(re.findall(r'display_name\s*=\s*"(KESTREL [^"$]+)"', entra))
 names |= {'KESTREL ' + t for t in re.findall(r'^\s*"?[\w-]+"?\s*=\s*"((?:performer|program office)[^"]+)"', entra, re.M)}
+detections = {x['name'] for f in glob.glob(os.path.join(ROOT, 'infra', 'splunk', 'detections', '*.yaml'))
+              for x in yaml.safe_load(open(f, encoding='utf-8'))['detections']}
 for d in reg['decisions']:
     e = d['enforced_by']
     if e.startswith('KESTREL ') and e not in names:
         errors.append(f"{d['condition']}: no Conditional Access policy named {e!r} in the Entra root")
+    elif e.startswith('Splunk detection '):
+        # A decision a console checks locally is enforced by an alert. ID-1.10.3.
+        if e.removeprefix('Splunk detection ') not in detections:
+            errors.append(f"{d['condition']}: no Splunk detection named {e.removeprefix('Splunk detection ')!r}")
     elif not e.startswith('KESTREL ') and not e.startswith('Phase '):
         errors.append(f"{d['condition']}: enforced by neither a policy nor a named later phase")
 

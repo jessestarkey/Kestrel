@@ -8,6 +8,9 @@ access = read : [ admin, user ], write : [ admin ]
 [views/kestrel_backup_posture]
 access = read : [ admin, user ], write : [ admin ]
 
+[views/kestrel_behavior_analytics]
+access = read : [ admin, kestrel_insider_risk ], write : [ admin ]
+
 [views/kestrel_identity_posture]
 access = read : [ admin, user ], write : [ admin ]
 

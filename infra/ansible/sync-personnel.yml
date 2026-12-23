@@ -6,7 +6,8 @@
 # organizations' extracts arrive, and with kind=event within an hour of each termination
 # event. infra/identity/personnel_sync.py decides what changes. The play stages each new
 # person's account disabled, writes changed names and marks, disables an account whose
-# change needs re-proofing, and deprovisions every departed person's accounts. Active
+# change needs re-proofing, and deprovisions every departed person's accounts, opening a
+# same-day badge removal for each (ID-1.10.2). Active
 # Directory is the system of record, so Entra Connect Sync carries each change to Entra
 # ID, while the second play ends cloud sessions and access packages at once. A Tier 0
 # account is never touched here: the play opens a Tier 0 task, since only the Tier 0
@@ -194,6 +195,31 @@
       loop: "{{ personnel.disable | selectattr('tier0') | list }}"
       loop_control:
         label: "{{ item.sam }}"
+      delegate_to: localhost
+      changed_when: true
+      no_log: true
+
+    # ID-1.10.2. A departure removes the person's badge areas the same day, on the same
+    # decisions that disable the accounts, rather than at the next roster import.
+    - name: Open a same-day physical access removal for each departed person
+      ansible.builtin.uri:
+        url: "{{ jira_url }}/rest/api/2/issue"
+        method: POST
+        headers: { Authorization: "Bearer {{ jira_token }}" }
+        body_format: json
+        body:
+          fields:
+            project: { key: KSD }
+            issuetype: { name: Task }
+            labels: [physical-access, departure]
+            summary: "{{ pacs.lifecycle.removal_request }}: DoD ID number {{ item }} within {{ pacs.lifecycle.removal_within_hours }} hours"
+            description: >-
+              Remove every KESTREL area from the badge carrying DoD ID number {{ item }}
+              at {{ pacs.systems | map(attribute='name') | join(', ') }}. AMP Section 4.
+        status_code: [201]
+      loop: "{{ personnel.disable | map(attribute='dod_id') | unique | list }}"
+      vars:
+        pacs: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/pacs.yaml') | from_yaml }}"
       delegate_to: localhost
       changed_when: true
       no_log: true

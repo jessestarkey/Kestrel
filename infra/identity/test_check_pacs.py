@@ -8,6 +8,7 @@ import os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from pacs_roster import by_site, roster, to_csv  # noqa: E402
+from pacs_reconcile import reconcile  # noqa: E402
 
 ORIG = open(os.path.join(HERE, 'pacs.yaml'), encoding='utf-8').read().replace('\r\n', '\n')
 failed = []
@@ -29,6 +30,16 @@ CASES = {
     'a roster carrying citizenship': ('  fields: [dod_id, display_name, team, areas]', '  fields: [dod_id, display_name, team, areas, citizenship]'),
     'a roster without the anchor': ('  fields: [dod_id, display_name, team, areas]', '  fields: [display_name, team, areas]'),
     'an absence that keeps the areas': ('  absent_means: remove\n', '  absent_means: keep\n'),
+    # ID-1.10.2 to ID-1.10.4.
+    'a removal slower than the account disable': ('  removal_within_hours: 4\n', '  removal_within_hours: 48\n'),
+    'a removal sent by a playbook that does not send it': ('  sent_by: sync-personnel.yml\n', '  sent_by: enroll-person.yml\n'),
+    'badge events from a source that does not exist': ('  source: badge-events\n', '  source: badge-feed\n'),
+    'badge events without the direction': ('  fields: [time, dod_id, site, area, reader, direction, result]\n', '  fields: [time, dod_id, site, area, reader, result]\n'),
+    'a console whose detection does not exist': ('detection: Station sign-in with no badge-in at that site }', 'detection: Station sign-in with no badge }'),
+    'a console area the detection does not compare': ('areas: [dc-tier0], detection:', 'areas: [dc-floor], detection:'),
+    'an uncorrelated site with no reason': ('  not_correlated:\n    - { site: alternate-site, reason:', '  not_correlated:\n    - { site: alternate-site, why:'),
+    'a reconciliation finding kind the script never raises': ('    extra-area: The badge holds', '    stale-area: The badge holds'),
+    'a reconciliation finding left open past its limit': ('reconciliations: []', 'reconciliations:\n  - { id: PR-2001-1, date: 2001-01-02, sites: [os1], findings: [{ dod_id: "1000000009", kind: no-identity, request: KSD-1 }] }'),
 }
 with tempfile.TemporaryDirectory() as tmp:
     path = os.path.join(tmp, 'pacs.yaml')
@@ -64,6 +75,28 @@ sites = by_site(rows)
 expect('each site roster holds only its own areas', [r['areas'] for r in sites['alternate-site']] == ['alt-cage'])
 expect('the data center roster leaves out operators', [r['dod_id'] for r in sites['datacenter']] == ['1000000002'])
 expect('a roster file carries only the allowed fields', to_csv(sites['os1']).splitlines()[0] == 'dod_id,display_name,team,areas')
+
+# ID-1.10.4. The reconciliation, on the same accounts as the roster cases.
+accts = [
+    acct('ana.vale', '1000000001', bundles=['uas-operator']),
+    acct('gone.person', '1000000003', bundles=['uas-operator'], enabled=False),
+    acct('analyst.one', '1000000005', team='Mission Team 1', bundles=['imagery-analyst']),
+    acct('owen.pritchard', '1000000002', team='Platform Team', bundles=['platform-operator']),
+]
+out = reconcile(accts, {
+    'os1': [{'dod_id': '1000000001', 'areas': ['os1-stations'], 'card_status': 'active'},
+            {'dod_id': '1000000003', 'areas': ['os1-stations'], 'card_status': 'active'},
+            {'dod_id': '1000000009', 'areas': ['os1-launch'], 'card_status': 'active'},
+            {'dod_id': '1000000008', 'areas': ['os1-launch'], 'card_status': 'revoked'}],
+    'datacenter': [{'dod_id': '1000000002', 'areas': ['dc-floor', 'dc-tier0'], 'card_status': 'active'}],
+})
+kinds = {(f['site'], f['dod_id']): f['kind'] for f in out['findings']}
+expect('a badge no account holds is a no-identity finding', kinds.get(('os1', '1000000009')) == 'no-identity')
+expect('a disabled person still badged is not-authorized', kinds.get(('os1', '1000000003')) == 'not-authorized')
+expect('a Tier 0 area beyond the roster row is an extra-area finding', kinds.get(('datacenter', '1000000002')) == 'extra-area')
+expect('a revoked card is skipped', ('os1', '1000000008') not in kinds)
+expect('a roster area missing from a badge is pending, not a finding',
+       {'site': 'os1', 'dod_id': '1000000001', 'areas': ['os1-launch']} in out['pending'] and ('os1', '1000000001') not in kinds)
 
 if failed:
     sys.exit(f'{len(failed)} physical access cases failed')

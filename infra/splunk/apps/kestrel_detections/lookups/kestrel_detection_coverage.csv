@@ -1,0 +1,71 @@
+technique,framework,status,basis,detections,validated_by,gap,gap_owner,gap_closure,gap_due
+T1005,ATT&CK,partial,asserted,defender-endpoint,,,,,
+T1040,ATT&CK,partial,asserted,defender-endpoint,,,,,
+T1059,ATT&CK,covered,asserted,defender-endpoint; Container runtime threat,,,,,
+T1068,ATT&CK,partial,asserted,defender-endpoint; Exploit protection stopped a process,,,,,
+T1070,ATT&CK,covered,asserted,"Host audit log cleared; Change to a log store's retention, deletion, or export; Vault protection or logging changed; GitLab audit stream changed or silent",,,,,
+T1078,ATT&CK,covered,asserted,entra-id-protection; defender-identity; Tier 0 account used outside a privileged access workstation; Secret read from outside KESTREL's networks,,,,,
+T1078.004,ATT&CK,covered,asserted,entra-id-protection; defender-resource-manager; Cloud resource changed by a person,,,,,
+T1083,ATT&CK,partial,asserted,defender-endpoint,,,,,
+T1133,ATT&CK,covered,asserted,Vendor sign-in outside the vendor desktop; Administrative session off the management path; Repeated failed virtual desktop connections,,,,,
+T1189,ATT&CK,partial,asserted,Network or web protection blocked a connection; Host resolved a blocked domain,,,,,
+T1190,ATT&CK,covered,asserted,Malformed or smuggled requests at the edge; Serious intrusion signature at a KESTREL firewall; API calls refused by schema validation,,,,,
+T1195.001,ATT&CK,partial,asserted,Malware quarantined by the pipeline,,,,,
+T1195.002,ATT&CK,partial,asserted,Release bundle failed integrity verification; Workload deployed with an image outside Artifactory,,,,,
+T1210,ATT&CK,partial,asserted,defender-identity; Serious intrusion signature at a KESTREL firewall; Traffic admitted by a rule outside the segmentation baseline,,,,,
+T1213,ATT&CK,covered,asserted,Bulk read from a data lake zone; Defender alert on a data service; Bulk clone of ML source repositories,,,,,
+T1498,ATT&CK,covered,asserted,Flood from outside at the hub firewalls; Application flood ceiling reached at the edge,,,,,
+T1499,ATT&CK,partial,asserted,Application flood ceiling reached at the edge; API caller throttled or over quota repeatedly,,,,,
+T1530,ATT&CK,covered,asserted,defender-data-services; Large blob download by one identity,,,,,
+T1550.001,ATT&CK,partial,asserted,entra-id-protection; Application consent granted,,,,,
+T1552,ATT&CK,covered,asserted,"Secret found on a machine or in storage; Secret exposed in a job log, ticket, or page; Secret found in a container image",,,,,
+T1552.001,ATT&CK,covered,asserted,Secret found on a machine or in storage; Secret push protection skipped,,,,,
+T1552.004,ATT&CK,partial,asserted,"Secret found in a container image; Key backup, restore, or release attempted",,,,,
+T1552.005,ATT&CK,uncovered,asserted,,,GAP-01,"Security Team, with the Platform Team",telemetry-source,2029-09-30
+T1555,ATT&CK,covered,asserted,defender-key-vault; Many secrets read by one identity; Secret read by an identity with no grant,,,,,
+T1557,ATT&CK,partial,asserted,defender-identity; Datalink frame failed authentication or was refused as a replay; TLS session below the CNSA baseline,,,,,
+T1562,ATT&CK,covered,asserted,Endpoint agent tampering attempt; Threat logs stopped from a firewall; Log source gone silent; Threat Defense feeds stopped updating,,,,,
+T1595.002,ATT&CK,covered,asserted,Automation tool reached a KESTREL application; Serious intrusion signature at a KESTREL firewall,,,,,
+T1609,ATT&CK,partial,asserted,defender-containers,,,,,
+T1610,ATT&CK,covered,asserted,Workload deployed with an image outside Artifactory; Workload running an image from an untrusted registry; Running image from the platform repository with no push record,,,,,
+T1611,ATT&CK,partial,asserted,defender-containers,,,,,
+AML.T0010,ATLAS,partial,asserted,"Model refused at intake, promotion, or the base gate; Hosted model deployment changed outside the pipeline",,,,,
+AML.T0011.000,ATLAS,partial,asserted,"Model refused at intake, promotion, or the base gate",,,,,
+AML.T0012,ATLAS,partial,asserted,entra-id-protection; Training job submitted with no person behind it,,,,,
+AML.T0015,ATLAS,uncovered,asserted,,,GAP-05,"Security Team, with the ML Team",custom-rule,2029-09-30
+AML.T0018.000,ATLAS,partial,asserted,Hosted model deployment changed outside the pipeline; Training job differs from its signed definition,,,,,
+AML.T0020,ATLAS,partial,asserted,Training corpus held by the poisoning screen; Training snapshot refused with samples held,,,,,
+AML.T0024,ATLAS,partial,asserted,AI gateway caller exhausting its limits for an hour,,,,,
+AML.T0024.002,ATLAS,partial,asserted,AI gateway caller exhausting its limits for an hour,,,,,
+AML.T0025,ATLAS,partial,asserted,Training cluster sent a corpus-sized transfer; Training cluster tried a destination outside its allow-list; Large blob download by one identity,,,,,
+AML.T0036,ATLAS,partial,asserted,Bulk read from a data lake zone; Data lake zone reached by a new identity or segment,,,,,
+AML.T0037,ATLAS,uncovered,asserted,,,GAP-04,"Security Team, with the ML Team",custom-rule,2029-09-30
+AML.T0040,ATLAS,partial,asserted,AI gateway calls from unadmitted principals or a team throttled across principals,,,,,
+AML.T0043,ATLAS,uncovered,asserted,,,GAP-05,"Security Team, with the ML Team",custom-rule,2029-09-30
+AML.T0043.004,ATLAS,partial,asserted,Training corpus held by the poisoning screen,,,,,
+AML.T0049,ATLAS,partial,asserted,Malformed or smuggled requests at the edge; Serious intrusion signature at a KESTREL firewall,,,,,
+AML.T0051.000,ATLAS,uncovered,asserted,,,GAP-03,"Security Team, with the ML Team",new-product,2029-12-31
+AML.T0051.001,ATLAS,uncovered,asserted,,,GAP-03,"Security Team, with the ML Team",new-product,2029-12-31
+AML.T0051.002,ATLAS,uncovered,asserted,,,GAP-04,"Security Team, with the ML Team",custom-rule,2029-09-30
+AML.T0053,ATLAS,uncovered,asserted,,,GAP-04,"Security Team, with the ML Team",custom-rule,2029-09-30
+AML.T0054,ATLAS,uncovered,asserted,,,GAP-03,"Security Team, with the ML Team",new-product,2029-12-31
+AML.T0056,ATLAS,uncovered,asserted,,,GAP-02,"Security Team, with the ML Team",custom-rule,2029-09-30
+AML.T0057,ATLAS,uncovered,asserted,,,GAP-03,"Security Team, with the ML Team",new-product,2029-12-31
+AML.T0059,ATLAS,partial,asserted,Training corpus held by the poisoning screen,,,,,
+AML.T0062,ATLAS,uncovered,asserted,,,GAP-02,"Security Team, with the ML Team",custom-rule,2029-09-30
+AML.T0065,ATLAS,uncovered,asserted,,,GAP-02,"Security Team, with the ML Team",custom-rule,2029-09-30
+AML.T0066,ATLAS,uncovered,asserted,,,GAP-04,"Security Team, with the ML Team",custom-rule,2029-09-30
+AML.T0067,ATLAS,uncovered,asserted,,,GAP-04,"Security Team, with the ML Team",custom-rule,2029-09-30
+AML.T0068,ATLAS,uncovered,asserted,,,GAP-02,"Security Team, with the ML Team",custom-rule,2029-09-30
+AML.T0069,ATLAS,uncovered,asserted,,,GAP-02,"Security Team, with the ML Team",custom-rule,2029-09-30
+AML.T0070,ATLAS,uncovered,asserted,,,GAP-06,"Security Team, with the Data Team",custom-rule,2029-09-30
+AML.T0071,ATLAS,uncovered,asserted,,,GAP-06,"Security Team, with the Data Team",custom-rule,2029-09-30
+AML.T0073,ATLAS,uncovered,asserted,,,GAP-04,"Security Team, with the ML Team",custom-rule,2029-09-30
+AML.T0074,ATLAS,uncovered,asserted,,,GAP-04,"Security Team, with the ML Team",custom-rule,2029-09-30
+AML.T0077,ATLAS,uncovered,asserted,,,GAP-05,"Security Team, with the ML Team",custom-rule,2029-09-30
+AML.T0080,ATLAS,uncovered,asserted,,,GAP-04,"Security Team, with the ML Team",custom-rule,2029-09-30
+AML.T0081,ATLAS,partial,asserted,Hosted model deployment changed outside the pipeline,,,,,
+AML.T0092,ATLAS,uncovered,asserted,,,GAP-04,"Security Team, with the ML Team",custom-rule,2029-09-30
+AML.T0093,ATLAS,uncovered,asserted,,,GAP-02,"Security Team, with the ML Team",custom-rule,2029-09-30
+AML.T0094,ATLAS,uncovered,asserted,,,GAP-04,"Security Team, with the ML Team",custom-rule,2029-09-30
+AML.T0126,ATLAS,uncovered,asserted,,,GAP-04,"Security Team, with the ML Team",custom-rule,2029-09-30

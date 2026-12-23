@@ -98,6 +98,8 @@ services:
     held:
       variable: ai_threat_protection
       waits_for: GV-5.12's confirmation that the plan works under the modified abuse monitoring approval, which Microsoft's documentation does not address
+    # The detection gaps this service closes once it is on, in coverage.yaml. DE-1.1.3.
+    closes: [GAP-03]
     source: vault-alerts
     detections: []
     raise_at: all
