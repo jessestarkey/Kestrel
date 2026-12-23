@@ -82,6 +82,7 @@ A clause marked for flow-down goes into every subcontract that touches KESTREL c
 | KC-88 | FIPS 140-3 validation of the delivered tokens | specific | No |
 | KC-89 | Support for the legacy workstation's operating system for the option's term | specific | No |
 | KC-90 | Page content limited to an incident ID and severity | specific | No |
+| KC-91 | Written confirmation, within 30 days of KESTREL's notice, that a retired model deployment, any fine-tuned weights, and any stored data are deleted | specific | Yes |
 
 **NIST SP 800-171 revision.** Contracts carrying DFARS 252.204-7012 hold suppliers to Revision 2. The basis is DFARS Class Deviation 2024-O0013, issued 2024-05-02, which directs contracting officers to use an alternate 252.204-7012 requiring NIST SP 800-171 Revision 2 until the deviation is rescinded. NIST published Revision 3 on 2024-05-14. KESTREL adopts it for a contract only when the deviation is rescinded or the contracting officer authorizes it, and the supply chain lead rechecks the deviation's status at each award and each annual review.
 

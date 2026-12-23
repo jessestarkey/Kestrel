@@ -1,0 +1,71 @@
+# Model decommissioning and disposal. AI-9.8.1 and AI-9.8.3, under AISP Section 8.
+#
+# Three parts. The policy sets, for each asset class a fielded model accumulates and each
+# classification that class can carry, the disposition method from the DMP's method list
+# (tools/dmp/dmp.yaml), the same list Media Protection and the decommissioning procedures
+# carry out, so the AISP and the media procedures cannot disagree. The vendor terms set
+# what KESTREL holds a provider to when it retires a hosted model. The records are the
+# completion record of each decommission, which decommission.py builds and verifies from
+# the model's disposal asset list in the model inventory (infra/inventory/applications.yaml,
+# the disposal field, AI-9.8.2), and which the model registry hygiene report reads.
+# check_disposal.py holds this file to the DMP, the model inventory, the artifact
+# register, the retrieval corpora, the gateway, the contract clause library, and AISP
+# Section 8.
+#
+# A decommission runs on a deliberate decision, recorded as a change under the CMP. The
+# registry's scheduled cleanup (AI-9.7) is separate, and a decommission never shortens a
+# record the DMP or the certification evidence still holds.
+#
+# NOTIONAL: KESTREL is fictional. No model has been fielded, so none has been retired.
+
+# AI-9.8.1. Every KESTREL model asset is CUI, so cui is the class each row applies today.
+# A row also names its method for a classification above CUI, which applies only to a
+# copy the IL6 enclave holds, and which the enclave's owner carries out on its own side.
+policy:
+  - asset: weights
+    where: The registry, its immutable copy, serving node caches, training stores, staging, and each aircraft, as the artifact register lists
+    cui: delete
+    above_cui: The IL6 enclave's owner disposes of its baseline copy under its own procedures, on KESTREL's notice
+    aircraft: The onboard model's content key is zeroized in the aircraft's crypto module, which leaves the sealed package unreadable, and the package is then deleted
+    aircraft_method: zeroize
+  - asset: training data
+    where: The lakeFS snapshots and curated corpora the model's runs name
+    cui: delete
+    kept_while: Any other certified model still traces to the snapshot, as DMP row 7 sets
+  - asset: embeddings
+    where: The vector indexes the model built
+    cui: delete
+  - asset: inference logs
+    where: The gateway, application, and guard records in Splunk and the archive
+    cui: delete
+    kept_while: The DMP's security event log period runs, since the logs are evidence, so a decommission never shortens them
+  - asset: keys
+    where: Each per-version content key and any key the model alone uses
+    cui: zeroize
+    kept_while: A shared key, such as a signing key, serves another model
+  - asset: credentials
+    where: The model's endpoint identities, its gateway API, and each caller's role assignment
+    cui: revoke
+  - asset: sbom
+    where: The AI-BOM referrer, model card, and certification record
+    cui: archive
+    kept_while: The certification evidence must be kept, as DMP row 8 and the AISP set
+
+# AI-9.8.1. What KESTREL holds a provider to when it retires a hosted model deployment.
+vendor:
+  clause: KC-91
+  notice: KESTREL tells the provider in writing which deployment it retires and when, through the contract's administrative contact
+  confirmation: The provider confirms in writing that the deployment, any fine-tuned weights, and any stored data are deleted, within 30 days of the notice
+  retention: KESTREL keeps the confirmation with the completion record for as long as the certification evidence must be
+  # The IL6 enclave's owner is told the same way of any baseline it holds.
+  il6: KESTREL tells the IL6 enclave's owner, through the interconnection agreement's contact, which baseline it retires, and records the owner's acknowledgment
+
+# AI-9.8.3. What a completion record holds. The model owner and the ISSO sign it once the
+# verification shows no asset the disposal list named survives.
+record:
+  fields: [id, model, decision, opened, assets, verification, vendor_confirmation, il6_acknowledgment, signed_by, completed]
+  signers: [model owner, ISSO]
+  verification: [storage scan, key review, identity review]
+  registry_status: retired
+
+records: []

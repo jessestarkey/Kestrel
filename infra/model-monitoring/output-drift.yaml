@@ -1,0 +1,144 @@
+# Output drift monitoring for every fielded model and language model use case. AI-9.1.1,
+# AI-9.1.2, and AI-9.1.3, under AISP Section 7.
+#
+# The same self-hosted Evidently job that watches inputs (input-drift.yaml) summarizes
+# each target's production outputs over a rolling window and compares them with the
+# reference recorded with its certified version: the output class balance, the
+# confidence profile, the rejection rate, and, where ground truth returns, accuracy. It
+# keeps summaries over fixed bins, never outputs themselves. output_drift.py decides each
+# window, counts how many windows in a row each metric has stayed past its limit, and
+# acts. The output-drift job in infra/pipeline/templates/model-monitoring.gitlab-ci.yml
+# fails on any finding, Splunk raises it (infra/splunk/detections/model-monitoring.yaml),
+# and each window's result goes to the app index for the model health dashboard.
+#
+# A first-party model's limits are its model card's drift_limits (tools/ai/model-cards.yaml),
+# which its reviewers approve with the card, so the limits a model is certified against
+# and the ones it is watched against are one value. A language model use case has no card,
+# so its limits are set here, under its certification.
+#
+# NOTIONAL: KESTREL is fictional. No reference exists until each model's first certified
+# version, so no window has been decided.
+
+job:
+  name: output-drift
+  script: infra/model-monitoring/output_drift.py
+  template: infra/pipeline/templates/model-monitoring.gitlab-ci.yml
+  schedule: "50 4 * * *"
+  method: jensenshannon
+  owner: ML Team
+
+# The reference is read from the certification artifacts, never from recent production
+# data, so drift is always measured from what was certified.
+reference:
+  stored_as: An OCI referrer of the certified artifact, media type application/vnd.kestrel.output-reference.v1+json
+  holds: [validation output distribution, confidence histogram, rejection rate, validation accuracy per segment]
+  retention: Summaries only, as histograms over fixed bins, never outputs
+  changes_only_with: [a new certified version]
+
+# Canary and test traffic never counts, as for input drift.
+excluded_traffic: [canary, kestrel-canary, kestrel-ai-test]
+
+defaults:
+  window_days: 1
+  min_samples: 500
+  # Metrics are read per segment, so a shift in one sensor or zone is not averaged away.
+  segment_min_samples: 100
+
+# Each target. limits_from is card for a first-party model, whose limits are the card's,
+# or here for a use case. segments names how the windows are split. ground_truth names
+# where correct answers return, and when, since accuracy alone arrives too late to lead.
+models:
+  onboard-detection:
+    limits_from: card
+    metrics: [class_balance, confidence, rejection_rate, accuracy_drop_points]
+    segments: [payload, sensor_mode]
+    collected: From the onboard detection records each ground control station stages with each recording
+    ground_truth: Analyst corrections on the downlinked recordings, which return in days to weeks
+    switch: none, since the onboard model runs on each aircraft, where Fleet Operations reverts it
+  cloud-detection:
+    limits_from: card
+    metrics: [class_balance, confidence, rejection_rate, accuracy_drop_points]
+    segments: [payload, sensor_mode, zone]
+    collected: From the ML Prod serving endpoint's response summaries
+    ground_truth: Analyst corrections through the feedback endpoints (infra/pipeline/feedback.yaml), which return in days
+  person-detection:
+    limits_from: card
+    metrics: [confidence, rejection_rate, recall_floor]
+    segments: [zone]
+    collected: From each zone's sanitizing pipeline summaries
+    # The person-detection model's misses are what matter, and each zone's reviewers
+    # check a sample of its output for people it missed (training.yaml's person review).
+    ground_truth: The 2 percent sample each zone's Data Team reviewer checks for missed people, after certification
+  AIUC-004:
+    limits_from: here
+    metrics: [refusal_rate, withheld_rate, length]
+    segments: [team]
+    collected: From the analyst assistant's response summaries and the output guard's verdicts at the AI gateway
+    ground_truth: none
+    limits: { refusal_rate: { alert: 0.05, critical: 0.20 }, withheld_rate: { alert: 0.02, critical: 0.10 }, length: { alert: 0.10, critical: 0.30 }, persistence_windows: 3 }
+  AIUC-005:
+    limits_from: here
+    metrics: [refusal_rate, withheld_rate, length]
+    segments: [team]
+    collected: From the mission-planning agent's response summaries and the output guard's verdicts at the AI gateway
+    ground_truth: Operators' approve and reject decisions in the approval queue
+    limits: { refusal_rate: { alert: 0.05, critical: 0.20 }, withheld_rate: { alert: 0.02, critical: 0.10 }, length: { alert: 0.10, critical: 0.30 }, persistence_windows: 3 }
+  AIUC-006:
+    limits_from: here
+    metrics: [refusal_rate, withheld_rate, length]
+    segments: [severity]
+    collected: From the alert triage summaries and the output guard's verdicts at the AI gateway
+    ground_truth: none
+    limits: { refusal_rate: { alert: 0.05, critical: 0.20 }, withheld_rate: { alert: 0.02, critical: 0.10 }, length: { alert: 0.10, critical: 0.30 }, persistence_windows: 3 }
+  AIUC-007:
+    limits_from: here
+    metrics: [refusal_rate, withheld_rate, length]
+    segments: [repository_group]
+    collected: From the coding agent's response summaries and the output guard's verdicts at the AI gateway
+    ground_truth: Merge request acceptance by the reviewing developer
+    limits: { refusal_rate: { alert: 0.05, critical: 0.20 }, withheld_rate: { alert: 0.02, critical: 0.10 }, length: { alert: 0.10, critical: 0.30 }, persistence_windows: 3 }
+
+# AI-9.1.2. What the monitor does, from its own output, with no review meeting between.
+#   alert     a metric past its alert limit for persistence_windows windows in a row
+#             alerts the ML Team and the owning team, and opens a retraining cycle
+#   critical  a metric past its critical limit in any single window does all of that, and
+#             trips the target's kill switch through tools/ai/kill_switch.py, the switch
+#             the canary register names for it. A target with no switch alerts only.
+# A retraining candidate re-enters Certification to Field like any other version, so
+# opening a cycle never fields anything on its own.
+actions:
+  alert: [alert-owners, open-retraining]
+  critical: [alert-owners, open-retraining, kill-switch]
+  retraining:
+    api: GitLab pipeline trigger, POST /api/v4/projects/:id/trigger/pipeline
+    token: CI_JOB_TOKEN
+    projects:
+      onboard-detection: ml/detection-training
+      cloud-detection: ml/detection-training
+      person-detection: ml/person-detection-training
+      AIUC-004: mt1/analyst-assistant
+      AIUC-005: mt2/mission-planning-agent
+      AIUC-006: security/alert-triage
+      AIUC-007: platform/coding-agent
+  kill:
+    tool: tools/ai/kill_switch.py
+    switches_from: infra/model-monitoring/canaries.yaml
+    identity: kestrel-canary
+  # Drift that coincides with an abuse or poisoning finding on the same model is a
+  # security event, routed to the Security Team under runbook AR-06 rather than treated
+  # as an operating change. The correlation runs in Splunk.
+  security_route:
+    runbook: AR-06
+    window_days: 7
+    with: [Production abuse pattern escalated, Input drift finding on a fielded model, Burst of feedback submissions for one model, "One submitter holds a large share of a model's retraining window", New submitters together hold a large share of a retraining window]
+
+# AI-9.1.3. The model health dashboard (infra/splunk/dashboards/model-health.yaml), keyed
+# to model version so no trend line crosses a retraining boundary. Its readers are the
+# model owners, the PMO ISSE, and the government AO's representatives, through one role.
+dashboard:
+  id: kestrel_model_health
+  role: kestrel_model_health
+  readers: [ML Team model owners, Data Team model owner, PMO ISSE Jordan Ellery, The government AO's designated representatives]
+  # Each window's decision, posted to the app index under the logging schema's model
+  # class, which the dashboard reads.
+  record: { class: model, action: output-window }

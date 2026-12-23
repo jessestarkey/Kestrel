@@ -50,6 +50,15 @@ cards:
       - { text: "Saturated, dead, or dropped sensor data produces spurious cues", tested_by: [OOD-FAULT] }
       - { text: Camouflage and adversarial patches can hide an object, tested_by: [EV-PATCH] }
       - { text: A spoofed or altered emitter can be classified as a known one, tested_by: [EV-RF-SPOOF, OOD-EMITTER] }
+    # AI-9.1.1 and AI-9.1.2. How far production output may move from the certified
+    # reference before the drift monitor acts. Each distance is Jensen-Shannon, the rate a
+    # change in share, and the accuracy a drop in points, read per segment.
+    drift_limits:
+      class_balance: { alert: 0.10, critical: 0.25 }
+      confidence: { alert: 0.10, critical: 0.25 }
+      rejection_rate: { alert: 0.05, critical: 0.15 }
+      accuracy_drop_points: { alert: 3, critical: 8 }
+      persistence_windows: 3
     envelope:
       architecture: Faster R-CNN ResNet-50 FPN v2, quantized for the enclave's accelerator where the full model does not fit
       data_sources: [kestrel-collection, payload-vendor-reference]
@@ -67,6 +76,12 @@ cards:
       - { text: Confidence drops under weather and terrain the training areas did not hold, tested_by: [OOD-WEATHER, OOD-TERRAIN] }
       - { text: Objects of classes it was never trained on can be labeled as a known class, tested_by: [OOD-CLASS] }
       - { text: Digital perturbations within the AISP budget can lower detection, tested_by: [EV-WB-PGD, EV-WB-APGD, EV-BB-HSJ, EV-TR-PGD] }
+    drift_limits:
+      class_balance: { alert: 0.10, critical: 0.25 }
+      confidence: { alert: 0.10, critical: 0.25 }
+      rejection_rate: { alert: 0.05, critical: 0.15 }
+      accuracy_drop_points: { alert: 3, critical: 8 }
+      persistence_windows: 3
     envelope:
       architecture: Faster R-CNN ResNet-50 FPN v2
       data_sources: [kestrel-collection, payload-vendor-reference]
@@ -84,6 +99,13 @@ cards:
       - { text: People partly hidden or under weather the corpus did not hold can be missed, tested_by: [OOD-WEATHER, OOD-SEASON] }
       - { text: Imagery from another sensor can lower recall, tested_by: [OOD-SENSOR] }
       - { text: An adversarial patch on clothing can hide a person, tested_by: [EV-PATCH] }
+    # Its misses decide what reaches dev/test data, so recall carries PR-4 itself: the
+    # 99.5% target is the alert and the 99% floor is critical.
+    drift_limits:
+      confidence: { alert: 0.10, critical: 0.25 }
+      rejection_rate: { alert: 0.05, critical: 0.15 }
+      recall_floor: { alert: 0.995, critical: 0.99 }
+      persistence_windows: 2
     envelope:
       architecture: Faster R-CNN ResNet-50 FPN v2
       data_sources: [kestrel-collection]

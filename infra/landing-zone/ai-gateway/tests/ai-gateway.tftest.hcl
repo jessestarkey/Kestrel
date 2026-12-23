@@ -171,3 +171,37 @@ run "the_detection_api_responds_to_extraction_on_its_own" {
     error_message = "Extraction scoring applies only to models KESTREL owns."
   }
 }
+
+run "generative_responses_pass_the_output_guard_and_fail_closed" {
+  command = plan
+
+  assert {
+    condition     = alltrue([for k in ["ai-foundation-chat", "ai-embedding"] : strcontains(azurerm_api_management_api_policy.model[k].xml_content, "/v1/output") && strcontains(azurerm_api_management_api_policy.model[k].xml_content, "guard-unavailable")])
+    error_message = "Each generative API sends its responses to the output guard, and withholds when the guard does not answer (AI-8.6.1 and AI-8.6.2)."
+  }
+  assert {
+    condition     = strcontains(azurerm_api_management_api_policy.model["ai-foundation-chat"].xml_content, "set-status code=\"502\" reason=\"Output withheld\"") && strcontains(azurerm_api_management_api_policy.model["ai-foundation-chat"].xml_content, "output_withheld")
+    error_message = "A withheld chat response is replaced by the API's safe default."
+  }
+  assert {
+    condition     = !strcontains(azurerm_api_management_api_policy.model["ai-detection-inference"].xml_content, "/v1/output")
+    error_message = "The detection API's outputs are checked by its transformer, not the guard."
+  }
+  assert {
+    condition     = strcontains(azurerm_api_management_api_policy.model["ai-foundation-chat"].xml_content, "Personal information screening is unavailable") && strcontains(azurerm_api_management_api_policy.model["ai-foundation-chat"].xml_content, "llm-assistant,planning-agent,coding-agent")
+    error_message = "The chat API screens the principals whose inputs carry typed text, and refuses when the screen does not answer (AI-8.8.1)."
+  }
+}
+
+run "every_response_carries_its_ai_participation_mark" {
+  command = plan
+
+  assert {
+    condition     = alltrue([for k, p in azurerm_api_management_api_policy.model : strcontains(p.xml_content, "X-Kestrel-AI-Participation")])
+    error_message = "Every model API marks its responses with the model, version, and role (AI-8.6.3)."
+  }
+  assert {
+    condition     = strcontains(azurerm_api_management_api_policy.model["ai-foundation-chat"].xml_content, "model=gpt-4o; version=") && strcontains(azurerm_api_management_api_policy.model["ai-foundation-chat"].xml_content, "2024-11-20") && strcontains(azurerm_api_management_api_policy.model["ai-detection-inference"].xml_content, "GetValueOrDefault(&quot;X-Kestrel-Model-Version&quot;")
+    error_message = "A hosted model's mark names its pinned version, and a first-party model's comes from its transformer's version header."
+  }
+}

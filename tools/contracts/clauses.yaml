@@ -320,3 +320,11 @@ clauses:
     set: specific
     flowdown: false
     catalog: page content limited to an incident ID and severity
+  # AI-9.8.1. The model provider's side of a hosted model's retirement, under AISP
+  # Section 8. It is added to the Azure Government contract by a modification the provider
+  # accepts (evidence/AI-9.8.1/delivery-deletion-terms.md).
+  KC-91:
+    title: Written confirmation, within 30 days of KESTREL's notice, that a retired model deployment, any fine-tuned weights, and any stored data are deleted
+    set: specific
+    flowdown: true
+    catalog: model deletion confirmation

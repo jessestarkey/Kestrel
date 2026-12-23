@@ -367,6 +367,17 @@ models:
     use_cases: [AIUC-001]
     opened: 2027-12-16
     versions: []
+    # AI-9.8.2. What a decommission of this model must reach, reviewed at each annual
+    # registry review so it is complete before a decommission event (AISP Section 8).
+    disposal:
+      weights: [registry-filestore, registry-immutable-copy, training-workspace, training-zone, federated-updates, edge-staging, aircraft]
+      datasets: The lakeFS snapshots each certified version's run record names, in the ML training zone
+      embeddings: []
+      credentials: [The onboard model content keys the nShield HSMs wrap, one per certified version (infra/crypto/onboard-models.yaml)]
+      logs: [The onboard detection records the ground control stations stage, kept as security event logs]
+      sbom: The AI-BOM referrer of each certified artifact in the model registry
+      il6_baseline: false
+      reviewed: DATE-PENDING
   cloud-detection:
     assets: KMOD-002
     origin: first-party
@@ -385,6 +396,15 @@ models:
     use_cases: [AIUC-002]
     opened: 2027-12-16
     versions: []
+    disposal:
+      weights: [registry-filestore, registry-immutable-copy, ml-prod-serving-nodes, prod-spoke-nodes, training-workspace, training-zone, il6-baseline-staging]
+      datasets: The lakeFS snapshots each certified version's run record names, in the ML training zone
+      embeddings: []
+      credentials: [The predictor's workload identity in ML Prod, the ai-detection-inference API and its kill switch in the AI gateway]
+      logs: [ai-gateway, application-records]
+      sbom: The AI-BOM referrer of each certified artifact in the model registry
+      il6_baseline: true
+      reviewed: DATE-PENDING
   person-detection:
     assets: KMOD-003
     origin: first-party
@@ -403,6 +423,15 @@ models:
     use_cases: [AIUC-003]
     opened: 2027-12-16
     versions: []
+    disposal:
+      weights: [registry-filestore, registry-immutable-copy, training-workspace, training-zone, sanitizing-hosts]
+      datasets: The lakeFS snapshots each certified version's run record names, in the ML training zone
+      embeddings: []
+      credentials: [Each zone's sanitizing pipeline identity that loads the model]
+      logs: [application-records]
+      sbom: The AI-BOM referrer of each certified artifact in the model registry
+      il6_baseline: false
+      reviewed: DATE-PENDING
   # GV-4.6.3. Vendor-hosted models, registered once Vendor AI/ML Risk Tiering recorded
   # their supplier's tier. Each links to its tier in tools/ai/vendor-risk.yaml and its data
   # governance terms in tools/ai/vendor-apis.yaml rather than restating them. version is
@@ -434,6 +463,16 @@ models:
     terms: azure-openai
     opened: 2028-12-30
     versions: []
+    disposal:
+      weights: []
+      datasets: []
+      embeddings: []
+      credentials: [The gpt-4o-ml-prod deployment, the ai-foundation-chat API and its kill switch in the AI gateway, and each caller's role assignment on the deployment]
+      logs: [ai-gateway, application-records, guard-traces]
+      sbom: The deployment's entry in the vendor API register
+      il6_baseline: false
+      vendor_confirmation: KC-91
+      reviewed: DATE-PENDING
   embedding:
     assets: KMOD-005
     origin: third-party
@@ -459,6 +498,16 @@ models:
     terms: azure-openai
     opened: 2028-12-30
     versions: []
+    disposal:
+      weights: []
+      datasets: []
+      embeddings: [report-index]
+      credentials: [The embedding-ml-prod deployment, the ai-embedding API and its kill switch in the AI gateway, and each caller's role assignment on the deployment]
+      logs: [ai-gateway, application-records]
+      sbom: The deployment's entry in the vendor API register
+      il6_baseline: false
+      vendor_confirmation: KC-91
+      reviewed: DATE-PENDING
 
 # Models the use case register names that the program does not build, while each waits
 # for GV-4.6.3 to register it. None waits today.

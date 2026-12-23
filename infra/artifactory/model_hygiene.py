@@ -22,6 +22,8 @@ says. A version no reference holds is deleted once it is older than its family's
 with Cosign's tags for its digest, and its lineage record is marked removed. The report
 lists, per family, what the registry holds, what is held past its window and why, any
 family below the minimum rollback depth, and what the period removed beside what remains.
+It also lists any manifest left for a model whose decommission completed, from the
+completion records in tools/ai/disposal.yaml (AI-9.8.3), which fails the report.
 
   python model_hygiene.py --items aql.json --records applications.yaml --loaded loaded.json
          --plan plan.json [--report report.md --deleted deleted.json] [--as-of DATE]
@@ -113,7 +115,15 @@ def lineage_marks(deletions, today):
             for d in deletions if d['class'] == 'version']
 
 
-def report(items, held, short, deleted, r, today):
+def decommissioned(items, completions):
+    """Each manifest still in the registry for a model whose decommission completed, from
+    the completion records in tools/ai/disposal.yaml (AI-9.8.3). Any is a survivor the
+    decommission's verification missed."""
+    done = {c['model'] for c in completions or [] if c.get('completed')}
+    return [it for it in items if it['family'] in done]
+
+
+def report(items, held, short, deleted, r, today, survivors=None):
     lines = [f'# Model registry retention report, {today}', '',
              f"{sum(1 for i in items if not COSIGN.match(i['path'].rsplit('/', 1)[-1]))} model versions in {r['repository']}, "
              f'{len(held)} held past their window, {len(deleted)} removed this period.', '',
@@ -128,7 +138,9 @@ def report(items, held, short, deleted, r, today):
     lines += [f'- {k}: {n} prior certified version in the registry' for k, n in short] or ['None.']
     lines += ['', '## Removed this period', '']
     lines += [f"- {d['path']}" for d in deleted] or ['None.']
-    return '\n'.join(lines) + '\n', bool(short)
+    lines += ['', '## Left behind by a completed decommission', '']
+    lines += [f"- {i['path']}" for i in survivors or []] or ['None.']
+    return '\n'.join(lines) + '\n', bool(short) or bool(survivors)
 
 
 def main(argv):
@@ -147,7 +159,8 @@ def main(argv):
     print(f'{len(deletions)} manifests planned for deletion, {len(held)} held past their window by a reference')
     if '--report' in o:
         deleted = json.load(open(o['--deleted'], encoding='utf-8')) if o.get('--deleted') else []
-        text, departs = report(items, held, short, deleted, r, today)
+        completions = yaml.safe_load(open(os.path.join(os.path.dirname(os.path.dirname(HERE)), 'tools', 'ai', 'disposal.yaml'), encoding='utf-8'))['records']
+        text, departs = report(items, held, short, deleted, r, today, decommissioned(items, completions))
         open(o['--report'], 'w', encoding='utf-8').write(text)
         sys.exit(1 if departs else 0)
 

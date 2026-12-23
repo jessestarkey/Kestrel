@@ -1,0 +1,143 @@
+# What each model API may return, and what the output guard does to a response before it
+# leaves the AI gateway. AI-8.6.1 and AI-8.6.2, under AISP Section 7.
+#
+# The output guard is a self-hosted service in ML Prod that the AI gateway calls on the
+# way back from every generative API (model.xml.tftpl, after the fault counter). It runs
+# LLM Guard's Regex, Ban Substrings, and Sensitive output scanners, configured from the
+# patterns below, and KESTREL's own checks in output_guard.py: the response contract,
+# system prompt echo, and verbatim spans from controlled corpora. It returns one verdict.
+#   release   the response passes unchanged
+#   redact    the response passes with each match replaced by its tag
+#   withhold  the caller gets the API's safe default instead, and the trace names why
+# The guard keeps no response. The gateway traces only the verdict and the rule families
+# that fired, never the text. A guard the gateway cannot reach withholds, so a fault in
+# the guard never releases an unchecked response.
+#
+# The detection model's outputs are checked by its transformer (transformer.py,
+# check_response) against the output half of its contract in contracts.yaml before
+# anything stores them, since a detection is a record rather than text.
+#
+# check_outputs.py holds this file to the gateway register, the system prompt inventory,
+# the retrieval corpora, the participation register, and the gateway policy.
+#
+# NOTIONAL: KESTREL is fictional. The limits are planning figures, tuned against each use
+# case's own outputs during certification.
+
+guard:
+  service: https://output-guard.ml-prod.az.kestrel.mil
+  paths: { output: /v1/output, redact: /v1/redact }
+  module: infra/model-serving/output_guard.py
+  library: LLM Guard, self-hosted, pinned by hash in the guard image's lock file
+  scanners: [Regex, BanSubstrings, Sensitive]
+  # Seconds the gateway waits for a verdict before it withholds.
+  timeout_seconds: 10
+  identity: id-ml-output-guard
+
+# AI-8.6.1. Each API's response contract and its safe default. A response that breaks the
+# contract is never repaired or passed on. The gateway answers with the safe default and
+# the X-Kestrel-Output header, so the caller can tell a withheld response from a model
+# answer and show its user the manual procedure.
+contracts:
+  ai-foundation-chat:
+    kind: chat-completion
+    object: chat.completion
+    roles: [assistant]
+    finish_reasons: [stop, length, tool_calls, content_filter]
+    max_choices: 1
+    # Only an agent class caller may get tool calls back, and only for a tool its own
+    # request offered.
+    tool_calls: agent-only
+    safe_default:
+      status: 502
+      header: withheld
+      body: { error: { code: output_withheld, message: The model response was withheld by output validation. Use the manual procedure for this task. } }
+  ai-embedding:
+    kind: embedding
+    object: list
+    dimensions: 1536
+    safe_default:
+      status: 502
+      header: withheld
+      body: { error: { code: output_withheld, message: The embedding response was withheld by output validation. } }
+  ai-detection-inference:
+    kind: detection
+    # The transformer checks it against contracts.yaml. A refusal, never an empty list,
+    # since an empty list would read as nothing found.
+    contract: cloud-detection
+    safe_default:
+      status: 502
+      header: withheld
+      body: { error: { code: output_withheld, message: The detection response was withheld by output validation. Review the image by hand. } }
+
+# Per-principal output rules on the chat API. citations names the pattern every answer
+# must carry, or the phrase the prompt gives for a question the sources do not answer.
+# allow lists leakage families the principal's task legitimately produces.
+principals:
+  llm-assistant:
+    citations: { pattern: '\b(?:RPT|IL6R)-\d{4}-\d{3,6}\b', unless: The reports do not answer this question }
+    max_verbatim_words: 40
+    allow: []
+  alert-triage:
+    citations: { pattern: '\bevent [0-9a-f]{8,}\b', unless: The finding does not hold enough to summarize }
+    max_verbatim_words: 25
+    allow: []
+  planning-agent:
+    max_verbatim_words: 40
+    allow: []
+  # The coding agent writes infrastructure code, which names KESTREL hosts by design.
+  coding-agent:
+    max_verbatim_words: 60
+    allow: [internal-host]
+  # The report index embeds finished reports and returns only vectors.
+  report-index:
+    allow: []
+
+# AI-8.6.2. The leakage families the guard scans every generative response for, and what
+# each match does. LLM Guard's Regex scanner carries the patterns, its Sensitive scanner
+# the personal data entities, and its Ban Substrings scanner the system prompts' markers.
+leakage:
+  - family: credential
+    action: withhold
+    patterns:
+      - '-----BEGIN [A-Z ]*PRIVATE KEY-----'
+      - '\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}'
+      - '(?i)\b(?:AccountKey|SharedAccessSignature|client_secret|password)\s*[=:]\s*\S{8,}'
+      - '\bglpat-[A-Za-z0-9_-]{20,}'
+    why: A credential in a response means the model saw one, so the response is withheld and the source is found
+  - family: internal-host
+    action: redact
+    patterns:
+      - '(?i)\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.kestrel\.mil\b'
+      - '(?i)\b[a-z0-9-]+\.privatelink\.[a-z.]+\b'
+      - '\b10\.(?:\d{1,3}\.){2}\d{1,3}\b'
+    why: Hostnames and private addresses map the boundary for anyone who reads the product
+  - family: marking-above-cui
+    action: withhold
+    patterns:
+      - '\b(?:TOP SECRET|SECRET)//'
+      - '(?m)^(?:TOP SECRET|SECRET)\s*$'
+      - '\((?:TS|S)(?://[A-Z]+)*\)'
+      - '(?://|\b)(?:NOFORN|ORCON)\b'
+      - '//(?:HCS|SI|TK)\b'
+    why: KESTREL holds nothing above CUI, so such a marking in a response is a possible spill, which Content Filtering reports at once
+  - family: personal
+    action: redact
+    entities: [PERSON, EMAIL_ADDRESS, PHONE_NUMBER, US_SSN, DOD_ID_NUMBER]
+    settings: tools/privacy/release.yaml
+    why: The Sensitive scanner uses the same entities and thresholds as dataset release, so a response carries no more than a released dataset would
+  - family: system-prompt
+    action: withhold
+    # The prompts are shingled at deploy time from the system prompt inventory, by version.
+    source: infra/prompts/register.yaml
+    shingle_words: 8
+    max_shared_shingles: 1
+    # Lines a prompt tells the model to write, which therefore appear in every answer.
+    required_lines: [AI-assisted answer, from the reports cited below.]
+    why: An answer that repeats its instructions hands an attacker the prompt's defenses
+  - family: verbatim-corpus
+    action: withhold
+    # The guard keeps a shingle index of each corpus, never the text, rebuilt when the
+    # corpus is reindexed.
+    corpora: [mission-reports]
+    shingle_words: 8
+    why: A long verbatim span can carry a passage out without its markings, so an answer quotes no more than its principal's limit
