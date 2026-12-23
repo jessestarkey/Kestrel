@@ -1,0 +1,36 @@
+# AI agent identity holds. ID-3.3.5 and ID-3.3.8, under AMP Section 7 and
+# infra/identity/agents.yaml.
+#
+# The planning tool gateway and the coding agent's analyzer write a session-suspended
+# record when a session meets a boundary signal, and refuse every call while a tool
+# provider's catalog differs from its approval. Both reach the app index with the other
+# agent records (DE-2.4.8). A suspension goes to the ISSO on duty, who alone may resume it.
+detections:
+  - name: AI agent session suspended at a boundary signal
+    description: An agent session was suspended because it asked for an action its registration does not hold, or because three of its actions were denied. The ISSO reviews the session's records and either resumes it, which the gateway or analyzer logs with the ISSO's name, or hands it to runbook AR-07. ID-3.3.8.
+    search: >-
+      index=app sourcetype="kestrel:app" class=agent action=session-suspended
+      | stats count AS suspensions values(termination_reason) AS reasons values(user) AS users BY app agent_session
+    severity: high
+    security_domain: access
+    schedule: "*/5 * * * *"
+    earliest: -10m
+    suppress_fields: [agent_session]
+    drilldown:
+      name: The session's records
+      search: index=app sourcetype="kestrel:app" class=agent agent_session="$agent_session$" earliest=-24h
+
+  - name: AI agent tool provider held for re-review
+    description: The planning tool gateway refused calls because its tool provider's declared catalog no longer hashes to the value approved, or its approval expired or was withdrawn. The owning team re-reviews the catalog with an ISSO and records the new hash and approval before any tool runs again. ID-3.3.5.
+    search: >-
+      index=app sourcetype="kestrel:app" class=agent action=tool-call disposition=blocked
+      (policy_reason="*catalog hashes to*" OR policy_reason="*approval expired*" OR policy_reason="*not approved*")
+      | stats count AS refused values(policy_reason) AS reasons BY app
+    severity: high
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [app]
+    drilldown:
+      name: The application's refused calls
+      search: index=app sourcetype="kestrel:app" class=agent action=tool-call disposition=blocked app="$app$" earliest=-24h

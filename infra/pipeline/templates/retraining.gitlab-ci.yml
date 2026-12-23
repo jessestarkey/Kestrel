@@ -1,5 +1,5 @@
 # The retraining pipeline's own jobs, for every training repository whose model is
-# fielded. AI-7.1.1, AI-7.1.2, AI-7.3.1, AI-9.3.1, and AI-9.3.2, under
+# fielded. AI-7.1.1, AI-7.1.2, AI-7.2.1, AI-7.2.2, AI-7.3.1, AI-9.3.1, and AI-9.3.2, under
 # infra/pipeline/retraining.yaml. A repository includes it beside training.gitlab-ci.yml.
 #
 #   retraining-scan       monthly, every component the cycle depends on assessed, and each
@@ -8,6 +8,8 @@
 #   retraining-integrity  weekly and at each cycle's start, the fielded pipeline compared
 #                         with its version of record, suspending the next cycle on an
 #                         unaccounted difference
+#   retraining-validate   each window's records validated against their model version's schema
+#   retraining-screen     the admitted set screened against the model's training profile
 #   .evaluate             a candidate evaluated on the evaluation cluster, after the gate
 #
 # They run on the ML Team's runner. The schedules set RETRAINING_SCAN, RETRAINING_PATCH, or
@@ -110,6 +112,48 @@ retraining-integrity:
   artifacts:
     when: always
     paths: [differences.json, live.json]
+    expire_in: 1 year
+
+# AI-7.2.1 and AI-7.2.2. At the close of each retraining window, the window's records are
+# validated against the schema of the model version they correct, and the admitted set is
+# screened against that model's training profile. A held record is marked in the snapshot
+# listing by poison_screen.py mark, so the snapshot job refuses the cycle's snapshot until
+# the quarantine's adjudicator decides each one. Rejections and holds fail the job.
+retraining-validate:
+  stage: .pre
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [ml]
+  # A rejected record is the control working, so rejections do not stop the screen.
+  allow_failure:
+    exit_codes: [1]
+  rules:
+    - if: $RETRAINING_CYCLE == "true"
+  script:
+    - test -n "$RETRAINING_SCHEMA" && test -r window/records.json
+    - python3 infra/pipeline/scripts/retraining_validate.py "$RETRAINING_SCHEMA" window/records.json ${MODEL_MANIFEST:+"$MODEL_MANIFEST"} --out validated.json
+  artifacts:
+    when: always
+    paths: [validated.json]
+    expire_in: 1 year
+
+retraining-screen:
+  stage: .pre
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [ml]
+  needs: [retraining-validate]
+  rules:
+    - if: $RETRAINING_CYCLE == "true"
+  script:
+    - test -r window/profile.json && test -r window/issues.json && test -r window/listing.json
+    - >-
+      jq '{id: .schema, model: .admitted[0].model, model_version: .model_version, records: .admitted}'
+      validated.json > set.json
+    - python3 infra/pipeline/scripts/retraining_screen.py window/profile.json set.json window/issues.json --out screen.json || held=1
+    - python3 infra/catalog/poison_screen.py mark window/listing.json screen.json window/adjudications.json listing.json || held=1
+    - test -z "$held"
+  artifacts:
+    when: always
+    paths: [screen.json, listing.json]
     expire_in: 1 year
 
 # AI-7.3.1. The evaluation job runs on its own cluster under the evaluation identity, from

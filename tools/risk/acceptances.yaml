@@ -238,3 +238,64 @@ acceptances:
     reviews: []
     extensions: []
     reopened: null
+
+  # ID-3.3.9. The two agents whose scopes hold untrusted input, sensitive data, and
+  # outbound or state-changing reach together, taken to the government AO by the capability
+  # composition review in infra/identity/agents.yaml.
+  - id: ACC-2029-001
+    request: RACC-7
+    source:
+      kind: Other
+      ref: ID-3.3.9 capability composition review, planning-agent
+      finding: "decision: ao-acceptance"
+      file: infra/identity/agents.yaml
+    risk: A report an adversary shaped could steer the mission-planning agent's draft toward an unintended area or route, since the agent reads untrusted reports, holds CUI, and drafts plans that can task an aircraft.
+    owner: Mission Team 2
+    blocks: Mission Team 2
+    ccsd_rows: [5, 6]
+    likelihood: 1
+    impact: 4
+    rating: Low
+    scored_by: Marcus Oyelaran
+    compensating:
+      - The plan release gate lets only a UAS operator other than the drafter approve a plan, by smart card, and never the agent's identity
+      - The planning tool gateway refuses any action outside the operator's task, and any draft citing an area or request the session never read
+      - Every tool call is signed by the gateway and verified where it executes, and the session ends at 30 minutes
+    ends_when: The deterministic route check against the approved areas and airspace is built, which the review lists as a condition, and the acceptance is then re-scored.
+    requested: DATE-PENDING
+    granted_by: AO
+    decided: null
+    expires: null
+    status: requested
+    reviews: []
+    extensions: []
+    reopened: null
+
+  - id: ACC-2029-002
+    request: RACC-8
+    source:
+      kind: Other
+      ref: ID-3.3.9 capability composition review, coding-agent
+      finding: "decision: ao-acceptance"
+      file: infra/identity/agents.yaml
+    risk: Third-party code or issue text could steer the coding agent to push KESTREL source or a weakness out through a merge request, since it reads untrusted text, holds source code, and pushes to GitLab.
+    owner: Platform Team
+    blocks: Platform Team
+    ccsd_rows: [11, 12]
+    likelihood: 2
+    impact: 4
+    rating: Moderate
+    scored_by: Marcus Oyelaran
+    compensating:
+      - The service namespace reaches only the workloads, the private endpoints, and the AI gateway, never the internet
+      - The sandbox holds no credential, and the service performs clone and push for the developer
+      - Nothing the agent pushes merges before a person in the team approves it, and only the protected release runner reaches a prod spoke
+    ends_when: No planned change retires it, since the agent's purpose needs all three legs. Each annual review asks whether a leg can be split.
+    requested: DATE-PENDING
+    granted_by: AO
+    decided: null
+    expires: null
+    status: requested
+    reviews: []
+    extensions: []
+    reopened: null

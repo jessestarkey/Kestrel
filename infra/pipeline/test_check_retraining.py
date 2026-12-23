@@ -1,7 +1,7 @@
 """Prove check_retraining.py passes the real register and rejects each broken copy.
 
 Each case changes one thing in a deep copy of infra/pipeline/retraining.yaml and must fail
-for its own reason. AI-7.1, AI-7.3, and AI-9.3.
+for its own reason. AI-7.1 to AI-7.3, and AI-9.3.
 Run from the repository root: python infra/pipeline/test_check_retraining.py
 """
 import copy, os, sys
@@ -39,6 +39,15 @@ CASES = {
     'a yearly re-attestation': (lambda r: r['evaluation']['attestation'].update(cadence='Periodic (Annual)'), 're-attested quarterly'),
     'no promotion target in the surface': (lambda r: r['integrity']['surface'].remove('promotion target'), 'promotion target'),
     'no check at cycle start': (lambda r: r['integrity'].update(at_cycle_start=False), 'every cycle start'),
+    'records coerced instead of rejected': (lambda r: r['content_validation'].update(on_failure='clip'), 'never coerced'),
+    'a schema with no model version': (lambda r: r['content_validation']['schemas'][0].update(model_version='latest'), 'one model version'),
+    'a feedback format no schema validates': (lambda r: r['content_validation']['schemas'][0]['formats'].remove('il6-correction-v1'), 'which no schema validates'),
+    'a label vocabulary with a repeat': (lambda r: r['content_validation']['schemas'][0]['labels'].append('vessel'), 'without repeats'),
+    'an unknown field type': (lambda r: r['content_validation']['schemas'][0]['fields']['gsd_m'].update(type='float'), 'unknown type'),
+    'a screen looser than the poisoning screen': (lambda r: r['poisoning_screen'].update(max_class_shift=0.3), 'no looser'),
+    'a screen with its own quarantine': (lambda r: r['poisoning_screen'].update(quarantine='infra/pipeline/held.yaml'), 'its quarantine'),
+    'a screen not adjudicated with drift': (lambda r: r['poisoning_screen'].update(adjudicated_with=None), 'AI-9.2.2'),
+    'a monthly screen': (lambda r: r['poisoning_screen'].update(cadence='Periodic (Monthly)'), 'close of each retraining window'),
     'a missing detection file': (lambda r: r['integrity'].update(detections='infra/splunk/detections/none.yaml'), 'does not exist'),
 }
 

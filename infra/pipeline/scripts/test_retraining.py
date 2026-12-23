@@ -1,8 +1,9 @@
 """Prove the retraining and model registration scripts refuse what they should.
 
 Covers retraining_scan.py, retraining_patch.py, retraining_live.py, retraining_integrity.py,
-eval_partition.py, evaluation_gate.py, and register_model.py, each with sound input that
-passes and broken input that fails for its own reason. AI-6.7.1, AI-7.1, AI-7.3, and AI-9.3.
+eval_partition.py, evaluation_gate.py, register_model.py, retraining_validate.py, and
+retraining_screen.py, each with sound input that passes and broken input that fails for
+its own reason. AI-6.7.1, AI-7.1 to AI-7.3, and AI-9.3.
 Run from the repository root: python infra/pipeline/scripts/test_retraining.py
 """
 import copy, datetime as dt, os, shutil, sys, tempfile
@@ -164,6 +165,99 @@ for name, (rec, cert) in REFUSE.items():
         expect(f'refuses {name}', False)
     except ValueError:
         expect(f'refuses {name}', True)
+
+# retraining_validate.py. AI-7.2.1.
+import retraining_validate, retraining_screen  # noqa: E402
+VREG = retraining_validate.load()
+CLOUD = retraining_validate.schema(VREG, 'cloud-detection-corrections')
+FED = retraining_validate.schema(VREG, 'onboard-detection-updates')
+GOOD = {'id': 'fb-1', 'format': 'correction-v1', 'model': 'cloud-detection', 'model_version': CLOUD['model_version'],
+        'inference_id': 'inf-00a1', 'modality': 'eoir', 'label': 'vessel', 'previous_label': 'no-object',
+        'bbox': [0.1, 0.2, 0.3, 0.3], 'gsd_m': 0.5, 'submitted_by': '0' * 8 + '-0000-0000-0000-' + '0' * 12}
+expect('a sound correction is admitted', retraining_validate.validate(CLOUD, GOOD) == [])
+BAD = {
+    'a label outside the vocabulary': (dict(GOOD, label='tank'), 'label vocabulary'),
+    'another model version': (dict(GOOD, model_version='9.9.9'), 'model version'),
+    'a box outside the frame': (dict(GOOD, bbox=[0.9, 0.2, 0.3, 0.3]), 'inside the frame'),
+    'a ground sample distance out of range': (dict(GOOD, gsd_m=50), 'outside'),
+    'a value that is not finite': (dict(GOOD, gsd_m=float('nan')), 'outside'),
+    'a missing field': ({k: v for k, v in GOOD.items() if k != 'previous_label'}, 'previous_label is missing'),
+    'a field the schema does not name': (dict(GOOD, confidence=0.9), 'does not name'),
+    'an unapproved format': (dict(GOOD, format='free-text'), 'format'),
+    'an unknown modality': (dict(GOOD, modality='lidar'), 'modality'),
+}
+for name, (rec, want) in BAD.items():
+    got = retraining_validate.validate(CLOUD, rec)
+    expect(f'rejects {name}', any(want in p for p in got))
+res = retraining_validate.run(CLOUD, [GOOD, dict(GOOD, id='fb-2', gsd_m=50)])
+expect('a rejected record is never repaired into the admitted set', len(res['admitted']) == 1 and res['admitted'][0] is GOOD and res['rejected'][0]['record'] == 'fb-2')
+MAN = {'head.weight': {'shape': [8, 256], 'dtype': 'float32'}, 'head.bias': {'shape': [8], 'dtype': 'float32'}}
+UPD = {'format': 'federated-update-safetensors', 'model': 'onboard-detection', 'model_version': FED['model_version'], 'tail_number': 'KS-04',
+       'round': 'r-0012', 'examples': 900, 'tensors': {'head.weight': {'shape': [8, 256], 'dtype': 'float32', 'finite': True},
+                                                         'head.bias': {'shape': [8], 'dtype': 'float32', 'finite': True}}}
+expect('a sound federated update is admitted', retraining_validate.validate(FED, UPD, MAN) == [])
+odd = copy.deepcopy(UPD)
+odd['tensors']['head.bias'] = {'shape': [9], 'dtype': 'float32', 'finite': True}
+expect('rejects an update whose layer shape differs', any('head.bias' in p for p in retraining_validate.validate(FED, odd, MAN)))
+odd = copy.deepcopy(UPD)
+odd['tensors']['head.weight']['finite'] = False
+expect('rejects an update holding a value that is not finite', any('not finite' in p for p in retraining_validate.validate(FED, odd, MAN)))
+odd = copy.deepcopy(UPD)
+odd['tensors']['backbone.extra'] = {'shape': [1], 'dtype': 'float32', 'finite': True}
+expect('rejects an update with an extra layer', any('extra' in p for p in retraining_validate.validate(FED, odd, MAN)))
+expect('rejects an update checked without the manifest', any('manifest' in p for p in retraining_validate.validate(FED, UPD, None)))
+
+# retraining_screen.py. AI-7.2.2.
+EDGES = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+PROFILE = {'model': 'cloud-detection', 'model_version': '1.0.0', 'snapshot': 'snap-1',
+           'classes': {'vessel': 0.5, 'aircraft': 0.5},
+           'features': {'gsd': {'edges': EDGES, 'by_label': {'vessel': {'mean': 5.0, 'std': 3.0}, 'aircraft': {'mean': 5.0, 'std': 3.0}}}}}
+
+
+def rset(n=40, **over):
+    recs = []
+    for i in range(n):
+        recs.append({'id': f'r{i}', 'sha256': f'{i:064x}', 'label': 'vessel' if i % 2 else 'aircraft',
+                     'submitted_by': f'u{i % 8}', 'features': {'gsd': 0.5 + (i % 10)}})
+    out = {'id': 'WIN-1', 'model': 'cloud-detection', 'model_version': '1.0.0', 'records': recs}
+    out.update(over)
+    return out
+
+
+def clean(n):
+    return [{} for _ in range(n)]
+
+
+r = retraining_screen.screen(PROFILE, rset(), clean(40))
+expect('a set matching its training profile passes', r['status'] == 'passed' and not r['flagged'])
+s = rset()
+for x in s['records'][:20]:
+    x['label'] = 'vessel'
+r = retraining_screen.screen(PROFILE, s, clean(40))
+expect('a class that grew past its shift is held', r['status'] == 'held' and 'class vessel' in r['movement'])
+s = rset()
+for x in s['records'][:24]:
+    x['features']['gsd'] = 9.5
+r = retraining_screen.screen(PROFILE, s, clean(40))
+expect('a feature decile that filled up is held by its PSI', 'feature gsd' in r['movement'] and any('decile 10' in why for f in r['flagged'] for why in f['reasons']))
+s = rset()
+s['records'][3]['features']['gsd'] = 40
+r = retraining_screen.screen(PROFILE, s, clean(40))
+expect("a record unusual for its own label is held", [f['id'] for f in r['flagged']] == ['r3'])
+s = rset()
+issues = clean(40)
+for i in range(5):
+    issues[i] = {'is_near_duplicate_issue': True, 'near_duplicate_sets': [j for j in range(5) if j != i]}
+r = retraining_screen.screen(PROFILE, s, issues)
+expect('a near-duplicate cluster is held through the poisoning screen', {f['id'] for f in r['flagged']} >= {'r0', 'r1', 'r2', 'r3', 'r4'})
+r = retraining_screen.screen(PROFILE, rset(model_version='2.0.0'), clean(40))
+expect('a set for another model version is held whole', r['status'] == 'held' and r['corpus_problems'])
+r = retraining_screen.screen(PROFILE, rset(), clean(39))
+expect('a screen that did not cover every record is held whole', r['status'] == 'held' and r['corpus_problems'])
+
+built = retraining_screen.profile('cloud-detection', '1.0.0', 'snap-1', rset()['records'])
+r = retraining_screen.screen(built, rset(), clean(40))
+expect('a profile built from the training records passes those records', r['status'] == 'passed' and len(built['features']['gsd']['edges']) == 9)
 
 if failed:
     sys.exit(f'{len(failed)} cases went wrong: {failed}')

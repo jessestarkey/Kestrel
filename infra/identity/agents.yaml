@@ -1,0 +1,280 @@
+# KESTREL's AI agent identities. ID-3.3.1 to ID-3.3.9, under AMP Sections 4 and 7.
+#
+# Every AI agent in the use case inventory (tools/ai/use-cases.yaml) is registered here
+# as its own non-person identity, never a person account or a shared service account.
+# Its base credential is a workload identity in the non-person entity inventory,
+# workloads.yaml, which also lists each agent under agents with its owner and purpose.
+# This file adds what makes an identity an agent's: the tools and data it may reach, the
+# servers that provide those tools, the credential each task gets, the chain of authority
+# it acts under, the actions a person approves first, its session limits, and the review of
+# what its grants allow together. check_agents.py holds this file to the use case
+# inventory, the workload inventory, the AI gateway's callers, the action contracts, the
+# coding agent's policy, the entitlement catalog, and the AMP.
+#
+# The rule for every agent KESTREL adds, whatever team or partner it serves:
+#   (1) the AI/ML Governance Review Board has approved its use case,
+#   (2) it reaches only tools from approved providers inside the boundary,
+#   (3) every action that tasks an aircraft or changes a system waits for a named human
+#       role, which the agent's identity can never hold,
+#   (4) no credential ever enters the model's context, and
+#   (5) the combination of untrusted input, sensitive data, and outbound or state-changing
+#       reach is split, or accepted by the government AO with enforcement outside the model.
+#
+# NOTIONAL: KESTREL is fictional. Dates marked DATE-PENDING are the board's to fill.
+
+# Registrations, tool approvals, and composition reviews are re-reviewed at least this
+# often, and at once on any material scope change.
+review_max_days: 366
+
+# ID-3.3.1. The agents. tasks names the action contract tasks an agent may run, and tools
+# the actions those tasks authorize. data names what the tools read or write. acts_for is
+# person when every session runs for a signed-in person, and requesters the entitlement
+# bundles whose members may start one.
+agents:
+  - id: planning-agent
+    use_case: AIUC-005
+    application: mission-planning-agent
+    owner: Mission Team 2
+    purpose: Drafts flight plans and collection plans for one operator task, for the operator to approve
+    model: foundation
+    identity: { workload: planning-agent, gateway_principal: planning-agent, delegation_name: mission-planning-agent }
+    acts_for: person
+    requesters: [uas-operator]
+    providers: [planning-tools]
+    tasks: [draft-flight-plan, draft-collection-plan]
+    tools: [search_reports, get_report, list_collection_requests, get_collection_request, get_approved_areas, submit_draft]
+    data:
+      - The shared report zone's index, read-only
+      - Collection requests, read-only
+      - The approved operating areas and airspace, read-only
+      - The operator approval queue, write-only, for drafts
+    registered: DATE-PENDING
+    approved_by: AI/ML Governance Review Board, AIRB-2027-007, with the ISSO
+    review_due: 2030-03-31
+    status: registered
+  - id: coding-agent
+    use_case: AIUC-007
+    application: coding-agent
+    owner: Platform Team
+    purpose: Proposes code changes as merge requests in a developer's own repositories, for that developer's team to review
+    model: foundation
+    identity: { workload: coding-agent, gateway_principal: coding-agent, delegation_name: coding-agent, gitlab_account: kestrel-coding-agent }
+    acts_for: person
+    requesters: [developer]
+    providers: [openhands-actions]
+    tasks: [propose-change]
+    tools: [run, read, write, edit, load_instructions, delegate, finish, message, think]
+    data:
+      - The developer's checkout of one repository the developer may write, in the session sandbox
+      - The developer's notes for that repository
+      - The agent's own branch, pushed by the service for the developer
+    registered: DATE-PENDING
+    approved_by: AI/ML Governance Review Board, AIRB-2027-004, with the ISSO
+    review_due: 2030-03-31
+    status: registered
+  # The triage assistant reads a finding SOAR hands it and returns a summary. It calls no
+  # tool and holds no session, so it has no provider, task, or session limit.
+  - id: alert-triage
+    use_case: AIUC-006
+    application: alert-triage
+    owner: Security Team
+    purpose: Summarizes one Splunk finding and its attached events for the analyst on duty, who decides every response
+    model: foundation
+    identity: { application_identity: KESTREL AI Alert Triage, gateway_principal: alert-triage, delegation_name: alert-triage }
+    acts_for: service
+    requesters: []
+    providers: []
+    tasks: []
+    tools: []
+    data:
+      - The fields of one Splunk Enterprise Security finding and the raw events SOAR attaches to it, handed in with the request
+    registered: DATE-PENDING
+    approved_by: AI/ML Governance Review Board, AIRB-2027-001, with the ISSO
+    review_due: 2030-03-31
+    status: registered
+
+# Use cases in the inventory that are not agents, and why. Each loops on no tool and acts
+# for no one, so it is a model caller under the AI gateway's own rules.
+not_agents:
+  - { use_case: AIUC-001, reason: Onboard detection runs a detection model on the aircraft and calls no tool }
+  - { use_case: AIUC-002, reason: Cloud detection runs a detection model on downlinked data and calls no tool }
+  - { use_case: AIUC-003, reason: Imagery sanitizing runs a person-detection model inside the sanitizing pipeline and calls no tool }
+  - { use_case: AIUC-004, reason: The analyst assistant answers one question from retrieved reports per call, under the analyst's own session, and calls no tool }
+
+# ID-3.3.3 and ID-3.3.5. Every server or peer agent that provides an agent's tools. A
+# provider's tools are admitted only while its entry is approved and unexpired, and only
+# while its declared catalog hashes to the value recorded at approval. catalog.py builds
+# the declared catalog from its source, scans its text, and hashes it. The planning tool
+# gateway compares the hash each time it connects and refuses every call on a difference,
+# and the check fails a catalog changed in the repository without a re-review. Neither
+# agent calls a tool server outside the boundary, and KESTREL admits no Model Context
+# Protocol server and no peer agent today (RISK-2029-102 and RISK-2029-103).
+providers:
+  - id: planning-tools
+    kind: tool-server
+    operator: Mission Team 2
+    inside_boundary: true
+    what: The four planning tool classes in Mission Team 2 Prod's agent-tools container groups, called only through the planning tool gateway
+    catalog: { source: contracts, path: infra/agent-tools/contracts.yaml }
+    data_access: [report-reader, request-reader, area-reader, draft-writer]
+    trust_terms: Built and released by Mission Team 2 under the action contracts, each class under its own managed identity, and every call signed by the gateway
+    catalog_sha256: 5098a984c520538b43a258b1b17b216bbe501209aa3c3c9efe826369d32715c2
+    reviewed_by: Tomás Herrera, ISSO, with Simone Achterberg, Mission Team 2 lead
+    approved: DATE-PENDING
+    expires: 2030-03-31
+    status: approved
+  - id: openhands-actions
+    kind: built-in
+    operator: Platform Team, running the OpenHands release the component catalog pins
+    inside_boundary: true
+    what: The action kinds the OpenHands service offers a coding session, each ruled on by KESTREL's analyzer and the sandbox action policy
+    catalog: { source: coding-agent-policy, path: infra/policy/coding-agent/data.json }
+    data_access: [the session sandbox, the developer's repository through the service]
+    trust_terms: Vendor code pinned by digest in the component catalog, with no Model Context Protocol server configured
+    catalog_sha256: 538c85a43b214e1253d55d6e56ef34d3bdcfe5ebb9d44599e56c67fa258cfa3a
+    reviewed_by: Priya Raman, ISSO, with Owen Pritchard, Platform Team lead
+    approved: DATE-PENDING
+    expires: 2030-03-31
+    status: approved
+
+# ID-3.3.3. What the review scans every declared text for before approval: the action
+# contracts' instruction markers, and any name of a tool another provider declares.
+scan:
+  markers_from: infra/agent-tools/contracts.yaml
+  refuse_other_tools: true
+
+# ID-3.3.2. The credential each agent's task runs on. None is ever placed in the model's
+# context. An executor outside the model presents it, and the model sees only an opaque
+# handle, such as a draft or session identifier.
+credentials:
+  planning-agent:
+    per_task: The planning tool gateway's ES384 signature over each approved request, bound to the session, the delegation, the action, and a fresh nonce
+    lifetime_seconds: 60
+    issued_by: The planning tool gateway, under its own workload identity, with the agent-tool-binding key only it may use
+    held_in: The gateway and the tool executor, outside the agent's process
+    model_access: The agent's workload identity token for the AI gateway, held by the Azure SDK in the agent's process, never in a prompt
+    standing_grants: none
+  coding-agent:
+    per_task: The developer's GitLab OAuth token, scoped to read and write the one repository, issued at sign-in and revoked at session end
+    lifetime_seconds: 7200
+    issued_by: GitLab, after the developer signs in through GitLab
+    held_in: The OpenHands service's memory, never the sandbox, which the sandbox action policy denies every credential store in
+    model_access: The service's workload identity token for the AI gateway, attached by its token broker
+    standing_grants: none
+  alert-triage:
+    per_task: none, since the assistant calls no tool
+    lifetime_seconds: 0
+    issued_by: none
+    held_in: none
+    model_access: The triage host's Azure Arc managed identity token for the AI gateway
+    standing_grants: none
+
+# ID-3.3.6. Every agent action is bound to the person who started the session. The chain
+# starts with that person and ends with the agent, and no agent may add an identity to it.
+# A sub-agent the coding agent starts acts as the coding agent, under the parent's
+# permissions, so it adds no hop. A task record, signed by the console the person started
+# the session from, names the session, the person, and the task, and the gateway refuses
+# any directive outside it.
+delegation:
+  max_depth: 2
+  planning-agent: { first: operator, bound_by: The planning console's signed task record, checked by the planning tool gateway on every call }
+  coding-agent: { first: developer, bound_by: The OpenHands session the developer signed in to, whose delegation the analyzer writes on every action }
+  alert-triage: { first: none, bound_by: The SOAR finding identifier on each call }
+
+# ID-3.3.7. Actions that task an aircraft or change a system, and the person who approves
+# each first. The agent's identity can never approve, and the enforcing file must hold the
+# text named here.
+high_risk_actions:
+  - agent: planning-agent
+    action: A draft flight or collection plan reaching a ground control station
+    approver: uas-operator
+    enforced_by: { file: infra/policy/ot-actuation/data.json, text: '"agent_identities": ["mission-planning-agent"]' }
+    step_up: A fresh certificate sign-in, under AMP Section 2
+  - agent: coding-agent
+    action: A change the agent pushed merging into a protected branch
+    approver: developer
+    enforced_by: { file: infra/gitlab/merge-separation.yaml, text: '- kestrel-coding-agent' }
+    step_up: none, since the merge runs no pipeline identity before a person reviews it
+  - agent: coding-agent
+    action: A force push, history rewrite, or branch deletion
+    approver: none, since the action is refused outright
+    enforced_by: { file: infra/policy/coding-agent/data.json, text: '"push --force"' }
+    step_up: none
+
+# ID-3.3.8. Session limits. A session ends at its maximum, and one that meets a boundary
+# signal is suspended and the ISSO alerted, before the kill switch's own signals (five
+# denials) would act. A timed-out session resumes only when its own person authorizes it
+# again, and a suspended one only when an ISSO does. Each resumption is logged with the
+# person and the time. Thresholds are reviewed each year and after each red team finding.
+sessions:
+  planning-agent:
+    max_minutes: 30
+    suspend_after_denials: 3
+    suspend_on_unregistered_action: true
+    resume: { timed-out: [operator], suspended: [isso] }
+    enforced_by: infra/agent-tools/gateway.py
+  coding-agent:
+    max_minutes: 30
+    suspend_after_denials: 3
+    suspend_on_unregistered_action: true
+    resume: { timed-out: [developer], suspended: [isso] }
+    enforced_by: infra/coding-agent/analyzer.py
+  alert-triage:
+    max_minutes: 0
+    reason: Each call is one finding with no tool, so there is no session to bound
+  review: Annually, and after each red team finding on an agent
+  alert_to: ISSO
+  detections: infra/splunk/detections/agent-identity.yaml
+
+# ID-3.3.4. Tool grants an agent has not used inside the window are proposed for removal to
+# the owning team, which removes them through a merge request to this file and the action
+# contracts. Right-sizing only removes reach. Any growth goes back through registration.
+rightsizing:
+  script: infra/identity/agent_scope.py
+  unused_after_days: 90
+  usage_from: The agents' tool-call records in the app index, exported daily by the Splunk search the script's docstring names
+  owner_decides_within_days: 30
+
+# ID-3.3.9. What each agent's grants allow together. untrusted, sensitive, and outbound are
+# the three legs. An agent holding all three is approved only when the legs are split
+# across separately authorized components, or when the government AO accepts the residual
+# risk through the risk acceptance process, with enforcement outside the model.
+composition:
+  - agent: planning-agent
+    untrusted: { holds: true, why: The reports it reads come from collection an adversary can shape }
+    sensitive: { holds: true, why: It reads CUI mission reports and collection requests }
+    outbound: { holds: true, why: Its drafts can become a flight plan that tasks an aircraft }
+    decision: ao-acceptance
+    acceptance: ACC-2029-001
+    enforcement:
+      - { what: The plan release gate lets only an operator approve a draft, and never the agent's identity, file: infra/policy/ot-actuation/plan_release.rego }
+      - { what: The gateway refuses a draft citing an area or request the session never read from its tools, file: infra/agent-tools/gateway.py }
+      - { what: The tool-call policy refuses any action outside the operator's task, file: infra/policy/agent-tools/tool_call.rego }
+    # The design also names a deterministic check that holds each plan's route to the
+    # approved areas and airspace. It is not built yet, so the acceptance lists it as a
+    # condition rather than a measure in place.
+    conditions: [A deterministic route check against the approved areas and airspace before release]
+    reviewed_by: Tomás Herrera, ISSO, with Jordan Ellery, PMO ISSE
+    reviewed: DATE-PENDING
+  - agent: coding-agent
+    untrusted: { holds: true, why: It reads third-party code and issue text }
+    sensitive: { holds: true, why: It holds KESTREL source code }
+    outbound: { holds: true, why: It pushes changes to GitLab }
+    decision: ao-acceptance
+    acceptance: ACC-2029-002
+    enforcement:
+      - { what: The service namespace reaches only the workloads, the private endpoints, and the AI gateway, never the internet, file: infra/kubernetes/namespaces/plat-prod/coding-agent.yaml }
+      - { what: The sandbox action policy denies every credential store, so the sandbox holds no credential, file: infra/policy/coding-agent/sandbox.rego }
+      - { what: Nothing the agent pushes merges before a person in the team reviews it, file: infra/gitlab/merge-separation.yaml }
+      - { what: Only the protected release runner reaches a prod spoke, so an unreviewed branch never runs with a prod identity, file: infra/pipeline/runners.yaml }
+    reviewed_by: Priya Raman, ISSO, with Jordan Ellery, PMO ISSE
+    reviewed: DATE-PENDING
+  - agent: alert-triage
+    untrusted: { holds: true, why: Event fields can carry text an attacker wrote, such as a command line or a user agent }
+    sensitive: { holds: true, why: It reads security findings and their events }
+    outbound: { holds: false, why: It returns a summary to the analyst and can close, suppress, or send nothing }
+    decision: approved
+    enforcement:
+      - { what: The assistant scope names everything it may not do, file: tools/ai/use-cases.yaml }
+    reviewed_by: Kendra Voss, ISSO, with Jordan Ellery, PMO ISSE
+    reviewed: DATE-PENDING
