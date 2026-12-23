@@ -1,0 +1,40 @@
+# The ground segment's statistical profiles. NE-3.8.1 and NE-3.9.1, under CMP Section 11.
+#
+# The conversation profile keeps each conduit conversation's usual hourly sessions and
+# bytes, and the share of hours it is present, over the last 28 days. It is rebuilt each
+# Tuesday after the maintenance window. The GNSS profile keeps each aircraft's signal
+# quality percentiles over the last 30 days of flight, and is rebuilt each night. Both
+# leave out every hour or day that drew a finding not closed as explained, so a deviation
+# enters the profile only once someone has explained it. infra/network/ot-profiles.yaml
+# and infra/network/pnt.yaml set the windows, and their checks hold these searches to them.
+reports:
+  - name: Ground segment conversation profile
+    description: Each conduit conversation's mean and standard deviation of hourly sessions and bytes, and the share of hours it was present, over the last 28 days, leaving out hours with an unexplained finding. The conversation rate and silence detections compare each hour against it. NE-3.8.1.
+    search: >-
+      index=pan sourcetype="pan:traffic" (src_segment="os*" OR dest_segment="os*")
+      | where match(rule, "^c[1235]-")
+      | bin _time span=1h
+      | stats count AS sessions sum(bytes) AS bytes BY _time rule src_ip dest_ip app
+      | eval hour=_time
+      | join type=left src_ip dest_ip hour [search `notable` NOT status_label="Closed - Explained" search_name IN ("Ground segment conversation rate outside its profile", "Periodic ground segment conversation went silent", "Guardian sensor saw an unlearned link in the ground segment", "Ground segment process value outside its learned profile") | eval hour=coalesce(hour, relative_time(_time, "-1h@h")) | stats count AS unexplained BY src_ip dest_ip hour]
+      | where isnull(unexplained)
+      | stats avg(sessions) AS mean_sessions stdev(sessions) AS sd_sessions avg(bytes) AS mean_bytes stdev(bytes) AS sd_bytes dc(_time) AS hours_seen BY rule src_ip dest_ip app
+      | eval presence=round(hours_seen / (24 * 28), 3)
+      | table rule src_ip dest_ip app mean_sessions sd_sessions mean_bytes sd_bytes hours_seen presence
+      | outputlookup kestrel_ot_flow_profile.csv
+    schedule: "0 7 * * 2"
+    earliest: -28d@h
+    latest: "@h"
+
+  - name: Aircraft GNSS signal profile
+    description: Each aircraft's GNSS signal and solution quality percentiles over the last 30 days of flight, leaving out days with an unexplained PNT finding. The GNSS signal detection holds each record to its aircraft's profile. NE-3.9.1.
+    search: >-
+      index=ot sourcetype="kestrel:station:link" record="pnt" in_flight="true"
+      | eval day=relative_time(_time, "@d")
+      | join type=left tail_number day [search `notable` NOT status_label="Closed - Explained" search_name IN ("GNSS signal indicator outside the aircraft's profile", "GNSS position or velocity diverged from inertial navigation") | eval day=relative_time(_time, "@d") | stats count AS unexplained BY tail_number day]
+      | where isnull(unexplained)
+      | stats count AS records perc1(sats_used) AS sats_used_p1 perc99(pdop) AS pdop_p99 perc1(cn0_mean_dbhz) AS cn0_mean_dbhz_p1 perc99(cn0_mean_dbhz) AS cn0_mean_dbhz_p99 perc1(cn0_spread_db) AS cn0_spread_db_p1 perc1(agc_level) AS agc_level_p1 perc99(pos_jump_m) AS pos_jump_m_p99 perc99(vel_jump_mps) AS vel_jump_mps_p99 perc99(clock_jump_ns) AS clock_jump_ns_p99 BY tail_number
+      | outputlookup kestrel_pnt_profile.csv
+    schedule: "30 1 * * *"
+    earliest: -30d@d
+    latest: "@d"

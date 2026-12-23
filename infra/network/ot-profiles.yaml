@@ -1,0 +1,136 @@
+# KESTREL's learned profiles of normal ground segment traffic. NE-3.8.1 to NE-3.8.4, under
+# CMP Section 11.
+#
+# Two layers profile each operating site. First, each Guardian sensor learns the site's
+# nodes, links, protocols, and function codes (network learning) and the process values
+# its decoders read (process learning), and in protecting mode it alerts on anything
+# outside them. Second, a Splunk report profiles each conduit conversation's hourly
+# sessions and bytes from the ground segment firewall's logs, which gives the message
+# rates and periodicity Guardian's learned objects do not record. Neither layer acts on
+# traffic. check_ot_profiles.py holds this file to the zone model, the sensors, the
+# detections, the report, the re-profiling records, and the CMP.
+#
+# NOTIONAL: KESTREL is fictional. The learning settings use the names in Nozomi Networks'
+# Guardian documentation (technicaldocs.nozominetworks.com, Security control panel and
+# Learning pages), and the rate thresholds are KESTREL's own starting values.
+
+product: Nozomi Networks Guardian
+
+# NE-3.8.1. How each sensor learns. Guardian learns the network and the process as two
+# separate goals, each in learning or protecting mode. Two-phase switching keeps a zone in
+# learning until Fleet Operations and the Security Team switch it, so the move to
+# protecting is a recorded decision. The rejected Dynamic option switches on its own once
+# a period passes, which would close the window before a full operational cycle is seen.
+learning:
+  goals:
+    network: [nodes, links, protocols, function codes]
+    process: [variables, variable values]
+  phase_switching: two-phase
+  configured_per: zone
+
+# NE-3.8.1. A profile spans a full operational cycle before its zone switches to
+# protecting. min_days is the shortest window, and every event below must also fall
+# inside it, or the window stays open until one does. The credential rotation runs every
+# 90 days (infra/identity/ot-devices.yaml), so a site's first window can run past 28 days.
+window:
+  min_days: 28
+  required_events:
+    day-shift: A day shift's full flight program, from preflight to recovery
+    night-shift: A night shift's flight program, since staffing and traffic differ by shift
+    launch-recovery: At least one launch and one recovery on each launcher
+    maintenance-window: One of Fleet Operations' weekly Tuesday maintenance windows
+    credential-rotation: The 90-day rotation of ground segment credentials through the brokered maintenance path
+
+# NE-3.8.1. Each site's profile and its state. A site starts learning when its sensor
+# first reports, and moves to protecting only with both teams' approval once the window
+# rules are met. The bench profile was learned on the spares in Phase 2 and is never
+# copied to a site, since a site's traffic differs from the bench's. The bench runs no
+# shifts, so only min_days and its own observed events apply there.
+profiles:
+  - site: bench
+    status: protecting
+    window_days: 35
+    observed: [launch-recovery, maintenance-window]
+    protecting_from: DATE-PENDING
+    approved_by: [Fleet Operations, Security Team]
+  - site: os1
+    status: learning
+    learning_from: DATE-PENDING
+    observed: []
+  - site: os2
+    status: learning
+    learning_from: DATE-PENDING
+    observed: []
+
+# NE-3.8.2. The tuning decisions, each recorded in CMP Section 11. Strict holds each node
+# to what it did during learning, which suits the zones that command aircraft (security
+# level target 3). Adaptive judges deviations across the whole zone, which suits the site
+# services appliances, whose peers change with every host that joins the site. Every zone
+# keeps the HIGH security profile ot-sensors.yaml sets, the lowest that shows every
+# learned-behavior alert.
+tuning:
+  detection_approach:
+    aircraft-datalinks: strict
+    stations: strict
+    launch-recovery: strict
+    site-services: adaptive
+  security_profile: HIGH
+  # The learned-behavior alerts the sensors raise in protecting mode. The network alerts
+  # are the zone model's, read by the conduit detection. The process alerts are read by
+  # the baseline detection below.
+  network_alerts: [VI:NEW-LINK, VI:NEW-NODE, VI:NEW-FUNC-CODE, VI:KB:UNKNOWN-PROTOCOL]
+  process_alerts: [VI:PROC:NEW-VAR, VI:PROC:NEW-VALUE, VI:PROC:VARIABLE-FLOW-ANOMALY, VI:PROC:PROTOCOL-FLOW-ANOMALY]
+  # The rate profile. A conversation is compared once it has min_hours of history. Its
+  # hourly sessions or bytes must differ from its mean by more than sigma standard
+  # deviations, with the floors below so a steady conversation's tiny deviation does not
+  # alert. A conversation seen in at least always_on_share of its profiled hours is
+  # periodic, and an hour without it is a finding.
+  rates:
+    report: Ground segment conversation profile
+    lookup: kestrel_ot_flow_profile.csv
+    profile_days: 28
+    min_hours: 168
+    sigma: 4
+    sd_floor_sessions: 1
+    sd_floor_bytes: 1024
+    always_on_share: 0.95
+    # The profile leaves out every hour of a conversation that drew a finding not closed
+    # as explained, so an unexplained deviation never becomes normal.
+    excludes_unexplained: true
+  # Alert tuning rules that mute a learned-behavior alert. Each names one alert type
+  # between two hosts, its reason, the change record behind it, and its review date. A
+  # process alert is never muted in a zone that commands aircraft. None is in place.
+  mutes: []
+
+# NE-3.8.3. The process each zone pair carries, which every alert names beside the
+# deviating conversation, so the control room reads an alert as part of its process.
+process_context:
+  aircraft-datalinks+stations: Command uplink and telemetry downlink
+  launch-recovery+stations: Launch and recovery sequencing
+  site-services: Site services, namely resolution, time, and admission
+
+# NE-3.8.3. Where the alerts go. The fleet operations watch shows on the site's operations
+# console, which the shift lead in the control room watches, and pages the Security Team's
+# on-call analyst at the same time. No alert drops a session, shuts a port, or isolates a
+# device, and the ot index keeps SOAR from acting on any of them.
+alerting:
+  queue: fleet-operations-watch
+  detections:
+    - { name: Guardian sensor saw an unlearned link in the ground segment, file: infra/splunk/detections/ot-conduits.yaml }
+    - { name: Ground segment process value outside its learned profile, file: infra/splunk/detections/ot-baseline.yaml }
+    - { name: Ground segment conversation rate outside its profile, file: infra/splunk/detections/ot-baseline.yaml }
+    - { name: Periodic ground segment conversation went silent, file: infra/splunk/detections/ot-baseline.yaml }
+
+# NE-3.8.4. Re-profiling after an authorized change. Only an approved CMP change record
+# starts one, never an alert. The record under ot-reprofiles/ names the change, the
+# objects it was expected to add, and what the sensors learned. objects closes each
+# alert the change raised as "This is a change", which makes Guardian learn those objects
+# alone. zone-learning returns a zone to learning for at most max_days, for a change too
+# broad to learn object by object, such as a replaced station. Either way, an object the
+# change record does not explain is never learned.
+reprofiling:
+  records: infra/network/ot-reprofiles
+  trigger: An approved CMP change record that changes a site's process, control logic, or device population
+  methods: [objects, zone-learning]
+  max_days: 14
+  approvers: [Fleet Operations, Security Team]

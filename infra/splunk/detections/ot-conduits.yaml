@@ -6,7 +6,8 @@
 # the reverse, fails the check. The segment lookup names each end of a session, so a
 # session between an OT zone and any IT segment but the DMZ is a finding wherever it was
 # logged. The second search reads the Guardian sensors' learned-behavior alerts, which
-# see conversations inside a zone that no firewall logs. The rules that refuse a launch
+# see conversations inside a zone that no firewall logs, and goes to the fleet operations
+# watch with the process context NE-3.8.3 adds. The rules that refuse a launch
 # and recovery command are raised by ot-commands.yaml instead, so one refusal is one finding.
 # A rule named for an approved maintenance extension (ID-4.5.5) is a copy of a window rule
 # for one site, so it counts as a conduit rule.
@@ -34,13 +35,21 @@ detections:
       search: index=pan sourcetype="pan:traffic" src_ip="$src_ip$" dest_ip="$dest_ip$" earliest=-24h
 
   - name: Guardian sensor saw an unlearned link in the ground segment
-    description: A Guardian sensor at an operating site reported a new link, a new node, a new function code, or an unknown protocol that its learned baseline does not hold. Inside a zone no firewall sees the traffic, so this is the only record of it. Fleet Operations confirms whether a maintenance window explains it, and the Security Team investigates any it does not. NE-1.6.5.
+    description: A Guardian sensor at an operating site reported a new link, a new node, a new function code, or an unknown protocol that its learned baseline does not hold. Inside a zone no firewall sees the traffic, so this is the only record of it. The finding names the process the zone pair carries and whether the maintenance window was open. Fleet Operations confirms whether a maintenance window explains it, and the Security Team investigates any it does not. NE-1.6.5 and NE-3.8.3.
     search: >-
       index=ot type_id IN ("VI:NEW-LINK", "VI:NEW-NODE", "VI:NEW-FUNC-CODE", "VI:KB:UNKNOWN-PROTOCOL")
-      | stats earliest(_time) AS first_seen latest(_time) AS last_seen count values(type_id) AS alert_type BY src_ip dest_ip protocol
-      | table first_seen last_seen alert_type src_ip dest_ip protocol count
+      | lookup kestrel_network_segments cidr AS src_ip OUTPUT segment AS src_segment
+      | lookup kestrel_network_segments cidr AS dest_ip OUTPUT segment AS dest_segment
+      | eval site=replace(coalesce(src_segment, dest_segment), "-.*$", ""), src_zone=replace(src_segment, "^os[0-9]+-", ""), dest_zone=replace(dest_segment, "^os[0-9]+-", "")
+      | eval zones=mvjoin(mvsort(mvdedup(mvappend(src_zone, dest_zone))), "+")
+      | eval process=case(zones="aircraft-datalinks+stations", "Command uplink and telemetry downlink", zones="launch-recovery+stations", "Launch and recovery sequencing", like(zones, "%site-services%"), "Site services, namely resolution, time, and admission", isnull(zones), "Outside the zone model", true(), "Inside the ".zones." zone")
+      | eval maintenance_window=if(strftime(_time, "%a")="Tue" AND tonumber(strftime(_time, "%H"))>=2 AND tonumber(strftime(_time, "%H"))<6, "open", "closed")
+      | eval hour=relative_time(_time, "@h")
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen count values(type_id) AS alert_type values(maintenance_window) AS maintenance_window BY site process src_ip dest_ip protocol hour
+      | table first_seen last_seen site process alert_type src_ip dest_ip protocol maintenance_window count hour
     severity: medium
     security_domain: network
+    queue: fleet-operations-watch
     schedule: "*/15 * * * *"
     earliest: -15m
     suppress_fields: [src_ip, dest_ip]

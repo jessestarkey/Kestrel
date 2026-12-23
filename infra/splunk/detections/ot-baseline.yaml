@@ -1,0 +1,86 @@
+# Ground segment traffic that departs from its learned profile. NE-3.8.2 and NE-3.8.3,
+# under CMP Section 11 and infra/network/ot-profiles.yaml.
+#
+# The Guardian sensors learn each zone's process values, and the conversation profile
+# report learns each conduit conversation's hourly rate and presence. These rules raise
+# a departure from either, beside the conduit detection's unlearned links. Each names the
+# deviating conversation, the process its zone pair carries, and whether the maintenance
+# window was open, so the shift lead can tell a process adjustment from an intrusion.
+# Every rule is read-only and goes to the fleet operations watch, and no rule acts on
+# traffic. check_ot_profiles.py holds the thresholds and the context to the register.
+detections:
+  - name: Ground segment process value outside its learned profile
+    description: A Guardian sensor in protecting mode saw a process variable, a variable value, or a flow of process values its learned profile does not hold. On the command, telemetry, or launch and recovery traffic this is the pattern of a manipulated process or an unrecorded adjustment. The shift lead confirms with the control room whether an operator or a maintenance window explains it, and the Security Team investigates any it does not. NE-3.8.3.
+    search: >-
+      index=ot type_id IN ("VI:PROC:NEW-VAR", "VI:PROC:NEW-VALUE", "VI:PROC:VARIABLE-FLOW-ANOMALY", "VI:PROC:PROTOCOL-FLOW-ANOMALY")
+      | lookup kestrel_network_segments cidr AS src_ip OUTPUT segment AS src_segment
+      | lookup kestrel_network_segments cidr AS dest_ip OUTPUT segment AS dest_segment
+      | eval site=replace(coalesce(src_segment, dest_segment), "-.*$", ""), src_zone=replace(src_segment, "^os[0-9]+-", ""), dest_zone=replace(dest_segment, "^os[0-9]+-", "")
+      | eval zones=mvjoin(mvsort(mvdedup(mvappend(src_zone, dest_zone))), "+")
+      | eval process=case(zones="aircraft-datalinks+stations", "Command uplink and telemetry downlink", zones="launch-recovery+stations", "Launch and recovery sequencing", like(zones, "%site-services%"), "Site services, namely resolution, time, and admission", isnull(zones), "Outside the zone model", true(), "Inside the ".zones." zone")
+      | eval maintenance_window=if(strftime(_time, "%a")="Tue" AND tonumber(strftime(_time, "%H"))>=2 AND tonumber(strftime(_time, "%H"))<6, "open", "closed")
+      | eval hour=relative_time(_time, "@h")
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen count values(type_id) AS alert_type values(maintenance_window) AS maintenance_window BY site process src_ip dest_ip protocol hour
+      | table first_seen last_seen site process alert_type src_ip dest_ip protocol maintenance_window count hour
+    severity: high
+    security_domain: network
+    queue: fleet-operations-watch
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [src_ip, dest_ip, protocol]
+    drilldown:
+      name: The sensor's alerts for the two hosts over the last day
+      search: index=ot src_ip="$src_ip$" dest_ip="$dest_ip$" earliest=-24h
+
+  - name: Ground segment conversation rate outside its profile
+    description: A conduit conversation's sessions or bytes in the last hour differed from its 28-day profile by more than four standard deviations. A burst of commands, a flood of resolution requests, or telemetry far below its usual volume each shows here before any new link does. The shift lead checks the flight program and the maintenance record, and the Security Team reads the conversation's sessions. NE-3.8.3.
+    search: >-
+      index=pan sourcetype="pan:traffic" (src_segment="os*" OR dest_segment="os*")
+      | where match(rule, "^c[1235]-")
+      | bin _time span=1h
+      | where _time=relative_time(now(), "-1h@h")
+      | stats count AS sessions sum(bytes) AS bytes BY _time dvc_name rule src_ip dest_ip app
+      | lookup kestrel_ot_flow_profile.csv rule src_ip dest_ip app OUTPUT mean_sessions sd_sessions mean_bytes sd_bytes hours_seen
+      | where hours_seen>=168 AND (abs(sessions - mean_sessions) > 4 * max(sd_sessions, 1) OR abs(bytes - mean_bytes) > 4 * max(sd_bytes, 1024))
+      | lookup kestrel_network_segments cidr AS src_ip OUTPUT segment AS src_segment
+      | lookup kestrel_network_segments cidr AS dest_ip OUTPUT segment AS dest_segment
+      | eval site=replace(coalesce(src_segment, dest_segment), "-.*$", ""), src_zone=replace(src_segment, "^os[0-9]+-", ""), dest_zone=replace(dest_segment, "^os[0-9]+-", "")
+      | eval zones=mvjoin(mvsort(mvdedup(mvappend(src_zone, dest_zone))), "+")
+      | eval process=case(zones="aircraft-datalinks+stations", "Command uplink and telemetry downlink", zones="launch-recovery+stations", "Launch and recovery sequencing", like(zones, "%site-services%"), "Site services, namely resolution, time, and admission", isnull(zones), "Outside the zone model", true(), "Inside the ".zones." zone")
+      | eval maintenance_window=if(strftime(_time, "%a")="Tue" AND tonumber(strftime(_time, "%H"))>=2 AND tonumber(strftime(_time, "%H"))<6, "open", "closed")
+      | eval hour=_time
+      | table hour site process dvc_name rule src_ip dest_ip app sessions mean_sessions bytes mean_bytes maintenance_window
+    severity: medium
+    security_domain: network
+    queue: fleet-operations-watch
+    schedule: "5 * * * *"
+    earliest: -1h@h
+    suppress_fields: [src_ip, dest_ip, app]
+    drilldown:
+      name: Every session between the two hosts over the last day
+      search: index=pan sourcetype="pan:traffic" src_ip="$src_ip$" dest_ip="$dest_ip$" earliest=-24h
+
+  - name: Periodic ground segment conversation went silent
+    description: A conduit conversation present in at least 95 percent of its profiled hours, such as a station's time or resolution requests, sent nothing in the last hour. A device that stops talking may have failed, been unplugged, or been replaced by something that does not behave as it did. The shift lead checks the device, and the Security Team reads the zone's other records for the hour. NE-3.8.3.
+    search: >-
+      | inputlookup kestrel_ot_flow_profile.csv where presence>=0.95 AND hours_seen>=168
+      | join type=left rule src_ip dest_ip app [search index=pan sourcetype="pan:traffic" (src_segment="os*" OR dest_segment="os*") earliest=-1h@h latest=@h | stats count AS sessions BY rule src_ip dest_ip app]
+      | where isnull(sessions)
+      | eval _time=relative_time(now(), "-1h@h")
+      | lookup kestrel_network_segments cidr AS src_ip OUTPUT segment AS src_segment
+      | lookup kestrel_network_segments cidr AS dest_ip OUTPUT segment AS dest_segment
+      | eval site=replace(coalesce(src_segment, dest_segment), "-.*$", ""), src_zone=replace(src_segment, "^os[0-9]+-", ""), dest_zone=replace(dest_segment, "^os[0-9]+-", "")
+      | eval zones=mvjoin(mvsort(mvdedup(mvappend(src_zone, dest_zone))), "+")
+      | eval process=case(zones="aircraft-datalinks+stations", "Command uplink and telemetry downlink", zones="launch-recovery+stations", "Launch and recovery sequencing", like(zones, "%site-services%"), "Site services, namely resolution, time, and admission", isnull(zones), "Outside the zone model", true(), "Inside the ".zones." zone")
+      | eval maintenance_window=if(strftime(_time, "%a")="Tue" AND tonumber(strftime(_time, "%H"))>=2 AND tonumber(strftime(_time, "%H"))<6, "open", "closed")
+      | eval hour=_time
+      | table hour site process rule src_ip dest_ip app presence maintenance_window
+    severity: medium
+    security_domain: network
+    queue: fleet-operations-watch
+    schedule: "10 * * * *"
+    earliest: -1h@h
+    suppress_fields: [src_ip, dest_ip, app]
+    drilldown:
+      name: Every session between the two hosts over the last day
+      search: index=pan sourcetype="pan:traffic" src_ip="$src_ip$" dest_ip="$dest_ip$" earliest=-24h
