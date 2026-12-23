@@ -1,0 +1,52 @@
+# Certification to Field's gate jobs. AI-6.1.1, AI-6.1.2, AI-6.3.2, and AI-6.6.2, under
+# AISP Section 7 and tools/ai/certification.yaml.
+#
+#   .validation-review     reads the candidate's consolidated validation report and the
+#                          artifacts behind it,
+#                          by digest, and runs certification_gate.py review, which derives
+#                          the required classes from the registers and traces a sample of
+#                          figures. Any fault returns the report to its producer.
+#   .certification-record  holds promotion until the candidate's record in
+#                          tools/ai/certification.yaml carries the gate decision, the red
+#                          team sign-off, and the rollback readiness sign-off, and writes
+#                          the certification ID and conditions into certification.json.
+#                          The register-model job needs it (AI-6.7.1).
+#
+# The rollback and kill switch rehearsal (AI-6.6.1) is not a job. An operator runs
+# rollback.py and kill_switch.py under their own privileged activation, as in an
+# incident, and the timings go into the record.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: certification.gitlab-ci.yml
+#   validation-review: { extends: .validation-review, needs: [robustness, model-card] }
+#   certification-record: { extends: .certification-record, variables: { CERTIFICATION_ID: CERT-2029-001 }, needs: [validation-review] }
+
+.validation-review:
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [release]
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - test -r validation-report.json && test -d validation-sources
+    - python3.12 infra/pipeline/scripts/certification_gate.py review validation-report.json validation-sources
+  artifacts:
+    when: always
+    paths: [validation-review.json]
+    expire_in: 1 year
+
+.certification-record:
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [release]
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - test -n "$CERTIFICATION_ID" || { echo "name the candidate's record in CERTIFICATION_ID"; exit 1; }
+    - test -r certification.json
+    - python3.12 infra/pipeline/scripts/certification_gate.py certifiable "$CERTIFICATION_ID" certification.json
+  artifacts:
+    paths: [certification.json]
+    expire_in: 1 year

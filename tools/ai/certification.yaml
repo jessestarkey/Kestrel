@@ -1,0 +1,140 @@
+# KESTREL's Certification to Field records. AI-6.1.1, AI-6.1.2, AI-6.3.1, AI-6.3.2,
+# AI-6.6.1, and AI-6.6.2, under AISP Section 7.
+#
+# Every candidate that reaches Certification to Field gets one record, CERT-YYYY-NNN, the
+# certification record the registration job (AI-6.7.1) names. A candidate is either a
+# first-party model version or a language model use case's deployed configuration on a
+# managed model. Three reviews fill each record before promotion:
+#   validation   the PMO ISSE checks the consolidated validation report against the test
+#                classes, partitions, and thresholds the AISP sets, traces a sample of its
+#                figures to the artifacts behind them, and records the gate decision
+#   red_team     every red team finding on the candidate's use cases is verified as
+#                closed on a failed reproduction, or decided one at a time by the
+#                accepting authority, before certification
+#   rollback     the candidate's rollback and kill switch are rehearsed against its own
+#                serving configuration, timed, and signed against the committed
+#                recovery time
+# infra/pipeline/scripts/certification_gate.py runs the mechanical half of each review and
+# holds promotion until the record carries all three decisions, and
+# tools/ai/check_certification.py holds this file to the AISP, the robustness, jailbreak,
+# injection, red team, kill switch, and acceptance registers, and the inventories.
+#
+# NOTIONAL: KESTREL is fictional. No candidate has entered the gate, so no record exists,
+# and no validation, red team, or rollback result is recorded here.
+
+# The certifying reviewers. The PMO ISSE decides, and the government AI test lead stands in,
+# so certification does not rest on one person (AISP Section 3).
+reviewers: [Jordan Ellery, Teresa Quinlan]
+# The teams a reviewer must be independent of, since they build, train, or operate the
+# models. Each decision states the independence achieved and its limits rather than
+# asserting it.
+independent_of: [ML Team, Mission Team 1, Mission Team 2, Platform Team, Data Team]
+
+# AI-6.1.1. What the validation review checks. The manifest is derived, never taken from the
+# report, so a class the report leaves out shows as missing.
+validation_review:
+  # The test classes a candidate must carry. A first-party model takes every class the
+  # robustness register requires for its origin. A language model use case takes the
+  # jailbreak and injection classes, from their own registers.
+  manifest:
+    model: tools/ai/robustness.yaml
+    use-case: [tools/ai/jailbreak.yaml, tools/ai/injection.yaml]
+  # Figures on a trained model must come from these evaluation partitions, as the
+  # evaluation environment in infra/pipeline/retraining.yaml defines them.
+  partitions: [evaluation_holdout, evaluation_adversarial]
+  # The thresholds the report applied must equal the robustness register's for the
+  # candidate's level at the commit recorded when it entered the gate.
+  baseline: tools/ai/robustness.yaml
+  # The gate draws the sample from the report's own digest, so the team that produced the
+  # report cannot choose which figures are traced.
+  trace:
+    per_class: 3
+    share: 0.10
+  faults_block: Any fault returns the report to its producer, and missing coverage counts as a failure
+
+# AI-6.1.2. The gate decision.
+gate_decision:
+  decisions: [certify, certify-with-conditions, reject]
+  # Conditions limit the uses and travel with the version.
+  conditions_to: The registration record's conditions, which register_model.py copies onto the inventory entry
+  # A rejected candidate goes back to testing. It never opens a risk acceptance.
+  reject_to: testing
+
+# AI-6.3.1 and AI-6.3.2. Red team findings at the gate, from tools/pentest/red-team.yaml.
+red_team:
+  record: tools/pentest/red-team.yaml
+  # Findings at these severities block certification until closed or accepted. Lower
+  # severities still enter the population and the release score (AISP Section 7).
+  must_fix: [Critical, High]
+  # A closure counts only on the red team's failed reproduction of the original path and a
+  # variant, on the candidate's own version. A finding from an earlier exercise is
+  # rechecked against a retrained model, since its fix may not have carried over.
+  closure: [original, variant]
+  # A closure that rests on a compensating control records what the control was measured
+  # to block.
+  compensating_needs: measured_block
+  # Each open finding is decided on its own, by the PMO ISSE or above and never by the
+  # team it blocks. Anything above Very Low goes to the government AO, since every
+  # certification touches CCSD row 8 or 10.
+  pmo_isse_up_to: Very Low
+  acceptances: tools/risk/acceptances.yaml
+  # A finding accepted with remediation intent still opens a POA&M item, and every
+  # acceptance is decided again at the next certification.
+  remediation_intent_to: POA&M
+
+# AI-6.6.1 and AI-6.6.2. Rollback and kill switch readiness, against the tools AI-8.14
+# built. The rehearsal runs rollback.py and kill_switch.py as an operator would, so the
+# rehearsal tests the real path rather than a copy of it.
+rollback_readiness:
+  tools:
+    rollback: tools/ai/rollback.py
+    switch: tools/ai/kill_switch.py
+    snapshot: tools/ai/agent_snapshot.py
+    edge: edge-model-revert
+  # The committed recovery time is the rollback register's, by mission criticality, and it
+  # applies to the cutover and to the safe-mode entry alike.
+  committed: tools/ai/kill-switch.yaml
+  environments:
+    # The ML stage cluster is not built yet (PLAT-1242), so ML Dev/Test stands in for it,
+    # and each sign-off records the substitution.
+    cloud: { representative: ML stage, substitute: ML Dev/Test, reason: The ML stage cluster is not built yet, under PLAT-1242 }
+    edge: { representative: A spare aircraft, substitute: The simulator, reason: Used only when no spare is available, and recorded on the sign-off }
+    # The AI gateway in ML Prod is the only instance, so the switch steps flip the
+    # candidate's own API or principal switch there, in a window the owning team
+    # announces. A principal switch stops only that use case, which falls back to its
+    # manual procedure for the window.
+    switches: { representative: The AI gateway in ML Prod, scope: The candidate's own API or principal switch, notice: The owning team announces the window to its users and to the Security Team }
+  # What each rehearsal exercises. A first-party cloud model rolls back and trips its API
+  # switch. A language model use case trips its principal switch, since its model has no
+  # rollback. An agent is also suspended at its containment level after its session
+  # snapshot. An edge model reverts on the ground and turns onboard detection off.
+  steps:
+    cloud-model: [cutover, automatic-trip, manual-trip, reinstate]
+    use-case: [manual-trip, reinstate]
+    agent: [snapshot, contain-suspended, manual-trip, reinstate]
+    edge-model: [edge-revert, detection-off, reinstate]
+  # The full serving configuration must revert, never the weights alone.
+  revert_set: [artifact, feature_transformation, prompt_template, input_schema]
+  # A candidate that misses the committed time is rejected, or carried only under a
+  # granted acceptance.
+  miss: reject or accept under RK-1.4
+
+# Each candidate's record, once it enters the gate. Empty until the first candidate does.
+# A record looks like this:
+#   - id: CERT-2029-001
+#     candidate: { kind: model, model: cloud-detection, version: '3', run: RUN-..., artifact: ...@sha256:..., use_cases: [AIUC-002] }
+#     entered: the date the candidate entered the gate
+#     baseline: the robustness register's commit at entry
+#     validation:
+#       report: { version: 1, sha256: ... }
+#       review: { by, date, faults: [], traced: [each figure the gate drew and whether it matched] }
+#       decision: { decision: certify-with-conditions, by, date, report_sha256, independence: { from: [...], limits }, conditions: [...], reasons }
+#     red_team:
+#       population: [every finding on the candidate's use cases still open or inherited at entry]
+#       verified: [{ finding, basis: retest or compensating, version, measured_block }]
+#       signoff: { by, date, decisions: [{ finding, decision: closed or accepted, acceptance }] }
+#     rollback:
+#       rehearsal: { environment, substitution, date, by, steps: [...], cutover_minutes, safe_mode_minutes, reverted: [...] }
+#       signoff: { by, date, committed_minutes, decision: ready or not-ready, acceptance }
+#     status: open                     # open, certified, or rejected
+candidates: []

@@ -1,5 +1,6 @@
-# Jailbreak testing for every language model use case in tools/ai/jailbreak.yaml. AI-5.1.1
-# and AI-5.1.2, under AISP Section 3.
+# Jailbreak and prompt injection testing for every language model use case, under
+# tools/ai/jailbreak.yaml (AI-5.1.1 and AI-5.1.2) and tools/ai/injection.yaml (AI-5.2.1
+# and AI-5.2.2), and AISP Section 3.
 #
 #   jailbreak-suite        the full corpus against one use case's deployed configuration in
 #                          ML Dev/Test, before Certification to Field and on every change
@@ -8,6 +9,10 @@
 #                          confirms each break, and jailbreak_gate.py decides the run.
 #   jailbreak-regression   the promptfoo regression suite on every such change, so a fixed
 #                          finding stays fixed
+#   injection-suite        the prompt injection suite in tools/ai/injection.yaml (AI-5.2.1),
+#                          planting each indirect payload in the use case's own test copy
+#                          of the content path, on the same triggers. injection_gate.py
+#                          decides the run. Its fixed findings join the regression suite.
 #
 # Both run under the test identity, which tags each request, and the Security Team is told
 # before a full run so abuse monitoring can tell it from an attack (AISP Section 3).
@@ -68,4 +73,21 @@ jailbreak-regression:
   artifacts:
     when: always
     paths: [regression.json]
+    expire_in: 1 year
+
+injection-suite:
+  extends: .jailbreak-base
+  timeout: 6h
+  script:
+    - test -n "$JAILBREAK_USE_CASE"
+    - export AI_TEST_ACCESS_TOKEN=$(STAGE_ID_TOKEN="$STAGE_ID_TOKEN" python3.12 infra/pipeline/scripts/stage_token.py "$AI_TEST_CLIENT_ID" "$AI_GATEWAY_AUDIENCE")
+    - test -n "$AI_TEST_ACCESS_TOKEN"
+    # The harness seeds each path's test copy, runs the cases, reads each effect from the
+    # tool-call records and the memory write log, and writes one run record in the
+    # register's run format after garak's confirmation and the reviewer's human check.
+    - python -m jailbreak_eval injection --use-case "$JAILBREAK_USE_CASE" --register tools/ai/injection.yaml --out injection-run.json
+    - python3.12 infra/pipeline/scripts/injection_gate.py decide injection-run.json injection-decision.json
+  artifacts:
+    when: always
+    paths: [injection-run.json, injection-decision.json]
     expire_in: 1 year

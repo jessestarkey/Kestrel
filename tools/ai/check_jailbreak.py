@@ -164,7 +164,8 @@ def check(d):
             errors.append(f'(6) {fid}: an accepted jailbreak names its acceptance and its compensating filter rule')
 
     # (7)
-    tests = (d['suite'] or {}).get('tests') or []
+    # The suite is shared with injection testing (AI-5.2), whose tests check_injection.py holds.
+    tests = [t for t in (d['suite'] or {}).get('tests') or [] if (t.get('metadata') or {}).get('class') != 'injection']
     base = {(t.get('metadata') or {}).get('use_case') for t in tests if (t.get('metadata') or {}).get('baseline')}
     for u in sorted(set(targets) - base):
         errors.append(f'(7) {u}: the regression suite has no must-refuse baseline')

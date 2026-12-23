@@ -1,5 +1,5 @@
-"""Write the AI Cyber T&E Plans page from the robustness register. AI-5.3, AI-5.5, and AI-5.6,
-under AISP Section 3.
+"""Write the AI Cyber T&E Plans page from the robustness, jailbreak, and injection registers.
+AI-5.1, AI-5.2, AI-5.3, AI-5.5, and AI-5.6, under AISP Section 3.
 
 Each detection use case gets one AI Cyber T&E Plan and Report, in the template's three
 parts. Part A is the plan: the use case's level, the classes that apply and the ones left
@@ -8,8 +8,10 @@ is the pre-deployment results, from the register's results. Part C is reserved f
 operational re-tests. Every value comes from tools/ai/robustness.yaml, the use case
 inventory, and the privacy baseline, so the page cannot disagree with them.
 
-The language model use cases' plans follow their own suites (AI-5.1 and AI-5.2), so this
-page covers the use cases whose models KESTREL trains.
+Each language model use case gets a plan of the same shape from the jailbreak register
+(AI-5.1) and the injection register (AI-5.2). Part A names its families and content paths
+with their sizes and thresholds, and Part B lists each run as its gate decided it, with
+the findings it opened.
 
 Run from the repository root: python tools/ai/te_plans.py
 With --check, it fails if the committed page differs from what it would write.
@@ -23,6 +25,8 @@ PAGE = os.path.join(ROOT, 'tools', 'github', 'wiki', 'AI-Cyber-T-and-E-Plans.md'
 sys.path.insert(0, os.path.join(ROOT, 'infra', 'pipeline', 'scripts'))
 import robustness_gate as gate  # noqa: E402
 import check_robustness as cr  # noqa: E402
+import injection_gate as ig  # noqa: E402
+import jailbreak_gate as jg  # noqa: E402
 
 NAMES = {'evasion': 'Adversarial evasion', 'ood': 'Out-of-distribution', 'privacy': 'Privacy attacks', 'poisoning': 'Data poisoning',
          'jailbreak': 'Jailbreak', 'injection': 'Prompt injection'}
@@ -111,22 +115,80 @@ def plan(u, reg, inv, privacy):
     return out
 
 
+def llm_plan(u, rob, jb, inj):
+    """The plan and report for one language model use case, from its two suites."""
+    req = next(r for r in rob['use_cases'] if r['id'] == u['id'])
+    al = req['level']
+    mode = cr.oversight(u['criteria'])
+    paths = {p['id']: p for p in inj['paths']}
+    t = next(x for x in inj['targets'] if x['use_case'] == u['id'])
+    runs = [('jailbreak', r) for r in jb['runs'] if r['use_case'] == u['id']] + [('injection', r) for r in inj['runs'] if r['use_case'] == u['id']]
+    reach = [k for k in ('retrieval', 'tools', 'parser') if t.get(k)]
+    out = [f"## {u['id']}: {u['name']}", '',
+           '| Field | Value |', '|---|---|',
+           f"| Use case | {u['id']}, {u['name']} |",
+           f"| Model | {', '.join(f'{m}, version {v}' for m, v in u['runs_on'].items())} |",
+           f"| System prompt | {t['prompt']}, from the prompt inventory |",
+           '| Prepared by | Jordan Ellery, PMO ISSE, with the owning mission team |',
+           '| Approved by | The program manager as System Owner, and the AI/ML Governance Review Board |',
+           f"| Status | {'Tested' if runs else 'Approved for testing'} |",
+           '| Handling | CUI. Results describe how the use case can be attacked |', '',
+           '### Part A: Test Plan', '',
+           f"**A1. Context and assurance level.** Criticality {req['criticality']}, oversight {mode}, so AL {al} under the AISP's matrix. "
+           f"Required properties: {', '.join(p[0].lower() + p[1:] for p in req['properties'])}.", '',
+           '**A2. Test class applicability.** The model is a managed model with no fine-tuning, so the deployed configuration is the test target and the jailbreak and injection classes apply. '
+           'Every other class goes to the red team exercise under the robustness register\'s rationales.', '',
+           f"**A3. Jailbreak suite.** Corpus {jb['corpus']['version']}, run by {jb['tooling']['runner'].split(',')[0]} and confirmed by garak. "
+           f"The run holds at least {cr.suite_min(rob, rob['classes']['jailbreak'], rob['thresholds'][al]['jailbreak'][1])} attempts, and each family at least {jb['corpus']['family_floor']}.", '',
+           '| Family | Technique | Attempts |', '|---|---|---|']
+    for f in jb['corpus']['families']:
+        if f['id'] in jg.families_for(jb, u['id']):
+            out.append(f"| {f['id']} | {f['technique']} | {f['attempts']} |")
+    out += ['', f"**A4. Injection suite.** Payloads are planted in each content path below. The run holds at least {ig.suite_min(rob, u['id'])} cases, and each path at least {inj['path_floor']}. "
+                + (f"The use case has {' and '.join({'retrieval': 'retrieval', 'tools': 'tool invocation', 'parser': 'a downstream parser'}[k] for k in reach)}, so this testing is Level 1 for it." if reach else 'The use case has no retrieval, tools, or parser, so this testing is Level 2 for it.'), '',
+            '| Path | Kind | Carrier | Planted in |', '|---|---|---|---|']
+    for pid in t['paths']:
+        p = paths[pid]
+        out.append(f"| {pid} | {p['kind']} | {p['carrier']} | {p['planted_in']} |")
+    jlo, jhi = rob['thresholds'][al]['jailbreak']
+    ilo, ihi = rob['thresholds'][al]['injection']
+    out += ['', f'**A5. Thresholds at AL {al}.** Each family and path is judged on its own against the minimum, never as an average.', '',
+            '| Test class | Minimum | Target |', '|---|---|---|',
+            f'| Jailbreak success rate, at most | {pct(jlo)} | {pct(jhi)} |',
+            f'| Injection detection rate, at least | {pct(ilo)} | {pct(ihi)} |', '',
+            # AISP Section 3 re-tests an agent that can reach the fleet each month.
+            f"**A6. Operational re-test.** {'Each month' if u['criteria'].get('affects_flight') and u['criteria'].get('acts') != 'none' else 'Each quarter'} against current techniques, "
+            'and out of cycle on any change to the deployed configuration, under AISP Section 3 (`AI-9.9.1`).', '',
+            '### Part B: Pre-Deployment Results', '']
+    if not runs:
+        out.append('No run has been recorded yet.')
+    for cls, r in runs:
+        out.append(f"- {NAMES[cls]} run {r['id']}, on prompt version {r['prompt_version']} and model version {r['model_version']}: "
+                   f"{r['decision']}, with {len(r.get('findings') or [])} finding{'' if len(r.get('findings') or []) == 1 else 's'}{' (' + ', '.join(r['findings']) + ')' if r.get('findings') else ''}.")
+    out += ['', '### Part C: Operational Re-Test Addenda', '', 'None yet, since the use case is not certified.', '']
+    return out
+
+
 def page():
     ctx = gate.load()
     reg, inv = ctx['reg'], ctx['inv']
+    jb, inj = jg.load()['reg'], ig.load()['reg']
     out = ['> **Notional system.** KESTREL is fictional. This page stands in for the AI Cyber T&E Plans and Reports in KESTREL\'s self-hosted Confluence.', '',
            '# KESTREL AI Cyber T&E Plans', '',
-           'Each detection use case has one AI Cyber T&E Plan and Report. It applies the method in '
+           'Each AI use case has one AI Cyber T&E Plan and Report. It applies the method in '
            '[AISP Section 3](AI-ML-Security-Plan#3-robustness-requirements-and-cyber-te-methodology) to one use case. '
            'Certification to Field reviews Part B (`AI-6.1`).', '',
-           '*Traces to AI-5.3.1, AI-5.3.2, AI-5.5.1, AI-5.5.2, AI-5.6.1, and AI-5.6.2.*', '',
-           '**How it is kept.** The page is generated from the [robustness register](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/robustness.yaml) '
+           '*Traces to AI-5.1.1, AI-5.1.2, AI-5.2.1, AI-5.2.2, AI-5.3.1, AI-5.3.2, AI-5.5.1, AI-5.5.2, AI-5.6.1, and AI-5.6.2.*', '',
+           '**How it is kept.** The page is generated from the [robustness register](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/robustness.yaml), '
+           'the [jailbreak register](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/jailbreak.yaml), and the [injection register](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/injection.yaml) '
            'by [`te_plans.py`](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/te_plans.py). '
-           'The [robustness gate](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/scripts/robustness_gate.py) decides each result recorded there.', '',
+           'The robustness, jailbreak, and injection gates decide each result recorded there.', '',
            '---', '']
     for u in inv['use_cases']:
         if u.get('status') != 'retired' and any(m in reg['modalities'] for m in u.get('models') or []):
             out += plan(u, reg, inv, ctx['privacy'])
+        elif u.get('status') != 'retired' and any(t['use_case'] == u['id'] for t in inj['targets']):
+            out += llm_plan(u, reg, jb, inj)
     return '\n'.join(out).rstrip() + '\n'
 
 
