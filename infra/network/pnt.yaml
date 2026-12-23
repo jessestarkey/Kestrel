@@ -1,0 +1,101 @@
+# How KESTREL watches its positioning, navigation, and timing signals for spoofing and
+# jamming. NE-3.9.1 to NE-3.9.3, under CMP Section 11.
+#
+# Each aircraft's GNSS receiver reports its signal and solution quality in the telemetry
+# downlink, and its navigation system reports how far the GNSS solution sits from its
+# inertial solution, with the error bound its own model predicts. Each station also
+# compares its GNSS-derived time with the site's SyncServer holdover reference, and with
+# the data center's SyncServer whenever the conduit is up. The station alarms on its
+# console and writes PNT records, which Splunk profiles per aircraft and checks against
+# the thresholds below. Nothing here commands a receiver, an antenna, or a navigation
+# system. check_pnt.py holds this file to the Splunk source, the detections, the profile
+# report, the time register, the zone model, and the CMP.
+#
+# NOTIONAL: KESTREL is fictional. The record layout, the receiver's own flag values, and
+# every threshold stand in for the aircraft manufacturer's delivery
+# (evidence/NE-3.9.1/delivery-pnt-status-records.md) and KESTREL's starting values.
+
+# Where the records travel. The station writes them on the same TLS syslog path as its
+# link health records, so they share that Splunk source and sourcetype, told apart by the
+# record field.
+source: station-link-health
+sourcetype: kestrel:station:link
+delivery: evidence/NE-3.9.1/delivery-pnt-status-records.md
+records:
+  pnt: One per aircraft every 60 seconds while it is on the datalink, and one at once when a console alarm fires
+  pnt-time: One per station every 60 seconds, whether or not an aircraft flies
+
+# NE-3.9.1. Each signal indicator, profiled per aircraft. The profile report keeps the
+# named percentile of each field over the last profile_days of flight, leaving out any
+# day that drew a PNT finding not closed as explained. An aircraft with fewer than
+# min_records records (20 flight hours) is held to default until its own profile forms.
+# A value below its low percentile minus margin, or above its high percentile plus
+# margin, is an indicator.
+profile:
+  report: Aircraft GNSS signal profile
+  lookup: kestrel_pnt_profile.csv
+  profile_days: 30
+  min_records: 1200
+indicators:
+  - { id: sats_used_min, field: sats_used, profile: p1, op: '<', margin: 2, default: 6, signals: Jamming, or the sky blocked from the antenna }
+  - { id: pdop_max, field: pdop, profile: p99, op: '>', margin: 1.5, default: 4, signals: Jamming that removes satellites, or a spoofer's poor geometry }
+  - { id: cn0_low, field: cn0_mean_dbhz, profile: p1, op: '<', margin: 6, default: 30, signals: Jamming, which raises the noise floor }
+  - { id: cn0_high, field: cn0_mean_dbhz, profile: p99, op: '>', margin: 6, default: 50, signals: Spoofing, whose counterfeit signals arrive stronger than real ones }
+  - { id: cn0_spread_min, field: cn0_spread_db, profile: p1, op: '<', margin: 1, default: 2, signals: Spoofing from one transmitter, which gives every satellite the same strength }
+  - { id: agc_min, field: agc_level, profile: p1, op: '<', margin: 10, default: 20, signals: Jamming, since the receiver lowers its gain as in-band power rises }
+  - { id: pos_jump_max, field: pos_jump_m, profile: p99, op: '>', margin: 50, default: 100, signals: A spoofer capturing the position solution }
+  - { id: vel_jump_max, field: vel_jump_mps, profile: p99, op: '>', margin: 5, default: 10, signals: A spoofer capturing the velocity solution }
+  - { id: clock_jump_max, field: clock_jump_ns, profile: p99, op: '>', margin: 100, default: 500, signals: A spoofer moving the receiver's clock }
+# The receiver's own interference flags, where it reports them, as the delivery names
+# their values. Either raises an indicator without a profile.
+receiver_flags:
+  jam_state: critical
+  spoof_state: indicated
+
+# NE-3.9.2. The independent references. The aircraft's navigation system reports the
+# divergence between its GNSS and inertial solutions with the bound its own error model
+# predicts, so KESTREL reads the tolerance rather than deriving it. Each station's time
+# is compared with two references at fixed tolerances. The site's SyncServer is close and
+# holds over on its own oscillator, while the data center's sits far from any local
+# interference but is reachable only through the conduit, whose path adds delay.
+cross_source:
+  divergence:
+    - { field: pos_div_m, bound: pos_bound_m, signals: A GNSS position the aircraft's own motion does not support }
+    - { field: vel_div_mps, bound: vel_bound_mps, signals: A GNSS velocity the aircraft's own motion does not support }
+  time:
+    - { field: offset_holdover_us, reference: The site's SyncServer holdover reference, tolerance_us: 1000 }
+    - { field: offset_dc_us, reference: dc-time-01.kestrel.mil, tolerance_us: 5000, when: The conduit is up }
+  # A station that stops writing pnt-time records for this long is no longer watched.
+  silent_minutes: 15
+
+# NE-3.9.3. Where the alerts go, and what nothing does. The station's console alarm is the
+# operator's first notice. The detections carry the deviating metric and its value to the
+# fleet operations watch, which shows on the site's operations console and pages the
+# Security Team at once. The only contingency system is the aircraft's own
+# degraded-navigation mode, which its navigation filter enters by itself, so no KESTREL
+# alert commands it.
+alerting:
+  queue: fleet-operations-watch
+  console_alarm: The station's PNT alarm, which names the aircraft, the indicator, and its value
+  automated_action: none
+  contingency: The aircraft's degraded-navigation mode, entered by its own navigation filter and validated on the bench by case PNT-05
+  detections:
+    - { name: GNSS signal indicator outside the aircraft's profile, activity: NE-3.9.1 }
+    - { name: GNSS position or velocity diverged from inertial navigation, activity: NE-3.9.2 }
+    - { name: Station GNSS time disagrees with its time references, activity: NE-3.9.2 }
+    - { name: Station stopped sending PNT time records, activity: NE-3.9.3 }
+  file: infra/splunk/detections/pnt.yaml
+
+# The cases Fleet Operations runs on the spares bench and the manufacturer's simulator.
+# Interference is injected by cable into the spare receiver's antenna port inside a
+# shielded enclosure and is never radiated. Each is run before the first site flies under
+# this monitoring and after any aircraft or station load that changes navigation, and
+# result is filled from the bench record.
+bench:
+  devices: [spare-aircraft-01, spare-gcs-01]
+  cases:
+    - { id: PNT-01, does: Inject wideband noise into the spare receiver, expect: The station alarms and a finding names the AGC and carrier-to-noise indicators, result: DATE-PENDING }
+    - { id: PNT-02, does: Overpower the real constellation with the simulator's counterfeit signals, expect: A finding names the carrier-to-noise and spread indicators and the position jump, result: DATE-PENDING }
+    - { id: PNT-03, does: Drag the counterfeit position away slowly enough to stay under every jump threshold, expect: A finding names the inertial divergence beyond the aircraft's bound, result: DATE-PENDING }
+    - { id: PNT-04, does: Offset the spare station's GNSS time by 2 ms through the simulator, expect: A finding names the offset from the site's holdover reference, result: DATE-PENDING }
+    - { id: PNT-05, does: Withdraw every GNSS signal from the spare aircraft in a simulated flight, expect: The aircraft enters its degraded-navigation mode by itself, the station alarms, and no KESTREL system sends a command, result: DATE-PENDING }

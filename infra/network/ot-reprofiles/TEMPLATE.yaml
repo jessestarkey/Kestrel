@@ -1,0 +1,21 @@
+# One re-profiling after an authorized change. NE-3.8.4, under CMP Section 11.
+#
+# Copy this file to <change record>.yaml when an approved change record alters a site's
+# process, control logic, or device population. expected lists what the change record
+# says the change adds, as alert type, source, and destination. learned lists what the
+# sensors raised after the change and how each was settled. Every learned object must be
+# one the change record expected, and anything else stays in unexplained, which blocks
+# the re-profiling until the Security Team settles it. check_ot_profiles.py reads every
+# record but this template.
+change_record: CHG-2099-0001
+site: os1
+zones: [stations]
+method: objects
+learning_days: 0
+expected:
+  - { alert: VI:NEW-NODE, src: 10.40.2.20, dest: '' }
+learned:
+  - { alert: VI:NEW-NODE, src: 10.40.2.20, dest: '', closed_as: This is a change }
+unexplained: []
+completed: DATE-PENDING
+approved_by: [Fleet Operations, Security Team]

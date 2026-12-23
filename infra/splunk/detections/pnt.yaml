@@ -1,0 +1,86 @@
+# GNSS spoofing and jamming indicators. NE-3.9.1 to NE-3.9.3, under CMP Section 11 and
+# infra/network/pnt.yaml.
+#
+# Each station alarms on its console and writes a PNT record for every aircraft on its
+# datalink, and a time record of its own. These rules raise the same indicators to the
+# fleet operations watch, carrying the metric and its value. The signal rule holds each
+# record to its aircraft's profile, or to the register's defaults until the profile
+# forms. The divergence rule reads the bound the aircraft's own navigation error model
+# reports. Every rule is read-only, its records sit in the ot index, so SOAR takes no
+# action, and no rule commands a receiver, an antenna, or a navigation system.
+# check_pnt.py holds every threshold here to the register.
+detections:
+  - name: GNSS signal indicator outside the aircraft's profile
+    description: An aircraft's GNSS receiver reported signal or solution quality outside its own profile, such as lost satellites, a carrier-to-noise level far below or above normal, every satellite at the same strength, a gain drop, or a jump in position, velocity, or clock. The receiver may also have flagged jamming or spoofing itself. The pattern matches interference or a counterfeit signal. The shift lead decides with the operator whether the flight continues, and the Security Team investigates it as a possible attack. NE-3.9.1 and NE-3.9.3.
+    search: >-
+      index=ot sourcetype="kestrel:station:link" record="pnt"
+      | lookup kestrel_pnt_profile.csv tail_number OUTPUT records sats_used_p1 pdop_p99 cn0_mean_dbhz_p1 cn0_mean_dbhz_p99 cn0_spread_db_p1 agc_level_p1 pos_jump_m_p99 vel_jump_mps_p99 clock_jump_ns_p99
+      | eval profiled=if(records>=1200, 1, 0)
+      | eval sats_used_min=if(profiled=1, sats_used_p1-2, 6), pdop_max=if(profiled=1, pdop_p99+1.5, 4), cn0_low=if(profiled=1, cn0_mean_dbhz_p1-6, 30), cn0_high=if(profiled=1, cn0_mean_dbhz_p99+6, 50), cn0_spread_min=if(profiled=1, cn0_spread_db_p1-1, 2), agc_min=if(profiled=1, agc_level_p1-10, 20), pos_jump_max=if(profiled=1, pos_jump_m_p99+50, 100), vel_jump_max=if(profiled=1, vel_jump_mps_p99+5, 10), clock_jump_max=if(profiled=1, clock_jump_ns_p99+100, 500)
+      | eval indicators=mvappend(if(sats_used<sats_used_min, "sats_used_min", null()), if(pdop>pdop_max, "pdop_max", null()), if(cn0_mean_dbhz<cn0_low, "cn0_low", null()), if(cn0_mean_dbhz>cn0_high, "cn0_high", null()), if(cn0_spread_db<cn0_spread_min, "cn0_spread_min", null()), if(agc_level<agc_min, "agc_min", null()), if(pos_jump_m>pos_jump_max, "pos_jump_max", null()), if(vel_jump_mps>vel_jump_max, "vel_jump_max", null()), if(clock_jump_ns>clock_jump_max, "clock_jump_max", null()), if(jam_state="critical", "receiver_jam_state", null()), if(spoof_state="indicated", "receiver_spoof_state", null()))
+      | where isnotnull(indicators)
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen values(indicators) AS indicators min(sats_used) AS sats_used max(pdop) AS pdop min(cn0_mean_dbhz) AS cn0_min max(cn0_mean_dbhz) AS cn0_max min(cn0_spread_db) AS cn0_spread_db min(agc_level) AS agc_level max(pos_jump_m) AS pos_jump_m max(vel_jump_mps) AS vel_jump_mps max(clock_jump_ns) AS clock_jump_ns values(jam_state) AS jam_state values(spoof_state) AS spoof_state max(profiled) AS profiled BY station tail_number
+      | table first_seen last_seen station tail_number indicators sats_used pdop cn0_min cn0_max cn0_spread_db agc_level pos_jump_m vel_jump_mps clock_jump_ns jam_state spoof_state profiled
+    severity: high
+    security_domain: network
+    queue: fleet-operations-watch
+    schedule: "* * * * *"
+    earliest: -2m
+    suppress_fields: [station, tail_number]
+    drilldown:
+      name: The aircraft's PNT records over the last day
+      search: index=ot sourcetype="kestrel:station:link" record="pnt" tail_number="$tail_number$" earliest=-24h
+
+  - name: GNSS position or velocity diverged from inertial navigation
+    description: An aircraft's GNSS position or velocity sat farther from its inertial solution than the bound its own navigation error model predicts. A spoofer that drags the position slowly stays under every jump threshold, but the aircraft's own motion does not follow it. The shift lead decides with the operator whether to trust the inertial solution for the rest of the flight, and the Security Team investigates. NE-3.9.2 and NE-3.9.3.
+    search: >-
+      index=ot sourcetype="kestrel:station:link" record="pnt"
+      | eval diverged=mvappend(if(pos_div_m>pos_bound_m, "pos_div_m", null()), if(vel_div_mps>vel_bound_mps, "vel_div_mps", null()))
+      | where isnotnull(diverged)
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen values(diverged) AS diverged max(pos_div_m) AS pos_div_m max(pos_bound_m) AS pos_bound_m max(vel_div_mps) AS vel_div_mps max(vel_bound_mps) AS vel_bound_mps BY station tail_number
+      | table first_seen last_seen station tail_number diverged pos_div_m pos_bound_m vel_div_mps vel_bound_mps
+    severity: high
+    security_domain: network
+    queue: fleet-operations-watch
+    schedule: "* * * * *"
+    earliest: -2m
+    suppress_fields: [station, tail_number]
+    drilldown:
+      name: The aircraft's PNT records over the last day
+      search: index=ot sourcetype="kestrel:station:link" record="pnt" tail_number="$tail_number$" earliest=-24h
+
+  - name: Station GNSS time disagrees with its time references
+    description: A station's GNSS-derived time differed from the site's SyncServer holdover reference by more than 1 ms, or from the data center's SyncServer by more than 5 ms while the conduit was up. A spoofer moving time at the site shows first as a gap against these references. Fleet Operations checks the station's timing receiver and antenna, and the Security Team investigates. NE-3.9.2 and NE-3.9.3.
+    search: >-
+      index=ot sourcetype="kestrel:station:link" record="pnt-time"
+      | eval offsets=mvappend(if(abs(offset_holdover_us)>1000, "offset_holdover_us", null()), if(abs(offset_dc_us)>5000, "offset_dc_us", null()))
+      | where isnotnull(offsets)
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen values(offsets) AS offsets max(offset_holdover_us) AS offset_holdover_us max(offset_dc_us) AS offset_dc_us BY station
+      | table first_seen last_seen station offsets offset_holdover_us offset_dc_us
+    severity: high
+    security_domain: network
+    queue: fleet-operations-watch
+    schedule: "* * * * *"
+    earliest: -2m
+    suppress_fields: [station]
+    drilldown:
+      name: The station's time records over the last day
+      search: index=ot sourcetype="kestrel:station:link" record="pnt-time" station="$station$" earliest=-24h
+
+  - name: Station stopped sending PNT time records
+    description: A station that sent PNT time records in the last day has sent none for 15 minutes, so its GNSS checks are no longer watched from Splunk. Its console alarm may still work, but the Security Team no longer sees it. Fleet Operations restores the station's record path. NE-3.9.3.
+    search: >-
+      index=ot sourcetype="kestrel:station:link" record="pnt-time"
+      | stats latest(_time) AS last_record BY station
+      | where last_record < relative_time(now(), "-15m")
+      | eval last_record=strftime(last_record, "%Y-%m-%dT%H:%M:%SZ")
+      | table station last_record
+    severity: medium
+    security_domain: network
+    queue: fleet-operations-watch
+    schedule: "*/5 * * * *"
+    earliest: -24h
+    suppress_fields: [station]
+    drilldown:
+      name: The station's records over the last day
+      search: index=ot sourcetype="kestrel:station:link" station="$station$" earliest=-24h
