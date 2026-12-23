@@ -1,5 +1,5 @@
 """Prove reporting.py lists the reports an incident owes, and check_reporting.py rejects
-reporting registers that break its rules. RS-1.6.1 to RS-1.6.3.
+reporting registers that break its rules. RS-1.6.1 to RS-1.6.4.
 
 The deadline cases run reporting.py directly on records discovered in 2099, so they never
 depend on the demo clock. Each check case copies the register and the IRP into a temporary
@@ -45,10 +45,23 @@ CASES = {
     'a DC3 deadline that is not 72 hours': ('reg', '    deadline_hours: 72\n', '    deadline_hours: 96\n'),
     'a performer that tells KESTREL late': ('reg', '    kestrel_told_hours: 1\n', '    kestrel_told_hours: 24\n'),
     'a vendor clause the library lacks': ('reg', 'KC-11 or KC-12', 'KC-11 or KC-19'),
-    'a missing delivery record': ('reg', 'delivery-partner-nations.md', 'delivery-partners.md'),
+    'a missing delivery record': ('reg', '    delivery: evidence/RS-1.6.2/delivery-partner-nations.md\n  - obligation: DoD component', '    delivery: evidence/RS-1.6.2/delivery-partners.md\n  - obligation: DoD component'),
     'no disclosure rules for a vendor': ('reg', '  - audience: A vendor\n', '  - audience: A supplier\n'),
     'a different spokesperson': ('reg', 'spokesperson: program manager\n', 'spokesperson: chief engineer\n'),
     'coordination that never verifies the fix': ('reg', 'Exploited-Vulnerability Closure Verification', 'the vendor'),
+    # RS-1.6.4. Sharing during an active incident.
+    'sharing with no release determination': ('reg', '    determined_by: The ISSM\n', '    determined_by: The incident lead\n'),
+    'a release recorded after the share': ('reg', '    recorded_on: The incident record, before anything leaves\n', '    recorded_on: The incident record, afterwards\n'),
+    'handling that keeps personal information': ('reg', '      - Personal information\n', ''),
+    'handling that allows classified context': ('reg', '    never: Anything classified. Classified', '    never: Nothing beyond the rules. Classified'),
+    'a partner with no direction': ('reg', '      direction: inbound\n', '      direction: sideways\n'),
+    'a partner on a flow the System Description lacks': ('reg', '      flows: [F11, F31]\n', '      flows: [F11, F99]\n'),
+    'a partner on an agreement the register lacks': ('reg', '      agreements: [performer]\n', '      agreements: [performer-b]\n'),
+    'an indicator source with no vetting source': ('reg', '      threat_intel_source: dc3-dibcs\n', ''),
+    'a party the SIP names with no partner entry': ('reg', '    - id: privacy-office\n', '    - id: privacy\n'),
+    'a missing correlation delivery': ('reg', 'delivery-cssp-correlation.md', 'delivery-cssp.md'),
+    'joining an ISAC here': ('reg', '  isac: none\n', '  isac: an ISAC\n'),
+    'an IRP with no sharing paragraph': ('irp', '**Sharing during an active incident.**', '**Exchange with the CSSP.**'),
     'a coordination record with no committed date': ('reg', '  records: []\n', '  records:\n    - { incident: INC-2099-0001, supplier: splunk }\n'),
 }
 tmp = tempfile.mkdtemp()

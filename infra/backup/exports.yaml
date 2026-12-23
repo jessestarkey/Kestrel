@@ -20,7 +20,7 @@
 # the export is secondary_to another mechanism that already meets it.
 
 # The coverage baseline version this file was built against. RC-1.1.3.
-baseline_version: "2.0"
+baseline_version: "2.1"
 
 share:
   host: dc-vbr-01.kestrel.mil
@@ -120,6 +120,22 @@ exports:
     credential: { workload_identity: jira-shared-home-backup }
     verify: { format: azcopy-summary, min_bytes: 1 }
     signal: { sourcetype: "kestrel:backup:run", index: backup, job: jira-shared-home }
+
+  # RC-1.4.1. The fleet's equipment, captured by each manufacturer's offline method in a
+  # maintenance window under infra/backup/ot-captures.yaml. A capture is taken at every
+  # change before its window closes, and nothing changes between windows, so the export
+  # never trails its system's configuration.
+  - id: ot-captures
+    service: The aircraft and ground equipment manufacturers' offline export tools
+    system: Ground segment configuration
+    path: native
+    how: Fleet Operations runs each class's manufacturer method in the window, brings the capture back through the brokered maintenance session's file transfer, and files it with ot_archive.py
+    schedule_minutes: 0
+    lands_in: D:\Exports\ot-captures
+    job: dc-ot-captures
+    owner: Fleet Operations
+    status: in-place
+    built_in: { file: infra/backup/ot-captures.yaml, has: ['lands_in: D:\Exports\ot-captures', 'job: dc-ot-captures'] }
 
 # Services an export might be expected for, and why none is needed.
 not_exports:

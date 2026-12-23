@@ -1,0 +1,90 @@
+# Kill switches, safe mode, and agent containment. AI-8.14.2 and AI-8.14.3, under AISP
+# Section 7 and tools/ai/kill-switch.yaml.
+#
+# The gateway's model policy writes a warning trace whenever a call meets a kill switch,
+# an automatic trip, or a containment level, which reaches the edge index with the other
+# gateway records. The agent signals come from the agents' tool-call records in the app
+# index (DE-2.4.8). Each finding goes to the triage analysts, who hand it to the agent's
+# or model's owning team, since only that team flips a switch or sets a level. A finding
+# that shows misuse rather than a fault goes to runbook AR-07 instead.
+detections:
+  - name: AI model API tripped into safe mode on its own
+    description: The gateway put a model API in safe mode after its backend failed twenty times inside a minute, and refused calls for at least the five-minute hold. The ML Team checks the endpoint and decides whether to roll back to the prior certified version or switch the API off until it is fixed. AI-8.14.2.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" ResponseCode=503
+      | rex field=TraceRecords "caller (?<caller>\S+) safe-mode (?<safe_mode>\S+) containment (?<containment>\S+)"
+      | where safe_mode="automatic"
+      | stats count AS refused min(_time) AS first max(_time) AS last values(caller) AS callers BY ApiId
+    severity: high
+    security_domain: audit
+    schedule: "*/5 * * * *"
+    earliest: -10m
+    suppress_fields: [ApiId]
+    drilldown:
+      name: The API's calls over the last hour
+      search: index=edge Type=ApiManagementGatewayLogs ApiId="$ApiId$" earliest=-60m
+
+  - name: AI kill switch or agent containment level in effect
+    description: Calls met a kill switch an owning team turned on, or an agent containment level above none, in the last hour. The finding confirms the switch took effect and keeps it visible until the owning team reinstates the model or agent and records the cause. AI-8.14.2 and AI-8.14.3.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs ApiId="ai-*"
+      | rex field=TraceRecords "caller (?<caller>\S+) safe-mode (?<safe_mode>\S+) containment (?<containment>\S+)"
+      | where safe_mode IN ("api-switch", "use-case-switch") OR (isnotnull(containment) AND containment!="none")
+      | stats count AS calls values(safe_mode) AS safe_modes values(containment) AS levels BY ApiId caller
+    severity: informational
+    security_domain: audit
+    schedule: "0 * * * *"
+    earliest: -60m
+    suppress_fields: [ApiId, caller]
+    drilldown:
+      name: The caller's calls over the last day
+      search: index=edge Type=ApiManagementGatewayLogs ApiId="$ApiId$" TraceRecords="*caller $caller$ *" earliest=-24h
+
+  - name: AI agent session repeatedly denied by its tool-call policy
+    description: One agent session had five or more tool calls denied by its tool-call policy within an hour. An agent that keeps trying what its policy refuses may be following injected instructions, so the owning team holds it to read-only drafting while it looks at the session. AI-8.14.3.
+    search: >-
+      index=app sourcetype="kestrel:app" class=agent action=tool-call policy_decision=deny
+      | stats count AS denied values(tool) AS tools values(policy_reason) AS reasons BY app agent_session
+      | where denied >= 5
+      | eval level="read-only"
+    severity: medium
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -60m
+    suppress_fields: [agent_session]
+    drilldown:
+      name: The session's records
+      search: index=app sourcetype="kestrel:app" class=agent agent_session="$agent_session$" earliest=-24h
+
+  - name: AI agent started an unexpected sub-agent
+    description: An agent's tool call carried a delegation chain longer than the person and the agent. No KESTREL agent is registered to start sub-agents, so the owning team suspends the agent after its session snapshot, and the Security Team opens runbook AR-07 if the chain reached another identity. AI-8.14.3.
+    search: >-
+      index=app sourcetype="kestrel:app" class=agent action=tool-call
+      | eval hops=mvcount('delegation{}')
+      | where hops > 2
+      | stats count AS calls max(hops) AS hops values(delegation{}) AS chain BY app agent_session
+      | eval level="suspended"
+    severity: high
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [agent_session]
+    drilldown:
+      name: The session's records
+      search: index=app sourcetype="kestrel:app" class=agent agent_session="$agent_session$" earliest=-24h
+
+  - name: AI agent session flooding its approvers
+    description: One agent session escalated ten or more calls to a person within an hour. A flood of approval requests wears down the person approving them, so the owning team rate-limits the agent while it reviews what the session asked for. AI-8.14.3.
+    search: >-
+      index=app sourcetype="kestrel:app" class=agent action=tool-call disposition=escalated
+      | stats count AS escalated values(tool) AS tools BY app agent_session
+      | where escalated >= 10
+      | eval level="rate-limited"
+    severity: medium
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -60m
+    suppress_fields: [agent_session]
+    drilldown:
+      name: The session's records
+      search: index=app sourcetype="kestrel:app" class=agent agent_session="$agent_session$" earliest=-24h

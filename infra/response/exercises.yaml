@@ -5,10 +5,10 @@
 # the detections that would raise it, so the room rehearses what KESTREL is most likely to
 # face. The facilitator records as a finding every decision the group could not reach,
 # since a real incident would stall on that decision. Findings go to improvements.yaml.
-# The yearly functional exercise, RS-1.3.2, joins this file in Phase 3.
+# The yearly functional exercise, RS-1.3.2, is the functional section below.
 #
 # check_improvement.py holds this file to the IRP's incident types, the runbooks, the
-# detections, and the improvement register.
+# detections, the playbooks, the contingency roster, and the improvement register.
 
 program:
   owner: Security Team (ISSM)
@@ -76,3 +76,68 @@ cycles:
     due: 2029-09-30
     roles: [Incident lead, On-call security analyst, CSSP operations center, Owning team lead, ML lead, Use case owner, Program counsel]
     held: DATE-PENDING
+
+# RS-1.3.2. The yearly functional exercise. Responders operate the real tools against a
+# seeded scenario in the exercise environment, never production, so the mechanics a
+# tabletop takes on trust are tried: permissions, consoles, playbooks, and the paging and
+# service desk integrations. The owners of the Contingency Plan's restoration, its
+# alternate site, and the fleet's fallback take part, so each handoff from the IRP to
+# their plans is run rather than assumed. The fleet joins only on the simulator, so no
+# station or aircraft is touched. Each finding becomes an item in improvements.yaml.
+functional:
+  owner: Security Team (ISSM)
+  cadence: Periodic (Annual)
+  # The environment infra/response/team.yaml trains responders in. The check refuses any
+  # other, so the exercise never reaches production.
+  environment: The exercise environment
+  # SOAR containers for the exercise carry this label, so they run only in the exercise
+  # environment and page only the exercise's participants (infra/splunk/playbooks.yaml).
+  exercise_label: kestrel_exercise
+  # The real tools responders operate, by their keys in the SIP's product catalog.
+  tools: [splunkes, soar, jsm, paging, mdxdr, veeam]
+  # The owners of the plans an incident runs alongside, by their roles in the contingency
+  # roster (tools/contingency/plan.yaml). Every functional cycle seats each of them.
+  related_plan_owners:
+    - { plan: Contingency-Plan, role: Recovery coordinator, runs: Restoring a system the incident damaged, under CP Section 3 }
+    - { plan: Contingency-Plan, role: Restore team, runs: The restore itself, from the source the clean-state gate approves }
+    - { plan: Contingency-Plan, role: Authority to declare fallback and activate the alternate site, runs: Disaster recovery at the alternate site, under CP Section 6 }
+    - { plan: Contingency-Plan, role: Fleet operations authority, runs: The fleet's continuity through station-only operation, under CP Section 5 }
+  fleet_participation: simulator
+  # The handoffs every functional scenario must cross. Each names the IRP section it
+  # leaves, the plan section it enters, and what the responders must do with the real tool.
+  handoffs:
+    - { from: IRP Section 5, to: CP Section 3, does: The incident lead runs restore_gate.py and records the approved source on the incident record before the restore team begins }
+    - { from: IRP Section 3, to: IRP Section 3, does: The incident lead runs reporting.py and the ISSM drafts the AO report from the template within the deadline }
+    - { from: IRP Section 8, to: IRP Section 8, does: A responder opens a CSSP assistance request from the incident record and follows the CSSP's ticket number back onto it }
+    - { from: IRP Section 5, to: CP Section 5, does: The fleet operations authority decides station-only operation on the simulator and records the decision on the incident record }
+
+# The functional scenario packets. Each seeds its injects into the exercise environment
+# and names the playbooks the responders run there, besides the fields a tabletop packet
+# carries.
+functional_packets:
+  - id: SP-FX-01
+    title: A stolen workload identity reads a spoke Key Vault and deletes a mission application's database during a sortie
+    incident_type: Confirmed compromise of a mission-essential asset
+    detections: [Service principal signed in from a new address, Many secrets read by one identity, Vault or vault object deleted]
+    runbooks: [CR-02, CR-05]
+    playbooks: [PB-CR-02, PB-CR-05]
+    seeded:
+      - A workload identity in the exercise environment signs in from an address outside its spoke, using a credential the exercise team planted
+      - The identity reads every secret in the exercise spoke's Key Vault and deletes the exercise copy of a mission team database
+      - The simulator runs a sortie whose ground control station depends on the deleted database's planning data
+    mechanics:
+      - The identity suspension playbook reaches the on-call ISSO for approval and suspends the identity once approved
+      - The severity 2 page reaches every participant, and the voice call follows when a page is left unacknowledged
+      - Veeam restores the database into the exercise environment's isolated network from the source the gate approved
+      - The CSSP's analysts reach the exercise records from their own host pool
+
+# The functional cycles. held is the date the exercise ran, and DATE-PENDING until it
+# does. The first ran in the exercise environment in Phase 3.
+functional_cycles:
+  - id: FX-2029-1
+    packet: SP-FX-01
+    opens: 2029-02-18
+    due: 2029-12-31
+    roles: [Incident lead, On-call security analyst, CSSP operations center, Owning team lead, Recovery coordinator, Restore team, Authority to declare fallback and activate the alternate site, Fleet operations authority]
+    held: DATE-PENDING
+    performed: true

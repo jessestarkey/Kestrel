@@ -1,0 +1,122 @@
+# The OT/legacy backup workstream: how fleet equipment's configuration, logic, and
+# firmware are captured, archived by version, and restored. RC-1.4.1 to RC-1.4.3, under
+# the Contingency Plan's Section 4.
+#
+# Fleet Operations captures each class with its manufacturer's supported offline method,
+# inside a maintenance window and never by an agent or a poller on a device carrying live
+# load. A capture is taken whenever a window changes a device's configuration, logic, or
+# firmware, before the window closes, so a change never goes uncaptured. Captures leave out
+# the datalink crypto modules' key material, which only a key loader fill restores
+# (HSM and Hardware Root-of-Trust Management, DA-3.4). Each capture reaches the data
+# center through the brokered maintenance session's file transfer, and ot_archive.py
+# files it into the archive in the staging share, where the dc-ot-captures Veeam job
+# copies it on the 4h policy. check_ot_captures.py holds this file to the OT device
+# register, the secure baselines, the zone model's window, the fleet patch register, the
+# backup jobs, the contingency roster, and the Contingency Plan.
+#
+# NOTIONAL: KESTREL is fictional. The methods are recorded from the delivery below.
+
+delivery: evidence/RC-1.4.1/delivery-manufacturer-backup-tools.md
+owner: Fleet Operations
+# The schedule name in infra/network/ot-zones.yaml. No capture or restore runs outside it,
+# except the emergency path in restoration.
+window: maintenance-window
+lands_in: D:\Exports\ot-captures
+job: dc-ot-captures
+
+# RC-1.4.1. One capture method per OT device class in the secure baselines, except the
+# classes the network device baselines already hold, whose configuration the network
+# exports protect, and the payload workstation, which is not connected.
+captures:
+  - class: Ground control stations
+    method: The station manufacturer's configuration export utility, run on the station through the brokered maintenance session
+    captures: [Station configuration, Mission profiles, Installed software list]
+    access: read-only
+    triggers: [A configuration change in a window, A fleet patch loaded or rolled back, Fielding or return from repair]
+  - class: Launch and recovery equipment
+    # The source project holds symbols and comments the compiled program lacks, so both
+    # are kept. The station's copy is read first, so the controller is read only once.
+    method: The source project exported from the station's maintenance function, and the compiled program read back at the controller's maintenance port
+    captures: [Logic source project, Compiled controller program]
+    access: read-only
+    triggers: [A logic or configuration change in a window, A fleet patch loaded or rolled back, Fielding or return from repair]
+  - class: Aircraft
+    method: The aircraft manufacturer's loading tool, reading back at the maintenance port with the aircraft on the ground
+    captures: [Firmware version, Loaded configuration, Onboard model version manifest]
+    access: read-only
+    triggers: [A firmware or configuration load in a window, An onboard model load or revert, Fielding or return from repair]
+  - class: Command and payload datalinks
+    method: The ground data terminal's configuration export, from the site's maintenance console
+    captures: [Terminal configuration]
+    access: read-only
+    triggers: [A configuration change in a window, A fleet patch loaded or rolled back, Fielding or return from repair]
+# Classes covered elsewhere, each with the reason.
+not_captured:
+  Ground segment network: Its switches are network devices, whose configuration the network device baselines hold as code
+  Ground segment firewall: Panorama holds its configuration, and the firewall rule base export protects it
+  Operating site services: Each appliance's configuration export joins exports.yaml when its model is fixed
+  Payload processing workstation: It is not connected, and its vendor's certified image is its baseline
+# What no capture may do.
+never:
+  - Install an agent on the device
+  - Poll or query a device carrying live process load
+  - Run outside the maintenance window
+  - Carry the datalink crypto modules' key material
+# What every capture records when ot_archive.py files it.
+record_fields: [asset, class, version, captured, window, change, captured_by, sha256, known_good]
+
+# RC-1.4.2. The version archive. Every capture is a version of its asset, numbered in
+# order, with the date, the window, and the change record that produced it: a CMP change,
+# or a fleet patch from infra/vpmp/fleet-patches.yaml. A version becomes known_good only
+# after the window's post-window checks pass with it loaded, so a restore targets a version
+# known to have run correctly, never just the latest capture.
+archive:
+  # The fewest prior versions each asset must keep. A fault can start several windows
+  # before it shows, such as a logic change that misbehaves only in winter recoveries, so
+  # depth covers a year of windows for a class changed often and three for one changed
+  # rarely. No version is removed while its asset is fielded, so the archive keeps every
+  # fielded configuration for the asset's life, as the coverage baseline states.
+  depth:
+    Ground control stations: 6
+    Launch and recovery equipment: 4
+    Aircraft: 4
+    Command and payload datalinks: 3
+  remove_when: The asset is decommissioned under infra/inventory/decommissioning.yaml, and its last version has passed the 4h policy's retention
+  # The archive's index sits beside the captures, so Veeam copies the two together.
+  # ot_archive.py appends each capture and marks it known good, and chooses each restore's
+  # target from it. The bench spares' first captures are filed in their next window.
+  index: D:\Exports\ot-captures\index.jsonl
+  tool: infra/backup/ot_archive.py
+
+# RC-1.4.3. The restoration agreement with Fleet Operations' operations lead, who is
+# accountable for the physical process. Reloading equipment mid-operation can do more harm
+# than the fault, so the rules below were agreed in advance and in writing.
+restoration:
+  agreed_by: [Fleet Operations' operations lead, Platform Team lead]
+  agreed: DATE-PENDING
+  # Every restore of fleet equipment runs in a maintenance window, with Fleet Operations
+  # present.
+  in_window: all
+  present: Fleet Operations
+  # The one way outside a window.
+  emergency:
+    authorized_by: Fleet Operations' operations lead
+    roster_role: Fleet operations authority
+    never: To a station with an aircraft airborne under its control
+    recorded_on: The change record, or the incident record when an incident started it
+  # The state each class must be placed in before its restore begins.
+  states:
+    Ground control stations: No aircraft under the station's control, with any sortie handed to another station first, and the station out of the operational rotation
+    Launch and recovery equipment: Safed and locked out, with no aircraft on the launcher or in the recovery area
+    Aircraft: On the ground, on ground power, with its datalinks not radiating
+    Command and payload datalinks: Not radiating, with no aircraft depending on the terminal
+  # After a restore, the fleet patch register's post-window checks for the class must pass
+  # before the window closes, or the prior known-good version is restored instead.
+  verify: post-window-checks
+  # An incident's restore also passes the clean-state gate first (RS-3.6.1).
+  after_incident: infra/response/restore_gate.py
+  revisit_when:
+    - A class's equipment or its manufacturer's restore method changes
+    - A new operating site or a new process, such as a new launch method, is added
+    - An emergency restore runs
+    - Each year, with the Contingency Plan's review

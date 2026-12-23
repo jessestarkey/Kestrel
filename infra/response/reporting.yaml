@@ -1,5 +1,6 @@
-# KESTREL's incident reporting obligations, its outside notifications, and how it
-# coordinates with a vendor during an incident. RS-1.6.1 to RS-1.6.3, under IRP Section 3.
+# KESTREL's incident reporting obligations, its outside notifications, how it coordinates
+# with a vendor during an incident, and how it shares incident context for correlation.
+# RS-1.6.1 to RS-1.6.4, under IRP Section 3.
 #
 # Each obligation names its authority, what triggers it, its deadline measured from the
 # incident's discovered time, who reports, who approves the report, its template, and
@@ -145,3 +146,108 @@ vendor_coordination:
   missed_commitment: The ISSM tells the contracting officer and the program manager, and the incident lead decides interim containment
   # Coordination records, once any is opened. Each follows record_fields.
   records: []
+
+# Cross-organization correlation during an active incident. RS-1.6.4, under IRP Section 3.
+# While an incident is open, the response team shares incident-specific technical context
+# with an outside correlation partner, and asks what that partner has seen, to learn
+# whether the activity is part of a broader campaign. Sharing differs from reporting. A
+# report meets an obligation by a deadline, while sharing seeks correlation and runs only
+# while the incident is open. It travels over the IR-7(2) contacts in contacts.yaml.
+# Every outbound share passes the ISSM's release determination first, against handling
+# rules the PSO and program counsel set in advance. Every exchange is an internal comment
+# on the incident record, so what left KESTREL and what came back can be reconstructed.
+# Inbound indicators join the threat intelligence program's vetting queue, never detection
+# directly (tools/risk/threat-intel.yaml).
+#
+# NOTIONAL: the CSSP's correlation terms are recorded from the delivery cited below.
+sharing:
+  # When the incident lead proposes a share. Any one condition is enough.
+  criteria:
+    - The incident is severity 1 or 2
+    - An indicator or technique on the record came from outside the boundary, such as an outside address, a domain, or a file KESTREL did not build
+    - The CSSP asks for the incident's context to correlate with what it sees elsewhere
+    - The activity may also reach a partner nation's systems, the performer's laptops, or a vendor's product
+  release:
+    proposed_by: The incident lead
+    determined_by: The ISSM
+    # Indicators and technique identifiers are cleared by the rules below. Anything else
+    # also needs the PSO, since it is a classification question first.
+    beyond_rules: The PSO, with program counsel
+    recorded_on: The incident record, before anything leaves
+  # What may travel to any partner, and how. A partner's own entry may narrow it further.
+  handling:
+    marking: CUI
+    may_share:
+      - Indicators, namely addresses, domains, URLs, and file hashes
+      - ATT&CK and ATLAS technique identifiers
+      - The affected product and version
+      - First and last seen times
+      - The severity
+    strip:
+      - KESTREL host and account names
+      - Mission names, areas, and schedules
+      - Sensor and payload details
+      - Partner nation data
+      - Personal information
+    never: Anything classified. Classified context reaches only the cleared government point of contact, outside every KESTREL channel.
+    form: STIX 2.1 indicators and sightings, each marked CUI, with KESTREL's incident record key left off
+  log:
+    on: The incident record, as an internal comment
+    fields: [partner, direction, shared_or_received, release_decision, decided_by, time]
+  # Each correlation partner. direction is outbound, inbound, or both. flows must exist in
+  # the System Description's flow table, and a partner that is a threat intelligence source
+  # names its source entry, so what it sends is vetted like any other indicator.
+  partners:
+    - id: cssp
+      name: The CSSP
+      direction: both
+      when: Every incident that meets a criterion above
+      channel: The CSSP assistance request on the incident record, over F11, and STIX sightings and indicators over TAXII on F31
+      flows: [F11, F31]
+      shares: Everything the handling rules allow
+      receives: Whether the CSSP sees the same indicators or techniques at its other customers, and its advisories, which advisories.py matches onto the record
+      threat_intel_source: cssp
+      delivery: evidence/RS-1.6.4/delivery-cssp-correlation.md
+    - id: dod-intelligence
+      name: DoD intelligence producers
+      direction: inbound
+      when: The CSSP or the cleared point of contact holds a release on the actor or technique
+      channel: Sanitized releases through the cleared government point of contact and the CSSP's TAXII collection, on F31
+      flows: [F31]
+      shares: Nothing directly. A question for the producers goes through the CSSP or the cleared point of contact.
+      receives: Releasable context on the actor or the technique
+      threat_intel_source: dod-intelligence
+      delivery: evidence/RK-2.3.2/delivery-dod-producers.md
+    - id: dc3-dibcs
+      name: DC3's DIB Cybersecurity program, through the performer
+      direction: both
+      when: The incident involves a performer laptop or the performer's network
+      channel: The performer's security office, which shares with DC3 under its own DIB Cybersecurity participation and passes DC3's analysis back as STIX into the Indicator Vetting queue
+      flows: []
+      shares: What the performer's interconnection agreement allows about its own laptops, never anything about KESTREL's systems
+      receives: The laptop's device management and endpoint records, and DC3's analysis of the performer's report
+      threat_intel_source: dc3-dibcs
+      agreements: [performer]
+      delivery: evidence/RK-2.3.2/delivery-dc3-dibcs.md
+    - id: partner-nations
+      name: The partner nations
+      direction: both
+      when: The activity may also reach a partner nation's systems or the data it released or received
+      channel: The foreign disclosure officer, through the channel each memorandum of agreement names
+      flows: []
+      shares: What each memorandum allows, cleared by the foreign disclosure officer for each exchange
+      receives: Whether the partner saw the same indicators against the data it released or received
+      agreements: [partner-a, partner-b]
+      delivery: evidence/RS-1.6.2/delivery-partner-nations.md
+    - id: privacy-office
+      name: The DoD component privacy office
+      direction: outbound
+      when: Personal information is involved
+      channel: The privacy officer, through the component's breach report and its follow-up
+      flows: []
+      shares: The breach's scope and the records affected, never indicators or techniques
+      receives: Nothing technical
+      delivery: evidence/RS-1.6.1/delivery-component-privacy-office.md
+  # KESTREL joins no ISAC before Inter-Org/ISAC Indicator Sharing Participation decides
+  # membership, so incident sharing reaches a community only through the CSSP.
+  isac: none

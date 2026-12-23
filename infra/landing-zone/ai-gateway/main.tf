@@ -1,5 +1,6 @@
 # The AI gateway: API Management in ML Prod's apim subnet, in front of every model
-# endpoint. AI-8.2.1 and AI-8.2.2, from infra/network/ai-gateway.yaml.
+# endpoint. AI-8.2.1 and AI-8.2.2, from infra/network/ai-gateway.yaml, with the kill
+# switches and agent containment of AI-8.14.2 and AI-8.14.3 from tools/ai/kill-switch.yaml.
 #
 # The instance is injected in internal mode, so it has no public endpoint, and the hub
 # firewall admits callers in other spokes only to it. The gateway policy validates each
@@ -46,6 +47,15 @@ locals {
   } }
 
   blocked = [for b in local.reg.blocking.blocked : b.principal]
+
+  # AI-8.14.2 and AI-8.14.3. The kill switches and agent containment levels, from the
+  # rollback and kill-switch register. Each is a named value the owning team flips, and
+  # each API's policy reads them as C# dictionary entries resolved at run time.
+  ks          = yamldecode(file("${path.module}/../../../tools/ai/kill-switch.yaml"))
+  switches    = concat([for a in keys(local.reg.apis) : "kill-${a}"], [for p in keys(local.principals) : "kill-${p}"])
+  contained   = [for a in local.ks.containment.agents : "contain-${a}"]
+  kill_map    = join(", ", [for p in keys(local.principals) : "{ \"${p}\", \"{{kill-${p}}}\" }"])
+  contain_map = join(", ", [for a in local.ks.containment.agents : "{ \"${a}\", \"{{contain-${a}}}\" }"])
 }
 
 resource "azurerm_resource_group" "gateway" {
@@ -113,6 +123,44 @@ resource "azurerm_api_management_named_value" "blocked" {
   value               = length(local.blocked) > 0 ? join(",", local.blocked) : "none"
 }
 
+# The kill switches, off when created. A switch is the owning team's to flip at run time,
+# so the apply never resets one. AI-8.14.2.
+resource "azurerm_api_management_named_value" "switch" {
+  for_each            = toset(local.switches)
+  name                = each.key
+  resource_group_name = azurerm_resource_group.gateway.name
+  api_management_name = azurerm_api_management.gateway.name
+  display_name        = each.key
+  value               = "off"
+
+  lifecycle {
+    ignore_changes = [value]
+    precondition {
+      condition     = toset(keys(local.ks.switches.apis)) == toset(keys(local.reg.apis)) && toset(keys(local.ks.switches.principals)) == toset(keys(local.principals))
+      error_message = "Every model API and every admitted principal has a kill switch in tools/ai/kill-switch.yaml, and no other does."
+    }
+  }
+}
+
+# Each agent's containment level, none when created, and likewise the owning team's to
+# set. AI-8.14.3.
+resource "azurerm_api_management_named_value" "containment" {
+  for_each            = toset(local.contained)
+  name                = each.key
+  resource_group_name = azurerm_resource_group.gateway.name
+  api_management_name = azurerm_api_management.gateway.name
+  display_name        = each.key
+  value               = "none"
+
+  lifecycle {
+    ignore_changes = [value]
+    precondition {
+      condition     = alltrue([for a in local.ks.containment.agents : try(local.principals[a].class, "") == "agent"])
+      error_message = "Containment levels are for principals of the agent class."
+    }
+  }
+}
+
 resource "azurerm_api_management_policy" "gateway" {
   api_management_id = azurerm_api_management.gateway.id
   xml_content = templatefile("${path.module}/policies/global.xml.tftpl", {
@@ -158,7 +206,15 @@ resource "azurerm_api_management_api_policy" "model" {
     unit        = each.value.unit
     classes     = local.api_classes[each.key]
     user_header = local.reg.gateway.user_header
+    kill_map    = local.kill_map
+    contain_map = local.contain_map
+    safe_status = local.ks.switches.safe_mode_status
+    safe_header = local.ks.switches.safe_mode_header
+    faults      = local.ks.switches.automatic
+    contained   = local.ks.containment.rate_limited_calls_per_minute
   })
+
+  depends_on = [azurerm_api_management_named_value.switch, azurerm_api_management_named_value.containment]
 }
 
 resource "azurerm_monitor_diagnostic_setting" "gateway" {

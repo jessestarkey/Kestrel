@@ -5,10 +5,61 @@
   serves people, per signed-in user as well. A generative API counts tokens, and a
   detection API counts calls. Each counter key carries the API's name, so one API's
   consumption never draws down another's.
+  Before any limit, the kill switches and agent containment of AI-8.14.2 and AI-8.14.3,
+  under tools/ai/kill-switch.yaml. The API's switch, the caller's use case switch, or an
+  automatic trip on backend faults puts the call in safe mode. An agent's containment
+  level then flags, slows, holds to drafting, or refuses its calls.
 -->
 <policies>
   <inbound>
     <base />
+    <cache-lookup-value key="ai-faults-${api}" variable-name="faults" default-value="0" caching-type="internal" />
+    <set-variable name="safeMode" value="@{
+      if (&quot;{{kill-${api}}}&quot; == &quot;on&quot;) { return &quot;api-switch&quot;; }
+      var switches = new Dictionary&lt;string, string&gt; { ${kill_map} };
+      var caller = (string)context.Variables[&quot;caller&quot;];
+      if (switches.ContainsKey(caller) &amp;&amp; switches[caller] == &quot;on&quot;) { return &quot;use-case-switch&quot;; }
+      if (Convert.ToInt32(context.Variables[&quot;faults&quot;]) &gt;= ${faults.backend_errors}) { return &quot;automatic&quot;; }
+      return &quot;&quot;;
+    }" />
+    <set-variable name="containment" value="@{
+      var levels = new Dictionary&lt;string, string&gt; { ${contain_map} };
+      var caller = (string)context.Variables[&quot;caller&quot;];
+      return levels.ContainsKey(caller) ? levels[caller] : &quot;none&quot;;
+    }" />
+    <choose>
+      <when condition="@((string)context.Variables[&quot;safeMode&quot;] != &quot;&quot; || (string)context.Variables[&quot;containment&quot;] != &quot;none&quot;)">
+        <trace source="kestrel-ai-gateway" severity="warning">
+          <message>@(&quot;caller &quot; + (string)context.Variables[&quot;caller&quot;] + &quot; safe-mode &quot; + ((string)context.Variables[&quot;safeMode&quot;] == &quot;&quot; ? &quot;none&quot; : (string)context.Variables[&quot;safeMode&quot;]) + &quot; containment &quot; + (string)context.Variables[&quot;containment&quot;])</message>
+          <metadata name="caller" value="@((string)context.Variables[&quot;caller&quot;])" />
+          <metadata name="safe-mode" value="@((string)context.Variables[&quot;safeMode&quot;])" />
+          <metadata name="containment" value="@((string)context.Variables[&quot;containment&quot;])" />
+        </trace>
+      </when>
+    </choose>
+    <choose>
+      <when condition="@((string)context.Variables[&quot;safeMode&quot;] != &quot;&quot;)">
+        <return-response>
+          <set-status code="${safe_status}" reason="The model is in safe mode" />
+          <set-header name="${safe_header}" exists-action="override">
+            <value>@((string)context.Variables[&quot;safeMode&quot;])</value>
+          </set-header>
+        </return-response>
+      </when>
+      <when condition="@((string)context.Variables[&quot;containment&quot;] == &quot;suspended&quot;)">
+        <return-response>
+          <set-status code="403" reason="The agent is suspended by its owning team" />
+        </return-response>
+      </when>
+      <when condition="@((string)context.Variables[&quot;containment&quot;] == &quot;read-only&quot; &amp;&amp; (context.Request.Body.As&lt;JObject&gt;(preserveContent: true)[&quot;tools&quot;] != null || context.Request.Body.As&lt;JObject&gt;(preserveContent: true)[&quot;functions&quot;] != null))">
+        <return-response>
+          <set-status code="403" reason="The agent is held to read-only drafting" />
+        </return-response>
+      </when>
+      <when condition="@((string)context.Variables[&quot;containment&quot;] == &quot;rate-limited&quot;)">
+        <rate-limit-by-key calls="${contained}" renewal-period="60" counter-key="@(&quot;${api}-contained-&quot; + (string)context.Variables[&quot;caller&quot;])" />
+      </when>
+    </choose>
     <choose>
 %{ for name, c in classes ~}
       <when condition="@((string)context.Variables[&quot;callerClass&quot;] == &quot;${name}&quot;)">
@@ -36,8 +87,22 @@
   </backend>
   <outbound>
     <base />
+    <!-- AI-8.14.2. A backend fault counts toward the automatic trip. A safe mode response never reaches the backend, so it never counts. -->
+    <choose>
+      <when condition="@(context.Response.StatusCode &gt;= 500 &amp;&amp; context.Variables.GetValueOrDefault&lt;string&gt;(&quot;safeMode&quot;, &quot;&quot;) == &quot;&quot;)">
+        <cache-lookup-value key="ai-faults-${api}" variable-name="seenFaults" default-value="0" caching-type="internal" />
+        <cache-store-value key="ai-faults-${api}" value="@((Convert.ToInt32(context.Variables[&quot;seenFaults&quot;]) + 1).ToString())" duration="@(Convert.ToInt32(context.Variables[&quot;seenFaults&quot;]) + 1 &gt;= ${faults.backend_errors} ? ${faults.hold_seconds} : ${faults.window_seconds})" caching-type="internal" />
+      </when>
+    </choose>
   </outbound>
   <on-error>
     <base />
+    <!-- AI-8.14.2. A backend the gateway cannot reach counts as a fault too. -->
+    <choose>
+      <when condition="@(context.LastError.Source == &quot;forward-request&quot;)">
+        <cache-lookup-value key="ai-faults-${api}" variable-name="seenFaults" default-value="0" caching-type="internal" />
+        <cache-store-value key="ai-faults-${api}" value="@((Convert.ToInt32(context.Variables[&quot;seenFaults&quot;]) + 1).ToString())" duration="@(Convert.ToInt32(context.Variables[&quot;seenFaults&quot;]) + 1 &gt;= ${faults.backend_errors} ? ${faults.hold_seconds} : ${faults.window_seconds})" caching-type="internal" />
+      </when>
+    </choose>
   </on-error>
 </policies>
