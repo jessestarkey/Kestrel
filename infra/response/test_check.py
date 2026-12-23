@@ -38,7 +38,7 @@ CASES = {
     'an unknown run mode': ('threat-protection.yaml', '    runs: pipeline\n  model-rollback:', '    runs: scheduled\n  model-rollback:'),
     'a runbook executed by no KESTREL team': ('runbooks.yaml', '    title: Model theft\n    class: ai\n    incident_type: Model theft\n    raised_by: A registry download or a serving endpoint extraction pattern outside the model\'s approved consumers\n    team: ML Team\n',
                                               '    title: Model theft\n    class: ai\n    incident_type: Model theft\n    raised_by: A registry download or a serving endpoint extraction pattern outside the model\'s approved consumers\n    team: The CSSP\n'),
-    'an IRP version the IRP never issued': ('runbooks.yaml', '    irp_version: "1.4"\n    phases:\n      triage:\n        - action: incident-enrich\n        - action: dfc-alert-state\n',
+    'an IRP version the IRP never issued': ('runbooks.yaml', '    irp_version: "1.11"\n    phases:\n      triage:\n        - action: incident-enrich\n        - action: dfc-alert-state\n',
                                             '    irp_version: "9.9"\n    phases:\n      triage:\n        - action: incident-enrich\n        - action: dfc-alert-state\n'),
     'a runbook with no eradicate phase': ('runbooks.yaml', '      eradicate:\n        - action: vm-deallocate\n', '      cleanup:\n        - action: vm-deallocate\n'),
     'a step invoking an unknown action': ('runbooks.yaml', '        - action: vault-secret-disable\n', '        - action: vault-purge\n'),
@@ -50,9 +50,9 @@ CASES = {
                                                        '        - by: KESTREL Fleet Operations Maintainers\n          do: Treat'),
     'an IRP with no yearly review': ('irp-reviews.yaml', 'cadence: annual\n', 'cadence: when needed\n'),
     'a review trigger the IRP does not list': ('irp-reviews.yaml', '  - A change to the systems this plan covers', '  - A change to the CSSP\'s staffing'),
-    'a review of a version the IRP never issued': ('irp-reviews.yaml', '    irp_version: "1.4"\n', '    irp_version: "1.9"\n'),
+    'a review of a version the IRP never issued': ('irp-reviews.yaml', '    irp_version: "1.4"\n', '    irp_version: "9.8"\n'),
     'a finding with no correction': ('irp-reviews.yaml', '        correction: Points to the written runbooks and states what each set covers\n', ''),
-    'a runbook older than the latest review': ('runbooks.yaml', '    irp_version: "1.4"\n    phases:\n      triage:\n        - action: incident-enrich\n        - action: dfc-alert-state\n',
+    'a runbook older than the latest review': ('runbooks.yaml', '    irp_version: "1.11"\n    phases:\n      triage:\n        - action: incident-enrich\n        - action: dfc-alert-state\n',
                                                '    irp_version: "1.3"\n    phases:\n      triage:\n        - action: incident-enrich\n        - action: dfc-alert-state\n'),
 }
 

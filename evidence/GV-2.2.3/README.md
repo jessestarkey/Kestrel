@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [GV-2.2](STORY-PENDING) |
-| Issue | ISSUE-PENDING |
+| As of | 2029-02-17, on the demo clock |
+| Story | [GV-2.2](https://github.com/jessestarkey/Kestrel/issues/1380) |
+| Issue | [#1383](https://github.com/jessestarkey/Kestrel/issues/1383) |
 | Performed by | Security Team (ISSM) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-167](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None, since this activity carries no control citation |
 
 ## What Was Done

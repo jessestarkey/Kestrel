@@ -1,0 +1,30 @@
+# The first external party access review instance, opened 2029-01-04 and closed 2029-01-18. ID-1.9.4 and
+# ID-1.9.5, under AMP Section 6.
+#
+# NOTIONAL: KESTREL is fictional, so every account, decision, and ticket below is invented.
+campaign: external-parties
+instance: 2029-Q1
+opened: 2029-01-04
+closed: 2029-01-18
+decisions:
+  - subject: cssp.analyst01@kestrel.mil
+    entitlement: cssp-analyst
+    reviewer: priya.raman@kestrel.mil
+    decision: keep
+    justification: "Named in the CSSP agreement as an analyst on the KESTREL account"
+  - subject: cssp.analyst02@kestrel.mil
+    entitlement: cssp-analyst
+    reviewer: priya.raman@kestrel.mil
+    decision: keep
+    justification: "Named in the CSSP agreement as an analyst on the KESTREL account"
+  - subject: pentest.lead01@kestrel.mil
+    entitlement: penetration-tester
+    reviewer: kendra.voss@kestrel.mil
+    decision: not-reviewed
+    justification: ""
+removals:
+  - subject: pentest.lead01@kestrel.mil
+    entitlement: penetration-tester
+    ticket: KSD-4115
+    applied: 2029-01-19
+    verified: true

@@ -15,8 +15,8 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 1.23 |
-| Date | 2028-12-31 |
+| ASP Version | 1.24 |
+| Date | 2029-02-17 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -53,6 +53,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 1.21 | 2028-11-24 | PMO ISSE, with the Platform Team | Added vendor SBOM intake, correlation, and exploitability statements, and application logging, to Section 3 |
 | 1.22 | 2028-12-13 | PMO ISSE, with the Platform Team | Added the capability gap assessment to Purpose and Scope |
 | 1.23 | 2028-12-31 | PMO ISSE, with the Platform Team | Added Section 7, penetration testing |
+| 1.24 | 2029-02-17 | PMO ISSE, with the Platform Team | Added agent tool-call records and the coding agent guardrails and credentials to Section 3, and fuzz testing to Section 5 |
 
 ---
 

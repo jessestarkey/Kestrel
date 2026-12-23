@@ -16,17 +16,17 @@ This register records every commercial supplier, the tier its reach puts it in, 
 
 | Supplier | Contracts | Reach | Tier | Decision | Awarded | Next reassessment |
 |---|---|---|---|---|---|---|
-| The aircraft, ground control station, and launch equipment manufacturer | C26 | Fleet, builds | 1 | Proceed with conditions | 2027-02-22 | 2029-01-15 |
+| The aircraft, ground control station, and launch equipment manufacturer | C26 | Fleet, builds | 1 | Proceed with conditions | 2027-02-22 | 2030-01-14 |
 | Contrast Security | C19 | Mission data | 1 | Proceed with conditions | Not yet | 2029-12-04 |
 | CyberArk (Palo Alto Networks, since February 2026) | C07 | Keys | 1 | Proceed | 2027-06-14 | 2029-05-12 |
 | Entrust | C10 | Keys | 1 | Proceed | 2027-07-12 | 2029-06-01 |
 | GitLab | C04 | Builds | 1 | Proceed | 2027-10-25 | 2029-09-19 |
 | JFrog | C05 | Builds | 1 | Proceed with conditions | 2027-10-25 | 2029-09-21 |
 | Keyfactor | C11 | Keys | 1 | Proceed | 2027-07-12 | 2029-06-02 |
-| Microsoft | C02 | Mission data, builds | 1 | Proceed | 2027-03-15 | 2029-02-10 |
+| Microsoft | C02 | Mission data, builds | 1 | Proceed | 2027-03-15 | 2030-02-09 |
 | Palo Alto Networks | C08 | Mission data, security configuration | 1 | Proceed | 2027-05-24 | 2029-04-20 |
-| Payload Vendor A | C27 | Fleet, mission data | 1 | Proceed | 2027-03-08 | 2029-01-25 |
-| Payload Vendor B | C27 | Fleet, mission data | 1 | Proceed with conditions | 2027-03-08 | 2029-01-25 |
+| Payload Vendor A | C27 | Fleet, mission data | 1 | Proceed | 2027-03-08 | 2030-01-24 |
+| Payload Vendor B | C27 | Fleet, mission data | 1 | Proceed with conditions | 2027-03-08 | 2030-01-24 |
 | The penetration testing provider | C28 | Mission data, keys | 1 | Proceed | 2027-11-08 | 2029-10-03 |
 | The performer | Prime contract | Fleet, mission data, keys, builds | 1 | Proceed | 2026-10-30 | 2029-10-04 |
 | Pomerium | C22 | Mission data | 1 | Proceed with conditions | 2027-09-20 | 2029-08-15 |

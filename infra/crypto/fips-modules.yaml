@@ -100,6 +100,19 @@ modules:
     validated_version: recorded at procurement
     owner: Security Team
 
+  # Recorded when the grid moved to a validated release in FIPS mode, closing CF-2028-002
+  # and CF-2028-003 (Notional).
+  - id: infoblox-nios
+    module: Infoblox NIOS cryptographic module
+    vendor: Infoblox
+    required_level: 1
+    used_by: [syslog over STCP to the heavy forwarders, DNSSEC signing and validation]
+    location: [mission data center, alternate site, Azure Government]
+    operating_state: FIPS mode, set on every grid member on 2029-02-14
+    cmvp_certificate: recorded at procurement
+    validated_version: recorded at procurement
+    owner: Platform Team
+
   - id: keycontrol
     module: Entrust KeyControl cryptographic module
     vendor: Entrust

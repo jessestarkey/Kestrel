@@ -75,15 +75,20 @@ templates:
   - id: go-service
     language: Go
     status: planned
-    due: 2028-12-31
+    # Moved from 2028-12-31 at the 2028-Q4 catalog review (AP-2.2.2), since no native
+    # project has started and the toolchain image follows the first one.
+    due: 2029-06-30
     reason: Waits on the Go toolchain image, which pins the compiler the coding standard names
   - id: rust-service
     language: Rust
     status: planned
-    due: 2028-12-31
+    # Moved with go-service, for the same reason.
+    due: 2029-06-30
     reason: Waits on the Rust toolchain image, which pins the compiler the coding standard names
   - id: typescript-web
     language: TypeScript
     status: planned
-    due: 2028-12-31
+    # Moved from 2028-12-31 at the 2028-Q4 catalog review, since no mission team has
+    # started a web front end, and its sign-in pattern comes with the first one.
+    due: 2029-06-30
     reason: Waits on the web front end's Entra ID sign-in pattern, which the identity team settles with the first front end

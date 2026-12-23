@@ -165,15 +165,15 @@ trigger:
 # The playbooks. Each runs its runbook's SOAR steps in order. version rises by one with
 # each change, and irp_version is the runbook's.
 playbooks:
-  - { id: PB-CR-01, runbook: CR-01, version: 1, irp_version: "1.4", steps: [incident-enrich, dfc-alert-state, dfc-alert-state] }
-  - { id: PB-CR-02, runbook: CR-02, version: 1, irp_version: "1.4", steps: [incident-enrich, identity-suspend, dfc-alert-state] }
-  - { id: PB-CR-03, runbook: CR-03, version: 1, irp_version: "1.4", steps: [incident-enrich, account-disable, identity-suspend, dfc-alert-state] }
-  - { id: PB-CR-04, runbook: CR-04, version: 1, irp_version: "1.4", steps: [incident-enrich, disk-snapshot, workload-quarantine, dfc-alert-state] }
-  - { id: PB-CR-05, runbook: CR-05, version: 1, irp_version: "1.4", steps: [incident-enrich, identity-suspend, dfc-alert-state] }
-  - { id: PB-AR-03, runbook: AR-03, version: 1, irp_version: "1.4", steps: [account-disable] }
-  - { id: PB-AR-04, runbook: AR-04, version: 1, irp_version: "1.4", steps: [identity-suspend] }
-  - { id: PB-AR-07, runbook: AR-07, version: 1, irp_version: "1.4", steps: [identity-suspend] }
-  - { id: PB-AR-09, runbook: AR-09, version: 1, irp_version: "1.4", steps: [identity-suspend] }
+  - { id: PB-CR-01, runbook: CR-01, version: 1, irp_version: "1.11", steps: [incident-enrich, dfc-alert-state, dfc-alert-state] }
+  - { id: PB-CR-02, runbook: CR-02, version: 1, irp_version: "1.11", steps: [incident-enrich, identity-suspend, dfc-alert-state] }
+  - { id: PB-CR-03, runbook: CR-03, version: 1, irp_version: "1.11", steps: [incident-enrich, account-disable, identity-suspend, dfc-alert-state] }
+  - { id: PB-CR-04, runbook: CR-04, version: 1, irp_version: "1.11", steps: [incident-enrich, disk-snapshot, workload-quarantine, dfc-alert-state] }
+  - { id: PB-CR-05, runbook: CR-05, version: 1, irp_version: "1.11", steps: [incident-enrich, identity-suspend, dfc-alert-state] }
+  - { id: PB-AR-03, runbook: AR-03, version: 1, irp_version: "1.11", steps: [account-disable] }
+  - { id: PB-AR-04, runbook: AR-04, version: 1, irp_version: "1.11", steps: [identity-suspend] }
+  - { id: PB-AR-07, runbook: AR-07, version: 1, irp_version: "1.11", steps: [identity-suspend] }
+  - { id: PB-AR-09, runbook: AR-09, version: 1, irp_version: "1.11", steps: [identity-suspend] }
   # Host isolation is not a runbook step, so it has its own playbook under DI-5.5.4.
   # Version 2 collects evidence first, RS-2.3.1.
   - { id: PB-HOST-ISOLATE, owner: DI-5.5.4, version: 2, steps: [incident-enrich, evidence-collect, host-isolate] }

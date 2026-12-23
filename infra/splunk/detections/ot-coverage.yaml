@@ -6,7 +6,7 @@
 # is configured must appear in the Guardian records within the hour. A zone that does not
 # has lost its SPAN session or its sensor, so discovery and passive monitoring are blind
 # there. Reserved zones hold nothing and are left out. check_ot_sensors.py confirms the
-# search leaves out exactly the reserved zones. The bench sensor sits outside the segment
+# search leaves out only the reserved zones. The bench sensor sits outside the segment
 # plan, so Fleet Operations reads its capture port on Guardian's network interfaces page
 # after each maintenance window instead.
 detections:

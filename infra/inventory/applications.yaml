@@ -363,7 +363,7 @@ models:
     classification_corpus: CUI
     classification_inference: CUI
     publisher: torchvision-detection-checkpoint
-    enriched: DATE-PENDING
+    enriched: 2029-02-16
     use_cases: [AIUC-001]
     opened: 2027-12-16
     versions: []
@@ -381,7 +381,7 @@ models:
     classification_corpus: CUI
     classification_inference: CUI
     publisher: torchvision-detection-checkpoint
-    enriched: DATE-PENDING
+    enriched: 2029-02-16
     use_cases: [AIUC-002]
     opened: 2027-12-16
     versions: []
@@ -399,7 +399,7 @@ models:
     classification_corpus: CUI
     classification_inference: CUI
     publisher: torchvision-detection-checkpoint
-    enriched: DATE-PENDING
+    enriched: 2029-02-16
     use_cases: [AIUC-003]
     opened: 2027-12-16
     versions: []
@@ -427,7 +427,7 @@ models:
     classification_corpus: publisher-held
     classification_inference: CUI
     publisher: azure-openai-chat
-    enriched: DATE-PENDING
+    enriched: 2029-02-16
     use_cases: [AIUC-004, AIUC-005, AIUC-006, AIUC-007]
     certified: []
     ai_tier: AIV-01
@@ -452,7 +452,7 @@ models:
     classification_corpus: publisher-held
     classification_inference: CUI
     publisher: azure-openai-embedding
-    enriched: DATE-PENDING
+    enriched: 2029-02-16
     use_cases: [AIUC-004]
     certified: []
     ai_tier: AIV-01

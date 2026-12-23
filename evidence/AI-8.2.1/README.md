@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2029-02-17, on the demo clock |
+| Story | [AI-8.2](https://github.com/jessestarkey/Kestrel/issues/879) |
+| Issue | [#880](https://github.com/jessestarkey/Kestrel/issues/880) |
 | Performed by | Ruth Castellanos, chief engineer, with Ingrid Solberg, ML lead |
-| Approved by | CCB-PENDING |
+| Approved by | [CCB-2027-165](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SC-5 (partial) |
 
 ## What Was Done

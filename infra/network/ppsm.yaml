@@ -236,4 +236,7 @@ pending:
   - flow: F33
     need: Each operating site's backhaul to the IT/OT DMZ, an encrypted tunnel over a DISN transport using IKE and ESP under the circuits' CNSA profile, as ot-zones.yaml names them. It is registered with each site's DISN transport before the first conduit carries traffic.
     owner: Fleet Operations
-    needed_by: 2028-12-31
+    # Moved from 2028-12-31 on 2028-12-29, when the decision log review set CCB-2027-123's
+    # condition at each site's fleet integration. No site's conduit carries traffic before
+    # then, and Phase 3 finishes its fleet work by 2029-04-30.
+    needed_by: 2029-04-30

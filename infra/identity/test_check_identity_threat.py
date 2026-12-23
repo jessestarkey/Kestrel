@@ -10,6 +10,10 @@ CHECK = os.path.join(HERE, 'check_identity_threat.py')
 BASE = open(os.path.join(HERE, 'tenant-baseline.yaml'), encoding='utf-8').read()
 AUTH = open(os.path.join(HERE, 'authentication.yaml'), encoding='utf-8').read()
 
+# Every policy is now met, a deviation, or not applicable, so the gap cases turn
+# MS.AAD.8.3v1's deviation back into a gap on an outcome not yet Done.
+DEV83 = next(l for l in BASE.splitlines() if 'id: MS.AAD.8.3v1,' in l)
+GAP83 = "  - { id: MS.AAD.8.3v1, level: SHOULD, status: gap, outcome: ID-4.5, note: A gap held open for the test. }"
 BASE_CASES = {
     # (1)
     'a policy left out': ('  - { id: MS.AAD.1.1v1, level: SHALL, status: met, by: infra/identity/entra/authentication.tf, setting: block_legacy }\n', ''),
@@ -19,11 +23,11 @@ BASE_CASES = {
     'a met policy citing a missing file': ('by: infra/identity/entra/authentication.tf, setting: block_legacy', 'by: infra/identity/entra/legacy.tf, setting: block_legacy'),
     'a met policy citing a missing setting': ('setting: block_legacy', 'setting: block_basic_auth'),
     'a policy marked not applicable with no reason': (', reason: CISA states the policy does not apply to GCC High or DoD tenants.', ''),
-    'a gap naming an unknown outcome': ('outcome: ID-1.2,', 'outcome: ID-9.9,'),
+    'a gap naming an unknown outcome': (DEV83, GAP83.replace('outcome: ID-4.5,', 'outcome: ID-9.9,')),
     'a deviation with no board decision': ('ccb: CCB-2027-082, ', ''),
     'a deviation citing a missing setting': ('by: infra/identity/entra/device-compliance.tf, setting: compliance_policy', 'by: infra/identity/entra/device-compliance.tf, setting: compliant_only'),
-    'a gap waiting on a done outcome': ('outcome: ID-1.2,', 'outcome: ID-1.3,'),
-    'a gap with no note': (', note: External PKI Trust and Sponsorship names each partner nation\'s domain under its memorandum of agreement.', ''),
+    'a gap waiting on a done outcome': (DEV83, GAP83.replace('outcome: ID-4.5,', 'outcome: ID-1.2,')),
+    'a gap with no note': (DEV83, GAP83.replace(', note: A gap held open for the test.', '')),
     'an unknown status': ('id: MS.AAD.1.1v1, level: SHALL, status: met,', 'id: MS.AAD.1.1v1, level: SHALL, status: planned,'),
     # (3)
     'SMS left enabled': ('disabled_methods: [Sms, Voice, Email, MicrosoftAuthenticator]', 'disabled_methods: [Voice, Email, MicrosoftAuthenticator]'),

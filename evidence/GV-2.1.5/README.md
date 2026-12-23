@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [GV-2.1](STORY-PENDING) |
-| Issue | ISSUE-PENDING |
+| As of | 2029-02-17, on the demo clock |
+| Story | [GV-2.1](https://github.com/jessestarkey/Kestrel/issues/1374) |
+| Issue | [#1379](https://github.com/jessestarkey/Kestrel/issues/1379) |
 | Performed by | Security Team (ISSM), with the Platform Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-167](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None, since this activity carries no control citation |
 
 ## What Was Done
@@ -28,4 +28,4 @@ A check holds the index to the plans and the code. Every policy file in scope mu
 
 ## How It Was Verified
 
-The check reports 18 statements covering all 99 policy files. Its test rejects eleven broken copies, among them an unclaimed policy file, a statement whose text left its plan, and a value no longer in the code. It also rejects a policy file with no activity citation, and a charter that no longer names the index.
+The check reports 20 statements covering all 102 policy files. Its test rejects eleven broken copies, among them an unclaimed policy file, a statement whose text left its plan, and a value no longer in the code. It also rejects a policy file with no activity citation, and a charter that no longer names the index.

@@ -24,7 +24,7 @@ runbooks:
     class: cloud
     raised_by: A Defender for Storage or Defender for SQL finding of anonymous access, unusual extraction, or access from an unexpected location
     team: Security Team
-    irp_version: "1.4"
+    irp_version: "1.11"
     phases:
       triage:
         - action: incident-enrich
@@ -50,7 +50,7 @@ runbooks:
     class: cloud
     raised_by: An Entra ID Protection risky workload identity, an anomalous service principal sign-in, or a token used from outside the spoke's network
     team: Security Team
-    irp_version: "1.4"
+    irp_version: "1.11"
     phases:
       triage:
         - action: incident-enrich
@@ -76,7 +76,7 @@ runbooks:
     class: cloud
     raised_by: A Defender for Cloud resource manager finding, or a detection of a role assignment or policy change outside the pipeline
     team: Security Team
-    irp_version: "1.4"
+    irp_version: "1.11"
     phases:
       triage:
         - action: incident-enrich
@@ -103,7 +103,7 @@ runbooks:
     class: cloud
     raised_by: A virtual machine or Kubernetes finding of a crypto miner, a reverse shell, or a workload from an image the release gate did not admit
     team: Security Team
-    irp_version: "1.4"
+    irp_version: "1.11"
     phases:
       triage:
         - action: incident-enrich
@@ -129,7 +129,7 @@ runbooks:
     class: cloud
     raised_by: A Defender for Key Vault finding of unusual access, an access policy change, or access from an unexpected identity
     team: Security Team
-    irp_version: "1.4"
+    irp_version: "1.11"
     phases:
       triage:
         - action: incident-enrich
@@ -157,7 +157,7 @@ runbooks:
     incident_type: Training data poisoning
     raised_by: A snapshot integrity failure in lakeFS, a provenance check failure, or an evaluation regression at certification
     team: ML Team
-    irp_version: "1.4"
+    irp_version: "1.11"
     phases:
       triage:
         - action: registry-lookup
@@ -182,7 +182,7 @@ runbooks:
     incident_type: Prompt injection
     raised_by: The guardrail's injection finding on a retrieved document, or an output that breaks its system prompt's rules
     team: ML Team
-    irp_version: "1.4"
+    irp_version: "1.11"
     phases:
       triage:
         - action: registry-lookup
@@ -206,7 +206,7 @@ runbooks:
     incident_type: Jailbreak abuse
     raised_by: Abuse monitoring's jailbreak finding on the foundation model or the analyst assistant
     team: ML Team
-    irp_version: "1.4"
+    irp_version: "1.11"
     phases:
       triage:
         - action: registry-lookup
@@ -229,7 +229,7 @@ runbooks:
     incident_type: Model theft
     raised_by: A registry download or a serving endpoint extraction pattern outside the model's approved consumers
     team: ML Team
-    irp_version: "1.4"
+    irp_version: "1.11"
     phases:
       triage:
         - action: registry-lookup
@@ -252,7 +252,7 @@ runbooks:
     incident_type: Personal information in model output
     raised_by: The output filter's personal information finding, or a user report
     team: ML Team
-    irp_version: "1.4"
+    irp_version: "1.11"
     phases:
       triage:
         - action: registry-lookup
@@ -275,7 +275,7 @@ runbooks:
     incident_type: Concept drift by an adversary
     raised_by: The drift monitor's accuracy or distribution alert on a detection model
     team: ML Team
-    irp_version: "1.4"
+    irp_version: "1.11"
     phases:
       triage:
         - action: registry-lookup
@@ -301,7 +301,7 @@ runbooks:
     # chaining, which differ only in their first containment step.
     raised_by: The agent tool-call log showing a call outside the agent's reachable set, a high-risk action without its approval, or a chain of calls it was not granted
     team: ML Team
-    irp_version: "1.4"
+    irp_version: "1.11"
     phases:
       triage:
         - action: registry-lookup
@@ -326,7 +326,7 @@ runbooks:
     incident_type: Tampered or misbehaving edge model
     raised_by: The aircraft's model hash check at load, or behavior outside the model's certified envelope in flight
     team: Fleet Operations
-    irp_version: "1.4"
+    irp_version: "1.11"
     phases:
       triage:
         - action: registry-lookup
@@ -351,7 +351,7 @@ runbooks:
     incident_type: Foundation model compromise
     raised_by: The provider's notice of a compromise of the deployment KESTREL uses
     team: ML Team
-    irp_version: "1.4"
+    irp_version: "1.11"
     phases:
       triage:
         - action: registry-lookup
@@ -375,7 +375,7 @@ runbooks:
     incident_type: Lost aircraft
     raised_by: Fleet Operations declares an aircraft lost
     team: Fleet Operations
-    irp_version: "1.4"
+    irp_version: "1.11"
     phases:
       triage:
         - action: registry-lookup

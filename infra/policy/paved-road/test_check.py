@@ -11,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 ASP = os.path.join(ROOT, 'tools', 'github', 'wiki', 'Application-Security-Plan.md')
 CASES = {
     'a language with no template': ('catalog.yaml', '  - id: rust-service\n    language: Rust\n', '  - id: rust-service\n    language: Rust2\n', 'Rust: the coding standard approves it'),
-    'a planned template past its date': ('catalog.yaml', '  - id: go-service\n    language: Go\n    status: planned\n    due: 2028-12-31', '  - id: go-service\n    language: Go\n    status: planned\n    due: 2027-12-31', 'due date has passed'),
+    'a planned template past its date': ('catalog.yaml', '  - id: go-service\n    language: Go\n    status: planned\n    # Moved from 2028-12-31 at the 2028-Q4 catalog review (AP-2.2.2), since no native\n    # project has started and the toolchain image follows the first one.\n    due: 2029-06-30', '  - id: go-service\n    language: Go\n    status: planned\n    # Moved from 2028-12-31 at the 2028-Q4 catalog review (AP-2.2.2), since no native\n    # project has started and the toolchain image follows the first one.\n    due: 2027-12-31', 'due date has passed'),
     'a library under a refused license': ('catalog.yaml', '{ name: uvicorn, version: 0.34.0, license: BSD-3-Clause,', '{ name: uvicorn, version: 0.34.0, license: AGPL-3.0-only,', 'not one the dependency criteria accept'),
     'a library pinned to a range': ('catalog.yaml', '{ name: pydantic, version: 2.10.4,', '{ name: pydantic, version: ">=2.10",', 'one exact version'),
     'a manifest with an unvetted library': ('python-service/requirements.txt', 'cryptography==44.0.0\n', 'cryptography==44.0.0\nrequests==2.32.3\n', 'but the vetted set is'),

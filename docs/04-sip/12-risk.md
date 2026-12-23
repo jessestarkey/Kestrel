@@ -78,7 +78,7 @@
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
-**Status:** In Progress
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -142,7 +142,7 @@
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
-**Status:** Not Started
+**Status:** Blocked
 
 **Activity-Level Metadata:**
 
@@ -170,7 +170,7 @@
 
 **Contracting / Procurement Reference:** None. Government-furnished, so no new contract is needed.
 
-**Status:** Not Started
+**Status:** Blocked
 
 **Activity-Level Metadata:**
 
@@ -198,7 +198,7 @@
 
 **Contracting / Procurement Reference:** None. Government-furnished, so no new contract is needed.
 
-**Status:** Not Started
+**Status:** Blocked
 
 **Activity-Level Metadata:**
 
@@ -255,7 +255,7 @@
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 
@@ -285,7 +285,7 @@
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
-**Status:** In Progress
+**Status:** Blocked
 
 **Activity-Level Metadata:**
 
@@ -313,7 +313,7 @@
 
 **Contracting / Procurement Reference:** [C06](index.md#6-contracting-and-procurement-cross-references), [C03](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
-**Status:** Not Started
+**Status:** Blocked
 
 **Activity-Level Metadata:**
 
@@ -343,7 +343,7 @@
 
 **Contracting / Procurement Reference:** [C06](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
-**Status:** In Progress
+**Status:** Blocked
 
 **Activity-Level Metadata:**
 

@@ -1,0 +1,16 @@
+# The first quarterly signature tuning review. NE-3.2.5, under CMP Section 11.
+#
+# NOTIONAL: KESTREL is fictional, so the alert counts below are invented.
+quarter: 2028-Q4
+completed: 2028-12-28
+performed_by: Kendra Voss, ISSO, for the Security Team
+alerts_reviewed: >-
+  The quarter's threat logs from both hub pairs and the Corelight notices, by signature and
+  path. The inbound, circuit, and outbound paths blocked 41 critical, high, and medium
+  matches, each from outside KESTREL and each a scan the CSSP also saw. The east-west paths
+  logged none, since the mission workloads still carry no traffic between spokes.
+# No narrowing existed before this review, so none was decided.
+narrowings: []
+# No signature fired on known-good behavior, so the tuning baseline is empty. The east-west
+# paths may therefore move to blocking under modes in threat-prevention.yaml.
+new_narrowings: []

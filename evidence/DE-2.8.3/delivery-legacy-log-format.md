@@ -6,7 +6,7 @@
 |---|---|
 | Party | The payload processing workstation's vendor, under its support agreement |
 | Delivered | The event log record layout for the workstation's current release, with a sample log of 200 records (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-02-16 |
 | Received by | Fleet Operations |
 | Unblocks | DE-2.8.3 |
 

@@ -299,7 +299,7 @@ cui_holders:
     holds: Interface control documents, the onboard model packaging format, and KESTREL's datalink key loading procedures
     assessed_against: 2
     sprs_assessment: 2026-12-01
-    cmmc: {level: 2, certified: 2026-12-01, expires: 2029-12-01, affirmed: 2028-01-13}
+    cmmc: {level: 2, certified: 2026-12-01, expires: 2029-12-01, affirmed: 2029-01-11}
     verified: 2027-01-18
     shared: 2027-02-22
   - party: The flight control firmware house
@@ -323,7 +323,7 @@ cui_holders:
     holds: Payload interface control documents and the processing pipeline's integration specifications
     assessed_against: 2
     sprs_assessment: 2026-11-20
-    cmmc: {level: 2, certified: 2026-11-20, expires: 2029-11-20, affirmed: 2028-01-23}
+    cmmc: {level: 2, certified: 2026-11-20, expires: 2029-11-20, affirmed: 2029-01-22}
     verified: 2027-02-03
     shared: 2027-03-08
   # No KESTREL CUI went to Payload Vendor B until its certificate was on file. Its
@@ -333,7 +333,7 @@ cui_holders:
     holds: Payload interface control documents and the processing pipeline's integration specifications
     assessed_against: 2
     sprs_assessment: 2027-12-08
-    cmmc: {level: 2, certified: 2027-12-08, expires: 2030-12-08, affirmed: 2028-01-23}
+    cmmc: {level: 2, certified: 2027-12-08, expires: 2030-12-08, affirmed: 2029-01-22}
     verified: 2027-12-09
     shared: 2027-12-10
   - party: "Payload Vendor B's sensor firmware house"
@@ -341,7 +341,7 @@ cui_holders:
     holds: The sensor interface control documents
     assessed_against: 2
     sprs_assessment: 2027-08-30
-    cmmc: {level: 2, certified: 2027-08-30, expires: 2030-08-30, affirmed: 2028-02-14}
+    cmmc: {level: 2, certified: 2027-08-30, expires: 2030-08-30, affirmed: 2029-02-08}
     verified: 2028-05-12
     shared: 2028-05-12
   - party: The penetration testing provider

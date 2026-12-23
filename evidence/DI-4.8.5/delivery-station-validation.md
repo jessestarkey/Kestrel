@@ -6,7 +6,7 @@
 |---|---|
 | Party | The ground control station manufacturer, under its support agreement |
 | Delivered | Advisory SA-2029-01 and its validation report for station software 7.4.2 on KESTREL's station configuration (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-02-16 |
 | Received by | Fleet Operations |
 | Unblocks | DI-4.8.5 |
 

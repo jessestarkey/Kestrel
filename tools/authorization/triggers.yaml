@@ -15,12 +15,15 @@
 #                    whether to call for reauthorization.
 #   None             The record is kept, and the next quarterly status report lists it.
 
+# First agreed on 2028-03-01, and reviewed with the AO on 2029-02-02 against the year's
+# Security Impact Analysis records (GV-5.10.2). No criterion missed a change, so none was
+# revised, and the next review falls a year after this one.
 agreed:
   by: the government AO
   with: Marcus Oyelaran, ISSM
-  date: 2028-03-01
+  date: 2029-02-02
   basis: The interim authorization to test of 2028-02-04, carried forward by the ATO decision
-  next_review: 2029-02-04
+  next_review: 2030-02-02
 
 responses: [Reauthorization, Notification, None]
 kinds: [system change, categorization change, finding, elapsed interval]
@@ -167,6 +170,7 @@ criteria:
     source: CCSD tailoring action 3, which the AO must re-date or the workstation stays disconnected
     intake: true
     due: 2028-12-31
+    reached: Payload Vendor A delivered the replacement workstation, and Fleet Operations accepted it on the spare station bench on 2028-12-19 (Notional). The ISSM told the government AO the same day, and the AO closed tailoring action 3 on 2028-12-22, so no slip occurred and no re-dating was needed. The legacy workstation was never connected, so its log translator and transfer exception TX-1 stay undeployed. The criterion stays listed for the record and has no further date.
   - id: tailoring-action-6
     kind: elapsed interval
     text: Tailoring action 6's annual review

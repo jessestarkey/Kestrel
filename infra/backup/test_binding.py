@@ -20,7 +20,7 @@ CASES = {
                                             '| Policy `7d` | Every system on this policy can be restored to the previous day\'s copy for a month', 'does not state its guarantee'),
     'a fourth policy with no objective': ('policies', '  7d:\n', '  30d:\n    guarantees: x\n    captures: [data]\n    schedule: Weekly\n    schedule_minutes: 10080\n    full: weekly\n    retention: { weekly: 4 }\n    immutable_days: 28\n  7d:\n', 'but the objectives are'),
     'a mechanism whose code does not hold it': ('rules', "'backup_retention_days         = local.backup_retention_days'", "'backup_retention_days         = 35'", 'does not hold'),
-    'a planned mechanism past its date': ('rules', '    due: 2028-12-31', '    due: 2027-12-31', 'clock has not passed'),
+    'a planned mechanism past its date': ('rules', '    due: 2029-06-30', '    due: 2027-12-31', 'clock has not passed'),
     'a rule naming no mechanism': ('rules', '  - { type: microsoft.containerservice/managedclusters, mechanism: rebuilt-from-code }', '  - { type: microsoft.containerservice/managedclusters, mechanism: snapshots }', 'names no defined mechanism'),
     'an OpenTofu type no rule binds': ('rules', ' azurerm: [azurerm_key_vault, azurerm_key_vault_key] }', ' azurerm: [azurerm_key_vault] }', 'azurerm_key_vault_key: the OpenTofu creates it'),
     'a host no rule binds': ('rules', '  - { group: image_builders, rebuilt: "The image builder is rebuilt from code, and its images are rebuilt by the pipeline" }\n', '', 'matches no binding rule'),

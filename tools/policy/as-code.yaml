@@ -31,6 +31,7 @@ excluded:
   - { path: infra/policy/opa/ai_models_test.rego, why: The hosted model rule's tests }
   - { path: infra/policy/opa/training_test.rego, why: The training platform rules' tests }
   - { path: infra/policy/abac/bucket_conformance_test.rego, why: The bucket conformance tests }
+  - { path: infra/policy/coding-agent/sandbox_test.rego, why: The coding agent sandbox policy's tests }
   - { path: infra/policy/abac/data_access_test.rego, why: The data access policy's tests }
   - { path: infra/policy/abac/data_flow_test.rego, why: The data flow policy's tests }
   - { path: infra/policy/abac/probes_test.rego, why: The probe cases' tests }
@@ -215,3 +216,19 @@ statements:
       - infra/policy/abac/data_access.rego
       - infra/policy/abac/data_flow.rego
       - infra/policy/abac/bucket_conformance.rego
+  - id: PAC-19
+    statement: A coding agent session runs only the action kinds, commands, and paths the sandbox allowlists name, and every other action is refused
+    document: asp
+    section: 3
+    text: The policy denies by default, so an action runs only when its kind, each command, and each path are on its allowlists
+    values: [action_kinds, destructive_git]
+    paths: [infra/policy/coding-agent/sandbox.rego]
+  - id: PAC-20
+    statement: A serving platform loads a model only from the model registry, by digest
+    document: aisp
+    section: 7
+    text: Admission refuses a predictor pod whose model comes from anywhere else, or through a download no digest pins
+    values: [KestrelModelSource, storage-initializer]
+    paths:
+      - infra/kubernetes/admission/policies/templates/model-source.yaml
+      - infra/kubernetes/admission/policies/constraints/model-source.yaml

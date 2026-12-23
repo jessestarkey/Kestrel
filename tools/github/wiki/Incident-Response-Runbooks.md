@@ -16,7 +16,7 @@ These runbooks are the step layer under the [Incident Response Plan](Incident-Re
 
 **Raised by:** A Defender for Storage or Defender for SQL finding of anonymous access, unusual extraction, or access from an unexpected location
 
-**Executed by:** Security Team. **Reviewed against:** IRP version 1.4.
+**Executed by:** Security Team. **Reviewed against:** IRP version 1.11.
 
 **Triage.**
 
@@ -47,7 +47,7 @@ These runbooks are the step layer under the [Incident Response Plan](Incident-Re
 
 **Raised by:** An Entra ID Protection risky workload identity, an anomalous service principal sign-in, or a token used from outside the spoke's network
 
-**Executed by:** Security Team. **Reviewed against:** IRP version 1.4.
+**Executed by:** Security Team. **Reviewed against:** IRP version 1.11.
 
 **Triage.**
 
@@ -78,7 +78,7 @@ These runbooks are the step layer under the [Incident Response Plan](Incident-Re
 
 **Raised by:** A Defender for Cloud resource manager finding, or a detection of a role assignment or policy change outside the pipeline
 
-**Executed by:** Security Team. **Reviewed against:** IRP version 1.4.
+**Executed by:** Security Team. **Reviewed against:** IRP version 1.11.
 
 **Triage.**
 
@@ -109,7 +109,7 @@ These runbooks are the step layer under the [Incident Response Plan](Incident-Re
 
 **Raised by:** A virtual machine or Kubernetes finding of a crypto miner, a reverse shell, or a workload from an image the release gate did not admit
 
-**Executed by:** Security Team. **Reviewed against:** IRP version 1.4.
+**Executed by:** Security Team. **Reviewed against:** IRP version 1.11.
 
 **Triage.**
 
@@ -140,7 +140,7 @@ These runbooks are the step layer under the [Incident Response Plan](Incident-Re
 
 **Raised by:** A Defender for Key Vault finding of unusual access, an access policy change, or access from an unexpected identity
 
-**Executed by:** Security Team. **Reviewed against:** IRP version 1.4.
+**Executed by:** Security Team. **Reviewed against:** IRP version 1.11.
 
 **Triage.**
 
@@ -175,7 +175,7 @@ These runbooks are the step layer under the [Incident Response Plan](Incident-Re
 
 **Raised by:** A snapshot integrity failure in lakeFS, a provenance check failure, or an evaluation regression at certification
 
-**Executed by:** ML Team. **Reviewed against:** IRP version 1.4.
+**Executed by:** ML Team. **Reviewed against:** IRP version 1.11.
 
 **Triage.**
 
@@ -203,7 +203,7 @@ These runbooks are the step layer under the [Incident Response Plan](Incident-Re
 
 **Raised by:** The guardrail's injection finding on a retrieved document, or an output that breaks its system prompt's rules
 
-**Executed by:** ML Team. **Reviewed against:** IRP version 1.4.
+**Executed by:** ML Team. **Reviewed against:** IRP version 1.11.
 
 **Triage.**
 
@@ -230,7 +230,7 @@ These runbooks are the step layer under the [Incident Response Plan](Incident-Re
 
 **Raised by:** Abuse monitoring's jailbreak finding on the foundation model or the analyst assistant
 
-**Executed by:** ML Team. **Reviewed against:** IRP version 1.4.
+**Executed by:** ML Team. **Reviewed against:** IRP version 1.11.
 
 **Triage.**
 
@@ -257,7 +257,7 @@ These runbooks are the step layer under the [Incident Response Plan](Incident-Re
 
 **Raised by:** A registry download or a serving endpoint extraction pattern outside the model's approved consumers
 
-**Executed by:** ML Team. **Reviewed against:** IRP version 1.4.
+**Executed by:** ML Team. **Reviewed against:** IRP version 1.11.
 
 **Triage.**
 
@@ -285,7 +285,7 @@ These runbooks are the step layer under the [Incident Response Plan](Incident-Re
 
 **Raised by:** The output filter's personal information finding, or a user report
 
-**Executed by:** ML Team. **Reviewed against:** IRP version 1.4.
+**Executed by:** ML Team. **Reviewed against:** IRP version 1.11.
 
 **Triage.**
 
@@ -312,7 +312,7 @@ These runbooks are the step layer under the [Incident Response Plan](Incident-Re
 
 **Raised by:** The drift monitor's accuracy or distribution alert on a detection model
 
-**Executed by:** ML Team. **Reviewed against:** IRP version 1.4.
+**Executed by:** ML Team. **Reviewed against:** IRP version 1.11.
 
 **Triage.**
 
@@ -339,7 +339,7 @@ These runbooks are the step layer under the [Incident Response Plan](Incident-Re
 
 **Raised by:** The agent tool-call log showing a call outside the agent's reachable set, a high-risk action without its approval, or a chain of calls it was not granted
 
-**Executed by:** ML Team. **Reviewed against:** IRP version 1.4.
+**Executed by:** ML Team. **Reviewed against:** IRP version 1.11.
 
 **Triage.**
 
@@ -367,7 +367,7 @@ These runbooks are the step layer under the [Incident Response Plan](Incident-Re
 
 **Raised by:** The aircraft's model hash check at load, or behavior outside the model's certified envelope in flight
 
-**Executed by:** Fleet Operations. **Reviewed against:** IRP version 1.4.
+**Executed by:** Fleet Operations. **Reviewed against:** IRP version 1.11.
 
 **Triage.**
 
@@ -395,7 +395,7 @@ These runbooks are the step layer under the [Incident Response Plan](Incident-Re
 
 **Raised by:** The provider's notice of a compromise of the deployment KESTREL uses
 
-**Executed by:** ML Team. **Reviewed against:** IRP version 1.4.
+**Executed by:** ML Team. **Reviewed against:** IRP version 1.11.
 
 **Triage.**
 
@@ -422,7 +422,7 @@ These runbooks are the step layer under the [Incident Response Plan](Incident-Re
 
 **Raised by:** Fleet Operations declares an aircraft lost
 
-**Executed by:** Fleet Operations. **Reviewed against:** IRP version 1.4.
+**Executed by:** Fleet Operations. **Reviewed against:** IRP version 1.11.
 
 **Triage.**
 

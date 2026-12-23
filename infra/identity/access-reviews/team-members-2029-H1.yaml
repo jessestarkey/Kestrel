@@ -1,0 +1,55 @@
+# The first team member access review instance, opened 2029-01-04 and closed 2029-01-18. ID-1.9.4 and
+# ID-1.9.5, under AMP Section 6.
+#
+# NOTIONAL: KESTREL is fictional, so every account, decision, and ticket below is invented.
+campaign: team-members
+instance: 2029-H1
+opened: 2029-01-04
+closed: 2029-01-18
+decisions:
+  - subject: ingrid.solberg@kestrel.mil
+    entitlement: data-scientist
+    reviewer: ruth.castellanos@kestrel.mil
+    decision: keep
+    justification: "ML Team lead, training and evaluating the mission models"
+  - subject: nadia.brennan@kestrel.mil
+    entitlement: data-engineer
+    reviewer: ruth.castellanos@kestrel.mil
+    decision: keep
+    justification: "Data Team lead, building the mission data pipelines"
+  - subject: tomas.herrera@kestrel.mil
+    entitlement: security-analyst
+    reviewer: marcus.oyelaran@kestrel.mil
+    decision: keep
+    justification: "ISSO working the Security Team queue"
+  - subject: kendra.voss@kestrel.mil
+    entitlement: security-analyst
+    reviewer: marcus.oyelaran@kestrel.mil
+    decision: keep
+    justification: "ISSO working the Security Team queue"
+  - subject: jordan.ellery@kestrel.mil
+    entitlement: program-office
+    reviewer: dana.whitfield@kestrel.mil
+    decision: keep
+    justification: "PMO ISSE, maintaining the program security documents"
+  - subject: mei.hartigan@kestrel.mil
+    entitlement: program-office
+    reviewer: dana.whitfield@kestrel.mil
+    decision: keep
+    justification: "Privacy officer, maintaining the privacy records"
+  - subject: developer07@kestrel.mil
+    entitlement: developer
+    reviewer: owen.pritchard@kestrel.mil
+    decision: revoke
+    justification: ""
+  - subject: imagery.analyst04@kestrel.mil
+    entitlement: imagery-analyst
+    reviewer: ruth.castellanos@kestrel.mil
+    decision: keep
+    justification: "Analyst on Mission Team 1 working the current collection"
+removals:
+  - subject: developer07@kestrel.mil
+    entitlement: developer
+    ticket: KSD-4116
+    applied: 2029-01-22
+    verified: true

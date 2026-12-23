@@ -6,7 +6,7 @@
 |---|---|
 | Party | Partner Nation B's designated official, under the draft memorandum of agreement KESTREL-MOA-2028-02 |
 | Delivered | The SAML metadata of the nation's identity provider, its signing certificate, and a statement of how the provider signs users in (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-02-16 |
 | Received by | IT Operations |
 | Unblocks | ID-1.2.3 |
 

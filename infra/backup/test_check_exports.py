@@ -20,7 +20,7 @@ CASES = {
     'a custom export that checks nothing': ('    verify: { format: pgdump, min_bytes: 1048576 }', '    verify: { format: pgdump, min_bytes: 0 }', 'no format and minimum size'),
     'a custom export that reports elsewhere': ('    signal: { sourcetype: "kestrel:backup:run", index: backup, job: aap-database }', '    signal: { sourcetype: "kestrel:backup:run", index: main, job: aap-database }', 'backup index'),
     'a custom export the detections miss': ('    signal: { sourcetype: "kestrel:backup:run", index: backup, job: aap-database }', '    signal: { sourcetype: "kestrel:backup:run", index: backup, job: aap-db }', 'do not list'),
-    'a planned export past its date': ('    due: 2028-12-31', '    due: 2027-12-31', 'clock has not passed'),
+    'a planned export past its date': ('    due: 2029-04-30', '    due: 2027-12-31', 'clock has not passed'),
     'an omission with no reason': ('    reason: Their configuration is code and their weights are the provider\'s, so a deployment is rebuilt rather than restored.', '    reason: ""', 'states no reason'),
 }
 check = os.path.join(HERE, 'check_exports.py')

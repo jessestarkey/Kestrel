@@ -6,7 +6,7 @@
 |---|---|
 | Party | Payload Vendor A and Payload Vendor B, under their payload contracts |
 | Delivered | Synthetic sample files in each vendor's raw format, with the format specification version each was built from |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-02-16 |
 | Received by | Data Team lead |
 | Unblocks | Fuzz Testing (`AP-3.6`), for the vendor-format targets AF-04 and AF-05 |
 

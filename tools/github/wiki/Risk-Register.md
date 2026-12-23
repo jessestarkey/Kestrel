@@ -15,8 +15,8 @@ This procedure sets how KESTREL receives every risk into one register, assigns i
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Procedure Version | 1.1 |
-| Date | 2028-09-29 |
+| Procedure Version | 1.2 |
+| Date | 2029-02-17 |
 | Prepared By | Marcus Oyelaran, ISSM |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -30,6 +30,7 @@ This procedure sets how KESTREL receives every risk into one register, assigns i
 | 0.1 | 2028-09-28 | KESTREL ISSM | Initial procedure for Configuration Control Board review |
 | 1.0 | 2028-09-29 | KESTREL ISSM | Approved by the board |
 | 1.1 | 2028-09-29 | KESTREL ISSM | A design risk from a threat model carries an architecture block, replacing the separate architecture risk register |
+| 1.2 | 2029-02-17 | KESTREL ISSM | Added the links to the POA&M and SCTM in Section 4 and the risk posture dashboard in Section 5 |
 
 ---
 
@@ -74,14 +75,14 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 **The report.** Each review reports the population's shape to the steering committee and the ISSM, rather than a list of open entries. The steering committee also sees the report at each monthly meeting. The report shows aging by rating band, the load on each owner, and every entry above its tolerance tier's carried bands with how it is held.
 
 <!-- report:start -->
-**Open entries by rating and age** (as of 2028-12-28):
+**Open entries by rating and age** (as of 2029-02-16):
 
 | Rating | Under 90 days | 90 to 179 days | 180 days or more |
 |---|---|---|---|
 | Very High | 0 | 0 | 0 |
 | High | 0 | 0 | 0 |
-| Moderate | 5 | 2 | 0 |
-| Low | 1 | 5 | 0 |
+| Moderate | 4 | 3 | 0 |
+| Low | 0 | 6 | 0 |
 | Very Low | 0 | 0 | 0 |
 
 **Open entries by owner:**
@@ -125,13 +126,13 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 | AC-6 | System-Specific, partially implemented | RISK-2029-101, RISK-2029-103 | None |
 | CA-7 | System-Specific, partially implemented | RISK-2028-011 | None |
 | CM-12(1) | System-Specific, implemented | None | POAM-2028-008 |
-| CM-3 | System-Specific, partially implemented | RISK-2028-011 | None |
+| CM-3 | System-Specific, implemented | RISK-2028-011 | None |
 | CM-7 | System-Specific, implemented | RISK-2029-102 | None |
 | CP-10 | System-Specific, implemented | RISK-2028-001 | POAM-2028-002 |
 | CP-7 | System-Specific, implemented | RISK-2028-001 | POAM-2028-002 |
 | IA-2 | System-Specific, implemented | RISK-2028-006 | None |
-| IA-3 | System-Specific, partially implemented | RISK-2028-005 | None |
-| IA-5 | System-Specific, partially implemented | RISK-2029-103 | None |
+| IA-3 | System-Specific, implemented | RISK-2028-005 | None |
+| IA-5 | System-Specific, implemented | RISK-2029-103 | None |
 | RA-3 | System-Specific, partially implemented | RISK-2028-003, RISK-2028-004, RISK-2028-010 | POAM-2028-004, POAM-2028-005, POAM-2028-006 |
 | SA-11 | System-Specific, partially implemented | RISK-2028-010 | POAM-2028-006 |
 | SA-15 | System-Specific, partially implemented | RISK-2028-003, RISK-2028-004 | POAM-2028-004, POAM-2028-005 |
@@ -139,7 +140,7 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 | SC-13 | System-Specific, implemented | RISK-2028-002 | POAM-2028-003 |
 | SC-23 | System-Specific, implemented | RISK-2028-006 | None |
 | SI-10 | System-Specific, partially implemented | RISK-2029-102 | None |
-| SI-2 | System-Specific, partially implemented | RISK-2028-008, RISK-2028-009 | POAM-2028-007 |
+| SI-2 | System-Specific, implemented | RISK-2028-008, RISK-2028-009 | POAM-2028-007 |
 <!-- risk-controls:end -->
 
 ---

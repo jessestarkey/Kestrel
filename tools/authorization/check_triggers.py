@@ -11,8 +11,9 @@ The rules:
       date in the CCSD, a year after tailoring action 6's approval, and the end of the
       interim authorization to test. A date the demo clock has passed records what
       happened.
-  (5) The agreement names the AO, the ISSM, and its basis, and its next review falls
-      within a year of the authorization it was agreed for and has not passed.
+  (5) The agreement names the AO, the ISSM, and its basis. It was last agreed on or after
+      the authorization it serves, and its next review falls within a year of that
+      agreement and has not passed.
 
 Run from the repository root: python tools/authorization/check_triggers.py [path-to-criteria]
 """
@@ -103,10 +104,12 @@ ag = reg['agreed']
 for k in ('by', 'with', 'date', 'basis'):
     if not ag.get(k):
         errors.append(f'agreement: missing {k}')
-granted = day(iatt['decision']['granted'])
+granted, agreed_on = day(iatt['decision']['granted']), day(ag['date'])
 nxt = day(ag['next_review'])
-if not (granted < nxt <= granted.replace(year=granted.year + 1)):
-    errors.append('agreement: the next review must fall within a year of the authorization it was agreed for')
+if agreed_on < granted:
+    errors.append('agreement: it must be agreed on or after the authorization it serves')
+if not (agreed_on < nxt <= agreed_on.replace(year=agreed_on.year + 1)):
+    errors.append('agreement: the next review must fall within a year of the last agreement')
 if nxt < clock:
     errors.append('agreement: the annual review is past due')
 

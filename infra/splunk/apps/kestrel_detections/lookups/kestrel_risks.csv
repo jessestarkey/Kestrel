@@ -10,8 +10,8 @@ RISK-2028-008,Low,Mission data,accept,accepted,Marisol Vega,2029-03-31,2028-09-2
 RISK-2028-009,Low,Mission data,accept,accepted,Owen Pritchard,2029-03-31,2028-10-06,no,Accepted
 RISK-2028-010,Moderate,Mission data,mitigate,treating,Ingrid Solberg,2029-03-31,2028-10-18,yes,Treated
 RISK-2028-011,Moderate,Mission data,avoid,treating,Owen Pritchard,2029-02-28,2028-11-30,yes,Treated
-RISK-2029-101,Moderate,Mission data,avoid,treating,Ingrid Solberg,2029-06-30,DATE-PENDING,yes,Treated
-RISK-2029-102,Moderate,Mission data,avoid,treating,Ruth Castellanos,2029-06-30,DATE-PENDING,yes,Treated
-RISK-2029-103,Moderate,Mission data,avoid,treating,Ruth Castellanos,2029-06-30,DATE-PENDING,yes,Treated
-RISK-2029-104,Moderate,Flight safety and keys,avoid,closed,Ruth Castellanos,2029-06-30,DATE-PENDING,yes,Closed
-RISK-2029-105,High,Flight safety and keys,avoid,closed,Ruth Castellanos,2029-06-30,DATE-PENDING,yes,Closed
+RISK-2029-101,Moderate,Mission data,avoid,treating,Ingrid Solberg,2029-06-30,2029-02-16,yes,Treated
+RISK-2029-102,Moderate,Mission data,avoid,treating,Ruth Castellanos,2029-06-30,2029-02-16,yes,Treated
+RISK-2029-103,Moderate,Mission data,avoid,treating,Ruth Castellanos,2029-06-30,2029-02-16,yes,Treated
+RISK-2029-104,Moderate,Flight safety and keys,avoid,closed,Ruth Castellanos,2029-06-30,2029-02-16,yes,Closed
+RISK-2029-105,High,Flight safety and keys,avoid,closed,Ruth Castellanos,2029-06-30,2029-02-16,yes,Closed

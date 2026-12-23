@@ -1,0 +1,35 @@
+# The first operator access review instance, opened 2029-01-04 and closed 2029-01-18. ID-1.9.4 and
+# ID-1.9.5, under AMP Section 6.
+#
+# NOTIONAL: KESTREL is fictional, so every account, decision, and ticket below is invented.
+campaign: operators
+instance: 2029-Q1
+opened: 2029-01-04
+closed: 2029-01-18
+decisions:
+  - subject: uas.operator01@kestrel.mil
+    entitlement: uas-operator
+    reviewer: fleet.operations.lead@kestrel.mil
+    decision: keep
+    justification: "Qualified operator on the current crew roster"
+  - subject: uas.operator02@kestrel.mil
+    entitlement: uas-operator
+    reviewer: fleet.operations.lead@kestrel.mil
+    decision: keep
+    justification: "Qualified operator on the current crew roster"
+  - subject: uas.operator05@kestrel.mil
+    entitlement: uas-operator
+    reviewer: fleet.operations.lead@kestrel.mil
+    decision: revoke
+    justification: ""
+  - subject: ot.maintainer01@kestrel.mil
+    entitlement: ot-maintainer
+    reviewer: fleet.operations.lead@kestrel.mil
+    decision: keep
+    justification: "Maintains the ground station equipment under the fleet maintenance window"
+removals:
+  - subject: uas.operator05@kestrel.mil
+    entitlement: uas-operator
+    ticket: KSD-4114
+    applied: 2029-01-21
+    verified: true

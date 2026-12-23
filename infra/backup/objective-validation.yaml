@@ -19,7 +19,13 @@ cadence_days: 365
 dispositions: [engineering change, revised objective]
 
 # One entry per restore or failover measured. Elapsed time and data lost are in minutes.
-measurements: []
+# The 2028-Q4 restore test added the first five, each inside its objective.
+measurements:
+  - { id: M-2028-Q4-1, system: Identity provider and directory, objective: 4h, source: restore test, date: 2028-12-12, elapsed: 205, data_lost: 10 }
+  - { id: M-2028-Q4-2, system: Firewall rule base, objective: 4h, source: restore test, date: 2028-12-13, elapsed: 95, data_lost: 5 }
+  - { id: M-2028-Q4-3, system: Documentation platform, objective: 4h, source: restore test, date: 2028-12-14, elapsed: 170, data_lost: 15 }
+  - { id: M-2028-Q4-4, system: Data center fabric controller, objective: 24h, source: restore test, date: 2028-12-15, elapsed: 140, data_lost: 360 }
+  - { id: M-2028-Q4-5, system: Edge services, objective: 24h, source: restore test, date: 2028-12-18, elapsed: 310, data_lost: 0 }
 
 # One entry per measurement that missed its objective.
 gaps: []

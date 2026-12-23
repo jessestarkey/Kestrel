@@ -163,7 +163,7 @@ posture:
   reviews:
     - supplier: AIV-01
       api: azure-openai
-      date: DATE-PENDING
+      date: 2029-02-16
       by: Marcus Oyelaran
       attestations:
         - name: FedRAMP High provisional authorization, Azure Government

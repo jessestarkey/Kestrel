@@ -41,12 +41,17 @@ suppliers:
     # Reassessed 2028-02-10: the questionnaire answered again with no ownership change, the
     # FedRAMP High authorization and the SOC 2 Type II report both renewed for the year, and
     # the SPRS score unchanged. No exclusion was found.
-    assessments: [2027-02-10, 2028-02-10]
+    # Reassessed 2029-02-09: the questionnaire answered again with no ownership change, the
+    # FedRAMP High authorization and the SOC 2 Type II report both current, and the SPRS
+    # score unchanged. No exclusion was found, and the open provider items stay with the
+    # inherited control register rather than this one.
+    assessments: [2027-02-10, 2028-02-10, 2029-02-09]
     rechecks:
       - {assessment: 2028-02-10, sprs: 110, sprs_checked: 2028-02-08, exclusions_checked: 2028-02-08}
+      - {assessment: 2029-02-09, sprs: 110, sprs_checked: 2029-02-07, exclusions_checked: 2029-02-07}
     decision: proceed
     awarded: 2027-03-15
-    next_reassessment: 2029-02-10
+    next_reassessment: 2030-02-09
     findings: []
 
   gitlab:
@@ -288,9 +293,14 @@ suppliers:
     # no new subtier firmware supplier, the CMMC certificate still current, and SCRM-4's
     # hash check at receipt still in force until the 2028 block's SBOM arrives.
     checks: {sprs: 110, sprs_checked: 2027-01-15, exclusions_checked: 2027-01-15}
-    assessments: [2027-01-18, 2028-01-15]
+    # Reassessed 2029-01-14: the questionnaire answered again with no ownership change and
+    # no new subtier firmware supplier, the CMMC certificate current to 2029-12-01 and
+    # affirmed on 2029-01-11, and the SPRS score unchanged. SCRM-4's hash check at receipt
+    # stays in force until the SBOM the steering committee required is delivered.
+    assessments: [2027-01-18, 2028-01-15, 2029-01-14]
     rechecks:
       - {assessment: 2028-01-15, sprs: 110, sprs_checked: 2028-01-13, exclusions_checked: 2028-01-13}
+      - {assessment: 2029-01-14, sprs: 110, sprs_checked: 2029-01-12, exclusions_checked: 2029-01-12}
     decision: conditions
     conditions:
       - what: Name every subtier supplier of flight control and datalink firmware
@@ -298,7 +308,7 @@ suppliers:
         due: 2027-06-30
         state: met
     awarded: 2027-02-22
-    next_reassessment: 2029-01-15
+    next_reassessment: 2030-01-14
     findings:
       - id: SCRM-4
         severity: High
@@ -325,12 +335,17 @@ suppliers:
     # Defender sensors, and its data stays in its own training sets under its data rights
     # terms.
     checks: {sprs: 105, sprs_checked: 2027-02-01, exclusions_checked: 2027-02-01}
-    assessments: [2027-02-03, 2028-01-25]
+    # Reassessed 2029-01-24: the questionnaire answered again with no ownership change and
+    # no new subtier supplier, the CMMC certificate affirmed on 2029-01-22, and the SPRS
+    # score unchanged. The replacement payload processing workstation it delivered was
+    # accepted on 2028-12-19, so the legacy workstation's support terms lapse unused.
+    assessments: [2027-02-03, 2028-01-25, 2029-01-24]
     rechecks:
       - {assessment: 2028-01-25, sprs: 110, sprs_checked: 2028-01-23, exclusions_checked: 2028-01-23}
+      - {assessment: 2029-01-24, sprs: 110, sprs_checked: 2029-01-23, exclusions_checked: 2029-01-23}
     decision: proceed
     awarded: 2027-03-08
-    next_reassessment: 2029-01-25
+    next_reassessment: 2030-01-24
     findings: []
 
   payload-vendor-b:
@@ -347,9 +362,13 @@ suppliers:
     # score rose after its assessment. Its processing hosts stay on passive Defender
     # sensors, and its data stays in its own training sets under its data rights terms.
     checks: {sprs: 91, sprs_checked: 2027-02-01, exclusions_checked: 2027-02-01}
-    assessments: [2027-02-04, 2028-01-25]
+    # Reassessed 2029-01-24: the questionnaire answered again with no ownership change, the
+    # subtier list still complete, the CMMC certificate affirmed on 2029-01-22, and the
+    # SPRS score unchanged. No exclusion was found for the vendor or its firmware house.
+    assessments: [2027-02-04, 2028-01-25, 2029-01-24]
     rechecks:
       - {assessment: 2028-01-25, sprs: 104, sprs_checked: 2028-01-23, exclusions_checked: 2028-01-23}
+      - {assessment: 2029-01-24, sprs: 104, sprs_checked: 2029-01-23, exclusions_checked: 2029-01-23}
     decision: conditions
     conditions:
       - what: Complete the subtier supplier list, which omitted the sensor firmware house
@@ -357,7 +376,7 @@ suppliers:
         due: 2027-09-30
         state: met
     awarded: 2027-03-08
-    next_reassessment: 2029-01-25
+    next_reassessment: 2030-01-24
     findings:
       - id: SCRM-7
         severity: High

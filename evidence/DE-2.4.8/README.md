@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2029-02-17, on the demo clock |
+| Story | [DE-2.4](https://github.com/jessestarkey/Kestrel/issues/1148) |
+| Issue | [#1156](https://github.com/jessestarkey/Kestrel/issues/1156) |
 | Performed by | Ruth Castellanos, chief engineer, with Jordan Ellery, PMO ISSE |
-| Approved by | CCB-PENDING |
+| Approved by | [CCB-2027-165](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | AU-12 (partial) |
 
 ## What Was Done

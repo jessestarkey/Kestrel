@@ -288,7 +288,7 @@ identities:
     mechanism: user-assigned-managed-identity
     owner: ML Team
     purpose: Evaluation jobs read the held-out and adversarial partitions and write their metrics and report
-    entered: DATE-PENDING
+    entered: 2029-02-16
     vault_grants: []
     azure_roles: []
   # Each experimentation workspace's identity, one per data scientist, so a server reads
@@ -547,7 +547,7 @@ application_identities:
     grants: defender-xdr-evidence
     purpose: Collects investigation packages and runs the live response library's collection scripts before containment
     credential: { kind: certificate, profile: service-account, held_in: "Splunk SOAR's asset configuration", rotation: Keyfactor renewal }
-    entered: DATE-PENDING
+    entered: 2029-02-16
   - name: KESTREL SOAR Fabric Quarantine
     soar: true
     kind: application-local
@@ -556,7 +556,7 @@ application_identities:
     grants: aci
     purpose: Adds and removes host addresses in the data center segments' quarantine endpoint groups
     credential: { kind: token, held_in: "Splunk SOAR's asset configuration", rotation_days: 90 }
-    entered: DATE-PENDING
+    entered: 2029-02-16
   - name: KESTREL SOAR Indicator Feed
     soar: true
     kind: application-local
@@ -565,7 +565,7 @@ application_identities:
     grants: indicator-feed
     purpose: Adds incident bundles to the indicator feed's custom list and starts the indicator playbook
     credential: { kind: token, held_in: "Splunk SOAR's asset configuration", rotation_days: 90 }
-    entered: DATE-PENDING
+    entered: 2029-02-16
 
 # How every KESTREL service proves itself and authenticates its callers. ID-3.4.1 to
 # ID-3.4.3, under AMP Section 2.

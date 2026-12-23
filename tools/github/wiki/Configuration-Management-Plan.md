@@ -15,8 +15,8 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 1.13 |
-| Date | 2028-12-31 |
+| CMP Version | 1.14 |
+| Date | 2029-02-17 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -64,6 +64,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 1.11 | 2028-11-24 | Platform Team lead, with the Security Team | Added passive OT monitoring to Section 1, command inspection and datalinks to Section 8, denial-of-service protection to Section 10, and command inspection tuning to Section 11 |
 | 1.12 | 2028-12-13 | Platform Team lead, with the Security Team | Added OT baselines and firmware to Section 4, rewrote network admission and wireless in Section 9, and added native detection tuning to Section 11 |
 | 1.13 | 2028-12-31 | Platform Team lead, with the Security Team | Added correlation, enrichment, indicator tiers, and detection rules as code to Section 11, and the incident record rule |
+| 1.14 | 2029-02-17 | Platform Team lead, with the Security Team | Added discovery reconciliation to Section 1, the quarantine sensor exemption to Section 8, and OT telemetry to Section 11 |
 
 ---
 
@@ -988,7 +989,7 @@ Each item below is living data that a system loads or checks, kept where its too
 
 **Circulated To:** the Platform Team, IT Operations, Fleet Operations, the Security Team, every team lead, and the CSSP.
 
-**Approval Date:** 2028-12-31.
+**Approval Date:** 2029-02-17.
 
 **Stored In:** KESTREL's Confluence, in the governance space, which only KESTREL's staff and the CSSP can read. The page's version history is the record of each revision.
 

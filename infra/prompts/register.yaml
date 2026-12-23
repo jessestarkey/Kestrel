@@ -47,12 +47,12 @@ prompts:
         board: CCB-2027-148
         review:
           by: Priya Raman
-          date: DATE-PENDING
+          date: 2029-02-16
           backfill: true
           result: pass
           findings: []
         tests:
-          date: DATE-PENDING
+          date: 2029-02-16
           backfill: true
           material: true
           functional: pass
@@ -80,12 +80,12 @@ prompts:
         board: CCB-2027-148
         review:
           by: Tomás Herrera
-          date: DATE-PENDING
+          date: 2029-02-16
           backfill: true
           result: pass
           findings: []
         tests:
-          date: DATE-PENDING
+          date: 2029-02-16
           backfill: true
           material: true
           functional: pass
@@ -113,12 +113,12 @@ prompts:
         board: CCB-2027-148
         review:
           by: Tomás Herrera
-          date: DATE-PENDING
+          date: 2029-02-16
           backfill: true
           result: pass
           findings: []
         tests:
-          date: DATE-PENDING
+          date: 2029-02-16
           backfill: true
           material: true
           functional: pass
@@ -146,12 +146,12 @@ prompts:
         board: CCB-2027-148
         review:
           by: Kendra Voss
-          date: DATE-PENDING
+          date: 2029-02-16
           backfill: true
           result: pass
           findings: []
         tests:
-          date: DATE-PENDING
+          date: 2029-02-16
           backfill: true
           material: true
           functional: pass

@@ -24,7 +24,6 @@ Every exception in force, from every register. An exception that is recorded but
 
 | Register | Exception | Owner | Approved by | Approved | Ends | Renewals |
 |---|---|---|---|---|---|---|
-| Threat prevention promotion extensions | CCB-2027-097 | Security Team | Security Team (ISSO, Kendra Voss) | 2028-10-30 | 2029-01-31 | 0 |
 | Hardening waivers | HW-001 | Platform Team | CCB-2027-130 | 2028-08-24 | 2029-02-28 | 0 |
 
 ---
@@ -36,17 +35,14 @@ The ISSM reports the exception population to the steering committee every 3 mont
 | Requirement | Exceptions | Most renewals | Earliest approved |
 |---|---|---|---|
 | AP-2.16, Hardening waivers | 1 | 0 | 2028-08-24 |
-| NE-3.2, Threat prevention promotion extensions | 1 | 0 | 2028-10-30 |
 
 | Control family | Exceptions | Most renewals | Earliest approved |
 |---|---|---|---|
 | CM | 1 | 0 | 2028-08-24 |
-| SI | 1 | 0 | 2028-10-30 |
 
 | Owner | Exceptions | Most renewals | Earliest approved |
 |---|---|---|---|
 | Platform Team | 1 | 0 | 2028-08-24 |
-| Security Team | 1 | 0 | 2028-10-30 |
 
 **Design signals in force:** None.
 
@@ -72,7 +68,7 @@ Each tool register stays where its tool reads it. The outcome named beside it se
 | File transfer exception | DA-2.3 | [`infra/transfer/paths.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/transfer/paths.yaml) | 0 | 1 | None |
 | Hardware sourcing exceptions | GV-3.4 | [`tools/provenance/sources.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/provenance/sources.yaml) | 0 | 0 | None |
 | DLP rule exceptions | DA-1.5 | [`infra/dlp/rules.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/dlp/rules.yaml) | 0 | 0 | 30 days |
-| Threat prevention promotion extensions | NE-3.2 | [`infra/network/threat-prevention.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/threat-prevention.yaml) | 1 | 0 | None |
+| Threat prevention promotion extensions | NE-3.2 | [`infra/network/threat-prevention.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/threat-prevention.yaml) | 0 | 0 | None |
 | Training platform rule deviations | AI-4.8 | [`infra/pipeline/training.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/training.yaml) | 0 | 0 | 180 days |
 | Policy exceptions | GV-2.2 | [`tools/exceptions/register.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/exceptions/register.yaml) | 0 | 0 | None |
 

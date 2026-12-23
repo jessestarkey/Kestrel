@@ -62,6 +62,9 @@ findings:
     severity: Moderate
     found: 2028-07-14
     disposition: remediate
+    status: closed
+    closed: 2029-02-15
+    how: The contract engineers upgraded the grid to a validated NIOS release and turned on FIPS mode on 2029-02-14. The Platform Team found FIPS mode on every member the next day, and the module is recorded as infoblox-nios (Notional)
     owner: Platform
     # Moved from 2028-10-12 on 2028-10-12, from 2028-11-15 on 2028-11-14, and from
     # 2028-12-08 on 2028-12-08, each time with POAM-2028-003 and past the Moderate limit.
@@ -78,6 +81,9 @@ findings:
     severity: Moderate
     found: 2028-07-14
     disposition: remediate
+    status: closed
+    closed: 2029-02-15
+    how: The contract engineers upgraded the grid to a validated NIOS release and turned on FIPS mode on 2029-02-14. The Platform Team found FIPS mode on every member the next day, and the module is recorded as infoblox-nios (Notional)
     owner: Platform
     # Moved from 2028-10-12 on 2028-10-12, from 2028-11-15 on 2028-11-14, and from
     # 2028-12-08 on 2028-12-08, each time with POAM-2028-003 and past the Moderate limit.
@@ -99,8 +105,9 @@ findings:
     # 2028-12-08 on 2028-12-08, each time with POAM-2028-003 and past the Moderate limit.
     # No module was confirmed by 2028-12-08, so under GOV-2028-013 the use is treated as
     # having no validated module and is replaced or reconfigured by milestone 2. Moved
-    # from 2028-12-22 on 2028-12-14 with milestone 2, under GOV-2028-018.
-    due: 2029-02-15
+    # from 2028-12-22 on 2028-12-14 with milestone 2, under GOV-2028-018, and from
+    # 2029-02-15 on 2029-02-13 with milestone 2, for the 2029-02-24 patch window.
+    due: 2029-02-26
     poam: POAM-2028-003
     action: Run Dependency-Track on a Java runtime with a validated security provider, and record the module it uses
   - id: CF-2028-005
@@ -115,8 +122,9 @@ findings:
     # 2028-12-08 on 2028-12-08, each time with POAM-2028-003 and past the Moderate limit.
     # No module was confirmed by 2028-12-08, so under GOV-2028-013 the use is treated as
     # having no validated module and is replaced or reconfigured by milestone 2. Moved
-    # from 2028-12-22 on 2028-12-14 with milestone 2, under GOV-2028-018.
-    due: 2029-02-15
+    # from 2028-12-22 on 2028-12-14 with milestone 2, under GOV-2028-018, and from
+    # 2029-02-15 on 2029-02-13 with milestone 2, for the 2029-02-24 patch window.
+    due: 2029-02-26
     poam: POAM-2028-003
     action: Move the mesh proxies to a build that runs a validated TLS library, or record why none exists and carry the gap under the Risk Acceptance Process
   - id: CF-2028-006
@@ -131,8 +139,9 @@ findings:
     # 2028-12-08 on 2028-12-08, each time with POAM-2028-003 and past the Moderate limit.
     # No module was confirmed by 2028-12-08, so under GOV-2028-013 the use is treated as
     # having no validated module and is replaced or reconfigured by milestone 2. Moved
-    # from 2028-12-22 on 2028-12-14 with milestone 2, under GOV-2028-018.
-    due: 2029-02-15
+    # from 2028-12-22 on 2028-12-14 with milestone 2, under GOV-2028-018, and from
+    # 2029-02-15 on 2029-02-13 with milestone 2, for the 2029-02-24 patch window.
+    due: 2029-02-26
     poam: POAM-2028-003
     action: Run a cert-manager build compiled against a validated cryptographic module, and record that module
   - id: CF-2028-007
@@ -163,8 +172,9 @@ findings:
     # 2028-12-08 on 2028-12-08, each time with POAM-2028-003 and past the Moderate limit.
     # The crypto policy change still waits on a patch window with a tested rollback, so
     # it moves with milestone 2. Moved again from 2028-12-22 on 2028-12-14 with
-    # milestone 2, under GOV-2028-018.
-    due: 2029-02-15
+    # milestone 2, under GOV-2028-018, and from 2029-02-15 on 2029-02-13 with milestone 2,
+    # for the 2029-02-24 patch window.
+    due: 2029-02-26
     poam: POAM-2028-003
     action: Extend the KESTREL-CNSA crypto policy module from SSH to OpenSSL and GnuTLS, so TLS on RHEL offers only P-384 and the KMP's suites, as mitigation M6 left open
   - id: CF-2028-009

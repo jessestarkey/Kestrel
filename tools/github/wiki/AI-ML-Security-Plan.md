@@ -15,8 +15,8 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AISP Version | 1.9 |
-| Date | 2028-12-13 |
+| AISP Version | 1.10 |
+| Date | 2029-02-17 |
 | Prepared By | ML Team lead, with the mission teams for their use cases and the PMO ISSE for Section 3 |
 | Reviewed By | Marcus Oyelaran, ISSM, and the AI/ML Governance Review Board |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -41,6 +41,7 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | 1.7 | 2028-10-18 | ML Team lead, with the PMO ISSE | Added three insider abuse cases to Section 4, and training data trust, the poisoning screen, quarantine and retraining, training data privacy, platform interface tests, training audit, privileged change alerting, and hyperparameter changes to Section 6 |
 | 1.8 | 2028-11-06 | ML Team lead, with the PMO ISSE | Added system prompts to Section 2, priority weighting from the AI threat assessment to Section 4, and ML source protection to Section 6 |
 | 1.9 | 2028-12-13 | ML Team lead, with the PMO ISSE | Added OT-adjacent AI assessments, the plan release gate, and onboard extraction resistance and testing to Section 5 |
+| 1.10 | 2029-02-17 | ML Team lead, with the PMO ISSE | Added the AI gateway and prompt review to Section 2, the test suites, gate, and model cards to Section 3, and retraining and model source controls to Sections 6 and 7 |
 
 ---
 

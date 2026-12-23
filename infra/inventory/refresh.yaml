@@ -43,7 +43,9 @@ platforms:
     refresh:
       to: The next Windows 11 Enterprise annual release, built as a new VDI golden image and PAW baseline
       starts: 2028-06-01
-      completes: 2029-02-15
+      # Moved from 2029-02-15 on 2029-02-12, when the baseline reached the test
+      # workstations and the rest were booked for the 2029-02-24 patch window.
+      completes: 2029-02-26
       owner: Platform Team
       record: The image's build in infra/images/vdi and a change under CMP Section 2
     # The refresh was due by 2028-09-15 and slipped, since the new image waited on the
@@ -104,6 +106,8 @@ platforms:
       completes: 2028-12-31
       owner: Fleet Operations
       record: CCSD tailoring action 3
+    # The replacement was accepted on 2028-12-19 and the AO closed tailoring action 3 on
+    # 2028-12-22 (CCSD 1.1.4), so the legacy workstation was never connected past support.
     kept_past_support:
       by: CCSD tailoring action 3
       offsetting: [Its own OT zone segment, Threat Prevention at its single conduit, Trellix Application Control, Tighter Guardian and Splunk thresholds]

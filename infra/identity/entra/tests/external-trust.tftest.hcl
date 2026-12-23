@@ -61,6 +61,7 @@ variables {
     dod-id-ca-73          = "TU9DSw=="
     eca-root-ca-4         = "TU9DSw=="
     widepoint-orc-eca-8   = "TU9DSw=="
+    widepoint-orc-eca-9   = "TU9DSw=="
     kestrel-breakglass-ca = "TU9DSw=="
   }
 }
@@ -78,7 +79,7 @@ run "eca_authorities_sign_in_only_vendors" {
   }
 
   assert {
-    condition     = length(msgraph_resource.trust_anchor) == 7
+    condition     = length(msgraph_resource.trust_anchor) == 8
     error_message = "Every Phase 1 anchor must be in the trust store."
   }
 }

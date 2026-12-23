@@ -62,7 +62,9 @@ def run(text, record=None, clock=None):
         os.mkdir(recs)
         if record is not None:
             open(os.path.join(recs, 'operators-2029-Q1.yaml'), 'w', encoding='utf-8').write(record)
-        cmd = [sys.executable, CHECK, p, '--records', recs] + (['--clock', clock] if clock else [])
+        # The temporary folder holds one record at most, so the clock defaults to the day the
+        # first instances' records fall due, before any is owed.
+        cmd = [sys.executable, CHECK, p, '--records', recs, '--clock', clock or '2029-01-30']
         return subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8')
 
 def expect(name, r):

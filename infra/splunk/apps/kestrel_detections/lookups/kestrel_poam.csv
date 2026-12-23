@@ -1,9 +1,9 @@
 id,severity,status,owner,scheduled_completion,rebaselines,source,next_milestone,next_due
 POAM-2028-001,Medium,Completed,Platform Team,2028-06-30,2,Requirement gap,,2028-06-30
-POAM-2028-002,High,Delayed,Platform Team,2029-02-28,10,Requirement gap,Back up GitLab and Artifactory to the immutable store and copy each root's OpenTofu state to Arizona,2029-01-12
-POAM-2028-003,Medium,Delayed,Security Team,2029-02-28,7,Inspection,Replace or reconfigure any use that has no validated module,2029-02-15
+POAM-2028-002,High,Delayed,Platform Team,2029-02-28,13,Requirement gap,Back up GitLab and Artifactory to the immutable store and copy each root's OpenTofu state to Arizona,2029-02-20
+POAM-2028-003,Medium,Delayed,Security Team,2029-02-28,8,Inspection,Replace or reconfigure any use that has no validated module,2029-02-26
 POAM-2028-004,Medium,Delayed,Security Team,2029-04-30,11,Continuous monitoring,Model the seven platform products due 2028-04-30 and review their gates,2029-03-15
-POAM-2028-005,Medium,Delayed,Platform Team,2029-02-28,4,Continuous monitoring,Re-run the Confluence model against the controls built since March and mark each finding mitigated or still open,2029-01-15
+POAM-2028-005,Medium,Delayed,Platform Team,2029-04-30,7,Continuous monitoring,Re-run the Confluence model against the controls built since March and mark each finding mitigated or still open,2029-03-15
 POAM-2028-006,Medium,Ongoing,ML Team,2029-03-31,0,Requirement gap,Build one injection regression corpus from every technique found against any of the four use cases,2029-02-28
-POAM-2028-007,Low,Ongoing,IT Operations,2029-03-31,0,Continuous monitoring,Upgrade the test controller on Red Hat's supported release and rehearse the database move with a tested rollback,2029-02-15
-POAM-2028-008,Low,Ongoing,Data Team,2029-03-31,0,Continuous monitoring,Run the column sweep's first pass and build the catalog host with its scan credentials and evidence reader grant,2029-02-15
+POAM-2028-007,Low,Ongoing,IT Operations,2029-03-31,0,Continuous monitoring,Upgrade the production controller under CMP Section 2 and retire PostgreSQL 15,2029-03-15
+POAM-2028-008,Low,Ongoing,Data Team,2029-03-31,2,Continuous monitoring,Run the column sweep's first pass and build the catalog host with its scan credentials and evidence reader grant,2029-03-08

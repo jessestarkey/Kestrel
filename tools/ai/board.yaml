@@ -138,6 +138,15 @@ catalog_decisions:
     outcome: approved
     entries: [azure-openai-chat, azure-openai-embedding, torchvision-detection-checkpoint, kestrel-collection,
               payload-vendor-reference, pytorch, torchvision, safetensors, onnxruntime, artifactory-model-registry]
+  # The first annual review, AI-1.4.2, with the request process review, AI-1.4.4. Every
+  # entry still qualifies, so none was suspended or removed.
+  - id: AIRB-2029-001
+    received: 2029-01-08
+    date: 2029-01-12
+    present: [chair, pmo-isse, privacy, counsel, ml-lead]
+    outcome: reviewed
+    entries: [azure-openai-chat, azure-openai-embedding, torchvision-detection-checkpoint, kestrel-collection,
+              payload-vendor-reference, pytorch, torchvision, safetensors, onnxruntime, artifactory-model-registry]
 
 # Each escalation names the decision, the date, what was escalated, and what the steering
 # committee decided.

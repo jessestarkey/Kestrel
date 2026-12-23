@@ -22,7 +22,7 @@
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C02](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** In Progress
+**Status:** Blocked
 
 **Activity-Level Metadata:**
 
@@ -84,7 +84,7 @@
 
 **Contracting / Procurement Reference:** [C06](index.md#6-contracting-and-procurement-cross-references), [C02](index.md#6-contracting-and-procurement-cross-references), [C04](index.md#6-contracting-and-procurement-cross-references), [C08](index.md#6-contracting-and-procurement-cross-references), [C12](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
-**Status:** In Progress
+**Status:** Blocked
 
 **Activity-Level Metadata:**
 
@@ -175,7 +175,7 @@
 
 **Contracting / Procurement Reference:** [C06](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** Blocked
 
 **Activity-Level Metadata:**
 
@@ -203,7 +203,7 @@
 
 **Contracting / Procurement Reference:** [C14](index.md#6-contracting-and-procurement-cross-references), [C13](index.md#6-contracting-and-procurement-cross-references), [C08](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** In Progress
+**Status:** Blocked
 
 **Activity-Level Metadata:**
 
@@ -233,7 +233,7 @@
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C02](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references), [C29](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** In Progress
+**Status:** Blocked
 
 **Activity-Level Metadata:**
 
@@ -487,7 +487,7 @@
 
 **Contracting / Procurement Reference:** [C13](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 

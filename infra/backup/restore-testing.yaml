@@ -54,6 +54,9 @@ fleet:
 # 2028-Q4 opened with no 7d system in place, since the dev/test spokes, the training zone,
 # and the vulnerability scanners are all still planned, so it samples no 7d system. The
 # dev/test spokes are restored in 2029-Q3 instead.
+# 2029-Q1 opened with the ground segment's captures and the training zone still planned,
+# so the 2028-Q4 restore test moved both to 2029-Q3, after fleet integration and the
+# training cluster's build. With no 7d system in place, 2029-Q1 samples no 7d system.
 quarters:
   - quarter: 2028-Q4
     opens: 2028-10-01
@@ -70,9 +73,7 @@ quarters:
       - { system: Privileged access platform, kind: sample, procedure: Restoring the CyberArk vault }
       - { system: Data center DNS, kind: sample, procedure: Restoring the Infoblox Grid }
       - { system: Evidence store, kind: sample, procedure: Restoring an evidence container version }
-      - { system: Ground segment configuration, kind: sample, procedure: Restoring a station's configuration to the spare, performer: Fleet Operations }
       - { system: Configuration manager site, kind: sample, procedure: Recovering the Configuration Manager site from its backup }
-      - { system: Training and experimentation, kind: sample, procedure: Restoring the training zone and a workspace }
   - quarter: 2029-Q2
     opens: 2029-04-01
     samples:
@@ -92,6 +93,8 @@ quarters:
       - { system: Backup repository, kind: sample, procedure: Restoring a hardened repository from the alternate site's copy }
       - { system: Mission data lake, kind: sample, procedure: Restoring a data lake zone from its object-locked copy }
       - { system: Dev/test spokes, kind: sample, procedure: Rebuilding a dev/test spoke and its snapshots }
+      - { system: Ground segment configuration, kind: sample, procedure: Restoring a station's configuration to the spare, performer: Fleet Operations }
+      - { system: Training and experimentation, kind: sample, procedure: Restoring the training zone and a workspace }
 
 # The yearly full restores, by kind: the identity provider, one mission team's prod spoke,
 # alternating between the two teams each year, and the registry with every model, signed

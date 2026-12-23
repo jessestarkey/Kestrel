@@ -13,8 +13,8 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.8 |
-| Date | 2028-12-31 |
+| Charter Version | 0.9 |
+| Date | 2029-02-17 |
 | Prepared By | PMO ISSE, with the ISSM, the program manager, and the chief engineer |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
@@ -33,6 +33,7 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 | 0.6 | 2028-07-18 | PMO ISSE | Expanded policy retirement and supersession in Section 1 |
 | 0.7 | 2028-10-18 | PMO ISSE | Approved Section 3, the steering committee, with its membership, decision authority, decision log, and posture dashboard |
 | 0.8 | 2028-12-31 | PMO ISSE | Added the privacy officer appointment to Section 2, the zero trust assessment and roadmap to Section 6, and steering committee meeting SC-2028-05 with decisions GOV-2028-017 and GOV-2028-018 to Section 3 |
+| 0.9 | 2029-02-17 | PMO ISSE | Added the policy as code index to Section 1 and exception trend reporting to Section 5 |
 
 ---
 
@@ -274,12 +275,12 @@ The approver is never the team whose delivery the requirement blocks. No excepti
 **Tracking.** Progress goes to the steering committee each quarter. An entry closes when its outcomes are Done on the board, and the check fails until the closure is recorded and the capability re-rated. The assessment is re-run each year against the department's current target, since that target moves. The [zero trust register](https://github.com/jessestarkey/Kestrel/blob/main/tools/governance/zero-trust.yaml) holds the mapping, the ratings, and the roadmap, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/governance/check_zero_trust.py) in the Validate infrastructure workflow writes the tables below.
 
 <!-- zero-trust:start -->
-The assessment of 2028-12-30 rated 45 capabilities across the seven pillars. 36 are at target level or beyond, and 9 are below it.
+The assessment of 2028-12-30 rated 45 capabilities across the seven pillars. 38 are at target level or beyond, and 7 are below it.
 
 | Pillar | Capabilities | Advanced | Target | Partial | Not met |
 |---|---|---|---|---|---|
-| User | 9 | 3 | 5 | 1 | 0 |
-| Device | 7 | 1 | 4 | 1 | 1 |
+| User | 9 | 3 | 6 | 0 | 0 |
+| Device | 7 | 1 | 5 | 0 | 1 |
 | Application and Workload | 5 | 2 | 3 | 0 | 0 |
 | Data | 7 | 2 | 5 | 0 | 0 |
 | Network and Environment | 4 | 3 | 1 | 0 | 0 |
@@ -288,9 +289,9 @@ The assessment of 2028-12-30 rated 45 capabilities across the seven pillars. 36 
 
 | Rank | Entry | Capability | Rated | Outcomes to finish | Owner | Target |
 |---|---|---|---|---|---|---|
-| 1 | ZT-01 | 1.5 Identity Federation and User Credentialing | Partial | ID-1.2 | IT Operations | 2029-06-30 |
+| 1 | ZT-01 | 1.5 Identity Federation and User Credentialing | Target | ID-1.2 | IT Operations | 2029-06-30 |
 | 2 | ZT-02 | 7.2 Security Information and Event Management | Partial | DE-3.1 | Security Team | 2029-12-31 |
-| 3 | ZT-03 | 2.5 Partially and Fully Automated Asset | Partial | DI-4.8 | IT Operations, with the Platform Team and Fleet Operations | 2029-06-30 |
+| 3 | ZT-03 | 2.5 Partially and Fully Automated Asset | Target | DI-4.8 | IT Operations, with the Platform Team and Fleet Operations | 2029-06-30 |
 | 4 | ZT-04 | 6.2 Critical Process Automation | Target | ID-1.8 | IT Operations | 2029-06-30 |
 | 5 | ZT-05 | 6.3 Machine Learning | Not met | DE-1.6 | Security Team | 2029-06-30 |
 | 6 | ZT-06 | 7.4 User and Entity Behavior Analytics | Not met | DE-1.6 | Security Team | 2029-06-30 |
@@ -345,8 +346,12 @@ The assessment of 2028-12-30 rated 45 capabilities across the seven pillars. 36 
 | GOV-2028-016 | Decision | The Platform Team holds fifteen board conditions due 2028-11-30, four of them on a third miss, because its engineers are on the Arizona backups | The 2028-10 decision log review | Dana Whitfield, program manager | 2028-11-30 | Closed at SC-2028-04 |
 | GOV-2028-017 | Decision | The seven platform threat models will miss their 2028-12-15 milestone, the item's fourth slip, and none of the ten models has reached the register | RISK-2028-003 | Dana Whitfield, program manager | 2028-12-14 | Closed at SC-2028-05 |
 | GOV-2028-018 | Decision | Five cryptographic uses with no validated module, and the RHEL crypto policy change, will miss their 2028-12-22 replacement milestone, which puts POAM-2028-003 past condition C3's 2028-12-31 date | RISK-2028-002 | Dana Whitfield, program manager | 2028-12-14 | Closed at SC-2028-05 |
+| GOV-2029-019 | Decision | The GitLab and Artifactory backup milestone slipped from 2029-01-12 to 2029-02-20, leaving POAM-2028-002 one day of margin before condition C2 | RISK-2028-001 | Dana Whitfield, program manager | 2029-01-29 | Closed at SC-2029-01 |
+| GOV-2029-020 | Decision | The Confluence threat model re-run missed its third date, and POAM-2028-005's completion moved to 2029-04-30 | RISK-2028-004 | Dana Whitfield, program manager | 2029-01-29 | Closed at SC-2029-01 |
+| GOV-2029-021 | Decision | The zero trust roadmap, all of whose entries finish after the department's target date | Governance Program Charter Section 6 and tools/governance/zero-trust.yaml | Jordan Ellery, PMO ISSE | 2029-01-29 | Closed at SC-2029-01 |
+| GOV-2029-022 | Decision | Whether the Phase 4 refit adds a commercial low earth orbit satellite terminal for beyond line of sight command and control | RISK-2029-105 | Ruth Castellanos, chief engineer | 2029-02-16 | Closed at SC-2029-02 |
 
-Meetings held: SC-2028-01 (2028-10-06), SC-2028-02 (2028-10-30), SC-2028-03 (2028-11-14), SC-2028-04 (2028-11-29), SC-2028-05 (2028-12-14).
+Meetings held: SC-2028-01 (2028-10-06), SC-2028-02 (2028-10-30), SC-2028-03 (2028-11-14), SC-2028-04 (2028-11-29), SC-2028-05 (2028-12-14), SC-2029-01 (2029-01-29), SC-2029-02 (2029-02-16).
 <!-- steering-items:end -->
 
 **Security Program Metrics/Posture Dashboard** *(GV-1.4.4)*: The [leadership posture dashboard](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/dashboards/leadership-posture.yaml) in Splunk. It reads the risk register, the POA&M, the compliance status store, the AI/ML Governance Posture Report's measures, the detection queue, and this log, and recomputes none of them.

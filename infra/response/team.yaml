@@ -135,28 +135,28 @@ training:
       roles: [ISSM, ISSO]
       covers: [declaring and closing, setting and overriding severity, the reporting deadlines in IRP Section 3, approving playbook actions, handing over between shifts]
       runbooks: [CR-03, AR-07]
-      aligned_irp_version: "1.9"
+      aligned_irp_version: "1.11"
       simulated: An AI agent chains tool calls into a cloud subscription it was not granted, under a severity 2 deadline
     - id: TM-02
       title: Triage and investigation on call
       roles: [ISSO, Security analyst]
       covers: [acknowledging a page, confirming or closing a record, the investigation workbench and its query sets, exporting evidence with its hash, approving a containment request]
       runbooks: [CR-01, CR-02, CR-05]
-      aligned_irp_version: "1.9"
+      aligned_irp_version: "1.11"
       simulated: An exposed storage service found at 02:00, worked from the page to containment approval
     - id: TM-03
       title: AI incidents
       roles: [ISSM, ISSO, Security analyst]
       covers: [the AI incident types and their severities, finding every deployment of a model version, the model owner and the governance board]
       runbooks: [AR-01, AR-02, AR-04, AR-05]
-      aligned_irp_version: "1.9"
+      aligned_irp_version: "1.11"
       simulated: A prompt injection in a retrieved report that exposes personal information in an answer
     - id: TM-04
       title: Fleet incidents
       roles: [ISSM, ISSO, Security analyst]
       covers: [the airborne rule, reaching the flight authority, the manual containment runbook, evidence that waits for landing]
       runbooks: [AR-08, AR-10]
-      aligned_irp_version: "1.9"
+      aligned_irp_version: "1.11"
       simulated: A station's model fails its hash check with an aircraft airborne, run by discussion and on the simulator only
   # Changes that revise the modules before the next yearly cycle.
   revise_when: [A runbook a module uses is revised, IRP Section 2 or 3 changes a severity or a deadline, A playbook changes what responders approve]

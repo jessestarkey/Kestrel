@@ -48,6 +48,6 @@ patches:
       device: spare-gcs-01
       simulator: true
       result: passed
-      date: DATE-PENDING
+      date: 2029-02-16
     window: 2029-06-05
     status: scheduled

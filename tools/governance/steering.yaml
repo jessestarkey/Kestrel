@@ -120,6 +120,18 @@ meetings:
     present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Data Team, ML Team, Security Team]
     carried: [GOV-2028-002, GOV-2028-003, GOV-2028-004, GOV-2028-007, GOV-2028-008, GOV-2028-009]
     dashboard: Read the leadership posture dashboard and the remediation forum's report for the first two weeks of December, which recorded no deviation
+  - id: SC-2029-01
+    date: 2029-01-29
+    present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Fleet Operations, Data Team, ML Team, Security Team]
+    carried: [GOV-2028-002, GOV-2028-003, GOV-2028-004, GOV-2028-008, GOV-2028-009]
+    dashboard: Read the leadership posture dashboard and the remediation forum's January report, which recorded one deviation, approved by the ISSM, and no finding past its deadline
+  # Called out of cycle by the chair for the emerging technology assessment ETA-2029-003,
+  # which the Phase 4 refit's design review needed before its next gate.
+  - id: SC-2029-02
+    date: 2029-02-16
+    present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, Fleet Operations, Data Team, ML Team, Security Team]
+    carried: [GOV-2028-002, GOV-2028-003, GOV-2028-004, GOV-2028-008, GOV-2028-009]
+    dashboard: Read the leadership posture dashboard, unchanged since SC-2029-01 apart from the cryptographic findings closed on 2029-02-15
 
 items:
   # Four supplier findings the SCRM team escalated before the committee was chartered. The
@@ -322,3 +334,49 @@ items:
     status: closed
     closed: SC-2028-05
     outcome: Recommended that the government AO move condition C3 to 2029-02-28, since the slip exceeds the committee's 30 days and the authorization depends on the deliverable. The replacements join the work of GOV-2028-016's contract engineers from 2029-01-02, due 2029-02-15. The ISSM sends the recommendation with the rebaseline on 2028-12-14.
+  # The sixth meeting's own business.
+  - id: GOV-2029-019
+    kind: decision
+    title: The GitLab and Artifactory backup milestone slipped from 2029-01-12 to 2029-02-20, leaving POAM-2028-002 one day of margin before condition C2
+    source: { kind: risk-register, ref: RISK-2028-001 }
+    opened: SC-2029-01
+    owner: Dana Whitfield
+    owner_role: program manager
+    due: 2029-01-29
+    status: closed
+    closed: SC-2029-01
+    outcome: Kept the completion date and condition C2's 2029-02-28 date, and gave the failover exercise first call on both contract engineers until it ends. The cryptographic replacements under condition C3 take the 2029-02-24 patch window. If the exercise cannot hold 2029-02-27, the ISSM tells the AO at once rather than at the February summary.
+  - id: GOV-2029-020
+    kind: decision
+    title: The Confluence threat model re-run missed its third date, and POAM-2028-005's completion moved to 2029-04-30
+    source: { kind: risk-register, ref: RISK-2028-004 }
+    opened: SC-2029-01
+    owner: Dana Whitfield
+    owner_role: program manager
+    due: 2029-01-29
+    status: closed
+    closed: SC-2029-01
+    outcome: Accepted the move to 2029-04-30, which is within the committee's 30 days of the failover exercise's end, since no authorization condition rests on the item. The re-run goes to the contract threat modeler funded under GOV-2028-017 once the seven platform models are filed.
+  - id: GOV-2029-021
+    kind: decision
+    title: The zero trust roadmap, all of whose entries finish after the department's target date
+    source: { kind: charter, ref: Governance Program Charter Section 6 and tools/governance/zero-trust.yaml }
+    opened: SC-2029-01
+    owner: Jordan Ellery
+    owner_role: PMO ISSE
+    due: 2029-01-29
+    status: closed
+    closed: SC-2029-01
+    outcome: Took the roadmap of ten entries in its ranked order, with each entry finishing on its outcome's Security Implementation Plan phase. The PMO ISSE confirmed the department's target date and capability list against the current issuance, meeting CCB-2027-161's condition. Progress comes to the committee each quarter through the posture reading.
+  # The seventh meeting's own business.
+  - id: GOV-2029-022
+    kind: decision
+    title: Whether the Phase 4 refit adds a commercial low earth orbit satellite terminal for beyond line of sight command and control
+    source: { kind: risk-register, ref: RISK-2029-105 }
+    opened: SC-2029-02
+    owner: Ruth Castellanos
+    owner_role: chief engineer
+    due: 2029-02-16
+    status: closed
+    closed: SC-2029-02
+    outcome: Declined the terminal for the Phase 4 refit, on emerging technology assessment ETA-2029-003. No terminal on offer lets KESTREL control its firmware updates, so the gap behind RISK-2029-105 cannot be closed before the refit. The question returns when a terminal with operator-controlled updates is offered.

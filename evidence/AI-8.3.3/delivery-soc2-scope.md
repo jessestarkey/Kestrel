@@ -6,7 +6,7 @@
 |---|---|
 | Party | The IL5 cloud provider, through its Service Trust Portal and account team |
 | Delivered | The current SOC 2 Type 2 report for Microsoft Azure, with the appendix that lists the services in its scope (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-02-16 |
 | Received by | Security Team (ISSM) |
 | Unblocks | AI-8.3.3 |
 

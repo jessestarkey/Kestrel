@@ -6,7 +6,7 @@
 |---|---|
 | Party | The government AO's staff |
 | Delivered | The requirements the ATO package must meet, its submission path, and the lead time before the decision (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-02-16 |
 | Received by | ISSM Marcus Oyelaran |
 | Unblocks | GV-5.7.1 |
 

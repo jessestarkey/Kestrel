@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2029-02-17, on the demo clock |
+| Story | [AP-2.1](https://github.com/jessestarkey/Kestrel/issues/504) |
+| Issue | [#1079](https://github.com/jessestarkey/Kestrel/issues/1079) |
 | Performed by | Owen Pritchard, Tier 0 administrator, with Kendra Voss, ISSO |
-| Approved by | CCB-PENDING |
+| Approved by | [CCB-2027-165](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None, since this activity carries no control citation |
 
 ## What Was Done

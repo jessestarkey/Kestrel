@@ -50,6 +50,38 @@ jobs:
           python3 tools/authorization/test_check_triggers.py
           python3 tools/authorization/test_status_report.py
           python3 tools/authorization/wiki.py --check
+      - name: Check the evidence completeness reviews
+        run: |
+          python3 tools/evidence/completeness.py --check
+          python3 tools/evidence/test_completeness.py
+      - name: Check the policy-as-code index
+        run: |
+          python3 tools/policy/check_as_code.py
+          python3 tools/policy/test_check_as_code.py
+      - name: Check exception trend reporting
+        run: |
+          python3 tools/exceptions/trends.py --check
+          python3 tools/exceptions/test_trends.py
+      - name: Check the authorization posture
+        run: |
+          python3 tools/authorization/posture.py --check
+          python3 tools/authorization/test_posture.py
+      - name: Check the ATO package plan and adjudication log
+        run: |
+          python3 tools/authorization/package.py --check
+          python3 tools/authorization/test_package.py
+      - name: Check the risk register links to the POA&M and SCTM
+        run: |
+          python3 tools/risk/links.py --check
+          python3 tools/risk/test_links.py
+      - name: Check the emerging technology assessments
+        run: |
+          python3 tools/risk/check_emerging.py
+          python3 tools/risk/test_check_emerging.py
+      - name: Check the criticality feed into incident severity
+        run: |
+          python3 infra/response/check_criticality_feed.py
+          python3 infra/response/test_check_criticality_feed.py
       - name: Check the risk appetite statement and the acceptance register
         run: |
           python3 tools/risk/check_appetite.py
@@ -169,6 +201,10 @@ jobs:
           python3 infra/response/test_recovery.py
           python3 tools/contingency/check_exercises.py
           python3 tools/contingency/test_check_exercises.py
+          python3 infra/response/check_collection.py
+          python3 infra/response/test_collection.py
+          python3 infra/response/check_isolation.py
+          python3 infra/response/test_isolation.py
       - name: Check the exercises, improvement register, security contacts, and vulnerability disclosure program
         run: |
           python3 infra/response/check_improvement.py
@@ -194,6 +230,8 @@ jobs:
           python3 infra/pipeline/scripts/test_register_release.py
           python3 infra/inventory/deployments.py check
           python3 infra/inventory/test_deployments.py
+          python3 infra/inventory/check_models.py
+          python3 infra/inventory/test_check_models.py
       - name: Check the business impact analysis tiers
         run: |
           python3 infra/inventory/check_business_impact.py
@@ -282,6 +320,8 @@ jobs:
         run: |
           python3 tools/vpmp/check.py
           python3 tools/vpmp/test_check.py
+          python3 infra/vpmp/check_fleet.py
+          python3 infra/vpmp/test_check_fleet.py
       - name: Check the appointment register against the charter
         run: |
           python3 tools/appointments/check.py
@@ -521,6 +561,8 @@ jobs:
         run: |
           python3 infra/identity/check_external_trust.py
           python3 infra/identity/test_check_external_trust.py
+          python3 infra/identity/check_federation.py
+          python3 infra/identity/test_federation.py
       - name: Check device compliance against CMP Section 5
         run: |
           python3 infra/endpoint/check_device_compliance.py
@@ -602,6 +644,8 @@ jobs:
           python3 infra/kubernetes/admission/test_check.py
           python3 infra/kubernetes/admission/registry_source.py check
           python3 infra/kubernetes/admission/test_registry_source.py
+          python3 infra/kubernetes/admission/model_source.py check
+          python3 infra/kubernetes/admission/test_model_source.py
       - name: Check the SBOM generation
         run: |
           python3 infra/pipeline/check_sbom.py
@@ -674,6 +718,17 @@ jobs:
           python3 infra/pipeline/scripts/test_model_intake.py
           python3 infra/pipeline/scripts/test_hyperparameters.py
           python3 infra/pipeline/scripts/test_training_authz.py
+          python3 infra/pipeline/check_fuzz.py
+          python3 infra/pipeline/test_check_fuzz.py
+          python3 infra/pipeline/scripts/test_robustness_gate.py
+          python3 tools/ai/check_model_cards.py
+          python3 tools/ai/test_check_model_cards.py
+          python3 tools/ai/te_plans.py --check
+          python3 infra/pipeline/check_retraining.py
+          python3 infra/pipeline/test_check_retraining.py
+          python3 infra/pipeline/scripts/test_retraining.py
+      - name: Validate the fuzz campaign namespace
+        run: docker run --rm -v "$PWD/infra/kubernetes:/k" ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' /k/namespaces/plat-devtest/fuzz-campaigns.yaml
       - name: Check the AI integrity registers
         run: |
           python3 infra/pipeline/check_model_integrity.py
@@ -845,6 +900,18 @@ jobs:
           python3 infra/network/test_check_api_protection.py
           python3 infra/network/check_services.py
           python3 infra/network/test_check_services.py
+          python3 infra/network/check_ot_telemetry.py
+          python3 infra/network/test_check_ot_telemetry.py
+          python3 infra/network/test_ot_normalize.py
+          python3 infra/inventory/test_ot_reconcile.py
+      - name: Check the coding agent guardrails and credentials
+        run: |
+          python3 infra/coding-agent/check.py
+          python3 infra/coding-agent/test_check.py
+      - name: Check the AI gateway
+        run: |
+          python3 infra/network/check_ai_gateway.py
+          python3 infra/network/test_check_ai_gateway.py
       - name: Check the approved-flow baseline
         run: |
           python3 infra/network/build_flows.py --check
@@ -1146,7 +1213,8 @@ jobs:
       - uses: open-policy-agent/setup-opa@v2
         with:
           version: 1.4.2
-      - run: opa fmt --list --fail infra/policy/opa infra/policy/provenance infra/policy/network infra/policy/abac infra/policy/runtime-baseline infra/policy/ot-actuation
+      - run: opa fmt --list --fail infra/policy/opa infra/policy/provenance infra/policy/network infra/policy/abac infra/policy/runtime-baseline infra/policy/ot-actuation infra/policy/coding-agent
+      - run: opa test infra/policy/coding-agent -v
       - run: opa test infra/policy/opa -v
       - run: opa test infra/policy/provenance -v
       - run: opa test infra/policy/network -v
@@ -1165,7 +1233,7 @@ jobs:
       - run: tofu fmt -check -recursive infra/landing-zone infra/identity infra/network infra/artifactory infra/xray
       - name: Validate each root
         run: |
-          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns landing-zone/vdi-images landing-zone/recovery-keys landing-zone/logging landing-zone/evidence landing-zone/databases landing-zone/file-shares landing-zone/backup landing-zone/vdi identity/entra network/panorama network/aci network/ground-segment artifactory xray; do
+          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns landing-zone/vdi-images landing-zone/recovery-keys landing-zone/logging landing-zone/evidence landing-zone/databases landing-zone/file-shares landing-zone/backup landing-zone/vdi identity/entra network/panorama network/aci network/ground-segment landing-zone/ai-gateway artifactory xray; do
             tofu -chdir=infra/$root init -backend=false -input=false
             tofu -chdir=infra/$root validate
           done
@@ -1187,6 +1255,8 @@ jobs:
         run: tofu -chdir=infra/xray test
       - name: Test the private DNS zones
         run: tofu -chdir=infra/landing-zone/private-dns test
+      - name: Test the AI gateway
+        run: tofu -chdir=infra/landing-zone/ai-gateway test
       - name: Test the management group's policy baseline
         run: tofu -chdir=infra/landing-zone/management test
       - name: Test the VDI image gallery

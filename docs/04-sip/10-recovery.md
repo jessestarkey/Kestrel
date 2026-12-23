@@ -108,7 +108,7 @@
 
 **Contracting / Procurement Reference:** [C26](index.md#6-contracting-and-procurement-cross-references), [C15](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** Blocked
 
 **Activity-Level Metadata:**
 

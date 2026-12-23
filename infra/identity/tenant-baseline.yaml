@@ -95,7 +95,7 @@ policies:
   # 8. Guest user access
   - { id: MS.AAD.8.1v1, level: SHOULD, status: met, by: infra/identity/entra/tenant.tf, setting: guestUserRoleId }
   - { id: MS.AAD.8.2v1, level: SHOULD, status: met, by: infra/identity/entra/tenant.tf, setting: allowInvitesFrom }
-  - { id: MS.AAD.8.3v1, level: SHOULD, status: gap, outcome: ID-1.2, note: External PKI Trust and Sponsorship names each partner nation's domain under its memorandum of agreement. }
+  - { id: MS.AAD.8.3v1, level: SHOULD, status: deviation, by: infra/identity/entra/tenant.tf, setting: allowInvitesFrom, ccb: CCB-2027-170, reason: "Only administrators and Guest Inviters may invite a guest, and each invitation needs a sponsor and an agreement or case under External PKI Trust and Sponsorship. A domain allow list is not kept, since vendor engineers arrive from whichever company holds the support case, and each partner nation's domain arrives with its memorandum of agreement in Phase 3. The sponsor, the agreement, and the ECA or partner certificate bound to each account limit who a guest can be." }
 
   # 9. AI security
   - { id: MS.AAD.9.1v1, level: SHALL, status: not_applicable, reason: CISA states the policy does not apply to GCC High or DoD tenants. }

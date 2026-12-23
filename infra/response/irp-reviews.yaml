@@ -52,3 +52,17 @@ reviews:
         finding: The section did not say the runbooks are reviewed with the plan, or where a review's findings are kept
         correction: Added both, and how exercise and lessons-learned items are absorbed between reviews
         status: made
+  - date: 2029-01-31
+    by: Marcus Oyelaran, ISSM
+    with: [Priya Raman, ISSO, Tomás Herrera, ISSO, Kendra Voss, ISSO, the ML lead, the CSSP's KESTREL liaison]
+    irp_version: "1.11"
+    why: The annual review, RS-4.1.3, after the runbook reviews of 2029-01-30 read the same version
+    findings:
+      - section: "1"
+        finding: The plan names the paging service, though the service is not yet configured
+        correction: Declined, since CCB-2027-155's condition tracks the configuration and the plan describes the design the board approved
+        status: declined
+      - section: "2"
+        finding: The plan rates the fleet's systems before they integrate
+        correction: Declined, since the fleet integrates in Phase 3 and the ratings must be in force on the day it does
+        status: declined

@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2029-02-17, on the demo clock |
+| Story | [AI-8.10](https://github.com/jessestarkey/Kestrel/issues/907) |
+| Issue | [#911](https://github.com/jessestarkey/Kestrel/issues/911) |
 | Performed by | Priya Raman, ISSO |
-| Approved by | CCB-PENDING |
+| Approved by | [CCB-2027-165](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | CM-3 (partial) |
 
 ## What Was Done

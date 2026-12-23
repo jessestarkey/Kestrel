@@ -26,7 +26,7 @@ CASES = {
     'a review without the board': (lambda d: d['rec'].update(reviewers=['ISSM']), None, '(1) the ML Team lead reviews'),
     'a plan with no annual cadence': (None, lambda a: a.replace('**Review Cadence:** Annually', '**Review Cadence:** As needed'), 'annual review cadence'),
     'a trigger the plan no longer lists': (None, lambda a: a.replace('- A change to the foundation model, or the provider', '- A change to the provider'), 'differ from the plan'),
-    'no review within a year of approval': (lambda d: d['rec'].update(approved=ago(500)), None, 'more than a year after'),
+    'no review within a year of approval': (lambda d: d['rec'].update(approved=ago(800)), None, 'more than a year after'),
     'no review in the last year': (lambda d: d['rec']['reviews'][0].update(date=ago(380)), None, 'no review since'),
     'a review after the clock': (lambda d: d['rec']['reviews'][0].update(date=ago(-2)), None, 'after the clock'),
     'a section left unweighed': (lambda d: d['rec']['reviews'][0]['sections'].pop('7'), None, 'does not weigh section 7'),

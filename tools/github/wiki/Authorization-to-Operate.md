@@ -77,7 +77,7 @@ This page sets out how KESTREL submits its ATO package and tracks the government
 
 **Requests for information.** The AO or the SCA may ask for more information during review. The ISSM logs each request with who asked, when, and what, then logs the answer and where it is filed. KESTREL answers within five days of receipt, and the check fails a request left open longer.
 
-**The terms of the decision.** Once determined, the log records the decision type, its duration, its conditions, the inherited common controls the AO accepted, and any residual risk the AO carries. Each inherited acceptance names a provider the assessment calendar leverages. Each residual risk names a granted entry in the Risk Acceptance Process. The conditions move to the authorization record, where ATO Condition/POA&M Closure Tracking follows each one to closure.
+**The terms of the decision.** Once determined, the log records the decision type, its duration, its conditions, the inherited common controls the AO accepted, and any residual risk the AO carries. Each inherited acceptance names a provider the assessment calendar relies on. Each residual risk names a granted entry in the Risk Acceptance Process. The conditions move to the authorization record, where ATO Condition/POA&M Closure Tracking follows each one to closure.
 
 **The interim authorization to test.** The log holds the interim authorization to test too, pointing to its record rather than copying its terms. The check holds the two in step.
 

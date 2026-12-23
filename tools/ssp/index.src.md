@@ -133,6 +133,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.104 | 2028-11-24 | KESTREL ISSM | Recorded the eighth Phase 2 batch, covering access reviews, data loss prevention and forensics, application logging, and datalink and fleet protection |
 | 0.105 | 2028-12-13 | KESTREL ISSM | Recorded the ninth Phase 2 batch, covering incident response, spillage and contingency, network admission and OT baselines, and threat intelligence |
 | 0.106 | 2028-12-31 | KESTREL ISSM | Recorded the last Phase 2 batch, covering containment and recovery, correlated and identity detection, compliance and privacy, and supply chain and testing |
+| 0.107 | 2029-02-17 | KESTREL ISSM | Recorded the first Phase 3 batch, covering AI testing, the AI pipeline and serving, fleet operations, and governance and authorization |
 
 ---
 

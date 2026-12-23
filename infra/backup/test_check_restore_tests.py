@@ -14,11 +14,11 @@ STRAT = open(os.path.join(HERE, 'restore-testing.yaml'), encoding='utf-8').read(
 script = os.path.join(HERE, 'check_restore_tests.py')
 STRATEGY_CASES = {
     'a sample the baseline lacks': ('{ system: Evidence store, kind', '{ system: Evidence archive, kind', 'not a protected system'),
-    'a quarter with no 7d sample': ('      - { system: Training and experimentation, kind: sample, procedure: Restoring the training zone and a workspace }\n', '', 'nothing at the 7d objective'),
+    'a quarter with no 7d sample': ('      - { system: Vulnerability scanners, kind: sample, procedure: Restoring a Security Center host }\n', '', 'nothing at the 7d objective'),
     'a 4h system never restored': ('      - { system: Spoke Key Vaults, kind: sample, procedure: Recovering a deleted key and secret }\n', '', 'Spoke Key Vaults: is at the 4h objective'),
     'an export never restored': ('      - { system: Automation platform, kind: sample, procedure: Restoring the automation platform database from its dump }\n', '', 'aap-database export is never restored'),
     'a yearly full restore dropped': ('{ system: Identity provider and directory, kind: full,', '{ system: Identity provider and directory, kind: sample,', 'yearly full restore'),
-    'a fleet capture before Phase 3': ('    opens: 2029-01-01\n', '    opens: 2028-12-31\n', 'only from 2029-01-01'),
+    'a fleet capture without Fleet Operations': ("to the spare, performer: Fleet Operations }", "to the spare }", 'only from 2029-01-01'),
     'a skipped quarter': ('    opens: 2029-07-01\n', '    opens: 2029-10-01\n', 'does not follow'),
     'a sample with no procedure': ('procedure: Restoring an evidence container version }', 'procedure: "" }', 'no written procedure'),
     'no isolated environment': ('environment:\n  on_premises:', 'environment_old:\n  on_premises:', 'states no environment'),

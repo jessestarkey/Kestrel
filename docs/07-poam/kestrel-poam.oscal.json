@@ -3,8 +3,8 @@
     "uuid": "8c25d1b6-3ff4-5c2c-b74a-8b0689ca7ad8",
     "metadata": {
       "title": "KESTREL Plan of Action and Milestones",
-      "last-modified": "2028-12-31T00:00:00Z",
-      "version": "2028-12-31",
+      "last-modified": "2029-02-17T00:00:00Z",
+      "version": "2029-02-17",
       "oscal-version": "1.1.2",
       "remarks": "Notional. Built from tools/poam/poam.yaml by tools/poam/oscal.py."
     },
@@ -177,7 +177,7 @@
                 "title": "Back up GitLab and Artifactory to the immutable store and copy each root's OpenTofu state to Arizona",
                 "timing": {
                   "on-date": {
-                    "date": "2029-01-12T00:00:00Z"
+                    "date": "2029-02-20T00:00:00Z"
                   }
                 }
               },
@@ -187,7 +187,7 @@
                 "title": "Define the Arizona hub and the circuit path to it in code",
                 "timing": {
                   "on-date": {
-                    "date": "2029-01-26T00:00:00Z"
+                    "date": "2029-02-23T00:00:00Z"
                   }
                 }
               },
@@ -197,7 +197,7 @@
                 "title": "Rebuild one spoke in Arizona in the RC-3.3 failover exercise",
                 "timing": {
                   "on-date": {
-                    "date": "2029-02-09T00:00:00Z"
+                    "date": "2029-02-27T00:00:00Z"
                   }
                 }
               }
@@ -240,7 +240,7 @@
                 "title": "Replace or reconfigure any use that has no validated module",
                 "timing": {
                   "on-date": {
-                    "date": "2029-02-15T00:00:00Z"
+                    "date": "2029-02-26T00:00:00Z"
                   }
                 }
               }
@@ -302,7 +302,7 @@
         "description": "Eighteen accepted findings from the Confluence threat model passed their due dates with no recorded fix. PLAT-1201 to PLAT-1217 passed on 2028-03-31, and PLAT-1218 (Confluence's file logs need a log shipper) and PLAT-1220 (the first IRP tabletop with a Confluence scenario) on 2028-09-30",
         "statement": "Affects SA-15, RA-3. Severity Medium on the VPMP's scale. Owner: Platform Team.",
         "status": "open",
-        "deadline": "2029-02-28T00:00:00Z",
+        "deadline": "2029-04-30T00:00:00Z",
         "remediations": [
           {
             "uuid": "8e962e7c-c27c-5cf8-afd8-afc711fc4831",
@@ -316,7 +316,7 @@
                 "title": "Re-run the Confluence model against the controls built since March and mark each finding mitigated or still open",
                 "timing": {
                   "on-date": {
-                    "date": "2029-01-15T00:00:00Z"
+                    "date": "2029-03-15T00:00:00Z"
                   }
                 }
               },
@@ -326,7 +326,7 @@
                 "title": "Fix each finding still open",
                 "timing": {
                   "on-date": {
-                    "date": "2029-02-15T00:00:00Z"
+                    "date": "2029-04-13T00:00:00Z"
                   }
                 }
               }
@@ -445,7 +445,7 @@
                 "title": "Run the column sweep's first pass and build the catalog host with its scan credentials and evidence reader grant",
                 "timing": {
                   "on-date": {
-                    "date": "2029-02-15T00:00:00Z"
+                    "date": "2029-03-08T00:00:00Z"
                   }
                 }
               },
@@ -455,7 +455,7 @@
                 "title": "Run the first report-only pass over every registered store and record its result",
                 "timing": {
                   "on-date": {
-                    "date": "2029-03-15T00:00:00Z"
+                    "date": "2029-03-29T00:00:00Z"
                   }
                 }
               }

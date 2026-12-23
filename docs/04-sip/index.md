@@ -90,7 +90,7 @@ An interim authorization to test (`GV-5.7`) covers Phases 1 to 3. Integration du
 
 Each record in Section 4 follows the template's record pattern. Every record cites its SADD outcome by ID rather than restating the design intent or control mapping, which stay in the SADD. Each record also carries a table giving every activity under its outcome its phase and the seven activity-level metadata fields. The metadata is carried from the SABER. It is re-rated only where a governing plan sets a different cadence or a product decision changes the effort, cost, or timing the SABER assumed, and the record marks each re-rated value with its source. An activity that does not apply to KESTREL is marked not applicable with its reason, and the SADD lists the same activities.
 
-Each record's status is its story's status on the board, from the board snapshot taken on 2026-12-13. A story in the backlog or ready to start is Not Started, and a story in progress is In Progress. A Done story is Delivered, and a blocked story is Blocked. The status is refreshed from each snapshot without a new version, since it reports progress rather than changing the plan.
+Each record's status is its story's status on the board, from the board snapshot taken on 2026-12-22. A story in the backlog or ready to start is Not Started, and a story in progress is In Progress. A Done story is Delivered, and a blocked story is Blocked. The status is refreshed from each snapshot without a new version, since it reports progress rather than changing the plan.
 
 ---
 
@@ -98,19 +98,19 @@ Each record's status is its story's status on the board, from the board snapshot
 
 | Pillar | Focus Area | Records | Activities | Not Started | In Progress | Blocked | Delivered |
 |---|---|---|---|---|---|---|---|
-| Protect | [ID: Identity](02-identity.md) | 32 | 141 | 3 | 3 | 0 | 26 |
-| Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 113 | 2 | 4 | 0 | 23 |
+| Protect | [ID: Identity](02-identity.md) | 32 | 141 | 3 | 0 | 1 | 28 |
+| Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 113 | 3 | 1 | 0 | 25 |
 | Protect | [NE: Network and Environment](04-network-and-environment.md) | 28 | 125 | 2 | 0 | 0 | 26 |
-| Protect | [AP: Application](05-application.md) | 55 | 152 | 2 | 4 | 0 | 49 |
-| Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 188 | 40 | 3 | 0 | 37 |
+| Protect | [AP: Application](05-application.md) | 55 | 152 | 3 | 2 | 0 | 50 |
+| Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 188 | 29 | 0 | 2 | 49 |
 | Protect | [DA: Data](07-data.md) | 27 | 83 | 0 | 0 | 0 | 27 |
-| Operate | [DE: Detection](08-detection.md) | 20 | 97 | 5 | 6 | 0 | 9 |
-| Operate | [RS: Response](09-response.md) | 20 | 62 | 0 | 8 | 0 | 12 |
-| Operate | [RC: Recovery](10-recovery.md) | 16 | 41 | 1 | 0 | 0 | 15 |
-| Manage | [GV: Governance](11-governance.md) | 34 | 123 | 1 | 5 | 0 | 28 |
-| Manage | [RK: Risk](12-risk.md) | 14 | 45 | 5 | 3 | 0 | 6 |
-| Manage | [CO: Compliance](13-compliance.md) | 10 | 35 | 3 | 1 | 0 | 6 |
-| | **Total** | **365** | **1205** | **64** | **37** | **0** | **264** |
+| Operate | [DE: Detection](08-detection.md) | 20 | 97 | 3 | 2 | 5 | 10 |
+| Operate | [RS: Response](09-response.md) | 20 | 62 | 2 | 0 | 3 | 15 |
+| Operate | [RC: Recovery](10-recovery.md) | 16 | 41 | 0 | 0 | 1 | 15 |
+| Manage | [GV: Governance](11-governance.md) | 34 | 123 | 1 | 2 | 0 | 31 |
+| Manage | [RK: Risk](12-risk.md) | 14 | 45 | 0 | 1 | 6 | 7 |
+| Manage | [CO: Compliance](13-compliance.md) | 10 | 35 | 0 | 1 | 3 | 6 |
+| | **Total** | **365** | **1205** | **46** | **9** | **21** | **289** |
 
 ---
 

@@ -13,8 +13,8 @@ CHECK = os.path.join(HERE, 'check_playbooks.py')
 IRP = os.path.join(ROOT, 'tools', 'github', 'wiki', 'Incident-Response-Plan.md')
 CASES = {
     'steps out of the runbook order': ('reg', 'steps: [incident-enrich, disk-snapshot, workload-quarantine, dfc-alert-state]', 'steps: [incident-enrich, workload-quarantine, disk-snapshot, dfc-alert-state]'),
-    'a runbook with SOAR steps and no playbook': ('reg', '  - { id: PB-AR-09, runbook: AR-09, version: 1, irp_version: "1.4", steps: [identity-suspend] }\n', ''),
-    'a playbook behind its runbook': ('reg', '{ id: PB-CR-02, runbook: CR-02, version: 1, irp_version: "1.4"', '{ id: PB-CR-02, runbook: CR-02, version: 1, irp_version: "1.3"'),
+    'a runbook with SOAR steps and no playbook': ('reg', '  - { id: PB-AR-09, runbook: AR-09, version: 1, irp_version: "1.11", steps: [identity-suspend] }\n', ''),
+    'a playbook behind its runbook': ('reg', '{ id: PB-CR-02, runbook: CR-02, version: 1, irp_version: "1.11"', '{ id: PB-CR-02, runbook: CR-02, version: 1, irp_version: "1.3"'),
     'a duplicate playbook ID': ('reg', '{ id: PB-CR-05,', '{ id: PB-CR-04,'),
     'a step the catalog lacks': ('reg', 'steps: [incident-enrich, evidence-collect, host-isolate]', 'steps: [incident-enrich, evidence-collect, host-wipe]'),
     'an action under a different IRP row': ('reg', '  identity-suspend: { platform: entra, irp_row: Suspend a workload or AI agent identity,', '  identity-suspend: { platform: entra, irp_row: "Enrich an alert, open a ticket, or send a notification",'),

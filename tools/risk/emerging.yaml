@@ -20,7 +20,7 @@
 #     discussion: The decision it is proposed for
 #     ai: true                          # an AI or ML technology
 #     assessed_by: Jordan Ellery, PMO ISSE
-#     assessed: 2029-03-10              # DATE-PENDING until the board records it
+#     assessed: 2029-03-10              # 2029-02-16 until the board records it
 #     exposures:
 #       - id: E1
 #         exposure: What the technology would expose, in one sentence
@@ -64,7 +64,7 @@ assessments:
     discussion: Whether the analyst assistant and the mission-planning agent move to the new generation in Phase 4
     ai: true
     assessed_by: Jordan Ellery, PMO ISSE
-    assessed: DATE-PENDING
+    assessed: 2029-02-16
     exposures:
       - id: E1
         exposure: The new generation follows instructions differently, so injection defenses tested against the pinned version may not hold against it
@@ -106,7 +106,7 @@ assessments:
     discussion: Whether the two agents reach their tools through Model Context Protocol servers rather than through tools coded into each agent
     ai: true
     assessed_by: Jordan Ellery, PMO ISSE
-    assessed: DATE-PENDING
+    assessed: 2029-02-16
     exposures:
       - id: E1
         exposure: A server's tool descriptions reach the model as trusted text, so a changed description could steer the agent toward a tool or an argument nobody approved
@@ -148,7 +148,7 @@ assessments:
     discussion: Whether the Phase 4 aircraft refit adds a low earth orbit datalink beside the line of sight links
     ai: false
     assessed_by: Jordan Ellery, PMO ISSE
-    assessed: DATE-PENDING
+    assessed: 2029-02-16
     exposures:
       - id: E1
         exposure: Command traffic would cross a commercial ground segment outside DoD control
@@ -176,5 +176,5 @@ assessments:
       - { to: GV-5.11, ref: on adoption }
     decision: declined
     decided_by: Steering committee
-    decided: DATE-PENDING
+    decided: 2029-02-16
     reason: No terminal on offer lets KESTREL control its firmware updates, so the gap cannot be closed before the refit. The question returns when a terminal with operator-controlled updates is offered

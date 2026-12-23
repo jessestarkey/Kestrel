@@ -45,8 +45,9 @@ mechanisms:
     how: The spoke's Recovery Services vault, with one virtual machine policy per objective named kestrel-<objective>, assigned from the tag
     status: planned
     # No cloud virtual machine holds state today. The firewalls and the pooled desktops are
-    # rebuilt from code, so the vault is built with the first stateful machine.
-    due: 2028-12-31
+    # rebuilt from code, so the vault is built with the first stateful machine. Moved from
+    # 2028-12-31 at the December coverage gap review, since none has been planned yet.
+    due: 2029-06-30
   rebuilt-from-code:
     how: Configuration only, rebuilt from the source repository, which the 4h policy protects
     status: enforced

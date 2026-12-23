@@ -25,7 +25,7 @@ CASES = {
     'an AI trigger with no reporting obligation': ('team.yaml', 'obligation: Vendor }', 'obligation: Press }'),
     'training that does not repeat each year': ('team.yaml', '  cycle_months: 12\n  before: on-call\n', '  cycle_months: 24\n  before: on-call\n'),
     'exercise pages that reach a live rotation': ('team.yaml', '    pages: trainee only\n', '    pages: the primary rotation\n'),
-    'a module older than its runbook': ('team.yaml', '      runbooks: [CR-01, CR-02, CR-05]\n      aligned_irp_version: "1.9"\n', '      runbooks: [CR-01, CR-02, CR-05]\n      aligned_irp_version: "1.3"\n'),
+    'a module older than its runbook': ('team.yaml', '      runbooks: [CR-01, CR-02, CR-05]\n      aligned_irp_version: "1.11"\n', '      runbooks: [CR-01, CR-02, CR-05]\n      aligned_irp_version: "1.3"\n'),
     'a module naming a missing runbook': ('team.yaml', 'runbooks: [AR-08, AR-10]', 'runbooks: [AR-08, AR-99]'),
     'a role no module trains': ('team.yaml', 'Security analyst]\n', ']\n'),
     'a tooling line with an unknown contract': ('team.yaml', 'contract: C33,', 'contract: C99,'),

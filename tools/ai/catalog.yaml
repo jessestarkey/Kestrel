@@ -195,6 +195,8 @@ review:
   trigger_review_business_days: 10
 reviews:
   - { date: 2028-01-15, kind: publication, decision: AIRB-2028-001, entries: all }
+  - { date: 2029-01-12, kind: annual, decision: AIRB-2029-001, entries: all }
+  - { date: 2029-01-12, kind: criteria, decision: AIRB-2029-001, entries: all }
 # Each trigger event names the entries it touches, the date it was confirmed, and the
 # review that handled it. None has touched a listed entry since publication.
 events: []

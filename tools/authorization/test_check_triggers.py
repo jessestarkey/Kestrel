@@ -22,7 +22,8 @@ CASES = {
     'an end date the authorization does not give': ('    due: 2029-06-30\n', '    due: 2029-09-30\n'),
     'a passed date with no record': ('    due: 2028-10-16\n', '    due: 2027-10-16\n'),
     'an agreement with no basis': ('  basis: The interim authorization to test of 2028-02-04, carried forward by the ATO decision\n', '  basis: ""\n'),
-    'a review more than a year out': ('  next_review: 2029-02-04\n', '  next_review: 2029-08-04\n'),
+    'a review more than a year out': ('  next_review: 2030-02-02\n', '  next_review: 2030-08-04\n'),
+    'an agreement before the authorization': ('  date: 2029-02-02\n  basis:', '  date: 2028-01-15\n  basis:'),
 }
 
 failed = []

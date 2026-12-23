@@ -40,7 +40,7 @@ try:
         if r.returncode == 0:
             failed.append(name)
         print(f"{'rejected' if r.returncode else 'ACCEPTED'}: {name}")
-    # A loaded fix with every check passed is accepted, so the gate is not simply refusing.
+    # A loaded fix with every check passed is accepted, so the gate does not refuse every fix.
     path = os.path.join(tmp, 'fleet-patches.yaml')
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         f.write(ORIG.replace('    window: 2029-06-05\n    status: scheduled\n', LOADED))

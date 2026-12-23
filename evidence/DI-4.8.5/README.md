@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [DI-4.8](STORY-PENDING) |
-| Issue | ISSUE-PENDING |
+| As of | 2029-02-17, on the demo clock |
+| Story | [DI-4.8](https://github.com/jessestarkey/Kestrel/issues/263) |
+| Issue | [#268](https://github.com/jessestarkey/Kestrel/issues/268) |
 | Performed by | Fleet Operations, with the Security Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-166](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SI-2 (partial) |
 
 ## What Was Done
@@ -19,7 +19,7 @@ A fleet patch register now records each OT update from the manufacturer's valida
 The first entry is notional. Station software 7.4.2 replaces 7.4.1 in the June baseline window, after a passed trial on the spare station. Each window ends with the station baseline check, the datalink test, the launcher self-test, and the sensor re-profile that VPMP Section 4 lists.
 
 Items to confirm on a live system:
-- The trial date and result on the spare station, recorded as DATE-PENDING.
+- The trial date and result on the spare station, recorded as 2029-02-16.
 
 ## Artifacts
 

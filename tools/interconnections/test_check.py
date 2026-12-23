@@ -19,7 +19,7 @@ CASES = {
     'a flow with no rule': ('    flows: [F12, F13]\n    rules: [f12-f13-cds-provider, f13-cds-to-feedback-endpoints]\n', '    flows: [F12, F13]\n    rules: [f13-cds-to-feedback-endpoints]\n'),
     'a signed agreement with one signatory': ('    signatories: [Dana Whitfield, Graham Osei (Notional), parent organization CIO]\n', '    signatories: [Dana Whitfield]\n'),
     'a review more than a year out': ('contracts officer (Notional)]\n    status: signed\n' + RENEWED + '    signed: 2027-12-30\n    renewed: 2028-12-28\n    review_due: 2029-12-28\n', 'contracts officer (Notional)]\n    status: signed\n' + RENEWED + '    signed: 2027-12-30\n    renewed: 2028-12-28\n    review_due: 2030-01-31\n'),
-    'a renewal after the clock': ('contracts officer (Notional)]\n    status: signed\n' + RENEWED + '    signed: 2027-12-30\n    renewed: 2028-12-28\n    review_due: 2029-12-28\n', 'contracts officer (Notional)]\n    status: signed\n' + RENEWED + '    signed: 2027-12-30\n    renewed: 2029-01-15\n    review_due: 2029-12-28\n'),
+    'a renewal after the clock': ('contracts officer (Notional)]\n    status: signed\n' + RENEWED + '    signed: 2027-12-30\n    renewed: 2028-12-28\n    review_due: 2029-12-28\n', 'contracts officer (Notional)]\n    status: signed\n' + RENEWED + '    signed: 2027-12-30\n    renewed: 2099-01-15\n    review_due: 2029-12-28\n'),
     'a drafted agreement with no gate': ('    gate: The partner\'s root certificate stays out of the edge\'s trust store, so no one from Partner Nation B can sign in, until the MOA is signed.\n', ''),
     'a lapsed agreement whose rule stays open': ("account manager (Notional)]\n    status: signed\n", "account manager (Notional)]\n    status: expired\n"),
 }

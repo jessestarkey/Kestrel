@@ -1,0 +1,62 @@
+# The 2028-Q4 restore test, the first quarter under the strategy. RC-3.2.2, under the
+# Contingency Plan's Section 5. Each restore ran in the isolated recovery environment, and
+# each is a measurement in objective-validation.yaml.
+#
+# NOTIONAL: KESTREL is fictional, so the times below are invented.
+quarter: 2028-Q4
+restores:
+  - system: Identity provider and directory
+    procedure: "Restoring the directory forest"
+    procedure_author: Lena Marsh
+    performer: Owen Pritchard
+    environment: isolated
+    date: 2028-12-12
+    elapsed: 205
+    data_lost: 10
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2028-Q4-1
+  - system: Firewall rule base
+    procedure: "Restoring Panorama and the rule base"
+    procedure_author: Owen Pritchard
+    performer: Lena Marsh
+    environment: isolated
+    date: 2028-12-13
+    elapsed: 95
+    data_lost: 5
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2028-Q4-2
+  - system: Documentation platform
+    procedure: "Restoring Confluence's database and shared home"
+    procedure_author: Owen Pritchard
+    performer: Lena Marsh
+    environment: isolated
+    date: 2028-12-14
+    elapsed: 170
+    data_lost: 15
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2028-Q4-3
+  - system: Data center fabric controller
+    procedure: "Importing the fabric's configuration export"
+    procedure_author: Lena Marsh
+    performer: Owen Pritchard
+    environment: isolated
+    date: 2028-12-15
+    elapsed: 140
+    data_lost: 360
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2028-Q4-4
+  - system: Edge services
+    procedure: "Rebuilding the DMZ edge from code"
+    procedure_author: Owen Pritchard
+    performer: Lena Marsh
+    environment: isolated
+    date: 2028-12-18
+    elapsed: 310
+    data_lost: 0
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2028-Q4-5

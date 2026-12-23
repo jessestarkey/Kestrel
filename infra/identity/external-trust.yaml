@@ -46,6 +46,9 @@ anchors:
   dod-id-ca-73: { pki: DoD PKI, role: intermediate, subject: DOD ID CA-73, ski: NOTIONAL-DOD-ID-73, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/DODIDCA_73.crl, expires: 2029-08-19, scope: all, phase: 1 }
   eca-root-ca-4: { pki: ECA, role: root, subject: ECA Root CA 4, ski: NOTIONAL-ECA-ROOT-4, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/ECAROOTCA4.crl, expires: 2029-12-30, scope: vendor_users, phase: 1 }
   widepoint-orc-eca-8: { pki: ECA, role: intermediate, subject: WidePoint ORC ECA 8, ski: NOTIONAL-ORC-ECA-8, sha256: NOTIONAL, crl: http://crl.orc.com/CRLs/ORCECA8.crl, expires: 2029-03-02, scope: vendor_users, phase: 1 }
+  # ECA 8's successor, added under CCB-2027-171 before ECA 8 expires on 2029-03-02. ECA 8
+  # stays until then, since vendor certificates it issued remain valid until it lapses.
+  widepoint-orc-eca-9: { pki: ECA, role: intermediate, subject: WidePoint ORC ECA 9, ski: NOTIONAL-ORC-ECA-9, sha256: NOTIONAL, crl: http://crl.orc.com/CRLs/ORCECA9.crl, expires: 2034-01-15, scope: vendor_users, phase: 1 }
   kestrel-breakglass-ca: { pki: KESTREL PKI, role: intermediate, subject: KESTREL-BREAKGLASS-CA, ski: NOTIONAL-KESTREL-BG, sha256: NOTIONAL, crl: http://pki.kestrel.mil/crl/kestrel-breakglass-ca.crl, expires: 2031-10-01, scope: break_glass, phase: 1 }
 
 # Partner nations' PKIs join in Phase 3, when each memorandum of agreement is signed.

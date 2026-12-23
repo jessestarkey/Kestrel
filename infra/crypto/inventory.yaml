@@ -89,7 +89,7 @@ entries:
     use: Firewall and Infoblox syslog to the heavy forwarders
     protocol: TLS 1.2
     product: PAN-OS syslog over SSL, and Infoblox NIOS syslog over STCP
-    module: [panos, unidentified]
+    module: [panos, infoblox-nios]
     owner: Platform
     key_establishment: ECDHE P-384, as the forwarders' listener allows only that curve
     signature: RSA-3072, the forwarders' certificate
@@ -371,7 +371,7 @@ entries:
     use: DNSSEC validation at every resolver, and the signatures on KESTREL's public zones
     protocol: DNSSEC
     product: Infoblox NIOS, and DoD's parent zone
-    module: [unidentified, provider]
+    module: [infoblox-nios, provider]
     owner: Platform
     key_establishment: none
     signature: ECDSA P-384 with SHA-384 on kestrel.mil, set in infra/network/dns.yaml, and the parent zone's algorithm not yet recorded
