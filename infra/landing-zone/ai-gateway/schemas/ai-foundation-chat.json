@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$comment": "The chat completions request the AI gateway admits. AI-8.5.1, under infra/network/ai-gateway.yaml. Every object is closed, so an unknown field is refused rather than passed on. max_tokens is required, so every request names its own output ceiling.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["messages", "max_tokens"],
+  "properties": {
+    "messages": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "content"],
+        "properties": {
+          "role": { "type": "string", "enum": ["system", "user", "assistant", "tool"] },
+          "content": { "type": "string", "maxLength": 32000 },
+          "name": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+          "tool_call_id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" }
+        }
+      }
+    },
+    "max_tokens": { "type": "integer", "minimum": 1, "maximum": 4096 },
+    "temperature": { "type": "number", "minimum": 0, "maximum": 2 },
+    "top_p": { "type": "number", "minimum": 0, "maximum": 1 },
+    "tools": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "function"],
+        "properties": {
+          "type": { "type": "string", "enum": ["function"] },
+          "function": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "parameters"],
+            "properties": {
+              "name": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+              "description": { "type": "string", "maxLength": 1024 },
+              "parameters": { "type": "object" }
+            }
+          }
+        }
+      }
+    },
+    "tool_choice": { "type": "string", "enum": ["auto", "none"] },
+    "user": { "type": "string", "maxLength": 64 }
+  }
+}

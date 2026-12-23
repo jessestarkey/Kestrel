@@ -1,5 +1,5 @@
 """Check the AI gateway's register, its root, and the firewall rules that lead to it.
-AI-8.2.1 and AI-8.2.2, under AISP Section 7.
+AI-8.2.1, AI-8.2.2, AI-8.5.1, AI-8.5.2, and AI-8.1.2, under AISP Sections 2 and 7.
 
 The rules:
   (1) Every model API is named with the ai- prefix and names a model in the use case inventory and a unit, and a
@@ -18,6 +18,16 @@ The rules:
   (6) The root admits exactly the register's principals, its policies count per
       principal and never per address, and the firewall sends F9, F16, F32, and F39 to
       the AI gateway's address in ML Prod's apim subnet.
+  (7) AI-8.5.1 and AI-8.5.2. Every API names a closed JSON schema in the root, admits
+      only JSON, and bounds its body within what validate-content checks, its nesting,
+      and for a generative API its text. A chat request must name max_tokens, capped at
+      the register's ceiling. A detection API names the model contract the transformer
+      checks images against, with the same formats. The policy refuses an unknown
+      content type, an oversized body, and any encoding but identity.
+  (8) AI-8.1.2. Extraction scoring covers only models KESTREL owns, each with a contract
+      that marks its responses. Every class calling one has a finite lifetime budget of
+      at least 30 days of its daily quota. The thresholds rise in order, a suspension
+      lasts at least its window, and the headers are the ones the transformer sets.
 
 Run from the repository root: python infra/network/check_ai_gateway.py [ai-gateway.yaml]
 """
@@ -148,6 +158,88 @@ def check():
         rules = [r for r in rb['rules'] if f in r.get('flows', []) and r.get('action') == 'allow' and 'ml-prod' in r.get('to', [])]
         if not rules or any(r['destination'] != ['ml-prod-ai-gateway'] for r in rules):
             errors.append(f'(6) {f} must reach ML Prod only at the AI gateway')
+
+    errors += check_inputs(reg, apis, pol)
+    errors += check_extraction(reg, apis, callers, classes, pol)
+    return errors
+
+
+def check_inputs(reg, apis, pol):
+    """Rule (7), AI-8.5.1 and AI-8.5.2."""
+    errors = []
+    rules = reg.get('input_rules') or {}
+    limit = rules.get('max_body_bytes_limit') or 0
+    contracts = load('infra', 'model-serving', 'contracts.yaml')['models']
+    if rules.get('encoding') != 'identity' or not rules.get('invisible_pattern'):
+        errors.append('(7) the input rules refuse every encoding but identity and name the invisible characters')
+    for name, a in apis.items():
+        i = a.get('input') or {}
+        path = os.path.join(GATEWAY_ROOT, 'schemas', str(i.get('schema')))
+        if not os.path.exists(path):
+            errors.append(f'(7) {name}: names no schema in the root, so its requests are unchecked')
+            continue
+        schema = json.load(open(path, encoding='utf-8'))
+        if schema.get('additionalProperties') is not False:
+            errors.append(f'(7) {name}: its schema is open, so an unknown field would pass')
+        if i.get('content_types') != ['application/json']:
+            errors.append(f'(7) {name}: admits only application/json')
+        if not isinstance(i.get('max_body_bytes'), int) or not 0 < i['max_body_bytes'] <= limit:
+            errors.append(f'(7) {name}: its body limit must be positive and within what validate-content checks')
+        if not isinstance(i.get('max_depth'), int) or i['max_depth'] < 1:
+            errors.append(f'(7) {name}: sets no nesting depth')
+        if a.get('unit') == 'tokens' and not isinstance(i.get('max_prompt_chars'), int):
+            errors.append(f'(7) {name}: a generative API bounds its text')
+        if 'max_tokens' in (schema.get('properties') or {}):
+            top = schema['properties']['max_tokens'].get('maximum')
+            if 'max_tokens' not in schema.get('required', []) or top != i.get('max_output_tokens'):
+                errors.append(f'(7) {name}: every request names max_tokens, capped at the register ceiling {i.get("max_output_tokens")}')
+        elif a.get('unit') == 'tokens' and name.endswith('chat'):
+            errors.append(f'(7) {name}: a chat API caps each request\'s output tokens')
+        if a.get('unit') == 'calls':
+            c = contracts.get(i.get('contract') or '')
+            if not c or c.get('api') != name or c.get('input', {}).get('formats') is None:
+                errors.append(f'(7) {name}: names no model contract the transformer checks images against')
+            else:
+                enum = schema['properties']['inputs']['items']['properties']['parameters']['properties']['content_type']['enum']
+                if sorted(enum) != sorted(c['input']['formats']):
+                    errors.append(f'(7) {name}: the schema admits {sorted(enum)}, but the contract {sorted(c["input"]["formats"])}')
+    for marker in ('validate-content', 'unspecified-content-type-action="prevent"', 'size-exceeded-action="prevent"', 'Content-Encoding'):
+        if marker not in pol:
+            errors.append(f'(7) the model policy lacks {marker}')
+    return errors
+
+
+def check_extraction(reg, apis, callers, classes, pol):
+    """Rule (8), AI-8.1.2."""
+    errors = []
+    x = reg.get('extraction') or {}
+    contracts = load('infra', 'model-serving', 'contracts.yaml')['models']
+    transformer = open(os.path.join(ROOT, 'infra', 'model-serving', 'transformer.py'), encoding='utf-8').read()
+    for api in x.get('apis') or []:
+        if api not in apis or apis[api].get('catalog_id') is not None:
+            errors.append(f'(8) {api}: extraction scoring applies to a model KESTREL owns behind the gateway')
+            continue
+        if not any(c.get('api') == api for c in contracts.values()):
+            errors.append(f'(8) {api}: no model contract marks its responses')
+        for c in callers:
+            if api in (c.get('apis') or []):
+                life = (x.get('lifetime_calls') or {}).get(c.get('class'))
+                day = ((classes.get(c.get('class')) or {}).get('per_workload') or {}).get('calls_per_day', 0)
+                if not isinstance(life, int) or life < 30 * day:
+                    errors.append(f"(8) {c['principal']}: its class needs a finite lifetime budget of at least 30 days of its daily quota")
+    if not (0 < x.get('reduce_at', 0) < x.get('throttle_at', 0) < x.get('suspend_at', 0) <= 100):
+        errors.append('(8) the thresholds rise from reduce to throttle to suspend, as percentages')
+    if not (isinstance(x.get('min_calls'), int) and x['min_calls'] > 0) or x.get('suspend_seconds', 0) < x.get('window_seconds', 1):
+        errors.append('(8) a score needs a minimum call count, and a suspension lasts at least its window')
+    if x.get('detail_levels') != ['full', 'reduced'] or x.get('default_detail') != 'full':
+        errors.append('(8) the detail levels are full and reduced, and full is the default')
+    for k in ('cell', 'boundary', 'version'):
+        h = (x.get('headers') or {}).get(k)
+        if not h or f"'{h}'" not in transformer:
+            errors.append(f'(8) the {k} header {h} is not the one the transformer sets')
+    for marker in ('renewal-period="0"', 'extraction-suspended', 'exists-action="delete"'):
+        if marker not in pol:
+            errors.append(f'(8) the model policy lacks {marker}')
     return errors
 
 

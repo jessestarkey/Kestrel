@@ -33,6 +33,8 @@ queues:
   platform-time-owners: Worked by the Platform Team member on operations duty, who restores a host's sync path or probe within the business day. DE-3.4.5
   fleet-operations-watch: Shown on the operating site's operations console, which the shift lead watches, and paged to the Security Team's on-call analyst at the same time. Fleet Operations and the analyst work it together, under IRP Section 5. NE-2.8.3 and NE-2.11.3
   asset-owners: Worked by the team an asset's owner-team tag names, through the service desk request the configuration drift job opens, within the deadline its severity sets. DI-4.3.2
+  isso-on-duty: Worked by the ISSO on duty that week, who reviews each blocked agent action with the owning team within the business day and decides whether it was an attack, a model fault, or a contract gap. AI-8.7.1
+  data-team-curators: Worked by the Data Team curator on duty, who adjudicates each report the retrieval screen held out within the business day, and releases it to the index or refers it to the ISSO. AI-8.4.2
 
 # A detection may name its queue instead of taking its severity's. queue: owner means the
 # search sets kestrel_queue itself from the owner a lookup records for the resource, as the

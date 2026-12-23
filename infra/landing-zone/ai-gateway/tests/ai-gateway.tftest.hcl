@@ -129,3 +129,45 @@ run "a_contained_agent_is_slowed_held_to_drafting_or_refused" {
     error_message = "A rate-limited agent gets ten calls a minute."
   }
 }
+
+run "every_api_validates_its_input_before_its_limits" {
+  command = plan
+
+  assert {
+    condition     = length(azurerm_api_management_global_schema.input) == length(azurerm_api_management_api.model) && alltrue([for k, s in azurerm_api_management_global_schema.input : s.type == "json" && s.schema_id == "${k}-input"])
+    error_message = "Each model API publishes its own JSON input schema (AI-8.5.1)."
+  }
+  assert {
+    condition     = alltrue([for k, p in azurerm_api_management_api_policy.model : strcontains(p.xml_content, "schema-id=\"${k}-input\"") && strcontains(p.xml_content, "unspecified-content-type-action=\"prevent\"") && strcontains(p.xml_content, "size-exceeded-action=\"prevent\"")])
+    error_message = "Each API refuses a request that fails its schema, its size, or its content type."
+  }
+  assert {
+    condition     = alltrue([for k, p in azurerm_api_management_api_policy.model : strcontains(p.xml_content, "Compressed request bodies are refused") && strcontains(p.xml_content, "nesting deeper than")])
+    error_message = "Each API refuses compressed bodies and deep nesting (AI-8.5.2)."
+  }
+  assert {
+    condition     = strcontains(azurerm_api_management_api_policy.model["ai-foundation-chat"].xml_content, "invisible format characters") && !strcontains(azurerm_api_management_api_policy.model["ai-detection-inference"].xml_content, "invisible format characters")
+    error_message = "Generative APIs check text length and hidden characters, and the image API does not scan its encoding."
+  }
+  assert {
+    condition     = alltrue([for k, p in azurerm_api_management_api_policy.model : length(split("validate-content", p.xml_content)[0]) < length(split("rate-limit-by-key", p.xml_content)[0])])
+    error_message = "A malformed request is refused before it draws on any limit."
+  }
+}
+
+run "the_detection_api_responds_to_extraction_on_its_own" {
+  command = plan
+
+  assert {
+    condition     = strcontains(azurerm_api_management_api_policy.model["ai-detection-inference"].xml_content, "extraction-suspended") && strcontains(azurerm_api_management_api_policy.model["ai-detection-inference"].xml_content, "renewal-period=\"0\"")
+    error_message = "The detection API suspends an extracting principal and counts its calls for the version's life (AI-8.1.2)."
+  }
+  assert {
+    condition     = strcontains(azurerm_api_management_api_policy.model["ai-detection-inference"].xml_content, "name=\"X-Kestrel-Boundary\" exists-action=\"delete\"") && strcontains(azurerm_api_management_api_policy.model["ai-detection-inference"].xml_content, "name=\"X-Kestrel-Detail\" exists-action=\"override\"")
+    error_message = "The gateway sets the response detail itself and never returns the boundary mark."
+  }
+  assert {
+    condition     = !strcontains(azurerm_api_management_api_policy.model["ai-foundation-chat"].xml_content, "ai-xcalls-")
+    error_message = "Extraction scoring applies only to models KESTREL owns."
+  }
+}

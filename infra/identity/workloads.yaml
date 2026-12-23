@@ -156,6 +156,7 @@ identities:
     owner: Platform Team
     purpose: The protected landing zone runner's jobs, which plan and apply the pipeline roots after review
     vault_grants:
+      - { spoke: plat-prod, kind: secret, name: tofu-state-agent-tools, role: Key Vault Secrets User }
       - { spoke: plat-prod, kind: secret, name: tofu-state-ai-gateway, role: Key Vault Secrets User }
       - { spoke: plat-prod, kind: secret, name: tofu-state-databases, role: Key Vault Secrets User }
       - { spoke: plat-prod, kind: secret, name: tofu-state-edge, role: Key Vault Secrets User }
@@ -467,6 +468,7 @@ service_accounts:
     - { name: svc-assets-resource-graph, application: jira, secret: assets-resource-graph-token, purpose: Discovery writes cloud resources and their tags from Azure Resource Graph into the KESTREL Inventory schema }
     - { name: svc-assets-defender, application: jira, secret: assets-defender-token, purpose: Discovery writes on-premises servers and workstations from the Defender for Endpoint device inventory into the KESTREL Inventory schema }
     - { name: svc-assets-apic, application: jira, secret: assets-apic-token, purpose: Discovery writes data center fabric endpoints from the APIC into the KESTREL Inventory schema }
+    - { name: svc-mt2-tool-pull, application: artifactory, secret: mt2-tool-pull-token, purpose: The planning agent tool container groups pull their images from Artifactory with this read-only account, since Artifactory admits no anonymous pull, entered: DATE-PENDING }
 
 # Identities of on-premises services that sign in to a cloud or application API, which are
 # neither cloud workload identities nor directory service accounts. Today these are the

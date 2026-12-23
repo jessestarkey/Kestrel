@@ -38,6 +38,7 @@ approval:
   prevent_self_approval: true
 
 roots:
+  - { path: landing-zone/agent-tools, applied_by: pipeline }
   - { path: landing-zone/ai-gateway, applied_by: pipeline }
   - { path: landing-zone/databases, applied_by: pipeline }
   - { path: landing-zone/edge, applied_by: pipeline }

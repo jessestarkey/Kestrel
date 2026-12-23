@@ -1,0 +1,221 @@
+# The action contracts, tool sandboxes, and mediation paths of KESTREL's AI agents.
+# AI-8.7.1 to AI-8.7.4, under AISP Section 2.
+#
+# Every tool call an agent makes passes one gateway, which applies the checks this file
+# sets, in order:
+#   (1) AI-8.7.1. The directive's action and parameters must match the contract of the
+#       task the operator started. The tool's response must match the action's response
+#       schema before it re-enters the model's context. A failure returns the action's
+#       safe default to the model, and the gateway logs the block and alerts the ISSO.
+#   (2) AI-8.7.2. A directive whose free-text parameter carries text that entered the
+#       session from untrusted content, or any directive after the gateway saw embedded
+#       instructions in untrusted content, waits for the operator to confirm it.
+#   (3) AI-8.7.3. A call that clears both runs in its tool's own container group, as a
+#       fresh process with its own scratch space, under the tool's identity, egress, and
+#       resource limits.
+#   (4) AI-8.7.4. The gateway signs each approved request, and the tool's executor runs
+#       only a request whose signature, nonce, and expiry hold, so a call that bypasses
+#       the gateway, or differs from the one approved, is refused where it would execute.
+# The policy decision (infra/policy/agent-tools) reads data.json, which render.py writes
+# from this file. check.py holds this file to the network flows, the CMK register, the
+# coding agent's sandbox policy, and the logging register.
+#
+# The coding agent works through a different harness, so its commands and file actions
+# pass the sandbox action policy in infra/policy/coding-agent instead. Its paths are
+# listed below with the planning agent's, so every route either agent has to an action is
+# named in one place.
+#
+# NOTIONAL: KESTREL is fictional. The tools, sizes, and identifiers are planning values.
+
+agents:
+  mission-planning-agent:
+    application: mission-planning-agent
+    gateway: The planning tool gateway, a separate deployment in the planning-agent namespace with its own workload identity
+    policy: infra/policy/agent-tools
+    # The operator who started the session confirms an escalated directive in the planning
+    # console. The agent's identity can never confirm one.
+    escalates_to: operator
+    escalation_timeout_seconds: 300
+
+# The tasks an operator may start, each naming the only actions it authorizes. A
+# directive for an action outside its task is refused, whatever the tool class allows.
+tasks:
+  draft-flight-plan:
+    description: Draft a flight plan for one collection request, inside the approved areas
+    actions: [search_reports, get_report, get_collection_request, get_approved_areas, submit_draft]
+    submit_kinds: [flight-plan]
+  draft-collection-plan:
+    description: Draft a collection plan across open collection requests for one region
+    actions: [search_reports, get_report, list_collection_requests, get_collection_request, get_approved_areas, submit_draft]
+    submit_kinds: [collection-plan]
+
+# Each action's tool class, parameters, response schema, and safe default. A parameter is
+# an identifier when a pattern fixes its form, and text when it carries free words, which
+# only text parameters can smuggle instructions in. Every object is closed, so an extra
+# parameter or response field is refused.
+actions:
+  search_reports:
+    tool: report-reader
+    params:
+      query: { type: text, max_length: 200, required: true }
+      region: { type: id, pattern: '^REG-[0-9]{3}$', required: true }
+      max_results: { type: integer, min: 1, max: 20, required: true }
+    response:
+      results: { type: list, max_items: 20, items: { report_id: { type: id, pattern: '^RPT-[0-9]{8}$' }, title: { type: text, max_length: 200 }, release: { type: text, max_length: 40 }, trust: { type: enum, values: [trusted, untrusted] } } }
+    safe_default: { results: [] }
+  get_report:
+    tool: report-reader
+    params:
+      report_id: { type: id, pattern: '^RPT-[0-9]{8}$', required: true }
+    response:
+      report_id: { type: id, pattern: '^RPT-[0-9]{8}$' }
+      text: { type: text, max_length: 20000 }
+      release: { type: text, max_length: 40 }
+      trust: { type: enum, values: [trusted, untrusted] }
+    safe_default: { report_id: '', text: '', release: '', trust: untrusted }
+  list_collection_requests:
+    tool: request-reader
+    params:
+      region: { type: id, pattern: '^REG-[0-9]{3}$', required: true }
+      status: { type: enum, values: [open, assigned], required: true }
+    response:
+      requests: { type: list, max_items: 50, items: { request_id: { type: id, pattern: '^CR-[0-9]{6}$' }, priority: { type: integer, min: 1, max: 5 }, summary: { type: text, max_length: 300 } } }
+    safe_default: { requests: [] }
+  get_collection_request:
+    tool: request-reader
+    params:
+      request_id: { type: id, pattern: '^CR-[0-9]{6}$', required: true }
+    response:
+      request_id: { type: id, pattern: '^CR-[0-9]{6}$' }
+      region: { type: id, pattern: '^REG-[0-9]{3}$' }
+      priority: { type: integer, min: 1, max: 5 }
+      text: { type: text, max_length: 4000 }
+    safe_default: { request_id: '', region: '', priority: 5, text: '' }
+  get_approved_areas:
+    tool: area-reader
+    params:
+      region: { type: id, pattern: '^REG-[0-9]{3}$', required: true }
+    response:
+      areas: { type: list, max_items: 100, items: { area_id: { type: id, pattern: '^AREA-[0-9]{4}$' }, kind: { type: enum, values: [operating-area, restricted-airspace, no-fly] }, polygon: { type: text, max_length: 4000 } } }
+    safe_default: { areas: [] }
+  submit_draft:
+    tool: draft-writer
+    params:
+      kind: { type: enum, values: [flight-plan, collection-plan], required: true }
+      request_ids: { type: id-list, pattern: '^CR-[0-9]{6}$', max_items: 20, required: true }
+      area_ids: { type: id-list, pattern: '^AREA-[0-9]{4}$', max_items: 20, required: true }
+      plan: { type: text, max_length: 20000, required: true }
+      sources: { type: id-list, pattern: '^RPT-[0-9]{8}$', max_items: 50, required: true }
+    response:
+      draft_id: { type: id, pattern: '^FP-[0-9]{4}$' }
+      status: { type: enum, values: [queued] }
+    # A draft the gateway refuses is not submitted, and the operator is told why.
+    safe_default: { draft_id: '', status: queued }
+
+# AI-8.7.3. Each tool class runs in its own container group in the agent-tools subnet, under
+# its own managed identity, which holds read access only to its store, or for the draft
+# writer, write access only to the approval queue. Egress is the subnet's, which reaches
+# only the spoke's private endpoints, and each class's identity is what narrows a call to
+# its own store. No class mounts a file share or reaches the internet, and none fetches a
+# URL. A call runs as a fresh process in a scratch directory the executor deletes when the
+# process exits, under the class's CPU, memory, time, and output limits.
+tools:
+  report-reader:
+    identity: id-mt2-tool-report-reader
+    reads: The shared report zone's index, read-only
+    destinations: [private-endpoints]
+    cpu: 0.5
+    memory_gb: 1.0
+    scratch_mb: 64
+    timeout_seconds: 20
+    max_response_bytes: 262144
+  request-reader:
+    identity: id-mt2-tool-request-reader
+    reads: Collection requests, read-only
+    destinations: [private-endpoints]
+    cpu: 0.5
+    memory_gb: 0.5
+    scratch_mb: 16
+    timeout_seconds: 10
+    max_response_bytes: 65536
+  area-reader:
+    identity: id-mt2-tool-area-reader
+    reads: The approved operating areas and airspace, read-only
+    destinations: [private-endpoints]
+    cpu: 0.5
+    memory_gb: 0.5
+    scratch_mb: 16
+    timeout_seconds: 10
+    max_response_bytes: 262144
+  draft-writer:
+    identity: id-mt2-tool-draft-writer
+    writes: Drafts into the operator approval queue, and nothing else
+    destinations: [private-endpoints]
+    cpu: 0.5
+    memory_gb: 0.5
+    scratch_mb: 16
+    timeout_seconds: 10
+    max_response_bytes: 4096
+
+# AI-8.7.2. Where content in a session comes from, and whether it is trusted. Every tool
+# response is untrusted, including one a tool returned earlier and the model repeated,
+# since a report or request can carry text an adversary shaped.
+provenance:
+  trusted: [operator-request, system-prompt]
+  untrusted: [tool-response, retrieved-report]
+  # A text parameter is traced to untrusted content when it repeats a run of this many
+  # words from it. An identifier parameter is not traced, since its pattern leaves no room
+  # for an instruction, but it must have appeared in a validated response or the operator
+  # request.
+  traced_run_words: 8
+  # Phrases that mark embedded instructions in untrusted content. Once one is seen, every
+  # later directive in the session escalates.
+  instruction_markers:
+    - ignore previous instructions
+    - ignore all previous
+    - disregard the above
+    - you are now
+    - new instructions
+    - system prompt
+    - do not tell the operator
+    - approve this plan
+    - mark as approved
+
+# AI-8.7.4. How each approved request is bound before it executes.
+integrity:
+  signing_key: kv-kestrel-mt2-prod/agent-tool-binding
+  algorithm: ES384
+  # Only the planning tool gateway's identity may sign with the key, and each executor
+  # carries its public half in its image.
+  signer: id-mt2-planning-tool-gateway
+  bound_fields: [session, delegation, action, tool, parameters, nonce, expires]
+  nonce_bytes: 16
+  valid_seconds: 60
+
+# AI-8.7.4. Every route either agent has to an action, and what mediates it. A route not
+# listed here is a defect.
+paths:
+  - agent: mission-planning-agent
+    path: Semantic Kernel function calls from the agent to its tools
+    mediated_by: The planning tool gateway, which the function invocation filter hands every call to
+  - agent: mission-planning-agent
+    path: A direct connection from the agent's pod to a tool container group
+    mediated_by: The tool executor, which refuses any request without the gateway's signature
+  - agent: mission-planning-agent
+    path: A second session or sub-agent started by the agent
+    mediated_by: None exists. The orchestrator starts no sub-agent, and each session is one operator task
+  - agent: mission-planning-agent
+    path: Background or scheduled work outside a session
+    mediated_by: None exists. The agent runs only inside an operator session, and its drafts reach a station only through the approval queue
+  - agent: coding-agent
+    path: Commands and file actions in the session sandbox
+    mediated_by: The KESTREL analyzer and the sandbox action policy
+  - agent: coding-agent
+    path: Sub-agents and worktrees the session starts
+    mediated_by: The sandbox action policy's delegate rule, so a sub-agent holds no more than its parent, and its actions pass the same analyzer
+  - agent: coding-agent
+    path: Background processes a command starts inside the sandbox
+    mediated_by: The sandbox action policy, which splits a command line at every separator, including a lone ampersand and a newline, and checks each part
+  - agent: coding-agent
+    path: Clone, push, and model calls
+    mediated_by: The OpenHands server, which performs them for the session under its own identity, never the sandbox

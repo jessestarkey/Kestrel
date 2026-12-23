@@ -79,8 +79,8 @@ entities.update({a['name']: a['owner'] for a in inv['service_accounts']['account
 owner_of_app = {s['name']: s['owner'] for s in secrets['secrets']}
 for a in inv['service_accounts'].get('application_accounts', []):
     entities[a['name']] = owner_of_app.get(a['secret'], 'unknown')
-# Application identities, such as SOAR's, and any workload identity that records when it
-# was entered. A placeholder entry date counts as the clock's.
+# Application identities, such as SOAR's, and any workload identity or application account
+# that records when it was entered. A placeholder entry date counts as the clock's.
 entered = {}
 for w in inv['identities']:
     if w.get('entered'):
@@ -88,6 +88,12 @@ for w in inv['identities']:
             entered[w['name']] = dt.date.fromisoformat(str(w['entered']))
         except ValueError:
             entered[w['name']] = clock
+for a in inv['service_accounts'].get('application_accounts', []):
+    if a.get('entered'):
+        try:
+            entered[a['name']] = dt.date.fromisoformat(str(a['entered']))
+        except ValueError:
+            entered[a['name']] = clock
 for a in inv.get('application_identities') or []:
     entities[a['name']] = a.get('owner', 'unknown')
     try:

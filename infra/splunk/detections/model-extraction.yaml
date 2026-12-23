@@ -1,0 +1,110 @@
+# Model extraction at the AI gateway and the partner API. AI-8.1.1 and AI-8.1.2, under
+# AISP Section 2 and infra/network/ai-gateway.yaml.
+#
+# The AI gateway writes one extraction trace per call to a model KESTREL owns, naming the
+# principal, its owning team, the gateway's response level, the principal's boundary
+# score, the serving version, the input's coarse cell, and whether the response sat on a
+# decision boundary. No image or response is logged. These searches baseline each
+# principal against its own last seven days, since an ingest service sending video frames
+# and an analyst sampling a region have very different normal patterns. Each finding
+# names its pattern and goes to the Security Team, with the ML Team named in the
+# description to judge whether the model's behavior has been reconstructed. The gateway
+# has already responded on its own by then, so a person decides only whether the caller
+# goes on the durable block list. The partner API's volume is watched the same way,
+# since its released detections reveal the model's behavior to each nation.
+detections:
+  - name: Model caller sweeping more of the input space than it normally does
+    description: One principal sent inputs from far more distinct cells in the last hour than its own hourly median over the past week. Systematic coverage of the input space is how a substitute model is trained from another model's answers, so the Security Team checks the workload with its owning team, and the ML Team judges what the responses would reveal. AI-8.1.1.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" TraceRecords="*extraction caller*" earliest=-7d@h latest=@h
+      | rex field=TraceRecords "extraction caller (?<caller>\S+) owner (?<owner>\S+) level (?<level>\S+) score (?<score>\d+) version (?<version>\S+) cell (?<cell>\S+) boundary (?<boundary>\d)"
+      | bin _time span=1h
+      | stats dc(cell) AS cells count AS calls BY caller owner ApiId _time
+      | eventstats median(eval(if(_time < relative_time(now(), "-1h@h"), cells, null()))) AS usual_cells BY caller ApiId
+      | where _time >= relative_time(now(), "-1h@h") AND calls >= 200 AND cells > 3 * max(coalesce(usual_cells, 0), 20)
+      | eval pattern="input space sweep"
+    severity: high
+    security_domain: threat
+    schedule: "5 * * * *"
+    earliest: -7d@h
+    suppress_fields: [caller, ApiId]
+    drilldown:
+      name: The caller's extraction traces over the last day
+      search: index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" TraceRecords="*extraction caller $caller$ *" earliest=-24h
+
+  - name: Model caller sending runs of near-duplicate inputs
+    description: One principal sent far more calls in a single cell in the last hour than its own week of history shows, and with more distinct versions of the input than repeated frames would carry. Small perturbations of one input map a model's decision surface, so the Security Team checks the workload and the ML Team reviews the boundary share beside it. AI-8.1.1.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" TraceRecords="*extraction caller*" earliest=-7d@h latest=@h
+      | rex field=TraceRecords "extraction caller (?<caller>\S+) owner (?<owner>\S+) level (?<level>\S+) score (?<score>\d+) version (?<version>\S+) cell (?<cell>\S+) boundary (?<boundary>\d)"
+      | bin _time span=1h
+      | stats count AS in_cell sum(boundary) AS on_boundary BY caller owner ApiId cell _time
+      | stats max(in_cell) AS densest sum(on_boundary) AS on_boundary sum(in_cell) AS calls BY caller owner ApiId _time
+      | eventstats median(eval(if(_time < relative_time(now(), "-1h@h"), densest, null()))) AS usual_densest BY caller ApiId
+      | where _time >= relative_time(now(), "-1h@h") AND densest >= 100 AND densest > 3 * max(coalesce(usual_densest, 0), 10) AND on_boundary * 5 >= calls
+      | eval pattern="near-duplicate perturbation"
+    severity: high
+    security_domain: threat
+    schedule: "5 * * * *"
+    earliest: -7d@h
+    suppress_fields: [caller, ApiId]
+    drilldown:
+      name: The caller's extraction traces over the last day
+      search: index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" TraceRecords="*extraction caller $caller$ *" earliest=-24h
+
+  - name: Model caller probing decision boundaries
+    description: The share of one principal's responses that sat on a decision boundary in the last hour is at least twice its own weekly norm and above a fifth of its calls. Natural imagery rarely sits on a boundary, while a probe aims at it, so the Security Team checks the workload and the ML Team judges what the probe reveals. AI-8.1.1.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" TraceRecords="*extraction caller*" earliest=-7d@h latest=@h
+      | rex field=TraceRecords "extraction caller (?<caller>\S+) owner (?<owner>\S+) level (?<level>\S+) score (?<score>\d+) version (?<version>\S+) cell (?<cell>\S+) boundary (?<boundary>\d)"
+      | bin _time span=1h
+      | stats count AS calls sum(boundary) AS on_boundary BY caller owner ApiId _time
+      | eval share=on_boundary * 100 / calls
+      | eventstats median(eval(if(_time < relative_time(now(), "-1h@h"), share, null()))) AS usual_share BY caller ApiId
+      | where _time >= relative_time(now(), "-1h@h") AND calls >= 200 AND share >= 20 AND share >= 2 * max(coalesce(usual_share, 0), 5)
+      | eval pattern="decision boundary probing"
+    severity: high
+    security_domain: threat
+    schedule: "5 * * * *"
+    earliest: -7d@h
+    suppress_fields: [caller, ApiId]
+    drilldown:
+      name: The caller's extraction traces over the last day
+      search: index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" TraceRecords="*extraction caller $caller$ *" earliest=-24h
+
+  - name: AI gateway trimmed, throttled, or suspended a caller for extraction
+    description: The gateway's automatic extraction response reached a principal in the last fifteen minutes. The gateway acts without an analyst, so this finding tells the Security Team and the ML Team what it did. They decide whether the caller is a false positive, whose owner asks for review, or belongs on the durable block list. AI-8.1.2.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" TraceRecords="*extraction caller*"
+      | rex field=TraceRecords "extraction caller (?<caller>\S+) owner (?<owner>\S+) level (?<level>\S+) score (?<score>\d+)"
+      | where level IN ("reduced", "throttled", "suspended")
+      | stats count AS calls max(score) AS score values(level) AS levels BY caller owner ApiId
+      | eval pattern=if(mvfind(levels, "suspended") >= 0, "suspended", if(mvfind(levels, "throttled") >= 0, "throttled", "reduced detail"))
+    severity: medium
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [caller, ApiId]
+    drilldown:
+      name: The caller's extraction traces over the last day
+      search: index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" TraceRecords="*extraction caller $caller$ *" earliest=-24h
+
+  - name: Partner querying released products far above its usual volume
+    description: One partner certificate made several times its usual daily number of calls to the partner API, against its own median over the last thirty days. Each released product carries the model's detections, so a partner harvesting them is reconstructing the model's behavior, and the Security Team asks the partner's sponsor about the mission need. AI-8.1.1.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs NOT ApiId="ai-*" ResponseCode=200 earliest=-30d@d latest=@d
+      | rex field=RequestHeaders "X-Kestrel-Client-Fingerprint\W+(?<caller>[0-9A-Fa-f]{40})"
+      | where isnotnull(caller)
+      | bin _time span=1d
+      | stats count AS calls BY caller ApiId _time
+      | eventstats median(eval(if(_time < relative_time(now(), "-1d@d"), calls, null()))) AS usual_calls BY caller ApiId
+      | where _time >= relative_time(now(), "-1d@d") AND calls >= 500 AND calls > 3 * coalesce(usual_calls, 0)
+      | eval pattern="partner volume above baseline"
+    severity: medium
+    security_domain: threat
+    schedule: "15 0 * * *"
+    earliest: -30d@d
+    suppress_fields: [caller, ApiId]
+    drilldown:
+      name: The partner's calls over the last week
+      search: index=edge Type=ApiManagementGatewayLogs NOT ApiId="ai-*" RequestHeaders="*$caller$*" earliest=-7d

@@ -56,6 +56,14 @@ locals {
   contained   = [for a in local.ks.containment.agents : "contain-${a}"]
   kill_map    = join(", ", [for p in keys(local.principals) : "{ \"${p}\", \"{{kill-${p}}}\" }"])
   contain_map = join(", ", [for a in local.ks.containment.agents : "{ \"${a}\", \"{{contain-${a}}}\" }"])
+  # Every API's input block with the same shape, so an API with no text limit carries
+  # null (AI-8.5.2).
+  inputs = { for api, a in local.reg.apis : api => {
+    content_types    = a.input.content_types
+    max_body_bytes   = a.input.max_body_bytes
+    max_depth        = a.input.max_depth
+    max_prompt_chars = lookup(a.input, "max_prompt_chars", null)
+  } }
 }
 
 resource "azurerm_resource_group" "gateway" {
@@ -212,9 +220,26 @@ resource "azurerm_api_management_api_policy" "model" {
     safe_header = local.ks.switches.safe_mode_header
     faults      = local.ks.switches.automatic
     contained   = local.ks.containment.rate_limited_calls_per_minute
+    input       = local.inputs[each.key]
+    rules       = local.reg.input_rules
+    schema_id   = azurerm_api_management_global_schema.input[each.key].schema_id
+    extraction  = contains(local.reg.extraction.apis, each.key) ? local.reg.extraction : null
   })
 
   depends_on = [azurerm_api_management_named_value.switch, azurerm_api_management_named_value.containment]
+}
+
+# AI-8.5.1. Each API's input schema, published so its policy validates every request
+# against it. A schema change is a reviewed change to this root, made with the model
+# version it describes.
+resource "azurerm_api_management_global_schema" "input" {
+  for_each            = local.reg.apis
+  schema_id           = "${each.key}-input"
+  api_management_name = azurerm_api_management.gateway.name
+  resource_group_name = azurerm_resource_group.gateway.name
+  type                = "json"
+  description         = "The request body ${each.key} admits, from infra/landing-zone/ai-gateway/schemas"
+  value               = file("${path.module}/schemas/${each.value.input.schema}")
 }
 
 resource "azurerm_monitor_diagnostic_setting" "gateway" {
