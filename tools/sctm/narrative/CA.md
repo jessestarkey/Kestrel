@@ -6,7 +6,7 @@ The program manager has issued the assessment, authorization, and monitoring pol
 
 ## CA-2
 
-The SCA will assess KESTREL's controls under a Security Assessment Plan written from the SCTM, starting on 2029-04-30. The assessment covers the cloud, the data center, the alternate site, the fleet through spares and the simulator, and each model through its evidence annex. Inherited controls are assessed by reviewing each provider's package. After authorization, controls are reassessed on the Continuous Monitoring Plan's calendar.
+The SCA assesses KESTREL's controls under a Security Assessment Plan written from the SCTM, which the AO approved on 2028-12-18 before any fieldwork. Examination and interviews began on 2029-01-02, and testing runs from 2029-04-30 to 2029-05-31. The assessment covers the cloud, the data center, the alternate site, the fleet through spares and the simulator, and each model through its evidence annex. Inherited controls are assessed by reviewing each provider's package. The plan is re-approved each year and revised on retailoring, a reauthorization trigger, or a procedure that reached no determination. After authorization, controls are reassessed on the Continuous Monitoring Plan's calendar.
 
 ## CA-2(1)
 

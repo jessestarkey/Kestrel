@@ -312,6 +312,7 @@ risks:
       - { date: 2028-11-17, by: Ingrid Solberg, status: treating, note: "No change. The corpus milestone of POAM-2028-006 stays due 2029-02-28, and no new injection technique was found against any use case this month" }
       - { date: 2028-12-15, by: Ingrid Solberg, status: treating, note: "No change this month. The corpus milestone of POAM-2028-006 stays due 2029-02-28, and the ML Team found no new injection technique against any use case in the month" }
       - { date: 2029-02-15, by: Ingrid Solberg, status: treating, note: "The corpus holds every technique found against the four use cases through January, and the corpus milestone of POAM-2028-006 stays due 2029-02-28. The ML Team found no new technique in the month" }
+      - { date: DATE-PENDING, by: Ingrid Solberg, status: treating, note: "The threat landscape watch entered TTP-2029-001, indirect injection through planted documents, now reported against assistants in the wild. No detection raises a planted instruction that passes the gateway until the AI detection rules over logged prompts are built, so the likelihood stays 3" }
   - id: RISK-2028-011
     risk: Live confirmations under four board conditions have missed three dates, so a component could reach test traffic or the authorization package with a setting never shown to work as designed
     source: { route: continuous-monitoring, ref: "GV-1.5.3 2028-11 review, CCB-2027-103, CCB-2027-116, and CCB-2027-117" }

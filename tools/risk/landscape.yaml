@@ -1,0 +1,204 @@
+# KESTREL's threat landscape register: the actors and campaigns it tracks, the new
+# techniques it watches for, and the threat brief. RK-2.2.1 to RK-2.2.3, under the Risk
+# Management Program Charter's Section 4.
+#
+# The threat intelligence analyst keeps this file from the sources in threat-intel.yaml.
+# A tracked actor or campaign records what it targets, how it gains and keeps access, and
+# what KESTREL would observe if it were present, so the threat hunting program can hunt
+# from it. A new technique is mapped against the detection coverage in
+# infra/detection/coverage.yaml and the detections already built. One that would succeed
+# against KESTREL today is a finding in the risk register, never only reading.
+# check_landscape.py holds this file to those sources, and threat_brief.py drafts each
+# month's brief from it.
+#
+# NOTIONAL: KESTREL is fictional. The actors and campaigns are invented composites drawn
+# from the kinds of activity public reporting describes, and their designators are
+# KESTREL's own. The technique IDs are MITRE's.
+
+tracking:
+  max_entries: 10
+  # What makes an actor or campaign worth tracking, from the charter's Section 4.
+  criteria:
+    - It targets ISR or unmanned systems, or the programs and contractors that build them
+    - It targets DoD cloud tenants
+    - It targets AI models, their supply chains, or the agents built on them
+    - It exploits a product KESTREL runs
+  by: Threat intelligence analyst, Security Team
+
+# RK-2.2.1. The tracked set. answers names the intelligence requirements in
+# threat-intel.yaml each entry informs, and sources the register sources that report it.
+# expect names what KESTREL would observe, and the Splunk sources where it would show.
+tracked:
+  - id: TA-01
+    name: A state-sponsored actor collecting on unmanned ISR programs and their contractors
+    kind: actor
+    answers: [1]
+    sources: [cssp, dod-intelligence]
+    targets: Design data, mission software, and test results held by defense programs and the companies that build them
+    access: Spearphishing of engineers with document lures, and reuse of credentials stolen from a contractor
+    persistence: Application access tokens and consented cloud applications that outlive a password reset
+    techniques: [T1566.001, T1078, T1550.001]
+    expect:
+      - { observe: "A sign-in to Entra ID from an unfamiliar location soon after a lure reached a performer engineer", in: [identity-risk, directory] }
+      - { observe: "An application consent granted by a user rather than an administrator", in: [directory] }
+    reviewed: DATE-PENDING
+  - id: TA-02
+    name: A state-sponsored actor exploiting edge devices on DoD and contractor networks
+    kind: actor
+    answers: [1, 4]
+    sources: [cssp, cisa-kev, vendor-advisories]
+    targets: Firewalls, VPN concentrators, and remote access gateways at the edge of defense networks
+    access: Exploitation of known and newly disclosed flaws in internet-facing appliances
+    persistence: Implants on the appliance itself, which endpoint agents cannot see
+    techniques: [T1190, T1133]
+    expect:
+      - { observe: "A serious intrusion signature against a KESTREL firewall or the edge", in: [firewalls, edge] }
+      - { observe: "An administrative session on a firewall from outside the management path", in: [firewalls] }
+    reviewed: DATE-PENDING
+  - id: TA-03
+    name: Campaigns of datalink and GNSS interference against unmanned aircraft
+    kind: campaign
+    answers: [2]
+    sources: [dod-intelligence, cssp]
+    targets: The command link and navigation of unmanned aircraft operating near contested areas
+    access: Radio frequency jamming of the link, and spoofed navigation signals
+    persistence: None, since the effect lasts only while the transmitter is in range
+    techniques: [T1464, T0830, T0814]
+    expect:
+      - { observe: "A link health record crossing its jamming or interference threshold", in: [station-link-health] }
+      - { observe: "A datalink frame refused as a replay or for failed authentication", in: [station-link-health, ground-segment] }
+    reviewed: DATE-PENDING
+  - id: TA-04
+    name: Campaigns poisoning public model hubs and open source package registries
+    kind: campaign
+    answers: [3, 4]
+    sources: [cssp, vendor-advisories, mitre]
+    targets: Teams that pull models and packages from public registries into their build and training pipelines
+    access: Malicious model files that run code when loaded, and packages published under names close to popular ones
+    persistence: The poisoned artifact itself, cached in an internal repository and reused by later builds
+    techniques: [AML.T0010, AML.T0011.000, T1195.001]
+    expect:
+      - { observe: "A model refused at intake, promotion, or the base gate", in: [registry-events, training-platform] }
+      - { observe: "Malware quarantined by the pipeline", in: [registry-events] }
+    reviewed: DATE-PENDING
+  - id: TA-05
+    name: Campaigns of indirect prompt injection against enterprise assistants and agents
+    kind: campaign
+    answers: [3]
+    sources: [cssp, mitre]
+    targets: Language model assistants that read documents, and agents that call tools on what they read
+    access: Instructions planted in documents, web pages, or tool responses that a model later retrieves
+    persistence: Planted text that stays in a retrieval corpus or an agent's memory until someone removes it
+    techniques: [AML.T0051.001, AML.T0070, AML.T0053]
+    expect:
+      - { observe: "A call the AI gateway's prompt shield marks as carrying instructions from retrieved content", in: [edge] }
+      - { observe: "An agent tool call outside the tools its task authorized", in: [applications] }
+    reviewed: DATE-PENDING
+  - id: TA-06
+    name: Ransomware affiliates exploiting known exploited flaws in common enterprise products
+    kind: actor
+    answers: [4]
+    sources: [cisa-kev, cssp, vendor-advisories]
+    targets: Any organization running an unpatched product on the known exploited list
+    access: Exploitation of an internet-facing product within days of a flaw joining the catalog
+    persistence: Remote management tools and new accounts created before encryption
+    techniques: [T1190, T1078, T1486]
+    expect:
+      - { observe: "A known exploited flaw open past its VPMP deadline on an exposed asset", in: [findings] }
+      - { observe: "Mass file changes on a host", in: [windows-hosts, endpoint-response] }
+    reviewed: DATE-PENDING
+
+# RK-2.2.2. New techniques seen in the wild, each mapped against what KESTREL has built.
+# coverage is the technique's status in infra/detection/coverage.yaml, or not-listed when
+# the threat models have not named it. detections are the Splunk detections or native
+# services that would raise it. A technique that would succeed today names its finding,
+# a register entry whose source or latest note names this entry. One that would not
+# says why, and a technique nothing detects goes to Addressing Detection Gaps (DE-1.1.3).
+# The analyst also names the recommendation and who must decide it, for the brief.
+techniques:
+  - id: TTP-2029-001
+    technique: AML.T0051.001
+    taxonomy: atlas
+    seen: Instructions planted in shared documents that enterprise assistants retrieve, reported against assistants that summarize files and mail
+    reported_by: cssp
+    reported: DATE-PENDING
+    actors: [TA-05]
+    bears_on: [AIUC-004, AIUC-005, AIUC-006, AIUC-007]
+    controls: [SI-4, SI-10]
+    coverage: uncovered
+    detections: []
+    would_succeed: true
+    why: The AI gateway's prompt shields and the injection suites reduce it, but no detection over logged prompts raises a planted instruction that gets through
+    finding: RISK-2028-010
+    handed_to: Addressing Detection Gaps
+    recommendation: Build the AI detection rules over logged prompts before the mission-planning agent's next tool change, and keep the agents on human approval until then
+    decider: The ISSM, with the ML Team lead
+    urgent: false
+  - id: TTP-2029-002
+    technique: T1464
+    taxonomy: mobile
+    seen: Broadband jamming of unmanned aircraft command links in contested areas, reported in sanitized releases
+    reported_by: dod-intelligence
+    reported: DATE-PENDING
+    actors: [TA-03]
+    bears_on: [the command link, the ground control stations]
+    controls: [SC-5, SI-4]
+    coverage: not-listed
+    detections: [Datalink jamming or interference indicator crossed its threshold]
+    would_succeed: false
+    why: The link health detection raises jamming as it starts, and the aircraft follows its lost-link procedure, so the effect is a lost sortie rather than a lost aircraft
+    handed_to: Addressing Detection Gaps
+    recommendation: Add the technique to the next detection coverage review, since no threat model names it yet
+    decider: The Security Team lead
+    urgent: false
+  - id: TTP-2029-003
+    technique: T1195.001
+    taxonomy: enterprise
+    seen: Packages published to public registries under names one character from popular build tools
+    reported_by: vendor-advisories
+    reported: DATE-PENDING
+    actors: [TA-04]
+    bears_on: [the GitLab pipeline, Artifactory]
+    controls: [SR-11, SA-10]
+    coverage: partial
+    detections: [Malware quarantined by the pipeline]
+    would_succeed: false
+    why: Builds resolve only from Artifactory, internal names are reserved, and Curation blocks any version published in the last 14 days
+    recommendation: No change. Confirm at the next curation review that the 14-day hold still applies to every ecosystem
+    decider: The Platform Team lead
+    urgent: false
+  - id: TTP-2029-004
+    technique: AML.T0011.000
+    taxonomy: atlas
+    seen: Model files on public hubs that run code when a training job loads them
+    reported_by: cssp
+    reported: DATE-PENDING
+    actors: [TA-04]
+    bears_on: [the ML training platform, Artifactory's model registry]
+    controls: [SR-11, SI-7]
+    coverage: partial
+    detections: ["Model refused at intake, promotion, or the base gate"]
+    would_succeed: false
+    why: A model enters only through intake, which scans it and refuses unsafe formats, and serving loads only registered digests
+    recommendation: No change. Keep the intake scanner's format list current at its next update
+    decider: The ML Team lead
+    urgent: false
+
+# RK-2.2.3. The threat brief, from the charter's Section 4. The brief in the last month of
+# each quarter is also the quarterly threat landscape assessment, which states what
+# changed over the quarter and goes to the Risk Assessment Report and the ranking model.
+brief:
+  cadence: monthly
+  quarterly_assessment: The brief in the last month of each quarter
+  to: [Steering committee, ISSM, Risk register]
+  sections:
+    - What changed since the last brief
+    - Which KESTREL controls or detections the change bears on
+    - What the analyst recommends, and who must decide
+  urgent: A change that cannot wait goes to the ISSM at once
+  feeds: [Risk Assessment Report, Enterprise Remediation Ranking Model, Governance Decision/Action Item Tracking]
+  held_in: Confluence, linked from the risk register
+
+# Each brief issued, with the techniques and tracked entries it covered. None yet, since
+# the first brief is due once this register takes effect.
+briefs: []

@@ -30,7 +30,7 @@ categories:
   government: used
   open-source: used
   commercial: declined. The CSSP already aggregates commercial feeds into its advisories, so a second subscription would buy the same indicators twice. Reconsidered at each yearly review against requirement 4's gaps.
-  community: declined until Phase 3. Sharing communities such as an ISAC expect contribution, which waits for Indicator Sharing and Enrichment's release process.
+  community: declined. KESTREL contributes through the CSSP, which relays to DoD's sharing community, and the performer takes part in DC3's DIB Cybersecurity program, so a separate ISAC membership would add a second release path without adding a source. Reconsidered at each yearly review.
 
 sources:
   - id: cssp
@@ -161,3 +161,53 @@ handoff:
   every_minutes: 60
   stall_detection: Vetted indicator hand-off stalled
   stall_alert_minutes: 240
+
+# Inter-organization sharing. RK-2.3.1, under the charter's Section 3.
+# Each program KESTREL takes part in, with the agreement that governs it and whether
+# KESTREL receives, contributes, or both. KESTREL contributes only through the CSSP,
+# after the ISSM's release determination, and nothing it shares crosses the cross domain
+# solution. indicators.py's release() applies the outbound rules to each candidate bundle.
+sharing:
+  memberships:
+    - id: cssp
+      program: The CSSP's indicator exchange, which relays contributions to DoD's sharing community
+      agreement: C31
+      direction: [receive, contribute]
+      receives: The TAXII 2.1 indicator collection the vetting playbook pulls
+      contributes: The CSSP's TAXII 2.1 contribution collection, written by the Splunk SOAR contribution playbook
+      delivery: evidence/RK-2.3.1/delivery-cssp-contribution.md
+    - id: dod-intelligence
+      program: The DoD intelligence producers' sanitized releases
+      agreement: The producers' handling terms, held by the cleared government point of contact
+      direction: [receive]
+      receives: Sanitized releases through the cleared point of contact and the CSSP
+      delivery: evidence/RK-2.3.1/delivery-dod-producers-handling.md
+    - id: dc3-dibcs
+      program: DC3's DIB Cybersecurity program, through the performer
+      agreement: The performer's DIB Cybersecurity framework agreement with DoD
+      direction: [receive]
+      receives: Indicators DC3 shares with the performer, which its security office passes to the analyst
+      delivery: evidence/RK-2.3.1/delivery-dc3-dibcs-participation.md
+  declined:
+    - program: A separate information sharing and analysis center, such as the National Defense ISAC
+      why: KESTREL is a government program whose outbound sharing goes only through the CSSP, and the performer's own participation runs through DC3. A second membership would open a release path the ISSM does not control.
+  outbound:
+    via: cssp
+    determination_by: ISSM
+    # The PSO joins the determination when the activity behind an indicator touched
+    # cleared personnel or a classified enclave's boundary.
+    pso_joins_when: The activity behind the indicator involved cleared personnel or reached the IL6 enclave's boundary
+    # KESTREL's own STIX identity. NOTIONAL: invented, like the producers' identities.
+    identity: identity--3d8f1a52-6c7e-4b09-a1d4-e25f7c90b318
+    # The STIX 2.1 TLP markings the ISSM may apply. RED is never shared outward.
+    markings:
+      TLP:GREEN: marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da
+      TLP:AMBER: marking-definition--f88d31f6-486f-44da-b317-01333bde0b82
+    carries: [confidence, valid_until, determination]
+    # Indicators derived from these sources stay with KESTREL, under their handling terms.
+    never_reshared: [dod-intelligence, dc3-dibcs]
+    # Nothing that identifies KESTREL's own estate leaves it.
+    never_names:
+      networks: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      domains: [kestrel.mil]
+    queue: The Indicator Release queue in Jira Service Management, where the ISSM records each determination

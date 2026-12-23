@@ -16,9 +16,15 @@ the producer or from its observable's lifetime. handoff() builds the STIX 2.1 bu
 Indicator of Compromise (IOC) Feed Management, and carried() refuses a bundle in which any
 indicator lacks its source, confidence, or expiry.
 
+release() applies the outbound rules to a bundle KESTREL proposes to contribute to the
+CSSP (RK-2.3.1). An indicator leaves only when KESTREL produced it, the ISSM's recorded
+determination releases it, it carries an allowed TLP marking, a confidence, and an expiry,
+it was not derived from a source whose terms forbid resharing, and its pattern names no
+address or domain of KESTREL's own estate.
+
   python indicators.py BUNDLE.json [OUT.json]   prints the decisions, and writes the hand-off
 """
-import datetime, json, os, re, sys
+import datetime, ipaddress, json, os, re, sys
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -119,6 +125,53 @@ def carried(out, reg):
             if ind.get(want[f]) in (None, ''):
                 problems.append(f"{ind.get('id')}: carries no {f}")
     return problems
+
+
+def own_estate(pattern, never):
+    """The addresses and domains in a STIX pattern that belong to KESTREL's own estate."""
+    found = []
+    nets = [ipaddress.ip_network(n) for n in never['networks']]
+    for v in re.findall(r"'([^']*)'", pattern or ''):
+        try:
+            addr = ipaddress.ip_network(v, strict=False)
+            if any(addr.subnet_of(n) for n in nets if n.version == addr.version):
+                found.append(v)
+            continue
+        except ValueError:
+            pass
+        host = re.sub(r'^[a-z]+://', '', v.lower()).split('/')[0]
+        if any(host == d or host.endswith('.' + d) for d in never['domains']):
+            found.append(v)
+    return found
+
+
+def release(bundle, determinations, reg):
+    """One decision per indicator KESTREL proposes to share: release or withhold, with reasons."""
+    o = reg['sharing']['outbound']
+    allowed = set(o['markings'].values())
+    dets = {d.get('id'): d for d in determinations}
+    out = []
+    for ind in (x for x in bundle.get('objects') or [] if x.get('type') == 'indicator'):
+        reasons = []
+        if ind.get('created_by_ref') != o['identity']:
+            reasons.append('KESTREL did not produce it, so it is not KESTREL\'s to share')
+        d = dets.get(ind.get('x_kestrel_determination'))
+        if not d or d.get('by') != o['determination_by'] or d.get('decision') != 'release':
+            reasons.append(f"no release determination by the {o['determination_by']} is recorded for it")
+        elif d.get('pso_required') and not d.get('pso'):
+            reasons.append('its determination needs the PSO, who has not joined it')
+        if not set(ind.get('object_marking_refs') or []) & allowed:
+            reasons.append('it carries no TLP marking the ISSM may release')
+        if not isinstance(ind.get('confidence'), int) or not ind.get('valid_until'):
+            reasons.append('it carries no confidence or no expiry')
+        derived = set(ind.get('x_kestrel_derived_from') or []) & set(o['never_reshared'])
+        if derived:
+            reasons.append(f"it was derived from {', '.join(sorted(derived))}, whose terms forbid resharing")
+        own = own_estate(ind.get('pattern'), o['never_names'])
+        if own:
+            reasons.append(f"its pattern names KESTREL's own estate: {', '.join(own)}")
+        out.append({'id': ind.get('id'), 'decision': 'withhold' if reasons else 'release', 'reasons': reasons})
+    return out
 
 
 if __name__ == '__main__':

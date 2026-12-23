@@ -128,3 +128,63 @@ records:
     assigned: 2028-12-30
     assessor: sca
     coordination: evidence/CO-2.2.2/delivery-sca-assignment.md
+
+# RK-1.5.1 to RK-1.5.3. Each Security Assessment Plan the SCA writes, under the Security
+# Assessment Plan page. The plan itself lives in eMASS. This record holds what KESTREL
+# checks about it: the cycles it governs, the scope the ISSM and the PMO ISSE reviewed
+# against the SCTM, its approval before any fieldwork, and when it is revised. A plan
+# governs the ATO assessment or any calendar cycle that opens before its re-approval date.
+plans:
+  - id: SAP-2029-01
+    authored_by: sca
+    delivery: evidence/RK-1.5.1/delivery-sca-assessment-plan.md
+    delivered: 2028-12-15
+    governs: [ato-2029]
+    # RK-1.5.1. The scope is the SCTM's, never a second copy. sap-scope.yaml records the
+    # controls the reviewers saw, so a later SCTM change shows as a diff.
+    scope:
+      recorded: tools/compliance/sap-scope.yaml
+      inherited: Reviewed through each provider's authorization package, under Inherited Control Validation
+      environments:
+        cloud: The IL5 landing zone, its hub, every spoke, and the AKS clusters
+        data-center: The ACI fabric, the KVM hosts, the data lake, and the management segments
+        alternate-site: The alternate processing site and its replicas
+        fleet: A spare aircraft's equipment on the bench, a spare ground control station, and the simulator, never a live aircraft
+        ai-models: Each model's evidence annex, and testing of the deployed configuration in ML Dev/Test
+    # NIST SP 800-53A's procedures apply to every catalog control. The SCA wrote local
+    # procedures only for the controls the CCSD's tailoring adds.
+    procedures:
+      catalog: NIST SP 800-53A Rev 5
+      methods: [examine, interview, test]
+      local: [SR-11(3), SA-9(5)]
+    team:
+      reports_to: The government AO
+      roles:
+        - { role: Lead assessor, covers: The plan, the determinations, and the SAR }
+        - { role: Cloud and identity assessor, covers: The cloud environment and the identity platform }
+        - { role: Data center and fleet assessor, covers: The data center, the alternate site, and the fleet through spares and the simulator }
+        - { role: AI assessor, covers: The AI models through their evidence annexes and testing in ML Dev/Test }
+    # The window opens with examination and interviews. Testing waits until Phase 3's
+    # build is ready for it on 2029-04-30.
+    phases:
+      - { name: examine and interview, opens: 2029-01-02, ends: 2029-04-29 }
+      - { name: test, opens: 2029-04-30, ends: 2029-05-31 }
+    # RK-1.5.2. The ISSM and the PMO ISSE review the scope against the SCTM, and the AO
+    # approves the plan on the SCA's recommendation before any fieldwork.
+    review: { by: ["Marcus Oyelaran, ISSM", "Jordan Ellery, PMO ISSE"], date: 2028-12-17, against: The SCTM, as sap-scope.yaml records it }
+    approval: { by: The government AO, recommended_by: sca, date: 2028-12-18 }
+    # RK-1.5.3. Re-approved within a year, and revised sooner on any trigger below.
+    reapproval_due: 2029-12-18
+    revisions: []
+
+# RK-1.5.3. What makes the SCA revise a plan before its re-approval date. A revision
+# names its trigger and the record behind it, is approved again by the AO, and records
+# the SCTM's scope again when the scope changed.
+plan_revision:
+  every_months: 12
+  triggers:
+    retailoring: The AO retailors the control set, which reaches the plan as a change in the SCTM's scope
+    material-change: A change the reauthorization triggers mark as needing reauthorization or notification
+    procedure-defect: A previous cycle's report shows a procedure that could not produce a determination, such as a control failed for want of evidence
+  # The plan due within this many days of a cycle's opening must already govern it.
+  lookahead_days: 90

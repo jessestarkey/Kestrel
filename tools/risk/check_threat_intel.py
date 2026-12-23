@@ -1,4 +1,4 @@
-"""Check KESTREL's threat intelligence program. RK-2.1.1, RK-2.1.2, RK-2.3.2, and RK-2.3.3.
+"""Check KESTREL's threat intelligence program. RK-2.1.1, RK-2.1.2, RK-2.3.1, RK-2.3.2, and RK-2.3.3.
 
 The rules:
   (1) Every requirement states its question and the decision an answer would change.
@@ -25,6 +25,13 @@ The rules:
   (9) The hand-off goes to IOC Feed Management as STIX 2.1, carries each indicator's
       source, confidence, and expiry, and its stall detection exists and waits longer than
       two hand-off intervals.
+  (10) Sharing (RK-2.3.1). Every membership is a register source with its agreement, a
+      direction, what it receives, and its delivery on file, and every government source
+      has one. A contract named as an agreement is executed. Exactly one membership
+      contributes, and it is the outbound path. The ISSM decides each release, KESTREL signs
+      with its own STIX identity, only GREEN and AMBER markings leave, sources whose terms
+      forbid resharing exist, and KESTREL's own networks and domains are named. Each
+      declined program says why, and the charter's Section 3 states the sharing rules.
 
 Run from the repository root: python tools/risk/check_threat_intel.py [register] [charter-page]
 """
@@ -159,6 +166,45 @@ every, stall = ho.get('every_minutes'), ho.get('stall_alert_minutes')
 if not isinstance(every, int) or not isinstance(stall, int) or stall <= 2 * every:
     errors.append('handoff: the stall alert waits longer than two hand-off intervals')
 
+# (10) Sharing. RK-2.3.1.
+sh = reg.get('sharing') or {}
+contracts = yaml.safe_load(open(os.path.join(ROOT, 'tools', 'contracts', 'contracts.yaml'), encoding='utf-8'))['contracts']
+mem = sh.get('memberships') or []
+for m in mem:
+    mid = m.get('id', '?')
+    if mid not in src_ids:
+        errors.append(f'sharing: membership {mid} is not a source in the register')
+    for k in ('program', 'agreement', 'receives'):
+        if not m.get(k):
+            errors.append(f'sharing: membership {mid} needs its {k}')
+    if not m.get('direction') or set(m['direction']) - {'receive', 'contribute'}:
+        errors.append(f'sharing: membership {mid} receives, contributes, or both')
+    if re.fullmatch(r'C\d+', str(m.get('agreement'))) and not (contracts.get(m['agreement']) or {}).get('executed'):
+        errors.append(f"sharing: membership {mid} rests on {m['agreement']}, which is not an executed contract")
+    if not m.get('delivery') or not os.path.exists(os.path.join(ROOT, m['delivery'])):
+        errors.append(f'sharing: membership {mid} has no delivery on file')
+for s_ in sources:
+    if s_.get('category') == 'government' and s_.get('id') not in {m.get('id') for m in mem}:
+        errors.append(f"sharing: government source {s_.get('id')} has no membership recorded")
+givers = [m.get('id') for m in mem if 'contribute' in (m.get('direction') or [])]
+ob = sh.get('outbound') or {}
+if givers != [ob.get('via')]:
+    errors.append(f'sharing: exactly one membership contributes, and it is the outbound path, not {givers}')
+if ob.get('determination_by') != 'ISSM' or not ob.get('queue'):
+    errors.append('sharing: the ISSM decides each release, recorded in its queue')
+if not str(ob.get('identity', '')).startswith('identity--') or ob.get('identity') in prods:
+    errors.append("sharing: KESTREL signs what it shares with its own STIX identity, not a producer's")
+if not ob.get('markings') or set(ob['markings']) - {'TLP:GREEN', 'TLP:AMBER'}:
+    errors.append('sharing: only TLP:GREEN and TLP:AMBER markings may leave')
+if not ob.get('never_reshared') or set(ob['never_reshared']) - src_ids:
+    errors.append('sharing: the sources whose terms forbid resharing must be register sources')
+nn = ob.get('never_names') or {}
+if not nn.get('networks') or not nn.get('domains'):
+    errors.append("sharing: KESTREL's own networks and domains must be named, so none leaves")
+for d in sh.get('declined') or []:
+    if not d.get('program') or not d.get('why'):
+        errors.append('sharing: each declined program says why')
+
 # (7) The charter's Section 3.
 sec = re.search(r'^## 3\. .*?(?=^## |\Z)', charter, re.S | re.M)
 sec = sec.group(0) if sec else ''
@@ -172,8 +218,11 @@ if rows != want:
 if cf and (f"confidence of {adm}" not in sec or f"below {fl}" not in sec):
     errors.append("the charter's Section 3 must state the vetting floor and the admission mark")
 
+if sh and ('**Sharing participation.**' not in sec or 'TLP:AMBER' not in sec):
+    errors.append("the charter's Section 3 must state the sharing participation rules")
+
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
 print(f'{len(reqs)} requirements, {len(sources)} sources, every kind used or declined, the analyst function '
-      f"at {an['share_of_position']} of a position, and indicator vetting and hand-off, matched in the charter.")
+      f"at {an['share_of_position']} of a position, and indicator vetting, hand-off, and sharing, matched in the charter.")

@@ -599,7 +599,7 @@ KESTREL is a national security system, so its controls are selected per objectiv
 |---|---|---|---|
 | 1 | SI-8 | Removed | Approved |
 | 2 | AC-11 | Scoped | Approved |
-| 3 | SI-2 | Compensating control | Modified: approved until the replacement workstation fields, and no later than 2027-09-30. On 2027-09-30, when the schedule was re-baselined, the AO re-dated it to no later than 2028-12-31, still before the fleet integrates. Version 1.1 recasts it as a contingent approval, used only if the replacement slips and the AO re-dates it, since the workstation is not connected before fleet integration. The AO approved the recast on 2027-10-16. |
+| 3 | SI-2 | Compensating control | Modified: approved until the replacement workstation fields, and no later than 2027-09-30. On 2027-09-30, when the schedule was re-baselined, the AO re-dated it to no later than 2028-12-31, still before the fleet integrates. Version 1.1 recasts it as a contingent approval, used only if the replacement slips and the AO re-dates it, since the workstation is not connected before fleet integration. The AO approved the recast on 2027-10-16. Payload Vendor A delivered the replacement, and Fleet Operations accepted it on 2028-12-19 (Notional). The AO closed the action on 2028-12-22, so the legacy workstation was never connected. |
 | 4 | SR-11(3) | Added | Approved |
 | 5 | SA-9(5) | Added | Approved. The AO approved version 1.1's parameter change on 2027-10-16. |
 | 6 | IA-2(1) | Compensating control | Approved on 2027-10-16, reviewed each year with the privileged access review |

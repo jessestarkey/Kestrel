@@ -86,6 +86,43 @@ for field in ('valid_until', 'x_kestrel_source', 'confidence'):
     del victim[field]
     if not I.carried(broken, REG):
         failed.append(f'a hand-off with no {field} was accepted')
+
+# RK-2.3.1. Outbound contributions to the CSSP leave only on the ISSM's determination.
+OUT = REG['sharing']['outbound']
+GREEN = OUT['markings']['TLP:GREEN']
+DETS = [{'id': 'REL-2099-001', 'by': 'ISSM', 'decision': 'release'},
+        {'id': 'REL-2099-002', 'by': 'ISSM', 'decision': 'withhold'},
+        {'id': 'REL-2099-003', 'by': 'ISSM', 'decision': 'release', 'pso_required': True},
+        {'id': 'REL-2099-004', 'by': 'Security Team', 'decision': 'release'}]
+
+
+def mine(n, pattern, det='REL-2099-001', **extra):
+    o = ind(100 + n, pattern, by=OUT['identity'], object_marking_refs=[GREEN], x_kestrel_determination=det)
+    o.update(extra)
+    return o
+
+
+RELEASE = {
+    'a sound contribution': (mine(1, "[ipv4-addr:value = '203.0.113.50']"), 'release', None),
+    'another producer\'s indicator': (mine(2, "[ipv4-addr:value = '203.0.113.51']", created_by_ref=CSSP), 'withhold', 'did not produce'),
+    'no determination at all': (mine(3, "[ipv4-addr:value = '203.0.113.52']", det=None), 'withhold', 'no release determination'),
+    'a determination to withhold': (mine(4, "[ipv4-addr:value = '203.0.113.53']", det='REL-2099-002'), 'withhold', 'no release determination'),
+    'a determination by someone other than the ISSM': (mine(5, "[ipv4-addr:value = '203.0.113.54']", det='REL-2099-004'), 'withhold', 'no release determination'),
+    'a determination the PSO has not joined': (mine(6, "[ipv4-addr:value = '203.0.113.55']", det='REL-2099-003'), 'withhold', 'needs the PSO'),
+    'a red or unmarked indicator': (mine(7, "[ipv4-addr:value = '203.0.113.56']", object_marking_refs=['marking-definition--5e57c739-391a-4eb3-b6be-7d15ca92d5ed']), 'withhold', 'TLP marking'),
+    'no expiry': (mine(8, "[ipv4-addr:value = '203.0.113.57']", valid_until=None), 'withhold', 'no expiry'),
+    'derived from a DoD producer': (mine(9, "[domain-name:value = 'c2.example.net']", x_kestrel_derived_from=['dod-intelligence']), 'withhold', 'forbid resharing'),
+    'one of KESTREL\'s own addresses': (mine(10, "[ipv4-addr:value = '10.20.4.7']"), 'withhold', "KESTREL's own estate"),
+    'one of KESTREL\'s own domains': (mine(11, "[url:value = 'https://gitlab.kestrel.mil/a']"), 'withhold', "KESTREL's own estate"),
+}
+rel = {d['id']: d for d in I.release({'objects': [c[0] for c in RELEASE.values()]}, DETS, REG)}
+for name, (o, want, phrase) in RELEASE.items():
+    d = rel[o['id']]
+    ok = d['decision'] == want and (phrase is None or any(phrase in r for r in d['reasons']))
+    print(f"{'ok' if ok else 'WRONG'}: release, {name} -> {d['decision']} {d['reasons']}")
+    if not ok:
+        failed.append(f'release, {name}')
 if failed:
     sys.exit(f'{len(failed)} failures: {failed}')
-print(f'{len(CASES)} indicators decided as the rules require, and the hand-off carries only the admitted ones')
+print(f'{len(CASES)} indicators decided as the rules require, the hand-off carries only the admitted ones, '
+      f'and {len(RELEASE)} proposed contributions released or withheld as the sharing rules require')

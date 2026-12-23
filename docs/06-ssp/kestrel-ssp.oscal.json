@@ -5591,6 +5591,16 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/CO-2.2.2/README.md",
               "rel": "evidence",
               "text": "Evidence record for CO-2.2.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-1.5.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RK-1.5.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-1.5.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RK-1.5.2"
             }
           ],
           "by-components": [

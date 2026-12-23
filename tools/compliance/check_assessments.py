@@ -17,13 +17,27 @@ The rules, from Section 2 of the Compliance Program Plan:
   (6) Every record names a scheduled cycle and a known status. A cycle open on the clock
       has an assigned assessor. A delivered cycle names its determination date, and a
       cycle late by more than the slip threshold names its report to the AO. CO-2.2.3.
-  (7) Section 2's calendar table is what this file writes.
+  (7) Section 2's calendar table is what this file writes, and so is the plan table on the
+      Security Assessment Plan page.
+  (8) Each Security Assessment Plan is written by an independent assessor and delivered,
+      reviewed by the ISSM and the PMO ISSE, and approved by the AO on the assessor's
+      recommendation, in that order and before any fieldwork it governs. RK-1.5.2.
+  (9) A plan covers the five environments the design names, the fleet only through spares
+      and the simulator, uses the NIST SP 800-53A procedures with all three methods, writes
+      local procedures only for controls KESTREL implements, and names a team that reports
+      to the AO with a lead assessor. Its phases fill the ATO window. RK-1.5.1.
+  (10) The scope the reviewers recorded is the SCTM's scope today. When the SCTM's scope
+      changes, the plan is revised and the scope recorded again for that revision. RK-1.5.3.
+  (11) A plan is re-approved within twelve months of its last approval. Each revision names
+      a known trigger and its record and is approved by the AO. Every cycle opening within
+      the look-ahead is governed by a plan approved before it opens. RK-1.5.3.
 
 A date still reading DATE-PENDING counts as the demo clock until the coordinator records it.
 Run from the repository root:
     python tools/compliance/check_assessments.py [assessments.yaml]
-    python tools/compliance/check_assessments.py --write     # rewrite Section 2's calendar
+    python tools/compliance/check_assessments.py --write     # rewrite Section 2's calendar and the plan page's table
     python tools/compliance/check_assessments.py --report    # the quarterly completion report
+    python tools/compliance/check_assessments.py --record-scope PLAN-OR-REVISION DATE   # record the SCTM's scope at a review
 """
 import datetime, json, os, re, sys
 
@@ -34,6 +48,11 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 WIKI = os.path.join(ROOT, 'tools', 'github', 'wiki')
 PLAN = os.path.join(WIKI, 'Compliance-Program-Plan.md')
 START, END = '<!-- assessment-calendar:start -->', '<!-- assessment-calendar:end -->'
+SAP_PAGE = os.path.join(WIKI, 'Security-Assessment-Plan.md')
+SCOPE = os.path.join(HERE, 'sap-scope.yaml')
+P_START, P_END = '<!-- assessment-plan:start -->', '<!-- assessment-plan:end -->'
+ENVIRONMENTS = ('cloud', 'data-center', 'alternate-site', 'fleet', 'ai-models')
+METHODS = {'examine', 'interview', 'test'}
 IMPLEMENTED = ('System-Specific', 'Hybrid')
 STATUSES = ('assigned', 'in-progress', 'delivered')
 # A provider is checked each quarter, and the check's window closes a week after the quarter.
@@ -73,6 +92,9 @@ def load_sources():
         conmon=conmon_rows(open(os.path.join(WIKI, 'Continuous-Monitoring-Plan.md'), encoding='utf-8').read()),
         providers=yaml.safe_load(open(os.path.join(ROOT, 'tools', 'inherited', 'providers.yaml'), encoding='utf-8'))['providers'],
         plan=open(PLAN, encoding='utf-8', newline='').read(),
+        sap_page=open(SAP_PAGE, encoding='utf-8', newline='').read() if os.path.exists(SAP_PAGE) else '',
+        scope=yaml.safe_load(open(SCOPE, encoding='utf-8')) if os.path.exists(SCOPE) else {},
+        triggers={t['id'] for t in yaml.safe_load(open(os.path.join(ROOT, 'tools', 'authorization', 'triggers.yaml'), encoding='utf-8'))['criteria']},
         clock=datetime.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of']))
 
 
@@ -184,7 +206,150 @@ def check(reg, src):
     for cid, x in cal.items():
         if day(x['opens'], clock) <= clock and cid not in recs:
             errors.append(f'(6) cycle {cid} opened on {x["opens"]} with no assigned assessor')
+    return errors + check_plans(reg, src)
+
+
+def scope_now(sctm):
+    """The SCTM's assessment scope: the controls KESTREL implements, and those it inherits."""
+    return {'implemented': sorted(k for k, v in sctm.items() if v in IMPLEMENTED),
+            'inherited': sorted(k for k, v in sctm.items() if v == 'Inherited')}
+
+
+def last_approval(p, clock):
+    """The plan's latest approval: its own, or its latest approved revision's, with the record it belongs to."""
+    out = (p['id'], day(p['approval']['date'], clock), day(p['review']['date'], clock))
+    for r in p.get('revisions') or []:
+        if (r.get('approved') or {}).get('date'):
+            out = (r['id'], day(r['approved']['date'], clock), day(r['date'], clock))
+    return out
+
+
+def governed(p, cycle, clock):
+    """True when plan p governs the calendar cycle: named, or opening before its re-approval date."""
+    if cycle['id'] in (p.get('governs') or []):
+        return True
+    return day(p['approval']['date'], clock) <= day(cycle['opens'], clock) < day(p['reapproval_due'], clock)
+
+
+def check_plans(reg, src):
+    errors, clock, sctm = [], src['clock'], src['sctm']
+    assessors = reg.get('assessors') or {}
+    impl = set(scope_now(sctm)['implemented'])
+    cal = calendar(reg, sctm)
+    rev = reg.get('plan_revision') or {}
+    plans = reg.get('plans') or []
+    if not plans:
+        return ['(8) no Security Assessment Plan is recorded']
+    ids = [p.get('id') for p in plans]
+    if len(set(ids)) != len(ids):
+        errors.append('(8) plan IDs must be unique')
+    for p in plans:
+        pid = p.get('id', '?')
+        if not re.fullmatch(r'SAP-\d{4}-\d{2}', str(pid)):
+            errors.append(f'(8) {pid} is not a SAP-year-number ID')
+        # (8) Authorship, review, and approval, in order.
+        a = assessors.get(p.get('authored_by')) or {}
+        if not a.get('independent'):
+            errors.append(f'(8) {pid} is not written by an independent assessor')
+        if not p.get('delivery') or not os.path.exists(os.path.join(ROOT, p['delivery'])):
+            errors.append(f'(8) {pid}: the delivery record is not on file')
+        rv, ap = p.get('review') or {}, p.get('approval') or {}
+        if not any('ISSM' in b for b in rv.get('by') or []) or not any('PMO ISSE' in b for b in rv.get('by') or []):
+            errors.append(f'(8) {pid}: the ISSM and the PMO ISSE review its scope')
+        if 'AO' not in str(ap.get('by')) or ap.get('recommended_by') != p.get('authored_by'):
+            errors.append(f"(8) {pid}: the AO approves it on its author's recommendation")
+        try:
+            delivered, reviewed, approved = (day(x, clock) for x in (p['delivered'], rv['date'], ap['date']))
+        except (KeyError, TypeError, ValueError):
+            errors.append(f'(8) {pid}: names its delivery, review, and approval dates')
+            continue
+        if not delivered <= reviewed <= approved <= clock:
+            errors.append(f'(8) {pid}: delivered, reviewed, and approved in that order, none after the clock')
+        phases = p.get('phases') or []
+        firsts = [day(x['opens'], clock) for x in phases]
+        for c in cal:
+            if governed(p, c, clock) and approved >= day(c['opens'], clock):
+                errors.append(f"(8) {pid} is approved on {approved}, not before cycle {c['id']} opens")
+        if firsts and approved >= min(firsts):
+            errors.append(f'(8) {pid} is approved on {approved}, not before its fieldwork opens')
+        # (9) Content.
+        sc = p.get('scope') or {}
+        env = sc.get('environments') or {}
+        for e in ENVIRONMENTS:
+            if not env.get(e):
+                errors.append(f'(9) {pid} does not cover the {e} environment')
+        if env.get('fleet') and not ('spare' in env['fleet'] and 'simulator' in env['fleet']):
+            errors.append(f'(9) {pid} reaches the fleet only through spares and the simulator')
+        if not sc.get('inherited') or 'package' not in sc['inherited']:
+            errors.append(f"(9) {pid} assesses inherited controls through each provider's package")
+        pr = p.get('procedures') or {}
+        if '800-53A' not in str(pr.get('catalog')) or set(pr.get('methods') or []) != METHODS:
+            errors.append(f'(9) {pid} uses NIST SP 800-53A with examine, interview, and test')
+        for ctl in pr.get('local') or []:
+            if ctl not in impl:
+                errors.append(f'(9) {pid} writes a local procedure for {ctl}, which KESTREL does not implement')
+        tm = p.get('team') or {}
+        if 'AO' not in str(tm.get('reports_to')) or not any(r.get('role') == 'Lead assessor' for r in tm.get('roles') or []) \
+                or any(not r.get('covers') for r in tm.get('roles') or []):
+            errors.append(f'(9) {pid} names a team that reports to the AO, a lead assessor, and what each role covers')
+        if p.get('governs') and 'ato-2029' in p['governs']:
+            ato = reg['cycles']['ato_assessment']
+            spans = sorted((day(x['opens'], clock), day(x['ends'], clock)) for x in phases)
+            if not spans or spans[0][0] != day(ato['opens'], clock) or spans[-1][1] != day(ato['due'], clock) \
+                    or any(b[0] != a[1] + datetime.timedelta(days=1) for a, b in zip(spans, spans[1:])):
+                errors.append(f'(9) {pid}: its phases fill the ATO window from {ato["opens"]} to {ato["due"]} without a gap')
+        # (11) Revisions and re-approval.
+        for r in p.get('revisions') or []:
+            t, ra = r.get('trigger'), r.get('approved') or {}
+            if t not in (rev.get('triggers') or {}) and t != 'annual':
+                errors.append(f"(11) {pid} revision {r.get('id')} names no known trigger")
+            elif t == 'material-change' and r.get('ref') not in src['triggers']:
+                errors.append(f"(11) {pid} revision {r.get('id')} names no reauthorization trigger")
+            elif not r.get('ref') and t != 'annual':
+                errors.append(f"(11) {pid} revision {r.get('id')} names no record behind its trigger")
+            if 'AO' not in str(ra.get('by')) or not ra.get('date') or day(ra['date'], clock) < day(r.get('date'), clock):
+                errors.append(f"(11) {pid} revision {r.get('id')} is approved again by the AO, on or after its date")
+        rec, when, _ = last_approval(p, clock)
+        if day(p['reapproval_due'], clock) > add_years(when, 1):
+            errors.append(f'(11) {pid} is re-approved more than twelve months after {when}')
+        if day(p['reapproval_due'], clock) < clock:
+            errors.append(f"(11) {pid} passed its re-approval date {p['reapproval_due']}")
+    # (10) The recorded scope is today's SCTM scope, for the latest approved record.
+    s = src.get('scope') or {}
+    now = scope_now(sctm)
+    latest = max(plans, key=lambda p: last_approval(p, clock)[1])
+    rec, _, reviewed = last_approval(latest, clock)
+    for k in ('implemented', 'inherited'):
+        got = set(s.get(k) or [])
+        if got != set(now[k]):
+            add, drop = sorted(set(now[k]) - got), sorted(got - set(now[k]))
+            errors.append(f'(10) the SCTM\'s {k} scope changed since {s.get("for")} was reviewed, adding {add or "none"} and dropping {drop or "none"}. '
+                          'Revise the plan under RK-1.5.3, then run check_assessments.py --record-scope')
+    if s.get('for') != rec or day(s.get('recorded'), clock) != reviewed:
+        errors.append(f'(10) sap-scope.yaml must record the scope reviewed for {rec} on {reviewed}')
+    # (11) Every cycle opening within the look-ahead is governed by an approved plan.
+    horizon = clock + datetime.timedelta(days=rev.get('lookahead_days', 90))
+    for c in cal:
+        if day(c['opens'], clock) <= horizon and not any(governed(p, c, clock) for p in plans):
+            errors.append(f"(11) cycle {c['id']} opens on {c['opens']} with no approved plan governing it")
     return errors
+
+
+def render_plan(reg, src):
+    clock = src['clock']
+    now = scope_now(src['sctm'])
+    names = {k: a['name'].split(',')[0] for k, a in reg['assessors'].items()}
+    lines = [P_START, '| Plan | Author | Delivered | Reviewed | Approved by the AO | Re-approval due | Governs |', '|---|---|---|---|---|---|---|']
+    for p in reg['plans']:
+        cyc = [c['id'] for c in calendar(reg, src['sctm']) if governed(p, c, clock)]
+        lines.append(f"| {p['id']} | {names[p['authored_by']]} | {p['delivered']} | {p['review']['date']} | {p['approval']['date']} | "
+                     f"{p['reapproval_due']} | {', '.join(x for x in cyc if x in (p.get('governs') or []))}, and {len(cyc) - len(p.get('governs') or [])} calendar cycles opening before re-approval |")
+    p = reg['plans'][-1]
+    lines += ['', '| Phase | Opens | Ends |', '|---|---|---|'] + [f"| {x['name'].capitalize()} | {x['opens']} | {x['ends']} |" for x in p['phases']]
+    lines += ['', f"The recorded scope holds {len(now['implemented'])} controls KESTREL implements in whole or in part and "
+              f"{len(now['inherited'])} inherited controls, as the SCTM shows them today. "
+              f"Local procedures cover {' and '.join(p['procedures']['local'])}, which the CCSD's tailoring adds.", P_END]
+    return '\n'.join(lines)
 
 
 def render(reg, src):
@@ -253,6 +418,18 @@ if __name__ == '__main__':
     if '--report' in argv:
         report(reg, src)
         sys.exit(0)
+    if '--record-scope' in argv:
+        # RK-1.5.2 and RK-1.5.3. Record the SCTM's scope as the reviewers saw it.
+        i = argv.index('--record-scope')
+        rec, when = argv[i + 1], argv[i + 2]
+        now = scope_now(src['sctm'])
+        body = ('# The SCTM scope the ISSM and the PMO ISSE reviewed for a Security Assessment Plan or its\n'
+                '# revision. Written by check_assessments.py --record-scope, never by hand. RK-1.5.2.\n'
+                f'for: {rec}\nrecorded: {when}\n'
+                + ''.join(f'{k}: [{", ".join(v)}]\n' for k, v in now.items()))
+        open(SCOPE, 'w', encoding='utf-8', newline='').write(body.replace('\n', '\r\n'))
+        print(f"Recorded {len(now['implemented'])} implemented and {len(now['inherited'])} inherited controls for {rec}")
+        sys.exit(0)
     errors = check(reg, src)
     block = render(reg, src)
     crlf = '\r\n' in src['plan']
@@ -264,8 +441,18 @@ if __name__ == '__main__':
         open(PLAN, 'w', encoding='utf-8', newline='').write(new.replace('\n', '\r\n') if crlf else new)
     elif START + plan.split(START, 1)[1].split(END, 1)[0] + END != block:
         errors.append('(7) the calendar in Section 2 is out of date; run python tools/compliance/check_assessments.py --write')
+    page = src['sap_page'].replace('\r\n', '\n')
+    pblock = render_plan(reg, src)
+    if P_START not in page or P_END not in page:
+        errors.append('(7) the Security Assessment Plan page has no plan markers')
+    elif '--write' in argv:
+        new = page.split(P_START, 1)[0] + pblock + page.split(P_END, 1)[1]
+        open(SAP_PAGE, 'w', encoding='utf-8', newline='').write(new.replace('\n', '\r\n'))
+    elif P_START + page.split(P_START, 1)[1].split(P_END, 1)[0] + P_END != pblock:
+        errors.append('(7) the plan table on the Security Assessment Plan page is out of date; run python tools/compliance/check_assessments.py --write')
     if errors:
         sys.exit('Control assessment calendar check failed:\n  ' + '\n  '.join(errors))
     print(f"Control assessment calendar: {len(reg['tiers'])} tiers over {sum(v in IMPLEMENTED for v in src['sctm'].values())} implemented and "
           f"{sum(v == 'Inherited' for v in src['sctm'].values())} inherited controls, {len(calendar(reg, src['sctm']))} dated cycles, "
-          f"{len(reg['leveraged'])} accepted providers")
+          f"{len(reg['leveraged'])} accepted providers, "
+          f"{len(reg['plans'])} assessment plan, re-approval due {reg['plans'][-1]['reapproval_due']}")

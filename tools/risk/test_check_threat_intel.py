@@ -26,7 +26,7 @@ CASES = {
     'a source on a flow that does not exist': ('threat-intel.yaml', '    flow: F31\n    handling: CUI', '    flow: F99\n    handling: CUI'),
     'classified products taken whole': ('threat-intel.yaml', '    releasable_only: true\n', '    releasable_only: false\n'),
     'a requirement no source answers': ('threat-intel.yaml', '    answers: [1, 2, 3]\n    reaches_kestrel: The technique taxonomy', '    answers: [1, 2]\n    reaches_kestrel: The technique taxonomy'),
-    'a kind of source neither used nor declined': ('threat-intel.yaml', '  community: declined until Phase 3.', '  community: maybe later.'),
+    'a kind of source neither used nor declined': ('threat-intel.yaml', '  community: declined. KESTREL contributes', '  community: maybe. KESTREL contributes'),
     'a source of a kind the program does not use': ('threat-intel.yaml', '    category: open-source\n    answers: [4]\n    reaches_kestrel: Imported', '    category: commercial\n    answers: [4]\n    reaches_kestrel: Imported'),
     'no rule for dropping a source': ('threat-intel.yaml', '  drop_when: ', '  dropped_if: '),
     'cost never reviewed at renewal': ('threat-intel.yaml', '  cost_at_renewal: true\n', '  cost_at_renewal: false\n'),
@@ -50,6 +50,18 @@ CASES = {
     'a stall detection that does not exist': ('threat-intel.yaml', '  stall_detection: Vetted indicator hand-off stalled\n', '  stall_detection: Hand-off quiet\n'),
     'a stall alert inside two intervals': ('threat-intel.yaml', '  stall_alert_minutes: 240\n', '  stall_alert_minutes: 90\n'),
     'a charter with another admission mark': ('charter.md', 'admitted at a confidence of 50 or more', 'admitted at a confidence of 40 or more'),
+    # RK-2.3.1, sharing participation.
+    'a membership that is no source': ('threat-intel.yaml', '    - id: dc3-dibcs\n      program:', '    - id: dc3\n      program:'),
+    'a membership on an agreement never executed': ('threat-intel.yaml', '      agreement: C31\n', '      agreement: C99\n'),
+    'a membership with no delivery on file': ('threat-intel.yaml', 'delivery: evidence/RK-2.3.1/delivery-cssp-contribution.md', 'delivery: evidence/RK-2.3.1/missing.md'),
+    'a second path for contributions': ('threat-intel.yaml', '      direction: [receive]\n      receives: Sanitized', '      direction: [receive, contribute]\n      receives: Sanitized'),
+    'a release decided below the ISSM': ('threat-intel.yaml', '    determination_by: ISSM\n', '    determination_by: Security Team\n'),
+    'a red marking allowed out': ('threat-intel.yaml', '      TLP:AMBER: marking-definition--f88d31f6-486f-44da-b317-01333bde0b82\n',
+                                  '      TLP:AMBER: marking-definition--f88d31f6-486f-44da-b317-01333bde0b82\n      TLP:RED: marking-definition--5e57c739-391a-4eb3-b6be-7d15ca92d5ed\n'),
+    'contributions signed as the CSSP': ('threat-intel.yaml', '    identity: identity--3d8f1a52-6c7e-4b09-a1d4-e25f7c90b318\n', '    identity: identity--5b0c1e7a-2f43-4c8e-9d61-0a7f3e2b9c14\n'),
+    'no own domains named': ('threat-intel.yaml', '      domains: [kestrel.mil]\n', '      domains: []\n'),
+    'a declined program with no reason': ('threat-intel.yaml', '      why: KESTREL is a government program', '      note: KESTREL is a government program'),
+    'a charter without the sharing rules': ('charter.md', '**Sharing participation.**', '**Sharing.**'),
 }
 
 failed = []

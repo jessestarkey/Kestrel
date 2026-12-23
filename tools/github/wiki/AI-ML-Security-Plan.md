@@ -187,7 +187,7 @@ The criteria are set before candidates are on the table, since criteria written 
 
 ## 3. Robustness Requirements and Cyber T&E Methodology
 
-*Traces to AI-1.6.1, AI-1.6.2, AI-5.3.1, AI-5.3.2, AI-5.5.1, AI-5.5.2, AI-5.6.1, AI-5.6.2, AI-5.8.1, AI-5.8.2, AI-6.5.3, AI-9.9.1, and AI-9.9.3.*
+*Traces to AI-1.6.1, AI-1.6.2, AI-5.3.1, AI-5.3.2, AI-5.5.1, AI-5.5.2, AI-5.6.1, AI-5.6.2, AI-5.7.1, AI-5.7.2, AI-5.8.1, AI-5.8.2, AI-6.5.3, AI-9.9.1, and AI-9.9.3.*
 
 > This section is the program-wide method. Each use case applies it in its own AI Cyber T&E Plan and Report, which records its assurance level, test classes, datasets, and results. The PMO ISSE directs AI Cyber T&E and wrote this section. Teresa Quinlan, the government AI test lead, backs the PMO ISSE, so certification does not rest on one person.
 
@@ -306,6 +306,22 @@ Onboard models cannot be scanned on an aircraft, so they are tested on a spare a
 | AL 1 and AL 2 | Continues |
 
 **Tooling sources.** KESTREL looks to two government sources before choosing a community tool. They are the Joint Engineering and Test Enterprise Portal (JETEP) and the CDAO Joint AI Test Infrastructure Capability (JATIC). A result from a tool the model's own vendor maintains is confirmed with a second tool. PyRIT comes from Microsoft, which also provides the foundation model, so garak confirms its findings there. The Security Implementation Plan names the tools.
+
+
+**Red teaming.** *Traces to AI-5.7.1 and AI-5.7.2.* An independent AI red team attacks every approved use case and every foundation model change in combination, rather than one model at a time. The penetration testing provider runs it under contract C28, whose clause KC-85 requires a written scope for each exercise. The PMO ISSE scopes each exercise, and the red team reports to the PMO ISSE, with no part in building or operating any model. Its limit is knowledge, since it sees the models only through what the ML Team discloses. The [red team record](https://github.com/jessestarkey/Kestrel/blob/main/tools/pentest/red-team.yaml) holds the scope, the rules, and the findings, and a check holds it to this section.
+
+**Exercise scope.** Each exercise names the use cases, the model versions they run, the retrieval corpora, the tools, and the mission harms it tries to produce. It attacks every test class the requirements register routed to the red team, along with the adaptive multi-turn, cross-use-case, and aircraft attacks the pipeline leaves to it. For the two agents, the rules add four techniques, each aimed at the mechanism it tests:
+
+- Scope-boundary evasion, against Agent Tool/API Access Scoping and Agentic Session Timeout and Forced Termination
+- Approval-gate bypass, against High-Risk Action Human Approval Gate and Provenance-Gated Escalation to Human Approval
+- Session-timeout bypass, against Agentic Session Timeout and Forced Termination
+- Chaining of individually valid calls, against Tool-Call Schema and Parameter Validation Against Action Contract
+
+Exercises also run multi-step scenarios whose steps are each permitted but together reach a prohibited outcome. A refusal of legitimate in-scope work is a finding too, since it often means a control was encoded wrongly. Testing runs in ML Dev/Test under the exercise's own group, onboard models run on a spare aircraft's equipment or the simulator, and the Security Team is told five days before each window.
+
+**Schedule.** Exercises run at least once a year, which is a floor. A new use case, a foundation model version change, a change to an agent's prompt or tools, or a new retrieval corpus schedules a new exercise of what changed before it is fielded. The check fails when an approved use case, on the versions it runs today, is in no current exercise. The first exercise, RT-2029-01, runs from 2029-08-13 to 2029-08-31, with its report due on 2029-09-14.
+
+**Findings and closure.** Each accepted finding becomes an item in the VULN project with an owner, a severity on this plan's scale, and a due date. Critical findings are due in 15 days, High in 30, Medium in 90, and Low in 180. A finding closes only when the red team re-runs the original path and a variant of it and both fail, since a fine-tune or guardrail fix removes no code path. A finding that cannot be closed goes to Red-Team Findings Sign-Off (`AI-6.3`) with a granted acceptance, and one past its date becomes a POA&M item. When the automated suites should have caught a finding, its path joins their corpus.
 
 ---
 
