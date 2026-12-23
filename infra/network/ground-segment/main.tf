@@ -37,7 +37,16 @@ locals {
     src      = []
     action   = "allow"
     schedule = try(r.schedule, null)
+    dst      = []
   }]])
+
+  # DI-4.9.1 and DI-4.9.2. Every rule touching an unpatchable asset's zone takes the
+  # virtual patching group, from ../../vpmp/unpatchable.yaml.
+  up       = yamldecode(file("${path.module}/../../vpmp/unpatchable.yaml"))
+  vp       = local.up.virtual_patching
+  up_zones = toset([for a in local.up.assets : a.zone])
+  pinned   = distinct(flatten([for a in local.up.assets : [for f in a.flaws : [for t in f.threat_ids : tostring(t)]]]))
+  tp       = yamldecode(file("${path.module}/../threat-prevention.yaml"))
 
   # The relays that take the firewalls' logs over F22, two hosts in their range.
   relay_range = [for c in local.m.dmz.components : c.range if c.id == "it-ot-dmz-relays"][0]
@@ -81,10 +90,91 @@ locals {
       name = "${local.c2}-fallback", apps = ["unknown-tcp"], services = [local.proto.service], src = local.role_names["operational"]
     })]
   )
-  rules = flatten([for r in local.conduit_rules : concat(
+  base_rules = flatten([for r in local.conduit_rules : concat(
     [for x in local.c2_rules : x if r.name == local.c2],
     [for x in [r] : x if r.name != local.c2]
   )])
+
+  # ID-4.5.5. An approved extension adds, for its site only, a copy of each rule on the
+  # maintenance window's schedule, on the extension's schedule. The copy reaches only that
+  # site's stations, so an extension at one site opens nothing at another.
+  extension = "maintenance-extension"
+  rules = flatten([for r in local.base_rules : concat([r], [for s in var.extended_sites : merge(r, {
+    name     = "${r.name}-ext-${s}"
+    schedule = local.extension
+    src      = length(r.src) > 0 ? [for a in r.src : a if startswith(a, "${s}-")] : []
+    dst      = contains(r.to, "it-ot-dmz") ? [] : [for z in r.to : "${s}-${z}"]
+  }) if r.schedule == "maintenance-window"])])
+}
+
+resource "terraform_data" "extension_sites" {
+  input = var.extended_sites
+  lifecycle {
+    precondition {
+      condition     = alltrue([for s in var.extended_sites : contains([for x in local.m.sites : x.id], s)])
+      error_message = "An extension names only an operating site the zone model holds."
+    }
+  }
+}
+
+# DI-4.9.2. The virtual patching rule set for unpatchable assets' conduits. It resets every
+# match from low to critical, and pins each known flaw's threat IDs to reset both ends.
+resource "panos_vulnerability_security_profile" "virtual_patch" {
+  location    = local.where
+  name        = local.vp.vulnerability
+  description = "Virtual patching for unpatchable ground segment assets"
+  rules = [for r in local.vp.rules : {
+    name     = r.name
+    severity = r.severity
+    host     = "any"
+    category = "any"
+    action   = { (replace(r.action, "-", "_")) = {} }
+  }]
+  threat_exception = [for t in local.pinned : {
+    name   = t
+    action = { (replace(local.vp.pinned_action, "-", "_")) = {} }
+  }]
+  depends_on = [panos_device_group.ground_segment]
+}
+
+resource "panos_anti_spyware_security_profile" "virtual_patch" {
+  location    = local.where
+  name        = local.vp.spyware
+  description = "Virtual patching for unpatchable ground segment assets"
+  rules = [for r in local.vp.rules : {
+    name     = r.name
+    severity = r.severity
+    category = "any"
+    action   = { (replace(r.action, "-", "_")) = {} }
+  }]
+  depends_on = [panos_device_group.ground_segment]
+}
+
+resource "panos_security_profile_group" "virtual_patch" {
+  location          = local.where
+  name              = local.vp.group
+  virus             = ["default"]
+  spyware           = [panos_anti_spyware_security_profile.virtual_patch.name]
+  vulnerability     = [panos_vulnerability_security_profile.virtual_patch.name]
+  wildfire_analysis = ["default"]
+}
+
+# DI-4.9.2. Applications and threats content on every ground segment firewall, on the
+# hubs' schedule and threshold, so a virtual patch takes each new signature.
+resource "panos_dynamic_updates" "content" {
+  location = { template = { name = panos_template.ground_segment.name } }
+  update_schedule = {
+    threats = {
+      recurring = {
+        hourly = {
+          action = local.tp.content.action
+          at     = local.tp.content.at_minute
+        }
+        threshold    = local.tp.content.threshold_hours
+        sync_to_peer = local.tp.content.sync_to_peer
+      }
+    }
+  }
 }
 
 resource "panos_device_group" "ground_segment" {
@@ -198,7 +288,7 @@ resource "panos_security_policy" "conduits" {
     source_zones          = r.from
     destination_zones     = r.to
     source_addresses      = contains(r.from, "it-ot-dmz") ? [r.dmz] : (length(r.src) > 0 ? r.src : ["any"])
-    destination_addresses = contains(r.to, "it-ot-dmz") ? [r.dmz] : ["any"]
+    destination_addresses = contains(r.to, "it-ot-dmz") ? [r.dmz] : (length(r.dst) > 0 ? r.dst : ["any"])
     applications          = r.apps
     services              = r.services
     category              = ["any"]
@@ -207,6 +297,7 @@ resource "panos_security_policy" "conduits" {
     disabled              = r.disabled
     log_end               = true
     log_setting           = panos_log_forwarding_profile.relays.name
+    profile_setting       = r.action == "allow" && length(setintersection(toset(concat(r.from, r.to)), local.up_zones)) > 0 ? { group = [panos_security_profile_group.virtual_patch.name] } : null
     }], [{
     # NE-2.11.1. Control traffic is never legitimate toward the DMZ, so it is refused by
     # name, which lets its detection tell it apart from other denied sessions.
@@ -224,6 +315,7 @@ resource "panos_security_policy" "conduits" {
     disabled              = false
     log_end               = true
     log_setting           = panos_log_forwarding_profile.relays.name
+    profile_setting       = null
     }, {
     name                  = "deny-everything-else"
     description           = "Deny"
@@ -239,6 +331,7 @@ resource "panos_security_policy" "conduits" {
     disabled              = false
     log_end               = true
     log_setting           = panos_log_forwarding_profile.relays.name
+    profile_setting       = null
   }])
-  depends_on = [panos_addresses.ground_segment, panos_addresses.station_roles, panos_service.syslog_tls, panos_service.launch_control, panos_application.launch_control, panos_schedule.ot]
+  depends_on = [panos_addresses.ground_segment, panos_addresses.station_roles, panos_service.syslog_tls, panos_service.launch_control, panos_application.launch_control, panos_schedule.ot, panos_security_profile_group.virtual_patch]
 }

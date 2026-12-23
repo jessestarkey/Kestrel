@@ -1,0 +1,77 @@
+# How the fleet's configuration is captured and compared with its baseline. DI-4.7.1 and
+# DI-4.7.2, under CMP Section 4.
+#
+# Fleet equipment is never scanned and never takes an agent, so its configuration is read
+# in two read-only ways. Between windows, the Guardian sensors' asset records give each
+# device's firmware and the protocols it speaks, decoded from the SPAN copies. In each
+# maintenance window, Fleet Operations exports each station's, launcher's, and terminal's
+# settings with the manufacturer's tool, and an aircraft's loaded model package is read
+# when it connects to a station. ot_drift.py compares every capture with the baseline the
+# repository holds and writes one finding per difference onto the OT schema. A person
+# decides every finding, and nothing pushes a setting back to a device, which is why the
+# outcome claims CM-6 and not CM-6(1). check_ot_drift.py holds this file to the sensors,
+# the baselines, the device register, the telemetry schema, and the detections.
+#
+# NOTIONAL: KESTREL is fictional. The setting names stand in for the manufacturers'
+# export formats, which evidence/DI-4.7.1/delivery-configuration-exports.md records.
+
+# DI-4.7.1. The two capture paths. Neither sends anything to a device.
+capture:
+  passive:
+    from: The Guardian sensors' asset records, through the guardian input in ot-telemetry.yaml
+    max_age_hours: 24
+  window_export:
+    from: The manufacturer's configuration export, taken by Fleet Operations in each maintenance window and filed on the window's record
+    window: maintenance-window
+    max_age_days: 8
+  exports_source: evidence/DI-4.7.1/delivery-configuration-exports.md
+
+# DI-4.7.2. Where the findings go, and what is never done with them.
+findings:
+  written_by: ot_drift.py
+  event_type: configuration-drift
+  queue: fleet-operations-watch
+  detections: infra/splunk/detections/ot-drift.yaml
+  automatic_remediation: false
+  disposition: Fleet Operations' shift lead and the Security Team's on-call analyst decide each finding. A change restores the baseline only in a maintenance window, through CMP Section 2, or the baseline itself changes there.
+
+# DI-4.7.1 and DI-4.7.2. What is captured for each connected class, by which path, and the
+# baseline it is compared with. firmware comes from the approved version in
+# ot-baselines.yaml, protocols from the applications the zone model's conduits carry for
+# the class's zone, model_package from the certified package list the edge release path
+# publishes (flow F6), and settings from the values below, each taken from the class's
+# hardening guide.
+classes:
+  Aircraft:
+    passive: [firmware, protocols]
+    window_export: [model_package]
+  Ground control stations:
+    passive: [protocols]
+    window_export: [firmware, settings]
+    settings:
+      application_control: enforced
+      field_service_account: disabled
+      antimalware_realtime: on
+      usb_mass_storage: blocked
+  Launch and recovery equipment:
+    passive: [protocols]
+    window_export: [firmware, settings]
+    settings:
+      maintenance_accounts: 1
+      remote_parameter_write: maintenance-window-only
+  Command and payload datalinks:
+    passive: [protocols]
+    window_export: [firmware, settings]
+    settings:
+      web_management: maintenance-console-only
+      telnet: disabled
+  Ground segment network:
+    passive: [firmware, protocols]
+    window_export: []
+  Ground segment firewall:
+    passive: [protocols]
+    window_export: []
+    note: The firewall's configuration and PAN-OS release are the ground-segment root and the Panorama device group, held as code and approved through CMP Section 2 rather than captured here
+  Operating site services:
+    passive: [protocols]
+    window_export: [firmware]

@@ -1,0 +1,62 @@
+# Fleet maintenance outside its window. ID-4.5.4, under AMP Section 10 and
+# infra/identity/maintenance-windows.yaml.
+#
+# Maintenance access to fleet equipment exists only inside the weekly window, Tuesday
+# 02:00 to 06:00 UTC, or its approved extension to 08:00. These searches raise any sign of
+# it outside those hours: a ground segment credential used, a person added to the
+# maintainer group, or a software load or configuration change on a fleet device. Each
+# search reckons the UTC day and hour from the epoch time itself, with 1970-01-01 a
+# Thursday and Tuesday as day 2, so no user's time zone setting can shift the window.
+# check_maintenance_windows.py holds the hours to the zone model's schedules. Each
+# finding goes to the fleet operations watch.
+detections:
+  - name: Ground segment credential used outside a maintenance window
+    description: A ground segment credential was checked out or a PSM session opened on the ground segment safe outside the maintenance window and its extension hours. Outside a window the maintainer group is empty, so this is the break-glass path, a group membership the window playbook did not make, or a change to the safe. Fleet Operations' shift lead confirms whether an emergency under AMP Section 11 explains it, and the Security Team ends the session if not. ID-4.5.4.
+    search: >-
+      index=pam sourcetype="cyberark:epv:cef" cs2="KESTREL-GroundSegment" act IN ("Retrieve password", "PSM Connect")
+      | eval utc_day=(floor(_time / 86400) + 4) % 7, utc_hour=floor((_time % 86400) / 3600)
+      | where NOT (utc_day=2 AND utc_hour>=2 AND utc_hour<8)
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen count values(act) AS actions values(msg) AS reasons BY suser duser
+    severity: high
+    security_domain: access
+    queue: fleet-operations-watch
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [suser, duser]
+    drilldown:
+      name: The person's ground segment checkouts over the last week
+      search: index=pam sourcetype="cyberark:epv:cef" cs2="KESTREL-GroundSegment" suser="$suser$" earliest=-7d
+
+  - name: Maintainer group changed outside a maintenance window
+    description: Someone was added to the ground segment safe's maintainer group outside the window's start and extension hours. The window playbook adds members only when a window opens, so any other addition gives a person maintenance access no request approved. The Security Team removes the member and finds who made the change. ID-4.5.3 and ID-4.5.4.
+    search: >-
+      index=wineventlog EventCode IN (4728, 4732, 4756) Group_Name="KESTREL Fleet Operations Maintainers"
+      | eval utc_day=(floor(_time / 86400) + 4) % 7, utc_hour=floor((_time % 86400) / 3600)
+      | where NOT (utc_day=2 AND utc_hour>=2 AND utc_hour<8)
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen values(member) AS members BY src_user dest
+    severity: high
+    security_domain: access
+    queue: fleet-operations-watch
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [src_user]
+    drilldown:
+      name: The group's changes over the last week
+      search: index=wineventlog EventCode IN (4728, 4729, 4732, 4733, 4756, 4757) Group_Name="KESTREL Fleet Operations Maintainers" earliest=-7d
+
+  - name: Fleet device changed outside a maintenance window
+    description: A ground segment device reported a software load or a configuration change outside the window and its extension hours. Changes to fleet equipment happen only in a window, so either the change bypassed the window or the device's clock or log is wrong. The shift lead checks the device and its change record, and the Security Team reads the account's other records. ID-4.5.4.
+    search: >-
+      index=ot sourcetype="kestrel:ot:event" event_type IN ("software-load", "configuration-change") action="success"
+      | eval utc_day=(floor(_time / 86400) + 4) % 7, utc_hour=floor((_time % 86400) / 3600)
+      | where NOT (utc_day=2 AND utc_hour>=2 AND utc_hour<8)
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen values(event_type) AS changes values(user) AS users BY asset asset_class site
+    severity: high
+    security_domain: endpoint
+    queue: fleet-operations-watch
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [asset]
+    drilldown:
+      name: The device's ground segment records over the last day
+      search: index=ot sourcetype="kestrel:ot:event" asset="$asset$" earliest=-24h

@@ -1,0 +1,51 @@
+---
+# Checks the maintenance window playbook without reaching a host. ID-4.5.3.
+# Run from infra/ansible: ansible-playbook tests/ot-maintenance-window.yml
+- name: Check the maintenance window playbook
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    playbook: "{{ lookup('ansible.builtin.file', '../ot-maintenance-window.yml') | from_yaml }}"
+    windows: "{{ lookup('ansible.builtin.file', '../../identity/maintenance-windows.yaml') | from_yaml }}"
+    group_tasks: "{{ playbook[2].tasks | to_json }}"
+    vault_tasks: "{{ playbook[3].tasks | to_json }}"
+  tasks:
+    - name: The directory step adds and removes members of the safe's maintainer group only
+      ansible.builtin.assert:
+        that:
+          - "'Add-ADGroupMember' in group_tasks"
+          - "'Remove-ADGroupMember' in group_tasks"
+          - group_tasks is search('windows.enablement.group')
+          - windows.enablement.standing_members == 'none'
+
+    - name: The vault step ends live sessions on the ground segment safe
+      ansible.builtin.assert:
+        that:
+          - "'LiveSessions' in vault_tasks and '/Terminate' in vault_tasks"
+          - vault_tasks is search('windows.enablement.safe')
+
+    - name: Every call that carries a token keeps it out of the log
+      ansible.builtin.assert:
+        that:
+          - playbook[3].tasks | rejectattr('no_log', 'defined') | list | length == 0
+          - playbook[1].tasks | selectattr('ansible.builtin.uri', 'defined') | rejectattr('no_log', 'defined') | list | length == 0
+
+    - name: Decide a sweep outside any window as the playbook does
+      ansible.builtin.command:
+        argv: [python3, "{{ playbook_dir }}/../../identity/maintenance_window.py", close, /dev/stdin]
+        stdin: "{{ sample | to_json }}"
+      vars:
+        sample:
+          now: "2099-03-11T03:00:00"
+          sweep: "true"
+          members: [left-behind]
+          overrun: { granted: "False" }
+      changed_when: false
+      register: decided
+
+    - name: Anyone left in the group outside a window is removed
+      ansible.builtin.assert:
+        that:
+          - (decided.stdout | from_json).remove == ['left-behind']
+          - (decided.stdout | from_json).end_sessions

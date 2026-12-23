@@ -399,7 +399,7 @@ People hold no role that reads a vault secret, since the Key Vault role separati
 
 ## 10. Privileged Access Management
 
-*Traces to ID-1.5.1 to ID-1.5.3, ID-4.2.1 to ID-4.2.4, ID-4.3.1 to ID-4.3.4, ID-4.4.1 to ID-4.4.4, ID-4.5.1, and ID-4.5.5.*
+*Traces to ID-1.5.1 to ID-1.5.3, ID-4.2.1 to ID-4.2.4, ID-4.3.1 to ID-4.3.4, ID-4.4.1 to ID-4.4.4, and ID-4.5.1 to ID-4.5.7.*
 
 **Tier model.**
 
@@ -432,7 +432,15 @@ Defender for Identity and Splunk alert on delegation granted to an account, a ch
 
 CyberArk's Master Policy, which turns on dual control, exclusive one-time access, session isolation, and recording for the whole vault, is not reachable through its REST API. A Tier 0 administrator sets it in the console under a change record, and the quarterly privileged access review confirms each rule against the file. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_privileged.py) confirms the file still matches this section.
 
-**OT maintenance windows.** Each operating site has a weekly maintenance window for its ground control stations and launch equipment, scheduled by Fleet Operations and never held while an aircraft under that site's stations is airborne. Each window opens against a change record the Configuration Control Board has approved, and the device credential rotation in Section 3 rides the same window. Work that runs past the window stops until Fleet Operations' operations lead and an ISSO approve an extension.
+**OT maintenance windows.** *Traces to ID-4.5.1 to ID-4.5.7.* Fleet equipment cannot take a live privilege elevation, so maintenance access to it exists only inside a scheduled window. The [maintenance window register](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/maintenance-windows.yaml) holds each rule below, and a check holds it to the zone model, the vault, and the window records.
+
+- **Schedule.** Each operating site and the spares bench has one window a week, Tuesday from 02:00 to 06:00 UTC, the zone model's maintenance-window schedule. The ground segment firewall opens the brokered maintenance path and the launcher's maintenance commands only then. Each window opens against a change record the Configuration Control Board has approved. The site's shift lead records on it, at the window's start, that no aircraft under the site's stations is airborne. Device credential rotation (Section 3), fleet fixes, configuration exports, and certified model packages all ride the same window.
+- **Requests.** Each person who works in a window has a Fleet Maintenance Access request for that window, site, and change record. It names the devices, the work, and every tool the person brings. A member of Fleet Operations' leads approves it before the window, and no one approves their own. A vendor engineer also needs an open Vendor Support Access request under Section 12.
+- **Enablement.** The ground segment safe's maintainer group holds no one outside a window. At the window's start, the [window playbook](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/ot-maintenance-window.yml) adds each person whose request is approved and whose tools passed inspection. At the window's end it empties the group and ends every live session on the safe's accounts, and the CPM changes each retrieved credential at check-in. The playbook also runs every hour, so anyone left in the group outside a window is removed within the hour.
+- **Recording.** Every brokered session is recorded through the session manager, and an ISSO may watch it live and end it. The site's maintenance console logs every sign-in and command, and the firewall logs each launcher maintenance command by name. Splunk raises any credential use, group change, or device change outside the window's hours.
+- **Extension.** Work that will run past the window stops at its end unless Fleet Operations' operations lead and an ISSO, two different people, approve an extension before then. An extension lasts at most two hours, to 08:00 UTC, and a window has at most one. The pipeline then opens that site's copy of the window's firewall rules on the extension schedule. Work that would run longer stops, the device returns to its state before the window, and the rest waits for the next window or an emergency change.
+- **Review.** An ISSO reviews each window within one business day after it closes. The review confirms each session was by an approved person on an approved device inside the window, the group was empty at the close, and each retrieved credential changed. Each deviation opens a finding to Fleet Operations and feeds the next window's scheduling and approval.
+- **Tools.** Every tool brought to fleet equipment is inspected at the site's tool inspection station before the window. Its case, seals, and software are checked for modification, and its media and diagnostic software are scanned for malicious code. A tool that fails stays out of the window, and each result is filed on the person's request.
 
 **Two-person actions.**
 

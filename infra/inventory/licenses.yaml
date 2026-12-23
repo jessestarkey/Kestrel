@@ -19,7 +19,7 @@ contracts:
   C05: { kind: software, metric: per server, quantity: 4 servers, usage: Artifactory license usage page, owner: Platform Team }
   C06: { kind: software, metric: ingest per day, quantity: 600 GB a day, usage: Splunk license usage report, owner: Security Team }
   C07: { kind: software, metric: per privileged user, quantity: 60 users, usage: CyberArk license report, owner: Platform Team (Tier 0 administrators) }
-  C08: { kind: software, metric: per firewall and per Panorama, with the Threat Prevention subscription on every firewall, quantity: 2 VM-Series, 2 PA-Series pairs, 1 Panorama pair, usage: Panorama license management, owner: Platform Team }
+  C08: { kind: software, metric: per firewall and per Panorama, with the Threat Prevention subscription on every firewall, quantity: 2 VM-Series, 2 PA-Series pairs, 1 PA-Series ground segment firewall per operating site and on the bench, 1 Panorama pair and the IT/OT DMZ Panorama, usage: Panorama license management, owner: Platform Team }
   C09: { kind: hardware, metric: per device and per endpoint, quantity: 1 fabric, 2,000 ISE endpoints, usage: APIC and ISE license dashboards, owner: Platform Team }
   C10: { kind: hardware, metric: per module and per KeyControl node, quantity: 3 modules and 2 KeyControl nodes, usage: The security world's module list and the KeyControl cluster's node list, owner: Platform Team (Tier 0 administrators) }
   C11: { kind: software, metric: per certificate, quantity: 20,000 certificates, usage: Keyfactor certificate inventory, owner: Platform Team (Tier 0 administrators) }

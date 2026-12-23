@@ -1,0 +1,40 @@
+# Fleet configuration drift. DI-4.7.2, under CMP Section 4 and infra/network/ot-drift.yaml.
+#
+# ot_drift.py compares every capture of a fleet device with its baseline and writes each
+# difference onto the OT schema as a configuration-drift record. These searches raise
+# those records for a person to decide. Each goes to the fleet operations watch, where the
+# shift lead and the Security Team's on-call analyst work it together, and the ot index
+# keeps SOAR from acting on it, so nothing changes fleet equipment automatically.
+# check_ot_drift.py holds them to the register.
+detections:
+  - name: Fleet device drifted from its baseline
+    description: A ground segment device's firmware, its loaded model package, a hardening setting, or the protocols it speaks differ from the baseline the repository holds. The finding names what was expected and what was found. The shift lead checks whether an approved change in the last maintenance window explains it, and the Security Team reads the device's other records for the same period. A device is restored only in a maintenance window through CMP Section 2, or its baseline changes there. DI-4.7.2.
+    search: >-
+      index=ot sourcetype="kestrel:ot:event" event_type="configuration-drift" NOT signature="capture.*"
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen latest(expected) AS expected latest(observed) AS observed BY asset asset_class site signature
+      | table first_seen last_seen site asset asset_class signature expected observed
+    severity: high
+    security_domain: endpoint
+    queue: fleet-operations-watch
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [asset, signature]
+    drilldown:
+      name: The device's ground segment records over the last week
+      search: index=ot sourcetype="kestrel:ot:event" asset="$asset$" earliest=-7d
+
+  - name: Fleet device not read against its baseline
+    description: A registered fleet device has had no passive capture in a day, or no configuration export in the eight days that span a weekly maintenance window. Its configuration cannot be shown to hold its baseline until it is read. Fleet Operations checks the sensor's coverage or files the missed export in the next window. DI-4.7.2.
+    search: >-
+      index=ot sourcetype="kestrel:ot:event" event_type="configuration-drift" signature="capture.*"
+      | stats latest(_time) AS last_reported latest(observed) AS last_capture BY asset asset_class site signature
+      | table last_reported site asset asset_class signature last_capture
+    severity: medium
+    security_domain: endpoint
+    queue: fleet-operations-watch
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [asset, signature]
+    drilldown:
+      name: The device's drift records over the last week
+      search: index=ot sourcetype="kestrel:ot:event" event_type="configuration-drift" asset="$asset$" earliest=-7d

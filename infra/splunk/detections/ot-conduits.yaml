@@ -8,12 +8,14 @@
 # logged. The second search reads the Guardian sensors' learned-behavior alerts, which
 # see conversations inside a zone that no firewall logs. The rules that refuse a launch
 # and recovery command are raised by ot-commands.yaml instead, so one refusal is one finding.
+# A rule named for an approved maintenance extension (ID-4.5.5) is a copy of a window rule
+# for one site, so it counts as a conduit rule.
 detections:
   - name: Zone-to-zone flow outside the conduit model
     description: A session between the ground segment's zones, or between a zone and the IT/OT DMZ, matched no conduit rule in the zone model, was denied at a conduit, carried a control system application outside the station's own conduits, or joined an OT zone to an IT segment other than the DMZ. Fleet Operations and the Security Team investigate it as a possible breach of the segmentation, under CMP Section 8. A session a firewall allowed means the running policy differs from the model, which the Platform Team reverts first. NE-1.6.5.
     search: >-
       index=pan sourcetype="pan:traffic" (src_segment="os*" OR dest_segment="os*" OR src_segment="it-ot-dmz" OR dest_segment="it-ot-dmz")
-      | eval conduit_rule=if(rule IN ("c1-command-uplink", "c1-telemetry-downlink", "c2-launch-control", "c2-launch-control-spare", "c2-launch-control-maintenance", "c2-launch-control-tuning", "c2-launch-control-fallback", "c3-site-services", "c4-recordings-to-workstation", "c5-station-staging", "c5-logs-to-relays", "c5-time-and-revocation", "c5-brokered-maintenance", "c6-workstation-staging", "f3-staging-to-data-lake", "f6-packages-to-staging", "f22-maintenance-to-jump-hosts", "f10-telemetry-to-monitoring", "f35-releases-to-datacenter", "f48-scanning"), "yes", "no")
+      | eval conduit_rule=if(rule IN ("c1-command-uplink", "c1-telemetry-downlink", "c2-launch-control", "c2-launch-control-spare", "c2-launch-control-maintenance", "c2-launch-control-tuning", "c2-launch-control-fallback", "c3-site-services", "c4-recordings-to-workstation", "c5-station-staging", "c5-logs-to-relays", "c5-time-and-revocation", "c5-brokered-maintenance", "c6-workstation-staging", "f3-staging-to-data-lake", "f6-packages-to-staging", "f22-maintenance-to-jump-hosts", "f10-telemetry-to-monitoring", "f35-releases-to-datacenter", "f48-scanning") OR match(rule, "^(c2-launch-control-maintenance|c5-brokered-maintenance)-ext-os[0-9]+$"), "yes", "no")
       | eval ot_end=if(like(src_segment, "os%") OR like(dest_segment, "os%"), "yes", "no")
       | eval it_end=if((isnotnull(src_segment) AND NOT like(src_segment, "os%") AND src_segment!="it-ot-dmz") OR (isnotnull(dest_segment) AND NOT like(dest_segment, "os%") AND dest_segment!="it-ot-dmz"), "yes", "no")
       | eval command_rule=if(rule IN ("c2-launch-control-unapproved", "deny-control-system-to-dmz"), "yes", "no")

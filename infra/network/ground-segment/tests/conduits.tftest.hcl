@@ -115,3 +115,83 @@ run "launch_control_allows_only_approved_commands" {
     error_message = "Control system applications toward the DMZ are denied by name."
   }
 }
+
+# DI-4.9.1 and DI-4.9.2. Only the rules touching an unpatchable asset's zone take the
+# virtual patching group, which resets every match from low up and pins each known flaw.
+run "unpatchable_conduits_take_virtual_patches" {
+  command = plan
+
+  assert {
+    condition = alltrue([for r in panos_security_policy.conduits.rules : (
+      r.profile_setting != null) == (r.action == "allow" && length(setintersection(setunion(r.source_zones, r.destination_zones), local.up_zones)) > 0)
+    ])
+    error_message = "Every allow rule touching an unpatchable asset's zone, and no other rule, takes a profile group."
+  }
+  assert {
+    condition     = alltrue([for r in panos_security_policy.conduits.rules : r.profile_setting.group == tolist(["kestrel-ground-virtual-patch"]) if r.profile_setting != null])
+    error_message = "That group is the virtual patching group."
+  }
+  assert {
+    condition     = length([for r in panos_security_policy.conduits.rules : r if r.profile_setting != null]) == 2
+    error_message = "C4 and C6 carry the virtual patches today."
+  }
+  assert {
+    condition     = toset([for t in panos_vulnerability_security_profile.virtual_patch.threat_exception : t.name]) == toset(local.pinned) && alltrue([for t in panos_vulnerability_security_profile.virtual_patch.threat_exception : t.action.reset_both != null])
+    error_message = "Each known flaw's threat IDs are pinned to reset both ends."
+  }
+  assert {
+    condition     = contains(panos_vulnerability_security_profile.virtual_patch.rules[0].severity, "low") && panos_vulnerability_security_profile.virtual_patch.rules[0].action.reset_both != null
+    error_message = "Low matches are reset as well as critical, high, and medium ones."
+  }
+  assert {
+    condition     = panos_dynamic_updates.content.update_schedule.threats.recurring.hourly.action == "download-and-install"
+    error_message = "Every ground segment firewall installs new threat content."
+  }
+}
+
+# ID-4.5.5. With no approved extension, no rule runs on the extension's schedule.
+run "no_extension_by_default" {
+  command = plan
+
+  assert {
+    condition     = length([for r in panos_security_policy.conduits.rules : r if r.schedule == "maintenance-extension"]) == 0
+    error_message = "No rule names the extension's schedule unless a site's extension is approved."
+  }
+  assert {
+    condition     = contains(keys(panos_schedule.ot), "maintenance-extension")
+    error_message = "The extension's schedule exists on Panorama."
+  }
+}
+
+# ID-4.5.5. An approved extension at one site copies only the window's rules, for that
+# site's stations and launcher only.
+run "an_extension_opens_one_site" {
+  command = plan
+
+  variables {
+    extended_sites = ["os1"]
+  }
+
+  assert {
+    condition     = toset([for r in panos_security_policy.conduits.rules : r.name if r.schedule == "maintenance-extension"]) == toset(["c2-launch-control-maintenance-ext-os1", "c5-brokered-maintenance-ext-os1"])
+    error_message = "Only the rules on the window's schedule are copied, and only for the extended site."
+  }
+  assert {
+    condition     = one([for r in panos_security_policy.conduits.rules : r.destination_addresses if r.name == "c5-brokered-maintenance-ext-os1"]) == toset(["os1-stations"]) && one([for r in panos_security_policy.conduits.rules : r.source_addresses if r.name == "c2-launch-control-maintenance-ext-os1"]) == toset(["os1-stations-operational"])
+    error_message = "The copies reach only the extended site's stations and come only from its operational stations."
+  }
+  assert {
+    condition     = one([for r in panos_security_policy.conduits.rules : r.destination_addresses if r.name == "c2-launch-control-maintenance-ext-os1"]) == toset(["os1-launch-recovery"])
+    error_message = "The launcher maintenance copy reaches only the extended site's launcher zone."
+  }
+}
+
+run "an_extension_names_a_real_site" {
+  command = plan
+
+  variables {
+    extended_sites = ["os9"]
+  }
+
+  expect_failures = [terraform_data.extension_sites]
+}
