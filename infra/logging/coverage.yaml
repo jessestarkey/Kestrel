@@ -74,9 +74,10 @@ applications:
     owner: Mission Team 2
     inventory: mission-planning-agent
     classes: [web, security, workflow, agent]
-    # A Semantic Kernel function invocation filter in the agent's repository writes each
-    # agent record, after the tool-call policy decides and before the tool runs.
-    agent_records_from: The agent repository's function invocation filter
+    # The agent's Semantic Kernel function invocation filter hands every call to the
+    # planning tool gateway, which writes each agent record once the tool-call policy
+    # decides, and again once the tool returns (AI-8.7.1).
+    agent_records_from: infra/agent-tools/gateway.py, which the agent's function invocation filter hands every call to
     from_phase: 3
   onboard-detection:
     owner: ML

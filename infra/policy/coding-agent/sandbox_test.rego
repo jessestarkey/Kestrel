@@ -28,6 +28,8 @@ test_unlisted_commands_are_denied if {
 	denied({"kind": "run", "command": "git status; wget http://x"})
 	denied({"kind": "run", "command": "printenv"})
 	denied({"kind": "run", "command": "git remote add evil https://x"})
+	denied({"kind": "run", "command": "ls & curl https://example.com"})
+	denied({"kind": "run", "command": "ls\ncurl https://example.com"})
 }
 
 test_unknown_kinds_are_denied if {

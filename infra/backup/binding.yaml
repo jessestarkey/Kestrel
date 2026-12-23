@@ -70,9 +70,10 @@ cloud:
   - { type: microsoft.compute/virtualmachines, segment: VDI, mechanism: rebuilt-from-code }
   - { type: microsoft.compute/virtualmachines, name: ^vm-hub-, mechanism: rebuilt-from-code }
   - { type: microsoft.compute/virtualmachines, mechanism: azure-backup-vm }
-  - { type: microsoft.apimanagement/*, mechanism: rebuilt-from-code, azurerm: [azurerm_api_management, azurerm_api_management_api, azurerm_api_management_api_policy, azurerm_api_management_policy, azurerm_api_management_diagnostic, azurerm_api_management_named_value] }
+  - { type: microsoft.apimanagement/*, mechanism: rebuilt-from-code, azurerm: [azurerm_api_management, azurerm_api_management_api, azurerm_api_management_api_policy, azurerm_api_management_policy, azurerm_api_management_diagnostic, azurerm_api_management_named_value, azurerm_api_management_global_schema] }
   - { type: microsoft.network/*, mechanism: rebuilt-from-code, azurerm: [azurerm_application_gateway, azurerm_web_application_firewall_policy] }
   - { type: microsoft.containerservice/managedclusters, mechanism: rebuilt-from-code }
+  - { type: microsoft.containerinstance/containergroups, mechanism: rebuilt-from-code, azurerm: [azurerm_container_group] }
   - { type: microsoft.managedidentity/*, mechanism: rebuilt-from-code }
   - { type: microsoft.compute/galleries*, mechanism: rebuilt-from-code }
   - { type: microsoft.compute/diskencryptionsets, mechanism: rebuilt-from-code }

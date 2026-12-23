@@ -19,8 +19,9 @@ session := object.get(input, "session", {})
 
 kind := object.get(action, "kind", "")
 
-# Every command in a compound line, split at the shell's separators.
-segments := [trim_space(s) | some s in regex.split(`&&|\|\||;|\|`, object.get(action, "command", "")); trim_space(s) != ""]
+# Every command in a compound line, split at the shell's separators, including a lone
+# ampersand that backgrounds a command and a newline (AI-8.7.4).
+segments := [trim_space(s) | some s in regex.split(`&&|\|\||;|\||&|\n`, object.get(action, "command", "")); trim_space(s) != ""]
 
 words(s) := [w | some w in split(s, " "); w != ""]
 

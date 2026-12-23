@@ -1,0 +1,37 @@
+# The report index's screen and retrieval checks. AI-8.4.1 to AI-8.4.3, under AISP
+# Section 10 and infra/retrieval/corpora.yaml.
+#
+# The ingest job and the retrieval service write security events for the analyst
+# assistant through the shared logging library, to the app index as kestrel:app. Neither
+# record carries report text, only the report or chunk identifier and the reason.
+detections:
+  - name: Report held out of the retrieval index by the screen
+    description: The report index's ingest screen held a report out of the index for embedded instructions, invisible or encoded content, an authority claim, term stuffing, near duplicates, a missing label, or an unadmitted source. The Data Team curator adjudicates the report before it is released to the index. AI-8.4.2.
+    search: >-
+      index=app sourcetype="kestrel:app" app="analyst-assistant" class=security action=input-rejected src="report-index-ingest"
+      | stats count AS held latest(reason) AS reason BY object
+      | eval pattern=if(match(reason, "instruction|authority|near duplicate"), "possible retrieval poisoning", "report held for curation")
+    severity: medium
+    security_domain: threat
+    queue: data-team-curators
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [object]
+    drilldown:
+      name: The report's ingest records
+      search: index=app sourcetype="kestrel:app" app="analyst-assistant" object="$object$" earliest=-7d
+
+  - name: Retrieved chunk tampered or past the entitlement filter
+    description: The retrieval service dropped a chunk whose content no longer matched its ingest digest, or one the decision service denied after the entitlement filter admitted it. Either means the index changed outside the ingest job or the filter has drifted from the data access policy. AI-8.4.1 and AI-8.4.3.
+    search: >-
+      index=app sourcetype="kestrel:app" app="analyst-assistant" class=security src="report-retrieval" action IN ("input-rejected", "authorization-denial")
+      | eval pattern=if(action="input-rejected", "chunk changed after ingest", "entitlement filter drift")
+      | stats count AS dropped values(object) AS chunks BY pattern
+    severity: high
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [pattern]
+    drilldown:
+      name: The retrieval service's dropped chunks
+      search: index=app sourcetype="kestrel:app" app="analyst-assistant" src="report-retrieval" class=security earliest=-24h

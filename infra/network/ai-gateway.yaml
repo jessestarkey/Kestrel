@@ -44,6 +44,14 @@ apis:
     # The deployment's provisioned capacity, in tokens a minute. No single workload may
     # hold more than a quarter of it, so a runaway caller leaves the rest serving.
     capacity_tokens_per_minute: 400000
+    # AI-8.5.1 and AI-8.5.2. What one request may be, checked before it reaches the model.
+    input:
+      schema: ai-foundation-chat.json
+      content_types: [application/json]
+      max_body_bytes: 262144
+      max_depth: 12
+      max_prompt_chars: 64000
+      max_output_tokens: 4096
   ai-embedding:
     model: embedding
     catalog_id: azure-openai-embedding
@@ -51,6 +59,12 @@ apis:
     backend: https://oai-kestrel-ml-prod.privatelink.openai.azure.us
     unit: tokens
     capacity_tokens_per_minute: 240000
+    input:
+      schema: ai-embedding.json
+      content_types: [application/json]
+      max_body_bytes: 262144
+      max_depth: 3
+      max_prompt_chars: 128000
   ai-detection-inference:
     model: cloud-detection
     catalog_id: null
@@ -59,6 +73,72 @@ apis:
     backend: https://detection-serving.ml-prod.az.kestrel.mil
     unit: calls
     capacity_calls_per_minute: 6000
+    # One image chip per call. The transformer checks the decoded image against the model
+    # version's contract, which the gateway cannot see inside the encoding.
+    input:
+      schema: ai-detection-inference.json
+      content_types: [application/json]
+      max_body_bytes: 4194304
+      max_depth: 5
+      contract: cloud-detection
+
+# AI-8.5.1 and AI-8.5.2. Rules every API's input block follows. The gateway refuses with
+# 400 or 413 and never pads, truncates, or coerces a request into acceptance. A request
+# with any Content-Encoding but identity is refused, so no compressed body expands past
+# its size limit inside the gateway or the model. A generative request must name its
+# own max_tokens, and one above max_output_tokens is refused, so one request cannot hold
+# a model for longer than its ceiling allows. A request whose body nests deeper than
+# max_depth, or whose text runs past max_prompt_chars, is refused before it is parsed
+# further. Text that carries Unicode tag characters, bidirectional overrides, or other
+# invisible format characters is refused, since they hide instructions from a reviewer.
+# The schemas live in the root's schemas folder, and each is published as an API
+# Management schema the API's policy validates against.
+input_rules:
+  encoding: identity
+  # A .NET regular expression, as the gateway policy evaluates it.
+  invisible_pattern: '[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]|\uDB40[\uDC00-\uDC7F]'
+  # API Management's validate-content refuses to check a body larger than this.
+  max_body_bytes_limit: 4194304
+
+# AI-8.1.2. The automatic response to extraction at the gateway, for APIs whose model
+# KESTREL owns. The detection model's transformer marks each response with its input's
+# coarse cell and whether its top two scores sat within the boundary margin. The gateway
+# counts each principal's calls and boundary responses over the window, and its score
+# is the boundary share in percent once the principal has made min_calls calls. Natural
+# imagery rarely sits on a decision boundary, while a probe aimed at one does so by
+# design. As the score rises the gateway first trims the response detail, then
+# throttles, then suspends the principal for the suspension period, with no analyst in
+# the loop. The cell is logged rather than scored, since sequential video frames repeat
+# a cell as a perturbation sweep does, and only a per-caller baseline tells them apart.
+# The lifetime budget counts every call a principal makes to one certified version for
+# that version's whole service life, so a slow campaign under every rate limit still
+# ends. A new version starts a new count. The Splunk detections in
+# infra/splunk/detections/model-extraction.yaml raise each response to the ML Team and
+# the Security Team, and a person decides anything longer than the suspension.
+extraction:
+  apis: [ai-detection-inference]
+  headers:
+    cell: X-Kestrel-Input-Cell
+    boundary: X-Kestrel-Boundary
+    detail: X-Kestrel-Detail
+    version: X-Kestrel-Model-Version
+  window_seconds: 900
+  min_calls: 200
+  # Boundary share thresholds in percent within one window, rising in order.
+  reduce_at: 35
+  throttle_at: 55
+  suspend_at: 75
+  # While throttled, the principal gets this many calls a minute.
+  throttled_calls_per_minute: 30
+  suspend_seconds: 3600
+  # Calls per principal to one certified version, for its service life, by class.
+  lifetime_calls:
+    inference: 150000000
+  # Response detail by level. full carries each detection's label, box, and score rounded
+  # to two places. reduced drops the score and rounds the box to whole pixels, which is
+  # what the analyst portal displays.
+  detail_levels: [full, reduced]
+  default_detail: full
 
 # Caller classes. Each sets the request rate, the concurrency, and the total consumption
 # a principal in that class may use. per_user applies on top of per_workload for a class

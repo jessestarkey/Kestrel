@@ -1,0 +1,101 @@
+# Every place a KESTREL model artifact comes to rest, and the key that encrypts it there.
+# AI-8.11.1, under AISP Section 7. check_model_artifacts.py resolves
+# each mechanism against the register that owns it.
+#
+# A model artifact is the weights, the modelcar image that packages them, and any
+# checkpoint a training run writes. The platform's default encryption covers the storage
+# services, so this file follows each model version past them: into the registry's
+# filestore, onto each serving node's image cache, into the transfer staging hosts, and
+# onto the aircraft. A location is covered by a customer-managed key, a zone key, a sealed
+# package, or a host volume bound to the host's TPM, and never by a platform key alone.
+#
+# Each quarter the ML Team, on Platform Team tooling, compares this file with where the
+# registry's pull events and the transfer records say model versions actually went, and
+# adds any location it finds.
+
+kinds:
+  cmk: A customer-managed key in the spoke's vault, which the CMK register names with this location as its consumer
+  host-disk: The cluster's node disks under the spoke's aks-disks key, with host encryption so the temporary disk and cache are covered too
+  zone-key: The training zone's StorageGRID key, supplied with each request under SSE-C
+  sealed-package: The package's own AES-256-GCM encryption under a content key the HSMs wrap, so the package is encrypted wherever it rests
+  pending: A placement this repository does not yet hold, which the owner confirms on the live system and then records under its real kind
+  host-volume: The host's LUKS2 volume, bound to its TPM through Clevis, under the on-premises disk encryption role
+
+locations:
+  - id: registry-filestore
+    what: Artifactory's model repository, ml-models, which holds every modelcar image and its signature
+    holds: [modelcar, signature]
+    # The registry's filestore placement is not yet in this repository, so its key cannot
+    # be resolved here. Its immutable copy, below, is under the backup key.
+    kind: pending
+    confirm: The Platform Team confirms on the instance that the filestore sits on storage under a customer-managed key, and records the key here
+  - id: registry-immutable-copy
+    what: The immutable blob container the registry's filestore replicates to every 15 minutes
+    holds: [modelcar, signature]
+    kind: cmk
+    spoke: plat-prod
+    key: backup
+    consumer: backup-store
+  - id: ml-prod-serving-nodes
+    what: The ML Prod cluster's node image cache, where each modelcar is unpacked for KServe to load
+    holds: [modelcar, weights]
+    kind: host-disk
+    spoke: ml-prod
+    models: [cloud-detection]
+  - id: prod-spoke-nodes
+    what: The mission spokes' node image caches, for any certified model a mission application pulls by digest over T08
+    holds: [modelcar]
+    kind: host-disk
+    spoke: [mt1-prod, mt2-prod]
+    transfers: [T08]
+  - id: training-workspace
+    what: The ML Dev/Test workspace's datastores, which hold checkpoints and model outputs
+    holds: [checkpoint, weights]
+    kind: cmk
+    spoke: ml-devtest
+    key: cmk-data
+    consumer: aml-training
+  - id: training-zone
+    what: The on-premises ML training zone, where on-premises training writes its checkpoints
+    holds: [checkpoint, weights]
+    kind: zone-key
+    zone: zone-ml-training
+  - id: federated-updates
+    what: The federated model updates each aircraft returns, in the payload vendor's data lake zone once staging writes them
+    holds: [weights]
+    kind: zone-key
+    zone: [zone-mt1, zone-mt2]
+    transfers: [T13]
+    confirm: The Platform Team confirms on the IT/OT DMZ staging servers that each update waits on a TPM-bound LUKS2 volume, and records that host here
+  - id: sanitizing-hosts
+    what: Each data lake zone's sanitizing pipeline hosts, which hold the person-detection model while the pipeline runs
+    holds: [weights]
+    kind: host-volume
+    models: [person-detection]
+    transfers: [T09]
+  - id: edge-staging
+    what: The IT/OT DMZ staging server and each station's loader, which hold edge model baselines until a maintenance window
+    holds: [sealed-package]
+    kind: sealed-package
+    transfers: [T14]
+  - id: aircraft
+    what: Each aircraft's storage, where the onboard model stays encrypted and only the enclave holds it decrypted
+    holds: [sealed-package]
+    kind: sealed-package
+    models: [onboard-detection]
+  - id: il6-baseline-staging
+    what: The cross domain transfer gateway's staging area, where each approved IL6 baseline waits for the solution's low side
+    holds: [modelcar, signature]
+    kind: sealed-package
+    transfers: [T16]
+    confirm: The Platform Team confirms, when the gateway is built, that each staged baseline's model is a sealed package or that the staging disk is under a customer-managed key
+
+# Transfers whose description names models but carry no model artifact.
+transfers_without_artifacts:
+  T15: The IL6 enclave's model corrections are labeled detections for retraining, not weights
+
+# Model artifacts KESTREL does not hold, each with why, so the check can tell an omission
+# from a decision.
+not_held:
+  foundation: The foundation model's weights stay in the Azure OpenAI service, and KESTREL holds only a deployment of it
+  embedding: The embedding model's weights stay in the Azure OpenAI service, and KESTREL holds only a deployment of it

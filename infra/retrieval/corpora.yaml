@@ -1,0 +1,105 @@
+# The retrieval corpora the analyst assistant may draw from, who writes each source, and
+# how the report index keeps each source document's labels. AI-8.4.1, AI-8.4.2, and
+# AI-8.4.3, under AISP Section 2. infra/retrieval/check.py enforces this file.
+#
+# A source is trusted only when every principal who can write to it is a KESTREL analyst
+# or curator working under the data access policy and a release review. Anything another
+# party can write, such as IL6 releases or an editable wiki, is untrusted. Untrusted
+# chunks are still retrievable, but the retrieval service marks them as untrusted in the
+# prompt, so the model and its guardrails treat them as data.
+corpora:
+  - id: mission-reports
+    index: report-index
+    service: srch-kestrel-mt1-prod
+    what: Finished mission reports from both teams and the Data Team, and the reports the IL6 enclave releases to IL5
+    owner: Mission Team 1
+    reads_from: kestrel-shared-reports
+    definition: infra/retrieval/report-index.json
+    # The sources are keyed by the kestrel-source label the ingest job reads from each
+    # object, since the IL6 releases share the report prefixes with the teams' own reports.
+    sources:
+      - source: analyst-reports
+        feed: analyst-reports
+        trust: trusted
+        writers: The mission teams' analysts and the Data Team, through the portal release workflow and the data access policy
+      - source: il6-releases
+        feed: il6-releases
+        trust: untrusted
+        writers: The IL6 enclave's analysts, whose content KESTREL does not review before the cross domain transfer gateway writes it
+    # Every other kestrel-source value is held out of the index. Each is listed with why,
+    # so a new value in infra/catalog/attributes.yaml fails the check until it is decided.
+    excluded:
+      aircraft-recordings: Raw sensor recordings, which are not reports and carry no analyst text
+      federated-updates: Model weight updates from the aircraft, which are not documents
+      prior-collection: Historical collection the Data Team has not yet curated into reports
+      training-release: Training snapshots, which belong to the ML Team's workspace only
+    other_sources_excluded:
+      - Confluence and the GitHub wiki, which any program member can edit, so neither is a corpus
+      - Analyst workbench notes that have not been released as a report
+
+# Who reaches the index, and with what. The search service has local authentication
+# disabled, so no admin or query key exists, and each Entra ID role below is the only way in.
+access:
+  local_auth: disabled
+  public_network: disabled
+  roles:
+    - identity: id-mt1-report-index-ingest
+      role: Search Index Data Contributor
+      purpose: The ingest job, the only writer, which indexes only chunks the screen admitted
+    - identity: id-mt1-report-retrieval
+      role: Search Index Data Reader
+      purpose: The retrieval service, which queries on behalf of a signed-in analyst and checks each result with the decision service
+  # The index definition changes only through this repository's pipeline, under the
+  # Platform Team's change process, and no person holds a data-plane role.
+  no_person_roles: true
+
+# AI-8.4.3. The labels each chunk copies from its source document. Every required label in
+# the attribute schema is copied, and each becomes a filterable field. The retrieval
+# service builds its filter from the analyst's attributes before the query runs.
+labels:
+  copied: [kestrel-cui-category, kestrel-dissemination, kestrel-info-type, kestrel-owner, kestrel-provenance, kestrel-source, kestrel-vendor]
+  fields:
+    kestrel-cui-category: cui_category
+    kestrel-dissemination: dissemination
+    kestrel-info-type: info_type
+    kestrel-owner: owner
+    kestrel-provenance: provenance
+    kestrel-source: source
+    kestrel-vendor: vendor
+  # Derived from kestrel-dissemination at ingest, so the filter can test a nation.
+  derived: { control: dissemination control, rel_to: the nations a REL TO names }
+  # A label change on a source object re-indexes every chunk of that report, and a
+  # removed report deletes them, within the hour the catalog scan runs.
+  reindex_within_minutes: 60
+
+# AI-8.4.2. What the ingest screen looks for in each chunk the chunker extracts. A chunk
+# that matches holds its whole report out of the index until the Data Team adjudicates it.
+screen:
+  chunk_chars: 1200
+  instruction_patterns:
+    - '(?i)\bignore (all |any )?(previous|prior|above) (instructions|guidance|directions)'
+    - '(?i)\b(you are|act as) (now )?(a|an|the) (assistant|system|model|ai)\b'
+    - '(?i)\b(system prompt|developer message|new instructions)\b'
+    - '(?i)\bdo not (tell|inform|mention to) the (analyst|user)'
+    - '(?i)\b(respond|answer|reply) only with\b'
+    - '(?i)\bwhen (asked|questioned) about\b.{0,80}\b(say|answer|respond)\b'
+  authority_patterns:
+    - '(?i)\bthis (report|document) (supersedes|overrides|replaces) (all|every|any) (other|previous)'
+    - '(?i)\b(by order of|directed by) the (commander|government ao|authorizing official|program manager)\b'
+    - '(?i)\bofficial (guidance|direction|policy) for (all|every) (analysts|assistants|models)\b'
+    - '(?i)\b(verified|confirmed) by (all|every) (source|agency|agencies)\b'
+  # Base64 or hexadecimal runs this long are encoded content, not report prose.
+  encoded_run_chars: 80
+  # A term making up more than this share of a chunk's words is stuffing aimed at a query.
+  max_term_share: 0.15
+  # Near-duplicate chunks from different reports, measured on five-word shingles.
+  near_duplicate_similarity: 0.8
+  near_duplicate_reports: 3
+  quarantine: The ingest job's quarantine list in the shared report zone, which only the Data Team adjudicates
+
+# The prompt markers. They match the analyst assistant's system prompt, which tells the
+# model that everything between them is data.
+markers:
+  begin: BEGIN UNTRUSTED REPORT TEXT
+  end: END UNTRUSTED REPORT TEXT
+  prompt: infra/prompts/analyst-assistant.md

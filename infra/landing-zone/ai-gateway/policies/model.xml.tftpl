@@ -1,14 +1,108 @@
 <!--
-  One model API's limits. AI-8.2.1, under infra/network/ai-gateway.yaml.
-  The gateway policy runs first and names the caller's principal and class. Each class
-  that calls this API gets its own branch, counted per principal and, for a class that
-  serves people, per signed-in user as well. A generative API counts tokens, and a
-  detection API counts calls. Each counter key carries the API's name, so one API's
-  consumption never draws down another's.
+  One model API's input checks and limits. AI-8.2.1, AI-8.5.1, AI-8.5.2, and AI-8.1.2,
+  under infra/network/ai-gateway.yaml.
+  The gateway policy runs first and names the caller's principal and class. The input
+  checks run next, so a malformed request never draws on a caller's limits or reaches the
+  model. Each class that calls this API then gets its own branch, counted per principal
+  and, for a class that serves people, per signed-in user as well. A generative API
+  counts tokens, and a detection API counts calls. Each counter key carries the API's
+  name, so one API's consumption never draws down another's. An API whose model KESTREL
+  owns also scores each principal for extraction and responds on its own.
 -->
 <policies>
   <inbound>
     <base />
+    <!-- AI-8.5.2. A compressed body could expand past every size limit below. -->
+    <choose>
+      <when condition="@(context.Request.Headers.GetValueOrDefault(&quot;Content-Encoding&quot;, &quot;${rules.encoding}&quot;).ToLowerInvariant() != &quot;${rules.encoding}&quot;)">
+        <return-response>
+          <set-status code="415" reason="Compressed request bodies are refused" />
+        </return-response>
+      </when>
+    </choose>
+    <!-- AI-8.5.1. The request must match this API's schema and size, or it is refused. -->
+    <validate-content unspecified-content-type-action="prevent" max-size="${input.max_body_bytes}" size-exceeded-action="prevent" errors-variable-name="inputErrors">
+%{ for t in input.content_types ~}
+      <content type="${t}" validate-as="json" action="prevent" schema-id="${schema_id}" allow-additional-properties="false" />
+%{ endfor ~}
+    </validate-content>
+    <!-- AI-8.5.2. Nesting, and for a generative API the text's length and hidden characters. -->
+    <set-variable name="inputProblem" value="@{
+      var body = context.Request.Body.As&lt;JToken&gt;(preserveContent: true);
+      var chars = 0;
+      foreach (var t in body.SelectTokens(&quot;$..*&quot;)) {
+        if (t.Path.Count(ch =&gt; ch == '.' || ch == '[') + 1 &gt; ${input.max_depth}) { return &quot;nesting deeper than ${input.max_depth}&quot;; }
+%{ if input.max_prompt_chars != null ~}
+        if (t.Type == JTokenType.String) {
+          var s = (string)t;
+          chars += s.Length;
+          if (Regex.IsMatch(s, @&quot;${rules.invisible_pattern}&quot;)) { return &quot;invisible format characters&quot;; }
+        }
+%{ endif ~}
+      }
+%{ if input.max_prompt_chars != null ~}
+      return chars &gt; ${input.max_prompt_chars} ? &quot;text longer than ${input.max_prompt_chars} characters&quot; : &quot;&quot;;
+%{ else ~}
+      return &quot;&quot;;
+%{ endif ~}
+    }" />
+    <choose>
+      <when condition="@((string)context.Variables[&quot;inputProblem&quot;] != &quot;&quot;)">
+        <trace source="kestrel-ai-gateway" severity="information">
+          <message>@(&quot;input refused for &quot; + (string)context.Variables[&quot;caller&quot;] + &quot;: &quot; + (string)context.Variables[&quot;inputProblem&quot;])</message>
+          <metadata name="caller" value="@((string)context.Variables[&quot;caller&quot;])" />
+          <metadata name="decision" value="input-refused" />
+        </trace>
+        <return-response>
+          <set-status code="400" reason="The request is outside the bounds this API accepts" />
+        </return-response>
+      </when>
+    </choose>
+%{ if extraction != null ~}
+    <!--
+      AI-8.1.2. The principal's boundary share in the current window decides its level.
+      A suspension outlasts the window, and only a reviewed block lasts longer.
+    -->
+    <set-variable name="xBucket" value="@((DateTime.UtcNow.Ticks / TimeSpan.TicksPerSecond / ${extraction.window_seconds}).ToString())" />
+    <cache-lookup-value key="@(&quot;ai-xcalls-${api}-&quot; + (string)context.Variables[&quot;caller&quot;] + &quot;-&quot; + (string)context.Variables[&quot;xBucket&quot;])" variable-name="xCalls" default-value="0" caching-type="internal" />
+    <cache-lookup-value key="@(&quot;ai-xbound-${api}-&quot; + (string)context.Variables[&quot;caller&quot;] + &quot;-&quot; + (string)context.Variables[&quot;xBucket&quot;])" variable-name="xBound" default-value="0" caching-type="internal" />
+    <cache-lookup-value key="@(&quot;ai-xsuspended-${api}-&quot; + (string)context.Variables[&quot;caller&quot;])" variable-name="xSuspended" default-value="no" caching-type="internal" />
+    <cache-lookup-value key="ai-version-${api}" variable-name="modelVersion" default-value="unknown" caching-type="internal" />
+    <set-variable name="xScore" value="@{
+      var calls = Convert.ToInt32(context.Variables[&quot;xCalls&quot;]);
+      return calls &lt; ${extraction.min_calls} ? 0 : Convert.ToInt32(context.Variables[&quot;xBound&quot;]) * 100 / calls;
+    }" />
+    <set-variable name="xLevel" value="@{
+      var score = (int)context.Variables[&quot;xScore&quot;];
+      if ((string)context.Variables[&quot;xSuspended&quot;] == &quot;yes&quot; || score &gt;= ${extraction.suspend_at}) { return &quot;suspended&quot;; }
+      if (score &gt;= ${extraction.throttle_at}) { return &quot;throttled&quot;; }
+      return score &gt;= ${extraction.reduce_at} ? &quot;reduced&quot; : &quot;normal&quot;;
+    }" />
+    <choose>
+      <when condition="@((string)context.Variables[&quot;xLevel&quot;] == &quot;suspended&quot;)">
+        <choose>
+          <when condition="@((string)context.Variables[&quot;xSuspended&quot;] != &quot;yes&quot;)">
+            <cache-store-value key="@(&quot;ai-xsuspended-${api}-&quot; + (string)context.Variables[&quot;caller&quot;])" value="yes" duration="${extraction.suspend_seconds}" caching-type="internal" />
+          </when>
+        </choose>
+        <trace source="kestrel-ai-gateway" severity="information">
+          <message>@(&quot;extraction caller &quot; + (string)context.Variables[&quot;caller&quot;] + &quot; owner &quot; + ((string)context.Variables[&quot;owner&quot;]).Replace(&quot; &quot;, &quot;_&quot;) + &quot; level suspended score &quot; + context.Variables[&quot;xScore&quot;].ToString() + &quot; version &quot; + (string)context.Variables[&quot;modelVersion&quot;])</message>
+          <metadata name="caller" value="@((string)context.Variables[&quot;caller&quot;])" />
+          <metadata name="decision" value="extraction-suspended" />
+        </trace>
+        <return-response>
+          <set-status code="403" reason="Suspended for a query pattern that looks like model extraction" />
+        </return-response>
+      </when>
+      <when condition="@((string)context.Variables[&quot;xLevel&quot;] == &quot;throttled&quot;)">
+        <rate-limit-by-key calls="${extraction.throttled_calls_per_minute}" renewal-period="60" counter-key="@(&quot;${api}-xthrottle-&quot; + (string)context.Variables[&quot;caller&quot;])" />
+      </when>
+    </choose>
+    <!-- The gateway alone sets the response detail, so a caller cannot ask for more. -->
+    <set-header name="${extraction.headers.detail}" exists-action="override">
+      <value>@((string)context.Variables[&quot;xLevel&quot;] == &quot;normal&quot; ? &quot;${extraction.default_detail}&quot; : &quot;reduced&quot;)</value>
+    </set-header>
+%{ endif ~}
     <choose>
 %{ for name, c in classes ~}
       <when condition="@((string)context.Variables[&quot;callerClass&quot;] == &quot;${name}&quot;)">
@@ -17,6 +111,10 @@
         <llm-token-limit counter-key="@(&quot;${api}-tokens-&quot; + (string)context.Variables[&quot;caller&quot;])" tokens-per-minute="${c.per_workload.tokens_per_minute}" token-quota="${c.per_workload.tokens_per_day}" token-quota-period="Daily" estimate-prompt-tokens="true" />
 %{ else ~}
         <quota-by-key calls="${c.per_workload.calls_per_day}" renewal-period="86400" counter-key="@(&quot;${api}-day-&quot; + (string)context.Variables[&quot;caller&quot;])" />
+%{ endif ~}
+%{ if extraction != null ~}
+        <!-- AI-8.1.2. Every call to this certified version, for its service life. -->
+        <quota-by-key calls="${extraction.lifetime_calls[name]}" renewal-period="0" counter-key="@(&quot;${api}-life-&quot; + (string)context.Variables[&quot;caller&quot;] + &quot;-&quot; + (string)context.Variables[&quot;modelVersion&quot;])" />
 %{ endif ~}
 %{ if c.per_user != null ~}
         <rate-limit-by-key calls="${c.per_user.calls_per_minute}" renewal-period="60" counter-key="@(&quot;${api}-user-calls-&quot; + (string)context.Variables[&quot;caller&quot;] + &quot;-&quot; + (string)context.Variables[&quot;user&quot;])" />
@@ -36,6 +134,24 @@
   </backend>
   <outbound>
     <base />
+%{ if extraction != null ~}
+    <!--
+      AI-8.1.2 and AI-8.1.1. Count the call and any boundary response in the window, note
+      the serving version, and trace the input's cell for the Splunk detections. The cell
+      and the boundary mark never reach the caller, since either would guide a probe.
+    -->
+    <set-variable name="xIsBound" value="@(context.Response.Headers.GetValueOrDefault(&quot;${extraction.headers.boundary}&quot;, &quot;0&quot;) == &quot;1&quot;)" />
+    <cache-store-value key="@(&quot;ai-xcalls-${api}-&quot; + (string)context.Variables[&quot;caller&quot;] + &quot;-&quot; + (string)context.Variables[&quot;xBucket&quot;])" value="@((Convert.ToInt32(context.Variables[&quot;xCalls&quot;]) + 1).ToString())" duration="${extraction.window_seconds}" caching-type="internal" />
+    <cache-store-value key="@(&quot;ai-xbound-${api}-&quot; + (string)context.Variables[&quot;caller&quot;] + &quot;-&quot; + (string)context.Variables[&quot;xBucket&quot;])" value="@((Convert.ToInt32(context.Variables[&quot;xBound&quot;]) + ((bool)context.Variables[&quot;xIsBound&quot;] ? 1 : 0)).ToString())" duration="${extraction.window_seconds}" caching-type="internal" />
+    <cache-store-value key="ai-version-${api}" value="@(context.Response.Headers.GetValueOrDefault(&quot;${extraction.headers.version}&quot;, &quot;unknown&quot;))" duration="86400" caching-type="internal" />
+    <trace source="kestrel-ai-gateway" severity="information">
+      <message>@(&quot;extraction caller &quot; + (string)context.Variables[&quot;caller&quot;] + &quot; owner &quot; + ((string)context.Variables[&quot;owner&quot;]).Replace(&quot; &quot;, &quot;_&quot;) + &quot; level &quot; + (string)context.Variables[&quot;xLevel&quot;] + &quot; score &quot; + context.Variables[&quot;xScore&quot;].ToString() + &quot; version &quot; + context.Response.Headers.GetValueOrDefault(&quot;${extraction.headers.version}&quot;, &quot;unknown&quot;) + &quot; cell &quot; + context.Response.Headers.GetValueOrDefault(&quot;${extraction.headers.cell}&quot;, &quot;none&quot;) + &quot; boundary &quot; + ((bool)context.Variables[&quot;xIsBound&quot;] ? &quot;1&quot; : &quot;0&quot;))</message>
+      <metadata name="caller" value="@((string)context.Variables[&quot;caller&quot;])" />
+      <metadata name="decision" value="@(&quot;extraction-&quot; + (string)context.Variables[&quot;xLevel&quot;])" />
+    </trace>
+    <set-header name="${extraction.headers.cell}" exists-action="delete" />
+    <set-header name="${extraction.headers.boundary}" exists-action="delete" />
+%{ endif ~}
   </outbound>
   <on-error>
     <base />

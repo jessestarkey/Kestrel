@@ -1,4 +1,4 @@
-"""Prove check_ai_gateway.py rejects a broken AI gateway. AI-8.2.1 and AI-8.2.2.
+"""Prove check_ai_gateway.py rejects a broken AI gateway. AI-8.2.1, AI-8.2.2, AI-8.5.1, AI-8.5.2, and AI-8.1.2.
 
 Each case edits a copy of ai-gateway.yaml, or of the root's tfvars and policies, and
 expects the check to fail on the rule that covers it. The real register passes, and so
@@ -37,11 +37,27 @@ REG = {
     'a block with no ticket': (lambda r: r['blocking'].update(blocked=[{k: v for k, v in BLOCK.items() if k != 'ticket'}]), '(5)'),
     'a block of an unknown principal': (lambda r: r['blocking'].update(blocked=[dict(BLOCK, principal='stranger')]), '(5)'),
     'a block dated after the clock': (lambda r: r['blocking'].update(blocked=[dict(BLOCK, date='2099-01-01')]), '(5)'),
+    'an API with no schema': (lambda r: r['apis']['ai-embedding']['input'].update(schema='missing.json'), '(7)'),
+    'an API admitting form posts': (lambda r: r['apis']['ai-embedding']['input'].update(content_types=['application/json', 'multipart/form-data']), '(7)'),
+    'a body limit beyond what validate-content checks': (lambda r: r['apis']['ai-detection-inference']['input'].update(max_body_bytes=8388608), '(7)'),
+    'a generative API with no text bound': (lambda r: r['apis']['ai-foundation-chat']['input'].pop('max_prompt_chars'), '(7)'),
+    'an output ceiling the schema does not enforce': (lambda r: r['apis']['ai-foundation-chat']['input'].update(max_output_tokens=2048), '(7)'),
+    'a detection API with no image contract': (lambda r: r['apis']['ai-detection-inference']['input'].pop('contract'), '(7)'),
+    'compressed bodies admitted': (lambda r: r['input_rules'].update(encoding='gzip'), '(7)'),
+    'extraction scoring on a vendor model': (lambda r: r['extraction'].update(apis=['ai-foundation-chat']), '(8)'),
+    'no lifetime budget': (lambda r: r['extraction'].update(lifetime_calls={}), '(8)'),
+    'thresholds out of order': (lambda r: r['extraction'].update(throttle_at=80), '(8)'),
+    'a suspension shorter than its window': (lambda r: r['extraction'].update(suspend_seconds=60), '(8)'),
+    'a header the transformer never sets': (lambda r: r['extraction']['headers'].update(boundary='X-Kestrel-Edge'), '(8)'),
+    'a caller choosing its own detail': (lambda r: r['extraction'].update(default_detail='raw'), '(8)'),
 }
 # Edits to the root's files: (file, old, new).
 ROOTS = {
     'an application ID the register does not admit': ('kestrel.auto.tfvars', '  detection-ingest = ', '  stranger         = "x"\n  detection-ingest = '),
     'a limit counted by address': ('policies/model.xml.tftpl', 'counter-key="@(&quot;${api}-calls-&quot; + (string)context.Variables[&quot;caller&quot;])"', 'counter-key="@(context.Request.IpAddress)"'),
+    'a schema left open': ('schemas/ai-embedding.json', '"additionalProperties": false,', '"additionalProperties": true,', '(7)'),
+    'a policy that only logs schema failures': ('policies/model.xml.tftpl', 'size-exceeded-action="prevent"', 'size-exceeded-action="detect"', '(7)'),
+    'a lifetime budget that renews daily': ('policies/model.xml.tftpl', 'renewal-period="0"', 'renewal-period="86400"', '(8)'),
 }
 PASSES = {'a well-formed durable block': lambda r: r['blocking'].update(blocked=[BLOCK])}
 
@@ -82,9 +98,10 @@ for name, (edit, rule) in REG.items():
     if r.returncode == 0 or rule not in r.stdout:
         failures.append(f'{name}: expected a {rule} failure, got {r.returncode}: {r.stdout}{r.stderr}')
 for name, edit in ROOTS.items():
-    r = run(BASE, edit)
-    if r.returncode == 0 or '(6)' not in r.stdout:
-        failures.append(f'{name}: expected a (6) failure, got {r.returncode}: {r.stdout}{r.stderr}')
+    rule = edit[3] if len(edit) > 3 else '(6)'
+    r = run(BASE, edit[:3])
+    if r.returncode == 0 or rule not in r.stdout:
+        failures.append(f'{name}: expected a {rule} failure, got {r.returncode}: {r.stdout}{r.stderr}')
 if failures:
     print('\n'.join(failures))
     sys.exit(1)

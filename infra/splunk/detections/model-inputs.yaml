@@ -1,0 +1,26 @@
+# Requests the AI gateway refused at its input checks. AI-8.5.1 and AI-8.5.2, under AISP
+# Section 2 and infra/network/ai-gateway.yaml.
+#
+# The gateway traces each refusal with the principal and the reason, and refuses before
+# any limit counts, so a caller probing the bounds is visible here and nowhere else. A
+# refusal is the expected result for one malformed request. A run of them from one
+# principal is a client fault or a search for what the parser accepts, and the
+# transformer's own refusals arrive as input-rejected security events in the app index.
+detections:
+  - name: AI gateway refusing many malformed requests from one caller
+    description: One principal had at least twenty requests refused at the AI gateway's input checks in fifteen minutes, or refusals for more than one reason. Varying the encoding, nesting, size, or hidden characters is how a caller searches for an input the model's parser mishandles, so the Security Team asks the owning team whether a client change explains it. AI-8.5.2.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" (ResponseCode IN (400, 413, 415))
+      | rex field=TraceRecords "input refused for (?<caller>\S+): (?<reason>[^\"]+)"
+      | eval caller=coalesce(caller, "unparsed"), reason=coalesce(reason, if(ResponseCode=415, "compressed body", "schema or size"))
+      | stats count AS refused dc(reason) AS reasons values(reason) AS why BY caller ApiId
+      | where refused >= 20 OR reasons >= 2
+      | eval pattern="input boundary probing"
+    severity: medium
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [caller, ApiId]
+    drilldown:
+      name: The API's refused requests over the last day
+      search: index=edge Type=ApiManagementGatewayLogs ApiId="$ApiId$" ResponseCode IN (400, 413, 415) earliest=-24h

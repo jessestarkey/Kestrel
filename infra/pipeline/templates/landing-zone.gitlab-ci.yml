@@ -29,7 +29,7 @@
   tags: [landing-zone]
   parallel:
     matrix:
-      - ROOT: [landing-zone/ai-gateway, landing-zone/databases, landing-zone/edge, landing-zone/file-shares, landing-zone/logging, landing-zone/private-dns, landing-zone/recovery-keys, landing-zone/vdi-images]
+      - ROOT: [landing-zone/agent-tools, landing-zone/ai-gateway, landing-zone/databases, landing-zone/edge, landing-zone/file-shares, landing-zone/logging, landing-zone/private-dns, landing-zone/recovery-keys, landing-zone/vdi-images]
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true"
       changes:

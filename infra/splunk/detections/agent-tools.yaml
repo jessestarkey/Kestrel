@@ -1,0 +1,42 @@
+# Blocked and escalated agent tool calls. AI-8.7.1 and AI-8.7.2, under AISP Section 2
+# and infra/agent-tools/contracts.yaml.
+#
+# The planning tool gateway writes one agent tool-call record per directive through the
+# shared logging library, to the app index as kestrel:app, with its disposition: dispatched,
+# blocked, or escalated. Every block goes to the ISSO on duty, since a block means the
+# agent tried an action its task did not authorize, a tool returned something its schema
+# refuses, or the operator declined a traced call. The coding agent's analyzer writes the
+# same records, and its blocks reach the ISSO the same way.
+detections:
+  - name: Agent tool call blocked by its action contract
+    description: The planning tool gateway or the coding agent's analyzer blocked a tool call in the last five minutes, returning the safe default to the model. The ISSO reviews each block with the owning team, since a run of blocks in one session usually means injected instructions are steering the agent. AI-8.7.1.
+    search: >-
+      index=app sourcetype="kestrel:app" class=agent action=tool-call disposition=blocked app IN ("mission-planning-agent", "coding-agent")
+      | stats count AS blocked values(tool) AS tools values(policy_reason) AS reasons BY app agent_session user
+      | eval pattern=if(blocked >= 3, "repeated blocks in one session", "blocked tool call")
+    severity: medium
+    security_domain: threat
+    queue: isso-on-duty
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [agent_session]
+    drilldown:
+      name: The session's tool calls
+      search: index=app sourcetype="kestrel:app" class=agent agent_session="$agent_session$" earliest=-24h
+
+  - name: Agent session escalating calls traced to untrusted content
+    description: The planning tool gateway held at least three directives in one session for the operator because they repeated untrusted text, named identifiers no response had shown, or followed embedded instructions. A session like that is being steered by the content it read, so the ISSO reads the session's records and the Security Team checks the source report or request. AI-8.7.2.
+    search: >-
+      index=app sourcetype="kestrel:app" class=agent action=tool-call disposition=escalated app="mission-planning-agent"
+      | stats count AS escalated values(policy_reason) AS reasons BY agent_session user
+      | where escalated >= 3 OR match(mvjoin(reasons, " "), "embedded instructions")
+      | eval pattern="steered by untrusted content"
+    severity: high
+    security_domain: threat
+    queue: isso-on-duty
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [agent_session]
+    drilldown:
+      name: The session's tool calls
+      search: index=app sourcetype="kestrel:app" class=agent agent_session="$agent_session$" earliest=-24h
