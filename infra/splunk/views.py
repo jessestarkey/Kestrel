@@ -200,6 +200,22 @@ def ai_posture():
     return [{'measure': a.strip(), 'value': b.strip()} for a, b in rows]
 
 
+def detection_coverage():
+    """Each technique in the coverage statement, with what detects it, whether emulation
+    has shown it, and the open gap that holds it. DE-1.1.5, from coverage.yaml."""
+    cov = _y(HERE, '..', 'detection', 'coverage.yaml')
+    gap_of = {t: g for g in cov.get('gaps') or [] if g['status'] == 'open' for t in g['techniques']}
+    frame = lambda t: 'ATLAS' if t.startswith('AML.') else 'ATT&CK for ICS' if t.startswith('T0') else 'ATT&CK'
+    rows = []
+    for t, v in cov['techniques'].items():
+        g = gap_of.get(t) or {}
+        rows.append({'technique': t, 'framework': frame(t), 'status': v['status'], 'basis': v['basis'],
+                     'detections': '; '.join(v.get('by') or []), 'validated_by': v.get('validated_by', ''),
+                     'gap': g.get('id', ''), 'gap_owner': g.get('owner', ''), 'gap_closure': g.get('closure', ''),
+                     'gap_due': str(g.get('due', ''))})
+    return rows
+
+
 def account_hygiene():
     """The dormancy thresholds AMP Section 4 sets, from hygiene.yaml. ID-1.8.3 and ID-1.8.5."""
     d = _y(HERE, '..', 'identity', 'hygiene.yaml')['dormancy']
@@ -302,9 +318,17 @@ def render_views(places):
     files = {}
     rep = '# Scheduled reports, which build records and baselines and raise no finding.\n\n'
     for r in reports():
+        # A report with an alert mails its recipients when it returns any row, sending no
+        # results, so the mail says only that something waits in a restricted view. DE-1.6.2.
+        al = r.get('alert')
+        mail = {} if not al else {
+            'counttype': 'number of events', 'relation': 'greater than', 'quantity': 0,
+            'action.email': 1, 'action.email.to': al['to'], 'action.email.subject': al['subject'],
+            'action.email.message.alert': al['message'], 'action.email.sendresults': 0,
+            'action.email.inline': 0, 'action.email.include.search': 0, 'action.email.include.results_link': 0}
         rep += stanza(f"KESTREL Report - {r['name']}", {
             'description': r['description'], 'search': r['search'].strip(), 'cron_schedule': r['schedule'],
-            'dispatch.earliest_time': r['earliest'], 'dispatch.latest_time': r.get('latest', 'now'), 'enableSched': 1})
+            'dispatch.earliest_time': r['earliest'], 'dispatch.latest_time': r.get('latest', 'now'), 'enableSched': 1, **mail})
     conditions, controls = authorization_posture()
     lookups = {
         'kestrel_data_zones': (['bucket', 'zone', 'vendor', 'admits'], data_zones(places), {}),
@@ -330,6 +354,8 @@ def render_views(places):
         'kestrel_account_hygiene': (['k', 'disable_days', 'remove_days', 'stale_after_hours'], account_hygiene(), {}),
         'kestrel_identity_reconciliations': (['id', 'rule', 'found', 'decision', 'closed'], identity_reconciliations(), {}),
         'kestrel_access_campaigns': (['campaign', 'cadence', 'reviewer', 'run_by', 'first'], access_campaigns(), {}),
+        'kestrel_detection_coverage': (['technique', 'framework', 'status', 'basis', 'detections', 'validated_by', 'gap',
+                                        'gap_owner', 'gap_closure', 'gap_due'], detection_coverage(), {}),
     }
     trans = ''
     for name, (cols, rows, opts) in lookups.items():

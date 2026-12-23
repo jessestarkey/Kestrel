@@ -55,5 +55,7 @@ decisions:
   - { condition: Medium sign-in risk, result: "A fresh certificate sign-in, every time", enforced_by: KESTREL reauthenticate risky sign-ins every time }
   - { condition: "A user rated medium risk by identity threat detection, including during a session", result: "A fresh certificate sign-in, every time", enforced_by: KESTREL reauthenticate medium-risk users every time }
   - { condition: "Device code sign-in, which hands a session to another device", result: Deny, enforced_by: KESTREL block device code sign-in }
-  - { condition: An operator signed in at a station without a badge-in at that site, result: "Alert the Security Team, which investigates at once", enforced_by: Phase 3, with Physical-Logical Access Correlation }
+  # ID-1.10.3. A station checks its sign-ins locally, so these alert rather than deny.
+  - { condition: An operator signed in at a station without a badge-in at that site, result: "Alert the shift lead and the Security Team, which investigates at once", enforced_by: Splunk detection Station sign-in with no badge-in at that site }
+  - { condition: An account signed in at a data center privileged access workstation without a badge-in to the Tier 0 room, result: "Alert the Security Team and a Tier 0 administrator, who treat the account as compromised until settled", enforced_by: Splunk detection Tier 0 workstation sign-in with no badge-in to the Tier 0 room }
   - { condition: Medium sign-in risk on a privileged activation, result: Step up, enforced_by: KESTREL reauthenticate risky sign-ins every time }

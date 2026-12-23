@@ -16,13 +16,15 @@
 # Nothing is demonstrated yet, since emulation starts in Phase 4.
 #
 # The Security Team reviews the list each quarter, and the latest review's counts must
-# match the list. Gaps go to Addressing Detection Gaps (DE-1.1.3) from Phase 3.
+# match the list. Each uncovered technique belongs to one open gap below, which names its
+# owner and how it closes (DE-1.1.3).
 
 review:
   cadence: quarterly
   by: Security Team
   reviews:
     - { date: 2028-12-12, covered: 15, partial: 25, uncovered: 30 }
+    - { date: DATE-PENDING, covered: 15, partial: 28, uncovered: 27 }
 
 techniques:
   # MITRE ATT&CK
@@ -64,12 +66,12 @@ techniques:
   AML.T0015: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over serving records, from Phase 3 }
   AML.T0018.000: { status: partial, by: [Hosted model deployment changed outside the pipeline, Training job differs from its signed definition], basis: asserted }
   AML.T0020: { status: partial, by: [Training corpus held by the poisoning screen, Training snapshot refused with samples held], basis: asserted }
-  AML.T0024: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over logged prompts, from Phase 3 }
-  AML.T0024.002: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over serving records, from Phase 3 }
+  AML.T0024: { status: partial, by: [AI gateway caller exhausting its limits for an hour], basis: asserted }
+  AML.T0024.002: { status: partial, by: [AI gateway caller exhausting its limits for an hour], basis: asserted }
   AML.T0025: { status: partial, by: [Training cluster sent a corpus-sized transfer, Training cluster tried a destination outside its allow-list, Large blob download by one identity], basis: asserted }
   AML.T0036: { status: partial, by: [Bulk read from a data lake zone, Data lake zone reached by a new identity or segment], basis: asserted }
   AML.T0037: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over agent action records, from Phase 3 }
-  AML.T0040: { status: uncovered, by: [], basis: asserted, until: Defender for AI Services once confirmed, and the AI detection rules from Phase 3 }
+  AML.T0040: { status: partial, by: [AI gateway calls from unadmitted principals or a team throttled across principals], basis: asserted }
   AML.T0043: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over serving records, from Phase 3 }
   AML.T0043.004: { status: partial, by: [Training corpus held by the poisoning screen], basis: asserted }
   AML.T0049: { status: partial, by: [Malformed or smuggled requests at the edge, Serious intrusion signature at a KESTREL firewall], basis: asserted }
@@ -98,3 +100,87 @@ techniques:
   AML.T0093: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over logged prompts, from Phase 3 }
   AML.T0094: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over agent action records, from Phase 3 }
   AML.T0126: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over agent action records, from Phase 3 }
+
+# Addressing Detection Gaps. DE-1.1.3, under CMP Section 11.
+#
+# Each gap holds one or more uncovered techniques that close the same way, its owner, and
+# its closure, which is one of:
+#   custom-rule       a Splunk detection the Security Team writes over telemetry KESTREL
+#                     already collects
+#   telemetry-source  a new source in infra/splunk/sources.yaml, then a rule over it
+#   new-product       a native service in native.yaml, held until it can be turned on,
+#                     which lists the gap under closes
+#   acceptance        no closure, accepted as an entry in the program risk register
+#                     (tools/risk/register.yaml) and carried on the POA&M
+# The coverage review opens a gap for each technique it finds uncovered, and the weekly
+# detection review tracks each one to its due date. A gap closes when the techniques it
+# held name what now detects them, and its record stays here with its closing date.
+# check_coverage.py holds every uncovered technique to one open gap, never two or none.
+gaps:
+  - id: GAP-01
+    techniques: [T1552.005]
+    owner: Security Team, with the Platform Team
+    closure: telemetry-source
+    plan: "A pod reaching the instance metadata endpoint never crosses a virtual network flow log. The Platform Team adds the clusters' network policy logs as a source, and the Security Team writes the rule over them."
+    opened: DATE-PENDING
+    due: 2029-09-30
+    status: open
+  - id: GAP-02
+    techniques: [AML.T0056, AML.T0062, AML.T0065, AML.T0068, AML.T0069, AML.T0093]
+    owner: Security Team, with the ML Team
+    closure: custom-rule
+    plan: Behavioral rules over the logged prompts and responses, each mapped to its ATLAS technique, seeded from Agent Threat Rules where a rule matches known attack content.
+    opened: DATE-PENDING
+    due: 2029-09-30
+    status: open
+  - id: GAP-03
+    techniques: [AML.T0051.000, AML.T0051.001, AML.T0054, AML.T0057]
+    owner: Security Team, with the ML Team
+    closure: new-product
+    product: defender-ai
+    plan: "Defender for AI Services raises prompt injection, jailbreak, and data leakage alerts on the foundation model deployment once the inherited control check confirms it works under the modified abuse monitoring approval. The logged prompt rules under GAP-02 back it up."
+    opened: DATE-PENDING
+    due: 2029-12-31
+    status: open
+  - id: GAP-04
+    techniques: [AML.T0037, AML.T0051.002, AML.T0053, AML.T0066, AML.T0067, AML.T0073, AML.T0074, AML.T0080, AML.T0092, AML.T0094, AML.T0126]
+    owner: Security Team, with the ML Team
+    closure: custom-rule
+    plan: Rules over the agent tool-call records the application log library writes, raising a tool call outside the agent's allowed set, a call chain no plan produced, and a write to agent memory or configuration.
+    opened: DATE-PENDING
+    due: 2029-09-30
+    status: open
+  - id: GAP-05
+    techniques: [AML.T0015, AML.T0043, AML.T0077]
+    owner: Security Team, with the ML Team
+    closure: custom-rule
+    plan: Rules over the model serving records, raising inputs the serving guard refused in a burst from one caller and confidence shifts on one model across callers.
+    opened: DATE-PENDING
+    due: 2029-09-30
+    status: open
+  - id: GAP-06
+    techniques: [AML.T0070, AML.T0071]
+    owner: Security Team, with the Data Team
+    closure: custom-rule
+    plan: Rules over the retrieval corpus's object store writes, raising a write by any identity other than the ingestion pipeline and a document added outside its source's schedule.
+    opened: DATE-PENDING
+    due: 2029-09-30
+    status: open
+  - id: GAP-07
+    techniques: [AML.T0024, AML.T0024.002]
+    owner: Security Team, with the ML Team
+    closure: custom-rule
+    plan: The AI gateway's sustained limit exhaustion rule, since bulk extraction through the inference API must exceed a caller's quota for most of an hour.
+    opened: DATE-PENDING
+    due: 2029-09-30
+    status: closed
+    closed: DATE-PENDING
+  - id: GAP-08
+    techniques: [AML.T0040]
+    owner: Security Team, with the ML Team
+    closure: custom-rule
+    plan: "The AI gateway's rule for calls from principals it does not admit, which raises inference access by any identity the model's access list leaves out."
+    opened: DATE-PENDING
+    due: 2029-09-30
+    status: closed
+    closed: DATE-PENDING

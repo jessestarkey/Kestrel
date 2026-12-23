@@ -1,0 +1,116 @@
+# User and entity behavior analytics for insider threat detection. DE-1.6.1 to DE-1.6.3,
+# under CMP Section 11 and IRP Section 2.
+#
+# Every person account and every non-person entity is profiled against its own history
+# and its peers', and scored each day on how far its live behavior strays from that
+# profile. Splunk Enterprise Security on premises runs the profiling as scheduled reports
+# (infra/splunk/reports/behavior.yaml), since each is a search over the Common Information
+# Model's Authentication data and the data lake's audit records. A person's score is
+# personnel-sensitive, so it raises no Enterprise Security finding that every analyst
+# would see. It is shown only in the restricted behavior view, and an alert tells the
+# reviewers that a score is waiting without naming anyone. A non-person entity's score is
+# a compromise signal rather than a personnel matter, so it raises an ordinary finding.
+# check_behavior.py holds this file to the reports, the detection, the view, the
+# delivery records, and CMP Section 11.
+#
+# NOTIONAL: KESTREL is fictional. The weights, tiers, and decay are starting values,
+# tuned in the weekly detection review once 30 days of scores exist.
+
+# DE-1.6.1. Who decided the monitored population, retention, and visibility, and the
+# record of each decision. Profiling starts only once all three have approved.
+approval:
+  approved_by:
+    - { party: the PSO, record: evidence/DE-1.6.1/delivery-pso-monitoring-scope.md }
+    - { party: program counsel, record: evidence/DE-1.6.1/delivery-pso-monitoring-scope.md }
+    - { party: the privacy officer, record: evidence/DE-1.6.1/delivery-pso-monitoring-scope.md }
+  profiling: approved
+
+# DE-1.6.1. The monitored population. person covers every account the directory report
+# writes, by the category it gives each, so analysts, administrators, data scientists,
+# developers, and partner accounts are all in scope without a list to fall behind.
+# non_person covers every entity render.py writes into the identity lookup from the
+# workload and service account registers: pipeline, workload, and agent identities.
+population:
+  person: { categories: [person, tier0, tier1], lookup: kestrel_es_directory_identities.csv }
+  non_person: { categories: [non_person], lookup: kestrel_es_identities }
+  # Break-glass accounts are watched on every use by Emergency Access instead, so a
+  # profile would only learn that they are never used.
+  left_out: { categories: [break_glass], watched_by: Emergency Access }
+  # The DMP's Section 3 scope applies here too. These are never monitored.
+  never: [personal accounts, devices KESTREL does not own, the content of a person's communications]
+
+# DE-1.6.1. The profile. Each principal's daily features are kept for window_days, which
+# spans a quarterly cycle and its close, so a quarter's end is part of normal behavior.
+# A principal with fewer than min_history_days is scored against its peers only.
+profile:
+  window_days: 120
+  min_history_days: 30
+  features:
+    volume: Successful authentications per day
+    scope: The distinct destinations it reached
+    source: The distinct sources it came from
+    timing: The first and last hour of the day it was active
+    peers: Its volume against the average of its peer group, the team and category the identity lookup gives it
+  daily: kestrel_behavior_daily.csv
+  baselines: kestrel_behavior_baselines.csv
+
+# DE-1.6.2. The score. Each signal adds its weight to the day's score once. The running
+# score is yesterday's times decay plus today's, so small deviations accumulate over a
+# few days and fade after a quiet week.
+scoring:
+  scores: kestrel_behavior_scores.csv
+  decay: 0.7
+  signals:
+    - { id: volume, weight: 20, what: Volume above its own average by more than three standard deviations }
+    - { id: scope, weight: 20, what: Three or more destinations it never reached in the window }
+    - { id: source, weight: 15, what: A source it never came from in the window }
+    - { id: timing, weight: 10, what: Activity before its usual first hour or after its usual last hour }
+    - { id: peers, weight: 15, what: Volume above five times its peer group's average }
+    - { id: refused, weight: 20, what: A data lake zone refused its read, which means a reach into another team's or vendor's data }
+  # The escalation tiers, each a running score at or above its value.
+  tiers:
+    - { id: review, at: 40, means: Shown in the behavior view, and read in the Security Team lead's daily review }
+    - { id: investigate, at: 70, means: The Security Team investigates. For a person, the reviewers are alerted. For a non-person entity, a finding is raised }
+    - { id: refer, at: 100, means: For a person, the Security Team lead refers the case to the PSO under the investigation workflow }
+
+# Who sees a person's score, and how the reviewers learn one is waiting.
+visibility:
+  reviewers: [Security Team lead, ISSM Marcus Oyelaran, the PSO]
+  role: kestrel_insider_risk
+  view: kestrel_behavior_analytics
+  # The alert carries no name, score, or result, so the mail itself discloses nothing.
+  alert_to: kestrel-insider-review@kestrel.mil
+  retention_days: 365
+  npe_detection: Non-person entity behavior past its investigation threshold
+
+# DE-1.6.3. The indicator classes the correlation reads, each from the record that holds
+# it. The Data focus area's insider risk scoring contributes its two record-based
+# indicators, DLP decisions and refused zone reads, since its volume and timing
+# indicators are already in this score. The PSO's own indicators, such as personnel
+# security reports, never enter KESTREL, and the PSO correlates them in its own program.
+correlation:
+  report: Insider threat indicator correlation
+  cases: kestrel_insider_cases.csv
+  window_days: 30
+  # A person becomes a case when their tier is at least this one and at least min_classes
+  # classes, the behavior score among them, show in the window.
+  from_tier: review
+  min_classes: 2
+  classes:
+    - { id: behavior, from: kestrel_behavior_scores.csv }
+    - { id: data, from: 'sourcetype="kestrel:dlp:decision"', also: 'RSLT!="SUCS"' }
+    - { id: compromise, from: Account shows two or more compromise indications }
+    - { id: presence, from: Station sign-in with no badge-in at that site }
+    - { id: presence, from: Tier 0 workstation sign-in with no badge-in to the Tier 0 room }
+
+# DE-1.6.3. The investigation workflow. Each case runs through these steps in order, with
+# the participants each names.
+investigation:
+  referral_request: Insider Threat Referral
+  steps:
+    - { step: triage, who: Security Team lead, within: 1 business day, does: Reads the case in the behavior view and the records behind it, and closes it as explained or refers it }
+    - { step: refer, who: Security Team lead, within: 1 business day, does: Opens an Insider Threat Referral request naming the account, the tier, the classes, and the window, with no record content }
+    - { step: hub, who: "the PSO, program counsel, the privacy officer, and the ISSM", within: 5 business days, does: The PSO convenes the insider threat hub, which asks the Security Team for the records it needs }
+    - { step: decide, who: the PSO, within: as the case requires, does: "Closes the case, takes personnel action under its own authority, or hands a security incident to the ISSM" }
+    - { step: incident, who: ISSM Marcus Oyelaran, within: on handoff, does: Declares the incident under IRP Section 2 and runs it under the IRP }
+  record: evidence/DE-1.6.3/delivery-pso-referral-intake.md

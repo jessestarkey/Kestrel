@@ -1,0 +1,46 @@
+# The detection coverage view. DE-1.1.5, the Detection focus area's Visualize instance,
+# under CMP Section 11.
+#
+# It renders the standing statement of coverage (infra/detection/coverage.yaml) against
+# MITRE ATT&CK, ATT&CK for ICS, and MITRE ATLAS, through the kestrel_detection_coverage
+# lookup render.py builds from that file, so the view and the statement cannot differ.
+# Each technique shows what detects it, whether its coverage is asserted or demonstrated,
+# the emulation record that demonstrated it, and the open gap that holds it. A technique
+# moves to demonstrated only when Adversary Emulation and Detection Validation files a
+# record, so the view never shows coverage nothing has executed against. The Security
+# Team opens it at each quarterly coverage review and the weekly detection review, and
+# the CSSP's readers see the same view.
+id: kestrel_detection_coverage
+label: KESTREL Detection Coverage
+description: Detection coverage by framework and status, each technique with its detections and basis, the techniques demonstrated by emulation, and the open detection gaps with their owners and due dates. DE-1.1.5.
+rows:
+  - - title: Techniques by framework and coverage
+      viz: chart
+      chart: bar
+      search: |
+        | inputlookup kestrel_detection_coverage
+        | chart count OVER framework BY status
+    - title: Techniques demonstrated by emulation
+      viz: single
+      search: |
+        | inputlookup kestrel_detection_coverage where basis="demonstrated"
+        | stats count AS demonstrated
+    - title: Open detection gaps past their due date
+      viz: single
+      search: |
+        | inputlookup kestrel_detection_coverage where gap!=""
+        | where strptime(gap_due, "%Y-%m-%d") < now()
+        | stats dc(gap) AS gaps_past_due
+  - - title: Every technique, with what detects it and how that is known
+      viz: table
+      search: |
+        | inputlookup kestrel_detection_coverage
+        | eval order=case(status=="uncovered", 1, status=="partial", 2, true(), 3)
+        | sort order framework technique
+        | table framework technique status detections basis validated_by gap
+  - - title: Open detection gaps by owner and closure
+      viz: table
+      search: |
+        | inputlookup kestrel_detection_coverage where gap!=""
+        | stats values(technique) AS techniques dc(technique) AS count BY gap gap_owner gap_closure gap_due
+        | sort gap_due gap

@@ -1,0 +1,109 @@
+# User and entity behavior analytics. DE-1.6.1 to DE-1.6.3, under CMP Section 11 and
+# infra/detection/behavior.yaml.
+#
+# Five reports run each night in order. The first records each principal's features for
+# the day before, the second rebuilds every principal's profile from the window, and the
+# third scores the day against the profile and carries the decayed running score. The
+# fourth alerts the reviewers when a person reaches the investigation tier, and the fifth
+# correlates the scores with the other indicator classes into cases. A principal is
+# named by its account name, lowercased, with any domain prefix or suffix removed, so a
+# user principal name and a down-level name count as one. check_behavior.py confirms the
+# searches use the register's window, weights, decay, tiers, and classes.
+reports:
+  - name: Behavior features by principal
+    description: Records each principal's successful authentications, distinct destinations and sources, first and last active hour, and refused data lake reads for the day before, and keeps 120 days of them. DE-1.6.1.
+    search: >-
+      | tstats summariesonly=true count FROM datamodel=Authentication.Authentication WHERE Authentication.action="success" BY Authentication.user, Authentication.dest, Authentication.src, _time span=1h
+      | rename "Authentication.*" AS *
+      | eval principal=lower(mvindex(split(replace(user, "^.*\\\\", ""), "@"), 0)), hour=tonumber(strftime(_time, "%H"))
+      | stats sum(count) AS events dc(dest) AS dests dc(src) AS srcs values(dest) AS dest_list values(src) AS src_list min(hour) AS first_hour max(hour) AS last_hour BY principal
+      | append [search index=storage RSLT!="SUCS" | lookup kestrel_data_zones bucket AS S3BK OUTPUT zone | where isnotnull(zone) | eval principal=lower(mvindex(split(replace(SUSR, "^.*\\\\", ""), "@"), 0)) | stats count AS refused BY principal]
+      | stats values(*) AS * BY principal
+      | fillnull value=0 events dests srcs refused
+      | eval day=strftime(relative_time(now(), "-1d@d"), "%Y-%m-%d"), dest_list=mvjoin(dest_list, " "), src_list=mvjoin(src_list, " ")
+      | append [| inputlookup kestrel_behavior_daily.csv]
+      | where strptime(day, "%Y-%m-%d") >= relative_time(now(), "-120d@d")
+      | dedup principal day
+      | table principal day events dests srcs dest_list src_list first_hour last_hour refused
+      | outputlookup kestrel_behavior_daily.csv
+    schedule: "20 0 * * *"
+    earliest: -1d@d
+    latest: "@d"
+
+  - name: Behavior profiles by principal
+    description: Rebuilds each principal's profile from its recorded days before yesterday, with its average and spread of volume, the destinations and sources it reached, its usual first and last hour, and its peer group's average volume. DE-1.6.1.
+    search: >-
+      | inputlookup kestrel_behavior_daily.csv
+      | where day!=strftime(relative_time(now(), "-1d@d"), "%Y-%m-%d")
+      | makemv delim=" " dest_list
+      | makemv delim=" " src_list
+      | stats avg(events) AS avg_events stdev(events) AS sd_events dc(day) AS days_seen values(dest_list) AS known_dests values(src_list) AS known_srcs perc5(first_hour) AS usual_first perc95(last_hour) AS usual_last BY principal
+      | lookup kestrel_es_directory_identities.csv nick AS principal OUTPUT bunit AS team category
+      | lookup kestrel_es_identities nick AS principal OUTPUTNEW bunit AS team category
+      | eval category=coalesce(category, "unknown"), peer_group=coalesce(team, "none")."|".category, known_dests=mvjoin(known_dests, " "), known_srcs=mvjoin(known_srcs, " ")
+      | eventstats avg(avg_events) AS peer_events BY peer_group
+      | table principal category team peer_group avg_events sd_events peer_events days_seen known_dests known_srcs usual_first usual_last
+      | outputlookup kestrel_behavior_baselines.csv
+    schedule: "50 0 * * *"
+    earliest: -1m
+
+  - name: Behavior scores by principal
+    description: Scores each principal's day against its profile, adds the day's signals to the running score after decaying it, and sets the principal's tier. A principal with under 30 days of history is scored against its peers only. DE-1.6.2.
+    search: >-
+      | inputlookup kestrel_behavior_daily.csv
+      | where day=strftime(relative_time(now(), "-1d@d"), "%Y-%m-%d")
+      | lookup kestrel_behavior_baselines.csv principal OUTPUT category team peer_events avg_events sd_events days_seen known_dests known_srcs usual_first usual_last
+      | makemv delim=" " dest_list
+      | makemv delim=" " src_list
+      | eval new_dests=mvcount(mvmap(dest_list, if(like(" ".known_dests." ", "% ".dest_list." %"), null(), dest_list))), new_srcs=mvcount(mvmap(src_list, if(like(" ".known_srcs." ", "% ".src_list." %"), null(), src_list)))
+      | fillnull value=0 new_dests new_srcs days_seen refused peer_events
+      | eval own=if(days_seen >= 30, 1, 0)
+      | eval s_volume=if(own=1 AND events > avg_events + 3 * sd_events, 20, 0), s_scope=if(own=1 AND new_dests >= 3, 20, 0), s_source=if(own=1 AND new_srcs >= 1, 15, 0), s_timing=if(own=1 AND (first_hour < usual_first OR last_hour > usual_last), 10, 0), s_peers=if(peer_events > 0 AND events > 5 * peer_events, 15, 0), s_refused=if(refused > 0, 20, 0)
+      | eval daily=s_volume + s_scope + s_source + s_timing + s_peers + s_refused
+      | lookup kestrel_behavior_scores.csv principal OUTPUT score AS prior
+      | eval score=round(coalesce(prior, 0) * 0.7 + daily, 1)
+      | append [| inputlookup kestrel_behavior_scores.csv | eval score=round(score * 0.7, 1), daily=0, day=strftime(relative_time(now(), "-1d@d"), "%Y-%m-%d")]
+      | dedup principal
+      | where score >= 1
+      | eval category=coalesce(category, "unknown"), tier=case(score >= 100, "refer", score >= 70, "investigate", score >= 40, "review", true(), "none")
+      | table principal category team day daily score tier s_volume s_scope s_source s_timing s_peers s_refused
+      | outputlookup kestrel_behavior_scores.csv
+    schedule: "20 1 * * *"
+    earliest: -1m
+
+  - name: Person behavior scores at the investigation tier
+    description: Mails the reviewers when any person's running score is at the investigation tier or above. The mail names no one and carries no score, so the reviewers open the restricted behavior view to read it. DE-1.6.2.
+    search: >-
+      | inputlookup kestrel_behavior_scores.csv
+      | search category!="non_person" tier IN ("investigate", "refer")
+      | stats count AS people
+      | where people > 0
+    schedule: "40 1 * * *"
+    earliest: -1m
+    alert:
+      to: kestrel-insider-review@kestrel.mil
+      subject: KESTREL behavior scores are waiting for review
+      message: One or more behavior scores reached the investigation tier. Open the KESTREL Behavior Analytics view to read them.
+
+  - name: Insider threat indicator correlation
+    description: Joins each person's behavior tier with the other indicator classes over 30 days, namely DLP decisions and refused data lake reads, account compromise findings, and badge mismatch findings, and records a case for each person at the review tier or above with two or more classes. DE-1.6.3.
+    search: >-
+      | inputlookup kestrel_behavior_scores.csv
+      | search category!="non_person" tier IN ("review", "investigate", "refer")
+      | eval class="behavior"
+      | fields principal class tier score
+      | append [search index=storage sourcetype="kestrel:dlp:decision" action IN ("warn", "block") | eval principal=lower(mvindex(split(replace(actor, "^.*\\\\", ""), "@"), 0)), class="data" | fields principal class]
+      | append [search index=storage RSLT!="SUCS" | lookup kestrel_data_zones bucket AS S3BK OUTPUT zone | where isnotnull(zone) | eval principal=lower(mvindex(split(replace(SUSR, "^.*\\\\", ""), "@"), 0)), class="data" | fields principal class]
+      | append [search `notable` search_name="KESTREL - Account shows two or more compromise indications" | eval principal=lower(mvindex(split(replace(user, "^.*\\\\", ""), "@"), 0)), class="compromise" | fields principal class]
+      | append [search `notable` search_name IN ("KESTREL - Station sign-in with no badge-in at that site", "KESTREL - Tier 0 workstation sign-in with no badge-in to the Tier 0 room") | eval principal=lower(mvindex(split(replace(user, "^.*\\\\", ""), "@"), 0)), class="presence" | fields principal class]
+      | stats dc(class) AS classes values(class) AS indicator_classes max(score) AS score values(tier) AS tier BY principal
+      | where isnotnull(score) AND classes >= 2
+      | eval opened=strftime(now(), "%Y-%m-%d")
+      | table principal tier score classes indicator_classes opened
+      | outputlookup kestrel_insider_cases.csv
+    schedule: "0 2 * * *"
+    earliest: -30d@d
+    alert:
+      to: kestrel-insider-review@kestrel.mil
+      subject: KESTREL insider threat cases are waiting for triage
+      message: One or more insider threat cases are open. Open the KESTREL Behavior Analytics view to triage them within one business day.

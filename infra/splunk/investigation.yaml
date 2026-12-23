@@ -100,7 +100,7 @@ query_sets:
 # The workbench macros, used by the dashboard for any entity.
 timeline:
   name: Every record naming the entity, on one UTC clock, from every searchable index
-  search: index IN (azure, wineventlog, os, network, pam, hsm, storage, k8s, backup, app, edge, pan, corelight, dns, alerts) "$entity$" | eval utc=strftime(_time, "%Y-%m-%dT%H:%M:%S.%3QZ") | sort 0 _time | table utc index sourcetype host user src dest action signature
+  search: index IN (azure, wineventlog, os, network, pam, hsm, storage, k8s, backup, app, edge, pan, corelight, dns, alerts, pacs) "$entity$" | eval utc=strftime(_time, "%Y-%m-%dT%H:%M:%S.%3QZ") | sort 0 _time | table utc index sourcetype host user src dest action signature
 relationships:
   name: What the entity reached, and what reached it, by kind
   search: index IN (azure, wineventlog, os, pam, k8s, pan, corelight, storage) "$entity$" | eval peer=coalesce(dest, object, host, src) | where peer!="$entity$" | stats count earliest(_time) AS first latest(_time) AS last values(index) AS seen_in BY peer | sort - count
