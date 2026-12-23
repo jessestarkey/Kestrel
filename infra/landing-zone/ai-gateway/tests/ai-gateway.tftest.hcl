@@ -90,3 +90,42 @@ run "logs_carry_the_caller_and_never_a_body" {
     error_message = "Every call is logged with its principal, and no prompt body is logged."
   }
 }
+
+run "every_model_and_use_case_has_a_kill_switch_created_off" {
+  command = plan
+
+  assert {
+    condition     = length(azurerm_api_management_named_value.switch) == 10 && alltrue([for s in azurerm_api_management_named_value.switch : s.value == "off"])
+    error_message = "Each of the three model APIs and seven admitted principals has a kill switch, created off."
+  }
+  assert {
+    condition     = toset(keys(azurerm_api_management_named_value.containment)) == toset(["contain-planning-agent", "contain-coding-agent"]) && alltrue([for c in azurerm_api_management_named_value.containment : c.value == "none"])
+    error_message = "Each agent has a containment level, created at none."
+  }
+}
+
+run "a_switched_off_model_answers_with_its_safe_mode" {
+  command = plan
+
+  assert {
+    condition     = alltrue([for k, p in azurerm_api_management_api_policy.model : strcontains(p.xml_content, "{{kill-${k}}}") && strcontains(p.xml_content, "{{kill-planning-agent}}") && strcontains(p.xml_content, "set-status code=\"503\"") && strcontains(p.xml_content, "X-Kestrel-Safe-Mode")])
+    error_message = "Every model API reads its own switch and each use case's, and answers a switched-off call with 503 and the safe mode header."
+  }
+  assert {
+    condition     = alltrue([for k, p in azurerm_api_management_api_policy.model : strcontains(p.xml_content, "ai-faults-${k}") && strcontains(p.xml_content, "&gt;= 20")])
+    error_message = "Each API trips into safe mode on its own after twenty backend faults."
+  }
+}
+
+run "a_contained_agent_is_slowed_held_to_drafting_or_refused" {
+  command = plan
+
+  assert {
+    condition     = strcontains(azurerm_api_management_api_policy.model["ai-foundation-chat"].xml_content, "{{contain-coding-agent}}") && strcontains(azurerm_api_management_api_policy.model["ai-foundation-chat"].xml_content, "read-only") && strcontains(azurerm_api_management_api_policy.model["ai-foundation-chat"].xml_content, "[&quot;tools&quot;]") && strcontains(azurerm_api_management_api_policy.model["ai-foundation-chat"].xml_content, "suspended")
+    error_message = "The chat API reads each agent's containment level, refuses tool calls at read-only, and refuses everything when suspended."
+  }
+  assert {
+    condition     = strcontains(azurerm_api_management_api_policy.model["ai-foundation-chat"].xml_content, "rate-limit-by-key calls=\"10\"")
+    error_message = "A rate-limited agent gets ten calls a minute."
+  }
+}

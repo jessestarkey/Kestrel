@@ -1,4 +1,4 @@
-"""Check KESTREL's incident reporting register. RS-1.6.1 to RS-1.6.3, under IRP Section 3.
+"""Check KESTREL's incident reporting register. RS-1.6.1 to RS-1.6.4, under IRP Section 3.
 
 The rules:
   (1) Obligations. The register holds one entry for each row of IRP Section 3's table, with
@@ -15,6 +15,14 @@ The rules:
   (5) Vendor coordination. The steps reach closure verification and the supplier register,
       the record carries a committed patch date, and every record names a known supplier
       and an incident record.
+  (6) Sharing. Incident context is shared only on stated criteria, after the ISSM's
+      release determination recorded on the incident record. The handling rules mark
+      everything CUI, strip personal information and partner data, and never carry
+      anything classified. Every party the SIP names for this outcome is a partner, each
+      with a direction, a channel, what it shares and receives, flows the System
+      Description holds, agreements and deliveries that exist, and, for a source of
+      indicators, its threat intelligence source. No ISAC is joined here, and IRP
+      Section 3 describes the sharing.
 
 Run from the repository root:
     python infra/response/check_reporting.py [reporting] [irp]
@@ -39,6 +47,11 @@ def y(*p):
 AGR = y('tools', 'interconnections', 'agreements.yaml')['agreements']
 CL = y('tools', 'contracts', 'clauses.yaml')['clauses']
 SUP = y('tools', 'suppliers', 'suppliers.yaml')['suppliers']
+TI = {s['id'] for s in y('tools', 'risk', 'threat-intel.yaml')['sources']}
+FLOWS = set(re.findall(r'^\| (F\d+) \|', open(os.path.join(ROOT, 'docs', '01-system-description.md'), encoding='utf-8').read(), re.M))
+# The outside parties the SIP names for Incident Reporting and External Communications, by
+# the partner each becomes.
+PARTIES = {'cssp', 'dod-intelligence', 'dc3-dibcs', 'partner-nations', 'privacy-office'}
 errors = []
 
 sec3 = re.search(r'^## 3\. .*?(?=^## |\Z)', IRP, re.S | re.M)
@@ -117,8 +130,52 @@ for rec in vc.get('records') or []:
     if not rec.get('commitment_date'):
         errors.append(f"vendor coordination: the record for {rec.get('supplier')} has no committed date")
 
+# (6) Sharing.
+sh = R.get('sharing') or {}
+if not sh.get('criteria'):
+    errors.append('sharing: states no criteria for sharing during an incident')
+rel = sh.get('release') or {}
+if rel.get('determined_by') != 'The ISSM' or 'before anything leaves' not in str(rel.get('recorded_on')):
+    errors.append("sharing: the ISSM's release determination is recorded on the incident record before anything leaves")
+hd = sh.get('handling') or {}
+if hd.get('marking') != 'CUI' or not str(hd.get('never')).startswith('Anything classified'):
+    errors.append('sharing: everything shared is marked CUI, and nothing classified is ever shared')
+for s in ('Personal information', 'Partner nation data', 'KESTREL host and account names'):
+    if s not in (hd.get('strip') or []):
+        errors.append(f'sharing: the handling rules must strip {s.lower()}')
+seen = set()
+for p in sh.get('partners') or []:
+    pid = p.get('id', '?')
+    if pid in seen:
+        errors.append(f'sharing: two partners share the id {pid}')
+    seen.add(pid)
+    if p.get('direction') not in ('outbound', 'inbound', 'both'):
+        errors.append(f'sharing {pid}: direction is outbound, inbound, or both')
+    for f in ('name', 'when', 'channel', 'shares', 'receives'):
+        if not p.get(f):
+            errors.append(f'sharing {pid}: names no {f}')
+    for f in p.get('flows') or []:
+        if f not in FLOWS:
+            errors.append(f"sharing {pid}: flow {f} is not in the System Description's flow table")
+    for a in p.get('agreements') or []:
+        if a not in AGR:
+            errors.append(f'sharing {pid}: agreement {a} is not in the interconnection register')
+    if p.get('threat_intel_source') and p['threat_intel_source'] not in TI:
+        errors.append(f"sharing {pid}: names the threat intelligence source {p['threat_intel_source']}, which threat-intel.yaml lacks")
+    if pid in ('cssp', 'dod-intelligence', 'dc3-dibcs') and not p.get('threat_intel_source'):
+        errors.append(f'sharing {pid}: sends indicators, so it names the threat intelligence source that vets them')
+    if p.get('delivery') and not os.path.exists(os.path.join(ROOT, p['delivery'])):
+        errors.append(f"sharing {pid}: its delivery record {p['delivery']} is missing")
+for pid in sorted(PARTIES - seen):
+    errors.append(f'sharing: the SIP names {pid} as a party, and no partner entry holds it')
+if sh.get('isac') != 'none':
+    errors.append('sharing: no ISAC is joined until Inter-Org/ISAC Indicator Sharing Participation decides membership')
+para = re.search(r'^\*\*Sharing during an active incident\.\*\* \*Traces to RS-1\.6\.4\.\*.*$', sec3, re.M)
+if not para or 'release determination' not in para.group(0):
+    errors.append("IRP Section 3 must describe sharing during an active incident and the ISSM's release determination")
+
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
 print(f'{len(obl)} reporting obligations match IRP Section 3, {len(aud)} disclosure audiences, '
-      f"and {len(vc.get('records') or [])} vendor coordination records")
+      f"{len(vc.get('records') or [])} vendor coordination records, and {len(seen)} correlation partners")

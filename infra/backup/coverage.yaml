@@ -37,15 +37,18 @@ documentation: Each system's runbook is a Confluence page, backed up with the do
 review:
   cycle: Periodic (Annual)
   owner: Platform Team
-  version: "2.0"
+  version: "2.1"
   reviewed: 2028-09-10
+  # Version 2.1 put the ground segment's configuration in place under the OT/legacy
+  # workstream (RC-1.4). A revision is not a review, so the review date stands.
+  revised: DATE-PENDING
   next_due: 2029-09-30
   triggers:
     - A system is added to or retired from the baseline
     - A system's recovery tier changes
     - A recovery objective's recovery point is revised in the business impact analysis
     - A system moves between workstreams, or a strategy gap opens or closes
-  fingerprint: 658f31ba2ebdf0ed
+  fingerprint: 27f8313b47c0d714
 
 # The three execution workstreams, and what each can protect. RC-1.1.2. Every system
 # names one, or rebuilt where the source repository is its only copy. An asset no
@@ -59,7 +62,7 @@ workstreams:
     protects: Services with a native backup or export of their own, or a purpose-written custom job, staged under exports.yaml or held by the service's own retention setting
   ot-legacy:
     activities: [RC-1.4]
-    protects: Ground segment and OT configuration and firmware, exported by the manufacturer's tools, which the OT backup workstream builds when the fleet integrates in Phase 3
+    protects: Ground segment and OT configuration and firmware, exported by the manufacturers' tools under ot-captures.yaml (RC-1.4)
   rebuilt:
     activities: [RC-1.1]
     protects: Configuration only, rebuilt from the source repository, which the 4h policy protects
@@ -263,12 +266,13 @@ systems:
     segment: Fleet operating sites
     recovery_objective: 4h
     why_objective: Flight control depends on it, and flying carries on through its fallback while it is restored.
-    mechanism: The manufacturer's configuration export, taken on every configuration change and copied into Veeam at the data center
+    mechanism: Each manufacturer's offline export of station configuration, launch and recovery logic, aircraft firmware records, and terminal configuration, taken at every change in a maintenance window under ot-captures.yaml and copied into Veeam at the data center
     frequency: continuous
     full: daily
     retention: Every fielded configuration for the life of the aircraft
-    status: planned
+    status: in-place
     workstream: ot-legacy
+    verify: { file: infra/backup/jobs.yaml, has: ['id: dc-ot-captures'] }
 
   # One-day objective. Losing these stops analysis, the data lake, partner access, or monitoring.
   - name: Mission data lake

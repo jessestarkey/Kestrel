@@ -1,1 +1,4 @@
 id,source,source_ref,target_kind,target,owner,opened,due,status,closed
+IMP-001,exercise,FX-2029-1,irp-section,5,Security Team (ISSM),DATE-PENDING,2029-08-31,open,
+IMP-002,exercise,FX-2029-1,detection,Pages not reaching the paging service,Security Team,DATE-PENDING,2029-08-31,open,
+IMP-003,exercise,FX-2029-1,procedure,Contingency-Plan,Fleet Operations,DATE-PENDING,2029-08-31,open,

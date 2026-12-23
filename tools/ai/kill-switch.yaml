@@ -1,0 +1,136 @@
+# The rollback and kill-switch register. AI-8.14.1 to AI-8.14.3, under AISP Section 7.
+#
+# Three mechanisms, each the owning team's to operate:
+#   rollback     returns a first-party model's endpoint in ML Prod to its previous
+#                certified version, which stays warm beside the current one
+#   switches     the AI gateway's kill switches, which take a model API or a use case out
+#                of the inference path and answer with its safe mode
+#   containment  the graduated levels an agent steps through before it is stopped
+# The Security Team and the CSSP never flip these. They act only through the containment
+# playbook that suspends a workload or AI agent identity (PB-AR-07), which stops the same
+# traffic at its token. The AI gateway root (infra/landing-zone/ai-gateway) builds a named
+# value for every switch and every agent from this file, and ignores later changes to each
+# value, so a flipped switch is never reset by the next apply. A gateway rebuilt from code
+# starts every switch off, so a rebuild during an incident reapplies the switches the
+# incident record lists. check_kill_switch.py holds
+# this file to the gateway register, the application and use case inventories, the
+# playbooks, and the AISP.
+#
+# NOTIONAL: KESTREL is fictional. The times and thresholds are invented planning figures.
+
+# AI-8.14.1. Rollback.
+rollback:
+  platform: KServe in ML Prod
+  # Each first-party model serves as a blue-green pair of InferenceServices, named
+  # <model>-blue and <model>-green. The Istio VirtualService in front of them sends all
+  # traffic to the current version, and the prior certified version stays loaded at one
+  # replica, so a rollback moves the weight and loads nothing.
+  pair: blue-green
+  warm_replicas: 1
+  # The operator action, and who may take it. rollback.py builds the weight change from
+  # the inventory, so no pipeline runs and no image is built.
+  tool: tools/ai/rollback.py
+  operator: KESTREL ML Cluster Administrators
+  # Minutes from the operator's decision to all traffic on the prior version, set from
+  # the model's mission criticality in the application inventory.
+  recovery_minutes:
+    mission-critical: 5
+    mission-essential: 10
+    mission-support: 30
+    administrative: 60
+  # A rollback restores the whole serving configuration certified with the prior version,
+  # never only its weights.
+  restores: [artifact, serving_config]
+  # A target must be a certified version for the cloud environment in the inventory, and
+  # still carry kestrel.certified in Artifactory. A withdrawn version lost that property
+  # under the model-withdraw action, so it can never be reloaded.
+  target_rules: [certified for the cloud environment, older than the current version, still kestrel.certified in the registry]
+  # Vendor-hosted models have no KESTREL rollback. Their deployment pins one model version
+  # (infra/pipeline/model-integrity.yaml), so the gateway kill switch is their stop.
+  hosted: The gateway kill switch, since the vendor deployment's pinned version is the only one KESTREL serves
+  # Each aircraft keeps its prior certified edge model.
+  edge:
+    keeps: The prior certified onboard model, stored beside the current one on each aircraft
+    revert_action: edge-model-revert
+    detection_off: The ground control station's detection switch, which the operator turns off to fly with onboard detection disabled
+    operated_by: Fleet Operations
+
+# AI-8.14.2. Kill switches, as named values in the AI gateway. A switch reads off or on.
+switches:
+  # One per model API, operated by the team that serves the model.
+  apis:
+    ai-foundation-chat:
+      owner: ML
+      safe_mode: refusal
+      fallback: Every use case on the model returns to its manual procedure, such as analysts reading reports and planners drafting plans by hand
+    ai-embedding:
+      owner: ML
+      safe_mode: refusal
+      fallback: Report search answers from the report index's keyword search, without the assistant
+    ai-detection-inference:
+      owner: ML
+      safe_mode: refusal
+      fallback: Analysts review incoming imagery by hand, as the cloud detection use case's manual procedure states
+  # One per gateway principal, so the owning team stops one use case without touching the
+  # others that share its model.
+  principals:
+    llm-assistant: { owner: Mission Team 1 }
+    report-index: { owner: Mission Team 1 }
+    planning-agent: { owner: Mission Team 2 }
+    coding-agent: { owner: Platform }
+    alert-triage: { owner: Security }
+    analyst-portal: { owner: ML }
+    detection-ingest: { owner: ML }
+  # The safe mode answers every call with status 503 and the header below, so the caller
+  # shows its user the model is off rather than retrying.
+  safe_mode_status: 503
+  safe_mode_header: X-Kestrel-Safe-Mode
+  # The automated path. The gateway trips an API into safe mode on its own when its model
+  # fails: backend errors counted in the gateway's internal cache. The trip holds for its
+  # period, then the gateway admits calls again, and a trip that recurs pages the owner.
+  automatic:
+    backend_errors: 20
+    window_seconds: 60
+    hold_seconds: 300
+  # Monitoring conditions that trip a switch through kill_switch.py once their monitors
+  # exist. Each names the activity that builds the monitor.
+  monitor_triggers:
+    - { condition: A model's drift alert at its critical threshold, monitor: AI-9.1.1 }
+    - { condition: A canary prompt answered against its expected policy, monitor: AI-9.5.1 }
+  # The manual path, which an accountable operator runs without engineering help.
+  manual:
+    tool: tools/ai/kill_switch.py
+    # The owning team's operator activates the role through PIM, so each flip is a named
+    # person's, with the reason on the activation.
+    reinstate: The owning team reinstates a switch only after the cause is found, and records the cause and the reinstatement on the incident or change record
+
+# AI-8.14.3. Graduated containment, one named value per agent principal.
+containment:
+  agents: [planning-agent, coding-agent]
+  # In order. The owning team steps an agent up one level at a time, and may skip a level
+  # when a signal is severe. Prefer the smallest level that stops the behavior.
+  levels:
+    - { level: none, gateway: Normal service }
+    - { level: warn, gateway: Normal service, with the level in the gateway's trace so every call is flagged for review }
+    - { level: rate-limited, gateway: "Ten calls a minute for the agent, whatever its class allows" }
+    - { level: read-only, gateway: Refuse any call that offers the model tools or functions, so the agent can draft text but cannot act }
+    - { level: suspended, gateway: Refuse every call with status 403 }
+  rate_limited_calls_per_minute: 10
+  # Termination is not a gateway level. The owning team ends the agent's sessions
+  # (agent-sessions-end), and the Security Team or the CSSP suspends its identity through
+  # PB-AR-07.
+  terminate: [agent-sessions-end, PB-AR-07]
+  # The behavioral signals, from the agent's tool-call records (DE-2.4.8). Each detection
+  # names the level the owning team moves to. A call outside the agent's reachable set is
+  # not here, since it is AI agent misuse, which runbook AR-07 gives the Security Team.
+  # No KESTREL agent is registered to start sub-agents, so any delegation longer than the
+  # person and the agent is unexpected.
+  signals:
+    - { signal: Five or more tool calls the policy denied in one session, level: read-only, detection: AI agent session repeatedly denied by its tool-call policy }
+    - { signal: A delegation chain longer than the person and the agent, level: suspended, detection: AI agent started an unexpected sub-agent }
+    - { signal: Ten or more calls escalated to a person in one session, level: rate-limited, detection: AI agent session flooding its approvers }
+  # Before an agent is suspended or terminated, agent_snapshot.py preserves the session's
+  # records, and the snapshot goes to the incident record as evidence (RS-2.4).
+  snapshot:
+    tool: tools/ai/agent_snapshot.py
+    before: [suspended, terminate]

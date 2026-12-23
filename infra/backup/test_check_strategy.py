@@ -42,8 +42,8 @@ CASES = {
     'a review skipped a year': ('coverage', f'  next_due: {next_due}', f'  next_due: {far}', 'more than 15 months away'),
     'a review with no tier trigger': ('coverage', "    - A system's recovery tier changes\n", '', 'change of tier'),
     'a baseline changed without a revision': ('coverage', f'  fingerprint: {fp}', '  fingerprint: 0000000000000000', 'changed since its last revision'),
-    'a policy standard not reissued': ('policies', 'baseline_version: "2.0"', 'baseline_version: "1.0"', 'policies.yaml: built against'),
-    'exports not reissued': ('exports', 'baseline_version: "2.0"', 'baseline_version: "1.0"', 'exports.yaml: built against'),
+    'a policy standard not reissued': ('policies', 'baseline_version: "2.1"', 'baseline_version: "1.0"', 'policies.yaml: built against'),
+    'exports not reissued': ('exports', 'baseline_version: "2.1"', 'baseline_version: "1.0"', 'exports.yaml: built against'),
     'a plan that omits a gap': ('cp', '| `SG-002` |', '| SG-002 |', 'does not list strategy gap SG-002'),
 }
 check = os.path.join(HERE, 'check_strategy.py')

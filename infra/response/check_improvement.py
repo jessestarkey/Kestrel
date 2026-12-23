@@ -1,5 +1,5 @@
 """Check the exercise program, the lessons-learned review, and the improvement register.
-RS-1.3.1, RS-1.3.3, RS-3.7.1, and RS-3.7.2.
+RS-1.3.1 to RS-1.3.3, RS-3.7.1, and RS-3.7.2.
 
 The rules:
   (1) Exercises. Each year's tabletops cover an aircraft or ground segment scenario and
@@ -16,7 +16,17 @@ The rules:
       (an exercise cycle, or an incident record key), a finding, a target that exists for
       its kind, an owning team, an opened date no later than its due date, and a status.
       A closed item has its closing date and the change that closed it. An architecture
-      finding is owned by the PMO ISSE.
+      finding is owned by the PMO ISSE. An exercise item may carry DATE-PENDING as its
+      opened date only while its exercise's held date is pending.
+  (5) The functional exercise. It runs in the exercise environment the response team
+      trains in, operates tools from the SIP's catalog, and seats the owner of every
+      related plan, each a role in the contingency roster. Its handoffs leave and enter
+      sections the IRP and the Contingency Plan hold, at least one into the Contingency
+      Plan, and the fleet joins only by simulator or discussion. Each functional packet
+      rehearses an IRP incident type with detections, runbooks, and playbooks that exist,
+      each playbook automating one of its runbooks, and seeds injects and mechanics to
+      try. Each functional cycle seats the core roles and every related plan owner, and
+      every year with a tabletop has a functional cycle.
 
 Run from the repository root:
     python infra/response/check_improvement.py [exercises] [improvements] [irp]
@@ -34,6 +44,12 @@ RUNBOOKS = {r['id'] for r in yaml.safe_load(open(os.path.join(HERE, 'runbooks.ya
 DETECTIONS = {d['name'] for p in glob.glob(os.path.join(ROOT, 'infra', 'splunk', 'detections', '*.yaml'))
               for d in yaml.safe_load(open(p, encoding='utf-8'))['detections']}
 WIKI = {os.path.basename(p)[:-3] for p in glob.glob(os.path.join(ROOT, 'tools', 'github', 'wiki', '*.md'))}
+PLAYBOOKS = {p['id']: p for p in yaml.safe_load(open(os.path.join(ROOT, 'infra', 'splunk', 'playbooks.yaml'), encoding='utf-8'))['playbooks']}
+TRAINING_ENV = yaml.safe_load(open(os.path.join(HERE, 'team.yaml'), encoding='utf-8'))['training']['environment']['name']
+ROSTER = {r['role'] for r in yaml.safe_load(open(os.path.join(ROOT, 'tools', 'contingency', 'plan.yaml'), encoding='utf-8'))['roster']}
+CATALOG = set(re.findall(r"^    '([\w-]+)': \(", open(os.path.join(ROOT, 'tools', 'sip', 'catalog.py'), encoding='utf-8').read(), re.M))
+CP = open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'Contingency-Plan.md'), encoding='utf-8').read()
+CP_SECTIONS = {int(n) for n in re.findall(r'^## (\d+)\. ', CP, re.M)}
 TEAMS = {'Platform Team', 'Security Team', 'Security Team (ISSM)', 'Program Office', 'Program Office (PMO ISSE)',
          'IT Operations', 'Fleet Operations', 'Data Team', 'ML Team', 'Mission teams'}
 errors = []
@@ -104,6 +120,76 @@ for year, y in sorted(by_year.items()):
 if not by_year:
     errors.append('the exercise program schedules no tabletop')
 
+# (5) The functional exercise.
+fx = EX.get('functional') or {}
+if fx.get('environment') != TRAINING_ENV:
+    errors.append(f"the functional exercise runs in {fx.get('environment')!r}, not the exercise environment team.yaml names")
+for t in fx.get('tools') or []:
+    if t not in CATALOG:
+        errors.append(f'the functional exercise operates {t!r}, which the SIP catalog does not name')
+if not fx.get('tools'):
+    errors.append('the functional exercise operates no real tool')
+owners = []
+for o in fx.get('related_plan_owners') or []:
+    if o.get('role') not in ROSTER:
+        errors.append(f"the related plan owner {o.get('role')!r} is not a role in the contingency roster")
+    if o.get('plan') not in WIKI:
+        errors.append(f"the related plan {o.get('plan')!r} is not a wiki page")
+    owners.append(o.get('role'))
+if not owners:
+    errors.append('the functional exercise seats no related plan owner')
+if fx.get('fleet_participation') not in ('simulator', 'discussion'):
+    errors.append('the fleet joins the functional exercise only by simulator or discussion')
+into_cp = False
+for h in fx.get('handoffs') or []:
+    for end in (h.get('from'), h.get('to')):
+        m = re.fullmatch(r'(IRP|CP) Section (\d+)', str(end))
+        if not m or int(m.group(2)) not in (SECTIONS if m.group(1) == 'IRP' else CP_SECTIONS):
+            errors.append(f'the handoff {end!r} is not a section of the IRP or the Contingency Plan')
+    into_cp = into_cp or str(h.get('to', '')).startswith('CP ')
+    if not h.get('does'):
+        errors.append(f"the handoff from {h.get('from')} says nothing the responders do")
+if not into_cp:
+    errors.append('no functional handoff enters the Contingency Plan')
+fpackets = {p['id']: p for p in EX.get('functional_packets') or []}
+for pid, p in fpackets.items():
+    t = p.get('incident_type')
+    if t not in AI_TYPES and t not in CONDITIONS:
+        errors.append(f'{pid}: rehearses {t!r}, which the IRP lists as neither a severity condition nor an AI incident type')
+    for d in p.get('detections') or []:
+        if d not in DETECTIONS:
+            errors.append(f'{pid}: names the detection {d!r}, which does not exist')
+    for r in p.get('runbooks') or []:
+        if r not in RUNBOOKS:
+            errors.append(f'{pid}: names the runbook {r}, which does not exist')
+    for b in p.get('playbooks') or []:
+        if b not in PLAYBOOKS:
+            errors.append(f'{pid}: runs the playbook {b}, which does not exist')
+        elif PLAYBOOKS[b].get('runbook') not in (p.get('runbooks') or []):
+            errors.append(f'{pid}: runs {b}, which automates none of its runbooks')
+    if not (p.get('detections') and p.get('runbooks') and p.get('playbooks')):
+        errors.append(f'{pid}: a functional packet names detections, runbooks, and playbooks')
+    if not (p.get('seeded') and p.get('mechanics')):
+        errors.append(f'{pid}: a functional packet seeds injects and names the mechanics it tries')
+fyears = set()
+fcycles = {}
+for c in EX.get('functional_cycles') or []:
+    cid = c.get('id', '?')
+    fcycles[cid] = c
+    if c.get('packet') not in fpackets:
+        errors.append(f"{cid}: names the functional packet {c.get('packet')!r}, which does not exist")
+    if not isinstance(c.get('opens'), datetime.date) or not isinstance(c.get('due'), datetime.date) or c['opens'] >= c['due']:
+        errors.append(f'{cid}: needs an opening date before its due date')
+        continue
+    if c.get('held') != 'DATE-PENDING' and not isinstance(c.get('held'), datetime.date):
+        errors.append(f'{cid}: held must be a date or DATE-PENDING')
+    for role in list(prog.get('core_roles') or []) + owners:
+        if role not in (c.get('roles') or []):
+            errors.append(f'{cid}: does not seat the {role}')
+    fyears.add(c['due'].year)
+for year in sorted(set(by_year) - fyears):
+    errors.append(f'{year}: no functional exercise is scheduled')
+
 # (3) The review.
 rv = IM.get('review') or {}
 for s in (1, 2):
@@ -124,7 +210,8 @@ if rv.get('design_findings_to') != 'Program Office (PMO ISSE)':
     errors.append('design findings must go to the PMO ISSE')
 
 # (4) Items.
-cycles = {c['id'] for c in EX.get('cycles') or []}
+held = {c['id']: c.get('held') for c in (EX.get('cycles') or []) + (EX.get('functional_cycles') or [])}
+cycles = set(held)
 seen = set()
 for it in IM.get('items') or []:
     iid = it.get('id', '?')
@@ -150,7 +237,10 @@ for it in IM.get('items') or []:
         errors.append(f"{iid}: its owner {it.get('owner')!r} is not a KESTREL team")
     if not it.get('finding'):
         errors.append(f'{iid}: states no finding')
-    if not isinstance(it.get('opened'), datetime.date) or not isinstance(it.get('due'), datetime.date) or it['opened'] > it['due']:
+    if it.get('opened') == 'DATE-PENDING' and src == 'exercise' and held.get(ref) == 'DATE-PENDING':
+        if not isinstance(it.get('due'), datetime.date):
+            errors.append(f'{iid}: needs a due date')
+    elif not isinstance(it.get('opened'), datetime.date) or not isinstance(it.get('due'), datetime.date) or it['opened'] > it['due']:
         errors.append(f'{iid}: needs an opened date no later than its due date')
     if it.get('status') == 'closed':
         if not isinstance(it.get('closed'), datetime.date) or not it.get('closed_by'):
@@ -161,4 +251,5 @@ for it in IM.get('items') or []:
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
-print(f"{len(packets)} scenario packets, {len(cycles)} tabletops, and {len(IM.get('items') or [])} improvement items, all consistent")
+print(f"{len(packets)} scenario packets, {len(EX.get('cycles') or [])} tabletops, {len(fcycles)} functional exercises, "
+      f"and {len(IM.get('items') or [])} improvement items, all consistent")

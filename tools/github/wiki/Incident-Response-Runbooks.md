@@ -185,7 +185,7 @@ These runbooks are the step layer under the [Incident Response Plan](Incident-Re
 **Contain.**
 
 1. Mark the model version withdrawn in the model registry, which blocks every new pull and every release that names it (`model-withdraw`, Protected pipeline job)
-2. Redeploy the prior certified version of the model, the kill switch the AI/ML Security Plan defines (`model-rollback`, Protected pipeline job)
+2. Return the model's traffic to its prior certified version, the rollback the AI/ML Security Plan defines (`model-rollback`, KESTREL ML Cluster Administrators)
 
 **Collect evidence.**
 
@@ -306,7 +306,7 @@ These runbooks are the step layer under the [Incident Response Plan](Incident-Re
 
 **Restore.**
 
-1. Redeploy the prior certified version of the model, the kill switch the AI/ML Security Plan defines (`model-rollback`, Protected pipeline job)
+1. Return the model's traffic to its prior certified version, the rollback the AI/ML Security Plan defines (`model-rollback`, KESTREL ML Cluster Administrators)
 
 ### AR-06: Adversarial concept drift
 
@@ -321,7 +321,7 @@ These runbooks are the step layer under the [Incident Response Plan](Incident-Re
 
 **Contain.**
 
-1. Redeploy the prior certified version of the model, the kill switch the AI/ML Security Plan defines (`model-rollback`, Protected pipeline job)
+1. Return the model's traffic to its prior certified version, the rollback the AI/ML Security Plan defines (`model-rollback`, KESTREL ML Cluster Administrators)
 
 **Collect evidence.**
 
@@ -515,7 +515,7 @@ A SOAR action runs only under the IRP Section 5 row it names. A manual action is
 | `registry-lookup` | Find every serving deployment and aircraft load of the affected model version | The Assets records' observed_version and observed_environment, which the runtime audit writes daily (AP-5.5.1), and the fleet's load records for onboard models | By hand | KESTREL Security Readers |
 | `serving-quarantine` | Take a model's serving endpoint out of traffic while keeping it for investigation | kubectl scale --replicas=0 on the endpoint's deployment in ML Prod, leaving its image and logs in place | By hand | KESTREL ML Cluster Administrators |
 | `model-withdraw` | Mark the model version withdrawn in the model registry, which blocks every new pull and every release that names it | A protected job in the model's release project clears the version's kestrel.certified property in Artifactory, which the release gate requires, on the ML lead's approval | Protected pipeline job | The release project |
-| `model-rollback` | Redeploy the prior certified version of the model, the kill switch the AI/ML Security Plan defines | The release pipeline's redeploy of the previous certified version, which Certification to Field already approved | Protected pipeline job | The release project |
+| `model-rollback` | Return the model's traffic to its prior certified version, the rollback the AI/ML Security Plan defines | tools/ai/rollback.py's weight change to the warm side of the model's blue-green pair in ML Prod, refused for a withdrawn version, with no pipeline run (AI-8.14.1) | By hand | KESTREL ML Cluster Administrators |
 | `agent-sessions-end` | End every open session of an AI agent and hold it to read-only drafting | Restart the agent's deployment with its tool permissions set to read-only in its OPA bundle | By hand | KESTREL ML Cluster Administrators |
 | `edge-model-revert` | Load the prior certified onboard model on the affected aircraft on the ground | Fleet Operations' maintenance load procedure, on the ground only, under IRP Section 5 | By hand | KESTREL Fleet Operations Maintainers |
 | `datalink-supersede` | Supersede the datalink keys of a lost or tampered aircraft across the whole fleet | The KMP's datalink key supersession, run by the key custodians from the HSMs | By hand | KESTREL Tier 0 Key Custodians |

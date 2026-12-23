@@ -206,9 +206,10 @@ actions:
     # ML lead asks the Platform Team to clear the property through the release runner.
     runs: pipeline
   model-rollback:
-    does: Redeploy the prior certified version of the model, the kill switch the AI/ML Security Plan defines
-    how: The release pipeline's redeploy of the previous certified version, which Certification to Field already approved
-    runs: pipeline
+    does: Return the model's traffic to its prior certified version, the rollback the AI/ML Security Plan defines
+    how: tools/ai/rollback.py's weight change to the warm side of the model's blue-green pair in ML Prod, refused for a withdrawn version, with no pipeline run (AI-8.14.1)
+    runs: manual
+    group: KESTREL ML Cluster Administrators
   agent-sessions-end:
     does: End every open session of an AI agent and hold it to read-only drafting
     how: Restart the agent's deployment with its tool permissions set to read-only in its OPA bundle
