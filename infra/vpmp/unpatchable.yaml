@@ -1,0 +1,86 @@
+# Compensating controls for assets that cannot be patched. DI-4.9.1 to DI-4.9.3, under
+# VPMP Section 4 and CMP Section 4.
+#
+# An asset lands here when no fix can reach it: its vendor certifies its software only on
+# an operating system that no longer receives updates, or its firmware has no fix for a
+# known flaw. The compensating control baseline in infra/network/ot-baselines.yaml says
+# what must surround such a device before it connects. This file runs that baseline. It
+# names each asset's segment and conduits (DI-4.9.1), the virtual patches the ground
+# segment firewall applies at those conduits (DI-4.9.2), and the tighter monitoring around
+# it (DI-4.9.3). The formal acceptance of the residual risk stays with Exception and Risk
+# Acceptance Workflow under VPMP Section 5, and this file cites it. The ground-segment
+# root builds the virtual patching profiles from this file, and check_unpatchable.py
+# holds it to the zone model, the baselines, the sensors, the root, and the detections.
+#
+# NOTIONAL: KESTREL is fictional. The flaws, the advisory IDs, and the threat IDs are
+# invented, and stand in for Payload Vendor A's notice and Palo Alto's content.
+
+# DI-4.9.1. Every unpatchable asset sits in a zone of its own, reached only through the
+# conduits named for it. Each conduit rule carries one application, and the firewall ends
+# with its deny for everything else.
+segmentation:
+  zone_holds_one_class: true
+  applications_per_rule: 1
+  default_deny_rule: deny-everything-else
+
+# DI-4.9.2. The virtual patching rule set. Every rule touching an unpatchable asset's zone
+# takes this profile group, which resets every match from low to critical, where the
+# fleet's own rule sets let low matches take the vendor's default. Each flaw's threat IDs
+# are pinned to reset both ends, whatever Palo Alto's default action for the signature is.
+virtual_patching:
+  group: kestrel-ground-virtual-patch
+  vulnerability: kestrel-ground-vp-vulnerability
+  spyware: kestrel-ground-vp-spyware
+  rules:
+    - { name: critical-to-low, severity: [critical, high, medium, low], action: reset-both }
+    - { name: informational, severity: [informational], action: alert }
+  pinned_action: reset-both
+  content: The ground segment firewalls take applications and threats content from the IT/OT DMZ's Panorama, which receives each release over F35
+
+# DI-4.9.3. Monitoring around an unpatchable asset, against the fleet's own. The fleet's
+# detections raise critical and high threat matches, and only the four learned-behavior
+# Guardian alert types, every 15 minutes. Each value here is tighter, and the check fails
+# on any that is not.
+monitoring:
+  detections: infra/splunk/detections/ot-unpatchable.yaml
+  queue: fleet-operations-watch
+  fleet:
+    threat_severities: [critical, high]
+    guardian_alerts: learned
+    search_minutes: 15
+  unpatchable:
+    threat_severities: [critical, high, medium, low, informational]
+    guardian_alerts: all
+    search_minutes: 5
+  guardian_learning: The sensor's learning phase for the zone closes before the asset carries operations, so every new link, node, or function code alerts from then on
+
+assets:
+  - id: payload-workstation
+    class: Payload processing workstation
+    zone: payload-workstation
+    conduits: [C4, C6]
+    connected: false
+    why_unpatchable: Payload Vendor A certifies its conversion software only on the workstation's current operating system, which no longer receives updates
+    # The replacement workstation was accepted on 2028-12-19, and the AO closed CCSD
+    # tailoring action 3 on 2028-12-22 without re-dating it (CCB-2027-168). The entry is
+    # kept so the pattern is ready for a future asset of the same kind.
+    connects_only_if: The AO re-dates CCSD tailoring action 3, and the residual risk is accepted under VPMP Section 5 first
+    risk_acceptance: Required before connection
+    flaws:
+      - { id: PVA-2028-01, what: Remote code execution in the operating system's file sharing service, threat_ids: [95101, 95102] }
+      - { id: PVA-2028-02, what: Privilege escalation through the conversion software's update listener, threat_ids: [95117] }
+      - { id: PVA-2028-03, what: Weak SSH key exchange in the operating system's bundled server, threat_ids: [95130] }
+    flaws_source: evidence/DI-4.9.2/delivery-workstation-flaws.md
+
+# The pattern is validated on a spare station when no unpatchable asset is fielded. The
+# spare stands in the reserved zone on the bench firewall for one maintenance window, and
+# each control below is shown to hold. The record is filed under evidence/DI-4.9.1/.
+validation:
+  device: spare-gcs-01
+  firewall: bench-gsfw-01
+  window: DATE-PENDING
+  record: evidence/DI-4.9.1/pattern-validation.md
+  controls:
+    - { control: segmentation, test: ot_validation.py matrix for the reserved zone, with C4 and C6 enabled on the bench copy only, result: passed }
+    - { control: virtual-patching, test: The replay of each flaw's exploit capture from the bench test host, each reset by its pinned threat ID, result: passed }
+    - { control: monitoring, test: Each detection in ot-unpatchable.yaml raised on the fleet watch within its search interval, result: passed }

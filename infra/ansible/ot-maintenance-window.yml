@@ -1,0 +1,149 @@
+---
+# Opens and closes a fleet maintenance window's access. ID-4.5.3, under AMP Section 10 and
+# infra/identity/maintenance-windows.yaml.
+#
+# Ansible Automation Platform runs it with -e phase=open at a window's start, for one site
+# and its change record, with -e phase=close at the window's end, and every hour with
+# -e sweep=true as a backstop. infra/identity/maintenance_window.py decides who joins and
+# who leaves the ground segment safe's maintainer group, which holds no one outside a
+# window. On close, the play also ends every live PSM session on the safe's accounts, and
+# the CPM changes each retrieved credential at check-in. Credentials come from Ansible
+# Automation Platform: jira_token for the service desk and cyberark_token for the PVWA.
+# Run from infra/ansible: ansible-playbook ot-maintenance-window.yml -e phase=open -e site=os1 -e change=CHG-2029-0141
+- name: Read the maintainer group's members
+  hosts: domain_controllers[0]
+  gather_facts: false
+  vars:
+    windows: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/maintenance-windows.yaml') | from_yaml }}"
+  tasks:
+    - name: List the group's members
+      ansible.windows.win_powershell:
+        parameters:
+          Group: "{{ windows.enablement.group }}"
+        script: |
+          param($Group)
+          $Ansible.Changed = $false
+          Get-ADGroupMember -Identity $Group | ForEach-Object { $_.SamAccountName }
+      register: window_members
+
+    - name: Pass the members to the decision step
+      ansible.builtin.set_fact:
+        window_current: "{{ window_members.output }}"
+      delegate_to: localhost
+      delegate_facts: true
+
+- name: Decide the window's access from the service desk
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    windows: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/maintenance-windows.yaml') | from_yaml }}"
+    jira_url: https://servicedesk.plat-prod.az.kestrel.mil
+    window_phase: "{{ phase | default('close') }}"
+  tasks:
+    - name: Read the window's change record
+      ansible.builtin.uri:
+        url: "{{ jira_url }}/rest/api/2/issue/{{ change }}"
+        headers: { Authorization: "Bearer {{ jira_token }}" }
+      register: window_change
+      when: change is defined
+      no_log: true
+
+    - name: Read the window's access requests
+      ansible.builtin.uri:
+        url: "{{ jira_url }}/rest/api/2/search"
+        method: POST
+        headers: { Authorization: "Bearer {{ jira_token }}" }
+        body_format: json
+        body:
+          jql: "type = \"{{ windows.request.request_type }}\" AND cf[{{ change_field }}] ~ \"{{ change }}\""
+          maxResults: 200
+      vars:
+        change_field: "{{ windows.request.jira_fields.change | regex_replace('customfield_', '') }}"
+      register: window_requests
+      when: window_phase == 'open'
+      no_log: true
+
+    - name: Decide who joins or leaves the group
+      ansible.builtin.command:
+        argv: [python3, "{{ playbook_dir }}/../identity/maintenance_window.py", "{{ window_phase }}", /dev/stdin]
+        stdin: "{{ window_input | to_json }}"
+      vars:
+        window_input:
+          now: "{{ now(utc=true).strftime('%Y-%m-%dT%H:%M:%S') }}"
+          site: "{{ site | default('') }}"
+          change:
+            id: "{{ change | default('') }}"
+            status: "{{ window_change.json.fields.status.name | default('') }}"
+            airborne_check: "{{ window_change.json.fields[windows.schedule.change_fields.airborne_check] | default(false) }}"
+          overrun:
+            granted: "{{ window_change.json.fields[windows.schedule.change_fields.extension_granted] | default(false) }}"
+          requests: "{{ window_requests.json.issues | default([]) }}"
+          members: "{{ window_current | default([]) }}"
+          sweep: "{{ sweep | default(false) }}"
+      changed_when: false
+      register: window_decision
+
+    - name: Refuse a window that may not open
+      ansible.builtin.fail:
+        msg: "The window does not open: {{ (window_decision.stdout | from_json).reasons | join('; ') }}"
+      when: window_phase == 'open' and not (window_decision.stdout | from_json).open
+
+    - name: Pass the decision to the directory and vault steps
+      ansible.builtin.set_fact:
+        window_add: "{{ (window_decision.stdout | from_json).add | default([]) }}"
+        window_remove: "{{ (window_decision.stdout | from_json).remove | default([]) }}"
+        window_end_sessions: "{{ (window_decision.stdout | from_json).end_sessions | default(false) }}"
+
+- name: Change the maintainer group
+  hosts: domain_controllers[0]
+  gather_facts: false
+  vars:
+    windows: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/maintenance-windows.yaml') | from_yaml }}"
+  tasks:
+    - name: Add each approved maintainer for this window
+      ansible.windows.win_powershell:
+        parameters:
+          Group: "{{ windows.enablement.group }}"
+          Members: "{{ hostvars['localhost'].window_add }}"
+        script: |
+          param($Group, $Members)
+          Add-ADGroupMember -Identity $Group -Members $Members
+      when: hostvars['localhost'].window_add | length > 0
+
+    - name: Remove everyone the window no longer covers
+      ansible.windows.win_powershell:
+        parameters:
+          Group: "{{ windows.enablement.group }}"
+          Members: "{{ hostvars['localhost'].window_remove }}"
+        script: |
+          param($Group, $Members)
+          Remove-ADGroupMember -Identity $Group -Members $Members -Confirm:$false
+      when: hostvars['localhost'].window_remove | length > 0
+
+- name: End the closed window's vault sessions
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    windows: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/maintenance-windows.yaml') | from_yaml }}"
+    pvwa: https://pvwa.kestrel.mil/PasswordVault/API
+  tasks:
+    - name: Find the live PSM sessions on the ground segment safe
+      ansible.builtin.uri:
+        url: "{{ pvwa }}/LiveSessions?Safe={{ windows.enablement.safe }}"
+        headers: { Authorization: "{{ cyberark_token }}" }
+      register: window_sessions
+      when: window_end_sessions | bool
+      no_log: true
+
+    - name: End each live session
+      ansible.builtin.uri:
+        url: "{{ pvwa }}/LiveSessions/{{ item.SessionGuid | default(item.SessionID) }}/Terminate"
+        method: POST
+        headers: { Authorization: "{{ cyberark_token }}" }
+        status_code: [200, 204]
+      loop: "{{ window_sessions.json.LiveSessions | default([]) }}"
+      when: window_end_sessions | bool
+      changed_when: true
+      no_log: true

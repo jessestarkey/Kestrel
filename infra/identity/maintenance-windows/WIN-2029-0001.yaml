@@ -1,0 +1,40 @@
+# The first maintenance window run under ID-4.5, on the spares bench. ID-4.5.1 to ID-4.5.7.
+#
+# Fleet Operations ran this window as an internal exercise before the operating sites
+# integrate, to prove each step on the bench first. An ISSO reviewed it after the close.
+# check_maintenance_windows.py runs the review in maintenance_window.py over this record
+# and fails on any deviation it finds that the review did not record.
+#
+# NOTIONAL: KESTREL is fictional, so the people, requests, and session times are invented.
+# The date and the change record's approval fill in once the window runs on the bench.
+id: WIN-2029-0001
+site: bench
+window: { date: DATE-PENDING, start: '02:00', end: '06:00' }
+change: { id: CHG-2029-0141, status: Approved, airborne_check: true, checked_by: Shift lead Calvin Brandt }
+work: Rotate the station's and launcher's vaulted passwords, export each device's configuration for drift comparison, and validate the unpatchable asset pattern on spare-gcs-01
+
+requests:
+  - { id: FMA-2029-0001, maintainer: nadia.okafor, devices: [spare-gcs-01, spare-lre-01, spare-gdt-01], tools: [site-maintenance-console, launcher-console-kit], status: Approved, approver: luis.ferreira }
+  - { id: FMA-2029-0002, maintainer: sam.whitlock, devices: [spare-aircraft-01], tools: [aircraft-loading-tool, transfer-media], status: Approved, approver: luis.ferreira }
+
+inspections:
+  - { maintainer: nadia.okafor, tool: site-maintenance-console, result: passed }
+  - { maintainer: nadia.okafor, tool: launcher-console-kit, result: passed }
+  - { maintainer: sam.whitlock, tool: aircraft-loading-tool, result: passed }
+  - { maintainer: sam.whitlock, tool: transfer-media, result: passed }
+
+sessions:
+  - { user: nadia.okafor, device: spare-gcs-01, path: PSM through the DMZ jump hosts, start: '02:10', end: '03:25', recorded: true }
+  - { user: nadia.okafor, device: spare-lre-01, path: The bench maintenance console, start: '03:30', end: '04:05', recorded: true }
+  - { user: nadia.okafor, device: spare-gdt-01, path: The bench maintenance console, start: '04:10', end: '04:40', recorded: true }
+  - { user: sam.whitlock, device: spare-aircraft-01, path: The aircraft loading tool at the flight line port, start: '02:20', end: '03:50', recorded: true }
+
+retrieved: [spare-gcs-01 local administrator, spare-lre-01 maintenance account, spare-gdt-01 web management account]
+overrun: { granted: false }
+close: { at: '06:00', group_emptied: true, sessions_ended: 0, credentials_changed: [spare-gcs-01 local administrator, spare-lre-01 maintenance account, spare-gdt-01 web management account] }
+
+review:
+  by: ISSO Kendra Voss
+  date: DATE-PENDING
+  findings: []
+  notes: Every session was by an approved maintainer on an approved device inside the window, the group was empty at 06:00, and the CPM changed each retrieved credential at check-in

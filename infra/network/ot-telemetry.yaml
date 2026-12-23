@@ -38,7 +38,9 @@ schema:
     user: The account that acted, for sign-in and change events
     signature: The source's own name for the event, kept so nothing is lost in mapping
     raw_sha256: SHA-256 of the original line, so the translated record can be traced to it
-  event_types: [authentication, session-end, software-load, configuration-change, mode-change, service-state, protocol-alert, asset-observed]
+    expected: The baseline value a drift finding compared against, DI-4.7.2
+    observed: The captured value that differed from it, DI-4.7.2
+  event_types: [authentication, session-end, software-load, configuration-change, mode-change, service-state, protocol-alert, asset-observed, configuration-drift]
   actions: [success, failure, denied, unknown]
   # How a reporting device is resolved. A device is found by its host name, then by its
   # hardware address, in infra/identity/ot-devices.yaml. An address alone never resolves
@@ -73,6 +75,14 @@ inputs:
     splunk_source: ground-segment-hosts
     format: rfc3164
     normalized_by: ot_normalize.py
+  # DI-4.7.2. The drift comparison's findings, one record per device and attribute that
+  # differs from its baseline, written on the schema by ot_drift.py on the same relays.
+  drift-findings:
+    what: Each configuration drift finding ot_drift.py writes from the captured state in infra/network/ot-drift.yaml
+    collected_by: The same relay forwarding, which takes ot_drift.py's records as it takes ot_normalize.py's
+    passive: true
+    splunk_source: ground-segment-hosts
+    normalized_by: ot_drift.py
 
 # DE-2.8.3. Legacy translation. A legacy system's own log format, and the intermediary that
 # joins its audit path. The payload processing workstation connects only if the AO

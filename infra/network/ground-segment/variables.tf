@@ -8,3 +8,9 @@ variable "state_passphrase" {
   type        = string
   sensitive   = true
 }
+
+variable "extended_sites" {
+  description = "Operating sites whose maintenance window has an approved extension tonight, ID-4.5.5. The pipeline sets it only from an approved extension, and it is empty otherwise."
+  type        = list(string)
+  default     = []
+}

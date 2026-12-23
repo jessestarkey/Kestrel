@@ -187,6 +187,10 @@ conduits:
 # matches only inside the window. NE-2.11.1.
 schedules:
   maintenance-window: { weekly: { tuesday: ["02:00-06:00"] } }
+  # ID-4.5.5. The two hours after the window, when an approved extension runs. No rule
+  # names it unless the ground-segment root is applied with the site in extended_sites,
+  # which happens only for an extension infra/identity/maintenance-windows.yaml approves.
+  maintenance-extension: { weekly: { tuesday: ["06:00-08:00"] } }
 
 # Flows the model carries later. F34's flight plans reach the staging servers when the
 # mission-planning agent's queue is built, through a hub rule added then.

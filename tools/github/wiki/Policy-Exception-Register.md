@@ -86,6 +86,7 @@ These lists look like exception registers but hold something else, so the common
 | `infra/ansible/roles/stig_windows/defaults/main.yml` | `stig_windows_deviations` | Board-approved STIG tailoring for one image |
 | `infra/ansible/image-rhel9.yml` | `[].roles[].vars.stig_rhel9_deviations` | The image's use of the STIG tailoring above |
 | `infra/network/device-baselines.yaml` | `classes[].deviations` | Board-approved tailoring of each network device class's baseline |
+| `infra/identity/maintenance-windows.yaml` | `extension` | The rules for extending a fleet maintenance window past its schedule, ID-4.5.5, not an exception to any control |
 | `infra/network/access-point.yaml` | `management.exceptions` | Rules the design permits outside the management path, each a pipeline or scanner identity with no interactive session |
 | `infra/network/remote-access.yaml` | `split_tunneling.exceptions` | The design rule for split tunneling, empty because no tunnel is offered |
 | `infra/splunk/network.yaml` | `exceptions` | Segments the silent-segment detection does not expect traffic from, a detection setting rather than a departure from a requirement |

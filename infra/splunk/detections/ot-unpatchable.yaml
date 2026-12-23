@@ -1,0 +1,57 @@
+# Enhanced monitoring around assets that cannot be patched. DI-4.9.3, under VPMP
+# Section 4 and infra/vpmp/unpatchable.yaml.
+#
+# An unpatchable asset carries a flaw no fix will remove, so every sign of an attempt on
+# it is raised, not only the serious ones the fleet's own detections raise. Each search
+# names the asset's zone or its conduit rules, runs every five minutes, and goes to the
+# fleet operations watch at high or critical severity, so it is triaged first. The
+# payload processing workstation is the one asset in the register, and it is not
+# connected, so these searches return nothing until an asset joins the zone.
+# check_unpatchable.py holds them to the register.
+detections:
+  - name: Threat match on an unpatchable asset's conduit
+    description: The ground segment firewall matched a vulnerability or spyware signature, of any severity, on a conduit rule of an asset that cannot be patched. The virtual patch reset the session, but the attempt shows someone is reaching for a flaw that will never be fixed. Fleet Operations' shift lead and the Security Team's on-call analyst trace the source before anything else on the watch, under IRP Section 5. DI-4.9.3.
+    search: >-
+      index=pan sourcetype="pan:threat" log_subtype IN ("vulnerability", "spyware") rule IN ("c4-recordings-to-workstation", "c6-workstation-staging")
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen count values(action) AS action values(threat_id) AS threat_id values(severity) AS severity values(dvc_name) AS firewall BY src_ip dest_ip rule threat_name
+      | table first_seen last_seen firewall rule src_ip dest_ip threat_name threat_id severity action count
+    severity: critical
+    security_domain: network
+    queue: fleet-operations-watch
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [src_ip, dest_ip, threat_name]
+    drilldown:
+      name: Every threat and traffic log for the source over the last day
+      search: index=pan src_ip="$src_ip$" earliest=-24h
+
+  - name: Session refused at an unpatchable asset's zone
+    description: A session to or from the zone of an asset that cannot be patched was denied, so something tried a path its conduits do not carry. For the fleet a single refusal waits for the conduit detection's 15-minute run, while here every one is raised within five minutes. Fleet Operations confirms the asset's state, and the Security Team reads the source's other records. DI-4.9.3.
+    search: >-
+      index=pan sourcetype="pan:traffic" (src_zone="payload-workstation" OR dest_zone="payload-workstation") action!="allowed"
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen count values(app) AS app values(rule) AS rule values(dvc_name) AS firewall BY src_ip dest_ip src_zone dest_zone
+      | table first_seen last_seen firewall rule src_zone src_ip dest_zone dest_ip app count
+    severity: high
+    security_domain: network
+    queue: fleet-operations-watch
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [src_ip, dest_ip]
+    drilldown:
+      name: Every traffic log for the two hosts over the last day
+      search: index=pan sourcetype="pan:traffic" src_ip="$src_ip$" dest_ip="$dest_ip$" earliest=-24h
+
+  - name: Sensor alert in an unpatchable asset's zone
+    description: The Guardian sensor raised any learned-behavior or protocol alert in the zone of an asset that cannot be patched, whatever its type. In the rest of the fleet only the four learned-behavior alert types reach a finding, every 15 minutes. Fleet Operations reads the alert in Guardian, and the Security Team joins the firewall records for the same hosts. DI-4.9.3.
+    search: >-
+      index=ot sourcetype="kestrel:ot:event" event_type="protocol-alert" zone="payload-workstation"
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen count values(signature) AS signatures values(src) AS sources BY asset site
+    severity: high
+    security_domain: network
+    queue: fleet-operations-watch
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [asset]
+    drilldown:
+      name: The asset's ground segment records over the last day
+      search: index=ot sourcetype="kestrel:ot:event" asset="$asset$" earliest=-24h

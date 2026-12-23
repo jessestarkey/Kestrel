@@ -1,0 +1,141 @@
+# KESTREL's scheduled maintenance windows for fleet equipment. ID-4.5.1 to ID-4.5.7, under
+# AMP Section 10.
+#
+# Stations, launch equipment, datalink terminals, and aircraft cannot take a live
+# privilege elevation, so maintenance access to them exists only inside a scheduled
+# window. A window opens against an approved change record, never while an aircraft
+# under the site's stations is airborne. Each person who works in it has an approved
+# request for that window, and every tool they bring is inspected first. The ground
+# segment safe's maintainer group holds no one outside a window. The window playbook adds
+# each approved maintainer at the start and removes everyone at the end, so access ends
+# without anyone having to remember. Every session is recorded, an overrun needs a fresh
+# approval, and an ISSO reviews each window after it closes. check_maintenance_windows.py
+# holds this file to the zone model, the vault, the rotation platform, the playbook, the
+# detections, the window records, and the AMP.
+#
+# NOTIONAL: KESTREL is fictional. The request fields and the tool list stand in for the
+# service desk and the site's tool cage.
+
+# ID-4.5.1. The schedule. Each operating site and the spares bench has one window a week,
+# the zone model's maintenance-window schedule, in UTC under CMP Section 15. The ground
+# segment firewall opens the brokered maintenance path and the launcher's maintenance
+# commands only on that schedule, and CyberArk's rotation platform changes credentials
+# only inside it.
+schedule:
+  firewall_schedule: maintenance-window
+  rotation_platform: KESTREL-GroundSegment-Window
+  sites: [os1, os2, bench]
+  change_record: A Change request under infra/jira/change.yaml, approved by the Configuration Control Board before the window, naming the site, the devices, and the work
+  airborne_check: The site's shift lead records in the change record, at the window's start, that no aircraft under the site's stations is airborne, and the window does not open without it
+  # NOTIONAL: the change record's custom field IDs the playbook reads.
+  change_fields: { airborne_check: customfield_10450, extension_granted: customfield_10451 }
+  # The work that rides each window, so a station is disturbed once a week.
+  rides:
+    - { work: Device credential rotation, activity: ID-3.7.5, file: infra/identity/ot-devices.yaml }
+    - { work: Fleet fixes, activity: DI-4.8.5, file: infra/vpmp/fleet-patches.yaml }
+    - { work: Configuration exports for drift comparison, activity: DI-4.7.1, file: infra/network/ot-drift.yaml }
+    - { work: Certified model packages collected from the IT/OT DMZ's staging servers, flow: F6 }
+  cancelled_when: An aircraft is airborne at the window's start, or the change record is not approved. The work moves to the next window, or to an emergency change under CMP Section 2.
+
+# ID-4.5.2. The request. One Fleet Maintenance Access request per person per window, in
+# Jira Service Management. The approver authorizes who works, on which devices, and with
+# which tools. No one approves their own request.
+request:
+  service_desk: KESTREL Service Desk
+  request_type: Fleet Maintenance Access
+  record_id: 'FMA-\d{4}-\d{4}'
+  fields: [Window, Site, Change record, Maintainer, Devices, Work, Tools, Tool inspections, Vendor support case, Approver]
+  # NOTIONAL: the custom field IDs in the service desk, which the playbook reads.
+  jira_fields: { window: customfield_10441, site: customfield_10442, change: customfield_10443, maintainer: customfield_10444, devices: customfield_10445, tools: customfield_10446, inspections: customfield_10447, vendor_case: customfield_10448, approver: customfield_10449 }
+  approver_group: KESTREL Fleet Operations Leads
+  self_approval: false
+  # A vendor engineer also needs an open Vendor Support Access request for the same
+  # window, under AMP Section 12, and works on site under escort or through that path.
+  vendor_needs: Vendor Support Access
+  decided_before: The window's start
+
+# ID-4.5.3. Enablement. The safe's only user group is empty outside a window. The playbook
+# runs at the window's start with phase=open, and at its end with phase=close. Ansible
+# Automation Platform also runs it every hour with sweep=true, so a member left in the
+# group outside a window or a granted extension is removed within the hour.
+enablement:
+  safe: KESTREL-GroundSegment
+  group: KESTREL Fleet Operations Maintainers
+  standing_members: none
+  playbook: infra/ansible/ot-maintenance-window.yml
+  decides: infra/identity/maintenance_window.py
+  backstop_schedule: hourly
+  at_close:
+    - remove every member from the group
+    - end every live PSM session on the ground segment safe's accounts
+    - leave each retrieved credential to the CPM, which changes it at check-in under the rotation platform
+
+# ID-4.5.4. Monitoring and recording. A maintainer reaches a station only through a
+# CyberArk session to the IT/OT DMZ's jump hosts, then the brokered path C5 opens in the
+# window, or at the site's maintenance console. Every one of those is recorded.
+sessions:
+  brokered: Every PSM session is recorded, and an ISSO may watch it live from the PVWA and end it
+  console: The site's maintenance console writes every sign-in and command to the station's audit log, which reaches Splunk through the relays
+  firewall: The ground segment firewall logs every session on the window's rules, including each launcher maintenance command by name
+  detections: infra/splunk/detections/ot-maintenance.yaml
+
+# ID-4.5.5. Extension. Work that will run past the window stops at its end unless an
+# extension is approved before then. The ground-segment root is then applied with the site
+# in extended_sites, which adds that site's copies of the window's rules on the
+# extension schedule, and the playbook keeps the approved maintainers in the group. An
+# extension needs both approvers, lasts the extension schedule at most, and is granted
+# once per window. Work that would run longer stops, the device is returned to its state
+# before the window, and the rest waits for the next window or an emergency change.
+extension:
+  approvers: [Fleet Operations' operations lead, An ISSO]
+  schedule: maintenance-extension
+  max_minutes: 120
+  per_window: 1
+  applied_by: The ground-segment root, with extended_sites set to the site, through the pipeline
+
+# ID-4.5.6. The review. An ISSO reviews each window within one business day after it
+# closes, and files the record under records. The review compares each recorded session
+# with the approved requests, confirms the group was emptied at the close and each
+# retrieved credential was changed, and records every deviation. A deviation opens a
+# finding to Fleet Operations and feeds the next window's scheduling and approval.
+review:
+  by: KESTREL ISSOs
+  within_business_days: 1
+  records: infra/identity/maintenance-windows
+  checks: [sessions by approved maintainers only, sessions on approved devices only, sessions inside the window or its extension, group emptied at the close, retrieved credentials changed]
+
+# ID-4.5.7. Tool inspection. Every tool brought to fleet equipment is inspected at the
+# site's tool inspection station before the window, a standalone scanning workstation in
+# the site's controlled area that never joins a network. Its malware signatures arrive on
+# scanned media from the data center's media intake station each week. A tool that fails
+# stays out of the window. Each result is filed on the maintainer's request.
+inspection:
+  station: The site's tool inspection station
+  signatures_from: The data center's media intake station, on scanned media, each week
+  on_failure: The tool is quarantined in the site's tool cage and the Security Team is told
+  tools:
+    - id: site-maintenance-console
+      what: The site's KESTREL-owned maintenance console laptop, which runs the manufacturers' maintenance tools
+      owner: Fleet Operations
+      modification: Tamper seals on the case and ports checked against their recorded serials, and the image hash compared with the build record
+      media: A full malware scan of the disk at the inspection station
+    - id: aircraft-loading-tool
+      what: The aircraft manufacturer's loading tool, with its program PKI tool certificate
+      owner: Fleet Operations
+      modification: Tamper seals checked, and the tool's software hash compared with the manufacturer's signed release list
+      media: A malware scan of each load package it carries, after its signature is verified
+    - id: launcher-console-kit
+      what: The serial cable and adapter for the launch and recovery controller's maintenance port
+      owner: Fleet Operations
+      modification: A visual inspection for added hardware, against the kit's photograph on record
+      media: None, since the kit holds no storage
+    - id: transfer-media
+      what: KESTREL-issued encrypted removable media carrying station software or manufacturer diagnostics into the window
+      owner: Fleet Operations
+      modification: The media's identifier checked against the media log and its seal checked
+      media: A malware scan of every file at the inspection station
+    - id: vendor-field-laptop
+      what: A manufacturer engineer's own laptop, brought on site under escort
+      owner: The manufacturer
+      modification: Escorted inspection of the case and ports, and connection only to the device under repair through a console cable
+      media: A malware scan of the diagnostic software and media it will use, at the inspection station
