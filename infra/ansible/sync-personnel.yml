@@ -213,7 +213,9 @@
             issuetype: { name: Task }
             labels: [physical-access, departure]
             summary: "{{ pacs.lifecycle.removal_request }}: DoD ID number {{ item }} within {{ pacs.lifecycle.removal_within_hours }} hours"
-            description: "Remove every KESTREL area from the badge carrying DoD ID number {{ item }} at {{ pacs.systems | map(attribute='name') | join(', ') }}. AMP Section 4."
+            description: >-
+              Remove every KESTREL area from the badge carrying DoD ID number {{ item }}
+              at {{ pacs.systems | map(attribute='name') | join(', ') }}. AMP Section 4.
         status_code: [201]
       loop: "{{ personnel.disable | map(attribute='dod_id') | unique | list }}"
       vars:
