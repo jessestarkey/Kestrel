@@ -18,6 +18,10 @@ one version entry, with these fields:
                       acceptance testing
   aircraft            the tail numbers carrying it, for an edge version
   certification       the certification record's identifier
+  card_sha256         the digest of the model card the PMO ISSE accepted for this version,
+                      for a first-party model (AI-6.2.2), so a later edit to the card shows
+  conditions          each caveat the PMO ISSE attached to that acceptance, as a condition
+                      on the record
   registered          the date of registration
 
 The record links to the registry entry rather than standing in for it. A later use case is
@@ -55,7 +59,7 @@ def decide(record, cert, today):
     if missing:
         raise ValueError(f"{record.get('assets')} lacks {', '.join(missing)}, which enrichment must set first")
     v = {k: cert.get(k) for k in ('version', 'artifact', 'run_id', 'snapshots', 'definition_sha384', 'serving_config',
-                                   'environments', 'use_cases', 'aircraft', 'certification')}
+                                   'environments', 'use_cases', 'aircraft', 'certification', 'card_sha256', 'conditions')}
     for k in ('version', 'artifact', 'run_id', 'snapshots', 'definition_sha384', 'serving_config', 'environments', 'use_cases', 'certification'):
         if not v.get(k):
             raise ValueError(f'the certification does not give {k}')
@@ -83,6 +87,12 @@ def decide(record, cert, today):
         raise ValueError('only an edge version is carried by aircraft')
     if not CERT.match(str(v['certification'])):
         raise ValueError('the certification record must be CERT-YYYY-NNN')
+    # AI-6.2.2. A first-party model is certified only with an accepted card bound to it.
+    if record.get('origin') == 'first-party' and not SHA256.match(str(v.get('card_sha256') or '')):
+        raise ValueError('a first-party model needs the digest of its accepted model card')
+    if not isinstance(v.get('conditions') or [], list):
+        raise ValueError('the card acceptance conditions must be a list')
+    v['conditions'] = v.get('conditions') or []
     if any(x.get('version') == v['version'] for x in record.get('versions') or []):
         raise ValueError(f"version {v['version']} is already registered")
     v['aircraft'] = v.get('aircraft') or []

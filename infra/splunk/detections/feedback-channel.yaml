@@ -1,0 +1,64 @@
+# Detections over the retraining feedback channel. AI-7.4.2, under AISP Section 6 and
+# infra/pipeline/feedback.yaml.
+#
+# The feedback endpoints write one feedback record per submission they admit or refuse,
+# through the shared logging library, so these searches read the applications source's
+# kestrel:app records. Each alert measures a share of the 28-day retraining window rather
+# than a fixed count, since a skewing campaign can use only plausible records. The
+# thresholds are feedback.yaml's, and check_feedback.py holds these searches to them. The
+# ML Team adjudicates each alert with the Security Team, and with any input drift finding
+# on the same model (AI-9.2.2).
+detections:
+  - name: Burst of feedback submissions for one model
+    description: The last hour's admitted feedback for one model exceeded the channel's 28-day hourly mean by four standard deviations, with at least 50 records. A burst can be a real event that analysts are correcting, or a campaign meant to move what the next retraining learns. The ML Team holds the hour's records out of the next snapshot until it decides which, with the Security Team. AI-7.4.2.
+    search: >-
+      index=app sourcetype="kestrel:app" class=feedback action=accepted earliest=-28d@h latest=@h
+      | bin _time span=1h
+      | stats count BY _time model
+      | eventstats avg(count) AS mean stdev(count) AS sd BY model
+      | where _time >= relative_time(now(), "-1h@h") AND count >= 50 AND count > mean + 4 * sd
+    severity: medium
+    security_domain: threat
+    schedule: "5 * * * *"
+    earliest: -28d@h
+    suppress_fields: [model]
+    drilldown:
+      name: The model's admitted feedback over the last day, by submitter
+      search: index=app sourcetype="kestrel:app" class=feedback model="$model$" earliest=-24h | stats count BY user feedback_source
+
+  - name: One submitter holds a large share of a model's retraining window
+    description: One submitter accounts for at least 10% of a model's admitted feedback in the 28-day retraining window, once the window holds 200 records. The poisoning screen caps any one submitter at 25% of a snapshot, so this alert comes first. The ML Team reviews the submitter's corrections and session history with the Security Team before the next retraining cycle. AI-7.4.2.
+    search: >-
+      index=app sourcetype="kestrel:app" class=feedback action=accepted
+      | stats count BY model user
+      | eventstats sum(count) AS window BY model
+      | eval share=round(count / window, 3)
+      | where window >= 200 AND share >= 0.10
+    severity: medium
+    security_domain: threat
+    schedule: "15 6 * * *"
+    earliest: -28d
+    suppress_fields: [model, user]
+    drilldown:
+      name: The submitter's feedback over the window
+      search: index=app sourcetype="kestrel:app" class=feedback user="$user$" earliest=-28d
+
+  - name: New submitters together hold a large share of a retraining window
+    description: Submitters first seen in the last 14 days together account for at least 20% of a model's admitted feedback in the 28-day window. Coordinated low-rate accounts stay under the per-submitter alert, and each one is an authenticated identity, so the Security Team checks how the accounts were provisioned while the ML Team reviews what they corrected. AI-7.4.2.
+    search: >-
+      index=app sourcetype="kestrel:app" class=feedback action=accepted
+      | eval in_window=if(_time >= relative_time(now(), "-28d"), 1, 0)
+      | stats sum(in_window) AS count min(_time) AS first_seen BY model user
+      | eventstats sum(count) AS window BY model
+      | where first_seen >= relative_time(now(), "-14d")
+      | stats sum(count) AS cohort dc(user) AS submitters values(user) AS users max(window) AS window BY model
+      | eval share=round(cohort / window, 3)
+      | where window >= 200 AND share >= 0.20
+    severity: high
+    security_domain: threat
+    schedule: "20 6 * * *"
+    earliest: -90d
+    suppress_fields: [model]
+    drilldown:
+      name: The new submitters' feedback over the window
+      search: index=app sourcetype="kestrel:app" class=feedback model="$model$" earliest=-28d | stats count min(_time) AS first BY user

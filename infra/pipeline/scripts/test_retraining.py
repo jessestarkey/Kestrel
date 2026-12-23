@@ -139,7 +139,7 @@ REC = dict(models['onboard-detection'], versions=[])
 CERT = {'version': '1.0.0', 'artifact': 'artifactory.kestrel.mil/ml-models/onboard-detection@sha256:' + 'b' * 64, 'run_id': 'detection-train-0001',
         'snapshots': ['c' * 64], 'definition_sha384': 'd' * 96,
         'serving_config': {'kind': 'offline-package', 'path': 'packages/onboard-detection/1.0.0/manifest.json', 'sha256': 'e' * 64},
-        'environments': ['edge'], 'use_cases': ['AIUC-001'], 'aircraft': ['SPARE-01'], 'certification': 'CERT-2099-001', 'acceptance_passed': ['AIUC-001']}
+        'environments': ['edge'], 'use_cases': ['AIUC-001'], 'aircraft': ['SPARE-01'], 'certification': 'CERT-2099-001', 'acceptance_passed': ['AIUC-001'], 'card_sha256': 'c' * 64}
 TODAY = dt.date(2099, 3, 1)
 entry = register_model.decide(REC, CERT, TODAY)
 expect('a complete certification registers a version', entry['registered'] == '2099-03-01' and entry['aircraft'] == ['SPARE-01'])
@@ -156,6 +156,7 @@ REFUSE = {
     'a cloud version on aircraft': (REC, dict(CERT, environments=['cloud'])),
     'a snapshot named by tag': (REC, dict(CERT, snapshots=['latest'])),
     'a version registered twice': (dict(REC, versions=[entry]), CERT),
+    'a first-party model with no accepted card': (REC, dict(CERT, card_sha256=None)),
 }
 for name, (rec, cert) in REFUSE.items():
     try:

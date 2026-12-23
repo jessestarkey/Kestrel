@@ -19,7 +19,7 @@ CLOCK = dt.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.
 VERSION = {'version': '1.0.0', 'artifact': 'artifactory.kestrel.mil/ml-models/cloud-detection@sha256:' + 'a' * 64,
            'run_id': 'detection-train-0001', 'snapshots': ['b' * 64], 'definition_sha384': 'c' * 96,
            'serving_config': {'kind': 'kserve-inferenceservice', 'path': 'deploy/inferenceservice.yaml', 'sha256': 'd' * 64},
-           'environments': ['cloud'], 'use_cases': ['AIUC-002'], 'aircraft': [], 'certification': 'CERT-2029-001',
+           'environments': ['cloud'], 'use_cases': ['AIUC-002'], 'aircraft': [], 'certification': 'CERT-2029-001', 'card_sha256': 'e' * 64, 'conditions': [],
            'registered': (CLOCK - dt.timedelta(days=1)).isoformat()}
 
 
@@ -48,6 +48,7 @@ CASES = {
     'a version certified for another model\'s use case': (lambda r: v(r).update(use_cases=['AIUC-001']), 'is not a use case'),
     'a cloud version on aircraft': (lambda r: v(r).update(aircraft=['SPARE-01']), 'only an edge version'),
     'a version registered in the future': (lambda r: v(r).update(registered=(CLOCK + dt.timedelta(days=30)).isoformat()), 'registered after the clock'),
+    'a version with no accepted card': (lambda r: v(r).pop('card_sha256'), 'accepted model card'),
     'the same version twice': (lambda r: r['models']['cloud-detection']['versions'].append(copy.deepcopy(VERSION)), 'already registered'),
     'a certified model still in development': (lambda r: r['models']['cloud-detection'].update(lifecycle='in development'), 'must be fielded'),
     'a vendor model certified beyond its versions': (lambda r: r['models']['foundation'].update(certified=['AIUC-004']), 'certified must list exactly'),

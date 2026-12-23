@@ -85,6 +85,11 @@ applications:
     classes: []
     no_interface: Runs on the aircraft with no user or network interface of its own. Its records travel with the ground segment's logs under the Fleet focus area, not through the shared library.
     from_phase: 3
+  feedback-endpoint:
+    owner: ML
+    classes: [security, invocation, feedback]
+    no_interface: Function apps in ML Prod called by the analyst portal, the signals workbench, and the transfer gateway, with no user interface of their own. Each decision on a submission is a feedback record (AI-7.4.1).
+    from_phase: 3
 
 workflows:
   product-release:
