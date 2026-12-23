@@ -15,10 +15,18 @@ The rules:
       published version was approved by every role its model requires, with the privacy
       officer required where its use cases touch personal data, and no review returned it.
   (6) AISP Section 3 points to the register and the generator.
+  (7) AI-6.2.1. Certification review names the PMO ISSE and the government AI test lead,
+      the sections card_review.py requires, the criteria, and a delivery limit.
+  (8) AI-6.2.2. A version's certification decision is accepted or rejected, by a named
+      reviewer, with reasons for a rejection. An accepted card is the card the version
+      carries, by digest, and only a published card is accepted. Once the inventory
+      registers the version, its entry carries that digest and every condition. An
+      accepted version's card has reached every environment it serves within the
+      delivery limit, or it is flagged.
 
 Run from the repository root: python tools/ai/check_model_cards.py [model-cards.yaml]
 """
-import os, re, sys
+import datetime as dt, json, os, re, sys
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -38,6 +46,7 @@ def load_all():
             'records': y('infra', 'inventory', 'applications.yaml')['models'],
             'catalog': {e['id']: e for e in y('tools', 'ai', 'catalog.yaml')['entries']},
             'integrity': y('infra', 'pipeline', 'model-integrity.yaml'),
+            'clock': dt.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of']),
             'aisp': open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'AI-ML-Security-Plan.md'), encoding='utf-8').read(),
             'gate': gate}
 
@@ -95,6 +104,37 @@ def check(d):
         approved = all((reviews.get(role) or {}).get('decision') == 'approved' and reviews[role].get('reviewer') for role in roles)
         if v.get('published') and (returned or not approved or not v.get('page')):
             errors.append(f"(5) {vid}: published without approval from {', '.join(roles)}, or with no page")
+
+    # (7) Certification review.
+    cr_ = reg.get('certification_review') or {}
+    if set(cr_.get('reviewers') or []) != {'Jordan Ellery', 'Teresa Quinlan'} or not cr_.get('criteria') or not cr_.get('delivery_days'):
+        errors.append('(7) certification review names the PMO ISSE and the government AI test lead, its criteria, and a delivery limit')
+    for sec in ('reviewed.out_of_scope', 'reviewed.failure_modes', 'generated.tested_conditions'):
+        if sec not in (cr_.get('required_sections') or []):
+            errors.append(f'(7) certification review must require {sec}')
+
+    # (8) Sign-off.
+    registered = {(m, x.get('artifact')): x for m, rec in d['records'].items() for x in rec.get('versions') or []}
+    for v in reg.get('versions') or []:
+        c, vid = v.get('certification'), f"{v.get('model')} {v.get('run')}"
+        if not c:
+            continue
+        if c.get('decision') not in ('accepted', 'rejected') or c.get('by') not in (cr_.get('reviewers') or []) or not c.get('date'):
+            errors.append(f'(8) {vid}: the certification decision is accepted or rejected, by a certification reviewer, on a date')
+        if c.get('decision') == 'rejected' and not c.get('reasons'):
+            errors.append(f'(8) {vid}: a rejected card states its reasons')
+        if c.get('decision') != 'accepted':
+            continue
+        if c.get('card_sha256') != v.get('card_sha256') or not v.get('published'):
+            errors.append(f'(8) {vid}: the accepted card is the published card the version carries, by digest')
+        reg_v = registered.get((v.get('model'), v.get('artifact')))
+        if reg_v and (reg_v.get('card_sha256') != c.get('card_sha256') or set(c.get('conditions') or []) - set(reg_v.get('conditions') or [])):
+            errors.append(f'(8) {vid}: the inventory entry must carry the accepted card digest and every condition')
+        accepted = c['date'] if isinstance(c['date'], dt.date) else dt.date.fromisoformat(str(c['date'])) if c['date'] != 'DATE-PENDING' else None
+        if reg_v and accepted and (d['clock'] - accepted).days > cr_.get('delivery_days', 0):
+            for env in reg_v.get('environments') or []:
+                if env not in (v.get('delivered') or {}):
+                    errors.append(f'(8) {vid}: accepted, but its card has not reached {env}')
 
     # (6) Pointers.
     sec3 = d['aisp'].split('## 3.', 1)[1].split('\n## ', 1)[0]

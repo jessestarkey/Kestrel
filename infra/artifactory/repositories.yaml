@@ -177,6 +177,29 @@ retention:
   release_tag: '^v?\d+\.\d+\.\d+$'
   delete_weekday: Sunday
 
+# Model registry retention, AI-9.7.1 and AI-9.7.2, under AISP Section 7. The model hygiene
+# job (infra/artifactory/model_hygiene.py) applies it monthly and reports quarterly. A
+# model version is kept while any of these holds, whatever its age:
+#   loaded         a serving platform reports it loaded, from the runtime audit's model
+#                  source jobs (AI-9.6.1)
+#   rollback       it is one of the rollback_depth certified versions before the serving
+#                  one, the recovery path Rollback/Kill-Switch Mechanism Validation (AI-6.6)
+#                  rehearses
+#   evaluation     an evaluation or certification is open on it
+#   il6-baseline   it is a version baselined to the IL6 enclave
+# Any other version is deleted once it is older than its family's window, with Cosign's
+# signature, attestation, and SBOM tags for its digest, which carry its signature, AI-BOM,
+# evaluation report, and model card. A certified version's card, AI-BOM, and certification
+# record stay in its certification evidence, as AISP Section 8 requires, and its lineage
+# record is marked removed rather than dropped.
+model_retention:
+  repository: ml-models
+  # Days, per model family, keyed as the model records are.
+  families: { onboard-detection: 180, cloud-detection: 180, person-detection: 180 }
+  rollback_depth: 1    # certified versions kept before the serving one
+  delete_day: 1
+  report_months: [1, 4, 7, 10]
+
 # C and C++ code builds only against vendor SDKs, which enter through vendor intake
 # rather than a package index. Models enter through the AI component catalog.
 not_an_ecosystem: [C, C++]

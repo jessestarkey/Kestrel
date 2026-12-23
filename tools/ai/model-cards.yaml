@@ -89,9 +89,38 @@ cards:
       data_sources: [kestrel-collection]
       hyperparameters: The approved baseline in ml/person-detection-training's definitions/hyperparameter-baseline.json
 
+# AI-6.2.1 and AI-6.2.2. Model Card Review at Certification to Field. The PMO ISSE, or the
+# government AI test lead in their absence, checks each candidate's card against that
+# candidate's own evidence. infra/pipeline/scripts/card_review.py applies the mechanical
+# rules, and the reviewer reads the authored sections against the validation report and
+# the red team findings. A card that fails any criterion is returned. An accepted card is
+# bound to the version by its digest, and the certification gate refuses the version
+# until that acceptance exists, so a card edited afterward is reviewed again.
+certification_review:
+  # The PMO ISSE, and the government AI test lead as backup.
+  reviewers: [Jordan Ellery, Teresa Quinlan]
+  # Each section the card must carry, as half.key in the generated card.
+  required_sections: [reviewed.intended_use, reviewed.out_of_scope, reviewed.considerations, reviewed.failure_modes, reviewed.envelope, generated.tested_conditions, generated.robustness, generated.training]
+  criteria:
+    - The card describes this candidate, by artifact and run, and not a prior version
+    - Every section the program requires is present
+    - Every shortfall, note, and limit in the validation evidence is disclosed
+    - Every known failure mode the red team found is disclosed or answered by a tested condition
+    - The intended use, out-of-scope uses, and limitations tell an operator when to stop trusting the model
+    - The data sources and classifications an operator has to act on are stated
+  # A caveat on an acceptance becomes a condition on the inventory entry, which
+  # register_model.py copies from the certification record.
+  conditions_to: The version entry's conditions field in the model's Assets record
+  # An accepted version whose card has not reached every place it serves within this many
+  # days is flagged, since an operator there would read no card.
+  delivery_days: 14
+
 # AI-5.8.2. Each version's card, once generated. Each entry names the model, its run, its
 # artifact by digest, the card's sha256, its reviews (role, reviewer, decision, date),
 # and once every review approves, the publication date and page. A card returned by a
-# reviewer is regenerated or rewritten and reviewed again under a new digest. No
-# candidate has been signed yet, so no card has been generated.
+# reviewer is regenerated or rewritten and reviewed again under a new digest. AI-6.2.2 adds
+# certification: the PMO ISSE's decision (accepted or rejected), the reviewer, the date,
+# the card digest it accepted, its reasons, and its conditions. delivered then records the
+# date the card reached each environment the version serves (cloud, edge). No candidate
+# has been signed yet, so no card has been generated.
 versions: []

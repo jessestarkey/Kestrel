@@ -59,8 +59,12 @@ include:
 # testing, and the aircraft carrying an edge version, through
 # infra/pipeline/scripts/register_model.py. It then marks the model's manifest in
 # Artifactory with its Assets key and certification, as registry hygiene reads them.
+# For a first-party model, CARD_MODEL names its model card entry, and card_review.py first
+# confirms the PMO ISSE accepted this version's card by digest (AI-6.2.2). It writes the
+# card digest and the acceptance's conditions into the certification record, so the
+# inventory entry carries both.
 #
-#   register-model: { extends: .register-model, variables: { ASSETS_KEY: KMOD-002 }, needs: [certification-record] }
+#   register-model: { extends: .register-model, variables: { ASSETS_KEY: KMOD-002, CARD_MODEL: cloud-detection }, needs: [certification-record] }
 .register-model:
   extends: .azure-workload-identity
   stage: deploy
@@ -73,6 +77,7 @@ include:
       aud: https://artifactory.kestrel.mil
   script:
     - test -n "$ASSETS_KEY" && test -r certification.json
+    - if [ -n "$CARD_MODEL" ]; then python3.12 infra/pipeline/scripts/card_review.py certifiable "$CARD_MODEL" "$(jq -r .run_id certification.json)" certification.json; fi
     - export JIRA_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod jira-assets-release)"
     - python3.12 infra/pipeline/scripts/register_model.py "$ASSETS_KEY" certification.json
     - jf config add kestrel --url https://artifactory.kestrel.mil --oidc-provider-name gitlab --oidc-provider-type GenericOidc --oidc-token-id "$JFROG_OIDC_TOKEN" --interactive=false

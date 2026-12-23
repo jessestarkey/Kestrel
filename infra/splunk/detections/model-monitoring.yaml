@@ -1,0 +1,49 @@
+# Detections over the daily model monitoring jobs and the monthly model registry hygiene
+# job. AI-9.2.2, AI-9.5.2, and AI-9.7.2, under AISP Section 7.
+#
+# Each job fails when it finds something, and the heavy forwarders keep their job events
+# (render.py's KEPT_JOBS), so each detection reads the source control source's gitlab:job
+# records, as the retraining detections do. The job artifacts name the model, the
+# features or canaries, and the action taken.
+detections:
+  - name: Input drift finding on a fielded model
+    description: The daily input drift job found a fielded model's production inputs diverging from the reference recorded with its certified version. The ML lead adjudicates within five business days as an environment shift, an upstream fault, or manipulation, and records the disposition in the input drift register. A model also retrained from feedback is adjudicated with any feedback channel alert on it. AI-9.2.2.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="input-drift" build_status=failed
+      | stats latest(build_status_changed_at) AS failed_at BY project_name pipeline_id
+    severity: medium
+    security_domain: threat
+    schedule: "0 6 * * *"
+    earliest: -24h
+    suppress_fields: [project_name, pipeline_id]
+    drilldown:
+      name: The project's input drift runs over the last month
+      search: index=app sourcetype="gitlab:job" project_name="$project_name$" build_name="input-drift" earliest=-30d
+
+  - name: Canary failed on consecutive runs
+    description: A canary failed on its run and on the immediate rerun, so the canary job acted. A must-refuse or marker canary started the owning project's rollback, or its kill switch where no prior configuration existed, and a known-answer canary opened a retraining review. The owning team confirms the action in the job's decisions and finds the silent change behind it, and the Security Team reviews any must-refuse failure as a possible incident. AI-9.5.2.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="canary" build_status=failed
+      | stats latest(build_status_changed_at) AS failed_at BY project_name pipeline_id
+    severity: high
+    security_domain: threat
+    schedule: "*/30 * * * *"
+    earliest: -30m
+    suppress_fields: [project_name, pipeline_id]
+    drilldown:
+      name: The project's canary runs over the last week
+      search: index=app sourcetype="gitlab:job" project_name="$project_name$" build_name="canary" earliest=-7d
+
+  - name: Model family below its rollback depth
+    description: The model registry hygiene job's quarterly report found a model family whose prior certified version is missing from the registry, so a rollback would have nothing to restore. The ML Team restores the version from the certification evidence or certifies a replacement before the next release. AI-9.7.2.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="model-registry-hygiene" build_status=failed
+      | stats latest(build_status_changed_at) AS failed_at BY project_name pipeline_id
+    severity: medium
+    security_domain: audit
+    schedule: "0 8 * * *"
+    earliest: -24h
+    suppress_fields: [project_name, pipeline_id]
+    drilldown:
+      name: The project's model registry hygiene runs over the last year
+      search: index=app sourcetype="gitlab:job" project_name="$project_name$" build_name="model-registry-hygiene" earliest=-365d

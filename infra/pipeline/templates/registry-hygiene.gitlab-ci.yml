@@ -49,3 +49,45 @@ registry-hygiene:
     when: always
     paths: [plan.json, deleted/, reported/, retention-report.md]
     expire_in: 1 year
+
+# Model registry hygiene, on the ML Team's monitoring project schedule. AI-9.7.1 and
+# AI-9.7.2, under AISP Section 7. model-registry-hygiene runs on the first of each month.
+# It lists the ml-models repository's manifests with their properties, takes the digests
+# the runtime audit's model source jobs found loaded, and plans the deletions
+# infra/artifactory/model_hygiene.py allows under model_retention in
+# infra/artifactory/repositories.yaml. Each planned manifest is deleted with the JFrog CLI,
+# and each removed version's lineage record is marked removed. In the first month of each
+# quarter, with MODEL_HYGIENE_REPORT set, it writes the retention report, and a family below
+# its rollback depth fails the job, which Splunk raises for the ML Team
+# (infra/splunk/detections/model-monitoring.yaml).
+model-registry-hygiene:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [release]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $MODEL_HYGIENE == "true"
+  id_tokens:
+    JFROG_OIDC_TOKEN:
+      aud: https://artifactory.kestrel.mil
+  script:
+    - jf config add kestrel --url https://artifactory.kestrel.mil --oidc-provider-name gitlab --oidc-provider-type GenericOidc --oidc-token-id "$JFROG_OIDC_TOKEN" --interactive=false
+    - >-
+      jf rt curl -s -XPOST /api/search/aql -H "Content-Type: text/plain"
+      -d 'items.find({"repo":"ml-models","name":"manifest.json"}).include("path","created","sha256","property")' > items.json
+    # loaded.json comes from the latest model-source job artifacts of the runtime audit.
+    - python3.12 infra/artifactory/model_hygiene.py --items items.json --records infra/inventory/applications.yaml --loaded loaded.json --plan plan.json
+    - mkdir -p deleted && jq -r '.deletions[].path' plan.json | while read -r p; do jf rt del --quiet "ml-models/$p" && echo "$p" >> "deleted/$(date -u +%F).txt"; done
+    - jq '.lineage' plan.json > lineage-marks.json
+    - >-
+      if [ -n "$MODEL_HYGIENE_REPORT" ]; then
+      cat deleted/*.txt 2>/dev/null | jq -R '{path: ., family: (split("/")[0])}' | jq -s . > deleted.json;
+      python3.12 infra/artifactory/model_hygiene.py --items items.json --records infra/inventory/applications.yaml --loaded loaded.json --plan plan.json
+      --report model-retention-report.md --deleted deleted.json || DEPART=1;
+      mkdir -p reported && mv deleted/*.txt reported/ 2>/dev/null; test -z "$DEPART"; fi
+  cache:
+    key: model-registry-hygiene-deletions
+    paths: [deleted/]
+  artifacts:
+    when: always
+    paths: [plan.json, lineage-marks.json, deleted/, reported/, model-retention-report.md]
+    expire_in: 1 year

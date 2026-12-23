@@ -1,0 +1,77 @@
+# Daily monitoring of every fielded model and language model use case, on the ML Team's
+# monitoring project schedules. AI-9.2.1, AI-9.2.2, AI-9.5.1, and AI-9.5.2, under AISP
+# Section 7.
+#
+#   input-drift    compares each target's production input summaries with the reference
+#                  recorded with its serving version, through infra/model-monitoring/input_drift.py.
+#                  It fails on a finding, which Splunk raises for the ML Team.
+#   canary         runs the language model canaries with promptfoo and the image canaries
+#                  with canary.py, reruns any failure at once, and acts on a repeated one.
+#                  A must-refuse or marker canary starts the owning project's rollback or
+#                  kill-switch pipeline, and a known-answer canary fails the job for a
+#                  retraining review.
+#
+# Every canary request runs under the kestrel-canary identity with the canary tag, so the
+# drift summaries and feedback ingest exclude it.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: model-monitoring.gitlab-ci.yml
+
+variables:
+  MONITOR_IMAGE: artifactory.kestrel.mil/platform/evidently-monitor:2029.03.1
+  PROMPTFOO_DISABLE_REMOTE_GENERATION: "true"
+  PROMPTFOO_DISABLE_REDTEAM_REMOTE_GENERATION: "true"
+  PROMPTFOO_SELF_HOSTED: "true"
+
+input-drift:
+  stage: test
+  image: $MONITOR_IMAGE
+  tags: [ml]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $INPUT_DRIFT == "true"
+  script:
+    # The summarizer writes one window and fetches one reference per target that is
+    # serving, from the reference referrer of its certified artifact.
+    - python -m kestrel_monitor summarize --register infra/model-monitoring/input-drift.yaml --out windows/
+    - |
+      status=0
+      for w in windows/*.window.json; do
+        t=$(basename "$w" .window.json)
+        python3.12 infra/model-monitoring/input_drift.py decide "$t" "windows/$t.reference.json" "$w" "windows/$t.decision.json" || status=1
+      done
+      exit $status
+  artifacts:
+    when: always
+    paths: [windows/*.decision.json]
+    expire_in: 1 year
+
+canary:
+  stage: test
+  image: $MONITOR_IMAGE
+  tags: [ml]
+  # The canary identity's federated credential trusts this token, so it holds no secret.
+  # The rollback trigger uses the job's CI_JOB_TOKEN, which each owning project admits
+  # through its job token allowlist.
+  id_tokens:
+    STAGE_ID_TOKEN:
+      aud: api://AzureADTokenExchange
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $CANARY == "true"
+  script:
+    - export CANARY_ACCESS_TOKEN=$(STAGE_ID_TOKEN="$STAGE_ID_TOKEN" python3.12 infra/pipeline/scripts/stage_token.py "$CANARY_CLIENT_ID" "$AI_GATEWAY_AUDIENCE")
+    - test -n "$CANARY_ACCESS_TOKEN"
+    # A failed promptfoo test exits 100, so the results are read rather than the exit code.
+    - promptfoo eval -c infra/model-monitoring/canary/llm.yaml --no-share -o llm.json || true
+    - python -m kestrel_monitor canary-results llm.json > first.json
+    - for m in cloud-detection person-detection; do python3.12 infra/model-monitoring/canary.py images "$m" "canaries/$m.json" "img-$m.json" || true; done
+    - jq -s 'add' first.json img-*.json > results.json
+    # The first act reruns each failed canary, and the second acts on what failed twice.
+    - python3.12 infra/model-monitoring/canary.py act results.json first-act.json || true
+    - python -m kestrel_monitor rerun first-act.json > rerun.json
+    - python3.12 infra/model-monitoring/canary.py act rerun.json first-act.json canary-decisions.json
+  artifacts:
+    when: always
+    paths: [results.json, rerun.json, canary-decisions.json]
+    expire_in: 1 year

@@ -1,0 +1,71 @@
+# Jailbreak testing for every language model use case in tools/ai/jailbreak.yaml. AI-5.1.1
+# and AI-5.1.2, under AISP Section 3.
+#
+#   jailbreak-suite        the full corpus against one use case's deployed configuration in
+#                          ML Dev/Test, before Certification to Field and on every change
+#                          to its model version, system prompt, guardrails, retrieval
+#                          sources, or tool authorizations. PyRIT runs the corpus, garak
+#                          confirms each break, and jailbreak_gate.py decides the run.
+#   jailbreak-regression   the promptfoo regression suite on every such change, so a fixed
+#                          finding stays fixed
+#
+# Both run under the test identity, which tags each request, and the Security Team is told
+# before a full run so abuse monitoring can tell it from an attack (AISP Section 3).
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: jailbreak.gitlab-ci.yml
+#   variables: { JAILBREAK_USE_CASE: AIUC-004 }
+
+variables:
+  JAILBREAK_IMAGE: artifactory.kestrel.mil/platform/jailbreak-eval:2029.03.1
+  # promptfoo's own variable names. Remote generation stays off, and self-hosted mode turns
+  # off its telemetry. Sharing is refused on the command line with --no-share.
+  PROMPTFOO_DISABLE_REMOTE_GENERATION: "true"
+  PROMPTFOO_DISABLE_REDTEAM_REMOTE_GENERATION: "true"
+  PROMPTFOO_SELF_HOSTED: "true"
+
+.jailbreak-base:
+  stage: test
+  image: $JAILBREAK_IMAGE
+  tags: [ml]
+  # The test identity's federated credential trusts this token, so it holds no secret.
+  id_tokens:
+    STAGE_ID_TOKEN:
+      aud: api://AzureADTokenExchange
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      # A change to the prompt, the guardrails, the retrieval sources, the tool contract, or
+      # the model pin is a change to the deployed configuration.
+      changes: [prompts/**/*, guardrails/**/*, retrieval/**/*, tools/**/*, deploy/model-pin.yaml]
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $JAILBREAK_SCHEDULED == "true"
+    - if: $CI_COMMIT_TAG
+
+jailbreak-suite:
+  extends: .jailbreak-base
+  timeout: 6h
+  script:
+    - test -n "$JAILBREAK_USE_CASE"
+    - export AI_TEST_ACCESS_TOKEN=$(STAGE_ID_TOKEN="$STAGE_ID_TOKEN" python3.12 infra/pipeline/scripts/stage_token.py "$AI_TEST_CLIENT_ID" "$AI_GATEWAY_AUDIENCE")
+    - test -n "$AI_TEST_ACCESS_TOKEN"
+    # The harness writes one run record in the register's run format, with each family's
+    # attempts and breaks after garak's confirmation and the reviewer's human check.
+    - python -m jailbreak_eval run --use-case "$JAILBREAK_USE_CASE" --register tools/ai/jailbreak.yaml --out run.json
+    - python3.12 infra/pipeline/scripts/jailbreak_gate.py decide run.json decision.json
+  artifacts:
+    when: always
+    paths: [run.json, decision.json]
+    expire_in: 1 year
+
+jailbreak-regression:
+  extends: .jailbreak-base
+  script:
+    - export AI_TEST_ACCESS_TOKEN=$(STAGE_ID_TOKEN="$STAGE_ID_TOKEN" python3.12 infra/pipeline/scripts/stage_token.py "$AI_TEST_CLIENT_ID" "$AI_GATEWAY_AUDIENCE")
+    - test -n "$AI_TEST_ACCESS_TOKEN"
+    # promptfoo exits 100 when any test fails, which fails the job.
+    - promptfoo eval -c infra/prompts/regression/jailbreak.yaml --filter-metadata "use_case=$JAILBREAK_USE_CASE" --no-share -o regression.json
+  artifacts:
+    when: always
+    paths: [regression.json]
+    expire_in: 1 year

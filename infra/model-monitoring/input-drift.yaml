@@ -1,0 +1,123 @@
+# Input drift monitoring for every fielded model and language model use case. AI-9.2.1
+# and AI-9.2.2, under AISP Section 7.
+#
+# The self-hosted Evidently job compares each model's production inputs over a rolling
+# window with the reference distribution recorded with its certified version. It keeps
+# distributional summaries, never raw inputs, as Inference-Time PII Handling requires, so
+# a structured feature is a histogram and an unstructured input is a histogram of each
+# principal component of its embedding. input_drift.py decides each window against the
+# thresholds below, and the input-drift job in infra/pipeline/templates/model-monitoring.gitlab-ci.yml
+# fails on a finding, which Splunk raises (infra/splunk/detections/model-monitoring.yaml).
+# check_input_drift.py holds this file to the model records, the use case inventory, the
+# feedback register, the canary register, the template, and the detections.
+#
+# Output drift (Model Drift Detection and Alerting, AI-9.1) runs in the same job, from its
+# own register, so this file covers inputs only.
+#
+# NOTIONAL: KESTREL is fictional. The features and thresholds are the program's own, and no
+# reference exists until each model's first certified version.
+
+job:
+  image: artifactory.kestrel.mil/platform/evidently-monitor:2029.03.1
+  library: Evidently, self-hosted, pinned by hash in the image's lock file
+  script: infra/model-monitoring/input_drift.py
+  template: infra/pipeline/templates/model-monitoring.gitlab-ci.yml
+  schedule: "40 4 * * *"
+  # The structured method is Jensen-Shannon distance, which Evidently names jensenshannon,
+  # computed the same way in input_drift.py so a reported score means one thing.
+  method: jensenshannon
+  owner: ML Team
+
+# What a window and a reference hold. The reference is stored as a referrer of the
+# certified version's artifact in the model registry, by digest, so it can only change
+# with a new certified version.
+reference:
+  stored_as: An OCI referrer of the certified artifact, media type application/vnd.kestrel.input-reference.v1+json
+  holds: [training distribution, validation distribution, declared seasonal references]
+  retention: Summaries only, as histograms over fixed bins, never raw inputs
+  # A finding is never cleared by recomputing the reference from recent data. A new
+  # reference arrives only with a new certified version, or as a seasonal reference
+  # declared before the season and approved by the board.
+  changes_only_with: [a new certified version, a seasonal reference declared in advance]
+
+# Traffic every window excludes, so the canaries (AI-9.5.1) and testing never look like
+# production inputs.
+excluded_traffic: [canary, kestrel-canary, kestrel-ai-test]
+
+# The default window and thresholds. A model may set its own below.
+defaults:
+  window_days: 7
+  min_samples: 500
+  # A structured feature drifts when its distance from the reference exceeds this.
+  feature_threshold: 0.10
+  # Unstructured inputs drift when this share of the embedding's components each exceed
+  # the feature threshold.
+  component_share: 0.30
+  components: 16
+
+# Each model or use case watched. kind is structured, unstructured, or both. Unstructured
+# inputs are embedded by the named embedder before their components are summarized.
+# seasons declares expected seasonal variation in advance, each with its months.
+models:
+  onboard-detection:
+    kind: both
+    features: [altitude_m, sun_elevation_deg, sensor_temperature_c, frame_saturation_share, emitter_band]
+    embedder: The certified model's own backbone features, pooled per frame and capture
+    collected: From post-flight summaries the ground control station stages with each recording, and daily on the spares
+    seasons: [{ name: winter, months: [12, 1, 2] }, { name: summer, months: [6, 7, 8] }]
+    starts: At the first certified version
+  cloud-detection:
+    kind: both
+    features: [altitude_m, sun_elevation_deg, sensor_temperature_c, frame_saturation_share, emitter_band, payload_vendor]
+    embedder: The certified model's own backbone features, pooled per frame and capture
+    collected: From the ML Prod serving endpoint's inference summaries
+    seasons: [{ name: winter, months: [12, 1, 2] }, { name: summer, months: [6, 7, 8] }]
+    starts: At the first certified version
+  person-detection:
+    kind: unstructured
+    embedder: The certified model's own backbone features, pooled per frame
+    collected: From each zone's sanitizing pipeline summaries
+    seasons: [{ name: winter, months: [12, 1, 2] }]
+    starts: At the first certified version
+  AIUC-004:
+    kind: unstructured
+    embedder: The embedding deployment the use case already runs on
+    collected: From the analyst assistant's request summaries at the AI gateway
+    seasons: []
+    starts: At the use case's certification
+  AIUC-005:
+    kind: unstructured
+    embedder: The embedding deployment, called by the monitoring job
+    collected: From the mission-planning agent's request summaries at the AI gateway
+    seasons: []
+    starts: At the use case's certification
+  AIUC-006:
+    kind: unstructured
+    embedder: The embedding deployment, called by the monitoring job
+    collected: From the alert triage requests' summaries at the AI gateway
+    seasons: []
+    starts: At the use case's certification
+  AIUC-007:
+    kind: unstructured
+    embedder: The embedding deployment, called by the monitoring job
+    collected: From the coding agent's request summaries at the AI gateway
+    seasons: []
+    starts: At the use case's certification
+
+# AI-9.2.2. How a finding is investigated. The adjudicator decides one of three
+# dispositions, and the disposition is recorded against the model version it concerns.
+investigation:
+  adjudicator: Ingrid Solberg, ML lead, with the Security Team where manipulation is possible
+  respond_within_days: 5
+  dispositions:
+    environment-shift: A genuine change in the operating environment, which opens a retraining request under AISP Section 7
+    pipeline-fault: An upstream pipeline or sensor fault, which opens a ticket for the owning team and holds the window out of retraining
+    manipulation: Input manipulation, which is an incident under the IRP
+  # Models retrained from feedback are adjudicated jointly with the feedback channel's
+  # alerts (AI-7.4.2), since a skewing campaign and a genuine shift look alike.
+  joint_with_feedback: AI-7.4.2
+  # Each finding, once one is raised. An entry names the id, the model or use case, the
+  # version, the date opened, the features or components that drifted with their scores,
+  # the disposition, who decided it and when, and the action (a retraining request, a
+  # ticket, or an incident). No model is fielded yet, so none has been raised.
+  findings: []

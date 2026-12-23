@@ -58,6 +58,8 @@ optional:
   policy_reason: Why the policy decided as it did
   disposition: Whether the call was dispatched, blocked, or escalated to a person
   termination_reason: Why an agent session ended, such as completed, stopped by the developer, timed out, or killed by policy
+  # AI-7.4.1. The registered submitter class of a feedback record, from infra/pipeline/feedback.yaml.
+  feedback_source: The submitter class a feedback submission was authenticated as
 
 results: [success, failure, denied, rejected, error]
 envs: [dev, test, stage, prod]
@@ -87,6 +89,11 @@ classes:
     # One record per tool call or action, whether dispatched, blocked, or escalated, and
     # one when the session ends. Every record of a run carries its trace ID.
     actions: [tool-call, session-end]
+  feedback:
+    activity: AI-7.4.1
+    # One record per feedback submission the endpoint decides, admitted or refused, which the
+    # feedback channel detections read (AI-7.4.2).
+    actions: [accepted, rejected]
 
 # What each class must add to the required fields.
 class_fields:
@@ -95,6 +102,7 @@ class_fields:
   workflow: [workflow, step, object, initiator]
   invocation: [trigger, identity, duration_ms]
   agent: [agent_session, delegation]
+  feedback: [object, model, feedback_source, reason]
 
 # What each action adds to its class's fields, where actions differ. A dispatched tool
 # call also carries tool_result, which the library enforces.

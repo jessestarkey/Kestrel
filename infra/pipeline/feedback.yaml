@@ -1,0 +1,104 @@
+# Who may send KESTREL's retraining signal, and how the channel is watched. AI-7.4.1 and
+# AI-7.4.2, under AISP Section 6.
+#
+# Retraining signal reaches the retraining store only through the feedback endpoints, the
+# function apps that arrive in Phase 3, and the federated aggregator. Each submission is
+# authenticated against its registration here, bound to the inference it corrects, and
+# written to the store only when infra/pipeline/scripts/feedback_ingest.py admits it.
+# Every decision is a feedback record in the application log (infra/logging/schema.yaml),
+# which the channel detections in infra/splunk/detections/feedback-channel.yaml read.
+# check_feedback.py holds this file to the annotation sources, the poisoning screen, the
+# identity bundles, the certificate profiles, the logging schema, and the detections.
+#
+# NOTIONAL: KESTREL is fictional. The thresholds are the program's own.
+
+endpoint:
+  what: The feedback endpoints, one function app per mission team zone in ML Prod, called by the analyst portal, the signals workbench, and the cross domain transfer gateway
+  script: infra/pipeline/scripts/feedback_ingest.py
+  store: kestrel-ml-training
+  log_class: feedback
+
+# AI-7.4.1. KESTREL accepts no anonymous feedback. Every application that offers a
+# correction requires sign-in, so an unauthenticated submission is refused rather than
+# routed to adjudication. Implicit application signals, such as clicks, dwell time, or a
+# rating, and logging pipelines feed no retraining, since nothing binds them to a
+# correction a person meant to make.
+anonymous: refused
+application_signals: none
+logging_pipelines: none
+
+# AI-7.4.1. Every submitter class, its registration, and how each submission proves it.
+# kind is person, system, or device. source names the matching entry in
+# infra/catalog/annotation-sources.yaml, where one exists.
+submitters:
+  - id: analyst-corrections
+    kind: person
+    source: analyst-corrections
+    authenticated_by: The analyst's Entra ID access token, validated by the endpoint for audience, issuer, and expiry, with the object ID written to the record
+    registered_as: The Entra ID entitlement bundles below, synchronized from Active Directory
+    bundles: [imagery-analyst, signals-analyst]
+    models: [cloud-detection]
+    formats: [correction-v1]
+    # A correction names the inference it corrects. The endpoint refuses one whose
+    # inference was not served to the same session, model version, and zone.
+    binds: [inference_id, session_id, model_version, zone]
+    status: planned
+    phase: 3
+  - id: il6-model-corrections
+    kind: system
+    source: il6-model-corrections
+    authenticated_by: The cross domain transfer gateway's workload identity, with the IL6 release record the gateway verified before it wrote
+    registered_as: The transfer gateway's workload identity in Platform Prod, and the release record identifier
+    identity: transfer-gateway
+    models: [cloud-detection]
+    formats: [il6-correction-v1]
+    binds: [release_record, inference_id, model_version]
+    status: planned
+    phase: 3
+  - id: federated-clients
+    kind: device
+    authenticated_by: Mutual TLS at the aggregator with the aircraft's program PKI device certificate
+    certificate_profile: aircraft-station
+    registered_as: Each aircraft's tail number and certificate, entered in the client list below when the fleet integrates
+    models: [onboard-detection]
+    formats: [federated-update-safetensors]
+    binds: [tail_number, round, model_version]
+    # Onboard training computes each update against a copy, so the certified model an
+    # aircraft runs never changes in flight.
+    onboard: Computed against a copy of the certified model, which stays unchanged in flight
+    # Flower's FedTrimmedAvg drops the highest and lowest share of each coordinate before
+    # averaging, and an update whose norm exceeds the clip is rejected before aggregation.
+    aggregation: { strategy: FedTrimmedAvg, beta: 0.2, reject_norm_above: clip }
+    clients: []
+    status: planned
+    phase: 3
+
+# AI-7.4.1. Records the endpoint never admits, whatever their submitter: corrections to a
+# canary inference (AI-9.5.1) or to traffic from the test identity.
+excluded_traffic: [canary, kestrel-canary, kestrel-ai-test]
+
+# AI-7.4.2. The feedback channel's baseline and its alerts. A retraining window is the
+# span of submissions one retraining snapshot draws on. The alerts measure a submitter's
+# or a cohort's share of that window rather than a fixed count, so a slow campaign of
+# plausible records is still seen.
+monitoring:
+  window_days: 28
+  baseline_days: 28
+  # An hour whose volume exceeds the channel's baseline mean by this many standard
+  # deviations, with at least the minimum count, is a burst.
+  burst: { sigma: 4, min_count: 50 }
+  # One submitter whose share of the open window reaches this, once the window holds at
+  # least the minimum count.
+  submitter_share: { alert_at: 0.10, min_window: 200 }
+  # Submitters first seen in the last new_days who together reach this share of the window.
+  cohort: { new_days: 14, alert_at: 0.20, min_window: 200 }
+  # The recorded cap on one submitter's contribution to a window. The poisoning screen
+  # enforces it when a snapshot is assembled, so it must equal max_submitter_share in
+  # infra/catalog/poisoning.yaml.
+  cap: 0.25
+  enforced_by: infra/catalog/poison_screen.py
+  detections: infra/splunk/detections/feedback-channel.yaml
+  # A channel alert on a model that also shows input drift is adjudicated with the drift
+  # finding (AI-9.2.2), since a skewing campaign and a real shift look alike.
+  adjudicated_with: AI-9.2.2
+  owner: ML Team, with the Security Team

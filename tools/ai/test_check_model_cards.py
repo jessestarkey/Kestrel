@@ -5,7 +5,7 @@ A card is then generated from a notional run record, AI-BOM, results, and decisi
 its publication is refused until every required reviewer approves it.
 Run from the repository root: python tools/ai/test_check_model_cards.py
 """
-import copy, os, shutil, sys, tempfile
+import copy, datetime as dt, os, shutil, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.join(ROOT, 'infra', 'pipeline', 'scripts'))
 import check_model_cards as c  # noqa: E402
 import model_card as mc  # noqa: E402
 import ai_bom  # noqa: E402
+import card_review as cr  # noqa: E402
 
 REAL = c.load_all()
 
@@ -27,6 +28,10 @@ VERSION = {'model': 'person-detection', 'run': 'person-detection-train-0007', 'a
            'reviews': [{'role': 'owner', 'reviewer': 'Data Team lead', 'decision': 'approved', 'date': '2099-01-02'},
                        {'role': 'security', 'reviewer': 'Priya Raman', 'decision': 'approved', 'date': '2099-01-03'},
                        {'role': 'privacy', 'reviewer': 'Mei Hartigan', 'decision': 'approved', 'date': '2099-01-04'}]}
+
+# AI-6.2.2. The PMO ISSE's acceptance of VERSION's card, and the inventory entry it reaches.
+ACCEPT = {'decision': 'accepted', 'by': 'Jordan Ellery', 'date': '2099-01-06', 'card_sha256': 'd' * 64, 'conditions': []}
+REGISTERED = {'artifact': VERSION['artifact'], 'card_sha256': 'd' * 64, 'conditions': [], 'environments': ['cloud']}
 
 CASES = {
     'a model with no card': (lambda d: d['reg']['cards'].pop('cloud-detection'), 'no model card entry'),
@@ -42,6 +47,15 @@ CASES = {
     'a published card the privacy officer never saw': (lambda d: d['reg'].update(versions=[dict(VERSION, reviews=VERSION['reviews'][:2])]), 'published without approval'),
     'a published card a reviewer returned': (lambda d: d['reg'].update(versions=[dict(VERSION, reviews=VERSION['reviews'][:1] + [dict(VERSION['reviews'][1], decision='returned')] + VERSION['reviews'][2:])]), 'published without approval'),
     'a version with no card digest': (lambda d: d['reg'].update(versions=[dict(VERSION, card_sha256='x')]), 'card digest'),
+    'a certification review with no backup reviewer': (lambda d: d['reg']['certification_review'].update(reviewers=['Jordan Ellery']), '(7)'),
+    'a review that drops the out-of-scope section': (lambda d: d['reg']['certification_review']['required_sections'].remove('reviewed.out_of_scope'), 'reviewed.out_of_scope'),
+    'a card accepted by someone else': (lambda d: d['reg'].update(versions=[dict(VERSION, certification=dict(ACCEPT, by='Owen Pritchard'))]), 'certification reviewer'),
+    'a rejection with no reasons': (lambda d: d['reg'].update(versions=[dict(VERSION, certification=dict(ACCEPT, decision='rejected'))]), 'states its reasons'),
+    'an accepted card that is not the one the version carries': (lambda d: d['reg'].update(versions=[dict(VERSION, certification=dict(ACCEPT, card_sha256='e' * 64))]), 'by digest'),
+    'an inventory entry missing a condition': (lambda d: (d['reg'].update(versions=[dict(VERSION, certification=dict(ACCEPT, conditions=['Advisory use only until OOD-SEASON passes']))]),
+                                                          d['records']['person-detection'].update(versions=[dict(REGISTERED)])), 'every condition'),
+    'an accepted card that never reached its environment': (lambda d: (d['reg'].update(versions=[dict(VERSION, certification=dict(ACCEPT, date=d['clock'] - dt.timedelta(days=30)))]),
+                                                                       d['records']['person-detection'].update(versions=[dict(REGISTERED)])), 'has not reached cloud'),
     'an AISP that drops the generator': (lambda d: d.update(aisp=d['aisp'].replace('infra/pipeline/scripts/model_card.py', 'x')), 'model_card.py'),
 }
 
@@ -91,6 +105,43 @@ def script_cases():
             fails.append(f'ready: a card every reviewer approved is refused: {mc.ready(k, reg)}')
     finally:
         shutil.rmtree(tmp)
+    return fails
+
+
+def review_cases(run, bom, results, decision, art, sha):
+    """AI-6.2.1 and AI-6.2.2: card_review.py's review and its certification gate."""
+    fails, reg = [], REAL['reg']
+    full = copy.deepcopy(results)
+    full['run'] = run['run_id']
+    full['results']['evasion']['attacks'].append({'id': 'EV-PATCH', 'cases': 1500, 'success_rate': 0.01})
+    full['results']['ood']['conditions'].append({'id': 'OOD-SEASON', 'cases': 300, 'detected': 296, 'confident_wrong': 0})
+    clean = {'decision': 'pass', 'level': 4, 'notes': [], 'shortfalls': []}
+    k = mc.card('person-detection', run, bom, full, clean, art, reg, REAL['robustness'])
+    if cr.review(k, full, clean, art, reg):
+        fails.append(f'review: a faithful card is faulted: {cr.review(k, full, clean, art, reg)}')
+    if not any(f.startswith('(1)') for f in cr.review(k, full, clean, art.replace('c' * 64, 'f' * 64), reg)):
+        fails.append('review: a card carried forward from another artifact is returned')
+    worse = dict(clean, shortfalls=[{'class': 'ood', 'item': 'OOD-SEASON', 'why': 'detection rate below the minimum'}])
+    if not any(f.startswith('(3)') for f in cr.review(k, full, worse, art, reg)):
+        fails.append('review: a shortfall the card does not disclose is returned')
+    if not any(f.startswith('(4)') for f in cr.review(k, dict(results, run=run['run_id']), clean, art, reg)):
+        fails.append('review: a failure mode tested by a suite this candidate never ran is returned')
+    bare = copy.deepcopy(k)
+    bare['reviewed']['out_of_scope'] = []
+    if not any(f.startswith('(2)') for f in cr.review(bare, full, clean, art, reg)):
+        fails.append('review: a card missing a required section is returned')
+    r2 = copy.deepcopy(reg)
+    if not cr.certifiable(r2, 'person-detection', run['run_id'], sha)[1]:
+        fails.append('certifiable: a version with no card record is blocked')
+    r2['versions'] = [dict(VERSION, run=run['run_id'], card_sha256=sha, certification=dict(ACCEPT, card_sha256=sha, conditions=['Advisory only']))]
+    conds, probs = cr.certifiable(r2, 'person-detection', run['run_id'], sha)
+    if probs or conds != ['Advisory only']:
+        fails.append(f'certifiable: an accepted card passes with its conditions: {probs}')
+    if not cr.certifiable(r2, 'person-detection', run['run_id'], 'a' * 64)[1]:
+        fails.append('certifiable: a card edited after acceptance is blocked')
+    r2['versions'][0]['certification']['decision'] = 'rejected'
+    if not cr.certifiable(r2, 'person-detection', run['run_id'], sha)[1]:
+        fails.append('certifiable: a rejected card blocks the version')
     return fails
 
 
