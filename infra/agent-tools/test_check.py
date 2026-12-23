@@ -10,7 +10,8 @@ import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-FILES = ['infra/agent-tools/contracts.yaml', 'infra/agent-tools/check.py', 'infra/agent-tools/gateway.py',
+FILES = ['infra/agent-tools/contracts.yaml', 'infra/agent-tools/check.py', 'infra/agent-tools/gateway.py', 'infra/agent-tools/catalog.py',
+         'infra/agent-tools/session_guard.py',
          'infra/agent-tools/executor.py', 'infra/agent-tools/render.py', 'infra/policy/agent-tools/data.json',
          'infra/policy/coding-agent/sandbox.rego', 'infra/network/flows.yaml', 'infra/crypto/keys/cmk-register.yaml',
          'infra/landing-zone/agent-tools/main.tf', 'infra/logging/coverage.yaml']

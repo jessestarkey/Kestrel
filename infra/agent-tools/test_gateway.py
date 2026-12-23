@@ -1,5 +1,5 @@
 """Prove the planning tool gateway and the tool executor enforce the action contracts.
-AI-8.7.1 to AI-8.7.4.
+AI-8.7.1 to AI-8.7.4, with the agent identity holds of ID-3.3.5, ID-3.3.6, and ID-3.3.8.
 
 The policy, the signer, the operator, and the tools are fakes, so the test needs no OPA,
 Key Vault, or container group. The policy fake answers as infra/policy/agent-tools would,
@@ -127,6 +127,83 @@ expect('the executor passes the parameters to a fresh process', b'RPT-20290101' 
 expect('the scratch directory is gone afterward', not os.path.exists(out.decode().split('}', 1)[1]))
 again = executor.run(signed, verify, 'report-reader', spec, [sys.executable, '-c', 'print(1)'], spent)
 expect('the executor refuses to run a request twice', b'refused' in again)
+
+# ID-3.3.5. A catalog that no longer matches its approval, or an expired approval, holds every call.
+import copy  # noqa: E402
+import catalog  # noqa: E402
+REG = catalog.load()
+
+
+def with_reg(change, transport=None, clock=time.time):
+    reg = copy.deepcopy(REG)
+    change(reg)
+    sent, calls = [], []
+    log = kestrel_log.Logger('mission-planning-agent', '1.0.0', 'test', sent.append, host='planning-tool-gateway-0')
+    gw = gateway.ToolGateway('http://localhost:8181', log, sign, lambda t, s: (calls.append(s), json.dumps(REPORT).encode())[1], lambda *a: True,
+                             contracts=C, transport=transport or policy(), clock=clock, registration=reg)
+    return gw, sent, calls
+
+
+for name, change in (('a changed catalog', lambda r: catalog.provider(r, 'planning-tools').update(catalog_sha256='0' * 64)),
+                     ('an expired approval', lambda r: catalog.provider(r, 'planning-tools').update(expires='2000-01-01')),
+                     ('a provider no longer approved', lambda r: catalog.provider(r, 'planning-tools').update(status='suspended'))):
+    gw, sent, calls = with_reg(change)
+    out = gw.handle(session(), 'draft-flight-plan', GET, 1)
+    expect(f'{name} holds the call', not calls and out == C['actions']['get_report']['safe_default'] and sent[-1]['disposition'] == 'blocked')
+
+# ID-3.3.6. The chain runs from the operator to the agent, within the depth, for the session's task.
+gw, sent, calls = make(policy())
+long = gateway.Session('sess-2', 'operator-07', ['operator-07', 'mission-planning-agent', 'helper-agent'], kestrel_log.new_trace_id(), 'x')
+gw.handle(long, 'draft-flight-plan', GET, 1)
+expect('a chain past the depth limit is refused', not calls and 'hops' in sent[-1]['policy_reason'])
+other = gateway.Session('sess-3', 'operator-07', ['operator-09', 'mission-planning-agent'], kestrel_log.new_trace_id(), 'x')
+gw.handle(other, 'draft-flight-plan', GET, 1)
+expect('a chain that does not start with the operator is refused', not calls)
+bound = gateway.Session('sess-4', 'operator-07', ['operator-07', 'mission-planning-agent'], kestrel_log.new_trace_id(), 'x', task='draft-flight-plan')
+gw.handle(bound, 'draft-collection-plan', GET, 1)
+expect("a directive for another task than the task record's is refused", not calls and 'task record' in sent[-1]['policy_reason'])
+gw.handle(bound, 'draft-flight-plan', GET, 1)
+expect("a directive inside the task record's task runs", len(calls) == 1)
+
+# ID-3.3.8. A session ends at its limit and resumes only on its operator.
+now = [1_000_000.0]
+gw, sent, calls = with_reg(lambda r: None, clock=lambda: now[0])
+s = session()
+gw.handle(s, 'draft-flight-plan', GET, 1)
+now[0] += 31 * 60
+gw.handle(s, 'draft-flight-plan', GET, 2)
+expect('a session past 30 minutes is ended and logged', len(calls) == 1 and any(r['action'] == 'session-end' and 'timed out' in r['termination_reason'] for r in sent))
+try:
+    gw.resume(s, 'tomas.herrera', 'isso')
+    expect('a timed-out session does not resume on an ISSO alone', False)
+except PermissionError:
+    expect('a timed-out session does not resume on an ISSO alone', True)
+rec = gw.resume(s, 'operator-07', 'operator')
+gw.handle(s, 'draft-flight-plan', GET, 3)
+expect('the operator re-authorizes a timed-out session, logged with the person', rec['action'] == 'session-resumed' and 'operator-07' in rec['approval'] and len(calls) == 2)
+
+# A session is suspended at three denials, or at once on an unregistered action, until an ISSO resumes it.
+gw, sent, calls = with_reg(lambda r: None, transport=policy(False, False, ['not in the task']))
+s = session()
+for i in range(3):
+    gw.handle(s, 'draft-flight-plan', GET, i)
+expect('three denials suspend the session and alert', any(r['action'] == 'session-suspended' for r in sent))
+gw.transport = policy()
+gw.handle(s, 'draft-flight-plan', GET, 4)
+expect('a suspended session runs nothing', not calls)
+try:
+    gw.resume(s, 'operator-07', 'operator')
+    expect('the operator cannot resume a suspended session', False)
+except PermissionError:
+    expect('the operator cannot resume a suspended session', True)
+gw.resume(s, 'tomas.herrera', 'isso')
+gw.handle(s, 'draft-flight-plan', GET, 5)
+expect('an ISSO resumes a suspended session', len(calls) == 1)
+gw, sent, calls = with_reg(lambda r: None)
+s = session()
+gw.handle(s, 'draft-flight-plan', {'action': 'release_plan', 'parameters': {}}, 1)
+gw.handle(s, 'draft-flight-plan', GET, 2)
+expect('an action the registration does not hold suspends at once', not calls and any(r['action'] == 'session-suspended' for r in sent))
 
 if failures:
     print('\n'.join(f'failed: {f}' for f in failures))

@@ -1,4 +1,4 @@
-"""Check the retraining pipeline register. AI-7.1, AI-7.3, and AI-9.3.
+"""Check the retraining pipeline register. AI-7.1 to AI-7.3, and AI-9.3.
 
 The rules:
   (1) Every role the design names (orchestrator, runner image, scheduler, registry,
@@ -19,6 +19,11 @@ The rules:
   (5) The integrity check covers the whole surface the design names, its detections
       exist, and the template runs every script with the suspension.
   (6) The VPMP and the AISP carry the plan text.
+  (7) Every format a feedback class sends for a model is validated by a schema written for
+      one model version, with a label vocabulary and known field types, and a failing
+      record is rejected. The retraining screen runs at each window's close, no looser on
+      class shift than the poisoning screen, reuses that screen and its quarantine, and is
+      adjudicated with drift detection. AI-7.2.1 and AI-7.2.2.
 
 Run from the repository root: python infra/pipeline/check_retraining.py [register]
 """
@@ -28,6 +33,7 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 ROLES = {'orchestrator', 'runner-image', 'scheduler', 'registry', 'feature-store', 'feedback-ingestion'}
+FIELD_TYPES = {'id', 'version', 'enum', 'label', 'number', 'integer', 'box', 'tensors'}
 SURFACE = {'schedule', 'trigger', 'datastore bindings', 'feature-store repository', 'compute', 'identity', 'promotion target'}
 
 
@@ -140,6 +146,59 @@ def check(reg):
     for h in ('**Retraining pipeline.**', '**Evaluation environment.**', '**Retraining integrity.**'):
         if h not in aisp:
             errors.append(f'AISP: Section 6 must carry {h}')
+    # (7)
+    errors += check_integrity_screens(reg, tpl, aisp)
+    return errors
+
+
+def check_integrity_screens(reg, tpl, aisp):
+    errors = []
+    feedback = yaml.safe_load(read('infra', 'pipeline', 'feedback.yaml'))
+    poisoning = yaml.safe_load(read('infra', 'catalog', 'poisoning.yaml'))
+    cv = reg.get('content_validation') or {}
+    if cv.get('on_failure') != 'reject':
+        errors.append('content validation: a failing record is rejected, never coerced')
+    covered = set()
+    for s in cv.get('schemas') or []:
+        if not re.fullmatch(r'\d+\.\d+\.\d+', str(s.get('model_version', ''))):
+            errors.append(f"content validation: {s['id']} names the one model version it was written for")
+        for name, f in (s.get('fields') or {}).items():
+            if f.get('type') not in FIELD_TYPES:
+                errors.append(f"content validation: {s['id']} field {name} has an unknown type {f.get('type')}")
+        types = {f.get('type') for f in (s.get('fields') or {}).values()}
+        if 'label' in types and (not s.get('labels') or len(set(s['labels'])) != len(s['labels'])):
+            errors.append(f"content validation: {s['id']} needs a label vocabulary without repeats")
+        if 'tensors' in types and not s.get('manifest'):
+            errors.append(f"content validation: {s['id']} checks tensors against the certified model's manifest")
+        if 'model_version' not in (s.get('fields') or {}):
+            errors.append(f"content validation: {s['id']} must read each record's model version")
+        covered |= {(s['model'], f) for f in s.get('formats') or []}
+    for sub in feedback['submitters']:
+        for m in sub['models']:
+            for f in sub['formats']:
+                if (m, f) not in covered:
+                    errors.append(f"content validation: {sub['id']} sends {f} for {m}, which no schema validates")
+    ps = reg.get('poisoning_screen') or {}
+    if ps.get('cadence') != 'Periodic (Event-Driven)' or 'close of each retraining window' not in str(ps.get('runs_on', '')):
+        errors.append('retraining screen: runs at the close of each retraining window, Periodic (Event-Driven)')
+    if not 0 < float(ps.get('max_psi', 0)) <= 0.5:
+        errors.append('retraining screen: max_psi must lie above 0 and at most 0.5')
+    if not 0 < float(ps.get('max_class_shift', 1)) <= float(poisoning['screen']['max_class_shift']):
+        errors.append("retraining screen: max_class_shift may be no looser than the poisoning screen's")
+    if not float(ps.get('label_sigma', 0)) > 0:
+        errors.append('retraining screen: label_sigma must be set')
+    if ps.get('reuses') != 'infra/catalog/poison_screen.py' or ps.get('quarantine') != 'infra/catalog/poisoning.yaml':
+        errors.append("retraining screen: reuses the poisoning screen and holds flagged records in its quarantine")
+    if ps.get('adjudicated_with') != 'AI-9.2.2':
+        errors.append('retraining screen: adjudicated with the drift finding, AI-9.2.2')
+    for s in (cv.get('script'), ps.get('script')):
+        if not s or not os.path.isfile(os.path.join(ROOT, s)):
+            errors.append(f'{s}: does not exist')
+    for need in ('retraining_validate.py', 'retraining_screen.py', 'poison_screen.py mark'):
+        if need not in tpl:
+            errors.append(f'template: must run {need}')
+    if '**Retraining data integrity.**' not in aisp:
+        errors.append('AISP: Section 6 must carry **Retraining data integrity.**')
     return errors
 
 

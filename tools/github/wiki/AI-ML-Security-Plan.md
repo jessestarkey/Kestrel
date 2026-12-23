@@ -532,6 +532,8 @@ Four further rules are held by mechanisms outside the plan. First, training reac
 
 **Feedback channel monitoring.** *Traces to AI-7.4.2.* Splunk watches the endpoints' feedback records against a 28-day baseline. It alerts on an hour four standard deviations above the mean, on one submitter holding 10% of a retraining window, and on new submitters together holding 20%. The poisoning screen caps any one submitter at 25% of a snapshot. The ML Team adjudicates each alert with the Security Team, and with any input drift finding on the same model.
 
+**Retraining data integrity.** *Traces to AI-7.2.1 and AI-7.2.2.* Each retraining window passes two checks before a cycle may snapshot it, both set in the [retraining register](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/retraining.yaml). First, every record is validated against the schema of the model version it corrects, covering its fields, ranges, boxes, and label vocabulary, or a federated update's tensor layers. A record that fails is rejected with its reasons and never repaired, and a record for another model version is rejected too. Second, the admitted set is screened against the training profile recorded with the snapshot the deployed model was fitted on. The screen holds records in a class or feature decile that grew past its threshold, near-duplicate clusters and dominant submitters under the poisoning screen's own rules, and records unusual for their own label. Held records enter the poisoning quarantine, and the Data Team lead adjudicates each with the ML Team lead and the model's drift finding, since genuine drift gives the same signal.
+
 ---
 
 ## 7. Deployment Risk and Optimization Governance
