@@ -41,7 +41,7 @@ review:
   reviewed: 2028-09-10
   # Version 2.1 put the ground segment's configuration in place under the OT/legacy
   # workstream (RC-1.4). A revision is not a review, so the review date stands.
-  revised: DATE-PENDING
+  revised: 2029-04-04
   next_due: 2029-09-30
   triggers:
     - A system is added to or retired from the baseline
@@ -83,7 +83,9 @@ strategy_gaps:
     workstream: unsupported
     plan: Veeam's own configuration backup, encrypted and written daily to the alternate site's hardened repository, so it survives the loss of the data center
     owner: Platform Team
-    due: 2029-03-31
+    # Moved from 2029-03-31 on 2029-03-29 at the 2029-Q1 restore test, since the
+    # contract engineers spent February on the Arizona failover.
+    due: 2029-06-15
   - id: SG-002
     asset: StorageGRID grid configuration and recovery package
     segment: dc-mt1-data-lake, dc-mt2-data-lake, dc-shared-reports
@@ -94,7 +96,9 @@ strategy_gaps:
     workstream: unsupported
     plan: A custom export that fetches the recovery package after every grid change and stages it for a Veeam file job on the 24h policy
     owner: Platform Team
-    due: 2029-03-31
+    # Moved from 2029-03-31 on 2029-03-29 at the 2029-Q1 restore test, since the
+    # contract engineers spent February on the Arizona failover.
+    due: 2029-06-15
   - id: SG-003
     asset: Entra ID directory objects
     segment: tenant
@@ -105,7 +109,9 @@ strategy_gaps:
     workstream: rebuilt
     plan: Users are re-created from the personnel feeds and re-enroll their authenticators, so the residual risk is the time that takes. The ISSM takes it to the Risk Acceptance Process.
     owner: Security Team (ISSM)
-    due: 2029-03-31
+    # Moved from 2029-03-31 on 2029-03-29 at the 2029-Q1 restore test, since the
+    # contract engineers spent February on the Arizona failover.
+    due: 2029-06-15
 
 systems:
   # Four-hour objective. Losing these stops identity, signing, or release, or the

@@ -988,7 +988,7 @@
 
 **Contracting / Procurement Reference:** None. Open source, so no new contract is needed.
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -1150,7 +1150,7 @@
 
 **Contracting / Procurement Reference:** [C28](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
-**Status:** Blocked
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -1233,7 +1233,7 @@
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -1508,7 +1508,7 @@
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C02](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -1537,7 +1537,7 @@
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -1623,7 +1623,7 @@
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
-**Status:** Not Started
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 
@@ -1652,7 +1652,7 @@
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -1707,7 +1707,7 @@
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -1821,7 +1821,7 @@
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C10](index.md#6-contracting-and-procurement-cross-references), [C05](index.md#6-contracting-and-procurement-cross-references), [C26](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 
@@ -1890,7 +1890,7 @@
 
 ### AI-8.14: Rollback/Kill-Switch Mechanism
 
-**Selected Tool / Product / Service:** KServe, GitLab feature flags, the aircraft and ground equipment manufacturer's tools, Splunk SOAR containment playbooks under the CSSP agreement
+**Selected Tool / Product / Service:** KServe, Azure API Management, the aircraft and ground equipment manufacturer's tools, Splunk SOAR containment playbooks under the CSSP agreement
 
 **Environment-Specific Tailoring:** KServe serves from isolated-size node pools in ML Prod, and each endpoint can return to its previous certified version in minutes. The owning team operates each kill switch directly. The Security Team and the CSSP trigger one only through the containment playbook that suspends a workload or AI agent identity. Each aircraft keeps its prior certified edge model. An agent that misbehaves is first limited to read-only drafting, then suspended, and its session record is kept as evidence.
 
@@ -1904,9 +1904,9 @@
 
 **Target Date / Sprint:** 2029-04-30
 
-**Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), [C26](index.md#6-contracting-and-procurement-cross-references), [C31](index.md#6-contracting-and-procurement-cross-references), plus open source components
+**Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C26](index.md#6-contracting-and-procurement-cross-references), [C31](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -1992,7 +1992,7 @@
 
 **Contracting / Procurement Reference:** [C06](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -2073,7 +2073,7 @@
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -2127,7 +2127,7 @@
 
 **Contracting / Procurement Reference:** [C05](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 

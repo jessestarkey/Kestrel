@@ -6,7 +6,7 @@
 |---|---|
 | Party | The PSO's insider threat program, with program counsel and the privacy officer |
 | Delivered | A joint memorandum approving the monitored population, the profile's features and window, the retention of scores, and who may see a person's score (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-04-04 |
 | Received by | Security Team, with ISSM Marcus Oyelaran |
 | Unblocks | DE-1.6.1 and DE-1.6.2 |
 

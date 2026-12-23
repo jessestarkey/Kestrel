@@ -64,7 +64,7 @@ items:
     target_kind: irp-section
     target: 5
     owner: Security Team (ISSM)
-    opened: DATE-PENDING
+    opened: 2029-04-04
     due: 2029-08-31
     status: open
   - id: IMP-002
@@ -74,7 +74,7 @@ items:
     target_kind: detection
     target: Pages not reaching the paging service
     owner: Security Team
-    opened: DATE-PENDING
+    opened: 2029-04-04
     due: 2029-08-31
     status: open
   - id: IMP-003
@@ -84,6 +84,6 @@ items:
     target_kind: procedure
     target: Contingency-Plan
     owner: Fleet Operations
-    opened: DATE-PENDING
+    opened: 2029-04-04
     due: 2029-08-31
     status: open

@@ -32,7 +32,7 @@ CASES = {
     'a security.txt more than a year ahead': ('security.txt', [(EXPIRES, f'Expires: {(clock + datetime.timedelta(days=400)).isoformat()}T00:00:00Z')]),
     'a security.txt missing a host': ('security.txt', [('Canonical: https://assistant.kestrel.mil/.well-known/security.txt\n', '')]),
     'a different policy': ('security.txt', [('Policy: https://www.dc3.mil/', 'Policy: https://kestrel.mil/')]),
-    'an unserved file with no owner': ('program.yaml', [('  owner: Platform Team\n  due: 2029-03-31\n', '  due: 2029-03-31\n')]),
+    'an unserved file with no owner': ('program.yaml', [('  owner: Platform Team\n', '')]),
     'an unmonitored queue': ('program.yaml', [('  monitored_by: The on-call security analyst, every business day\n', '')]),
     'reports rated off the VPMP': ('program.yaml', [('  severity_scale: VPMP\n', '  severity_scale: CVSS\n')]),
     'a report validated late': with_report('    validated: 2029-03-07\n', '    validated: 2029-03-12\n'),

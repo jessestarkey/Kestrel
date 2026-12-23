@@ -1,0 +1,265 @@
+# The second semiannual recertification of every non-person entity. ID-3.2.6, under AMP
+# Section 6. NOTIONAL: the attestations are invented to show what a closed campaign holds.
+# Every entity passed both tests, so none was disabled.
+campaign: 2029-H1
+opened: 2029-03-01
+completed: 2029-03-23
+entities:
+  - entity: runner-platform
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: runner-data
+    attester: Hannah Okafor
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: runner-ml
+    attester: Ingrid Solberg
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: runner-mt1
+    attester: Daniel Reyes
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: runner-mt2
+    attester: Simone Achterberg
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: runner-release
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: runner-landing-zone
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: dependency-track
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: vpmp-tiering
+    attester: Marcus Oyelaran
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: exposure-intake
+    attester: Marcus Oyelaran
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: confluence
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: confluence-backup
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: secret-rotator
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: edge-gateway
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: ml-training
+    attester: Ingrid Solberg
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: ml-evaluation
+    attester: Ingrid Solberg
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: ws-ingrid-solberg
+    attester: Ingrid Solberg
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: ws-ana-ruiz
+    attester: Ingrid Solberg
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: ws-sam-whitaker
+    attester: Ingrid Solberg
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: gmsa-adfs
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-ansible-pam
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-keyfactor
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-adsync-connector
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-veeam-ansible
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-kestrel-export
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-ansible-wapi
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-apic-ldap
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-panos-ldap
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-dtrack
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-assets-resource-graph
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-assets-defender
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-assets-apic
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-mt2-tool-pull
+    attester: Simone Achterberg
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: KESTREL SOAR Identity Containment
+    attester: Marcus Oyelaran
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: KESTREL SOAR Endpoint Containment
+    attester: Marcus Oyelaran
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: KESTREL SOAR Cloud Response
+    attester: Marcus Oyelaran
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: KESTREL SOAR Account Containment
+    attester: Marcus Oyelaran
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: KESTREL SOAR Service Desk
+    attester: Marcus Oyelaran
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: KESTREL SOAR Quarantine
+    attester: Marcus Oyelaran
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: KESTREL SOAR Recovery Watch
+    attester: Marcus Oyelaran
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: KESTREL SOAR Evidence Collection
+    attester: Marcus Oyelaran
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: KESTREL SOAR Fabric Quarantine
+    attester: Marcus Oyelaran
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: KESTREL SOAR Indicator Feed
+    attester: Marcus Oyelaran
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""

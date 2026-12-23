@@ -12,7 +12,7 @@ CASES = {
     # (1)
     'an ECA authority open to every user': ('subject: ECA Root CA 4, ski: NOTIONAL-ECA-ROOT-4, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/ECAROOTCA4.crl, expires: 2029-12-30, scope: vendor_users', 'subject: ECA Root CA 4, ski: NOTIONAL-ECA-ROOT-4, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/ECAROOTCA4.crl, expires: 2029-12-30, scope: all'),
     'an authority with no CRL': ('crl: http://crl.disa.mil/crl/DODIDCA_72.crl', 'crl: none'),
-    'an expired authority': ('expires: 2029-03-02', 'expires: 2027-03-02'),
+    'an expired authority': ('expires: 2034-01-15', 'expires: 2027-03-02'),
     'an authority with no key identifier': ('ski: NOTIONAL-DOD-ROOT-6, ', ''),
     'a partner authority before Phase 3': ('partners: { phase: 3, scope: partner_users, anchors: [] }', 'partners: { phase: 3, scope: partner_users, anchors: [nation-b-root] }'),
     'a root the program PKI trusts left out': ('  dod-root-ca-6: { pki: DoD PKI, role: root, subject: DoD Root CA 6,', '  dod-root-ca-6: { pki: DoD PKI, role: root, subject: DoD Root CA Six,'),

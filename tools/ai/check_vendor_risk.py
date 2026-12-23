@@ -38,7 +38,8 @@ reg = yaml.safe_load(open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HER
 suppliers = load('tools', 'suppliers', 'suppliers.yaml')['suppliers']
 catalog = {e['id']: e for e in load('tools', 'ai', 'catalog.yaml')['entries']}
 board = load('tools', 'ai', 'board.yaml')
-acc = {a['id']: a for a in load('tools', 'risk', 'acceptances.yaml')['acceptances']}
+# The test passes a copy of the acceptance register as the second argument.
+acc = {a['id']: a for a in (yaml.safe_load(open(sys.argv[2], encoding='utf-8')) if len(sys.argv) > 2 else load('tools', 'risk', 'acceptances.yaml'))['acceptances']}
 inv = load('infra', 'inventory', 'applications.yaml')
 api_reg = load('tools', 'ai', 'vendor-apis.yaml')['apis']
 apis = {a['id'] for a in api_reg}

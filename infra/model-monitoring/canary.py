@@ -15,17 +15,22 @@ act reads the latest results with the last run's and decides, for each target:
       canary opens a retraining review and alerts the owning team.
   (4) The kill switch is tripped instead when there is no prior configuration to roll back
       to, or the canary still fails after a rollback.
-start() then calls GitLab's pipeline trigger API for the owning project's rollback or
-kill-switch pipeline, so the action never waits on a notification.
+  (5) A model target trips its switch rather than rolling back, since a model rollback
+      is an operator action. A target with no switch alerts its owning team.
+start() then acts without waiting on a notification. A prompt rollback calls GitLab's
+pipeline trigger API for the owning project's prompt release, and a kill sets the
+target's switch through tools/ai/kill_switch.py under the canary identity.
 
 Usage:
   canary.py images TARGET EXPECTED.json OUT.json
   canary.py act RESULTS.json [PREVIOUS.json] OUT.json
 """
-import json, os, sys, urllib.parse, urllib.request
+import json, os, subprocess, sys, urllib.parse, urllib.request
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'tools', 'ai'))
+import kill_switch  # noqa: E402
 GITLAB = os.environ.get('CI_SERVER_URL', 'https://gitlab.kestrel.mil')
 
 
@@ -59,15 +64,26 @@ def act(results, previous, reg, rollbacks):
             continue
         action = reg['failure']['actions'][kind]
         rb = rollbacks.get(t['id']) or {}
-        if action == 'rollback' and (not rb.get('target') or rb.get('rolled_back')):
+        if action == 'rollback' and (t['rollback']['mechanism'] != 'prompt' or not rb.get('target') or rb.get('rolled_back')):
             action = 'kill'
-        out.append({'target': t['id'], 'canary': r['canary'], 'action': action, 'project': t['rollback']['project']})
+        if action == 'kill' and not t.get('switch'):
+            action = reg['failure']['kill']['no_switch']
+        out.append({'target': t['id'], 'canary': r['canary'], 'action': action, 'project': t['rollback']['project'],
+                    'switch': t.get('switch')})
     return out
 
 
-def start(decision, reg, token, opener=urllib.request.urlopen):
-    """Start the owning project's rollback or kill-switch pipeline for one decision."""
-    if decision['action'] not in ('rollback', 'kill'):
+def start(decision, reg, token, opener=urllib.request.urlopen, subscription=None, runner=subprocess.run):
+    """Act on one decision: a prompt rollback through the owning project's pipeline, or a
+    kill through the target's switch."""
+    if decision['action'] == 'kill':
+        sw = decision['switch']
+        req, refusal = kill_switch.request(sw['name'], sw['value'], f"repeated canary failure {decision['canary']}",
+                                           subscription or os.environ.get('ML_PROD_SUBSCRIPTION', ''))
+        if refusal:
+            raise RuntimeError(refusal)
+        return runner(['az', 'rest', '--method', 'put', '--url', req['url'], '--body', json.dumps(req['body'])])
+    if decision['action'] != 'rollback':
         return None
     form = {'token': token, 'ref': 'main',
             'variables[KESTREL_ACTION]': decision['action'], 'variables[KESTREL_TARGET]': decision['target'],

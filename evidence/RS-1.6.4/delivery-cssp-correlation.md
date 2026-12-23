@@ -6,7 +6,7 @@
 |---|---|
 | Party | The CSSP, through its operations center and the service agreement's KESTREL annex |
 | Delivered | The CSSP's terms for receiving KESTREL's incident context and returning correlation across its other customers (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-04-04 |
 | Received by | Security Team (ISSM) |
 | Unblocks | RS-1.6.4 |
 

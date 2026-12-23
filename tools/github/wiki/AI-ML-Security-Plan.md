@@ -15,8 +15,8 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AISP Version | 1.10 |
-| Date | 2029-02-17 |
+| AISP Version | 1.11 |
+| Date | 2029-04-05 |
 | Prepared By | ML Team lead, with the mission teams for their use cases and the PMO ISSE for Section 3 |
 | Reviewed By | Marcus Oyelaran, ISSM, and the AI/ML Governance Review Board |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -42,6 +42,7 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | 1.8 | 2028-11-06 | ML Team lead, with the PMO ISSE | Added system prompts to Section 2, priority weighting from the AI threat assessment to Section 4, and ML source protection to Section 6 |
 | 1.9 | 2028-12-13 | ML Team lead, with the PMO ISSE | Added OT-adjacent AI assessments, the plan release gate, and onboard extraction resistance and testing to Section 5 |
 | 1.10 | 2029-02-17 | ML Team lead, with the PMO ISSE | Added the AI gateway and prompt review to Section 2, the test suites, gate, and model cards to Section 3, and retraining and model source controls to Sections 6 and 7 |
+| 1.11 | 2029-04-05 | ML Team lead, with the PMO ISSE | Added input validation, extraction, retrieval, and agent tool controls to Section 2, red teaming and jailbreak testing to Section 3, feedback to Section 6, and kill switches, canaries, and artifact encryption to Section 7 |
 
 ---
 
@@ -564,7 +565,7 @@ A candidate scoring 10 or less proceeds on the pipeline's evidence. A candidate 
 
 **Input drift.** *Traces to AI-9.2.1 and AI-9.2.2.* Each fielded model's production inputs are compared with the reference distribution recorded with its certified version, under the [input drift register](https://github.com/jessestarkey/Kestrel/blob/main/infra/model-monitoring/input-drift.yaml). Structured inputs are compared per feature and unstructured inputs in embedding space, from stored summaries rather than raw inputs. Seasonal references are declared before they are needed. A score over its model's threshold opens a finding for the ML Team. The adjudicator separates a genuine shift, which goes to retraining, from an upstream fault and from manipulation, which is an incident under the IRP. No finding is ever cleared by recomputing the reference from recent data.
 
-**Canary testing.** *Traces to AI-9.5.1 and AI-9.5.2.* A versioned [canary suite](https://github.com/jessestarkey/Kestrel/blob/main/infra/model-monitoring/canaries.yaml) runs daily through each use case's production path, and on the spares for edge models. It holds known-answer, must-refuse, and marker inputs. Canary traffic carries its own identity and tag, so drift monitoring and retraining exclude it. Two consecutive failures of a must-refuse or marker canary trigger rollback to the prior certified configuration without waiting for a person. Two consecutive failures of a known-answer canary alert the owning team and open a retraining review.
+**Canary testing.** *Traces to AI-9.5.1 and AI-9.5.2.* A versioned [canary suite](https://github.com/jessestarkey/Kestrel/blob/main/infra/model-monitoring/canaries.yaml) runs daily through each use case's production path, and on the spares for edge models. It holds known-answer, must-refuse, and marker inputs. Canary traffic carries its own identity and tag, so drift monitoring and retraining exclude it. Two consecutive failures of a must-refuse or marker canary act without waiting for a person. A use case rolls back to its prior prompt version, and a model, or a use case with no prior version, trips its kill switch through the kill switch tool. Two consecutive failures of a known-answer canary alert the owning team and open a retraining review.
 
 **Model registry hygiene.** *Traces to AI-9.7.1 and AI-9.7.2.* A model version is kept while a serving platform reports it loaded or it is a rollback target. It is also kept while an evaluation is open on it, or while it is an IL6 baseline. Each model family otherwise keeps its versions for the window the [registry retention rules](https://github.com/jessestarkey/Kestrel/blob/main/infra/artifactory/repositories.yaml) set. Each month the hygiene job deletes what has passed its window, together with its signature, AI-BOM, evaluation report, and model card. The lineage record is marked removed rather than dropped. Each quarter a report shows each family's contents against its window and rollback depth, and what was removed.
 

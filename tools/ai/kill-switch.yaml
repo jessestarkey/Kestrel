@@ -92,8 +92,9 @@ switches:
     backend_errors: 20
     window_seconds: 60
     hold_seconds: 300
-  # Monitoring conditions that trip a switch through kill_switch.py once their monitors
-  # exist. Each names the activity that builds the monitor.
+  # Monitoring conditions that trip a switch through kill_switch.py. Each names the
+  # activity that builds the monitor. The canaries set it from
+  # infra/model-monitoring/canary.py, and the drift trigger waits on its monitor.
   monitor_triggers:
     - { condition: A model's drift alert at its critical threshold, monitor: AI-9.1.1 }
     - { condition: A canary prompt answered against its expected policy, monitor: AI-9.5.1 }

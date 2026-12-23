@@ -188,7 +188,7 @@ requirements:
     text: CUI is encrypted at rest and in transit with validated cryptography
     satisfied_by: [DA-2.2, DA-2.4, DA-3.1]
     controls: [SC-8(1), SC-28(1), SC-13]
-    poam: POAM-2028-003
+    # POAM-2028-003 closed on 2029-02-28, so no open item carries this requirement.
   - id: CUI-3
     instrument: DODI-5200.48
     text: CUI is released outside the program only after a releasability review
@@ -274,7 +274,7 @@ requirements:
     text: Only approved algorithms in validated modules protect KESTREL's information
     satisfied_by: [DA-3.1]
     controls: [SC-13]
-    poam: POAM-2028-003
+    # POAM-2028-003 closed on 2029-02-28, so no open item carries this requirement.
   - id: CNSA-2
     instrument: CNSSP-15
     text: Each new acquisition supports CNSA 2.0, and an inventory of quantum-vulnerable cryptography is kept for the transition
@@ -328,6 +328,19 @@ watch:
         No contract modification since award adds a clause, and the subcontract terms flow down only DFARS 252.204-7012.
         DoDM 8140.03's position coding has no owning outcome yet, so it was entered as a gap owned by the ISSM.
       rerun: true
+    - date: 2029-03-27
+      checked:
+        - DoD CIO and DoD component issuances
+        - CNSS issuances
+        - OMB memoranda
+        - DISA's Cloud Computing SRG releases
+        - The performer's contract file and every modification to it
+        - The subcontract terms Contract Security Requirements maintains
+      found: >-
+        No instrument KESTREL is bound by was revised in the quarter, and no new instrument reaches the program.
+        The supply chain lead reported no contract modification since the last sitting, so no clause changed.
+        None of these is a trigger, so the mapping was not re-run.
+      rerun: false
 
 # The inventory and mapping as last run.
 mapping:

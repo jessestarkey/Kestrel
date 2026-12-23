@@ -48,7 +48,7 @@ def samples(missed=0, unsupported=0, version=None, drop=None, size=50, withdrawn
 
 
 IN_USE = ('      in_use: false\n', f'      in_use: {START.isoformat()}\n')
-EXERCISED = ('        exercised: null\n', f'        exercised: {clock.isoformat()}\n')
+EXERCISED = ('        exercised: 2029-03-24\n', f'        exercised: {clock.isoformat()}\n')
 CASES = {
     'a security use case with no scope': ({'use': [('    assistant:\n      function:', '    retired_assistant:\n      function:')]}, '(1)'),
     'an assistant allowed to close': ({'use': [("may_not: [close a finding, suppress a finding, change a finding's severity, declare or close an incident,",
@@ -61,7 +61,7 @@ CASES = {
     'a model its use case does not name': ({'use': [('        model: foundation\n        accredited', '        model: embedding\n        accredited')]}, '(3)'),
     'no fallback procedure': ({'use': [('        procedure: The analyst triages', '        note: The analyst triages')]}, '(4)'),
     'a fallback exercise overdue': ({'use': [('        exercise_due: ', '        exercise_due: 2000-01-01\n        old_due: ')]}, '(4)'),
-    'in use without a fallback exercise': ({'use': [IN_USE]}, '(4)'),
+    'in use without a fallback exercise': ({'use': [IN_USE, ('        exercised: 2029-03-24\n', '        exercised: null\n')]}, '(4)'),
     'a half-yearly sample': ({'use': [('        cadence: Periodic (Quarterly)\n        team: Security', '        cadence: Periodic (Semi-Annual)\n        team: Security')]}, '(5)'),
     'a sample of 20': ({'use': [('        sample: 50\n', '        sample: 20\n')]}, '(5)'),
     'a quarter with no sample': ({'use': [IN_USE, EXERCISED], 'samples': samples(drop=QUARTERS[0])}, '(5)'),

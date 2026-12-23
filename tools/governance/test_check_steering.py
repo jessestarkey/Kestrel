@@ -52,7 +52,7 @@ CASES = {
     'a meeting without quorum': (lambda s: s['meetings'][0].update(present=['program manager', 'ISSM', 'Platform Team']), 'quorum'),
     'an open item dropped from the next meeting': (lambda s: second_meeting(s, ['GOV-2028-002', 'GOV-2028-003']), 'did not carry forward open item GOV-2028-004'),
     'a closed item carried': (lambda s: second_meeting(s, ['GOV-2028-001', 'GOV-2028-002', 'GOV-2028-003', 'GOV-2028-004', 'GOV-2028-007']), 'not open when it met'),
-    'an open item past due': (lambda s: item(s, 'GOV-2028-003').update(due='2000-01-31'), 'open past its due date'),
+    'an open item past due': (lambda s: item(s, 'GOV-2028-004').update(due='2000-01-31'), 'open past its due date'),
     'a supplier escalation with no item': (lambda s: item(s, 'GOV-2028-004')['source'].update(ref='SCRM-99'), 'SCRM-16: escalated'),
 }
 

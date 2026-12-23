@@ -45,7 +45,7 @@ CASES = {
     'a requirement naming no SADD outcome': (lambda d: req(d, 'LOG-3').update(satisfied_by=['DE-9.9']), 'not a SADD outcome'),
     'a requirement citing a control outside the SCTM': (lambda d: req(d, 'LOG-3').update(controls=['AU-99']), 'not in the SCTM'),
     'a requirement inherited from no known provider': (lambda d: req(d, 'IO-2').update(inherited='nsa'), 'provider register lacks'),
-    'a requirement carrying a closed POA&M item': (lambda d: d['src']['poam']['POAM-2028-003'].update(status='Completed'), 'not an open POA&M item'),
+    'a requirement carrying a closed POA&M item': (lambda d: req(d, 'CUI-2').update(poam='POAM-2028-003'), 'not an open POA&M item'),
     'a duplicated requirement': (lambda d: d['reg']['requirements'].append(copy.deepcopy(req(d, 'RMF-1'))), 'appears more than once'),
     'an unused gap': (lambda d: req(d, 'WF-2').update(gap=None, satisfied_by=['GV-2.3']), '(3) gap workforce-coding is unused'),
     'a gap with no route': (lambda d: d['reg']['gaps'][0].pop('route'), '(3) gap workforce-coding is unused, or lacks'),

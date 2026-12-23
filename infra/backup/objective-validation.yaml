@@ -26,6 +26,11 @@ measurements:
   - { id: M-2028-Q4-3, system: Documentation platform, objective: 4h, source: restore test, date: 2028-12-14, elapsed: 170, data_lost: 15 }
   - { id: M-2028-Q4-4, system: Data center fabric controller, objective: 24h, source: restore test, date: 2028-12-15, elapsed: 140, data_lost: 360 }
   - { id: M-2028-Q4-5, system: Edge services, objective: 24h, source: restore test, date: 2028-12-18, elapsed: 310, data_lost: 0 }
+  - { id: M-2029-Q1-1, system: PKI and HSMs, objective: 4h, source: restore test, date: 2029-03-19, elapsed: 180, data_lost: 0 }
+  - { id: M-2029-Q1-2, system: Privileged access platform, objective: 4h, source: restore test, date: 2029-03-20, elapsed: 150, data_lost: 10 }
+  - { id: M-2029-Q1-3, system: Data center DNS, objective: 4h, source: restore test, date: 2029-03-21, elapsed: 110, data_lost: 15 }
+  - { id: M-2029-Q1-4, system: Evidence store, objective: 4h, source: restore test, date: 2029-03-22, elapsed: 60, data_lost: 0 }
+  - { id: M-2029-Q1-5, system: Configuration manager site, objective: 24h, source: restore test, date: 2029-03-26, elapsed: 420, data_lost: 240 }
 
 # One entry per measurement that missed its objective.
 gaps: []

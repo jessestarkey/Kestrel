@@ -6,7 +6,7 @@
 |---|---|
 | Party | The aircraft manufacturer, the ground control station manufacturer, the launch and recovery equipment manufacturer, and the datalink manufacturer, under their support agreements |
 | Delivered | Each manufacturer's supported offline method for exporting its equipment's configuration, logic, and firmware record, with a statement of what each export leaves out (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-04-04 |
 | Received by | Fleet Operations, with the Platform Team's backup operators |
 | Unblocks | RC-1.4.1, RC-1.4.2, and RC-1.4.3 |
 

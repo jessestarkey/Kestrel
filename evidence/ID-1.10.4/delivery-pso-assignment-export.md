@@ -6,7 +6,7 @@
 |---|---|
 | Party | The PSO, for the physical access control systems at the mission data center and both operating sites |
 | Delivered | A quarterly export of every badge holding a KESTREL area, by site, with the DoD ID number, the areas, and the card's status (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-04-04 |
 | Received by | Security Team |
 | Unblocks | ID-1.10.4 |
 

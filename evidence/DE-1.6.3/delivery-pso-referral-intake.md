@@ -6,7 +6,7 @@
 |---|---|
 | Party | The PSO's insider threat program |
 | Delivered | The program's terms for receiving KESTREL's insider threat referrals, the hub that reviews them, and how a substantiated security incident returns to KESTREL (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-04-04 |
 | Received by | Security Team, with ISSM Marcus Oyelaran |
 | Unblocks | DE-1.6.3 |
 

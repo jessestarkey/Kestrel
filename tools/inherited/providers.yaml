@@ -146,9 +146,9 @@ open_items:
     status: open
     needed_by: 2028-07-01
     owner: ML Team, with the ISSM
-    chased: 2029-01-05
-    follow_up: 2029-04-05
-    interim: No GPU training cluster is built, so no model is trained in the cloud meanwhile. AI-4.1's job gate, entry point, and scale-down rule are built and tested in the repository, and are confirmed on the first cluster. Microsoft had not answered by the needed-by date. When the ISSM chased through Azure Government support on 2028-07-07, 2028-10-07, and 2029-01-05, it gave no date for either the isolation answer or the quota, and the next follow-up is 2029-04-05.
+    chased: 2029-04-05
+    follow_up: 2029-07-05
+    interim: No GPU training cluster is built, so no model is trained in the cloud meanwhile. AI-4.1's job gate, entry point, and scale-down rule are built and tested in the repository, and are confirmed on the first cluster. Microsoft had not answered by the needed-by date. When the ISSM chased through Azure Government support on 2028-07-07, 2028-10-07, and 2029-01-05, it gave no date for either the isolation answer or the quota. Microsoft gave none again when chased on 2029-04-05, and the next follow-up is 2029-07-05.
     fallback: Move training to on-premises GPU servers through a security impact analysis and the Configuration Control Board, as the SIP's tailoring for AI-4.1 sets out.
 
   - id: dedicated-hosts
@@ -168,9 +168,9 @@ open_items:
     status: open
     needed_by: 2027-12-15
     owner: Platform Team
-    chased: 2028-12-29
-    follow_up: 2029-03-29
-    interim: Workload egress already passes the hub firewall, which filters it by FQDN. The pod-level FQDN policies are a second layer, and the clusters run without them until this is confirmed. Microsoft had not confirmed the features by the second chase on 2028-01-29, or by the third on 2028-05-12, which ran two weeks after its follow-up date. It gave none again when chased on 2028-06-30, 2028-09-30, or 2028-12-29, and the next follow-up is 2029-03-29.
+    chased: 2029-03-29
+    follow_up: 2029-06-28
+    interim: Workload egress already passes the hub firewall, which filters it by FQDN. The pod-level FQDN policies are a second layer, and the clusters run without them until this is confirmed. Microsoft had not confirmed the features by the second chase on 2028-01-29, or by the third on 2028-05-12, which ran two weeks after its follow-up date. It gave none again when chased on 2028-06-30, 2028-09-30, or 2028-12-29. Microsoft gave none again when chased on 2029-03-29, and the next follow-up is 2029-06-28.
     fallback: Enforce FQDN egress only at the hub firewall, and take the lost pod-level layer through Risk Acceptance Process (RK-1.4).
 
   - id: appgw-tls13-suites
@@ -180,9 +180,9 @@ open_items:
     status: open
     needed_by: 2028-02-01
     owner: Platform Team
-    chased: 2028-12-29
-    follow_up: 2029-03-29
-    interim: The edge negotiates TLS 1.3 everywhere but the partner API, and Application Gateway always offers TLS_AES_128_GCM_SHA256 there. The KMP and the cryptographic inventory record the gap, and every TLS 1.2 listener takes only CNSA suites on P-384. Microsoft gave no date for configurable TLS 1.3 suites when the Platform Team chased on the due date, and still gave none when it chased again on 2028-05-12, two weeks after its follow-up date. It gave none again when chased on 2028-06-30, 2028-09-30, or 2028-12-29, and the next follow-up is 2029-03-29.
+    chased: 2029-03-29
+    follow_up: 2029-06-28
+    interim: The edge negotiates TLS 1.3 everywhere but the partner API, and Application Gateway always offers TLS_AES_128_GCM_SHA256 there. The KMP and the cryptographic inventory record the gap, and every TLS 1.2 listener takes only CNSA suites on P-384. Microsoft gave no date for configurable TLS 1.3 suites when the Platform Team chased on the due date, and still gave none when it chased again on 2028-05-12, two weeks after its follow-up date. It gave none again when chased on 2028-06-30, 2028-09-30, or 2028-12-29. Microsoft gave none again when chased on 2029-03-29, and the next follow-up is 2029-06-28.
     fallback: Accept the AES-128 suite at the edge through Risk Acceptance Process (RK-1.4) until Microsoft adds it, since AES-128 is still approved outside CNSA 2.0's 2030 deadline, and revisit at the PQC migration's next milestone.
 
   - id: keyvault-pqc-signing
@@ -192,9 +192,9 @@ open_items:
     status: open
     needed_by: 2028-12-31
     owner: Platform Team
-    chased: 2029-01-05
-    follow_up: 2029-04-05
-    interim: The release and dev/test signing keys stay ECDSA P-384 keys in Key Vault Premium's HSMs, which the KMP approves until the 2030 CNSA 2.0 deadline for code signing. Microsoft named no date for ML-DSA-87 or LMS keys when the Platform Team chased through Azure Government support on 2029-01-05. The transition plan keeps both keys in wave 1, due 2029-12-31.
+    chased: 2029-04-05
+    follow_up: 2029-07-05
+    interim: The release and dev/test signing keys stay ECDSA P-384 keys in Key Vault Premium's HSMs, which the KMP approves until the 2030 CNSA 2.0 deadline for code signing. Microsoft named no date for ML-DSA-87 or LMS keys when the Platform Team chased through Azure Government support on 2029-01-05. The transition plan keeps both keys in wave 1, due 2029-12-31. Microsoft gave none again when chased on 2029-04-05, and the next follow-up is 2029-07-05.
     fallback: Move the release and dev/test signing keys to the data center's nShield HSMs through a security impact analysis and the Configuration Control Board. The move waits on the same LMS or ML-DSA-87 gate as the fleet signing key.
 
   - id: dod-pki-cnsa2
@@ -204,9 +204,9 @@ open_items:
     status: open
     needed_by: 2028-06-30
     owner: Platform Team (Tier 0 administrators)
-    chased: 2029-01-05
-    follow_up: 2029-04-05
-    interim: Every CAC keeps its RSA-2048 certificates under mitigation M3 in the cryptographic inventory, since KESTREL cannot issue CAC credentials itself. The CAC step of KMP Section 1's transition sequence stays undated. DoD PKI gave no schedule by the needed-by date, or when the Tier 0 administrators chased through DISA's PKI support on 2028-07-07, 2028-10-07, and 2029-01-05, and the next follow-up is 2029-04-05.
+    chased: 2029-04-05
+    follow_up: 2029-07-05
+    interim: Every CAC keeps its RSA-2048 certificates under mitigation M3 in the cryptographic inventory, since KESTREL cannot issue CAC credentials itself. The CAC step of KMP Section 1's transition sequence stays undated. DoD PKI gave no schedule by the needed-by date, or when the Tier 0 administrators chased through DISA's PKI support on 2028-07-07, 2028-10-07, and 2029-01-05. DoD PKI gave none again when chased on 2029-04-05, and the next follow-up is 2029-07-05.
     fallback: Carry the CAC step without a date under mitigation M3, and ask the AO for a waiver for the inherited credentials, the route KMP Section 1 gives a contract that cannot carry CNSA 2.0 support.
 
   - id: avd-dedicated-hosts
@@ -246,9 +246,9 @@ open_items:
     status: open
     needed_by: 2028-03-01
     owner: Platform Team (Tier 0 administrators)
-    chased: 2028-11-30
-    follow_up: 2029-02-28
-    interim: The management root writes the delegate condition in code, and its OpenTofu test holds the condition to the three delegate roles. Until Microsoft confirms that Azure Government enforces role assignment conditions, the root is not applied, and a Tier 0 administrator makes each delegate role assignment by hand through Privileged Identity Management. Microsoft gave no date when the Platform Team chased on 2028-03-01, 2028-05-31, or 2028-08-31. It gave none again when chased on the follow-up date, 2028-11-30, and the next follow-up is 2029-02-28.
+    chased: 2029-02-28
+    follow_up: 2029-05-31
+    interim: The management root writes the delegate condition in code, and its OpenTofu test holds the condition to the three delegate roles. Until Microsoft confirms that Azure Government enforces role assignment conditions, the root is not applied, and a Tier 0 administrator makes each delegate role assignment by hand through Privileged Identity Management. Microsoft gave no date when the Platform Team chased on 2028-03-01, 2028-05-31, or 2028-08-31. It gave none again when chased on the follow-up date, 2028-11-30. Microsoft gave none again when chased on 2029-02-28, and the next follow-up is 2029-05-31.
     fallback: Keep the delegate role assignments as a Tier 0 manual step under Privileged Identity Management, recorded in each change, and take the lost automation through Risk Acceptance Process (RK-1.4).
 
   - id: content-filtering
@@ -258,9 +258,9 @@ open_items:
     status: open
     needed_by: 2028-10-01
     owner: PMO ISSE
-    chased: 2029-01-05
-    follow_up: 2029-04-05
-    interim: AI-8.9 stays in the backlog, so no ISR use case runs on the foundation model deployment with modified filters. The deployment keeps Microsoft's default content filters, and LLM Guard and Presidio are tested in stage behind them. Microsoft had not decided the application by the needed-by date, and gave no date when the PMO ISSE chased through Azure Government support on 2028-10-07 and 2029-01-05.
+    chased: 2029-04-05
+    follow_up: 2029-07-05
+    interim: AI-8.9 stays in the backlog, so no ISR use case runs on the foundation model deployment with modified filters. The deployment keeps Microsoft's default content filters, and LLM Guard and Presidio are tested in stage behind them. Microsoft had not decided the application by the needed-by date, and gave no date when the PMO ISSE chased through Azure Government support on 2028-10-07 and 2029-01-05. Microsoft gave none again when chased on 2029-04-05, and the next follow-up is 2029-07-05.
     fallback: Keep the default content filters, and send any ISR prompt the default filters block to the AI/ML Governance Review Board as a use case change, under a security impact analysis.
 
   - id: defender-ai
@@ -270,9 +270,9 @@ open_items:
     status: open
     needed_by: 2028-10-01
     owner: Security Team
-    chased: 2029-01-05
-    follow_up: 2029-04-05
-    interim: The AI detection rules in Splunk are the only detection on the foundation model deployment, as DE-1's SSP narrative discloses. Microsoft had not offered Defender for AI Services at IL5 by the needed-by date, and gave no date when the Security Team chased through Azure Government support on 2028-10-07 and 2029-01-05.
+    chased: 2029-04-05
+    follow_up: 2029-07-05
+    interim: The AI detection rules in Splunk are the only detection on the foundation model deployment, as DE-1's SSP narrative discloses. Microsoft had not offered Defender for AI Services at IL5 by the needed-by date, and gave no date when the Security Team chased through Azure Government support on 2028-10-07 and 2029-01-05. Microsoft gave none again when chased on 2029-04-05, and the next follow-up is 2029-07-05.
     fallback: Drop Defender for AI Services from DE-1.1 through the Configuration Control Board, and keep the Splunk AI rules and the PyRIT and garak emulation as the deployment's detection.
 
   - id: trusted-launch-dedicated-hosts

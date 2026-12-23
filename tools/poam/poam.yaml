@@ -57,14 +57,16 @@ items:
     resources: Platform Team, for the GitLab and Artifactory backups and the state copy, and the circuit carriers for an Arizona path
     opened: 2028-02-04
     milestones:
-      - { due: 2029-02-20, action: Back up GitLab and Artifactory to the immutable store and copy each root's OpenTofu state to Arizona }
-      - { due: 2029-02-23, action: Define the Arizona hub and the circuit path to it in code }
-      - { due: 2029-02-27, action: Rebuild one spoke in Arizona in the RC-3.3 failover exercise }
+      - { due: 2029-02-20, action: Back up GitLab and Artifactory to the immutable store and copy each root's OpenTofu state to Arizona, done: 2029-02-19 }
+      - { due: 2029-02-23, action: Define the Arizona hub and the circuit path to it in code, done: 2029-02-23 }
+      - { due: 2029-02-27, action: Rebuild one spoke in Arizona in the RC-3.3 failover exercise, done: 2029-02-27 }
     scheduled_completion: 2029-02-28
     # The completion date moved at the 2028-11 review, so the item is Delayed (RK-1.8.2).
     # GOV-2028-015 asked the AO to move condition C2, and on 2028-12-11 the government AO
     # moved it from 2028-12-31 to 2029-02-28, the item's completion date, with no further move.
-    status: Delayed
+    # The failover exercise rebuilt the management spoke in Arizona on 2029-02-27, and the
+    # ISSO verified the item on 2029-02-28, closing condition C2 (RK-1.8.2, 2029-02 review).
+    status: Completed
     rebaselines:
       - { date: 2028-06-30, field: milestone 1, from: 2028-06-30, to: 2028-09-30, reason: "The backup coverage baseline still lists the GitLab and Artifactory backups as planned, since neither product's own backup job is configured yet, and no root's state was copied to Arizona. The Platform Team spent June on the designated access point and the VDI subnet split. The ISSM reported the slip to the AO as a risk to condition C2." }
       - { date: 2028-09-30, field: milestone 1, from: 2028-09-30, to: 2028-11-15, reason: "The milestone slipped a second time. The backup coverage baseline still lists the GitLab and Artifactory backups as planned, and no root's state was copied to Arizona, because the Platform Team spent September on endpoint and host protection and on logging the data services and containers. The ISSM escalated the second slip to the government AO on 2028-09-30 as a risk to condition C2, whose 2028-12-31 date now has six weeks of margin." }
@@ -79,6 +81,7 @@ items:
       - { date: 2029-01-12, field: milestone 1, from: 2029-01-12, to: 2029-02-20, reason: "The contract engineers who started on 2029-01-02 backed up GitLab to the immutable store, but Artifactory's filestore copy failed its first verification on 2029-01-10 and needs a second full run. The Platform Team lead told the ISSM on 2029-01-11, and the ISSM reported the slip to the AO in the January summary." }
       - { date: 2029-01-12, field: milestone 2, from: 2029-01-26, to: 2029-02-23, reason: "The Arizona hub's code still follows the backups and the state copy, so the milestone keeps its order behind milestone 1." }
       - { date: 2029-01-12, field: milestone 3, from: 2029-02-09, to: 2029-02-27, reason: "The failover exercise rebuilds a spoke through the hub's code, so it keeps its order behind milestone 2. The completion date and condition C2's date of 2029-02-28 both hold, with one day to spare." }
+    closure: { date: 2029-02-28, verified_by: Priya Raman, verifier_team: Security Team, method: review, evidence: evidence/RK-1.8.2/2029-02.md }
   - id: POAM-2028-003
     weakness: Six uses in the cryptographic inventory name no validated module, so KESTREL cannot yet show they run on FIPS 140-3 validated cryptography
     source: { kind: Inspection, ref: CCB-2027-084, the cryptographic inventory's module check }
@@ -90,7 +93,7 @@ items:
     opened: 2028-02-04
     milestones:
       - { due: 2028-12-08, action: Run the DA-3.1.3 estate scan and name each use's module and certificate, done: 2028-12-08 }
-      - { due: 2029-02-26, action: Replace or reconfigure any use that has no validated module }
+      - { due: 2029-02-26, action: Replace or reconfigure any use that has no validated module, done: 2029-02-26 }
     scheduled_completion: 2029-02-28
     # The completion date did not move, so the item stays Ongoing (RK-1.8.2, 2028-08 review,
     # and the rebaselines of 2028-10-12 and of 2028-11-14 under GOV-2028-013). Milestone 1
@@ -98,8 +101,11 @@ items:
     # modules, closing CF-2028-001 and CF-2028-007, and every use still unconfirmed is
     # treated as having no validated module and moves to milestone 2. Milestone 2 and the
     # completion date moved on 2028-12-14 under GOV-2028-018, so the item is Delayed, and
-    # the government AO moved condition C3 to 2029-02-28 on 2028-12-18.
-    status: Delayed
+    # the government AO moved condition C3 to 2029-02-28 on 2028-12-18. The 2029-02-24
+    # patch window closed CF-2028-004 to CF-2028-006 and CF-2028-008, and an ISSO from the
+    # ISSM's office, outside the Security Team's engineers who own the item, verified it on
+    # 2029-02-28, closing condition C3.
+    status: Completed
     rebaselines:
       - { date: 2028-08-31, field: milestone 1, from: 2028-08-31, to: 2028-10-12, reason: "The estate scan ran on 2028-07-18 under CCB-2027-122 and recorded each use without a named module as findings CF-2028-001 to CF-2028-008. Naming each module waits on the product owners' confirmations, which that decision set for 2028-10-12." }
       - { date: 2028-10-12, field: milestone 1, from: 2028-10-12, to: 2028-11-15, reason: "None of the eight product confirmations arrived by 2028-10-12 (Notional). The Security Team chased each vendor that day, and the Platform Team holds the RHEL crypto policy change for CF-2028-008 for the November patch window, so it ships with a tested rollback. Findings CF-2028-001 to CF-2028-008 move to the same date." }
@@ -109,6 +115,7 @@ items:
       - { date: 2028-12-14, field: milestone 2, from: 2028-12-22, to: 2029-02-15, reason: "Five uses had no confirmed module on 2028-12-08, so each must be replaced or reconfigured, and the RHEL crypto policy change still needs a patch window with a tested rollback. Each change falls to the Platform Team, whose engineers are on the Arizona backups until the failover exercise. The Security Team lead told the ISSM on 2028-12-11, and the steering committee's decision GOV-2028-018 puts the work with the contract engineers who start on 2029-01-02." }
       - { date: 2028-12-14, field: scheduled_completion, from: 2028-12-31, to: 2029-02-28, reason: "The item cannot keep 2028-12-31, since its replacement milestone now falls after that date. The completion date therefore moves, so the item is now Delayed. Condition C3 cannot be met by 2028-12-31, so GOV-2028-018 recommends that the government AO move it, and the ISSM sent that recommendation the same day." }
       - { date: 2029-02-13, field: milestone 2, from: 2029-02-15, to: 2029-02-26, reason: "The contract engineers put both Infoblox uses on a validated NIOS release in FIPS mode, closing CF-2028-002 and CF-2028-003 on 2029-02-15. Dependency-Track, the mesh proxies, cert-manager, and the RHEL crypto policy change still need the 2029-02-24 patch window. The Security Team lead told the ISSM on 2029-02-13, and the completion date and condition C3's date of 2029-02-28 hold." }
+    closure: { date: 2029-02-28, verified_by: Tomás Herrera, verifier_team: Security Team (ISSM), method: inspection, evidence: evidence/RK-1.8.2/2029-02.md }
   - id: POAM-2028-004
     weakness: Ten products in the threat model register passed or will pass their model due dates unmodeled, so they run without a reviewed design gate
     source: { kind: Continuous monitoring, ref: RK-1.8.2 2028-04 review, the threat model register's due dates }
@@ -119,9 +126,9 @@ items:
     resources: The Platform Team and each product's owner to build the models on the register's engine, and the PMO ISSE for each design gate review
     opened: 2028-04-28
     milestones:
-      - { due: 2029-03-15, action: Model the seven platform products due 2028-04-30 and review their gates, TM-012 to TM-018 }
-      - { due: 2029-04-13, action: Model GitLab, Artifactory, and Dependency-Track and review their gates, TM-002 to TM-004 }
-    scheduled_completion: 2029-04-30
+      - { due: 2029-05-15, action: Model the seven platform products due 2028-04-30 and review their gates, TM-012 to TM-018 }
+      - { due: 2029-06-12, action: Model GitLab, Artifactory, and Dependency-Track and review their gates, TM-002 to TM-004 }
+    scheduled_completion: 2029-06-30
     # The completion date moved, so the item is Delayed (RK-1.8.2, 2028-06 review). The
     # third slip, at the 2028-10 review, was reported to the government AO, and so was the
     # fourth, on 2028-12-14 under GOV-2028-017.
@@ -138,6 +145,9 @@ items:
       - { date: 2028-12-14, field: milestone 1, from: 2028-12-15, to: 2029-03-15, reason: "None of the seven platform models reached the register, its fourth slip. The PMO ISSE's review time under GOV-2028-011 was ready, but the models it reviews were not built, since the Platform Team's engineers stayed on the Arizona backups. The PMO ISSE told the ISSM on 2028-12-11, and the steering committee's decision GOV-2028-017 funds a contract threat modeler from 2029-01-02. The ISSM reported the fourth slip to the government AO the same day." }
       - { date: 2028-12-14, field: milestone 2, from: 2028-12-31, to: 2029-04-13, reason: "The GitLab, Artifactory, and Dependency-Track models still follow the seven platform models, one design gate at a time." }
       - { date: 2028-12-14, field: scheduled_completion, from: 2028-12-31, to: 2029-04-30, reason: "The second milestone ends the item, so its completion date moves with it, and no authorization condition rests on this item." }
+      - { date: 2029-03-14, field: milestone 1, from: 2029-03-15, to: 2029-05-15, reason: "The contract threat modeler drafted all seven platform models, but each needs its owning team to confirm the interfaces before a gate review, and those engineers were on conditions C2 and C3 until 2029-02-28. Three drafts reached the PMO ISSE by 2029-03-14 and none was cleared, the item's fifth slip. The PMO ISSE told the ISSM on 2029-03-13, and the ISSM reported it to the government AO in the March summary." }
+      - { date: 2029-03-14, field: milestone 2, from: 2029-04-13, to: 2029-06-12, reason: "The GitLab, Artifactory, and Dependency-Track models still follow the seven platform models, one design gate at a time." }
+      - { date: 2029-03-14, field: scheduled_completion, from: 2029-04-30, to: 2029-06-30, reason: "The second milestone ends the item, so its completion date moves with it. No authorization condition rests on this item, and the move keeps it inside the authorization to test." }
   - id: POAM-2028-005
     # Widened at the 2028-09 review to carry PLAT-1218 and PLAT-1220, which passed their
     # 2028-09-30 due dates. PLAT-1219 was done on 2028-09-30 and is not part of the item.
@@ -150,7 +160,7 @@ items:
     resources: The Platform Team, with the Data Team and the Security Team for their items, including the log shipper for PLAT-1218 and the Security Team's tabletop for PLAT-1220, and the PMO ISSE to review the model's risk tracking
     opened: 2028-08-31
     milestones:
-      - { due: 2029-03-15, action: Re-run the Confluence model against the controls built since March and mark each finding mitigated or still open }
+      - { due: 2029-03-15, action: Re-run the Confluence model against the controls built since March and mark each finding mitigated or still open, done: 2029-03-14 }
       - { due: 2029-04-13, action: Fix each finding still open, including the log shipper and the tabletop, or take it to the Risk Acceptance Process }
     scheduled_completion: 2029-04-30
     # The completion date moved at the rebaselines of 2028-11-06 and 2029-01-08, so the
@@ -174,11 +184,12 @@ items:
     resources: The ML Team, with each use case's owning team, to build one injection regression corpus every suite on the deployment runs
     opened: 2028-10-18
     milestones:
-      - { due: 2029-02-28, action: Build one injection regression corpus from every technique found against any of the four use cases }
-      - { due: 2029-03-31, action: Run the corpus in all four use cases' injection suites on every change to the deployment or its content filter }
+      - { due: 2029-02-28, action: Build one injection regression corpus from every technique found against any of the four use cases, done: 2029-02-27 }
+      - { due: 2029-03-31, action: Run the corpus in all four use cases' injection suites on every change to the deployment or its content filter, done: 2029-03-29 }
     scheduled_completion: 2029-03-31
-    status: Ongoing
+    status: Completed
     rebaselines: []
+    closure: { date: 2029-03-30, verified_by: Priya Raman, verifier_team: Security Team, method: review, evidence: evidence/RK-1.8.2/2029-03.md }
   # Opened at the 2028-Q4 risk acceptance re-review, as the finding about the program that
   # ACC-2028-004's third extension brings, and the acceptance stays in force until it closes.
   - id: POAM-2028-007
@@ -192,10 +203,11 @@ items:
     opened: 2028-12-22
     milestones:
       - { due: 2029-02-15, action: Upgrade the test controller on Red Hat's supported release and rehearse the database move with a tested rollback, done: 2029-02-13 }
-      - { due: 2029-03-15, action: Upgrade the production controller under CMP Section 2 and retire PostgreSQL 15 }
+      - { due: 2029-03-15, action: Upgrade the production controller under CMP Section 2 and retire PostgreSQL 15, done: 2029-03-13 }
     scheduled_completion: 2029-03-31
-    status: Ongoing
+    status: Completed
     rebaselines: []
+    closure: { date: 2029-03-16, verified_by: Tomás Herrera, verifier_team: Security Team, method: review, evidence: evidence/RK-1.8.2/2029-03.md }
   # Opened at the 2028-12 decision log review, when CCB-2027-112's condition to build the
   # catalog host missed a third date. A missing build is a known weakness, so it is tracked
   # here rather than given a fourth date.
@@ -209,12 +221,13 @@ items:
     resources: The Data Team, with the Platform Team for the host, its scan credentials, and its evidence reader grant
     opened: 2028-12-29
     milestones:
-      - { due: 2029-03-08, action: Run the column sweep's first pass and build the catalog host with its scan credentials and evidence reader grant }
-      - { due: 2029-03-29, action: Run the first report-only pass over every registered store and record its result }
+      - { due: 2029-03-08, action: Run the column sweep's first pass and build the catalog host with its scan credentials and evidence reader grant, done: 2029-03-07 }
+      - { due: 2029-03-29, action: Run the first report-only pass over every registered store and record its result, done: 2029-03-27 }
     scheduled_completion: 2029-03-31
-    # The completion date did not move at the 2029-02-12 rebaseline, so the item stays
-    # Ongoing.
-    status: Ongoing
+    # The completion date did not move at the 2029-02-12 rebaseline, and the item closed
+    # on 2029-03-30 (RK-1.8.2, 2029-03 review).
+    status: Completed
     rebaselines:
       - { date: 2029-02-12, field: milestone 1, from: 2029-02-15, to: 2029-03-08, reason: "The Data Team wrote the column sweep, but the Platform Team has not built its host, since its engineers are on conditions C2 and C3 until 2029-02-28. The Data Team lead told the ISSM on 2029-02-12." }
       - { date: 2029-02-12, field: milestone 2, from: 2029-03-15, to: 2029-03-29, reason: "The report-only pass runs on the host, so it keeps three weeks behind milestone 1, and the completion date holds." }
+    closure: { date: 2029-03-30, verified_by: Priya Raman, verifier_team: Security Team, method: review, evidence: evidence/RK-1.8.2/2029-03.md }

@@ -14,8 +14,8 @@ CASES = {
     'two commands on one opcode': ("{ app: klc-disarm, opcode: '0021',", "{ app: klc-disarm, opcode: '0020',"),
     'an application name too long for PAN-OS': ('{ app: klc-interlock-override,', '{ app: klc-launcher-safety-interlock-override,'),
     'an unknown class': ("opcode: '0010', class: status,", "opcode: '0010', class: telemetry,"),
-    'a tuning review already passed': ('mode: detect, review: 2029-Q1,', 'mode: detect, review: 2027-Q1,'),
-    'a command under tuning with no review': ('mode: detect, review: 2029-Q1,', 'mode: detect,'),
+    'a tuning review already passed': ("class: status, mode: block, does: Reads the launcher's wind", "class: status, mode: detect, review: 2027-Q1, does: Reads the launcher's wind"),
+    'a command under tuning with no review': ("class: status, mode: block, does: Reads the launcher's wind", "class: status, mode: detect, does: Reads the launcher's wind"),
     'a prohibited command left under tuning': ("opcode: '00f1', class: prohibited, mode: block,", "opcode: '00f1', class: prohibited, mode: detect, review: 2099-Q1,"),
     'a role allowed maintenance at all times': ('    allowed: [status, launch, recovery]\n', '    allowed: [status, launch, recovery, maintenance]\n'),
     'a maintenance window allowing prohibited commands': ('    maintenance: [maintenance]\n', '    maintenance: [maintenance, prohibited]\n'),
@@ -28,7 +28,9 @@ CASES = {
     'a compensating detection that does not exist': ('compensating: [Ground segment command inspection fell back', 'compensating: [Command inspection fell back'),
     'overflow forwarded with no fail-open point': ('    failure: open\n', '    failure: closed\n    deny_rule: c2-launch-control-unapproved\n'),
     'a detection file outside the human-only list': ('detections: infra/splunk/detections/ot-commands.yaml', 'detections: infra/splunk/detections/time.yaml'),
-    'the first tuning review overdue': ('  first_due: 2029-03-31', '  first_due: 2027-01-31'),
+    # The first review is filed, so the case also points the check at a folder with none.
+    'the first tuning review overdue': ('  reviews: infra/network/dpi-tuning\n  cadence: Periodic (Quarterly)\n  first_due: 2029-03-31',
+                                        '  reviews: infra/network/no-reviews-filed\n  cadence: Periodic (Quarterly)\n  first_due: 2027-01-31'),
     'a tuning cadence other than quarterly': ('  cadence: Periodic (Quarterly)', '  cadence: Periodic (Annual)'),
 }
 

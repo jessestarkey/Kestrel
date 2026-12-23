@@ -24,7 +24,7 @@ CASES = {
     'terms with no conditions from the other side': ('      other: [The relying party terms of the agreement]\n', ''),
     'terms recorded after the demo clock': ('    recorded: 2028-09-10\n\n  # Not a provider', '    recorded: 2099-01-01\n\n  # Not a provider'),
     'an unknown kind of terms': ("    kind: joint\n    authority: The program's airworthiness", "    kind: mutual\n    authority: The program's airworthiness"),
-    'an overdue item parked past the next quarter': ('    needed_by: 2027-12-15\n    owner: Platform Team\n    chased: 2028-12-29\n    follow_up: 2029-03-29', '    needed_by: 2027-12-15\n    owner: Platform Team\n    chased: 2028-12-29\n    follow_up: 2099-12-15'),
+    'an overdue item parked past the next quarter': ('    needed_by: 2027-12-15\n    owner: Platform Team\n    chased: 2029-03-29\n    follow_up: 2029-06-28', '    needed_by: 2027-12-15\n    owner: Platform Team\n    chased: 2029-03-29\n    follow_up: 2099-12-15'),
 }
 
 failed = []

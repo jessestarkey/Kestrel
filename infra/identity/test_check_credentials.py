@@ -11,7 +11,7 @@ ORIG = open(os.path.join(HERE, 'credentials.yaml'), encoding='utf-8').read()
 CASES = {
     # (1)
     'KESTREL issuing cards': ('issued_by_kestrel: false', 'issued_by_kestrel: true'),
-    'an ECA issuer for CACs': ('issuing: [dod-id-ca-72, dod-id-ca-73]', 'issuing: [dod-id-ca-72, widepoint-orc-eca-8]'),
+    'an ECA issuer for CACs': ('issuing: [dod-id-ca-72, dod-id-ca-73]', 'issuing: [dod-id-ca-72, widepoint-orc-eca-9]'),
     'an intermediate as an anchor': ('anchors: [dod-root-ca-3, dod-root-ca-6]', 'anchors: [dod-root-ca-3, dod-id-ca-72]'),
     'a strength with no policy OIDs': ('strength: dod-hardware', 'strength: partner-hardware'),
     # (2)

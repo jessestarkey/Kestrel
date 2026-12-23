@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2029-04-05, on the demo clock |
+| Story | [RS-1.6](https://github.com/jessestarkey/Kestrel/issues/1220) |
+| Issue | [#1224](https://github.com/jessestarkey/Kestrel/issues/1224) |
 | Performed by | Marcus Oyelaran, ISSM |
-| Approved by | CCB-PENDING |
+| Approved by | [CCB-2027-175](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | IR-4(8) (full) |
 
 ## What Was Done

@@ -198,15 +198,16 @@ suppliers:
     foci: None reported
     evidence: [ISO/IEC 27001 certificate]
     checks: {sprs: 110, sprs_checked: 2027-03-05, exclusions_checked: 2027-03-05}
-    # Reassessed 2028-03-08: the questionnaire answered again with no ownership change, the
-    # ISO/IEC 27001 certificate still in force, and the SPRS score unchanged. No exclusion
-    # was found.
-    assessments: [2027-03-08, 2028-03-08]
+    # Reassessed 2028-03-08 and again 2029-03-06: each time the questionnaire answered
+    # again with no ownership change, the ISO/IEC 27001 certificate still in force, and the
+    # SPRS score unchanged. No exclusion was found (Notional).
+    assessments: [2027-03-08, 2028-03-08, 2029-03-06]
     rechecks:
       - {assessment: 2028-03-08, sprs: 110, sprs_checked: 2028-03-06, exclusions_checked: 2028-03-06}
+      - {assessment: 2029-03-06, sprs: 110, sprs_checked: 2029-03-05, exclusions_checked: 2029-03-05}
     decision: proceed
     awarded: 2027-04-12
-    next_reassessment: 2029-03-08
+    next_reassessment: 2030-03-06
     findings: []
 
   pomerium:
@@ -508,7 +509,9 @@ suppliers:
         summary: The NIOS SBOM arrived as SPDX 2.2 with no component hashes, so Dependency-Track cannot match it to what was installed.
         owner: Supply chain lead
         due: 2028-03-31
-        state: open
+        state: closed
+        closed: 2029-02-26
+        closure: vendor fix
         jira: SCRM-11
         escalated: 2028-03-31
         decision: The steering committee kept the award while Infoblox's answer on a hashed SBOM is outstanding. The answer passed its 2028-06-30 date, and the committee's first meeting re-dated it to 2029-02-28 under GOV-2028-003. Until then, each NIOS release is installed only after its image hash matches Infoblox's signed release list, and the supply chain lead matches its SBOM to the installed packages by hand.
@@ -533,7 +536,9 @@ suppliers:
         summary: The foreign parent has not yet been reviewed by the PSO, and the sensors see OT traffic at the launch and recovery sites.
         owner: PSO
         due: 2028-02-29
-        state: open
+        state: closed
+        closed: 2029-03-27
+        closure: compensating control
         jira: SCRM-15
         escalated: 2028-02-29
         decision: The steering committee kept the award while the PSO finishes the review with DCSA. The review passed its 2028-05-31 date, and the committee's first meeting re-dated it to 2029-03-31 under GOV-2028-002. Until then the sensors stay passive, with no outbound connection, and take updates only through Artifactory.
@@ -628,7 +633,15 @@ suppliers:
     decision: proceed
     awarded: 2027-10-18
     next_reassessment: 2030-09-12
-    findings: []
+    findings:
+      - id: SCRM-25
+        severity: Low
+        summary: Bastille sent no SBOM for its sensor software by the 2029-03-31 date KC-10 set, and says its next major release is the first to carry one.
+        owner: Supply chain lead
+        due: 2029-09-30
+        state: open
+        jira: SCRM-25
+        decision: The supply chain lead recorded the shortfall on 2029-04-01. The sensors are passive and reach only telemetry, so the contracting officer asks for the SBOM with the next release, and the tightened monitoring in sboms.yaml applies until it arrives.
 
   circuit-carriers:
     name: The circuit carriers

@@ -454,4 +454,7 @@ findings:
     owner: Supply chain lead
     treatment: The contracting officer asks each supplier for its ownership answers in writing, and any answer naming a foreign parent goes to the PSO.
     target: 2029-03-31
-    state: open
+    # All three answered by 2029-03-22 with no foreign parent or influence (Notional).
+    state: closed
+    closure: compensating control
+    closed: 2029-03-22

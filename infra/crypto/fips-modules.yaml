@@ -113,6 +113,29 @@ modules:
     validated_version: recorded at procurement
     owner: Platform Team
 
+  # Recorded when the 2029-02-24 patch window closed CF-2028-004 to CF-2028-006 (Notional).
+  - id: bc-fips-java
+    module: Bouncy Castle FIPS Java API
+    vendor: Keyfactor
+    required_level: 1
+    used_by: [Dependency-Track's outbound TLS and GitHub App signing]
+    location: [Azure Government]
+    operating_state: Approved-only mode, set as the Java runtime's first security provider
+    cmvp_certificate: recorded at procurement
+    validated_version: recorded at procurement
+    owner: Platform Team
+
+  - id: boringcrypto
+    module: BoringCrypto, the validated core of BoringSSL
+    vendor: Google
+    required_level: 1
+    used_by: [Istio mesh gateways and sidecars, cert-manager's requests to Keyfactor]
+    location: [Azure Government]
+    operating_state: The vendors' FIPS builds, which use only the validated module
+    cmvp_certificate: recorded at procurement
+    validated_version: recorded at procurement
+    owner: Platform Team
+
   - id: keycontrol
     module: Entrust KeyControl cryptographic module
     vendor: Entrust

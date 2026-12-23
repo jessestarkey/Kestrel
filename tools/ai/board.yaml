@@ -154,11 +154,23 @@ escalations:
   - decision: AIRB-2027-003
     date: 2028-10-02
     what: Both conditions on the analyst assistant, citing finished reports and sending no raw collection or imagery of people to the foundation model, passed 2028-09-30 unmet, because the foundation model deployment is not yet built and neither could be tested
-    outcome: The steering committee, at SC-2028-01 on 2028-10-06, kept the assistant from first use until both conditions are met, and re-dated them to 2029-03-31 under GOV-2028-008
+    outcome: The steering committee, at SC-2028-01 on 2028-10-06, kept the assistant from first use until both conditions are met, and re-dated them to 2029-03-31 under GOV-2028-008. At SC-2029-04 on 2029-03-27 it re-dated them to 2029-07-31
   - decision: AIRB-2027-004
     date: 2028-10-02
     what: The coding agent's condition that OPA authorizes every memory write passed 2028-09-30 unmet, because the memory store and its OPA policy are not yet built
-    outcome: The steering committee, at SC-2028-01 on 2028-10-06, kept the agent's memory turned off until the condition is met, and re-dated it to 2029-03-31 under GOV-2028-009
+    outcome: The steering committee, at SC-2028-01 on 2028-10-06, kept the agent's memory turned off until the condition is met, and re-dated it to 2029-03-31 under GOV-2028-009. At SC-2029-04 on 2029-03-27 it re-dated the condition to 2029-07-31
+  - decision: AIRB-2027-005
+    date: 2029-03-26
+    what: The person-detection recall and the foreign disclosure officer's sample, both due 2029-03-31, would pass unmet, since no partner release is planned before the ATO decision
+    outcome: The steering committee, at SC-2029-04 on 2029-03-27, kept the use case from any partner release until both are met, and re-dated them to 2029-09-30 under GOV-2029-024
+  - decision: AIRB-2027-006
+    date: 2029-03-26
+    what: The OT-adjacent risk assessment and the signed AI-to-fleet boundary diagram, both due 2029-03-31, would pass unmet, since fielding follows the ATO decision
+    outcome: The steering committee, at SC-2029-04 on 2029-03-27, kept the model off fielded aircraft until both are met, and re-dated them to 2029-09-30 under GOV-2029-025
+  - decision: AIRB-2027-007
+    date: 2029-03-26
+    what: The approval queue, the OT-adjacent risk assessment, and the signed boundary diagram, all due 2029-03-31, would pass unmet, since fielding follows the ATO decision
+    outcome: The steering committee, at SC-2029-04 on 2029-03-27, kept the agent from any station until all three are met, and re-dated them to 2029-09-30 under GOV-2029-026
 
 # The board's approvals of model selection records, AISP Section 2. AI-1.3.3. Each names
 # the records it approved, by model and version. Quorum is the catalog decisions' quorum,

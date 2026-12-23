@@ -300,7 +300,7 @@
 
 **Contracting / Procurement Reference:** [C06](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
-**Status:** Blocked
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 

@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [ID-1.10](STORY-PENDING) |
-| Issue | ISSUE-PENDING |
+| As of | 2029-04-05, on the demo clock |
+| Story | [ID-1.10](https://github.com/jessestarkey/Kestrel/issues/49) |
+| Issue | [#53](https://github.com/jessestarkey/Kestrel/issues/53) |
 | Performed by | Security Team, with the PSO |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-174](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | PE-2 (partial), AC-2 (partial) |
 
 ## What Was Done

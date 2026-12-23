@@ -3,8 +3,8 @@
     "uuid": "8c25d1b6-3ff4-5c2c-b74a-8b0689ca7ad8",
     "metadata": {
       "title": "KESTREL Plan of Action and Milestones",
-      "last-modified": "2029-02-17T00:00:00Z",
-      "version": "2029-02-17",
+      "last-modified": "2029-04-05T00:00:00Z",
+      "version": "2029-04-05",
       "oscal-version": "1.1.2",
       "remarks": "Notional. Built from tools/poam/poam.yaml by tools/poam/oscal.py."
     },
@@ -162,12 +162,12 @@
         "title": "POAM-2028-002",
         "description": "US Gov Arizona lacks the GitLab and Artifactory backups, a circuit path to a hub, and a copy of the OpenTofu state, so the cloud spokes could not be rebuilt there",
         "statement": "Affects CP-7, CP-10. Severity High on the VPMP's scale. Owner: Platform Team.",
-        "status": "open",
+        "status": "closed",
         "deadline": "2029-02-28T00:00:00Z",
         "remediations": [
           {
             "uuid": "db02b917-b2bd-5531-9cd8-b02516477968",
-            "lifecycle": "planned",
+            "lifecycle": "completed",
             "title": "POAM-2028-002 remediation",
             "description": "Platform Team, for the GitLab and Artifactory backups and the state copy, and the circuit carriers for an Arizona path",
             "tasks": [
@@ -215,12 +215,12 @@
         "title": "POAM-2028-003",
         "description": "Six uses in the cryptographic inventory name no validated module, so KESTREL cannot yet show they run on FIPS 140-3 validated cryptography",
         "statement": "Affects SC-13. Severity Medium on the VPMP's scale. Owner: Security Team.",
-        "status": "open",
+        "status": "closed",
         "deadline": "2029-02-28T00:00:00Z",
         "remediations": [
           {
             "uuid": "7645b57a-799e-5b17-adfe-d2b70eee5547",
-            "lifecycle": "planned",
+            "lifecycle": "completed",
             "title": "POAM-2028-003 remediation",
             "description": "The Security Team, with each product's owner, to name the module and certificate behind Splunk forwarding, syslog, the advisory feeds, the mesh CA, workload certificates, and DNSSEC",
             "tasks": [
@@ -259,7 +259,7 @@
         "description": "Ten products in the threat model register passed or will pass their model due dates unmodeled, so they run without a reviewed design gate",
         "statement": "Affects SA-15, RA-3. Severity Medium on the VPMP's scale. Owner: Security Team.",
         "status": "open",
-        "deadline": "2029-04-30T00:00:00Z",
+        "deadline": "2029-06-30T00:00:00Z",
         "remediations": [
           {
             "uuid": "fb297c54-2b4f-50f2-864e-213b149c2382",
@@ -273,7 +273,7 @@
                 "title": "Model the seven platform products due 2028-04-30 and review their gates",
                 "timing": {
                   "on-date": {
-                    "date": "2029-03-15T00:00:00Z"
+                    "date": "2029-05-15T00:00:00Z"
                   }
                 }
               },
@@ -283,7 +283,7 @@
                 "title": "Model GitLab",
                 "timing": {
                   "on-date": {
-                    "date": "2029-04-13T00:00:00Z"
+                    "date": "2029-06-12T00:00:00Z"
                   }
                 }
               }
@@ -344,12 +344,12 @@
         "title": "POAM-2028-006",
         "description": "The four use cases on the foundation model deployment test prompt injection only through their own content paths, so a technique found against one is not tried against the others",
         "statement": "Affects RA-3, SA-11. Severity Medium on the VPMP's scale. Owner: ML Team.",
-        "status": "open",
+        "status": "closed",
         "deadline": "2029-03-31T00:00:00Z",
         "remediations": [
           {
             "uuid": "d2dab89b-d60f-5a97-a875-658dd0aa9b95",
-            "lifecycle": "planned",
+            "lifecycle": "completed",
             "title": "POAM-2028-006 remediation",
             "description": "The ML Team, with each use case's owning team, to build one injection regression corpus every suite on the deployment runs",
             "tasks": [
@@ -387,12 +387,12 @@
         "title": "POAM-2028-007",
         "description": "The automation controller's database runs PostgreSQL 15, past its end of life on 2027-11-11, and its risk acceptance needed a third extension",
         "statement": "Affects SA-22, SI-2. Severity Low on the VPMP's scale. Owner: IT Operations.",
-        "status": "open",
+        "status": "closed",
         "deadline": "2029-03-31T00:00:00Z",
         "remediations": [
           {
             "uuid": "ad29e579-8122-5150-b6bc-e166e408989e",
-            "lifecycle": "planned",
+            "lifecycle": "completed",
             "title": "POAM-2028-007 remediation",
             "description": "IT Operations, with the Platform Team for the change window, to upgrade Ansible Automation Platform once Red Hat supports the release for KESTREL's controller version",
             "tasks": [
@@ -430,12 +430,12 @@
         "title": "POAM-2028-008",
         "description": "The catalog host that sweeps every data store for unlabeled columns is not built, so no store has had its first report-only pass and the catalog's view of where information lives is unverified",
         "statement": "Affects CM-12(1). Severity Low on the VPMP's scale. Owner: Data Team.",
-        "status": "open",
+        "status": "closed",
         "deadline": "2029-03-31T00:00:00Z",
         "remediations": [
           {
             "uuid": "376191ee-02cf-5b27-93cb-6a0a4bf492d6",
-            "lifecycle": "planned",
+            "lifecycle": "completed",
             "title": "POAM-2028-008 remediation",
             "description": "The Data Team, with the Platform Team for the host, its scan credentials, and its evidence reader grant",
             "tasks": [

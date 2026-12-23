@@ -72,13 +72,14 @@ steps:
 # record of the gap.
 symmetric:
   - { entry: edge-tls-analysts, mitigation: M1, from: TLS_AES_128_GCM_SHA256, to: TLS_AES_256_GCM_SHA384 only, target: 2029-06-30, gate: { provider: appgw-tls13-suites } }
-  - { entry: windows-rdp, mitigation: M12, from: AES-128 suites and P-256, to: KMP Section 1's suites on P-384, target: 2029-03-31, gate: { program: Platform Team } }
+  - { entry: windows-rdp, mitigation: M12, from: AES-128 suites and P-256, to: KMP Section 1's suites on P-384, target: 2029-03-31, gate: { program: Platform Team }, done: 2029-03-24 }
   - { entry: backup-encryption, mitigation: M11, from: RSA-OAEP with SHA-1, to: RSA-OAEP with SHA-384, target: 2029-12-31, gate: { supplier: veeam } }
   - { entry: tls-inspection, mitigation: M13, from: AES-128-GCM and SHA-256 suites, to: AES-256-GCM with SHA-384 only, target: 2029-06-30, gate: { program: Platform Team } }
 
 # Plan milestones. Each is reviewed on its date, and a missed one revises the KMP.
 milestones:
-  - { id: PQC-1, by: 2029-03-31, what: Every supplier gating a step has answered the post-quantum readiness questions in the SCRM Plan }
+  # The last of the nine gating suppliers, Veeam, answered on 2029-03-27 (Notional).
+  - { id: PQC-1, by: 2029-03-31, what: Every supplier gating a step has answered the post-quantum readiness questions in the SCRM Plan, done: 2029-03-27 }
   - { id: PQC-2, by: 2029-12-31, what: Every software and firmware signing key has moved, a year before the 2030 deadline }
   - { id: PQC-3, by: 2030-12-31, what: The ML-DSA-87 root and issuing authorities are in service, and the network equipment uses CNSA 2.0 exclusively }
   - { id: PQC-4, by: 2033-12-31, what: Every use in the inventory uses CNSA 2.0 exclusively, or is isolated and carried as a mitigation with an AO waiver }

@@ -71,8 +71,9 @@ CASES = {
     'a deviation after the clock': (lambda r: dev(r, date=d(2)), 'demo clock'),
     'a change without a version bump': (lambda r: recal(r, changes=[{'field': 'effort_factor.longer', 'from': 2, 'to': 2.5}], reranked=True), 'raises the model version'),
     'a recalibration missing what it read': (lambda r: recal(r, exploited_read=None), 'missing its exploited_read'),
-    'a recalibration overdue': (lambda r: r['recalibration'].update(first_due=d(-1)), 'not recorded'),
-    'three deviations one way with no recalibration': (lambda r: r['deviations'].extend(
+    'a recalibration overdue': (lambda r: r['recalibrations'].clear() or r['recalibration'].update(first_due=d(-1)), 'not recorded'),
+    # The real register's 2029-03-26 recalibration would cover these dates, so the case drops it.
+    'three deviations one way with no recalibration': (lambda r: r['recalibrations'].clear() or r['deviations'].extend(
         dict(r['deviations'][0], id=f'DEV-2099-00{i}', date=d(-40 - i)) for i in (2, 3)) or dev(r, date=d(-45)), 'no recalibration within 30 days'),
 }
 

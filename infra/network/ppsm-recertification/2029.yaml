@@ -1,0 +1,95 @@
+# The 2029 PPSM recertification. NE-2.12.4, under the CMP's appendix.
+#
+# Every entry was revalidated with its owning team, and each is still required, still
+# meets its CAL category's mitigation, and is still approved, so none was retired.
+#
+# NOTIONAL: KESTREL is fictional.
+cycle: 2029
+completed: 2029-02-26
+performed_by: Priya Raman, ISSO, for the Security Team
+approved_by: Marcus Oyelaran, ISSM
+entries:
+  - id: PPS-01
+    stakeholder: Owen Pritchard, Platform Team lead
+    still_required: true
+    mitigation_holds: true
+    approval_current: true
+    decision: keep
+  - id: PPS-02
+    stakeholder: Owen Pritchard, Platform Team lead
+    still_required: true
+    mitigation_holds: true
+    approval_current: true
+    decision: keep
+  - id: PPS-03
+    stakeholder: Owen Pritchard, Platform Team lead
+    still_required: true
+    mitigation_holds: true
+    approval_current: true
+    decision: keep
+  - id: PPS-04
+    stakeholder: Owen Pritchard, Platform Team lead
+    still_required: true
+    mitigation_holds: true
+    approval_current: true
+    decision: keep
+  - id: PPS-05
+    stakeholder: Kendra Voss, ISSO, for the Security Team
+    still_required: true
+    mitigation_holds: true
+    approval_current: true
+    decision: keep
+  - id: PPS-14
+    stakeholder: Kendra Voss, ISSO, for the Security Team
+    still_required: true
+    mitigation_holds: true
+    approval_current: true
+    decision: keep
+  - id: PPS-06
+    stakeholder: Owen Pritchard, Platform Team lead
+    still_required: true
+    mitigation_holds: true
+    approval_current: true
+    decision: keep
+  - id: PPS-07
+    stakeholder: Owen Pritchard, Platform Team lead
+    still_required: true
+    mitigation_holds: true
+    approval_current: true
+    decision: keep
+  - id: PPS-10
+    stakeholder: Owen Pritchard, Platform Team lead
+    still_required: true
+    mitigation_holds: true
+    approval_current: true
+    decision: keep
+  - id: PPS-11
+    stakeholder: Owen Pritchard, Platform Team lead
+    still_required: true
+    mitigation_holds: true
+    approval_current: true
+    decision: keep
+  - id: PPS-12
+    stakeholder: Owen Pritchard, Platform Team lead
+    still_required: true
+    mitigation_holds: true
+    approval_current: true
+    decision: keep
+  - id: PPS-13
+    stakeholder: Owen Pritchard, Platform Team lead
+    still_required: true
+    mitigation_holds: true
+    approval_current: true
+    decision: keep
+  - id: PPS-08
+    stakeholder: Owen Pritchard, Platform Team lead
+    still_required: true
+    mitigation_holds: true
+    approval_current: true
+    decision: keep
+  - id: PPS-09
+    stakeholder: Owen Pritchard, Platform Team lead
+    still_required: true
+    mitigation_holds: true
+    approval_current: true
+    decision: keep

@@ -74,7 +74,10 @@ conditions:
     # POAM-2028-002's milestones against this date until the failover exercise is done.
     due: 2029-02-28
     poam: POAM-2028-002
-    status: Open
+    status: Closed
+    # POAM-2028-002 was verified complete on 2029-02-28, after the failover exercise of
+    # 2029-02-27 rebuilt the management spoke in US Gov Arizona.
+    closed: 2029-02-28
   - id: C3
     condition: Name a validated module for every use in the cryptographic inventory before the ATO package is submitted
     owner: Security Team
@@ -84,7 +87,10 @@ conditions:
     # and each monthly report shows POAM-2028-003's milestones against this date.
     due: 2029-02-28
     poam: POAM-2028-003
-    status: Open
+    status: Closed
+    # POAM-2028-003 was verified complete on 2029-02-28, after the 2029-02-24 patch window
+    # gave every remaining use a validated module.
+    closed: 2029-02-28
   - id: C4
     condition: Close each of the board's open conditions to confirm a design on a live system before that component carries test traffic
     owner: Security Team

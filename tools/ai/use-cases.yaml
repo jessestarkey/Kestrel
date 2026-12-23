@@ -140,8 +140,10 @@ use_cases:
         never: [anything from the IL6 side, raw collection, or credentials and key material in an event]
       fallback:
         procedure: The analyst triages from the finding and its drilldown under IRP Section 2, as the queue ran before the assistant
-        exercise_due: 2029-03-31
-        exercised: null
+        # GV-4.7.3, exercised on 2029-03-24 (evidence/GV-4.7.3/2029.md). The assistant is
+        # not yet in use, so the next exercise falls due within a year of this one.
+        exercise_due: 2030-03-24
+        exercised: 2029-03-24
       sampling:
         cadence: Periodic (Quarterly)
         team: Security Team

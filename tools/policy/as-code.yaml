@@ -32,6 +32,7 @@ excluded:
   - { path: infra/policy/opa/training_test.rego, why: The training platform rules' tests }
   - { path: infra/policy/abac/bucket_conformance_test.rego, why: The bucket conformance tests }
   - { path: infra/policy/coding-agent/sandbox_test.rego, why: The coding agent sandbox policy's tests }
+  - { path: infra/policy/agent-tools/tool_call_test.rego, why: The tool call policy's tests }
   - { path: infra/policy/abac/data_access_test.rego, why: The data access policy's tests }
   - { path: infra/policy/abac/data_flow_test.rego, why: The data flow policy's tests }
   - { path: infra/policy/abac/probes_test.rego, why: The probe cases' tests }
@@ -232,3 +233,10 @@ statements:
     paths:
       - infra/kubernetes/admission/policies/templates/model-source.yaml
       - infra/kubernetes/admission/policies/constraints/model-source.yaml
+  - id: PAC-21
+    statement: The mission planning agent's tools run only directives its task authorizes, with parameters its contract admits
+    document: aisp
+    section: 2
+    text: OPA refuses any directive outside its task or contract, and the gateway returns the action's safe default to the model
+    values: [traced_params, unseen_ids, instructions_seen]
+    paths: [infra/policy/agent-tools/tool_call.rego]

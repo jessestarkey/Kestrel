@@ -41,7 +41,7 @@ tracked:
     expect:
       - { observe: "A sign-in to Entra ID from an unfamiliar location soon after a lure reached a performer engineer", in: [identity-risk, directory] }
       - { observe: "An application consent granted by a user rather than an administrator", in: [directory] }
-    reviewed: DATE-PENDING
+    reviewed: 2029-04-04
   - id: TA-02
     name: A state-sponsored actor exploiting edge devices on DoD and contractor networks
     kind: actor
@@ -54,7 +54,7 @@ tracked:
     expect:
       - { observe: "A serious intrusion signature against a KESTREL firewall or the edge", in: [firewalls, edge] }
       - { observe: "An administrative session on a firewall from outside the management path", in: [firewalls] }
-    reviewed: DATE-PENDING
+    reviewed: 2029-04-04
   - id: TA-03
     name: Campaigns of datalink and GNSS interference against unmanned aircraft
     kind: campaign
@@ -67,7 +67,7 @@ tracked:
     expect:
       - { observe: "A link health record crossing its jamming or interference threshold", in: [station-link-health] }
       - { observe: "A datalink frame refused as a replay or for failed authentication", in: [station-link-health, ground-segment] }
-    reviewed: DATE-PENDING
+    reviewed: 2029-04-04
   - id: TA-04
     name: Campaigns poisoning public model hubs and open source package registries
     kind: campaign
@@ -80,7 +80,7 @@ tracked:
     expect:
       - { observe: "A model refused at intake, promotion, or the base gate", in: [registry-events, training-platform] }
       - { observe: "Malware quarantined by the pipeline", in: [registry-events] }
-    reviewed: DATE-PENDING
+    reviewed: 2029-04-04
   - id: TA-05
     name: Campaigns of indirect prompt injection against enterprise assistants and agents
     kind: campaign
@@ -93,7 +93,7 @@ tracked:
     expect:
       - { observe: "A call the AI gateway's prompt shield marks as carrying instructions from retrieved content", in: [edge] }
       - { observe: "An agent tool call outside the tools its task authorized", in: [applications] }
-    reviewed: DATE-PENDING
+    reviewed: 2029-04-04
   - id: TA-06
     name: Ransomware affiliates exploiting known exploited flaws in common enterprise products
     kind: actor
@@ -106,7 +106,7 @@ tracked:
     expect:
       - { observe: "A known exploited flaw open past its VPMP deadline on an exposed asset", in: [findings] }
       - { observe: "Mass file changes on a host", in: [windows-hosts, endpoint-response] }
-    reviewed: DATE-PENDING
+    reviewed: 2029-04-04
 
 # RK-2.2.2. New techniques seen in the wild, each mapped against what KESTREL has built.
 # coverage is the technique's status in infra/detection/coverage.yaml, or not-listed when
@@ -121,7 +121,7 @@ techniques:
     taxonomy: atlas
     seen: Instructions planted in shared documents that enterprise assistants retrieve, reported against assistants that summarize files and mail
     reported_by: cssp
-    reported: DATE-PENDING
+    reported: 2029-04-04
     actors: [TA-05]
     bears_on: [AIUC-004, AIUC-005, AIUC-006, AIUC-007]
     controls: [SI-4, SI-10]
@@ -139,7 +139,7 @@ techniques:
     taxonomy: mobile
     seen: Broadband jamming of unmanned aircraft command links in contested areas, reported in sanitized releases
     reported_by: dod-intelligence
-    reported: DATE-PENDING
+    reported: 2029-04-04
     actors: [TA-03]
     bears_on: [the command link, the ground control stations]
     controls: [SC-5, SI-4]
@@ -156,7 +156,7 @@ techniques:
     taxonomy: enterprise
     seen: Packages published to public registries under names one character from popular build tools
     reported_by: vendor-advisories
-    reported: DATE-PENDING
+    reported: 2029-04-04
     actors: [TA-04]
     bears_on: [the GitLab pipeline, Artifactory]
     controls: [SR-11, SA-10]
@@ -172,7 +172,7 @@ techniques:
     taxonomy: atlas
     seen: Model files on public hubs that run code when a training job loads them
     reported_by: cssp
-    reported: DATE-PENDING
+    reported: 2029-04-04
     actors: [TA-04]
     bears_on: [the ML training platform, Artifactory's model registry]
     controls: [SR-11, SI-7]

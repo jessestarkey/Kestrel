@@ -31,7 +31,7 @@ CASES = {
                                                  "    status: in-place\n    workstream: rebuilt\n    verify: { file: infra/backup/jobs.yaml, has: ['id: copies'] }", 'not a rebuild from code'),
     'a workstream left undefined': ('coverage', '  ot-legacy:\n    activities: [RC-1.4]', '  legacy:\n    activities: [RC-1.4]', 'must define the workstreams'),
     'a gap checked against one workstream': ('coverage', '    considered: [supported, unsupported, rebuilt]', '    considered: [rebuilt]', 'at least two workstreams'),
-    'a gap with an owner the board does not list': ('coverage', '    owner: Security Team (ISSM)\n    due:', '    owner: The ISSM\n    due:', 'is not a team the board lists'),
+    'a gap with an owner the board does not list': ('coverage', '    owner: Security Team (ISSM)\n    # Moved', '    owner: The ISSM\n    # Moved', 'is not a team the board lists'),
     'a gap past its due date': ('coverage', f'    due: {first_due}\n  - id: SG-002', f'    due: {past}\n  - id: SG-002', 'is still open'),
     'a gap for an asset already protected': ('coverage', '    asset: Entra ID directory objects', '    asset: Evidence store', 'already a system'),
     'a protect with no workstream': ('coverage', '    disposition: protect\n    workstream: unsupported\n    plan: A custom export',

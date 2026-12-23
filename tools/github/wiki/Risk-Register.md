@@ -75,14 +75,14 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 **The report.** Each review reports the population's shape to the steering committee and the ISSM, rather than a list of open entries. The steering committee also sees the report at each monthly meeting. The report shows aging by rating band, the load on each owner, and every entry above its tolerance tier's carried bands with how it is held.
 
 <!-- report:start -->
-**Open entries by rating and age** (as of 2029-02-16):
+**Open entries by rating and age** (as of 2029-04-04):
 
 | Rating | Under 90 days | 90 to 179 days | 180 days or more |
 |---|---|---|---|
 | Very High | 0 | 0 | 0 |
 | High | 0 | 0 | 0 |
-| Moderate | 4 | 3 | 0 |
-| Low | 0 | 6 | 0 |
+| Moderate | 3 | 2 | 1 |
+| Low | 0 | 0 | 3 |
 | Very Low | 0 | 0 | 0 |
 
 **Open entries by owner:**
@@ -91,16 +91,13 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 |---|---|---|---|---|
 | Ingrid Solberg | 2 | 0 | 0 | Moderate |
 | Jordan Ellery | 1 | 0 | 0 | Moderate |
-| Kendra Voss | 1 | 0 | 0 | Low |
-| Marisol Vega | 0 | 1 | 0 | Low |
-| Owen Pritchard | 3 | 3 | 0 | Moderate |
+| Owen Pritchard | 2 | 2 | 0 | Moderate |
 | Ruth Castellanos | 2 | 0 | 0 | Moderate |
 
 **Above tolerance:**
 
 | Entry | Rating | Tier | Held as |
 |---|---|---|---|
-| RISK-2028-001 | Moderate | Mission data | Treated |
 | RISK-2028-003 | Moderate | Mission data | Treated |
 | RISK-2028-010 | Moderate | Mission data | Treated |
 | RISK-2028-011 | Moderate | Mission data | Treated |
@@ -125,22 +122,16 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 | AC-3 | System-Specific, partially implemented | RISK-2028-005, RISK-2029-101 | None |
 | AC-6 | System-Specific, partially implemented | RISK-2029-101, RISK-2029-103 | None |
 | CA-7 | System-Specific, partially implemented | RISK-2028-011 | None |
-| CM-12(1) | System-Specific, implemented | None | POAM-2028-008 |
 | CM-3 | System-Specific, implemented | RISK-2028-011 | None |
 | CM-7 | System-Specific, implemented | RISK-2029-102 | None |
-| CP-10 | System-Specific, implemented | RISK-2028-001 | POAM-2028-002 |
-| CP-7 | System-Specific, implemented | RISK-2028-001 | POAM-2028-002 |
 | IA-2 | System-Specific, implemented | RISK-2028-006 | None |
 | IA-3 | System-Specific, implemented | RISK-2028-005 | None |
 | IA-5 | System-Specific, implemented | RISK-2029-103 | None |
-| RA-3 | System-Specific, partially implemented | RISK-2028-003, RISK-2028-004, RISK-2028-010 | POAM-2028-004, POAM-2028-005, POAM-2028-006 |
-| SA-11 | System-Specific, partially implemented | RISK-2028-010 | POAM-2028-006 |
+| RA-3 | System-Specific, partially implemented | RISK-2028-003, RISK-2028-004, RISK-2028-010 | POAM-2028-004, POAM-2028-005 |
+| SA-11 | System-Specific, partially implemented | RISK-2028-010 | None |
 | SA-15 | System-Specific, partially implemented | RISK-2028-003, RISK-2028-004 | POAM-2028-004, POAM-2028-005 |
-| SA-22 | System-Specific, implemented | RISK-2028-008, RISK-2028-009 | POAM-2028-007 |
-| SC-13 | System-Specific, implemented | RISK-2028-002 | POAM-2028-003 |
 | SC-23 | System-Specific, implemented | RISK-2028-006 | None |
 | SI-10 | System-Specific, partially implemented | RISK-2029-102 | None |
-| SI-2 | System-Specific, implemented | RISK-2028-008, RISK-2028-009 | POAM-2028-007 |
 <!-- risk-controls:end -->
 
 ---
@@ -160,17 +151,17 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 <!-- register:start -->
 | Entry | Risk | Source | Rating | Treatment | Owner | Links | Review date | Status |
 |---|---|---|---|---|---|---|---|---|
-| RISK-2028-001 | US Gov Arizona lacks the GitLab and Artifactory backups, a circuit path, and the OpenTofu state, so a loss of the primary region could not be recovered within the contingency plan's objectives | poam, POAM-2028-002 | 2 x 4, Moderate | mitigate | Owen Pritchard, Platform Team lead | POAM-2028-002 | 2029-03-31 | treating |
-| RISK-2028-002 | Six cryptographic uses name no validated module, so a weak implementation could protect CUI without KESTREL knowing | poam, POAM-2028-003 | 2 x 3, Low | mitigate | Kendra Voss, ISSO, for the Security Team | POAM-2028-003 | 2029-03-31 | treating |
-| RISK-2028-003 | Ten products run without a reviewed threat model, so a design flaw in any of them could reach production unexamined | poam, POAM-2028-004 | 3 x 3, Moderate | mitigate | Jordan Ellery, PMO ISSE | POAM-2028-004 | 2029-03-31 | treating |
-| RISK-2028-004 | Sixteen accepted Confluence threat model findings passed their due dates with no recorded fix, so the controls they called for may still be missing | threat-model, TM-001 | 2 x 3, Low | mitigate | Owen Pritchard, Platform Team lead | POAM-2028-005 | 2029-03-31 | treating |
-| RISK-2028-005 | A host that reaches the Confluence shared home's private endpoint can mount the NFS share without authenticating | architecture-risk, TM-001 stkestrelconfhomeva | 2 x 3, Low | accept | Owen Pritchard, Platform Team lead | ACC-2028-001 | 2029-02-28 | accepted |
+| RISK-2028-001 | US Gov Arizona lacks the GitLab and Artifactory backups, a circuit path, and the OpenTofu state, so a loss of the primary region could not be recovered within the contingency plan's objectives | poam, POAM-2028-002 | 2 x 4, Moderate | mitigate | Owen Pritchard, Platform Team lead | POAM-2028-002 | 2029-03-31 | closed |
+| RISK-2028-002 | Six cryptographic uses name no validated module, so a weak implementation could protect CUI without KESTREL knowing | poam, POAM-2028-003 | 2 x 3, Low | mitigate | Kendra Voss, ISSO, for the Security Team | POAM-2028-003 | 2029-03-31 | closed |
+| RISK-2028-003 | Ten products run without a reviewed threat model, so a design flaw in any of them could reach production unexamined | poam, POAM-2028-004 | 3 x 3, Moderate | mitigate | Jordan Ellery, PMO ISSE | POAM-2028-004 | 2029-06-30 | treating |
+| RISK-2028-004 | Sixteen accepted Confluence threat model findings passed their due dates with no recorded fix, so the controls they called for may still be missing | threat-model, TM-001 | 2 x 3, Low | mitigate | Owen Pritchard, Platform Team lead | POAM-2028-005 | 2029-06-30 | treating |
+| RISK-2028-005 | A host that reaches the Confluence shared home's private endpoint can mount the NFS share without authenticating | architecture-risk, TM-001 stkestrelconfhomeva | 2 x 3, Low | accept | Owen Pritchard, Platform Team lead | ACC-2028-001 | 2029-06-30 | accepted |
 | RISK-2028-006 | Confluence's session cookie is not bound to the device that signed in, so a stolen cookie works from another host until the session ends | architecture-risk, TM-001 entra-id | 2 x 3, Low | accept | Owen Pritchard, Platform Team lead | ACC-2028-002 | 2029-06-30 | accepted |
 | RISK-2028-007 | The DMZ gateway has no recorded containment disposition, so an analyst could quarantine it without knowing it cuts every user off from the applications behind it | architecture-risk, TM-001 agw-dmz-edge | 2 x 4, Moderate | accept | Kendra Voss, ISSO, for the Security Team | ACC-2028-003 | 2028-09-30 | closed |
-| RISK-2028-008 | A vulnerability found in PostgreSQL 15 after its end of life gets no community fix, so the automation controller's database could stay exposed until the upgrade | risk-acceptance, ACC-2028-004 | 2 x 3, Low | accept | Marisol Vega, IT Operations lead | ACC-2028-004 | 2029-03-31 | accepted |
-| RISK-2028-009 | A Windows vulnerability published after 25H2's end of support gets no fix for the privileged access workstations, so an administrator's workstation could stay exposed until the new baseline reaches it | risk-acceptance, ACC-2028-005 | 2 x 3, Low | accept | Owen Pritchard, Platform Team lead | ACC-2028-005 | 2029-03-31 | accepted |
-| RISK-2028-010 | An injection technique found against one use case on the shared foundation model deployment could succeed against the other three, since each use case's suite tests only its own content path | ai-threat-assessment, AIA-2028-001 | 3 x 4, Moderate | mitigate | Ingrid Solberg, ML Team lead | POAM-2028-006 | 2029-03-31 | treating |
-| RISK-2028-011 | Live confirmations under four board conditions have missed three dates, so a component could reach test traffic or the authorization package with a setting never shown to work as designed | continuous-monitoring, GV-1.5.3 2028-11 review, CCB-2027-103, CCB-2027-116, and CCB-2027-117 | 3 x 3, Moderate | avoid | Owen Pritchard, Platform Team lead | None | 2029-02-28 | treating |
+| RISK-2028-008 | A vulnerability found in PostgreSQL 15 after its end of life gets no community fix, so the automation controller's database could stay exposed until the upgrade | risk-acceptance, ACC-2028-004 | 2 x 3, Low | accept | Marisol Vega, IT Operations lead | ACC-2028-004 | 2029-03-31 | closed |
+| RISK-2028-009 | A Windows vulnerability published after 25H2's end of support gets no fix for the privileged access workstations, so an administrator's workstation could stay exposed until the new baseline reaches it | risk-acceptance, ACC-2028-005 | 2 x 3, Low | accept | Owen Pritchard, Platform Team lead | ACC-2028-005 | 2029-03-31 | closed |
+| RISK-2028-010 | An injection technique found against one use case on the shared foundation model deployment could succeed against the other three, since each use case's suite tests only its own content path | ai-threat-assessment, AIA-2028-001 | 3 x 4, Moderate | mitigate | Ingrid Solberg, ML Team lead | POAM-2028-006 | 2029-06-30 | treating |
+| RISK-2028-011 | Live confirmations under four board conditions have missed three dates, so a component could reach test traffic or the authorization package with a setting never shown to work as designed | continuous-monitoring, GV-1.5.3 2028-11 review, CCB-2027-103, CCB-2027-116, and CCB-2027-117 | 3 x 3, Moderate | avoid | Owen Pritchard, Platform Team lead | None | 2029-06-30 | treating |
 | RISK-2029-101 | The next foundation model generation can batch tool calls, which the mission-planning agent's approval gate checks only one at a time, so an unapproved call could ride in a batch | emerging-technology, ETA-2029-001 E2 | 3 x 4, Moderate | avoid | Ingrid Solberg, ML Team lead | None | 2029-06-30 | treating |
 | RISK-2029-102 | A Model Context Protocol server's tool descriptions reach the model as trusted text, so a changed description could steer an agent toward a tool or argument nobody approved | emerging-technology, ETA-2029-002 E1 | 3 x 4, Moderate | avoid | Ruth Castellanos, Chief engineer | None | 2029-06-30 | treating |
 | RISK-2029-103 | A Model Context Protocol server holding the agent's token for every tool would let one compromised server reach systems no single tool needs | emerging-technology, ETA-2029-002 E2 | 2 x 4, Moderate | avoid | Ruth Castellanos, Chief engineer | None | 2029-06-30 | treating |

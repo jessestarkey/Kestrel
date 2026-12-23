@@ -23,7 +23,7 @@ def designation(d):
 
 
 def status(d):
-    req(d, 'ac-2')['by-components'][0]['implementation-status']['state'] = 'implemented'
+    req(d, 'ac-2')['by-components'][0]['implementation-status']['state'] = 'planned'
 
 
 def provider_not_done(d):
@@ -55,10 +55,10 @@ for name, edit in CASES.items():
     print(f"{'rejected' if r.returncode else 'ACCEPTED'}: {name}")
 
 # A matrix row whose status no longer matches the SSP.
-old = '| AC-2 | Account Management | System-Specific | Partially implemented |'
+old = '| AC-6 | Least Privilege | System-Specific | Partially implemented |'
 assert SCTM.count(old) == 1, 'the matrix case no longer matches the SCTM'
 with tempfile.NamedTemporaryFile('w', suffix='.md', delete=False, encoding='utf-8') as f:
-    f.write(SCTM.replace(old, '| AC-2 | Account Management | System-Specific | Implemented |'))
+    f.write(SCTM.replace(old, '| AC-6 | Least Privilege | System-Specific | Implemented |'))
 r = subprocess.run([sys.executable, os.path.join(HERE, 'check_ssp.py'), f.name], capture_output=True, text=True)
 os.unlink(f.name)
 if r.returncode == 0:

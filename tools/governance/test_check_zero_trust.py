@@ -38,7 +38,7 @@ CASES = {
     'an assessment not run this year': (lambda d: d['reg']['assessment'].update(date=ago(400)), '(2) the assessment names no assessor'),
     'an assessment in a later phase': (lambda d: d['reg']['assessment'].update(phase=4), '(2) the assessment names no assessor'),
     'an unrated capability': (lambda d: d['reg']['assessment']['ratings'].pop('4.7'), '(2) capability 4.7 has no rating'),
-    'a rating above the board': (lambda d: d['reg']['assessment']['ratings'].update({'7.4': 'target'}), "rated target, but ['DE-1.6']"),
+    'a rating above the board': (lambda d: d['reg']['assessment']['ratings'].update({'7.5': 'target'}), "rated target, but ['DE-1.3']"),
     'advanced with nothing advanced': (lambda d: d['reg']['assessment']['ratings'].update({'1.3': 'advanced'}), 'rated advanced'),
     'advanced on an unbuilt outcome': (lambda d: d['src']['board'].update({'ID-4.2': 'In Progress'}), 'rated advanced'),
     'an unhostable capability with no reason': (lambda d: d['reg']['not_hostable'][0].pop('why'), '(3) the capability 2.6'),

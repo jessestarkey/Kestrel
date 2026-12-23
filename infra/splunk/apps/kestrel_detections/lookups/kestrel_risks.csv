@@ -1,15 +1,15 @@
 id,rating,tier,treatment,status,owner,review_date,opened,above_tolerance,held_as
-RISK-2028-001,Moderate,Mission data,mitigate,treating,Owen Pritchard,2029-03-31,2028-09-28,yes,Treated
-RISK-2028-002,Low,Mission data,mitigate,treating,Kendra Voss,2029-03-31,2028-09-28,no,Treated
-RISK-2028-003,Moderate,Mission data,mitigate,treating,Jordan Ellery,2029-03-31,2028-09-28,yes,Treated
-RISK-2028-004,Low,Mission data,mitigate,treating,Owen Pritchard,2029-03-31,2028-09-28,no,Treated
-RISK-2028-005,Low,Mission data,accept,accepted,Owen Pritchard,2029-02-28,2028-09-28,no,Accepted
+RISK-2028-001,Moderate,Mission data,mitigate,closed,Owen Pritchard,2029-03-31,2028-09-28,yes,Closed
+RISK-2028-002,Low,Mission data,mitigate,closed,Kendra Voss,2029-03-31,2028-09-28,no,Closed
+RISK-2028-003,Moderate,Mission data,mitigate,treating,Jordan Ellery,2029-06-30,2028-09-28,yes,Treated
+RISK-2028-004,Low,Mission data,mitigate,treating,Owen Pritchard,2029-06-30,2028-09-28,no,Treated
+RISK-2028-005,Low,Mission data,accept,accepted,Owen Pritchard,2029-06-30,2028-09-28,no,Accepted
 RISK-2028-006,Low,Mission data,accept,accepted,Owen Pritchard,2029-06-30,2028-09-28,no,Accepted
 RISK-2028-007,Moderate,Mission data,accept,closed,Kendra Voss,2028-09-30,2028-09-28,yes,Closed
-RISK-2028-008,Low,Mission data,accept,accepted,Marisol Vega,2029-03-31,2028-09-28,no,Accepted
-RISK-2028-009,Low,Mission data,accept,accepted,Owen Pritchard,2029-03-31,2028-10-06,no,Accepted
-RISK-2028-010,Moderate,Mission data,mitigate,treating,Ingrid Solberg,2029-03-31,2028-10-18,yes,Treated
-RISK-2028-011,Moderate,Mission data,avoid,treating,Owen Pritchard,2029-02-28,2028-11-30,yes,Treated
+RISK-2028-008,Low,Mission data,accept,closed,Marisol Vega,2029-03-31,2028-09-28,no,Closed
+RISK-2028-009,Low,Mission data,accept,closed,Owen Pritchard,2029-03-31,2028-10-06,no,Closed
+RISK-2028-010,Moderate,Mission data,mitigate,treating,Ingrid Solberg,2029-06-30,2028-10-18,yes,Treated
+RISK-2028-011,Moderate,Mission data,avoid,treating,Owen Pritchard,2029-06-30,2028-11-30,yes,Treated
 RISK-2029-101,Moderate,Mission data,avoid,treating,Ingrid Solberg,2029-06-30,2029-02-16,yes,Treated
 RISK-2029-102,Moderate,Mission data,avoid,treating,Ruth Castellanos,2029-06-30,2029-02-16,yes,Treated
 RISK-2029-103,Moderate,Mission data,avoid,treating,Ruth Castellanos,2029-06-30,2029-02-16,yes,Treated

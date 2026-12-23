@@ -77,7 +77,7 @@ DIFF_CASES = {
 }
 # name: (edits to the one tree, expect exit 1, text expected)
 CHECK_CASES = {
-    'a model past its interval': ([('tools/clock.json', CLOCK_LINE, '"as_of": "2029-03-28"')], True, 'RE-REVIEW TM-001 Confluence, owned by Platform Team: last reviewed at its design gate on 2028-03-27'),
+    'a model past its interval': ([('tools/clock.json', CLOCK_LINE, '"as_of": "2030-03-20"')], True, 'RE-REVIEW TM-001 Confluence, owned by Platform Team: last reviewed at its design gate on 2029-03-14'),
     "Lane E's shape, reviewed recently": (['coding-agent'], False, 'TM-011 Coding agent: reviewed 2028-07-31, next review due 2029-07-31'),
     'a register application not configured': ([('tools/threat-models/staleness.yaml', '  Pomerium Enterprise:\n    terms: [Identity-aware access proxy]\n', '')], True, 'staleness.yaml does not say how to find its changes'),
     'a term that matches nothing': ([('tools/threat-models/staleness.yaml', 'terms: [Coding agent]', 'terms: [Code assistant]')], True, "its term 'Code assistant' matches nothing"),

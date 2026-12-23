@@ -93,7 +93,7 @@ archive:
 # than the fault, so the rules below were agreed in advance and in writing.
 restoration:
   agreed_by: [Fleet Operations' operations lead, Platform Team lead]
-  agreed: DATE-PENDING
+  agreed: 2029-04-04
   # Every restore of fleet equipment runs in a maintenance window, with Fleet Operations
   # present.
   in_window: all

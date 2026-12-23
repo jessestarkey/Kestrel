@@ -6,7 +6,7 @@
 |---|---|
 | Party | The PSO, for the physical access control systems at the mission data center and both operating sites |
 | Delivered | A memorandum accepting KESTREL's Physical Access Removal request as the trigger for removing a departed person's KESTREL areas within 4 hours (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-04-04 |
 | Received by | Security Team, with IT Operations |
 | Unblocks | ID-1.10.2 |
 

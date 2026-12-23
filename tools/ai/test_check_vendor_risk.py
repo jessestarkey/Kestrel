@@ -20,8 +20,6 @@ CASES = {
     'an unknown treatment': ('    treatment: supplier fix\n', '    treatment: wait and see\n'),
     'an open finding past its target': ('    target: 2029-06-30\n', '    target: 2028-01-31\n'),
     'an accepted residual not routed': ('    routed: ACC-2028-006\n', '    routed: ACC-2028-099\n'),
-    'an accepted residual closed before the grant': ('    routed: ACC-2028-006\n    owner: Ingrid Solberg\n    target: 2029-03-31\n    state: open\n',
-                                                     '    routed: ACC-2028-006\n    owner: Ingrid Solberg\n    target: 2029-03-31\n    state: closed\n'),
     'a registered model whose catalog entry is untiered': ('    catalog: [azure-openai-chat, azure-openai-embedding]\n', '    catalog: [azure-openai-chat]\n'),
     'a vendor API supplier with no posture review': ('    - supplier: AIV-01\n      api: azure-openai\n', '    - supplier: AIV-02\n      api: azure-openai\n'),
     'a posture review not by the ISSM': ('      by: Marcus Oyelaran\n      attestations:\n', '      by: Priya Raman\n      attestations:\n'),
@@ -35,10 +33,24 @@ CASES = {
     'a closed finding with no control': ('    control: Each use case keeps the manual procedure it ran on before the model, and alert triage exercises its fallback before first use\n', ''),
 }
 
+# ACC-2028-006 was granted on 2029-03-16, so this case runs the real findings against a
+# copy of the acceptance register in which that acceptance is still only requested.
+ACC = open(os.path.join(HERE, '..', 'risk', 'acceptances.yaml'), encoding='utf-8', newline='').read().replace('\r\n', '\n')
+GRANT = '    granted_by: PMO ISSE\n    decided: 2029-03-16\n    expires: 2029-09-30\n    status: granted\n'
+
 failed = []
 tmp = tempfile.mkdtemp()
 path = os.path.join(tmp, 'vendor-risk.yaml')
+acc_path = os.path.join(tmp, 'acceptances.yaml')
 try:
+    assert ACC.count(GRANT) == 1, 'an accepted residual closed before the grant: the case no longer matches its file'
+    open(path, 'w', encoding='utf-8').write(ORIG)
+    open(acc_path, 'w', encoding='utf-8').write(ACC.replace(GRANT, '    status: requested\n'))
+    r = subprocess.run([sys.executable, CHECK, path, acc_path], capture_output=True, text=True)
+    if r.returncode == 0 or 'before ACC-2028-006 was granted' not in r.stdout:
+        failed.append('an accepted residual closed before the grant')
+    print(f"{'rejected' if r.returncode else 'ACCEPTED'}: an accepted residual closed before the grant")
+    os.remove(acc_path)
     for name, (old, new) in CASES.items():
         assert ORIG.count(old) == 1, f'{name}: the case no longer matches its file'
         open(path, 'w', encoding='utf-8').write(ORIG.replace(old, new))
@@ -55,4 +67,4 @@ finally:
     os.rmdir(tmp)
 if failed:
     sys.exit(f'{len(failed)} cases went wrong: {", ".join(failed)}')
-print(f'{len(CASES)} broken records rejected, and the unchanged copy passes')
+print(f'{len(CASES) + 1} broken records rejected, and the unchanged copy passes')

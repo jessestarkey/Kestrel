@@ -1,13 +1,13 @@
 id,kind,source,owner,due,status
 GOV-2028-001,decision,supplier,Dana Whitfield,2027-09-30,closed
-GOV-2028-002,action,supplier,Nadia Okafor,2029-03-31,open
-GOV-2028-003,action,supplier,Nadia Okafor,2029-02-28,open
+GOV-2028-002,action,supplier,Nadia Okafor,2029-03-31,closed
+GOV-2028-003,action,supplier,Nadia Okafor,2029-02-28,closed
 GOV-2028-004,action,supplier,Nadia Okafor,2029-06-30,open
 GOV-2028-005,decision,ccb,Dana Whitfield,2029-02-28,closed
 GOV-2028-006,decision,charter,Dana Whitfield,2029-02-28,closed
 GOV-2028-007,action,risk-register,Jordan Ellery,2029-02-28,closed
-GOV-2028-008,action,ai-board,Ingrid Solberg,2029-03-31,open
-GOV-2028-009,action,ai-board,Owen Pritchard,2029-03-31,open
+GOV-2028-008,action,ai-board,Ingrid Solberg,2029-07-31,open
+GOV-2028-009,action,ai-board,Owen Pritchard,2029-07-31,open
 GOV-2028-010,decision,exception,Kendra Voss,2029-01-31,closed
 GOV-2028-011,decision,risk-register,Dana Whitfield,2028-12-15,closed
 GOV-2028-012,decision,risk-register,Dana Whitfield,2028-12-05,closed
@@ -21,3 +21,8 @@ GOV-2029-019,decision,risk-register,Dana Whitfield,2029-01-29,closed
 GOV-2029-020,decision,risk-register,Dana Whitfield,2029-01-29,closed
 GOV-2029-021,decision,charter,Jordan Ellery,2029-01-29,closed
 GOV-2029-022,decision,risk-register,Ruth Castellanos,2029-02-16,closed
+GOV-2029-023,decision,risk-register,Dana Whitfield,2029-03-27,closed
+GOV-2029-024,action,ai-board,Ingrid Solberg,2029-09-30,open
+GOV-2029-025,action,ai-board,Ingrid Solberg,2029-09-30,open
+GOV-2029-026,action,ai-board,Ingrid Solberg,2029-09-30,open
+GOV-2029-027,decision,ccb,Dana Whitfield,2029-03-27,closed

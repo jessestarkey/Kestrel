@@ -35,51 +35,30 @@ platforms:
     lead_days: 540
     refresh: null
 
-  - platform: Windows 11 Enterprise version 25H2
+  # Replaced Windows 11 Enterprise version 25H2 on the privileged access workstations in
+  # the 2029-02-24 patch window, which closed ACC-2028-005 on 2029-02-26. The VDI host
+  # pools start on this release when they are built.
+  - platform: Windows 11 Enterprise version 28H2
     assets: The privileged access workstations and every VDI session host
-    end_of_support: 2028-10-11
-    source: Microsoft's Windows 11 Enterprise and Education lifecycle, version 25H2
+    end_of_support: 2031-10-14
+    source: NOTIONAL, Microsoft's Windows 11 Enterprise and Education lifecycle for version 28H2, which the Platform Team confirms against the published date
     lead_days: 180
-    refresh:
-      to: The next Windows 11 Enterprise annual release, built as a new VDI golden image and PAW baseline
-      starts: 2028-06-01
-      # Moved from 2029-02-15 on 2029-02-12, when the baseline reached the test
-      # workstations and the rest were booked for the 2029-02-24 patch window.
-      completes: 2029-02-26
-      owner: Platform Team
-      record: The image's build in infra/images/vdi and a change under CMP Section 2
-    # The refresh was due by 2028-09-15 and slipped, since the new image waited on the
-    # endpoint and host protection baseline built in September (DI-5.2 to DI-5.4). The
-    # privileged access workstations run 25H2 past its end of support until the new
-    # baseline reaches them, under risk acceptance ACC-2028-005. The VDI host pools are
-    # not yet built, so they start on the new release.
-    # The workstation move missed 2028-11-30 as well, while the Platform Team was on the
-    # Arizona backups, and the PMO ISSE extended ACC-2028-005 to 2029-02-28 on 2028-12-11.
-    kept_past_support:
-      by: ACC-2028-005
-      offsetting: [The workstations reach only administrative sites and the management segments, Defender for Endpoint runs on each one in blocking mode with tamper protection, App Control for Business allows only the software the baseline lists]
-      until: 2029-02-28
+    refresh: null
 
-  - platform: PostgreSQL 15
+  # Replaced PostgreSQL 15 when IT Operations upgraded Ansible Automation Platform on
+  # 2029-03-13 under POAM-2028-007, which closed ACC-2028-004 on 2029-03-16. PostgreSQL 17
+  # reaches its final release in November 2029, so the next move is already planned.
+  - platform: PostgreSQL 17
     assets: Ansible Automation Platform's database, dc-aapdb-01
-    end_of_support: 2027-11-11
+    end_of_support: 2029-11-08
     source: The PostgreSQL Global Development Group's versioning policy, final release
     lead_days: 180
     refresh:
-      to: The PostgreSQL release the next Ansible Automation Platform version supports, moved with that upgrade
-      starts: 2028-04-01
-      completes: 2029-03-31
+      to: The next PostgreSQL release Red Hat supports for the controller version, moved with that upgrade
+      starts: 2029-05-01
+      completes: 2029-10-31
       owner: IT Operations
       record: A change under CMP Section 2
-    # Refresh planning found this one already past support. It is carried until the
-    # upgrade under risk acceptance ACC-2028-004, extended on 2028-06-27 when the upgrade
-    # moved from 2028-06-30 to 2028-09-30, and by the AO on 2028-09-26 when it moved to 2028-12-31.
-    # The AO extended it a third time on 2028-12-22, to 2029-03-31, with the upgrade now
-    # tracked as POAM-2028-007.
-    kept_past_support:
-      by: ACC-2028-004
-      offsetting: [pg_hba.conf admits only the controller nodes, The host sits in the management segment, pgaudit records DDL and role changes]
-      until: 2029-03-31
 
   - platform: Microsoft SQL Server 2022
     assets: Keyfactor Command's database

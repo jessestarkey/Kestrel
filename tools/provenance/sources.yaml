@@ -115,7 +115,11 @@ gaps:
     # again from 2028-12-31 on 2028-12-29 at the 2028-12 decision log review, its second
     # extension. The contracting officer has the manufacturer's list of authorized resellers
     # and is assessing two of them, and the first server purchase is not before 2029-Q2.
-    due: 2029-03-31
+    # Moved again from 2029-03-31 on 2029-03-27 at the 2029-03 decision log review, its third
+    # extension. The contracting officer finished both reseller assessments, and the award
+    # waits on the Program Office's next obligation of funds. The first server purchase is
+    # not before 2029-Q3, so nothing is bought outside an assessed channel meanwhile.
+    due: 2029-06-30
 
 # Purchases outside the approved channels, for a sole-source or obsolete part. Each needs
 # the SCRM team's approval, a risk acceptance under RK-1.4, and heightened inspection.

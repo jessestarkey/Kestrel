@@ -24,7 +24,7 @@ Every exception in force, from every register. An exception that is recorded but
 
 | Register | Exception | Owner | Approved by | Approved | Ends | Renewals |
 |---|---|---|---|---|---|---|
-| Hardening waivers | HW-001 | Platform Team | CCB-2027-130 | 2028-08-24 | 2029-02-28 | 0 |
+| Hardening waivers | HW-001 | Platform Team | CCB-2027-178 | 2029-04-05 | 2029-09-30 | 0 |
 
 ---
 
@@ -34,15 +34,15 @@ The ISSM reports the exception population to the steering committee every 3 mont
 
 | Requirement | Exceptions | Most renewals | Earliest approved |
 |---|---|---|---|
-| AP-2.16, Hardening waivers | 1 | 0 | 2028-08-24 |
+| AP-2.16, Hardening waivers | 1 | 0 | 2029-04-05 |
 
 | Control family | Exceptions | Most renewals | Earliest approved |
 |---|---|---|---|
-| CM | 1 | 0 | 2028-08-24 |
+| CM | 1 | 0 | 2029-04-05 |
 
 | Owner | Exceptions | Most renewals | Earliest approved |
 |---|---|---|---|
-| Platform Team | 1 | 0 | 2028-08-24 |
+| Platform Team | 1 | 0 | 2029-04-05 |
 
 **Design signals in force:** None.
 

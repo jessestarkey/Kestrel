@@ -6,7 +6,7 @@
 |---|---|
 | Party | The DoD intelligence producers, through the cleared government point of contact |
 | Delivered | The handling terms for the sanitized releases KESTREL receives, including the bar on resharing them (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-04-04 |
 | Received by | ISSM Marcus Oyelaran |
 | Unblocks | RK-2.3.1 |
 

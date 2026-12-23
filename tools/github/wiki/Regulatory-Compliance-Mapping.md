@@ -66,7 +66,7 @@ These are tracked here but met outside the SADD:
 | SRG-2: Every connection between the cloud and the DISN passes through a Boundary Cloud Access Point | The Cloud Computing SRG, at IL5 | `NE-2.13`, inherited from disa | SC-7(5) | None |
 | SRG-3: The mission owner's cloud workloads are monitored by its aligned cyber defense service provider | The Cloud Computing SRG, at IL5 | `RS-1.7`, inherited from cssp | SI-4 | None |
 | CUI-1: CUI is marked with its category and dissemination controls at creation | DoDI 5200.48 | `DA-1.1` | MP-3 | None |
-| CUI-2: CUI is encrypted at rest and in transit with validated cryptography | DoDI 5200.48 | `DA-2.2`, `DA-2.4`, `DA-3.1` | SC-8(1), SC-28(1), SC-13 | POAM-2028-003 |
+| CUI-2: CUI is encrypted at rest and in transit with validated cryptography | DoDI 5200.48 | `DA-2.2`, `DA-2.4`, `DA-3.1` | SC-8(1), SC-28(1), SC-13 | None |
 | CUI-3: CUI is released outside the program only after a releasability review | DoDI 5200.48 | `DA-1.7`, `NE-2.10` | AC-4, AC-21 | None |
 | IO-1: U.S. person information collected incidentally is evaluated and kept no longer than the retention period the procedures allow | EO 12333 and DoDM 5240.01 | `DA-1.9` | SI-12 | None |
 | IO-2: Questionable intelligence activity is reported through the intelligence oversight chain | EO 12333 and DoDM 5240.01 | inherited from parent | None | None |
@@ -83,7 +83,7 @@ These are tracked here but met outside the SADD:
 | LOG-3: Logs are protected from change and deletion | OMB M-21-31 | `DE-3.3` | AU-9 | None |
 | DFARS-1: The performer protects covered defense information to NIST SP 800-171 on its own systems | DFARS 252.204-7012 | `GV-3.2` | SA-9 | None |
 | DFARS-2: The performer reports a cyber incident affecting covered defense information to DC3 within 72 hours | DFARS 252.204-7012 | `RS-1.6` | IR-6 | None |
-| CNSA-1: Only approved algorithms in validated modules protect KESTREL's information | CNSSP 15 and CNSA 2.0 | `DA-3.1` | SC-13 | POAM-2028-003 |
+| CNSA-1: Only approved algorithms in validated modules protect KESTREL's information | CNSSP 15 and CNSA 2.0 | `DA-3.1` | SC-13 | None |
 | CNSA-2: Each new acquisition supports CNSA 2.0, and an inventory of quantum-vulnerable cryptography is kept for the transition | CNSSP 15 and CNSA 2.0 | `DA-3.2` | SA-4, SC-12 | None |
 
 ## Owned gaps
@@ -113,3 +113,4 @@ The inventory and the gap analysis are re-run, as a diff against this register, 
 | Sitting | Found | Re-run |
 |---|---|---|
 | 2028-12-30 | The first sitting set the baseline of 13 instruments and 29 general requirements, alongside the AI slice. No contract modification since award adds a clause, and the subcontract terms flow down only DFARS 252.204-7012. DoDM 8140.03's position coding has no owning outcome yet, so it was entered as a gap owned by the ISSM. | Yes |
+| 2029-03-27 | No instrument KESTREL is bound by was revised in the quarter, and no new instrument reaches the program. The supply chain lead reported no contract modification since the last sitting, so no clause changed. None of these is a trigger, so the mapping was not re-run. | No |

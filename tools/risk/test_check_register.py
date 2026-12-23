@@ -42,7 +42,7 @@ CASES = {
     'an entry missing its owner role': lambda r: risk(r, 'RISK-2028-003').pop('owner_role'),
     'a route that does not exist': lambda r: risk(r, 'RISK-2028-001')['source'].update(route='hallway'),
     'a control outside the SCTM': lambda r: risk(r, 'RISK-2028-002').update(controls=['ZZ-99']),
-    'two open entries from one source record': lambda r: risk(r, 'RISK-2028-002').update(source={'route': 'poam', 'ref': 'POAM-2028-002'}),
+    'two open entries from one source record': lambda r: risk(r, 'RISK-2028-004').update(source={'route': 'poam', 'ref': 'POAM-2028-004'}),
     'a rating that does not match the score': lambda r: risk(r, 'RISK-2028-001').update(rating='Low'),
     'an accepted risk scored apart from its acceptance': lambda r: risk(r, 'RISK-2028-005').update(impact=2, rating='Low'),
     'a mitigated risk with no POA&M item': lambda r: risk(r, 'RISK-2028-001').update(poam=['POAM-1999-001']),
@@ -58,7 +58,7 @@ CASES = {
     'a status the owner did not record': lambda r: risk(r, 'RISK-2028-001').update(status='open'),
     'a first review past due': lambda r: (r.update(reviews=[]), r['review'].update(first_due=d(-1))),
     'a quarter with no review': lambda r: r['reviews'][0].update(date=d(-100)),
-    'a review without an owner present': lambda r: r['reviews'][0]['attendees'].remove('Kendra Voss'),
+    'a review without an owner present': lambda r: r['reviews'][0]['attendees'].remove('Owen Pritchard'),
     'a review not reported to the steering committee': lambda r: r['reviews'][0].update(reported_to=['ISSM']),
 }
 

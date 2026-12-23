@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2029-04-05, on the demo clock |
+| Story | [RC-1.4](https://github.com/jessestarkey/Kestrel/issues/1296) |
+| Issue | [#1299](https://github.com/jessestarkey/Kestrel/issues/1299) |
 | Performed by | Fleet Operations' operations lead, with the Platform Team lead |
-| Approved by | CCB-PENDING |
+| Approved by | [CCB-2027-175](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None, since this activity carries no control citation |
 
 ## What Was Done

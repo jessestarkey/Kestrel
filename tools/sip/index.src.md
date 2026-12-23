@@ -11,8 +11,8 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SIP Version | 1.2 |
-| Date | 2028-06-30 |
+| SIP Version | 1.3 |
+| Date | 2029-04-05 |
 | Prepared By | KESTREL PMO ISSE, with the performer's team leads |
 | Approving Authority | KESTREL program manager, who controls the program's engineering staff, contracts, and budget |
 | Source SADD Version | 1.0, approved by the AO on 2027-10-16 |
@@ -54,6 +54,7 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | 1.0 | 2028-03-27 | KESTREL PMO ISSE | Approved by the program manager after review by the chief engineer, the team leads, the contracting officer, and the budget lead. Each record now carries its story's status from the board, and the quarterly review's steps are set out. Corrected Section 1, which still said the SADD awaited approval |
 | 1.1 | 2028-06-03 | KESTREL PMO ISSE | Moved ID-1.1's provisioning from Entra ID Governance to Ansible writing to Active Directory, so no cloud service writes into the Tier 0 directory, and recorded RC-2.3's compliance-mode copy at the alternate site, CCB-2027-110 and CCB-2027-112 |
 | 1.2 | 2028-06-30 | KESTREL PMO ISSE | Moved NE-2.7's just-in-time access to Ansible, since Defender for Servers is held, and recorded ID-2.5's device posture as each party's managed egress, CCB-2027-116 |
+| 1.3 | 2029-04-05 | KESTREL PMO ISSE | Selected the AI gateway in place of GitLab feature flags for AI-8.14, since the feature flag rules admit no security relevant flag, CCB-2027-175 |
 
 ---
 

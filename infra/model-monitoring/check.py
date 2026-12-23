@@ -29,6 +29,9 @@ Run from the repository root: python infra/model-monitoring/check.py
 import os, re, sys
 import yaml
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'tools', 'ai'))
+import kill_switch  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 
@@ -133,6 +136,16 @@ def check(d):
         errors.append('(5) repeated failure acts: must-refuse and marker canaries roll back, and known-answer canaries open a retraining review')
     if 'no rollback target' not in (fl.get('kill_when') or []) or 'trigger/pipeline' not in str((fl.get('trigger') or {}).get('api')) or (fl.get('trigger') or {}).get('token') != 'CI_JOB_TOKEN':
         errors.append('(5) the kill switch is tripped with no rollback target, through the pipeline trigger API with the job token')
+    kl = fl.get('kill') or {}
+    if kl.get('tool') != 'tools/ai/kill_switch.py' or kl.get('identity') != ident or kl.get('no_switch') != 'alert':
+        errors.append('(5) a kill sets the target switch through tools/ai/kill_switch.py under the canary identity, and a target with no switch alerts')
+    names = kill_switch.allowed(kill_switch.load()[0])
+    for t in ca.get('targets') or []:
+        sw = t.get('switch')
+        if sw and sw.get('value') not in names.get(sw.get('name'), ()):
+            errors.append(f"(5) {t.get('id')}: switch {sw.get('name')} {sw.get('value')} is not one kill-switch.yaml defines")
+        if sw is None and str(t.get('path', '')).find('AI gateway') >= 0:
+            errors.append(f"(5) {t.get('id')}: a target behind the AI gateway needs a switch")
     # (6)
     mr = d['repos'].get('model_retention') or {}
     for m in sorted(first_party - set(mr.get('families') or {})):

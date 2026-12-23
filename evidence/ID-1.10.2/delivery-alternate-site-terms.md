@@ -6,7 +6,7 @@
 |---|---|
 | Party | The parent organization's facility, which runs the physical access control system at the alternate site, under the facility agreement |
 | Delivered | An amendment to the facility agreement covering same-day removal of KESTREL's cage area and a quarterly export of the badges that hold it (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-04-04 |
 | Received by | Security Team |
 | Unblocks | ID-1.10.2 and ID-1.10.4 |
 

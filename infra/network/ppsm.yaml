@@ -41,8 +41,8 @@ baseline:
 # The baseline's registration starts the first year.
 recertification:
   cadence_days: 365
-  last: 2028-03-01
-  next_due: 2029-02-28
+  last: 2029-02-26
+  next_due: 2030-02-26
   records: ppsm-recertification
 
 entries:

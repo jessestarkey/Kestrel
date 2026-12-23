@@ -6,7 +6,7 @@
 |---|---|
 | Party | The CSSP, under its service agreement |
 | Delivered | Write access for KESTREL's contribution playbook to the CSSP's TAXII 2.1 contribution collection, and the CSSP's handling terms for what KESTREL contributes (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-04-04 |
 | Received by | ISSM Marcus Oyelaran |
 | Unblocks | RK-2.3.1 |
 

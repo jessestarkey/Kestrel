@@ -89,7 +89,18 @@ forum:
 #     approved_by: ISSM            # the approver scope requires
 #     ref: GOV-2028-008            # the steering committee item, when the committee approved it
 #     poam_rebaseline: POAM-2028-004   # when the deviation moved a POA&M milestone
-deviations: []
+deviations:
+  # The deviation the forum's January report records (evidence/RK-3.1.2/2029-01.md). The
+  # record numbers are notional Jira keys.
+  - id: DEV-2029-001
+    date: 2029-01-12
+    item: VULN-1187
+    ranked: 9
+    worked_instead_of: VULN-1171
+    direction: up
+    scope: within-team
+    reason: The Medium finding on the backup repository shared the patch window the Arizona backups needed, so the Platform Team took it ahead of two higher-ranked items
+    approved_by: ISSM
 
 # RK-3.1.3. Recalibration, each quarter, and sooner when the deviations keep pointing one
 # way or Section 1's scales or Section 2's bands change. A recalibration record looks like:
@@ -107,4 +118,11 @@ recalibration:
   # Three or more deviations in one direction for one input since the last recalibration
   # brings it forward.
   early_trigger: 3
-recalibrations: []
+recalibrations:
+  # The first quarterly recalibration, under the 2029-Q1 cycle (evidence/RK-3.1.3/2029-Q1.md).
+  - date: 2029-03-26
+    by: Jordan Ellery
+    deviations_read: 1
+    exploited_read: []
+    finding: The one deviation of the quarter moved a backup repository fix into a shared patch window and points at no weight. No flaw was exploited in the wild or against KESTREL, and the scales and bands did not change, so the model stays at version 1.
+    changes: []

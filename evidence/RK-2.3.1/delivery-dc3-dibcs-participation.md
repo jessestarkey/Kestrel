@@ -6,7 +6,7 @@
 |---|---|
 | Party | DC3's DIB Cybersecurity program, through the performer's security office |
 | Delivered | Confirmation that the performer's framework agreement covers passing DC3's indicators to KESTREL's analyst, and the terms that bind them (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-04-04 |
 | Received by | ISSM Marcus Oyelaran |
 | Unblocks | RK-2.3.1 |
 

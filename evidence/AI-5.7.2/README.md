@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AI-5.7](STORY-PENDING) |
-| Issue | ISSUE-PENDING |
+| As of | 2029-04-05, on the demo clock |
+| Story | [AI-5.7](https://github.com/jessestarkey/Kestrel/issues/828) |
+| Issue | [#830](https://github.com/jessestarkey/Kestrel/issues/830) |
 | Performed by | Program Office (PMO ISSE), with the penetration testing provider |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-173](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SA-11(5) (partial) |
 
 ## What Was Done

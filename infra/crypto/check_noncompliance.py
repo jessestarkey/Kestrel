@@ -38,7 +38,10 @@ entries = {e['id']: e for e in inv['entries']}
 mitigations = {m['id']: m for m in inv.get('mitigations') or []}
 due_days = reg.get('due_days') or {}
 # A remediation that misses its severity's limit goes on the POA&M, which then owns its date.
-poam = {i['id'] for i in load('tools', 'poam', 'poam.yaml')['items'] if i.get('status') != 'Completed'}
+poam_items = load('tools', 'poam', 'poam.yaml')['items']
+poam = {i['id'] for i in poam_items if i.get('status') != 'Completed'}
+# A closed finding stays covered by the item that owned its date, even once that item completes.
+poam_any = {i['id'] for i in poam_items}
 errors = []
 
 
@@ -67,7 +70,7 @@ for f in findings:
             errors.append(f'{where}: a remediation names its owner, its action, and its due date')
             continue
         limit = day(f['found']) + dt.timedelta(days=due_days[f['severity']])
-        if day(f['due']) > limit and f.get('poam') not in poam:
+        if day(f['due']) > limit and f.get('poam') not in (poam_any if closed else poam):
             errors.append(f'{where}: is due {f["due"]}, later than its {f["severity"]} severity allows ({limit})')
         if not closed and day(f['due']) < clock:
             errors.append(f'{where}: its remediation was due {f["due"]} and is still open')

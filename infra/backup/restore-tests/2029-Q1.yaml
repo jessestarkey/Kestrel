@@ -1,0 +1,62 @@
+# The 2029-Q1 restore test. RC-3.2.2, under the Contingency Plan's Section 5. Each restore
+# ran in the isolated recovery environment, and each is a measurement in
+# objective-validation.yaml.
+#
+# NOTIONAL: KESTREL is fictional, so the times below are invented.
+quarter: 2029-Q1
+restores:
+  - system: PKI and HSMs
+    procedure: "Restoring an issuing authority"
+    procedure_author: Lena Marsh
+    performer: Owen Pritchard
+    environment: isolated
+    date: 2029-03-19
+    elapsed: 180
+    data_lost: 0
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2029-Q1-1
+  - system: Privileged access platform
+    procedure: "Restoring the CyberArk vault"
+    procedure_author: Owen Pritchard
+    performer: Lena Marsh
+    environment: isolated
+    date: 2029-03-20
+    elapsed: 150
+    data_lost: 10
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2029-Q1-2
+  - system: Data center DNS
+    procedure: "Restoring the Infoblox Grid"
+    procedure_author: Lena Marsh
+    performer: Owen Pritchard
+    environment: isolated
+    date: 2029-03-21
+    elapsed: 110
+    data_lost: 15
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2029-Q1-3
+  - system: Evidence store
+    procedure: "Restoring an evidence container version"
+    procedure_author: Owen Pritchard
+    performer: Lena Marsh
+    environment: isolated
+    date: 2029-03-22
+    elapsed: 60
+    data_lost: 0
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2029-Q1-4
+  - system: Configuration manager site
+    procedure: "Recovering the Configuration Manager site from its backup"
+    procedure_author: Lena Marsh
+    performer: Owen Pritchard
+    environment: isolated
+    date: 2029-03-26
+    elapsed: 420
+    data_lost: 240
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2029-Q1-5

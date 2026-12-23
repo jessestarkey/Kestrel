@@ -1,0 +1,19 @@
+# The first command inspection tuning review. NE-2.11.4, under CMP Section 11.
+#
+# NOTIONAL: KESTREL is fictional, so the session counts below are invented.
+quarter: 2029-Q1
+trigger: quarterly
+completed: 2029-03-28
+performed_by: [Fleet Operations, Security Team]
+sessions_reviewed: >-
+  The quarter's findings from infra/splunk/detections/ot-commands.yaml, by rule, station, and
+  command. The spare stations and the simulator sent 212 status reads and no refused command.
+  The wind limit query was seen 38 times, each from an operational or spare station before a
+  launch on the simulator, and each answered within the launcher's normal reply time.
+under_tuning:
+  - app: klc-wind-limit-query
+    decision: allow
+    reason: Every use was a status read before a launch, from a role whose allowed classes include status, so it settles as a status command and moves to block mode
+false_positives: []
+pattern_fixes: []
+fallback_sessions: []

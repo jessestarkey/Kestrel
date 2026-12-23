@@ -12,9 +12,9 @@ run "rules_follow_the_model_and_end_in_a_deny" {
 
   assert {
     condition = [for r in panos_security_policy.conduits.rules : r.name] == concat(flatten([for c in local.m.conduits : [for r in c.rules : concat(
-      [for n in ["", "-spare", "-maintenance", "-tuning", "-unapproved", "-fallback"] : "${r.name}${n}" if r.name == "c2-launch-control"],
+      [for n in ["", "-spare", "-maintenance", "-tuning", "-unapproved", "-fallback"] : "${r.name}${n}" if r.name == "c2-launch-control" && (n != "-tuning" || length(local.detect) > 0)],
     [for n in [r.name] : n if n != "c2-launch-control"])]]), ["deny-control-system-to-dmz", "deny-everything-else"])
-    error_message = "One rule per conduit rule, in the model's order, with C2 expanded for command inspection, then the two denies."
+    error_message = "One rule per conduit rule, in the model's order, with C2 expanded for command inspection and a tuning rule only while a command is under tuning, then the two denies."
   }
   assert {
     condition     = panos_security_policy.conduits.rules[length(local.rules) + 1].action == "deny" && panos_security_policy.conduits.rules[length(local.rules) + 1].applications == toset(["any"])

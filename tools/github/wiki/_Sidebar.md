@@ -50,6 +50,7 @@
 - [Plan of Action and Milestones](Plan-of-Action-and-Milestones)
 - [Interim Authorization to Test](Interim-Authorization-to-Test)
 - [Authorization to Operate](Authorization-to-Operate)
+- [Security Assessment Plan](Security-Assessment-Plan)
 - [Ongoing Authorization](Ongoing-Authorization)
 - [Ports, Protocols, and Services Matrix](Ports-Protocols-and-Services-Matrix)
 - [Appointment Letter Template](Appointment-Letter-Template)

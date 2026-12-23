@@ -11,8 +11,8 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SIP Version | 1.2 |
-| Date | 2028-06-30 |
+| SIP Version | 1.3 |
+| Date | 2029-04-05 |
 | Prepared By | KESTREL PMO ISSE, with the performer's team leads |
 | Approving Authority | KESTREL program manager, who controls the program's engineering staff, contracts, and budget |
 | Source SADD Version | 1.0, approved by the AO on 2027-10-16 |
@@ -54,6 +54,7 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | 1.0 | 2028-03-27 | KESTREL PMO ISSE | Approved by the program manager after review by the chief engineer, the team leads, the contracting officer, and the budget lead. Each record now carries its story's status from the board, and the quarterly review's steps are set out. Corrected Section 1, which still said the SADD awaited approval |
 | 1.1 | 2028-06-03 | KESTREL PMO ISSE | Moved ID-1.1's provisioning from Entra ID Governance to Ansible writing to Active Directory, so no cloud service writes into the Tier 0 directory, and recorded RC-2.3's compliance-mode copy at the alternate site, CCB-2027-110 and CCB-2027-112 |
 | 1.2 | 2028-06-30 | KESTREL PMO ISSE | Moved NE-2.7's just-in-time access to Ansible, since Defender for Servers is held, and recorded ID-2.5's device posture as each party's managed egress, CCB-2027-116 |
+| 1.3 | 2029-04-05 | KESTREL PMO ISSE | Selected the AI gateway in place of GitLab feature flags for AI-8.14, since the feature flag rules admit no security relevant flag, CCB-2027-175 |
 
 ---
 
@@ -98,19 +99,19 @@ Each record's status is its story's status on the board, from the board snapshot
 
 | Pillar | Focus Area | Records | Activities | Not Started | In Progress | Blocked | Delivered |
 |---|---|---|---|---|---|---|---|
-| Protect | [ID: Identity](02-identity.md) | 32 | 141 | 3 | 0 | 1 | 28 |
+| Protect | [ID: Identity](02-identity.md) | 32 | 141 | 3 | 0 | 0 | 29 |
 | Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 113 | 3 | 1 | 0 | 25 |
 | Protect | [NE: Network and Environment](04-network-and-environment.md) | 28 | 125 | 2 | 0 | 0 | 26 |
 | Protect | [AP: Application](05-application.md) | 55 | 152 | 3 | 2 | 0 | 50 |
-| Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 188 | 29 | 0 | 2 | 49 |
+| Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 188 | 17 | 2 | 1 | 60 |
 | Protect | [DA: Data](07-data.md) | 27 | 83 | 0 | 0 | 0 | 27 |
-| Operate | [DE: Detection](08-detection.md) | 20 | 97 | 3 | 2 | 5 | 10 |
-| Operate | [RS: Response](09-response.md) | 20 | 62 | 2 | 0 | 3 | 15 |
-| Operate | [RC: Recovery](10-recovery.md) | 16 | 41 | 0 | 0 | 1 | 15 |
+| Operate | [DE: Detection](08-detection.md) | 20 | 97 | 3 | 2 | 2 | 13 |
+| Operate | [RS: Response](09-response.md) | 20 | 62 | 2 | 0 | 1 | 17 |
+| Operate | [RC: Recovery](10-recovery.md) | 16 | 41 | 0 | 0 | 0 | 16 |
 | Manage | [GV: Governance](11-governance.md) | 34 | 123 | 1 | 2 | 0 | 31 |
-| Manage | [RK: Risk](12-risk.md) | 14 | 45 | 0 | 1 | 6 | 7 |
+| Manage | [RK: Risk](12-risk.md) | 14 | 45 | 0 | 1 | 3 | 10 |
 | Manage | [CO: Compliance](13-compliance.md) | 10 | 35 | 0 | 1 | 3 | 6 |
-| | **Total** | **365** | **1205** | **46** | **9** | **21** | **289** |
+| | **Total** | **365** | **1205** | **34** | **11** | **10** | **310** |
 
 ---
 
@@ -137,10 +138,10 @@ Each contract below groups the products bought under one vehicle. The Records co
 
 | Contract | Selected Product / Service | Required Contract Clause(s) | Source | Status | Records |
 |---|---|---|---|---|---|
-| C01 | Microsoft Azure Government (IL5) | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, DFARS 252.239-7010 | Standard Security Clause Library | Open | 131 |
+| C01 | Microsoft Azure Government (IL5) | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, DFARS 252.239-7010 | Standard Security Clause Library | Open | 132 |
 | C02 | Microsoft 365 DoD and Windows enterprise licensing | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, DFARS 252.239-7010 | Standard Security Clause Library | Open | 42 |
 | C03 | Atlassian Data Center (Jira Software, Jira Service Management, Confluence) | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, vulnerability disclosure | Standard Security Clause Library | Open | 128 |
-| C04 | GitLab Ultimate, self-managed | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, vulnerability disclosure | Standard Security Clause Library | Open | 54 |
+| C04 | GitLab Ultimate, self-managed | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, vulnerability disclosure | Standard Security Clause Library | Open | 53 |
 | C05 | JFrog Artifactory Enterprise+ with Xray, self-hosted | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, vulnerability disclosure | Standard Security Clause Library | Open | 31 |
 | C06 | Splunk Enterprise, Enterprise Security, and SOAR, self-hosted | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, vulnerability disclosure | Standard Security Clause Library | Open | 87 |
 | C07 | CyberArk Privileged Access Manager, self-hosted | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, vulnerability disclosure | Standard Security Clause Library | Open | 19 |

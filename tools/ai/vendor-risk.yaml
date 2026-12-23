@@ -81,7 +81,8 @@ findings:
     routed: ACC-2028-006
     owner: Ingrid Solberg
     target: 2029-03-31
-    state: open
+    state: closed
+    closed: 2029-03-16
   - id: AIVF-002
     supplier: AIV-01
     source: { kind: model-selection, ref: "tools/ai/selections.yaml, foundation residual risk" }

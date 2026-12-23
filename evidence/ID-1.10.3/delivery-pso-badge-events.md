@@ -6,7 +6,7 @@
 |---|---|
 | Party | The PSO, for the physical access control systems at the mission data center and both operating sites |
 | Delivered | A feed of every badge transaction at a KESTREL area, posted from the PSO's head end to KESTREL's HTTP Event Collector, with its field list and a sample of 50 transactions (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-04-04 |
 | Received by | Security Team, with the Platform Team |
 | Unblocks | ID-1.10.3 |
 

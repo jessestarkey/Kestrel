@@ -6,7 +6,7 @@
 |---|---|
 | Party | The CSSP, under its service agreement |
 | Delivered | Monthly campaign reporting on the actors and techniques the CSSP sees against DoD tenants and the defense industrial base, mapped to MITRE IDs (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-04-04 |
 | Received by | ISSM Marcus Oyelaran |
 | Unblocks | RK-2.2.1, RK-2.2.2, and RK-2.2.3 |
 

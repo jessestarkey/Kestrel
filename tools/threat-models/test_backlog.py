@@ -18,7 +18,7 @@ CASES = {
     'a remediation owned by no KESTREL team': ('Owner: Security Team. Due: 2028-12-26. Name Confluence', 'Owner: someone. Due: 2028-12-26. Name Confluence'),
     'a remediation with no due date': ('Owner: Platform Team. Due: 2028-12-26. Move Confluence', 'Owner: Platform Team. Move Confluence'),
     'a Medium item due in a year': ('Owner: Platform Team. Due: 2028-12-26. Move Confluence', 'Owner: Platform Team. Due: 2029-06-30. Move Confluence'),
-    'an acceptance with no expiration': ('Expiration: 2029-02-28.', 'It is accepted.'),
+    'an acceptance with no expiration': ('Expiration: 2029-06-30.', 'It is accepted.'),
     'one ticket for two owners': ('ticket: PLAT-1242', 'ticket: PLAT-1241'),
     'a finding tracked as unchecked': ("""  unchecked-deployment@gitlab-runners-plat-prod:
     status: in-progress""", """  unchecked-deployment@gitlab-runners-plat-prod:

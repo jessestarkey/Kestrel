@@ -68,7 +68,9 @@ case('one POA&M item linked from two open risks', duplicate, '(3)')
 
 
 def unlinked_condition(s):
-    c = next(c for c in s['iatt']['conditions'] if c.get('status') == 'Open' and c.get('poam'))
+    # Every condition with an item has closed, so the case rests open condition C4 on POAM-2028-004.
+    c = next(c for c in s['iatt']['conditions'] if c['id'] == 'C4')
+    c['poam'] = 'POAM-2028-004'
     for r in s['register']['risks']:
         if c['poam'] in (r.get('poam') or []):
             r['poam'].remove(c['poam'])

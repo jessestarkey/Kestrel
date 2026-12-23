@@ -47,6 +47,9 @@ CASES = {
     'acting on one failure': (lambda d: d['canaries']['failure'].update(repeat=1), '(5)'),
     'no kill switch without a rollback target': (lambda d: d['canaries']['failure'].update(kill_when=['failing after rollback']), 'kill switch'),
     'a stored trigger token': (lambda d: d['canaries']['failure']['trigger'].update(token='canary-rollback-trigger'), 'with the job token'),
+    'a switch the register does not define': (lambda d: d['canaries']['targets'][0].update(switch={'name': 'kill-llm-assistant', 'value': 'suspended'}), 'is not one kill-switch.yaml defines'),
+    'a gateway target with no switch': (lambda d: d['canaries']['targets'][0].update(switch=None, path='The AI gateway chat API'), 'needs a switch'),
+    'a kill outside kill_switch.py': (lambda d: d['canaries']['failure']['kill'].update(tool='scripts/flip.sh'), 'through tools/ai/kill_switch.py'),
     'a model family with no retention window': (lambda d: d['repos']['model_retention']['families'].pop('cloud-detection'), 'no model retention window'),
     'no rollback depth': (lambda d: d['repos']['model_retention'].update(rollback_depth=0), 'keeps a rollback version'),
     'a canary job events are dropped': (lambda d: d.update(render=d['render'].replace("'canary', ", '')), 'KEPT_JOBS does not keep canary'),
@@ -124,6 +127,20 @@ def canary_cases():
         fails.append('start: the rollback starts the owning project pipeline through the trigger API')
     if canary.start({'action': 'retraining-review'}, reg, 'x', opener=lambda req: sent.append(req)) is not None:
         fails.append('start: only a rollback or the kill switch starts a pipeline')
+    ran = []
+    kd = canary.act([{'canary': 'CAN-004-MR', 'held': False}], prev, reg, {})
+    canary.start(kd[0], reg, 'x', subscription='00000000-0000-0000-0000-000000000000', runner=lambda cmd: ran.append(cmd))
+    if not ran or ran[0][:4] != ['az', 'rest', '--method', 'put'] or not ran[0][5].endswith('/namedValues/kill-llm-assistant?api-version=2024-05-01'):
+        fails.append(f'start: a kill sets the use case switch through kill_switch.py, got {ran}')
+    md = canary.act([{'canary': 'CAN-CD-MK', 'held': False}], [{'canary': 'CAN-CD-MK', 'streak': 1}], reg, {'cloud-detection': {'target': 'v2', 'rolled_back': False}})
+    if [x['action'] for x in md] != ['kill'] or md[0]['switch']['name'] != 'kill-ai-detection-inference':
+        fails.append(f'act: a model target trips its API switch, since a model rollback is an operator action, got {md}')
+    ag = canary.act([{'canary': 'CAN-005-MR', 'held': False}], [{'canary': 'CAN-005-MR', 'streak': 1}], reg, {})
+    if [x['switch'] for x in ag] != [{'name': 'contain-planning-agent', 'value': 'read-only'}]:
+        fails.append(f'act: an agent is held to read-only, got {ag}')
+    pd = canary.act([{'canary': 'CAN-PD-MK', 'held': False}], [{'canary': 'CAN-PD-MK', 'streak': 1}], reg, {})
+    if [x['action'] for x in pd] != ['alert']:
+        fails.append(f'act: a target with no switch alerts its owning team, got {pd}')
     return fails
 
 

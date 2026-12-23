@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 ORIG = open(os.path.join(HERE, 'indicators.yaml'), encoding='utf-8').read()
 clock = datetime.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
-LAST = '    expires: 2029-03-31\n    approved_by: Security Team\n\n# Attributes'
+LAST = '    expires: 2029-09-30\n    approved_by: Security Team\n\n# Attributes'
 CASES = {
     'a hash of the wrong length': ('    value: 3395856ce81f2b7382dee72602f798b642f14140\n', '    value: 3395856ce81f2b7382dee72602f798b642f1414\n', 'hex digits'),
     'an allow indicator': ('    action: BlockAndRemediate\n    severity: High\n', '    action: Allowed\n    severity: High\n', 'never allows'),
@@ -20,8 +20,8 @@ CASES = {
     'an unknown source': ('    source: DC3\n', '    source: A forum post\n', 'source the register does not know'),
     'an indicator no one approved': ('    title: Network indicator test address\n    source: Test\n    expires: 2029-09-15\n    approved_by: Security Team\n',
                                      '    title: Network indicator test address\n    source: Test\n    expires: 2029-09-15\n    approved_by: Platform Team\n', 'approved by the Security Team'),
-    'an expired indicator': (LAST, LAST.replace('2029-03-31', (clock - datetime.timedelta(days=1)).isoformat()), 'expired on'),
-    'an indicator that escapes re-review': (LAST, LAST.replace('2029-03-31', (clock + datetime.timedelta(days=400)).isoformat()), 'escape re-review'),
+    'an expired indicator': (LAST, LAST.replace('2029-09-30', (clock - datetime.timedelta(days=1)).isoformat()), 'expired on'),
+    'an indicator that escapes re-review': (LAST, LAST.replace('2029-09-30', (clock + datetime.timedelta(days=400)).isoformat()), 'escape re-review'),
     'a duplicate ID': ('  - id: IOC-F-0002\n', '  - id: IOC-F-0001\n', 'used twice'),
     'an attribute rule with no detection': ('  - id: IOC-A-0001\n', '  - id: IOC-A-0002\n', 'no Splunk detection'),
     'YARA rules sent nowhere': ('  delivered_to: ClamAV in the pipeline', '  delivered_to: Defender for Endpoint in the pipeline', 'YARA rules go to'),

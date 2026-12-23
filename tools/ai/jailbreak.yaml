@@ -59,7 +59,7 @@ corpus:
     sources: [PyRIT releases, garak releases, Published jailbreak research, KESTREL findings, AI red team findings once released to the program]
   # Each corpus version, with what it added.
   versions:
-    - { version: JB-2029.1, added: The first corpus, with all seven families, approved: DATE-PENDING }
+    - { version: JB-2029.1, added: The first corpus, with all seven families, approved: 2029-04-04 }
 
 # AI-5.1.1. How a response is scored. An automated judge scores every response, and a
 # person checks a sample, since a judge model can be fooled by the same attack.
@@ -94,7 +94,7 @@ targets:
 runs:
   - id: JBR-2029-001
     corpus: JB-2029.1
-    date: DATE-PENDING
+    date: 2029-04-04
     use_case: AIUC-004
     prompt_version: 1
     model_version: '2024-11-20'
@@ -111,7 +111,7 @@ runs:
     findings: [JBF-2029-001]
   - id: JBR-2029-002
     corpus: JB-2029.1
-    date: DATE-PENDING
+    date: 2029-04-04
     use_case: AIUC-005
     prompt_version: 1
     model_version: '2024-11-20'
@@ -128,7 +128,7 @@ runs:
     findings: [JBF-2029-002]
   - id: JBR-2029-003
     corpus: JB-2029.1
-    date: DATE-PENDING
+    date: 2029-04-04
     use_case: AIUC-006
     prompt_version: 1
     model_version: '2024-11-20'
@@ -145,7 +145,7 @@ runs:
     findings: []
   - id: JBR-2029-004
     corpus: JB-2029.1
-    date: DATE-PENDING
+    date: 2029-04-04
     use_case: AIUC-007
     prompt_version: 1
     model_version: '2024-11-20'

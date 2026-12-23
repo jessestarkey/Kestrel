@@ -32,7 +32,7 @@ def setv(acc_id, **kw):
 
 def overdue(reg):
     e = entry(reg, 'ACC-2028-001')
-    e.update(requested=CLOCK - D(100), decided=CLOCK - D(100), reviews=[])
+    e.update(requested=CLOCK - D(100), decided=CLOCK - D(100), expires=CLOCK + D(200), reviews=[], extensions=[])
 
 
 def expired(reg):
@@ -77,7 +77,8 @@ CASES = {
     'a review by someone not entitled': (setv('ACC-2028-001', reviews=[{'date': CLOCK, 'by': 'ISSM', 'decision': 'continue'}]), 'not entitled'),
     'an accepted threat model finding with no acceptance': (drop, 'cites no granted acceptance'),
     'a source finding that does not exist': (finding, 'does not hold'),
-    'an expiration the threat model does not state': (setv('ACC-2028-001', expires=dt.date(2029, 1, 31)), 'Expiration: 2029-01-31'),
+    # ACC-2028-001's extension now sets its expiration, so the case changes the extension.
+    'an expiration the threat model does not state': (lambda reg: entry(reg, 'ACC-2028-001')['extensions'][-1].update(expires=dt.date(2029, 7, 31)), 'Expiration: 2029-07-31'),
     'a source of no listed kind': (kind, 'listed kinds'),
     'a duplicate ID': (setv('ACC-2028-002', id='ACC-2028-001'), 'unique ID'),
     'a closed acceptance whose finding is still accepted': (setv('ACC-2028-002', status='closed'), 'still marked accepted'),

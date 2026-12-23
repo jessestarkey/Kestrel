@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AI-8.5](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2029-04-05, on the demo clock |
+| Story | [AI-8.5](https://github.com/jessestarkey/Kestrel/issues/891) |
+| Issue | [#892](https://github.com/jessestarkey/Kestrel/issues/892) |
 | Performed by | Ingrid Solberg, ML Team lead, with Kendra Voss, ISSO |
-| Approved by | [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | [CCB-2027-176](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SI-10 (partial) |
 
 ## What Was Done

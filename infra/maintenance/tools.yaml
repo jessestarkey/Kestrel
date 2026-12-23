@@ -14,6 +14,8 @@
 #
 # NOTIONAL: KESTREL is fictional, so these approvals and dates are invented.
 
+# Each tool was first approved on 2028-02-20. The Security Team's yearly review on
+# 2029-03-02 (DI-2.4.1) confirmed all six, so each approval now carries that date.
 review_days: 365
 
 tools:
@@ -24,7 +26,7 @@ tools:
     holds_program_information: true
     entry: Compliance scan and malware scan at the media intake station before each use
     exit: stays
-    approved: 2028-02-20
+    approved: 2029-03-02
     approved_by: Security Team
 
   - id: blancco-media
@@ -34,7 +36,7 @@ tools:
     holds_program_information: false
     entry: Image checksum verified against the vendor's published value before each build
     exit: stays
-    approved: 2028-02-20
+    approved: 2029-03-02
     approved_by: Security Team
 
   - id: server-diagnostic-media
@@ -44,7 +46,7 @@ tools:
     holds_program_information: false
     entry: Checksum verified and malware scan at the media intake station
     exit: stays
-    approved: 2028-02-20
+    approved: 2029-03-02
     approved_by: Security Team
 
   - id: console-kits
@@ -54,7 +56,7 @@ tools:
     holds_program_information: false
     entry: Visual inspection for added hardware
     exit: stays
-    approved: 2028-02-20
+    approved: 2029-03-02
     approved_by: Security Team
 
   - id: vendor-engineer-laptop
@@ -65,7 +67,7 @@ tools:
     entry: Escorted, inspected, and connected only to the component under repair through a console cable, never to a KESTREL network
     exit: exemption
     exemption: Leaves after the escort confirms no KESTREL file, log, or support bundle was copied to it, recorded on the maintenance record
-    approved: 2028-02-20
+    approved: 2029-03-02
     approved_by: Security Team
 
   - id: failed-drives
@@ -75,5 +77,5 @@ tools:
     holds_program_information: true
     entry: Not applicable, since a failed drive is equipment leaving service
     exit: destroyed
-    approved: 2028-02-20
+    approved: 2029-03-02
     approved_by: Security Team

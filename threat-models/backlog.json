@@ -7,7 +7,7 @@
    "kind": "acceptance",
    "owner": "Program Office (PMO ISSE)",
    "severity": "high",
-   "due": "2029-02-28",
+   "due": "2029-06-30",
    "converted": "2028-03-27",
    "categories": [
     "missing-authentication"
@@ -948,7 +948,7 @@
    "kind": "coverage",
    "owner": "ML Team",
    "severity": "high",
-   "due": "2029-03-31",
+   "due": "2029-07-31",
    "converted": "2028-07-31",
    "categories": [
     "coverage:extraction",

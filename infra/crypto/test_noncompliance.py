@@ -59,9 +59,11 @@ CASES = {
     'a mitigation the inventory lacks': (REG, 'mitigation: M12', 'mitigation: M99', 'does not hold'),
     'a mitigation for another entry': (REG, 'mitigation: M10', 'mitigation: M11', 'not advisory-feeds'),
     'no disposition': (REG, '    disposition: mitigation\n    mitigation: M1', '    disposition: accepted\n    mitigation: M1', 'must be remediate or mitigation'),
-    'an unidentified module with no finding': (REG, '    rule: module-unlisted\n    inventory: workload-certs', '    rule: tls-group\n    inventory: workload-certs', 'with no open finding'),
-    'a closed finding with no record': (REG, '  - id: CF-2028-006\n', '  - id: CF-2028-006\n    status: closed\n', 'says when and how'),
-    'an overdue remediation': ('tools/clock.json', '"as_of": "2028-06-30"', '"as_of": "2099-01-01"', 'is still open'),
+    # Every module finding is closed, so the case puts an unidentified module back in the inventory.
+    'an unidentified module with no finding': ('infra/crypto/inventory.yaml', '    module: [nshield-5, boringcrypto]\n    owner: Platform', '    module: [nshield-5, unidentified]\n    owner: Platform', 'with no open finding'),
+    'a closed finding with no record': (REG, '  - id: CF-2028-009\n', '  - id: CF-2028-009\n    status: closed\n', 'says when and how'),
+    # Every remediation is closed, so the case reopens CF-2028-006 past its due date.
+    'an overdue remediation': (REG, '    disposition: remediate\n    status: closed\n    closed: 2029-02-26\n    how: The contract engineers moved cert-manager', '    disposition: remediate\n    how: The contract engineers moved cert-manager', 'is still open'),
     'a KMP that does not name the register': ('tools/github/wiki/Key-Management-Plan.md', '[`infra/crypto/noncompliance.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/noncompliance.yaml)', 'the register', 'KMP Section 1'),
 }
 

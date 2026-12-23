@@ -15,7 +15,7 @@ LZ = os.path.join(ROOT, 'infra', 'landing-zone')
 CHECK = os.path.join(HERE, 'check_contacts.py')
 COPIES = ['hub/kestrel.auto.tfvars', 'hub/defender.tf', 'spokes/common.tfvars', 'spoke/defender.tf']
 clock = datetime.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
-REVIEW = ('reviews: []\n', 'reviews:\n  - date: 2028-12-01\n    answered:\n      defender-subscriptions: {kestrel-security-team@kestrel.mil: Priya Raman}\n')
+REVIEW = ('        cssp-operations-center@cssp.kestrel.mil: The CSSP watch officer, 2029-03-24\n      entra-tenant:\n', '      entra-tenant:\n')
 CASES = {
     'a contact naming a person': ('contacts.yaml', [('    addresses: [kestrel-security-team@kestrel.mil]\n  - id: palo-alto', '    addresses: [priya.raman@kestrel.mil]\n  - id: palo-alto')]),
     'a role address nobody monitors': ('contacts.yaml', [('    monitored_by: The on-call security analyst, every shift\n', '')]),
@@ -27,7 +27,7 @@ CASES = {
     'a review with no test message': ('contacts.yaml', [('  test_message: required\n', '  test_message: optional\n')]),
     'a review no rotation change triggers': ('contacts.yaml', [('A member joins or leaves the Security Team\'s rotation, ', '')]),
     'a review where an address went unanswered': ('contacts.yaml', [REVIEW]),
-    'a next review on or before the clock': ('contacts.yaml', [('next_due: 2029-03-31\n', f'next_due: {clock.isoformat()}\n')]),
+    'a next review on or before the clock': ('contacts.yaml', [('next_due: 2029-06-22\n', f'next_due: {clock.isoformat()}\n')]),
 }
 
 failed = []

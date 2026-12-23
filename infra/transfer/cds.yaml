@@ -129,7 +129,9 @@ audit:
 accreditation:
   owner: the provider
   provider_register: tools/inherited/providers.yaml
-  kestrel_reassessment: { cadence: Periodic (Annual), team: Security Team (ISSM), first_due: 2029-03-31 }
+  # The first reassessment was held on 2029-03-26 (evidence/NE-2.10.6/2029.md), so the
+  # field the check reads as the next one due now holds the 2030 date.
+  kestrel_reassessment: { cadence: Periodic (Annual), team: Security Team (ISSM), held: [2029-03-26], first_due: 2030-03-31 }
   # SC-7(22). The gateway's interface sits alone in its own DMZ subnet, and the only rules
   # that reach it are the provider and feedback flows.
   subnet: dmz-cds-gateway

@@ -115,11 +115,13 @@ findings:
     target: { kind: procedure, ref: The printed roster's quarterly update in tools/contingency/plan.yaml }
     owner: Platform Team lead
     due: 2029-03-31
-    status: open
+    status: closed
+    closed_by: "The Platform Team lead reprinted the call tree on 2029-03-20 and set the roster's quarterly update as a recurring task, and the alternate site's copy now carries the March date"
   - id: F-2028-H2-05
     exercise: TT-2028-H2
     finding: "The cloud's 4-hour services could not be walked past the repository restore, since the Arizona rebuild prerequisites do not exist yet"
     target: { kind: architecture, ref: The US Gov Arizona rebuild prerequisites, poam: POAM-2028-002 }
     owner: Platform Team
     due: 2029-03-31
-    status: open
+    status: closed
+    closed_by: "POAM-2028-002 closed on 2029-02-28, after the failover exercise rebuilt the management spoke in US Gov Arizona, so the next tabletop can walk the 4-hour services past the repository restore"

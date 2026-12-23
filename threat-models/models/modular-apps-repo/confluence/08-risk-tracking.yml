@@ -155,7 +155,8 @@ risk_tracking:
       acceptance register, rated Low (2 x 3). NFS on Azure Files authenticates no client, so
       any host that reaches the share's private endpoint can mount it. The storage network
       rules, the namespace egress policy, encryption in transit, and the storage logs are the
-      compensating measures. Expiration: 2029-02-28.
+      compensating measures. The PMO ISSE extended the acceptance on 2029-02-26.
+      Expiration: 2029-06-30.
     ticket: ACC-2028-001
     date: 2028-03-27
     checked_by: Jordan Ellery

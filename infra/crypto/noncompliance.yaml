@@ -100,6 +100,9 @@ findings:
     severity: Moderate
     found: 2028-07-14
     disposition: remediate
+    status: closed
+    closed: 2029-02-26
+    how: The contract engineers moved Dependency-Track onto a Java runtime with the Bouncy Castle FIPS provider in approved-only mode in the 2029-02-24 patch window. The Platform Team confirmed the provider on 2029-02-26, recorded as bc-fips-java (Notional)
     owner: Platform
     # Moved from 2028-10-12 on 2028-10-12, from 2028-11-15 on 2028-11-14, and from
     # 2028-12-08 on 2028-12-08, each time with POAM-2028-003 and past the Moderate limit.
@@ -117,6 +120,9 @@ findings:
     severity: Moderate
     found: 2028-07-14
     disposition: remediate
+    status: closed
+    closed: 2029-02-26
+    how: The contract engineers moved the mesh to Istio's FIPS proxy build, which links BoringSSL's validated BoringCrypto module, in the 2029-02-24 patch window. The Platform Team confirmed every proxy on the FIPS build on 2029-02-26, recorded as boringcrypto (Notional)
     owner: Platform
     # Moved from 2028-10-12 on 2028-10-12, from 2028-11-15 on 2028-11-14, and from
     # 2028-12-08 on 2028-12-08, each time with POAM-2028-003 and past the Moderate limit.
@@ -134,6 +140,9 @@ findings:
     severity: Moderate
     found: 2028-07-14
     disposition: remediate
+    status: closed
+    closed: 2029-02-26
+    how: The contract engineers moved cert-manager to a FIPS build compiled against BoringCrypto in the 2029-02-24 patch window. The Platform Team confirmed the build on 2029-02-26, recorded as boringcrypto (Notional)
     owner: Platform
     # Moved from 2028-10-12 on 2028-10-12, from 2028-11-15 on 2028-11-14, and from
     # 2028-12-08 on 2028-12-08, each time with POAM-2028-003 and past the Moderate limit.
@@ -167,6 +176,9 @@ findings:
     severity: Moderate
     found: 2028-07-14
     disposition: remediate
+    status: closed
+    closed: 2029-02-26
+    how: The contract engineers extended the KESTREL-CNSA crypto policy module to OpenSSL and GnuTLS in the 2029-02-24 patch window, with its rollback tested on the staging hosts first. The Platform Team confirmed P-384 and the KMP suites on every RHEL 9 host on 2029-02-26
     owner: Platform
     # Moved from 2028-10-12 on 2028-10-12, from 2028-11-15 on 2028-11-14, and from
     # 2028-12-08 on 2028-12-08, each time with POAM-2028-003 and past the Moderate limit.

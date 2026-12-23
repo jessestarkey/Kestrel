@@ -13,7 +13,13 @@
 cadence: Periodic (Quarterly)
 team: Security Team
 first_cycle: { opens: 2029-01-01, due: 2029-03-31 }
-cycles: []
+cycles:
+  - quarter: 2029-Q1
+    run: 2029-03-18
+    by: Kendra Voss
+    revoked: { content_id: NOTIONAL-RIGHTS-2029-Q1-REVOKED, revoked_at: '2029-03-18T14:05:00Z', refused_online: true, refused_offline_after_window: true }
+    expired: { content_id: NOTIONAL-RIGHTS-2029-Q1-EXPIRED, expired_at: '2029-03-18T15:00:00Z', refused: true }
+    issue: 1868
 # Each cycle, once run:
 #   - quarter: 2029-Q1
 #     run: <date>

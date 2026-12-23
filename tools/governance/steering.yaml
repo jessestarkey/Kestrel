@@ -132,6 +132,16 @@ meetings:
     present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, Fleet Operations, Data Team, ML Team, Security Team]
     carried: [GOV-2028-002, GOV-2028-003, GOV-2028-004, GOV-2028-008, GOV-2028-009]
     dashboard: Read the leadership posture dashboard, unchanged since SC-2029-01 apart from the cryptographic findings closed on 2029-02-15
+  - id: SC-2029-03
+    date: 2029-02-26
+    present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Fleet Operations, Data Team, ML Team, Security Team]
+    carried: [GOV-2028-002, GOV-2028-003, GOV-2028-004, GOV-2028-008, GOV-2028-009]
+    dashboard: Read the leadership posture dashboard, the remediation forum's February report, which recorded no deviation, and the February vulnerability posture report
+  - id: SC-2029-04
+    date: 2029-03-27
+    present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Fleet Operations, Data Team, ML Team, Security Team]
+    carried: [GOV-2028-002, GOV-2028-004, GOV-2028-008, GOV-2028-009]
+    dashboard: Read the leadership posture dashboard after conditions C2 and C3 closed, the remediation forum's March report, which recorded no deviation, and the March vulnerability posture report
 
 items:
   # Four supplier findings the SCRM team escalated before the committee was chartered. The
@@ -155,8 +165,9 @@ items:
     owner: Nadia Okafor
     owner_role: supply chain lead, with the PSO
     due: 2029-03-31
-    status: open
-    outcome: The first meeting kept the sensors passive and re-dated the review, and the supply chain lead reports the PSO's progress at each meeting.
+    status: closed
+    closed: SC-2029-04
+    outcome: The first meeting kept the sensors passive and re-dated the review, and the supply chain lead reported the PSO's progress at each meeting. The PSO and DCSA finished the review on 2029-03-20 and required no mitigation beyond the sensors' passive mode and their update path through Artifactory, which stay in place (Notional). SC-2029-04 closed the item, and SCRM-15 closed with it.
   - id: GOV-2028-003
     kind: action
     title: Infoblox's answer on a hashed NIOS SBOM, which passed its 2028-06-30 date
@@ -165,8 +176,9 @@ items:
     owner: Nadia Okafor
     owner_role: supply chain lead
     due: 2029-02-28
-    status: open
-    outcome: The first meeting kept the hash check at install and the manual SBOM match, and asked the contracting officer to cite the SBOM clause in writing.
+    status: closed
+    closed: SC-2029-03
+    outcome: The first meeting kept the hash check at install and the manual SBOM match, and asked the contracting officer to cite the SBOM clause in writing. Infoblox delivered a CycloneDX SBOM with component hashes for the NIOS release in service on 2029-02-20, and Dependency-Track matched it to the installed packages (Notional). SC-2029-03 closed the item, and SCRM-11 closed with it.
   - id: GOV-2028-004
     kind: action
     title: CyberArk and Palo Alto Networks now share a parent, so one company is behind both the firewalls and privileged access
@@ -218,9 +230,9 @@ items:
     opened: SC-2028-01
     owner: Ingrid Solberg
     owner_role: ML Team lead, with Mission Team 1's mission lead
-    due: 2029-03-31
+    due: 2029-07-31
     status: open
-    outcome: The committee kept the assistant from first use until both conditions are met and tested, and re-dated them to 2029-03-31. The ML Team lead reports their progress at each meeting.
+    outcome: The committee kept the assistant from first use until both conditions are met and tested, and re-dated them to 2029-03-31. The ML Team lead reports their progress at each meeting. At SC-2029-04 the serving controls of the foundation model deployment were built but not yet tested end to end, so the committee re-dated both conditions to 2029-07-31, with the assistant still held from first use.
   - id: GOV-2028-009
     kind: action
     title: The coding agent's board condition on OPA-authorized memory writes passed 2028-09-30 unmet, since the memory store and its policy are not built
@@ -228,9 +240,9 @@ items:
     opened: SC-2028-01
     owner: Owen Pritchard
     owner_role: Platform Team lead
-    due: 2029-03-31
+    due: 2029-07-31
     status: open
-    outcome: The committee kept the agent's memory turned off until OPA authorizes every write, and re-dated the condition to 2029-03-31. The Platform Team lead reports its progress at each meeting.
+    outcome: The committee kept the agent's memory turned off until OPA authorizes every write, and re-dated the condition to 2029-03-31. The Platform Team lead reports its progress at each meeting. At SC-2029-04 the memory store was still unbuilt, since the Platform Team's engineers were on conditions C2 and C3 until 2029-02-28, so the committee re-dated the condition to 2029-07-31 with memory still off.
   # The second meeting's own business.
   - id: GOV-2028-010
     kind: decision
@@ -380,3 +392,56 @@ items:
     status: closed
     closed: SC-2029-02
     outcome: Declined the terminal for the Phase 4 refit, on emerging technology assessment ETA-2029-003. No terminal on offer lets KESTREL control its firmware updates, so the gap behind RISK-2029-105 cannot be closed before the refit. The question returns when a terminal with operator-controlled updates is offered.
+  # The ninth meeting's own business.
+  - id: GOV-2029-023
+    kind: decision
+    title: The seven platform threat models missed 2029-03-15, their fifth slip, and POAM-2028-004's completion moved to 2029-06-30
+    source: { kind: risk-register, ref: RISK-2028-003 }
+    opened: SC-2029-04
+    owner: Dana Whitfield
+    owner_role: program manager
+    due: 2029-03-27
+    status: closed
+    closed: SC-2029-04
+    outcome: Accepted the move, since no authorization condition rests on the item and it still completes inside the authorization to test. The committee gave the owning teams' interface confirmations first call on one contract engineer each week until 2029-05-15.
+  - id: GOV-2029-024
+    kind: action
+    title: The imagery sanitizing use case's two board conditions, the person-detection recall and the foreign disclosure officer's sample, could not be met by their 2029-03-31 date
+    source: { kind: ai-board, ref: AIRB-2027-005 }
+    opened: SC-2029-04
+    owner: Ingrid Solberg
+    owner_role: ML Team lead, with the foreign disclosure officer
+    due: 2029-09-30
+    status: open
+    outcome: Both conditions gate the first partner release, which the authorization to test excludes. The committee kept the use case from any partner release until both are met, and re-dated them to 2029-09-30, after the ATO decision.
+  - id: GOV-2029-025
+    kind: action
+    title: The onboard detection use case's two fielding conditions, the OT-adjacent risk assessment and the signed boundary diagram, could not be met by their 2029-03-31 date
+    source: { kind: ai-board, ref: AIRB-2027-006 }
+    opened: SC-2029-04
+    owner: Ingrid Solberg
+    owner_role: ML Team lead, with the fleet ISSO
+    due: 2029-09-30
+    status: open
+    outcome: Both conditions gate fielding, which the authorization to test excludes. The committee kept the model off fielded aircraft until both are met, and re-dated them to 2029-09-30, after the ATO decision.
+  - id: GOV-2029-026
+    kind: action
+    title: The mission-planning agent's three fielding conditions could not be met by their 2029-03-31 date
+    source: { kind: ai-board, ref: AIRB-2027-007 }
+    opened: SC-2029-04
+    owner: Ingrid Solberg
+    owner_role: ML Team lead, with Mission Team 2's mission lead and the fleet ISSO
+    due: 2029-09-30
+    status: open
+    outcome: The approval queue, the OT-adjacent risk assessment, and the signed boundary diagram each gate fielding, which the authorization to test excludes. The committee kept the agent from any station until all three are met, and re-dated them to 2029-09-30, after the ATO decision.
+  - id: GOV-2029-027
+    kind: decision
+    title: The 2029-03 decision log review found 116 board conditions due by 2029-03-31 still open, most of them Platform Team live confirmations
+    source: { kind: ccb, ref: The 2029-03 decision log review, which sent the Platform Team's further slips here under GOV-2028-016 }
+    opened: SC-2029-04
+    owner: Dana Whitfield
+    owner_role: program manager
+    due: 2029-03-27
+    status: closed
+    closed: SC-2029-04
+    outcome: Re-dated the 116 conditions to 2029-06-15, the day before package submission, since the contract engineers spent February closing conditions C2 and C3. A condition still open on that date goes into the package as an open item for the government AO.

@@ -27,7 +27,10 @@ gaps:
     # Moved from 2028-11-30 on 2028-11-30 under GOV-2028-016, with CCB-2027-129's
     # condition, since the Platform Team's engineers were on the Arizona backups under
     # GOV-2028-012. The November gap review (RC-1.7.2) confirmed the new date on 2028-12-07.
-    due: 2029-02-28
+    # Moved from 2029-02-28 on 2029-03-06 at the February gap review (RC-1.7.2). The
+    # contract engineers came off conditions C2 and C3 on 2029-02-28 and start the bindings
+    # in April, after the CCB live confirmations.
+    due: 2029-05-31
 
   - id: BCG-002
     kind: coverage
@@ -39,7 +42,10 @@ gaps:
     # Moved from 2028-11-30 on 2028-11-30 under GOV-2028-016, with CCB-2027-129's
     # condition, since the Platform Team's engineers were on the Arizona backups under
     # GOV-2028-012. The November gap review (RC-1.7.2) confirmed the new date on 2028-12-07.
-    due: 2029-02-28
+    # Moved from 2029-02-28 on 2029-03-06 at the February gap review (RC-1.7.2). The
+    # contract engineers came off conditions C2 and C3 on 2029-02-28 and start the bindings
+    # in April, after the CCB live confirmations.
+    due: 2029-05-31
 
   # Point-in-time restore keeps at most 35 days, so a database on it alone cannot hold
   # the 4h policy's 12 monthly copies. Azure Backup's vaulted long-term retention for
@@ -55,7 +61,10 @@ gaps:
     # CCB-2027-129's condition. Confirming vaulted retention in US Gov Virginia falls to the
     # Platform Team, whose engineers are on the Arizona backups, so it joins GOV-2028-016's
     # contract engineers' work.
-    due: 2029-02-28
+    # Moved from 2029-02-28 on 2029-03-06 at the February gap review (RC-1.7.2). The
+    # contract engineers came off conditions C2 and C3 on 2029-02-28 and start the bindings
+    # in April, after the CCB live confirmations.
+    due: 2029-05-31
 
   - id: BCG-004
     kind: retention
@@ -65,4 +74,7 @@ gaps:
     owner: Platform Team
     ticket: Notional, in the service desk's backup queue
     # Moved with BCG-003, on the same date and for the same reason.
-    due: 2029-02-28
+    # Moved from 2029-02-28 on 2029-03-06 at the February gap review (RC-1.7.2). The
+    # contract engineers came off conditions C2 and C3 on 2029-02-28 and start the bindings
+    # in April, after the CCB live confirmations.
+    due: 2029-05-31

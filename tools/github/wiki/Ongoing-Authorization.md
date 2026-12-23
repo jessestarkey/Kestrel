@@ -129,12 +129,12 @@ The report leads with exceptions. A condition off track, a trigger met, or a con
 | Condition | Owner | Due | POA&M item | Next milestone | Item completes | Margin in days | Standing |
 |---|---|---|---|---|---|---|---|
 | C1 | Platform Team | 2028-06-30 | POAM-2028-001 | None | 2028-06-30 | 0 | Closed |
-| C2 | Platform Team | 2029-02-28 | POAM-2028-002 | Back up GitLab and Artifactory to the immutable store and copy each root's OpenTofu state to Arizona, 2029-02-20 | 2029-02-28 | 0 | At risk |
-| C3 | Security Team | 2029-02-28 | POAM-2028-003 | Replace or reconfigure any use that has no validated module, 2029-02-26 | 2029-02-28 | 0 | At risk |
+| C2 | Platform Team | 2029-02-28 | POAM-2028-002 | None | 2029-02-28 | 0 | Closed |
+| C3 | Security Team | 2029-02-28 | POAM-2028-003 | None | 2029-02-28 | 0 | Closed |
 | C4 | Security Team | 2029-06-30 | None | None | Not applicable | Not applicable | On track |
 | C5 | Security Team | 2029-06-30 | None | None | Not applicable | Not applicable | On track |
 
-**Controls touching the basis** (26 of the 368 controls KESTREL implements):
+**Controls touching the basis** (20 of the 368 controls KESTREL implements):
 
 | Control | SCTM | Open POA&M items | Open risks | What touches it |
 |---|---|---|---|---|
@@ -142,27 +142,21 @@ The report leads with exceptions. A condition off track, a trigger met, or a con
 | AC-18(1) | System-Specific, implemented | None | None | no evidence record |
 | AC-3 | System-Specific, partially implemented | None | RISK-2028-005 RISK-2029-101 | risk above tolerance |
 | AC-6 | System-Specific, partially implemented | None | RISK-2029-101 RISK-2029-103 | risk above tolerance |
-| AU-6(6) | System-Specific, partially implemented | None | None | no evidence record |
 | CA-2(2) | System-Specific, planned | None | None | no evidence record |
 | CA-7 | System-Specific, partially implemented | None | RISK-2028-011 | risk above tolerance |
-| CM-12(1) | System-Specific, implemented | POAM-2028-008 | None | open POA&M item |
 | CM-2(7) | System-Specific, implemented | None | None | no evidence record |
 | CM-3 | System-Specific, implemented | None | RISK-2028-011 | risk above tolerance |
 | CM-7 | System-Specific, implemented | None | RISK-2029-102 | risk above tolerance |
-| CP-10 | System-Specific, implemented | POAM-2028-002 | RISK-2028-001 | open POA&M item, risk above tolerance, no evidence record |
-| CP-7 | System-Specific, implemented | POAM-2028-002 | RISK-2028-001 | open POA&M item, risk above tolerance |
+| CP-10 | System-Specific, implemented | None | None | no evidence record |
 | IA-5 | System-Specific, implemented | None | RISK-2029-103 | risk above tolerance |
 | IA-8 | System-Specific, implemented | None | None | no evidence record |
 | IA-8(1) | System-Specific, implemented | None | None | no evidence record |
 | MA-5 | Hybrid, planned | None | None | no evidence record |
 | PM-14 | System-Specific, planned | None | None | no evidence record |
-| RA-3 | System-Specific, partially implemented | POAM-2028-004 POAM-2028-005 POAM-2028-006 | RISK-2028-003 RISK-2028-004 RISK-2028-010 | open POA&M item, risk above tolerance |
-| SA-11 | System-Specific, partially implemented | POAM-2028-006 | RISK-2028-010 | open POA&M item, risk above tolerance |
+| RA-3 | System-Specific, partially implemented | POAM-2028-004 POAM-2028-005 | RISK-2028-003 RISK-2028-004 RISK-2028-010 | open POA&M item, risk above tolerance |
+| SA-11 | System-Specific, partially implemented | None | RISK-2028-010 | risk above tolerance |
 | SA-15 | System-Specific, partially implemented | POAM-2028-004 POAM-2028-005 | RISK-2028-003 RISK-2028-004 | open POA&M item, risk above tolerance |
-| SA-22 | System-Specific, implemented | POAM-2028-007 | RISK-2028-008 RISK-2028-009 | open POA&M item |
-| SC-13 | System-Specific, implemented | POAM-2028-003 | RISK-2028-002 | open POA&M item |
 | SI-10 | System-Specific, partially implemented | None | RISK-2029-102 | risk above tolerance |
-| SI-2 | System-Specific, implemented | POAM-2028-007 | RISK-2028-008 RISK-2028-009 | open POA&M item |
 | SI-4(20) | System-Specific, implemented | None | None | no evidence record |
 <!-- posture:end -->
 

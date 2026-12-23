@@ -307,7 +307,7 @@ cui_holders:
     holds: The flight control interface control documents
     assessed_against: 2
     sprs_assessment: 2027-05-20
-    cmmc: {level: 2, certified: 2027-05-20, expires: 2030-05-20, affirmed: 2028-03-02}
+    cmmc: {level: 2, certified: 2027-05-20, expires: 2030-05-20, affirmed: 2029-02-27}
     verified: 2028-05-12
     shared: 2028-05-12
   - party: The datalink firmware house
@@ -315,7 +315,7 @@ cui_holders:
     holds: The datalink interface control documents
     assessed_against: 2
     sprs_assessment: 2027-04-11
-    cmmc: {level: 2, certified: 2027-04-11, expires: 2030-04-11, affirmed: 2028-03-02}
+    cmmc: {level: 2, certified: 2027-04-11, expires: 2030-04-11, affirmed: 2029-02-27}
     verified: 2028-05-12
     shared: 2028-05-12
   - party: Payload Vendor A

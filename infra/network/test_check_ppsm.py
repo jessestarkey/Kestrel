@@ -27,9 +27,9 @@ CASES = {
     'a registration with no date': ('  registered: 2028-03-01\n', '  registered: ""\n'),
     'a baseline with no decision': ('  decision: CCB-2027-127\n', '  decision: ""\n'),
     'a service object on another port': ('    service_object: kestrel-splunk-forwarding\n', '    service_object: kestrel-splunk-hec\n'),
-    'a recertification overdue': ('  next_due: 2029-02-28\n', '  next_due: 2028-02-28\n'),
-    'a recertification more than a year out': ('  next_due: 2029-02-28\n', '  next_due: 2029-06-30\n'),
-    'a recertification with no dates': ('  last: 2028-03-01\n', ''),
+    'a recertification overdue': ('  next_due: 2030-02-26\n', '  next_due: 2028-02-28\n'),
+    'a recertification more than a year out': ('  next_due: 2030-02-26\n', '  next_due: 2030-06-30\n'),
+    'a recertification with no dates': ('  last: 2029-02-26\n', ''),
 }
 # Recertification records, each written beside the copy as ppsm-recertification/2029.yaml.
 ROW = '  - {{ id: {id}, stakeholder: {who}, still_required: true, mitigation_holds: {holds}, approval_current: true, decision: {decision} }}\n'

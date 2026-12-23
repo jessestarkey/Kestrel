@@ -4,9 +4,9 @@ Use cases approved,"7 of 7, each under a recorded decision"
 Board decision backlog,0 use cases awaiting a decision
 Board conditions,"10 open of 10, the earliest due 2028-09-30"
 Threat model conditions,0 open of 7
-Escalations to the steering committee,2
+Escalations to the steering committee,5
 AI suppliers by tier,"High 2, Moderate 2, Low 0"
-Open AI supplier findings,"2 open of 6, the earliest target 2029-03-31"
+Open AI supplier findings,"1 open of 6, the earliest target 2029-06-30"
 Open regulatory gaps,"3, all permanent, in Section 5"
 AI threat classes rated High,"prompt-injection, supply-chain, from the ranking of 2028-10-18"
 Security assistant accuracy,"AIUC-006 not yet sampled, not yet in use"

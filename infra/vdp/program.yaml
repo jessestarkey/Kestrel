@@ -72,7 +72,9 @@ security_txt:
   served: open
   reason: The edge serves no static content today, and the public zone waits on its publication
   owner: Platform Team
-  due: 2029-03-31
+  # Moved from 2029-03-31 on 2029-03-27, since the public zone's publication waits on the
+  # DMZ edge's static content listener, which follows the CCB live confirmations.
+  due: 2029-06-30
 
 # Every report DC3 has relayed. Each has an id, DC3's reference, the host, when DC3
 # relayed it, when the Security Team validated it, its severity, its disposition, the

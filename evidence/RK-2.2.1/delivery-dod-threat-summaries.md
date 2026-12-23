@@ -6,7 +6,7 @@
 |---|---|
 | Party | The DoD intelligence producers, through the cleared government point of contact |
 | Delivered | Releasable quarterly summaries of threats to unmanned ISR systems, covering datalink interference, navigation spoofing, and collection against the programs that build them (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-04-04 |
 | Received by | ISSM Marcus Oyelaran |
 | Unblocks | RK-2.2.1, RK-2.2.2, and RK-2.2.3 |
 

@@ -6,7 +6,7 @@
 |---|---|
 | Party | The penetration testing provider, under contract C28 |
 | Delivered | The provider's signed acknowledgment of the scope and rules of engagement for exercise RT-2029-01, under clauses KC-85 and KC-84, with its team and window (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-04-04 |
 | Received by | PMO ISSE Jordan Ellery |
 | Unblocks | AI-5.7.1 and AI-5.7.2 |
 

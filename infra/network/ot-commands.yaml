@@ -52,7 +52,7 @@ commands:
   - { app: klc-recovery-ready, opcode: '0030', class: recovery, mode: block, does: Readies the recovery system for an inbound aircraft }
   - { app: klc-recovery-confirm, opcode: '0031', class: recovery, mode: block, does: Confirms the aircraft is captured }
   - { app: klc-recovery-abort, opcode: '0032', class: recovery, mode: block, does: Releases the recovery system for a go-around }
-  - { app: klc-wind-limit-query, opcode: '0040', class: status, mode: detect, review: 2029-Q1, does: Reads the launcher's wind limits, a command added in controller firmware 4.2 }
+  - { app: klc-wind-limit-query, opcode: '0040', class: status, mode: block, does: Reads the launcher's wind limits, a command added in controller firmware 4.2 }
   - { app: klc-param-write, opcode: '0050', class: maintenance, mode: block, does: Writes a launcher parameter, such as rail tension }
   - { app: klc-firmware-load, opcode: '0051', class: maintenance, mode: block, does: Loads controller firmware }
   - { app: klc-controller-reboot, opcode: '0052', class: maintenance, mode: block, does: Restarts the controller }

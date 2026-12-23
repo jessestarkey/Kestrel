@@ -76,7 +76,8 @@ def mislabel(old):
     return wrong
 
 
-case('a delayed condition shown on track', lambda s: None, '(2)', mislabel)
+# Every condition with an item has closed, so the case rests open condition C4 on delayed POAM-2028-004.
+case('a delayed condition shown on track', lambda s: next(c for c in s['iatt']['conditions'] if c['id'] == 'C4').update(poam='POAM-2028-004'), '(2)', mislabel)
 case('a dashboard that does not read the controls lookup',
      lambda s: s.__setitem__('dash', {'readers': ['admin'], 'rows': [[{'search': '| inputlookup kestrel_authorization_conditions'}]]}), '(4)')
 case('a dashboard open to every reader',

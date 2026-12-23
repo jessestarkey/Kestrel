@@ -172,8 +172,8 @@ KESTREL adopts the DoD AI ethical principles: responsible, equitable, traceable,
 | Traceable | Every certified model traces to the data, code, and base model it was built from | Reject a certification whose AI-BOM or lineage record does not resolve to registered snapshots and a cataloged base | Dataset Lineage and Version Control (`AI-2.4`), AI-BOM Generation (`AI-4.15`), Model Registration and Inventory Logging (`AI-6.7`) | 3 of 3 |
 | Traceable | People an automated decision affects are told of it where KESTREL makes such a decision | Reject a use case that decides about a person outside the ISR mission without a notice path | Open gap: Disclosure to people an automated decision affects | Nothing to build |
 | Reliable | Each model meets its use case's certified thresholds in production, and drift beyond them sends it back to certification | Reject a deployment with no certified thresholds or no drift alert against them | Model Deployment Risk Threshold Evaluation (`AI-6.5`), Model Drift Detection and Alerting (`AI-9.1`) | 0 of 2 |
-| Governable | No model commands an aircraft, and a person approves every AI agent action that affects a flight | Reject a design with any path from a model or agent to a flight control, payload, or station other than the operator approval queue | OT and Safety-Critical AI Governance (`AI-1.8`), Agentic Tool-Call/Action Output Validation (`AI-8.7`), AI Agent Identities (`ID-3.3`) | 1 of 3 |
-| Governable | Every model can be withdrawn at once, and its use case keeps a manual way to work without it | Reject a fielding with no tested kill switch or no manual procedure for the work the model supports | Rollback/Kill-Switch Mechanism (`AI-8.14`), AI Assistance in Security Functions (`GV-4.7`) | 1 of 2 |
+| Governable | No model commands an aircraft, and a person approves every AI agent action that affects a flight | Reject a design with any path from a model or agent to a flight control, payload, or station other than the operator approval queue | OT and Safety-Critical AI Governance (`AI-1.8`), Agentic Tool-Call/Action Output Validation (`AI-8.7`), AI Agent Identities (`ID-3.3`) | 2 of 3 |
+| Governable | Every model can be withdrawn at once, and its use case keeps a manual way to work without it | Reject a fielding with no tested kill switch or no manual procedure for the work the model supports | Rollback/Kill-Switch Mechanism (`AI-8.14`), AI Assistance in Security Functions (`GV-4.7`) | 2 of 2 |
 | Governable | The approval gates a person holds over AI actions are judged sufficient by the board each year | Reject a use case that acts if the board's last sufficiency judgment is more than a year old | Open gap: Documented human oversight | Nothing to build |
 <!-- ai-principles:end -->
 
@@ -305,7 +305,7 @@ The table below is generated from [`vendor-risk.yaml`](https://github.com/jesses
 <!-- ai-vendor-findings:start -->
 | Finding | Supplier | Severity | Treatment | Owner | Target | State |
 |---|---|---|---|---|---|---|
-| AIVF-001: The provider discloses nothing about the foundation and embedding models' training corpora | AIV-01 | Low | Accepted residual, routed to ACC-2028-006 | Ingrid Solberg | 2029-03-31 | Open |
+| AIVF-001: The provider discloses nothing about the foundation and embedding models' training corpora | AIV-01 | Low | Accepted residual, routed to ACC-2028-006 | Ingrid Solberg | 2029-03-31 | Closed |
 | AIVF-002: A provider retirement can force a model change on the provider's schedule | AIV-01 | Low | Compensating control | Ingrid Solberg | 2029-03-31 | Closed |
 | AIVF-003: The provider's abuse monitoring exemption is a grant Microsoft can withdraw, after which prompts and responses would be stored | AIV-01 | Very Low | Compensating control | Marcus Oyelaran | 2029-03-31 | Closed |
 | AIVF-004: Every LLM use case stops if access to the foundation model ends, since no fallback model is approved | AIV-01 | Very Low | Compensating control | Ingrid Solberg | 2029-03-31 | Closed |
@@ -363,9 +363,9 @@ The measures come from six sources. First, use cases and tiers come from the inv
 | Board decision backlog | 0 use cases awaiting a decision |
 | Board conditions | 10 open of 10, the earliest due 2028-09-30 |
 | Threat model conditions | 0 open of 7 |
-| Escalations to the steering committee | 2 |
+| Escalations to the steering committee | 5 |
 | AI suppliers by tier | High 2, Moderate 2, Low 0 |
-| Open AI supplier findings | 2 open of 6, the earliest target 2029-03-31 |
+| Open AI supplier findings | 1 open of 6, the earliest target 2029-06-30 |
 | Open regulatory gaps | 3, all permanent, in Section 5 |
 | AI threat classes rated High | prompt-injection, supply-chain, from the ranking of 2028-10-18 |
 | Security assistant accuracy | AIUC-006 not yet sampled, not yet in use |

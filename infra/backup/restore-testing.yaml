@@ -74,16 +74,15 @@ quarters:
       - { system: Data center DNS, kind: sample, procedure: Restoring the Infoblox Grid }
       - { system: Evidence store, kind: sample, procedure: Restoring an evidence container version }
       - { system: Configuration manager site, kind: sample, procedure: Recovering the Configuration Manager site from its backup }
+  # The registry, the mission spoke, and the scanners moved to 2029-Q3 at the 2029-Q1
+  # restore test on 2029-03-29, since none of the three is in place under the strategy yet.
   - quarter: 2029-Q2
     opens: 2029-04-01
     samples:
-      - { system: Artifact and model registry, kind: full, procedure: Restoring Artifactory and verifying every signature }
       - { system: Spoke Key Vaults, kind: sample, procedure: Recovering a deleted key and secret }
       - { system: Vulnerability monitor, kind: sample, procedure: Restoring Dependency-Track's database }
       - { system: Backup key manager, kind: sample, procedure: Restoring KeyControl from its sealed backup }
       - { system: Automation platform, kind: sample, procedure: Restoring the automation platform database from its dump }
-      - { system: Mission team applications and databases, kind: full, procedure: Restoring Mission Team 1's prod spoke }
-      - { system: Vulnerability scanners, kind: sample, procedure: Restoring a Security Center host }
   - quarter: 2029-Q3
     opens: 2029-07-01
     samples:
@@ -95,6 +94,9 @@ quarters:
       - { system: Dev/test spokes, kind: sample, procedure: Rebuilding a dev/test spoke and its snapshots }
       - { system: Ground segment configuration, kind: sample, procedure: Restoring a station's configuration to the spare, performer: Fleet Operations }
       - { system: Training and experimentation, kind: sample, procedure: Restoring the training zone and a workspace }
+      - { system: Artifact and model registry, kind: full, procedure: Restoring Artifactory and verifying every signature }
+      - { system: Mission team applications and databases, kind: full, procedure: Restoring Mission Team 1's prod spoke }
+      - { system: Vulnerability scanners, kind: sample, procedure: Restoring a Security Center host }
 
 # The yearly full restores, by kind: the identity provider, one mission team's prod spoke,
 # alternating between the two teams each year, and the registry with every model, signed

@@ -85,52 +85,58 @@ pending_records:
     contract: C12
     product: Infoblox NIOS on the Grid appliances
     version: '9.0'
-    status: gap
-    finding: SCRM-11
-    # SCRM Plan Section 7's accepted mitigation for an SBOM without component hashes.
-    monitoring: Each release is installed only after its hash matches Infoblox's signed list, the supply chain lead matches the SBOM to the installed packages by hand, and the NIOS project in Dependency-Track is tagged for review of every finding.
+    # SCRM-11 closed when Infoblox sent a hashed SBOM on 2029-02-20 (GOV-2028-003).
+    status: sbom
+    intake: SBI-0015
   windows:
     supplier: microsoft
     contract: C02
     product: Windows Server and Windows Enterprise
-    status: requested
-    due: 2029-03-31
+    version: 'Windows Server 2022 and Windows 11 Enterprise 28H2'
+    status: sbom
+    intake: SBI-0016
   aci:
     supplier: cisco
     contract: C09
     product: The APIC and ACI switch software
-    status: requested
-    due: 2029-03-31
+    version: '6.1'
+    status: sbom
+    intake: SBI-0017
   nshield:
     supplier: entrust
     contract: C10
     product: nShield firmware and Security World software
-    status: requested
-    due: 2029-03-31
+    version: '13.6'
+    status: sbom
+    intake: SBI-0018
   guardian:
     supplier: nozomi
     contract: C13
     product: Nozomi Guardian sensor software
-    status: requested
-    due: 2029-03-31
+    version: '25.1'
+    status: sbom
+    intake: SBI-0019
   corelight-sensors:
     supplier: corelight
     contract: C14
     product: Corelight sensor software
-    status: requested
-    due: 2029-03-31
+    version: '28.4'
+    status: sbom
+    intake: SBI-0020
   bastille-sensors:
     supplier: bastille
     contract: C23
     product: Bastille sensor software
-    status: requested
-    due: 2029-03-31
+    status: gap
+    finding: SCRM-25
+    monitoring: The sensors stay passive with no outbound connection, each release is installed only after its hash matches Bastille's signed release notes, and the supply chain lead reviews each Bastille advisory by hand.
   blancco:
     supplier: blancco
     contract: C30
     product: Blancco Drive Eraser
-    status: requested
-    due: 2029-03-31
+    version: '7.11'
+    status: sbom
+    intake: SBI-0021
   fleet:
     supplier: aircraft-manufacturer
     contract: C26
@@ -165,6 +171,14 @@ intakes:
   - { id: SBI-0012, product: dependency-track, version: '5.2.2', format: CycloneDX 1.6, received: 2028-11-19, result: accepted, components: 301 }
   - { id: SBI-0013, product: payload-a-processing, version: '4.2', format: CycloneDX 1.5, received: 2028-11-20, result: accepted, components: 133 }
   - { id: SBI-0014, product: payload-b-conversion, version: '2.8', format: CycloneDX 1.4, received: 2028-11-21, result: accepted, components: 96 }
+  # The hashed NIOS SBOM that closed SCRM-11, and the six SBOMs KC-10 asked for by 2029-03-31.
+  - { id: SBI-0015, product: nios, version: '9.0', format: CycloneDX 1.6, received: 2029-02-20, result: accepted, components: 1188 }
+  - { id: SBI-0016, product: windows, version: 'Windows Server 2022 and Windows 11 Enterprise 28H2', format: SPDX-2.3, received: 2029-03-12, result: accepted, components: 2214 }
+  - { id: SBI-0017, product: aci, version: '6.1', format: CycloneDX 1.5, received: 2029-03-05, result: accepted, components: 913 }
+  - { id: SBI-0018, product: nshield, version: '13.6', format: CycloneDX 1.5, received: 2029-03-19, result: accepted, components: 187 }
+  - { id: SBI-0019, product: guardian, version: '25.1', format: CycloneDX 1.6, received: 2029-03-14, result: accepted, components: 344 }
+  - { id: SBI-0020, product: corelight-sensors, version: '28.4', format: CycloneDX 1.6, received: 2029-03-08, result: accepted, components: 276 }
+  - { id: SBI-0021, product: blancco, version: '7.11', format: SPDX-2.3, received: 2029-03-22, result: accepted, components: 158 }
 
 # Each supplier was asked for its VEX statements with its SBOM. None has sent one yet, so
 # every finding in a vendor product stays open on its VPMP clock.

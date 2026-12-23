@@ -29,7 +29,7 @@ CASES = {
     'a missing dirty word list': ('cds', '    dirty_words: infra/transfer/dirty-words.yaml\n', '    dirty_words: infra/transfer/no-words.yaml\n', 'missing or empty'),
     'an audit detection that does not exist': ('cds', '    - Cross domain provider log silent\n', '    - Cross domain provider log quiet\n', 'does not exist'),
     'a monthly log review': ('cds', '  review: { cadence: Weekly,', '  review: { cadence: Monthly,', 'reviews the transfer logs weekly'),
-    'a reassessment two years out': ('cds', 'first_due: 2029-03-31', 'first_due: 2031-03-31', 'due within 15 months'),
+    'a reassessment two years out': ('cds', 'first_due: 2030-03-31', 'first_due: 2032-03-31', 'due within 15 months'),
     'a third rule reaching the gateway': ('rulebase', '  - name: f29-dns-threat-feed\n', '  - name: f99-into-the-gateway\n    source: [any]\n    destination: [dmz-cds-gateway]\n    action: allow\n  - name: f29-dns-threat-feed\n', 'reach the gateway subnet'),
 }
 # A rule without Certification to Field needs a requires list edit, done below.

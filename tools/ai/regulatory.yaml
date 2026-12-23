@@ -238,3 +238,10 @@ watch:
         The use case reassessment held the same day changed no tier or scope, and the OT-adjacent assessments of AIUC-001 and AIUC-005 add no new path to the fleet.
         None of these is a trigger, so the mapping was not re-run.
       rerun: false
+    - date: 2029-03-27
+      checked: [DoD CIO AI and cybersecurity issuances, the DoD Chief Digital and AI Office, NIST AI publications, OMB AI memoranda, OWASP GenAI Security Project releases]
+      found: >-
+        No instrument KESTREL is bound by was revised, and no new instrument reaches the program this quarter.
+        The OWASP GenAI Security Project releases were screened against the agentic and serving requirements already mapped, and they add no requirement the mapping lacks.
+        No use case became agentic, gained a path to a flight, took in personal data, or moved model source, so the mapping was not re-run.
+      rerun: false

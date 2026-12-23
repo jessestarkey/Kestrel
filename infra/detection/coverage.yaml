@@ -24,7 +24,8 @@ review:
   by: Security Team
   reviews:
     - { date: 2028-12-12, covered: 15, partial: 25, uncovered: 30 }
-    - { date: DATE-PENDING, covered: 15, partial: 28, uncovered: 27 }
+    - { date: 2029-03-20, covered: 15, partial: 25, uncovered: 30 }
+    - { date: 2029-04-04, covered: 15, partial: 28, uncovered: 27 }
 
 techniques:
   # MITRE ATT&CK
@@ -122,7 +123,7 @@ gaps:
     owner: Security Team, with the Platform Team
     closure: telemetry-source
     plan: "A pod reaching the instance metadata endpoint never crosses a virtual network flow log. The Platform Team adds the clusters' network policy logs as a source, and the Security Team writes the rule over them."
-    opened: DATE-PENDING
+    opened: 2029-04-04
     due: 2029-09-30
     status: open
   - id: GAP-02
@@ -130,7 +131,7 @@ gaps:
     owner: Security Team, with the ML Team
     closure: custom-rule
     plan: Behavioral rules over the logged prompts and responses, each mapped to its ATLAS technique, seeded from Agent Threat Rules where a rule matches known attack content.
-    opened: DATE-PENDING
+    opened: 2029-04-04
     due: 2029-09-30
     status: open
   - id: GAP-03
@@ -139,7 +140,7 @@ gaps:
     closure: new-product
     product: defender-ai
     plan: "Defender for AI Services raises prompt injection, jailbreak, and data leakage alerts on the foundation model deployment once the inherited control check confirms it works under the modified abuse monitoring approval. The logged prompt rules under GAP-02 back it up."
-    opened: DATE-PENDING
+    opened: 2029-04-04
     due: 2029-12-31
     status: open
   - id: GAP-04
@@ -147,7 +148,7 @@ gaps:
     owner: Security Team, with the ML Team
     closure: custom-rule
     plan: Rules over the agent tool-call records the application log library writes, raising a tool call outside the agent's allowed set, a call chain no plan produced, and a write to agent memory or configuration.
-    opened: DATE-PENDING
+    opened: 2029-04-04
     due: 2029-09-30
     status: open
   - id: GAP-05
@@ -155,7 +156,7 @@ gaps:
     owner: Security Team, with the ML Team
     closure: custom-rule
     plan: Rules over the model serving records, raising inputs the serving guard refused in a burst from one caller and confidence shifts on one model across callers.
-    opened: DATE-PENDING
+    opened: 2029-04-04
     due: 2029-09-30
     status: open
   - id: GAP-06
@@ -163,7 +164,7 @@ gaps:
     owner: Security Team, with the Data Team
     closure: custom-rule
     plan: Rules over the retrieval corpus's object store writes, raising a write by any identity other than the ingestion pipeline and a document added outside its source's schedule.
-    opened: DATE-PENDING
+    opened: 2029-04-04
     due: 2029-09-30
     status: open
   - id: GAP-07
@@ -171,16 +172,16 @@ gaps:
     owner: Security Team, with the ML Team
     closure: custom-rule
     plan: The AI gateway's sustained limit exhaustion rule, since bulk extraction through the inference API must exceed a caller's quota for most of an hour.
-    opened: DATE-PENDING
+    opened: 2029-04-04
     due: 2029-09-30
     status: closed
-    closed: DATE-PENDING
+    closed: 2029-04-04
   - id: GAP-08
     techniques: [AML.T0040]
     owner: Security Team, with the ML Team
     closure: custom-rule
     plan: "The AI gateway's rule for calls from principals it does not admit, which raises inference access by any identity the model's access list leaves out."
-    opened: DATE-PENDING
+    opened: 2029-04-04
     due: 2029-09-30
     status: closed
-    closed: DATE-PENDING
+    closed: 2029-04-04

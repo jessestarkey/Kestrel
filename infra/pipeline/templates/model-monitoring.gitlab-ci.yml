@@ -7,9 +7,10 @@
 #                  It fails on a finding, which Splunk raises for the ML Team.
 #   canary         runs the language model canaries with promptfoo and the image canaries
 #                  with canary.py, reruns any failure at once, and acts on a repeated one.
-#                  A must-refuse or marker canary starts the owning project's rollback or
-#                  kill-switch pipeline, and a known-answer canary fails the job for a
-#                  retraining review.
+#                  A must-refuse or marker canary releases a use case's prior prompt
+#                  through the owning project's pipeline, or sets the target's kill switch
+#                  through tools/ai/kill_switch.py, and a known-answer canary fails the job
+#                  for a retraining review.
 #
 # Every canary request runs under the kestrel-canary identity with the canary tag, so the
 # drift summaries and feedback ingest exclude it.
@@ -53,7 +54,8 @@ canary:
   tags: [ml]
   # The canary identity's federated credential trusts this token, so it holds no secret.
   # The rollback trigger uses the job's CI_JOB_TOKEN, which each owning project admits
-  # through its job token allowlist.
+  # through its job token allowlist. The kill switch is set under the same identity,
+  # signed in to Azure with the same token.
   id_tokens:
     STAGE_ID_TOKEN:
       aud: api://AzureADTokenExchange
@@ -62,6 +64,7 @@ canary:
   script:
     - export CANARY_ACCESS_TOKEN=$(STAGE_ID_TOKEN="$STAGE_ID_TOKEN" python3.12 infra/pipeline/scripts/stage_token.py "$CANARY_CLIENT_ID" "$AI_GATEWAY_AUDIENCE")
     - test -n "$CANARY_ACCESS_TOKEN"
+    - az cloud set --name AzureUSGovernment && az login --federated-token "$STAGE_ID_TOKEN" --service-principal -u "$CANARY_CLIENT_ID" -t "$AZURE_TENANT_ID" --allow-no-subscriptions > /dev/null
     # A failed promptfoo test exits 100, so the results are read rather than the exit code.
     - promptfoo eval -c infra/model-monitoring/canary/llm.yaml --no-share -o llm.json || true
     - python -m kestrel_monitor canary-results llm.json > first.json
