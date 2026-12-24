@@ -60,6 +60,7 @@ Each tool register stays where its tool reads it. The outcome named beside it se
 |---|---|---|---|---|---|
 | Branch protection exceptions | AP-4.1 | [`infra/gitlab/branch-protection.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/gitlab/branch-protection.yaml) | 0 | 0 | 90 days |
 | Hardening waivers | AP-2.16 | [`infra/policy/hardening/waivers.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/hardening/waivers.yaml) | 1 | 0 | None |
+| Runtime protection policy deviations | AP-5.9 | [`infra/kubernetes/contrast/protect-policy.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/kubernetes/contrast/protect-policy.yaml) | 0 | 0 | None |
 | Accepted container image vulnerabilities | AP-2.5 | [`infra/policy/vulnerability-exceptions.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/vulnerability-exceptions.yaml) | 0 | 0 | None |
 | Admission control exemptions | AP-2.19 | [`infra/policy/exemptions.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/exemptions.yaml) | 0 | 0 | None |
 | Release threshold overrides | AP-4.5 | [`infra/policy/release-risk/overrides.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/release-risk/overrides.yaml) | 0 | 0 | None |

@@ -103,10 +103,16 @@ attempts:
 
 # The review note the reviewer leaves on the merge request. It opens with the heading
 # below, and adversarial_scope.py reads it.
+#
+# AP-2.10.3. A reviewer may first read the coding agent's adversarial analysis, whose leads
+# are numbered AI-1 onward (infra/coding-agent/adversarial_analysis.py). The note then says
+# "AI analysis: read", an attempt built on a lead cites it, and each criterion still needs
+# one attempt that cites no lead. A note with no such line, or "not used", is unaided.
 record:
   heading: '## Adversarial review'
-  fields: [Criteria, Attempted, Findings]
+  fields: [Criteria, AI analysis, Attempted, Findings]
   results: [sound, finding]
+  ai_analysis: [read, not used]
 
 # Findings. An accepted finding becomes a record under infra/gitlab/adversarial-findings/
 # and a ticket, and closes only on a designated reviewer's re-review. AP-2.10.4.

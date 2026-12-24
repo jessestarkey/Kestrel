@@ -33,9 +33,11 @@ runner-ml,00000000-0000-0000-0000-000000000213,ML Team,vault,gitlab-guard-token,
 runner-ml,00000000-0000-0000-0000-000000000213,ML Team,azure,ml-devtest/Contributor,review,0
 runner-mt1,00000000-0000-0000-0000-000000000214,Mission Team 1,vault,devtest-signing,splunk,0
 runner-mt1,00000000-0000-0000-0000-000000000214,Mission Team 1,vault,gitlab-guard-token,splunk,0
+runner-mt1,00000000-0000-0000-0000-000000000214,Mission Team 1,vault,contrast-stage-token,splunk,0
 runner-mt1,00000000-0000-0000-0000-000000000214,Mission Team 1,azure,mt1-devtest/Contributor,review,0
 runner-mt2,00000000-0000-0000-0000-000000000215,Mission Team 2,vault,devtest-signing,splunk,0
 runner-mt2,00000000-0000-0000-0000-000000000215,Mission Team 2,vault,gitlab-guard-token,splunk,0
+runner-mt2,00000000-0000-0000-0000-000000000215,Mission Team 2,vault,contrast-stage-token,splunk,0
 runner-mt2,00000000-0000-0000-0000-000000000215,Mission Team 2,azure,mt2-devtest/Contributor,review,0
 runner-platform,00000000-0000-0000-0000-000000000211,Platform Team,vault,devtest-signing,splunk,0
 runner-platform,00000000-0000-0000-0000-000000000211,Platform Team,vault,confluence-publisher-token,splunk,0
@@ -49,6 +51,7 @@ runner-platform,00000000-0000-0000-0000-000000000211,Platform Team,azure,plat-de
 runner-platform,00000000-0000-0000-0000-000000000211,Platform Team,evidence,append,review,0
 runner-release,00000000-0000-0000-0000-000000000216,Platform Team,vault,release-signing,splunk,0
 runner-release,00000000-0000-0000-0000-000000000216,Platform Team,vault,jira-assets-release,splunk,0
+runner-release,00000000-0000-0000-0000-000000000216,Platform Team,vault,contrast-audit-token,splunk,0
 runner-release,00000000-0000-0000-0000-000000000216,Platform Team,vault,net-state-panorama,splunk,0
 runner-release,00000000-0000-0000-0000-000000000216,Platform Team,vault,net-state-aci,splunk,0
 runner-release,00000000-0000-0000-0000-000000000216,Platform Team,vault,panorama-drift-api-key,splunk,0

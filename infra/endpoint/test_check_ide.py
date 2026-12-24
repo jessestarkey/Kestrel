@@ -24,7 +24,9 @@ CASES = {
     'a connected-mode server bound': ('set', '"sonarlint.connectedMode.connections.sonarqube": []', '"sonarlint.connectedMode.connections.sonarqube": [{"serverUrl": "https://sonar.example"}]'),
     'extensions updating themselves': ('set', '"extensions.autoUpdate": false', '"extensions.autoUpdate": true'),
     'a whole publisher allowed': ('set', '"golang.go": true', '"golang": true'),
-    'an extension outside the register': ('set', '"dbaeumer.vscode-eslint": true', '"dbaeumer.vscode-eslint": true,\n    "github.copilot": true'),
+    'an extension outside the register': ('set', '"kestrel.security-assist": true', '"kestrel.security-assist": true,\n    "github.copilot": true'),
+    'an assistant that sends code elsewhere': ('reg', '    sends_code_to: coding-agent\n', '    sends_code_to: vendor-cloud\n'),
+    'an assistant over a flow nothing allows': ('reg', '    flow: F54\n', '    flow: F99\n'),
 }
 
 

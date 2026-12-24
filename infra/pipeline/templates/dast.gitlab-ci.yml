@@ -14,6 +14,12 @@
 #   - .dast-coverage fails when an authenticated scan never reached its role's canary
 #     path or was sent back to sign in, since such a scan tested only the anonymous views.
 #
+# AP-3.2.2. Each stage namespace in infra/kubernetes/contrast/contrast.yaml runs Contrast
+# Assess, injected by the operator when the stage pod starts, so the scan's traffic is
+# observed from inside the process and no release image carries the agent. .iast-results
+# reads what the agent recorded during this pipeline's scans and writes it as SARIF for
+# the findings run, with the route, code location, and data flow of each finding.
+#
 # The release gate reads each scan's report on a release tag and needs each coverage
 # job, so a release whose authenticated scan lapsed never reaches the gate. Findings above
 # the ASP's threshold block Certification to Field there. The Security Team triages each
@@ -33,6 +39,9 @@
 
 include:
   - template: Security/DAST.gitlab-ci.yml
+  - project: platform/pipeline-templates
+    ref: v1.0.0
+    file: azure-workload-identity.gitlab-ci.yml
 
 variables:
   SECURE_ANALYZERS_PREFIX: artifactory.kestrel.mil/gitlab/security-products
@@ -85,3 +94,19 @@ dast:
   script:
     - test -n "$DAST_CANARY" || { echo "coverage applies to an authenticated profile"; exit 1; }
     - python3.12 infra/pipeline/scripts/dast_coverage.py gl-dast-report.json "$DAST_APPLICATION" "$DAST_CANARY"
+
+# Runs after the application's last scan job, which each project names in needs.
+.iast-results:
+  extends: [.azure-workload-identity, .dast-rules]
+  stage: dast
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  variables:
+    TEAMSERVER: https://contrast.dc.kestrel.mil/Contrast
+  script:
+    - test -n "$DAST_APPLICATION"
+    - export CONTRAST_STAGE_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod contrast-stage-token)"
+    - python3.12 infra/pipeline/scripts/iast_report.py "$TEAMSERVER" "$DAST_APPLICATION" "$CI_PIPELINE_CREATED_AT" gl-iast-report.sarif
+  artifacts:
+    when: always
+    paths: [gl-iast-report.sarif]
+    expire_in: 1 year

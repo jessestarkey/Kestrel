@@ -16,7 +16,7 @@ CASES = {
     'a firewall host no repository uses': ('    hosts: [index.crates.io, static.crates.io]\n', '    hosts: [index.crates.io]\n'),
     'two repositories sharing a key': ('    remote: cargo-upstream\n', '    remote: cargo-kestrel\n'),
     'an image path that does not match its upstream': ('      paths: [ironbank/]\n', '      paths: [redhat/]\n'),
-    'a manifest image from a namespace the remote does not serve': ('clamav/, aquasec/]', 'clamav/]'),
+    'a manifest image from a namespace the remote does not serve': ('clamav/, aquasec/, contrast/]', 'clamav/, contrast/]'),
     'an upstream over plain HTTP': ('    upstream: https://proxy.golang.org\n', '    upstream: http://proxy.golang.org\n'),
     'a quarantine window shorter than the release-age criterion': ('  days: 14\n', '  days: 7\n'),
     'a quarantine window that only reports': ('  action: block\n', '  action: dry run\n'),

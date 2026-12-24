@@ -1,0 +1,36 @@
+# A generated draft, not a threat model. AP-1.4.6. check_drafts.py holds it.
+draft:
+  generated_by: tools/threat-models/generate.py
+  generated: DATE-PENDING
+  from:
+  - infra/network/flows.yaml
+  - the asset libraries
+  spoke: mt2-prod
+  application: partner-api
+  unresolved:
+  - dc-mt2-data-lake
+  - dc-shared-reports
+  - gateway
+  reviewed_by: null
+  role: null
+  accepted: null
+  corrections: []
+register: null
+application: Partner API
+folder: partner-api
+header: 'TODO, for the reviewer: the library blocks that apply, from the feature checklist and the asset
+  tags.
+
+  '
+assets:
+  partner-api-mt2-prod:
+    processed: []
+    links:
+      To dc-security-monitoring:
+        to: security-monitoring-platform
+        does: Allowed by the flow map on contrast-agent. TODO, for the reviewer.
+        protocol: TODO, for the reviewer
+        authn: TODO, for the reviewer
+        authz: TODO, for the reviewer
+        sent: []
+        recv: []

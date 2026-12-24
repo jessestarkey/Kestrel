@@ -65,11 +65,12 @@ findings-run:
     - python3.12 infra/findings/collect.py gitlab gitlab.json
     - python3.12 infra/findings/collect.py tickets tickets.json
     - python3.12 infra/findings/collect.py vex vex
+    - python3.12 infra/findings/collect.py sarif sarif
     - python3.12 infra/findings/collect.py run "$(date -u +%Y-%m)" previous.json
     - curl -sSf -o kev.json https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
     - >
       python3.12 infra/findings/aggregate.py --gitlab gitlab.json --tickets tickets.json --vex vex --kev kev.json
-      --previous previous.json --out findings-run.json --events findings-events.jsonl
+      --previous previous.json --sarif sarif --out findings-run.json --events findings-events.jsonl
     - python3.12 infra/findings/collect.py post findings-events.jsonl
   artifacts:
     when: on_success

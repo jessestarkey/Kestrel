@@ -2,7 +2,9 @@
 
 The rules, from the GV-4.7 design and the AI/ML Governance Charter's Section 7:
   (1) Every current use case the ISSM sponsors, which is how the charter marks a security
-      use case, carries an assistant scope, and only current use cases carry one.
+      use case, carries an assistant scope, and only current use cases carry one. A use
+      case whose agent also serves a security function, such as the coding agent's
+      security tasks, lists one scope per function under assistants, held to the same rules.
   (2) The scope states what the assistant reads and produces, what it may never do, and
       the person who keeps each decision. It may never close, suppress, or approve, and
       every claim it makes must cite its source record, as the responsible AI policy's
@@ -50,20 +52,23 @@ def rates(sample):
     return 100 * sum(bool(i.get('missed')) for i in items) / n, 100 * sum(bool(i.get('unsupported')) for i in items) / n
 
 
+def scopes(u):
+    """A use case's assistant scopes, the single assistant and any listed under assistants."""
+    return ([u['assistant']] if u.get('assistant') else []) + list(u.get('assistants') or [])
+
+
 def table(reg=None):
     """The charter's Section 7 table, one row per assistant."""
     reg = reg or load(REG)
     rows = ['| Assistant | Use case | May read | May produce | Never | Decisions a person keeps | Model and data boundary | Fallback |',
             '|---|---|---|---|---|---|---|---|']
     for u in reg['use_cases']:
-        a = u.get('assistant')
-        if not a or u['status'] == 'retired':
-            continue
-        b = a['boundary']
-        cap = lambda items: (lambda s: s[0].upper() + s[1:])(', '.join(items))
-        rows.append(f"| {u['name']} | {u['id']}, decided under {u.get('decision')} | {cap(a['reads'])} | {cap(a['produces'])} | "
-                    f"{cap(a['may_not'])} | {cap(a['decisions']['kept'])}, by {a['decisions']['owner']} | "
-                    f"{b['accredited']}, receiving CCSD row {', '.join(str(r) for r in b['ccsd_rows'])} and never {', '.join(b['never'])} | {a['fallback']['procedure']} |")
+        for a in (scopes(u) if u['status'] != 'retired' else []):
+            b = a['boundary']
+            cap = lambda items: (lambda s: s[0].upper() + s[1:])(', '.join(items))
+            rows.append(f"| {a.get('name', u['name'])} | {u['id']}, decided under {u.get('decision')} | {cap(a['reads'])} | {cap(a['produces'])} | "
+                        f"{cap(a['may_not'])} | {cap(a['decisions']['kept'])}, by {a['decisions']['owner']} | "
+                        f"{b['accredited']}, receiving CCSD row {', '.join(str(r) for r in b['ccsd_rows'])} and never {', '.join(b['never'])} | {a['fallback']['procedure']} |")
     return rows
 
 
@@ -77,80 +82,80 @@ def check():
 
     # (1)
     for u in reg['use_cases']:
-        if u['status'] != 'retired' and u.get('sponsor') == 'ISSM' and not u.get('assistant'):
+        if u['status'] != 'retired' and u.get('sponsor') == 'ISSM' and not scopes(u):
             errors.append(f"(1) {u['id']} is a security use case with no assistant scope")
-        if u['status'] == 'retired' and u.get('assistant'):
+        if u['status'] == 'retired' and scopes(u):
             errors.append(f"(1) {u['id']} is retired but still carries an assistant scope")
 
     rule = any('never makes or approves' in c['commitment'] and 'source record' in c['commitment'] for c in principles['commitments'])
     if not rule:
         errors.append('(2) the responsible AI policy no longer carries the decision rule for security assistance')
-    for uid, u in current.items():
-        a = u.get('assistant')
-        if not a:
-            continue
-        # (2)
-        if not a.get('reads') or not a.get('produces') or not a.get('function'):
-            errors.append(f'(2) {uid}: the scope states the function, what the assistant reads, and what it produces')
-        never = ' '.join(a.get('may_not') or [])
-        for verb in FORBIDDEN:
-            if verb not in never:
-                errors.append(f'(2) {uid}: the scope does not forbid the assistant to {verb}')
-        d = a.get('decisions') or {}
-        if not d.get('owner') or not d.get('kept'):
-            errors.append(f'(2) {uid}: the scope names the person who keeps each decision')
-        if 'cite' not in (a.get('citation') or ''):
-            errors.append(f'(2) {uid}: the scope requires every claim to cite its source record')
-        # (3)
-        b = a.get('boundary') or {}
-        if b.get('model') not in (u.get('models') or []):
-            errors.append(f"(3) {uid}: the assistant's model {b.get('model')} is not one its use case names")
-        permitted = {p['row'] for api in apis for p in api['permitted'] if uid in p['use_cases']}
-        prohibited = {r for api in apis for r in api['prohibited']}
-        rows = set(b.get('ccsd_rows') or [])
-        if not rows or rows - permitted or rows & prohibited:
-            errors.append(f'(3) {uid}: sends CCSD rows {sorted(rows)}, but the vendor API register permits only {sorted(permitted)} for it')
-        if not any('IL6' in n for n in b.get('never') or []) or not b.get('accredited'):
-            errors.append(f'(3) {uid}: the boundary names the model accreditation and excludes everything from the IL6 side')
-        # (4)
-        f = a.get('fallback') or {}
-        if not f.get('procedure'):
-            errors.append(f'(4) {uid}: the fallback names a manual procedure')
-        if a.get('in_use'):
-            if not f.get('exercised') or (clock - day(f['exercised'])).days > 365:
-                errors.append(f'(4) {uid}: an assistant in use exercised its fallback within the last year')
-        elif not f.get('exercise_due') or day(f['exercise_due']) < clock:
-            errors.append(f'(4) {uid}: an assistant not yet in use has a fallback exercise due that has not passed')
-        # (5)
-        s = a.get('sampling') or {}
-        if s.get('cadence') != 'Periodic (Quarterly)' or (s.get('sample') or 0) < 50 or not s.get('miss_max_pct') or not s.get('unsupported_max_pct'):
-            errors.append(f'(5) {uid}: sampling is quarterly, at least 50 outputs, with a miss and an unsupported threshold')
-            continue
-        mine = [x for x in samples if x.get('use_case') == uid]
-        if a.get('in_use'):
-            # in_use is the date the assistant entered use. Every full quarter since needs a sample.
-            start = day(a['in_use'])
-            q, d = [], datetime.date(start.year, (start.month - 1) // 3 * 3 + 1, 1)
-            while d <= clock:
-                q.append(quarter(d))
-                m = d.month + 3
-                d = datetime.date(d.year + (m - 1) // 12, (m - 1) % 12 + 1, 1)
-            for want in q[:-1]:
-                if not any(x.get('quarter') == want and not x.get('not_in_use') for x in mine):
-                    errors.append(f'(5) {uid}: no accuracy sample for {want}')
-            runs = (u.get('runs_on') or {}).get(b.get('model'))
-            latest = max(mine, key=lambda x: str(x.get('drawn')), default=None)
-            if latest and latest.get('model_version') != runs:
-                errors.append(f'(5) {uid}: the last sample was drawn on {latest.get("model_version")}, not the version it runs, {runs}')
-        for x in mine:
-            if x.get('not_in_use'):
+    for cid, u in current.items():
+        for a in scopes(u):
+            # A listed scope is named in its errors, and its samples carry its name too.
+            uid = f"{cid} {a['name']}" if a.get('name') and u.get('assistants') else cid
+            # (2)
+            if not a.get('reads') or not a.get('produces') or not a.get('function'):
+                errors.append(f'(2) {uid}: the scope states the function, what the assistant reads, and what it produces')
+            never = ' '.join(a.get('may_not') or [])
+            for verb in FORBIDDEN:
+                if verb not in never:
+                    errors.append(f'(2) {uid}: the scope does not forbid the assistant to {verb}')
+            d = a.get('decisions') or {}
+            if not d.get('owner') or not d.get('kept'):
+                errors.append(f'(2) {uid}: the scope names the person who keeps each decision')
+            if 'cite' not in (a.get('citation') or ''):
+                errors.append(f'(2) {uid}: the scope requires every claim to cite its source record')
+            # (3)
+            b = a.get('boundary') or {}
+            if b.get('model') not in (u.get('models') or []):
+                errors.append(f"(3) {uid}: the assistant's model {b.get('model')} is not one its use case names")
+            permitted = {p['row'] for api in apis for p in api['permitted'] if cid in p['use_cases']}
+            prohibited = {r for api in apis for r in api['prohibited']}
+            rows = set(b.get('ccsd_rows') or [])
+            if not rows or rows - permitted or rows & prohibited:
+                errors.append(f'(3) {uid}: sends CCSD rows {sorted(rows)}, but the vendor API register permits only {sorted(permitted)} for it')
+            if not any('IL6' in n for n in b.get('never') or []) or not b.get('accredited'):
+                errors.append(f'(3) {uid}: the boundary names the model accreditation and excludes everything from the IL6 side')
+            # (4)
+            f = a.get('fallback') or {}
+            if not f.get('procedure'):
+                errors.append(f'(4) {uid}: the fallback names a manual procedure')
+            if a.get('in_use'):
+                if not f.get('exercised') or (clock - day(f['exercised'])).days > 365:
+                    errors.append(f'(4) {uid}: an assistant in use exercised its fallback within the last year')
+            elif not f.get('exercise_due') or day(f['exercise_due']) < clock:
+                errors.append(f'(4) {uid}: an assistant not yet in use has a fallback exercise due that has not passed')
+            # (5)
+            s = a.get('sampling') or {}
+            if s.get('cadence') != 'Periodic (Quarterly)' or (s.get('sample') or 0) < 50 or not s.get('miss_max_pct') or not s.get('unsupported_max_pct'):
+                errors.append(f'(5) {uid}: sampling is quarterly, at least 50 outputs, with a miss and an unsupported threshold')
                 continue
-            if len(x.get('items') or []) < s['sample']:
-                errors.append(f"(5) {uid} {x.get('quarter')}: the sample has fewer than {s['sample']} items")
-            miss, unsup = rates(x)
-            if (miss > s['miss_max_pct'] or unsup > s['unsupported_max_pct']) and not x.get('withdrawn'):
-                errors.append(f"(5) {uid} {x.get('quarter')}: missed {miss:.0f} percent and asserted unsupported claims in {unsup:.0f} percent, "
-                              'past its threshold, with no withdrawal decision')
+            mine = [x for x in samples if x.get('use_case') == cid and x.get('scope', a.get('name')) == a.get('name')]
+            if a.get('in_use'):
+                # in_use is the date the assistant entered use. Every full quarter since needs a sample.
+                start = day(a['in_use'])
+                q, d = [], datetime.date(start.year, (start.month - 1) // 3 * 3 + 1, 1)
+                while d <= clock:
+                    q.append(quarter(d))
+                    m = d.month + 3
+                    d = datetime.date(d.year + (m - 1) // 12, (m - 1) % 12 + 1, 1)
+                for want in q[:-1]:
+                    if not any(x.get('quarter') == want and not x.get('not_in_use') for x in mine):
+                        errors.append(f'(5) {uid}: no accuracy sample for {want}')
+                runs = (u.get('runs_on') or {}).get(b.get('model'))
+                latest = max(mine, key=lambda x: str(x.get('drawn')), default=None)
+                if latest and latest.get('model_version') != runs:
+                    errors.append(f'(5) {uid}: the last sample was drawn on {latest.get("model_version")}, not the version it runs, {runs}')
+            for x in mine:
+                if x.get('not_in_use'):
+                    continue
+                if len(x.get('items') or []) < s['sample']:
+                    errors.append(f"(5) {uid} {x.get('quarter')}: the sample has fewer than {s['sample']} items")
+                miss, unsup = rates(x)
+                if (miss > s['miss_max_pct'] or unsup > s['unsupported_max_pct']) and not x.get('withdrawn'):
+                    errors.append(f"(5) {uid} {x.get('quarter')}: missed {miss:.0f} percent and asserted unsupported claims in {unsup:.0f} percent, "
+                                  'past its threshold, with no withdrawal decision')
     return errors
 
 
@@ -159,5 +164,5 @@ if __name__ == '__main__':
     if errs:
         print('\n'.join(errs))
         sys.exit(1)
-    n = sum(1 for u in load(REG)['use_cases'] if u.get('assistant') and u['status'] != 'retired')
+    n = sum(len(scopes(u)) for u in load(REG)['use_cases'] if u['status'] != 'retired')
     print(f'{n} security assistant(s) scoped, held to the decision rule, inside their data boundary, with a fallback and a quarterly accuracy sample')

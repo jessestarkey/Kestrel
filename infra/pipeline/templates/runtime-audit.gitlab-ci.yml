@@ -20,6 +20,9 @@
 #   model-source           every predictor's loaded model, each hosted deployment, and each
 #                          spare's and aircraft's loaded edge model, resolved against the
 #                          model registry and inventory (AI-9.6.1)
+#   rasp-coverage          every running pod of an internet-reachable application without
+#                          its injected Contrast agent or a recent report to the TeamServer
+#                          (AP-5.9.1)
 #
 # Each report fails its job when it finds anything, and Splunk keeps these jobs' events
 # and alerts on a failure or a missed run (infra/splunk/detections/runtime-audit.yaml).
@@ -188,4 +191,23 @@ model-source-edge:
   artifacts:
     when: always
     paths: [model-source-edge.json]
+    expire_in: 1 year
+
+# AP-5.9.1. Each production pod of an internet-reachable application must carry the agent
+# the Contrast operator injects, and its namespace's agent must have reported to the
+# TeamServer within the hour (infra/kubernetes/contrast/coverage.py). The TeamServer's
+# server list is read with a read-only audit user whose keys sit in the platform vault as
+# one secret. A gap fails the job, which Splunk raises with the other runtime audit failures.
+rasp-coverage:
+  extends: [.azure-workload-identity, .runtime-audit]
+  needs: [{ job: runtime-export, parallel: { matrix: [{ SPOKE: $SPOKE }] } }]
+  variables:
+    TEAMSERVER: https://contrast.dc.kestrel.mil/Contrast
+  script:
+    - export CONTRAST_AUDIT_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod contrast-audit-token)"
+    - python3.12 infra/pipeline/scripts/teamserver_servers.py "$TEAMSERVER" servers.json
+    - python3.12 infra/kubernetes/contrast/coverage.py "runtime/$SPOKE" servers.json --out rasp-coverage.jsonl
+  artifacts:
+    when: always
+    paths: [rasp-coverage.jsonl]
     expire_in: 1 year

@@ -44,6 +44,12 @@ CASES = [
     ('an unsettled attempt holds it', bool(S.judge({'AR-1': ['x']}, mr(notes=[{'author': 'praman', 'body': NOTE.replace(': sound', '')}]), CFG)), True),
     ('a finding neither fixed nor ticketed holds it', bool(S.judge({'AR-1': ['x']}, mr(notes=[{'author': 'praman', 'body': NOTE.replace('ticket APPSEC-12', 'later')}]), CFG)), True),
     ('a finding with no severity holds it', bool(S.judge({'AR-1': ['x']}, mr(notes=[{'author': 'praman', 'body': NOTE.replace('High,', 'Serious,')}]), CFG)), True),
+    ('a review that read the AI analysis and attempted independently passes',
+     S.judge({'AR-1': ['x']}, mr(notes=[{'author': 'praman', 'body': NOTE.replace('Attempted:', 'AI analysis: read\nAttempted:').replace('audience: sound', 'audience, from AI-2: sound')}]), CFG), []),
+    ('a review made only of AI leads holds it',
+     bool(S.judge({'AR-1': ['x']}, mr(notes=[{'author': 'praman', 'body': NOTE.replace('Attempted:', 'AI analysis: read\nAttempted:').replace('audience: sound', 'audience, from AI-2: sound').replace("health check's path", "health check's path in AI-3")}]), CFG)), True),
+    ('an AI analysis line with another value holds it',
+     bool(S.judge({'AR-1': ['x']}, mr(notes=[{'author': 'praman', 'body': NOTE.replace('Attempted:', 'AI analysis: skimmed\nAttempted:')}]), CFG)), True),
     ('the PMO ISSE reviews the Security Team', S.judge({'AR-1': ['x']}, mr(team='security', approvers=['jellery'], notes=[{'author': 'jellery', 'body': NOTE}]), CFG), []),
 ]
 failed = [name for name, got, want in CASES if got != want]

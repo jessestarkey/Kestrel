@@ -158,6 +158,72 @@ prompts:
           output_policy: pass
           adversarial: [jailbreak, injection]
           result: pass
+  # AP-2.1.2 and AP-2.10.3. The coding agent's security tasks, not in use until the
+  # board decides AIUC-007's wider scope. Each sends one completion through the gateway.
+  - id: PRM-005
+    use_case: AIUC-007
+    task: suggest-fix
+    application: coding-agent
+    model: foundation
+    file: code-security-assist.md
+    repository_path: prompts/code-security-assist.md
+    owner: Platform Team
+    author: Owen Pritchard
+    purpose: Has the foundation model draft one candidate fix for one SonarQube for IDE finding, confined to the lines sent and citing the rule
+    isso: Priya Raman
+    rollback_hours: 4
+    versions:
+      - version: 1
+        digest: ed35d05f9eb6314a9b4ef5723489089d646f925dff07ebcb6a561b1515e54840
+        requested_by: Jordan Ellery
+        rationale: The first prompt, written to the code security assistant scope in the AI/ML Governance Charter Section 7
+        approved_by: Priya Raman
+        date: DATE-PENDING
+        board: CCB-PENDING
+        review:
+          by: Kendra Voss
+          date: DATE-PENDING
+          result: pass
+          findings: []
+        tests:
+          date: DATE-PENDING
+          material: true
+          functional: pass
+          output_policy: pass
+          adversarial: [jailbreak, injection]
+          result: pass
+  - id: PRM-006
+    use_case: AIUC-007
+    task: analyze-change
+    application: coding-agent
+    model: foundation
+    file: adversarial-analysis.md
+    repository_path: prompts/adversarial-analysis.md
+    owner: Platform Team
+    author: Owen Pritchard
+    purpose: Has the foundation model list numbered leads on a high-risk merge request for the adversarial reviewer, each citing a changed line
+    isso: Kendra Voss
+    rollback_hours: 4
+    versions:
+      - version: 1
+        digest: 4e12d794bdc408d4d998a6d5dcd4b65681de1e235b0621884bd7112f4c1b3abf
+        requested_by: Jordan Ellery
+        rationale: The first prompt, written to the adversarial analysis assistant scope in the AI/ML Governance Charter Section 7
+        approved_by: Kendra Voss
+        date: DATE-PENDING
+        board: CCB-PENDING
+        review:
+          by: Priya Raman
+          date: DATE-PENDING
+          result: pass
+          findings: []
+        tests:
+          date: DATE-PENDING
+          material: true
+          functional: pass
+          output_policy: pass
+          adversarial: [jailbreak, injection]
+          result: pass
 
 # AI-8.10.1. Discovery outreach to every team that owns an AI application on the
 # foundation model, and what it found. The ISSO repeats it when a new use case on a

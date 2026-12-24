@@ -153,11 +153,15 @@ contracts:
     kinds: [software]
     carries: [base, software]
     executed: null
+  # Awarded for interactive testing and runtime protection (AP-3.2.2 and AP-5.9), with the
+  # award's verification standing as its first compliance review until the next sweep.
   C19:
     supplier: contrast
     kinds: [software]
     carries: [base, software]
-    executed: null
+    executed: DATE-PENDING
+    verified: DATE-PENDING
+    review: {held: DATE-PENDING, next: 2030-05-10, result: met}
   C20:
     supplier: microchip
     kinds: [hardware]
