@@ -614,6 +614,15 @@ application_identities:
     purpose: Calls the foundation model through the AI gateway as the alert-triage principal, and nothing else
     credential: { kind: none, held_in: "The triage host's Azure Arc agent, which obtains its own tokens", rotation: none needed }
     entered: 2029-05-21
+  # ID-1.6.2. The discovery upload runs on a host in the data center's security monitoring
+  # segment, and holds only Defender for Cloud Apps' Discovery.manage application role.
+  - name: KESTREL CASB Discovery Upload
+    kind: arc-managed-identity
+    owner: Security Team
+    grants: mdca
+    purpose: Uploads each egress firewall's daily traffic export to Defender for Cloud Apps discovery, and nothing else
+    credential: { kind: none, held_in: "The upload host's Azure Arc agent, which obtains its own tokens", rotation: none needed }
+    entered: DATE-PENDING
 
 # AI agents, a kind of their own in this inventory. ID-3.3.1. Each names the base identity
 # it authenticates with, from identities or application_identities above, and its full

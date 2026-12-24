@@ -158,6 +158,42 @@ prompts:
           output_policy: pass
           adversarial: [jailbreak, injection]
           result: pass
+  # CO-1.3.5, RK-1.8.4, GV-2.1.6, GV-5.3.5, and RS-3.7.3. The compliance review tasks run
+  # on the alert triage service under AIUC-006's assistant scope, so the service sends this
+  # prompt beside its triage prompt, under the same principal. tasks names the tasks it
+  # serves, so the jailbreak and injection targets stay the use case's own prompt.
+  - id: PRM-005
+    use_case: AIUC-006
+    tasks: [evidence-mapping, poam-consistency, policy-gap, ssp-consistency, incident-patterns]
+    application: alert-triage
+    model: foundation
+    file: compliance-review.md
+    repository_path: prompts/compliance-review.md
+    owner: Security Team
+    author: Tomás Herrera
+    purpose: Has the foundation model propose findings on compliance records for each record's owner, quoting the record behind every finding
+    isso: Kendra Voss
+    rollback_hours: 4
+    versions:
+      - version: 1
+        digest: c856ff28dc73130c5827845c7be5e678e723a00398dce5eba9aea121218f48ac
+        requested_by: Marcus Oyelaran
+        rationale: The first prompt, written to the five compliance review tasks in the AI/ML Governance Charter's Section 7
+        approved_by: Kendra Voss
+        date: DATE-PENDING
+        board: CCB-PENDING
+        review:
+          by: Priya Raman
+          date: DATE-PENDING
+          result: pass
+          findings: []
+        tests:
+          date: DATE-PENDING
+          material: true
+          functional: pass
+          output_policy: pass
+          adversarial: [jailbreak, injection]
+          result: pass
 
 # AI-8.10.1. Discovery outreach to every team that owns an AI application on the
 # foundation model, and what it found. The ISSO repeats it when a new use case on a

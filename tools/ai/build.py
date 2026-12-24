@@ -24,6 +24,7 @@ MARKERS = {'inventory': ('<!-- ai-use-cases:start -->', '<!-- ai-use-cases:end -
            'ai-ranking': ('<!-- ai-ranking:start -->', '<!-- ai-ranking:end -->'),
            'ai-principles': ('<!-- ai-principles:start -->', '<!-- ai-principles:end -->'),
            'ai-assistants': ('<!-- ai-assistants:start -->', '<!-- ai-assistants:end -->'),
+           'ai-assistant-tasks': ('<!-- ai-assistant-tasks:start -->', '<!-- ai-assistant-tasks:end -->'),
            'ai-vendor-tiers': ('<!-- ai-vendor-tiers:start -->', '<!-- ai-vendor-tiers:end -->'),
            'ai-vendor-findings': ('<!-- ai-vendor-findings:start -->', '<!-- ai-vendor-findings:end -->'),
            'roster': ('<!-- ai-board:start -->', '<!-- ai-board:end -->'),
@@ -66,6 +67,7 @@ tables['ai-principles'] = check_principles.table()
 # Section 7's assistant table, from each assistant's scope in use-cases.yaml. GV-4.7.1.
 import check_assistants  # noqa: E402
 tables['ai-assistants'] = check_assistants.table()
+tables['ai-assistant-tasks'] = check_assistants.task_table()
 
 # Section 6's supplier tier and finding tables, from the vendor risk register. GV-4.6.1 and GV-4.6.2.
 vr = yaml.safe_load(open(os.path.join(HERE, 'vendor-risk.yaml'), encoding='utf-8'))

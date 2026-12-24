@@ -75,6 +75,8 @@ The ATO's conditions are tracked here too, so authorization condition tracking r
 
 **Reporting.** Open items go to the AO by severity in the monthly summary, and milestone status in the quarterly report, under the Continuous Monitoring Plan's reporting section. Rebaselines appear in the quarterly milestone status.
 
+**The consistency review.** *Traces to RK-1.8.4.* Before each monthly review, the compliance review assistant compares every open item with its related records. These are the items that share its controls, the files it names, the risk register entries that cite it, and the last monthly review. It runs as the alert triage assistant's poam-consistency task, through the AI gateway. It flags each place where two records disagree, such as a milestone date the risk register reports differently or a fix already merged for an item still open, and quotes both records. The ISSM routes each flag to the item's owning team, which accepts or rejects it within 30 days. An accepted flag changes the item only through a rebaseline or a correction that names the flag. The flags and decisions are filed in [`consistency.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/poam/consistency.yaml), and a [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/poam/consistency.py) fails a correction that cites no accepted flag.
+
 ---
 
 ## 3. Closure Verification

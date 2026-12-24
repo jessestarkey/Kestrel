@@ -1,5 +1,5 @@
 """Check KESTREL's emerging technology risk assessments and their register entries.
-RK-1.9.2 and RK-1.9.3, under Section 7 of the Risk Management Program Charter.
+RK-1.9.1 to RK-1.9.3, under Section 7 of the Risk Management Program Charter.
 
 The rules:
   (1) The process names its trigger, who assesses, the scoring, the material ratings,
@@ -20,10 +20,16 @@ The rules:
   (6) The decision is one the process lists. A decided technology names who decided and
       when. A deferred or declined one gives its reason, and its register entries are
       closed rather than removed. An adopted or pending one keeps its gap entries open.
+  (7) The watch list (RK-1.9.1) is refreshed every six months by a named owner, from the
+      sources it lists, over a horizon in years. Its next refresh is due by the end of
+      the half-year after the last, and has not passed. Every entry has a unique ETW-number ID, a class and
+      a source the list names, and why it could reach KESTREL. An assessed entry names an
+      assessment here, a dropped one gives its reason, and every assessment traces to
+      exactly one assessed entry.
 
 Run from the repository root: python tools/risk/check_emerging.py [emerging.yaml]
 """
-import json, os, re, sys
+import datetime, json, os, re, sys
 
 import yaml
 
@@ -145,6 +151,51 @@ def check(s):
     for rid, r in risks.items():
         if r['source'].get('route') == 'emerging-technology' and rid not in named:
             errors.append(f'(5) {rid}: comes through the emerging-technology route but no assessed exposure names it')
+    errors += check_watch(e, seen)
+    return errors
+
+
+def check_watch(e, assessed_ids):
+    """(7) The watch list."""
+    errors = []
+    w = e.get('watch') or {}
+    clock = datetime.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
+    if w.get('cadence') != 'Periodic (Semi-Annual)' or not w.get('owner') or not isinstance(w.get('horizon_years'), int):
+        errors.append('(7) the watch list is refreshed every six months by a named owner over a horizon in years')
+    if not w.get('classes') or not w.get('sources'):
+        errors.append('(7) the watch list names its technology classes and its sources')
+    if not dated(w.get('refreshed')) or not dated(w.get('next_due')) or w.get('next_due') == 'DATE-PENDING':
+        errors.append('(7) the watch list gives the date it was refreshed and the date the next refresh is due')
+    else:
+        last = clock if w['refreshed'] == 'DATE-PENDING' else datetime.date.fromisoformat(str(w['refreshed']))
+        nxt = datetime.date.fromisoformat(str(w['next_due']))
+        # The next refresh falls by the end of the half-year after the one refreshed in.
+        limit = datetime.date(last.year, 12, 31) if last.month <= 6 else datetime.date(last.year + 1, 6, 30)
+        if last > clock or nxt > limit or nxt < clock:
+            errors.append(f"(7) the refresh on {w['refreshed']} sets the next for {w['next_due']}, which must fall by {limit} and not have passed")
+    seen, traced = set(), {}
+    for x in w.get('entries') or []:
+        wid = x.get('id', '?')
+        if not re.fullmatch(r'ETW-\d{3}', wid) or wid in seen:
+            errors.append(f'(7) {wid}: IDs are ETW-number and unique')
+        seen.add(wid)
+        if not x.get('technology') or not x.get('why'):
+            errors.append(f'(7) {wid}: names the technology and why it could reach KESTREL')
+        if x.get('class') not in (w.get('classes') or []) or x.get('source') not in (w.get('sources') or []):
+            errors.append(f"(7) {wid}: its class {x.get('class')} and source {x.get('source')} must be ones the list names")
+        st = x.get('status')
+        if st == 'assessed':
+            if x.get('assessment') not in assessed_ids:
+                errors.append(f"(7) {wid}: is assessed, but names {x.get('assessment')}, which is not an assessment here")
+            traced.setdefault(x.get('assessment'), []).append(wid)
+        elif st == 'dropped':
+            if not x.get('reason'):
+                errors.append(f'(7) {wid}: a dropped entry gives its reason')
+        elif st != 'watching':
+            errors.append(f'(7) {wid}: the status {st} is not watching, assessed, or dropped')
+    for aid in sorted(assessed_ids):
+        if len(traced.get(aid, [])) != 1:
+            errors.append(f'(7) {aid}: traces to {len(traced.get(aid, []))} assessed watch-list entries, not one')
     return errors
 
 

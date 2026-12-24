@@ -66,7 +66,8 @@ def in_class(rob, inv):
 def check(d):
     reg, rob, errors = d['reg'], d['rob'], []
     targets = {t['use_case']: t for t in reg.get('targets') or []}
-    prompts = {p['use_case']: p for p in d['prompts']['prompts']}
+    # A prompt that serves a use case's tasks is not the use case's own prompt.
+    prompts = {p['use_case']: p for p in d['prompts']['prompts'] if not p.get('tasks')}
     paths = {p['id']: p for p in reg.get('paths') or []}
 
     # (1)

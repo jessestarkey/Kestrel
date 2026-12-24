@@ -23,6 +23,13 @@ apis:
       - { row: 5, what: Collection requests the mission-planning agent drafts from, use_cases: [AIUC-005] }
       - { row: 9, what: Code excerpts the coding agent works on, use_cases: [AIUC-007] }
       - { row: 14, what: Alert fields the triage assistant summarizes, use_cases: [AIUC-006] }
+      # The compliance review tasks under AIUC-006's assistant scope. Evidence records, POA&M
+      # items, and incident and exercise records are security records of row 14. Governing
+      # plans and SSP narratives describe configuration, row 11, and the configuration they
+      # are compared with is held as code, row 9.
+      - { row: 14, what: Evidence records, POA&M items, and incident and exercise records the compliance review tasks read, use_cases: [AIUC-006] }
+      - { row: 11, what: Governing plan text, SSP narratives, and SADD and SIP text the compliance review tasks read, use_cases: [AIUC-006] }
+      - { row: 9, what: Configuration held as code that the SSP consistency check compares narratives with, use_cases: [AIUC-006] }
     # Rows that may never be sent, whatever a use case asks for. Raw collection carries
     # the only incidental imagery of people and the payload vendors' raw data.
     prohibited: [1, 6, 12, 13, 15]

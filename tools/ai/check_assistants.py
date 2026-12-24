@@ -15,6 +15,11 @@ The rules, from the GV-4.7 design and the AI/ML Governance Charter's Section 7:
       in use has a sample for every quarter since it entered use, drawn on the model
       version it runs. A sample over either threshold names the board decision that
       withdrew the assistant.
+  (6) Each task an assistant runs for another security function, such as the compliance
+      review tasks, names its SIP activity, what it reads and produces, and who decides
+      its proposals. It never closes, suppresses, or approves, sends only CCSD rows its
+      assistant's boundary names, and names its cadence, decision window, review record,
+      and manual fallback.
 
 Run from the repository root: python tools/ai/check_assistants.py [use-cases.yaml [assistant-samples.yaml]]
 """
@@ -151,7 +156,70 @@ def check():
             if (miss > s['miss_max_pct'] or unsup > s['unsupported_max_pct']) and not x.get('withdrawn'):
                 errors.append(f"(5) {uid} {x.get('quarter')}: missed {miss:.0f} percent and asserted unsupported claims in {unsup:.0f} percent, "
                               'past its threshold, with no withdrawal decision')
+    errors += check_tasks(current)
     return errors
+
+
+def check_tasks(current):
+    """(6) Each task an assistant runs for another security function stays inside its
+    assistant's scope. It names a SIP activity, its function, what it reads and produces,
+    and who decides its proposals. It may never close, suppress, or approve. It sends only
+    CCSD rows its assistant's boundary names, runs on a ConMon cadence, gives its decision
+    window, and names a review record that exists and a manual fallback. A prompt in the
+    prompt inventory under the use case serves the task."""
+    prompts = yaml.safe_load(open(os.path.join(ROOT, 'infra', 'prompts', 'register.yaml'), encoding='utf-8'))['prompts']
+    deps = json.load(open(os.path.join(ROOT, 'docs', '04-sip', 'dependencies.json'), encoding='utf-8'))['activities']
+    cadences = {'Continuous', 'Periodic (Event-Driven)', 'Periodic (Monthly)', 'Periodic (Quarterly)', 'Periodic (Semi-Annual)', 'Periodic (Annual)'}
+    errors = []
+    for uid, u in current.items():
+        a = u.get('assistant') or {}
+        rows = set((a.get('boundary') or {}).get('ccsd_rows') or [])
+        seen = set()
+        for t in a.get('tasks') or []:
+            tid = f"{uid} {t.get('id')}"
+            if t.get('id') in seen:
+                errors.append(f'(6) {tid}: task IDs are unique')
+            seen.add(t.get('id'))
+            if t.get('activity') not in deps:
+                errors.append(f"(6) {tid}: names {t.get('activity')}, which is not a SIP activity")
+            if not t.get('function') or not t.get('reads') or not t.get('produces'):
+                errors.append(f'(6) {tid}: states its function, what it reads, and what it produces')
+            never = ' '.join(t.get('may_not') or [])
+            for verb in FORBIDDEN:
+                if verb not in never:
+                    errors.append(f'(6) {tid}: does not forbid the task to {verb}')
+            d = t.get('decisions') or {}
+            if not d.get('owner') or not d.get('kept'):
+                errors.append(f'(6) {tid}: names the person who decides its proposals and what they keep')
+            sent = set(t.get('ccsd_rows') or [])
+            if not sent or sent - rows:
+                errors.append(f'(6) {tid}: sends CCSD rows {sorted(sent)}, outside its assistant boundary {sorted(rows)}')
+            if t.get('cadence') not in cadences or not isinstance(t.get('decide_within_days'), int) or t['decide_within_days'] < 1:
+                errors.append(f'(6) {tid}: runs on a ConMon cadence and gives a decision window in days')
+            if not t.get('register') or not os.path.exists(os.path.join(ROOT, t['register'])):
+                errors.append(f"(6) {tid}: names review record {t.get('register')}, which does not exist")
+            if not t.get('fallback'):
+                errors.append(f'(6) {tid}: names a manual fallback')
+            if not any(p.get('use_case') == uid and t.get('id') in (p.get('tasks') or []) for p in prompts):
+                errors.append(f'(6) {tid}: no prompt in the prompt inventory serves it')
+    return errors
+
+
+def task_table(reg=None):
+    """The charter's Section 7 task table, one row per task an assistant runs."""
+    reg = reg or load(REG)
+    rows = ['| Task | Activity | Runs | May read | May produce | Decided by | CCSD rows | Review record | Fallback |',
+            '|---|---|---|---|---|---|---|---|---|']
+    cap = lambda items: (lambda s: s[0].upper() + s[1:])(', '.join(items))
+    for u in reg['use_cases']:
+        a = u.get('assistant')
+        if not a or u['status'] == 'retired':
+            continue
+        for t in a.get('tasks') or []:
+            rows.append(f"| {t['function']} | {t['activity']}, under {u['id']} | {t['cadence']} | {cap(t['reads'])} | {cap(t['produces'])} | "
+                        f"{t['decisions']['owner'][0].upper() + t['decisions']['owner'][1:]} | {', '.join(str(r) for r in t['ccsd_rows'])} | "
+                        f"[`{t['register']}`](https://github.com/jessestarkey/Kestrel/blob/main/{t['register']}) | {t['fallback']} |")
+    return rows
 
 
 if __name__ == '__main__':

@@ -1,0 +1,33 @@
+# The cross-incident pattern analysis runs and the lessons-learned review's decisions.
+# RS-3.7.3, under IRP Section 7.
+#
+# Each run is one pass of patterns.py's incident-patterns task, every six months, over the
+# incidents closed and the exercises held, with every improvement item. The assistant
+# names each cause that recurs in two or more of them, and patterns.py marks a candidate
+# verified only when its quotes hold and it rests on two or more incidents or exercises.
+# The lessons-learned review, led by the incident lead, decides each candidate within 60
+# days. An accepted candidate becomes a finding, recorded as an improvement item whose
+# pattern: names it. A candidate set aside gives its reason. patterns.py --check holds
+# this file to these rules.
+#
+# A run looks like this:
+#   - date: 2029-12-15
+#     task: incident-patterns
+#     prompt: PRM-005
+#     prompt_version: 1
+#     model_version: '2024-11-20'
+#     items:
+#       - id: PAT-2029-12-15-001
+#         subject: Handoff decisions reach the incident record late
+#         claim: Decisions made outside the service desk reach the record after the step they govern
+#         cites: [{ record: improvement/IMP-001, quote: ... }, { record: exercise/TTX-2029-1, quote: ... }]
+#         verified: true
+#         disposition: accepted          # pending, accepted, or rejected
+#         decided_by: The incident lead, by name
+#         decided: 2029-12-20
+#         change: IMP-004, aimed at IRP Section 5
+#
+# The assistant is not yet in use, since the triage service it runs on is still being
+# built. Until it is, the review reads the closed records side by side. No severity 1 or
+# 2 incident has occurred yet, so the first runs will read mostly exercises.
+runs: []

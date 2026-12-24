@@ -1,0 +1,33 @@
+# The SSP narrative consistency check's runs and the authors' decisions. GV-5.3.5, under
+# SSP Section 9.
+#
+# Each run is one capability narrative's pass of consistency.py's ssp-consistency task,
+# made before an SSP version that changes the narrative goes to the AO. The assistant names
+# each sentence a source supports or contradicts, and consistency.py turns every sentence
+# no verified answer supports, and every verified contradiction, into a flag quoting the
+# sentence. The narrative's author, the ISSM or an ISSO, decides each flag within 30 days,
+# and before the version is submitted. An accepted flag changes the narrative, so the
+# flagged sentence no longer stands. A flag set aside gives its reason, such as a process
+# no file records. consistency.py --check holds this file to these rules.
+#
+# A run looks like this:
+#   - date: 2029-08-14
+#     task: ssp-consistency
+#     prompt: PRM-005
+#     prompt_version: 1
+#     model_version: '2024-11-20'
+#     items:
+#       - id: SSC-RK-1-2029-08-14-001
+#         subject: tools/ssp/narrative/RK-1.md
+#         claim: S7 is not supported by any source
+#         cites: [{ record: tools/ssp/narrative/RK-1.md, quote: the flagged sentence }]
+#         verified: true
+#         disposition: accepted          # pending, accepted, or rejected
+#         decided_by: Marcus Oyelaran    # the ISSM or an ISSO
+#         decided: 2029-08-15
+#         change: The sentence now names the register the check reads
+#
+# The assistant is not yet in use, since the triage service it runs on is still being
+# built. Until it is, each author reads the narrative against its sources at the SSP
+# review.
+runs: []
