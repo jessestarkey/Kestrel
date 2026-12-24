@@ -1,0 +1,46 @@
+# Operational adversarial re-testing of fielded models and use cases. AI-9.9.1 to AI-9.9.3,
+# under AISP Section 3 and tools/ai/retesting.yaml.
+#
+#   operational-retest-plan   on the first of each month, lists the re-tests tools/ai/retest.py
+#                             says fall due that month, so each owning project's scheduled
+#                             pipeline runs them in the cycle
+#   .operational-retest       runs one target's suites against its production-equivalent
+#                             instance, under the test identity, and decides the result
+#                             against the thresholds the target was certified on. A breach
+#                             fails the job, writes the re-assessment it starts, and alerts
+#                             the PMO ISSE and the ISSM through the job event. The same job
+#                             runs out of cycle when a trigger in the register fires.
+#
+# The prompt suites reuse the jailbreak template's jobs, with JAILBREAK_SCHEDULED set, and
+# the detection suites reuse the robustness evaluation image. This job reads their
+# decisions. Poisoning and privacy attacks are left to each retraining.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: operational-retest.gitlab-ci.yml
+#   operational-retest: { extends: .operational-retest, variables: { RETEST_TARGET: AIUC-005 }, needs: [jailbreak-suite, injection-suite] }
+
+operational-retest-plan:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [ml]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $RETEST_PLAN == "true"
+  script:
+    - python3.12 tools/ai/retest.py schedule "$(date -u -d "$(date -u +%Y-%m-01) +1 month -1 day" +%F)"
+
+.operational-retest:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [ml]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $RETEST_TARGET
+    - if: $CI_PIPELINE_SOURCE == "trigger" && $RETEST_TARGET && $RETEST_TRIGGER
+  script:
+    - test -r retest-results.json
+    - python3.12 tools/ai/retest.py evaluate "$RETEST_TARGET" retest-results.json
+  artifacts:
+    when: always
+    paths: [retest-decision.json]
+    expire_in: 3 years

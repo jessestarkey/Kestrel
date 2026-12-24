@@ -1,0 +1,57 @@
+# The risk acceptance log's audit trail. AI-6.4.2, under AISP Section 7.
+#
+# One event per change to tools/risk/acceptances.yaml: created, granted, refused, reviewed,
+# extended, modified, expired, closed, or reopened. tools/risk/acceptance_events.py appends
+# them when the register changes, sends the same events to Splunk as kestrel:app records of
+# the risk-acceptance class, and fails the check when replaying this ledger does not
+# reproduce the register's live state. Events are never edited or removed.
+#
+# The trail began with this batch. The events marked backfill were derived from the
+# register's own dates for the entries that already existed, so the ledger replays to the
+# whole register. They were never sent to Splunk, and events from here on are marked trail.
+#
+# NOTIONAL: KESTREL is fictional, and the register stands in for eMASS.
+
+events:
+  - {"acceptance": "ACC-2028-001", "action": "created", "date": "2028-03-27", "by": "Platform Team", "detail": "requested from Threat model TM-001", "source": "backfill"}
+  - {"acceptance": "ACC-2028-001", "action": "granted", "date": "2028-03-27", "by": "PMO ISSE", "detail": "rated Low, expires 2029-02-28", "source": "backfill"}
+  - {"acceptance": "ACC-2028-001", "action": "reviewed", "date": "2028-06-27", "by": "PMO ISSE", "detail": "continue", "source": "backfill"}
+  - {"acceptance": "ACC-2028-001", "action": "reviewed", "date": "2028-09-26", "by": "PMO ISSE", "detail": "continue", "source": "backfill"}
+  - {"acceptance": "ACC-2028-001", "action": "reviewed", "date": "2028-12-22", "by": "PMO ISSE", "detail": "continue", "source": "backfill"}
+  - {"acceptance": "ACC-2028-001", "action": "reviewed", "date": "2029-02-26", "by": "PMO ISSE", "detail": "extend", "source": "backfill"}
+  - {"acceptance": "ACC-2028-001", "action": "reviewed", "date": "2029-03-16", "by": "PMO ISSE", "detail": "continue", "source": "backfill"}
+  - {"acceptance": "ACC-2028-001", "action": "extended", "date": "2029-02-26", "by": "PMO ISSE", "detail": "to 2029-06-30", "source": "backfill"}
+  - {"acceptance": "ACC-2028-002", "action": "created", "date": "2028-03-27", "by": "Platform Team", "detail": "requested from Threat model TM-001", "source": "backfill"}
+  - {"acceptance": "ACC-2028-002", "action": "granted", "date": "2028-03-27", "by": "PMO ISSE", "detail": "rated Low, expires 2028-12-31", "source": "backfill"}
+  - {"acceptance": "ACC-2028-002", "action": "reviewed", "date": "2028-06-27", "by": "PMO ISSE", "detail": "continue", "source": "backfill"}
+  - {"acceptance": "ACC-2028-002", "action": "reviewed", "date": "2028-09-26", "by": "PMO ISSE", "detail": "continue", "source": "backfill"}
+  - {"acceptance": "ACC-2028-002", "action": "reviewed", "date": "2028-12-22", "by": "PMO ISSE", "detail": "extend", "source": "backfill"}
+  - {"acceptance": "ACC-2028-002", "action": "reviewed", "date": "2029-03-16", "by": "PMO ISSE", "detail": "continue", "source": "backfill"}
+  - {"acceptance": "ACC-2028-002", "action": "extended", "date": "2028-12-22", "by": "PMO ISSE", "detail": "to 2029-06-30", "source": "backfill"}
+  - {"acceptance": "ACC-2028-003", "action": "created", "date": "2028-03-27", "by": "Security Team", "detail": "requested from Threat model TM-001", "source": "backfill"}
+  - {"acceptance": "ACC-2028-003", "action": "granted", "date": "2028-03-27", "by": "AO", "detail": "rated Moderate, expires 2028-06-30", "source": "backfill"}
+  - {"acceptance": "ACC-2028-003", "action": "reviewed", "date": "2028-06-27", "by": "AO", "detail": "extend", "source": "backfill"}
+  - {"acceptance": "ACC-2028-003", "action": "reviewed", "date": "2028-09-26", "by": "AO", "detail": "continue", "source": "backfill"}
+  - {"acceptance": "ACC-2028-003", "action": "reviewed", "date": "2028-09-30", "by": "AO", "detail": "close", "source": "backfill"}
+  - {"acceptance": "ACC-2028-003", "action": "extended", "date": "2028-06-27", "by": "AO", "detail": "to 2028-09-30", "source": "backfill"}
+  - {"acceptance": "ACC-2028-003", "action": "closed", "date": "2028-09-30", "by": "AO", "detail": "closed", "source": "backfill"}
+  - {"acceptance": "ACC-2028-004", "action": "created", "date": "2028-05-12", "by": "IT Operations", "detail": "requested from Other DI-2.3.3 refresh forecast", "source": "backfill"}
+  - {"acceptance": "ACC-2028-004", "action": "granted", "date": "2028-05-12", "by": "PMO ISSE", "detail": "rated Low, expires 2028-06-30", "source": "backfill"}
+  - {"acceptance": "ACC-2028-004", "action": "reviewed", "date": "2028-06-27", "by": "PMO ISSE", "detail": "extend", "source": "backfill"}
+  - {"acceptance": "ACC-2028-004", "action": "reviewed", "date": "2028-09-26", "by": "AO", "detail": "extend", "source": "backfill"}
+  - {"acceptance": "ACC-2028-004", "action": "reviewed", "date": "2028-12-22", "by": "AO", "detail": "extend", "source": "backfill"}
+  - {"acceptance": "ACC-2028-004", "action": "reviewed", "date": "2029-03-16", "by": "AO", "detail": "close", "source": "backfill"}
+  - {"acceptance": "ACC-2028-004", "action": "extended", "date": "2028-06-27", "by": "PMO ISSE", "detail": "to 2028-09-30", "source": "backfill"}
+  - {"acceptance": "ACC-2028-004", "action": "extended", "date": "2028-09-26", "by": "AO", "detail": "to 2028-12-31", "source": "backfill"}
+  - {"acceptance": "ACC-2028-004", "action": "extended", "date": "2028-12-22", "by": "AO", "detail": "to 2029-03-31", "source": "backfill"}
+  - {"acceptance": "ACC-2028-004", "action": "closed", "date": "2029-03-16", "by": "PMO ISSE", "detail": "closed", "source": "backfill"}
+  - {"acceptance": "ACC-2028-005", "action": "created", "date": "2028-10-04", "by": "Platform Team", "detail": "requested from Other DI-2.3.3 refresh forecast", "source": "backfill"}
+  - {"acceptance": "ACC-2028-005", "action": "granted", "date": "2028-10-06", "by": "PMO ISSE", "detail": "rated Low, expires 2028-12-15", "source": "backfill"}
+  - {"acceptance": "ACC-2028-005", "action": "reviewed", "date": "2028-12-11", "by": "PMO ISSE", "detail": "extend", "source": "backfill"}
+  - {"acceptance": "ACC-2028-005", "action": "reviewed", "date": "2029-02-26", "by": "PMO ISSE", "detail": "close", "source": "backfill"}
+  - {"acceptance": "ACC-2028-005", "action": "extended", "date": "2028-12-11", "by": "PMO ISSE", "detail": "to 2029-02-28", "source": "backfill"}
+  - {"acceptance": "ACC-2028-005", "action": "closed", "date": "2029-02-26", "by": "PMO ISSE", "detail": "closed", "source": "backfill"}
+  - {"acceptance": "ACC-2028-006", "action": "created", "date": "2028-12-30", "by": "ML Team", "detail": "requested from Supply chain finding AIVF-001", "source": "backfill"}
+  - {"acceptance": "ACC-2028-006", "action": "granted", "date": "2029-03-16", "by": "PMO ISSE", "detail": "rated Low, expires 2029-09-30", "source": "backfill"}
+  - {"acceptance": "ACC-2029-001", "action": "created", "date": "2029-05-21", "by": "Mission Team 2", "detail": "requested from Other ID-3.3.9 capability composition review, planning-agent", "source": "backfill"}
+  - {"acceptance": "ACC-2029-002", "action": "created", "date": "2029-05-21", "by": "Platform Team", "detail": "requested from Other ID-3.3.9 capability composition review, coding-agent", "source": "backfill"}

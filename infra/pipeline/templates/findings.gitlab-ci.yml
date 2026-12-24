@@ -25,6 +25,14 @@
 # Dependency-Track is read as the findings-reader account, which may only view, and which
 # trusts only this project's scheduled pipelines on its protected default branch.
 #
+# risk-acceptance-events runs on every merge to the default branch that changes the risk
+# acceptance register, AI-6.4.2 under AISP Section 7. tools/risk/acceptance_events.py
+# compares the register with its state before the merge, sends one kestrel:app record of
+# the risk-acceptance class per change through the shared logging library. The ledger was
+# synced in the merge request itself, and the job's check replays it against the register
+# once more. It reuses the
+# findings Event Collector token, which may write only to the app index those records go to.
+#
 #   include:
 #     - project: platform/pipeline-templates
 #       ref: v1.0.0
@@ -77,6 +85,19 @@ findings-run:
     # tickets.json carries the open VULN rows the retraining patch job reads. AI-7.1.2.
     paths: [findings-run.json, tickets.json]
     expire_in: 400 days
+
+risk-acceptance-events:
+  extends: .findings
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes: [tools/risk/acceptances.yaml]
+  variables:
+    SPLUNK_HEC_URL: https://dc-splunk-hf-01.kestrel.mil:8088
+  script:
+    - python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod splunk-hec-findings-token > "$CI_BUILDS_DIR/hec-token" && export SPLUNK_HEC_TOKEN_FILE="$CI_BUILDS_DIR/hec-token"
+    - git show "$CI_COMMIT_BEFORE_SHA:tools/risk/acceptances.yaml" > acceptances-before.yaml
+    - python3.12 tools/risk/acceptance_events.py emit acceptances-before.yaml "$(date -u +%F)"
+    - python3.12 tools/risk/acceptance_events.py check
 
 findings-monthly-report:
   extends: .findings

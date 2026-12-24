@@ -22,6 +22,11 @@ one version entry, with these fields:
                       for a first-party model (AI-6.2.2), so a later edit to the card shows
   conditions          each caveat the PMO ISSE attached to that acceptance, as a condition
                       on the record
+  release_score       the release score record that promoted it (AI-6.5.2), with its
+                      per-use-case scores, its inputs' digest, and its results, which the
+                      next version's regression check reads as its baseline (AI-6.5.3)
+  optimization        the optimization event behind an optimized version (AI-6.8.4), by
+                      its ID in tools/ai/optimization.yaml, with its technique and source
   registered          the date of registration
 
 The record links to the registry entry rather than standing in for it. A later use case is
@@ -42,6 +47,7 @@ SNAPSHOT = re.compile(r'^[0-9a-f]{64}$')
 SHA384 = re.compile(r'^[0-9a-f]{96}$')
 SHA256 = re.compile(r'^[0-9a-f]{64}$')
 CERT = re.compile(r'^CERT-\d{4}-\d{3}$')
+OPT = re.compile(r'^OPT-\d{4}-\d{3}$')
 TAIL = re.compile(r'^[A-Z0-9-]{2,16}$')
 ENVIRONMENTS = {'cloud', 'edge'}
 SERVING_KINDS = {'kserve-inferenceservice', 'offline-package', 'prompt-and-tools'}
@@ -59,7 +65,8 @@ def decide(record, cert, today):
     if missing:
         raise ValueError(f"{record.get('assets')} lacks {', '.join(missing)}, which enrichment must set first")
     v = {k: cert.get(k) for k in ('version', 'artifact', 'run_id', 'snapshots', 'definition_sha384', 'serving_config',
-                                   'environments', 'use_cases', 'aircraft', 'certification', 'card_sha256', 'conditions')}
+                                   'environments', 'use_cases', 'aircraft', 'certification', 'card_sha256', 'conditions',
+                                   'release_score', 'optimization')}
     for k in ('version', 'artifact', 'run_id', 'snapshots', 'definition_sha384', 'serving_config', 'environments', 'use_cases', 'certification'):
         if not v.get(k):
             raise ValueError(f'the certification does not give {k}')
@@ -93,6 +100,16 @@ def decide(record, cert, today):
     if not isinstance(v.get('conditions') or [], list):
         raise ValueError('the card acceptance conditions must be a list')
     v['conditions'] = v.get('conditions') or []
+    # AI-6.5.2. Only a candidate the release score promoted is registered, and admission
+    # loads only registered versions, so a blocked or referred candidate never serves.
+    rs = v.get('release_score') or {}
+    if rs.get('decision') != 'promote' or not SHA256.match(str(rs.get('inputs_sha256', ''))) or not isinstance(rs.get('results'), dict):
+        raise ValueError('the release score did not promote this candidate, or its record lacks its inputs digest and results')
+    # AI-6.8.2. An optimized artifact is a new version that took full Certification to Field.
+    opt = v.get('optimization')
+    if opt is not None and (not OPT.match(str(opt.get('id', ''))) or not opt.get('technique') or not opt.get('source_version')
+                            or rs.get('path') == 'envelope'):
+        raise ValueError('an optimized version names its optimization event, technique, and source version, and never takes the fast path')
     if any(x.get('version') == v['version'] for x in record.get('versions') or []):
         raise ValueError(f"version {v['version']} is already registered")
     v['aircraft'] = v.get('aircraft') or []

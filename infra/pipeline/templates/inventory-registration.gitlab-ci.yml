@@ -64,7 +64,10 @@ include:
 # card digest and the acceptance's conditions into the certification record, so the
 # inventory entry carries both.
 #
-#   register-model: { extends: .register-model, variables: { ASSETS_KEY: KMOD-002, CARD_MODEL: cloud-detection }, needs: [certification-record] }
+# register_model.py refuses a certification whose release score did not promote it
+# (AI-6.5.2), so the job needs the release-score job rather than the record alone.
+#
+#   register-model: { extends: .register-model, variables: { ASSETS_KEY: KMOD-002, CARD_MODEL: cloud-detection }, needs: [model-promote] }
 .register-model:
   extends: .azure-workload-identity
   stage: deploy

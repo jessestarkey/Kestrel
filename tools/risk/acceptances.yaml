@@ -35,6 +35,16 @@
 #     reviews: []                    # { date, by, decision: continue, close, or extend, note }
 #     extensions: []                 # { date, by, expires, reason }, the second and later by the AO
 #     reopened: null                 # for a closed or expired entry, the POA&M item or open finding that replaced it
+#     ai_gate:                       # AI-6.4.1, only for an acceptance an AI gate needs
+#       gate: release-score          # robustness, jailbreak, injection, red-team, release-score, regression,
+#                                    # rollback, optimization, or operational-retest
+#       model_version: cloud-detection 3, or the configuration's version
+#       certification: CERT-2029-001 # the certification record, for every gate but operational-retest
+#       use_cases: [AIUC-002]
+#       finding: the gate finding's reference, equal to source.ref
+#
+# Every change to an entry is also an event in acceptance-events.yaml (AI-6.4.2), which
+# acceptance_events.py appends and checks.
 #
 # Names are invented. KESTREL is a notional system.
 

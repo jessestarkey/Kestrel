@@ -98,6 +98,11 @@ classes:
     # One record per feedback submission the endpoint decides, admitted or refused, which the
     # feedback channel detections read (AI-7.4.2).
     actions: [accepted, rejected]
+  risk-acceptance:
+    activity: AI-6.4.2
+    # One record per change to the risk acceptance register, written by the
+    # risk-acceptance-events job, not an application. An extension is its own record.
+    actions: [created, granted, refused, reviewed, extended, modified, expired, closed, reopened]
   model:
     activity: AI-9.1.1
     # One record per target per output drift window, which the model health dashboard
@@ -113,6 +118,7 @@ class_fields:
   agent: [agent_session, delegation]
   feedback: [object, model, feedback_source, reason]
   model: [model, object, reason, drift_findings]
+  risk-acceptance: [object, initiator, reason]
 
 # What each action adds to its class's fields, where actions differ. A dispatched tool
 # call also carries tool_result, which the library enforces.

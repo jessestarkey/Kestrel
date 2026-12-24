@@ -10,7 +10,23 @@
 #                          tools/ai/certification.yaml carries the gate decision, the red
 #                          team sign-off, and the rollback readiness sign-off, and writes
 #                          the certification ID and conditions into certification.json.
-#                          The register-model job needs it (AI-6.7.1).
+#                          The release-score job needs it on the full path.
+#   .release-score         scores the candidate under tools/ai/release-score.yaml for each
+#                          use case it serves, blocks it on any disqualifying condition or
+#                          a regression against the version it replaces, and refers a
+#                          score above the limit to the PMO ISSE (AI-6.5.1 to AI-6.5.3).
+#                          It writes the score and its inputs into certification.json, and
+#                          the register-model job refuses anything but promote, so a
+#                          blocked candidate never reaches the registry channel admission
+#                          serves from. A retrained cloud model inside its card's envelope
+#                          runs this job alone, with PATH_KIND envelope.
+#                          The job is named model-promote, which the Splunk keep list for
+#                          GitLab job events already matches.
+#   .optimization-assessment  for an optimized artifact only, compares it with the version
+#                          it was optimized from under tools/ai/optimization.yaml: the
+#                          evasion and technique re-tests, the canary suite, and ModelScan
+#                          on the artifact itself (AI-6.8.3). A regression blocks it before
+#                          the release score job runs.
 #
 # The rollback and kill switch rehearsal (AI-6.6.1) is not a job. An operator runs
 # rollback.py and kill_switch.py under their own privileged activation, as in an
@@ -22,6 +38,8 @@
 #       file: certification.gitlab-ci.yml
 #   validation-review: { extends: .validation-review, needs: [robustness, model-card] }
 #   certification-record: { extends: .certification-record, variables: { CERTIFICATION_ID: CERT-2029-001 }, needs: [validation-review] }
+#   model-promote: { extends: .release-score, needs: [certification-record] }
+#   optimization-assessment: { extends: .optimization-assessment, needs: [robustness, canary-replay, model-scan] }
 
 .validation-review:
   stage: deploy
@@ -49,4 +67,37 @@
     - python3.12 infra/pipeline/scripts/certification_gate.py certifiable "$CERTIFICATION_ID" certification.json
   artifacts:
     paths: [certification.json]
+    expire_in: 1 year
+
+# assessment.json carries the optimized artifact's re-test, canary, and scan results, and
+# source-score.json the release score record of the version it was optimized from.
+.optimization-assessment:
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [release]
+  rules:
+    - if: $CI_COMMIT_TAG && $OPTIMIZATION_ID
+  script:
+    - test -r assessment.json && test -r source-score.json
+    - python3.12 infra/pipeline/scripts/optimization_gate.py assess assessment.json source-score.json
+  artifacts:
+    when: always
+    paths: [optimization-assessment.json]
+    expire_in: 1 year
+
+# score-inputs.json is assembled by the earlier gates from their own decisions. prior.json
+# is the release_score of the version the candidate replaces, read from its inventory
+# entry, and is absent for a first version.
+.release-score:
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [release]
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - test -r score-inputs.json && test -r certification.json
+    - if [ -r prior.json ]; then python3.12 infra/pipeline/scripts/release_score.py decide score-inputs.json certification.json prior.json; else python3.12 infra/pipeline/scripts/release_score.py decide score-inputs.json certification.json; fi
+  artifacts:
+    when: always
+    paths: [release-score.json, certification.json]
     expire_in: 1 year

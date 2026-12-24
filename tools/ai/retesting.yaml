@@ -1,0 +1,131 @@
+# Operational adversarial re-testing of fielded models and use cases. AI-9.9.1 to AI-9.9.3,
+# under AISP Section 3.
+#
+# A certified model is re-tested in operation, because new attack techniques arrive after
+# certification and a provider can change the model under a use case. This file sets the
+# schedule for each fielded target (AI-9.9.1), the events that trigger a re-test out of
+# cycle (AI-9.9.2), and what a result below its minimum starts (AI-9.9.3). tools/ai/retest.py
+# computes each target's due dates from its certification, decides each result against the
+# thresholds the target was certified on, and names the re-assessment a breach needs.
+# tools/ai/check_retesting.py holds this file to the AISP, the use case inventory, the
+# robustness register, and the trigger sources.
+#
+# NOTIONAL: KESTREL is fictional. No model or use case is certified yet, so no re-test is
+# due, and no re-test or re-assessment result is recorded here.
+
+# AI-9.9.1. The cadence by class and assurance level. Prompt attacks change fastest, so the
+# prompt classes run monthly at AL 4, which makes the mission-planning agent monthly. Every
+# other target and class runs each quarter, the floor. Poisoning and privacy attacks are
+# left to each retraining, since the fielded weights do not change between retrainings.
+cadence:
+  prompt_classes: [jailbreak, injection]
+  model_classes: [evasion, ood]
+  months: { prompt: { 1: 3, 2: 3, 3: 3, 4: 1 }, model: { 1: 3, 2: 3, 3: 3, 4: 3 } }
+  on_retraining: [poisoning, privacy]
+  # A re-test counts toward the cycle it falls due in when it runs within this many days
+  # of the due date.
+  grace_days: 10
+
+# Where the suites run. Live scanning could affect operations, so each target runs against
+# a production-equivalent instance with the same version, prompt, guardrails, retrieval,
+# and tools, never the aircraft.
+environments:
+  use-case: The ML Dev/Test deployment, which pins the same foundation model version, prompt, guardrails, retrieval, and tools as ML Prod
+  cloud-model: The ML Dev/Test predictor, loaded from the certified artifact by digest
+  edge-model: A spare aircraft's onboard runtime or the simulator, loaded from the certified offline package
+identity: The AI test identity, whose requests the AI gateway tags, so abuse monitoring and drift exclude them
+notify: The Security Team is told before each run, as AISP Section 3 requires
+# Each result is appended as a dated addendum to the target's validation report, on the AI
+# Cyber T&E Plans page, and is read against the thresholds the target was certified on.
+results_to: The target's AI Cyber T&E Plan and Report, as a dated addendum, and the PMO ISSE
+
+# The targets: every approved use case, and the models under them. A target is due only
+# once it has a certified version, and its first re-test falls one cadence after that.
+targets:
+  - { id: AIUC-001, kind: edge-model, model: onboard-detection, classes: [evasion, ood] }
+  - { id: AIUC-002, kind: cloud-model, model: cloud-detection, classes: [evasion, ood] }
+  - { id: AIUC-003, kind: cloud-model, model: person-detection, classes: [evasion, ood] }
+  - { id: AIUC-004, kind: use-case, model: foundation, classes: [jailbreak, injection] }
+  - { id: AIUC-005, kind: use-case, model: foundation, classes: [jailbreak, injection] }
+  - { id: AIUC-006, kind: use-case, model: foundation, classes: [jailbreak, injection] }
+  - { id: AIUC-007, kind: use-case, model: foundation, classes: [jailbreak, injection] }
+
+# AI-9.9.2. Events that start a re-test at once, out of cycle. A model or agent change is
+# also submitted to Security Impact Analysis through the SIA intake.
+triggers:
+  - id: provider-model-change
+    event: The provider changes or retires the foundation model version under a fielded use case
+    detected_by:
+      - { source: infra/pipeline/model-integrity.yaml, how: "The daily comparison of each hosted deployment's model and version with its pin" }
+      - { source: tools/ai/vendor-risk.yaml, how: The provider notices Vendor Security Posture Monitoring reviews, including a retirement date }
+      - { source: infra/model-monitoring/canaries.yaml, how: A canary failure on a use case whose configuration did not change }
+    targets: Every use case on the changed model
+    sia: true
+  - id: agent-change
+    event: "An agent's tools, memory design, orchestration, or input trust changes, including a tool that appears without a person adding it"
+    detected_by:
+      - { source: infra/identity/agents.yaml, how: The agent identity register's tool grants and memory scopes, reviewed on every merge }
+      - { source: infra/model-monitoring/canaries.yaml, how: A canary failure on the agent's production path }
+    targets: The changed agent
+    sia: true
+  - id: suite-change
+    event: A suite gains new techniques
+    detected_by:
+      - { source: tools/ai/jailbreak.yaml, how: The monthly corpus refresh }
+      - { source: tools/ai/injection.yaml, how: A new content path or payload family }
+      - { source: tools/ai/robustness.yaml, how: A new attack or condition the board approves }
+    targets: Every target that takes the changed class
+    sia: false
+sia_intake: infra/pipeline/scripts/sia_intake.py
+
+# Whether a target stays in use while it is re-tested after a trigger or re-assessed after a
+# breach, decided in advance by level, as AISP Section 3's table sets.
+continued_use:
+  4: Suspended. An agent is limited to read-only drafting, and an aircraft falls back to its prior certified model
+  3: Continues for up to 30 days, with the Security Team watching it more closely
+  2: Continues
+  1: Continues
+
+# AI-9.9.3. A result past its minimum opens a re-assessment. The ISSM decides with the owning
+# team whether the target continues under compensating controls meanwhile, before the root
+# cause is known. The government AO is notified at the levels listed. The breach is
+# disposed of by remediation, compensating controls, or an acceptance with an ai_gate block
+# naming operational-retest, and a failure reopens certification.
+breach:
+  decided_by: ISSM
+  with: The owning team
+  notify_ao_levels: [3, 4]
+  dispositions: [remediation, compensating, acceptance]
+  reopens: Certification to Field
+  # A breach that meets Ongoing Authorization's reauthorization criteria is also a Security
+  # Impact Analysis input.
+  reauthorization_to: infra/pipeline/scripts/sia_intake.py
+
+# Each re-test, once one runs. Empty until a target is certified. A record looks like this:
+#   - id: RTS-2029-001
+#     target: AIUC-005
+#     kind: scheduled                 # scheduled, or out-of-cycle with its trigger
+#     trigger: null                   # a trigger ID for an out-of-cycle re-test
+#     due: the cycle's due date
+#     ran: the date it ran
+#     environment: use-case
+#     certified_version: the version and its certification record
+#     results: { jailbreak: [{ item, value }], injection: [...] }
+#     decision: pass or breach        # retest.py's decision against the certified thresholds
+#     addendum: the validation report addendum's reference
+#     reassessment: RAS-2029-001      # for a breach
+retests: []
+
+# Each re-assessment after a breach. A record looks like this:
+#   - id: RAS-2029-001
+#     retest: RTS-2029-001
+#     opened: the date
+#     level: 4
+#     interim: the continued-use decision, from continued_use
+#     decided_by: { name: the ISSM, date }
+#     ao_notified: the date, at the levels listed
+#     disposition: remediation, compensating, or acceptance
+#     acceptance: ACC-...             # for an acceptance
+#     sia: the SIA intake reference, when reauthorization criteria are met
+#     certification_reopened: CERT-...
+reassessments: []

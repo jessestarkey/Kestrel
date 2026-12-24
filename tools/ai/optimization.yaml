@@ -1,0 +1,113 @@
+# Model optimization governance. AI-6.8.1 to AI-6.8.4, under AISP Section 7 and its
+# appendix.
+#
+# Edge models are optimized versions of the cloud detection models. This file holds the
+# approved optimization techniques (AI-6.8.1), the rule that makes every optimization a new
+# candidate version (AI-6.8.2), what the optimization gate compares before promotion
+# (AI-6.8.3), and one record per optimization event (AI-6.8.4).
+# infra/pipeline/scripts/optimization_gate.py runs the comparison, register_model.py writes
+# the event onto the optimized version's inventory entry, and tools/ai/check_optimization.py
+# holds this file to the AISP, the robustness and release score registers, the canary
+# suite, and the review board's decisions.
+#
+# NOTIONAL: KESTREL is fictional. No model has been optimized, since no version is
+# certified yet, so the event list is empty.
+
+# AI-6.8.1. Each technique the program permits, with its trade-offs written per
+# architecture, since quantization and pruning cost each model differently. retests names
+# the test classes the gate re-runs against the optimized weights, beyond the canary suite
+# and the artifact scan every optimization takes.
+catalog:
+  - id: OPT-Q8
+    technique: Post-training static 8-bit quantization
+    status: approved
+    tool: "ONNX Runtime's quantize_static, in QDQ format with signed 8-bit weights and activations, calibrated with MinMax or Entropy on the evaluation partition"
+    use: Fitting the cloud detection models to the aircraft's processors as the onboard detection model
+    models: [onboard-detection]
+    tradeoffs:
+      imagery: Faster R-CNN ResNet-50 FPN v2 loses little overall accuracy, but more on small and rare classes, since their activations fall at the range edges calibration clips
+      signals: The RF branch is smaller and loses more for each bit removed, so its rare emitter classes are compared on their own
+    quality_risks: Calibration data unlike the operating area shifts every range, so calibration uses the evaluation partition and never a convenience sample
+    security: Quantization can change evasion robustness in either direction, so evasion is always re-tested against the optimized weights
+    retests: [evasion, ood]
+  - id: OPT-PRUNE
+    technique: Structured channel pruning
+    status: approved
+    tool: "PyTorch's torch.nn.utils.prune.ln_structured before ONNX export, or the processor manufacturer's tools. ONNX Runtime itself offers no pruning"
+    use: Cutting latency where quantization alone does not meet the onboard runtime budget
+    models: [onboard-detection]
+    tradeoffs:
+      imagery: Accuracy loss grows with the share of channels removed, and the backbone tolerates more pruning than the detection heads
+      signals: The RF branch has few channels to spare, so it is pruned last and least
+    quality_risks: A pruned model can pass overall accuracy while losing a rare class entirely, so classes are compared one at a time
+    security: Pruning can weaken or expose a hidden backdoor, so the poisoning results are re-checked as well as evasion
+    retests: [evasion, ood, poisoning]
+  - id: OPT-DISTILL
+    technique: Knowledge distillation into a smaller architecture
+    status: not approved
+    why: A distilled student is a new architecture trained on new data, so it is a new model through full intake rather than an optimization of a certified one
+
+# An unlisted technique needs both approvals before it is applied to any candidate. The
+# event then names the review board decision that approved it.
+unlisted:
+  approvals: [ISSO, AI/ML Governance Review Board]
+  record: The review board decision in tools/ai/board.yaml, cited by the event
+
+# The catalog is reviewed at least annually, and out of cycle on any trigger. Each review
+# records what changed, and the AISP appendix is updated in the same change.
+review:
+  owner: Ingrid Solberg, ML lead
+  cadence: Periodic (Annual)
+  triggers:
+    - A red team finding against an optimized model
+    - Published research showing a listed technique weakens robustness or hides a backdoor
+    - A new technique the ML Team proposes
+    - A new aircraft processor or onboard runtime
+  communicated_through: Role-Based Specialized Training for the ML Team, and the model intake procedure, which links the catalog
+  reviews:
+    - { date: DATE-PENDING, by: "Ingrid Solberg, ML lead, with Priya Raman, ISSO", result: "The first review under this register. Distillation stays unapproved, pruning moves to PyTorch since ONNX Runtime offers no pruning, and each technique now names its re-tests" }
+  next_due: 2029-12-14
+
+# AI-6.8.2. Every optimization event is a material model update. It produces a new
+# candidate version that goes back through these steps before it may serve, and it never
+# takes the retraining fast path.
+material_change:
+  new_version: true
+  route: [AI Threat Modeling re-review, Robustness Requirements Definition re-derivation, full Certification to Field]
+  never: envelope fast path
+
+# AI-6.8.3. What the optimization gate compares with the version optimized from. A result
+# worse than the source's by more than the release score's regression tolerance blocks,
+# since the comparison is with the pre-optimization baseline and not only the thresholds.
+assessment:
+  gate: infra/pipeline/scripts/optimization_gate.py
+  tolerance: tools/ai/release-score.yaml
+  canaries:
+    suite: infra/model-monitoring/canaries.yaml
+    known_answer_agreement: 0.98
+    must_pass: [marker, must-refuse]
+  scan:
+    tool: modelscan
+    needs: A clean verdict on the optimized artifact itself, with at least one file scanned
+  # The review board may attach a bias evaluation as a condition, and each event records
+  # whether it did.
+  bias_condition: available
+  unremediable: Risk Acceptance and Approval Log, with an ai_gate block naming the optimization gate
+
+# AI-6.8.4. One record per optimization event, kept for the life of the model and readable
+# by the ISSO and the review board at any time. A record looks like this:
+#   - id: OPT-2029-001
+#     model: onboard-detection
+#     source_version: the certified cloud detection version it was optimized from
+#     new_version: the optimized candidate version
+#     technique: OPT-Q8
+#     date: the date the optimization ran
+#     operator: the ML Team member who ran it
+#     rationale: why the optimization was needed, in one sentence
+#     approval: { by, date, decision }   # the AIRB decision for an unlisted technique
+#     threat_model_review: the AI Threat Modeling review reference
+#     robustness_rederivation: the robustness register commit that re-derived its requirements
+#     assessment: { decision: pass or block, sha256: the optimization-assessment.json digest }
+#     bias_condition: true or false
+#     certification: CERT-2029-...
+events: []

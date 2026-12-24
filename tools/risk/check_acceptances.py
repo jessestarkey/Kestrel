@@ -18,6 +18,11 @@ The rules, from the RK-1.4 design and the Risk Acceptance Process wiki page:
   (8) Its source finding exists. A threat model finding is marked accepted, citing this
       entry and its expiration, exactly while the entry is granted, and no threat model
       finding is marked accepted without a granted entry behind it.
+  (9) AI-6.4.1. An acceptance an AI gate needs carries an ai_gate block naming a known
+      gate, the model version or configuration, the use cases, the certification record
+      where the gate has one, and the finding, which is its source's reference rather than
+      a restatement. It touches CCSD row 8 or 10, so the ladder's flight safety column
+      decides it, and at AL 4 only the AO grants it.
 
 Run from the repository root: python tools/risk/check_acceptances.py [path-to-register [threat-models-dir]]
 """
@@ -197,6 +202,25 @@ for e in entries:
                 errors.append(f'{where}: its threat model finding must be accepted, cite {where}, and state "Expiration: {end}"')
         elif t.get('status') == 'accepted' and t.get('ticket') == where:
             errors.append(f'{where}: is {e["status"]}, but its threat model finding is still marked accepted')
+
+    # (9) AI gate acceptances.
+    g = e.get('ai_gate')
+    if g is not None:
+        if g.get('gate') not in A.AI_GATES:
+            errors.append(f'{where}: names AI gate {g.get("gate")}, which is not one of {sorted(A.AI_GATES)}')
+        if not g.get('model_version') or not g.get('use_cases'):
+            errors.append(f'{where}: an AI gate acceptance names the model version or configuration and its use cases')
+        unknown = set(g.get('use_cases') or []) - set(A.ai_levels())
+        if unknown:
+            errors.append(f'{where}: names use cases the robustness register does not hold: {sorted(unknown)}')
+        if g.get('gate') in A.CERTIFIED_GATES and not re.fullmatch(r'CERT-\d{4}-\d{3}', str(g.get('certification'))):
+            errors.append(f'{where}: a gate acceptance at certification names its CERT record')
+        if g.get('finding') != src.get('ref'):
+            errors.append(f'{where}: the AI gate finding must be the source reference, not a restatement')
+        if not set(e['ccsd_rows']) & {8, 10}:
+            errors.append(f'{where}: an AI gate acceptance touches CCSD row 8 or 10')
+        if e['status'] == 'granted' and e.get('granted_by') != A.route(e['rating'], e['ccsd_rows'], g.get('use_cases'), appetite):
+            errors.append(f'{where}: an AI gate acceptance rated {e["rating"]} at AL {A.level(g.get("use_cases"))} is the {A.route(e["rating"], e["ccsd_rows"], g.get("use_cases"), appetite)}\'s to grant')
 
 granted = {e['id']: e for e in entries if e.get('status') == 'granted' and e.get('id')}
 for (rel, k), t in sorted(tracked.items()):

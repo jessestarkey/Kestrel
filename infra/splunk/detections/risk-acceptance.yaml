@@ -1,0 +1,39 @@
+# The risk acceptance log's audit trail. AI-6.4.2, under AISP Section 7 and
+# tools/risk/acceptance_events.py.
+#
+# The risk-acceptance-events job writes one kestrel:app record of the risk-acceptance class
+# for each change to the register. The ISSM reads these findings in the weekly review,
+# since each one is a decision record, not an attack.
+detections:
+  - name: Risk acceptance extended a second time without the AO
+    description: An acceptance received a second or later extension from someone other than the government AO. The Risk Acceptance Process sends every second extension to the AO, so the ISSM confirms the decision record and reopens the finding if the AO did not decide it. AI-6.4.2.
+    search: >-
+      index=app sourcetype="kestrel:app" class=risk-acceptance action=extended earliest=-400d
+      | sort 0 _time
+      | streamstats count AS extension BY object
+      | where extension >= 2 AND initiator!="AO"
+      | stats latest(_time) AS extended_at latest(initiator) AS by latest(reason) AS reason max(extension) AS extensions BY object
+    severity: medium
+    security_domain: audit
+    schedule: "0 6 * * *"
+    earliest: -400d
+    suppress_fields: [object]
+    drilldown:
+      name: The acceptance's events
+      search: index=app sourcetype="kestrel:app" class=risk-acceptance object="$object$" earliest=-400d
+
+  - name: Risk acceptance changed with no new decision
+    description: A granted acceptance's risk, rating, compensating measures, rows, or expiry changed with no review, extension, or grant recorded the same day. A changed acceptance is a new decision, so the ISSM has the entitled authority decide it again or reverts the change. AI-6.4.2.
+    search: >-
+      index=app sourcetype="kestrel:app" class=risk-acceptance action IN ("modified", "reviewed", "extended", "granted")
+      | eval day=strftime(_time, "%Y-%m-%d")
+      | stats values(action) AS actions values(reason) AS changes BY object day
+      | where mvcount(actions)=1 AND actions="modified"
+    severity: medium
+    security_domain: audit
+    schedule: "0 6 * * *"
+    earliest: -2d
+    suppress_fields: [object]
+    drilldown:
+      name: The acceptance's events
+      search: index=app sourcetype="kestrel:app" class=risk-acceptance object="$object$" earliest=-400d

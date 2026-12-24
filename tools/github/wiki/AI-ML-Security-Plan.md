@@ -203,7 +203,7 @@ The criteria are set before candidates are on the table, since criteria written 
 
 ## 3. Robustness Requirements and Cyber T&E Methodology
 
-*Traces to AI-1.6.1, AI-1.6.2, AI-5.1.1, AI-5.1.2, AI-5.2.1, AI-5.2.2, AI-5.3.1, AI-5.3.2, AI-5.5.1, AI-5.5.2, AI-5.6.1, AI-5.6.2, AI-5.7.1, AI-5.7.2, AI-5.8.1, AI-5.8.2, AI-6.2.1, AI-6.2.2, AI-6.5.3, AI-9.9.1, and AI-9.9.3.*
+*Traces to AI-1.6.1, AI-1.6.2, AI-5.1.1, AI-5.1.2, AI-5.2.1, AI-5.2.2, AI-5.3.1, AI-5.3.2, AI-5.5.1, AI-5.5.2, AI-5.6.1, AI-5.6.2, AI-5.7.1, AI-5.7.2, AI-5.8.1, AI-5.8.2, AI-6.2.1, AI-6.2.2, AI-6.5.3, and AI-9.9.1 to AI-9.9.3.*
 
 > This section is the program-wide method. Each use case applies it in its own AI Cyber T&E Plan and Report, which records its assurance level, test classes, datasets, and results. The PMO ISSE directs AI Cyber T&E and wrote this section. Teresa Quinlan, the government AI test lead, backs the PMO ISSE, so certification does not rest on one person.
 
@@ -307,11 +307,15 @@ AL 1's minimums are the floor for characterizing a model with no use case yet. E
 - **Model check.** Every training run or update runs the full suite for its classes. No metric may be worse than the previous certified version by more than 2 points (`AI-6.5.3`).
 - **Deployment check.** The deployed configuration is tested before it is first fielded. It is tested again before any change to its model version, system prompt, guardrails, retrieval sources, or tool authorizations.
 
-**Operational re-testing, from Phase 3.** Every fielded model and use case is re-tested each quarter against current techniques (`AI-9.9.1`). The mission-planning agent is re-tested each month. These events trigger a re-test out of cycle:
+**Operational re-testing, from Phase 3.** *Traces to AI-9.9.1.* Every fielded model and use case is re-tested each quarter against current techniques, under the [re-testing register](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/retesting.yaml). Prompt attacks change fastest, so the jailbreak and injection classes run monthly at AL 4, which makes the mission-planning agent monthly. Evasion and out-of-distribution suites run each quarter at every level. Poisoning and privacy attacks wait for each retraining, since the fielded weights do not change between retrainings. A target's first re-test falls one cadence after its certification, and the [re-test tool](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/retest.py) computes every due date. Each result is decided against the thresholds the target was certified on, and is appended as a dated addendum to its AI Cyber T&E Plan and Report. No target is certified yet, so no re-test is due.
 
-- The provider changes or retires the foundation model version under a use case
-- An agent's tools, memory, or input trust change
-- A test suite gains new techniques
+**Out-of-cycle re-testing.** *Traces to AI-9.9.2.* These events trigger a re-test at once, and the register names where each is detected:
+
+- The provider changes or retires the foundation model version under a use case, seen in the daily pin comparison, the provider's notices, or a canary failure on an unchanged configuration
+- An agent's tools, memory, orchestration, or input trust change, including a tool that appears without a person adding it
+- A test suite gains new techniques, such as the monthly jailbreak corpus refresh
+
+A model or agent change also goes to Security Impact Analysis through the SIA intake. Whether a target stays in use during the re-test is decided in advance by level, in the table below.
 
 Onboard models cannot be scanned on an aircraft, so they are tested on a spare aircraft or the simulator, from the certified artifact. The foundation model is tested through the ML Dev/Test deployment, which pins the same version. Test traffic runs under a dedicated test identity that tags each request. The Security Team is told before each run, so abuse monitoring (`AI-9.4`) can tell it from an attack.
 
@@ -325,7 +329,7 @@ Onboard models cannot be scanned on an aircraft, so they are tested on a spare a
 
 **Card sign-off.** *Traces to AI-6.2.2.* The PMO ISSE accepts or rejects each card, and the decision is bound to the version by the card's digest in the [model card register](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/model-cards.yaml). The registration job refuses a first-party version until an accepted card with that digest exists, so a card edited afterward is reviewed again. Each caveat on an acceptance becomes a condition on the version's inventory entry. An accepted card that has not reached every environment its version serves within 14 days is flagged.
 
-**Use during re-assessment (`AI-9.9.3`).** After an operational failure or a provider model change, what happens depends on the level.
+**Use during re-assessment (`AI-9.9.3`).** A result past its minimum opens a re-assessment. The ISSM decides with the owning team whether the target continues under compensating controls meanwhile, before the root cause is known, and the government AO is notified at AL 3 and AL 4. The breach is then disposed of by remediation, compensating controls, or an acceptance in the Risk Acceptance and Approval Log, and the failure reopens certification. A breach that meets Ongoing Authorization's reauthorization criteria is also a Security Impact Analysis input. After an operational failure or a provider model change, what happens meanwhile depends on the level.
 
 | Level | While it is re-assessed |
 |---|---|
@@ -539,28 +543,48 @@ Four further rules are held by mechanisms outside the plan. First, training reac
 
 ## 7. Deployment Risk and Optimization Governance
 
-*Traces to AI-6.1.1, AI-6.1.2, AI-6.3.1, AI-6.3.2, AI-6.5.1, AI-6.6.1, AI-6.6.2, and AI-8.14.1 to AI-8.14.3. The approved optimization techniques (AI-6.8.1) are in the appendix.*
+*Traces to AI-6.1.1, AI-6.1.2, AI-6.3.1, AI-6.3.2, AI-6.4.1, AI-6.4.2, AI-6.5.1 to AI-6.5.3, AI-6.6.1, AI-6.6.2, AI-6.8.2 to AI-6.8.4, and AI-8.14.1 to AI-8.14.3. The approved optimization techniques (AI-6.8.1) are in the appendix.*
 
-**Conditions that block outright.** A candidate model version cannot be certified while any of these hold.
+**Conditions that block outright.** *Traces to AI-6.5.2.* A candidate model version cannot be promoted while any of these hold, whatever its score. Only the first takes an acceptance, and at AL 4 only the government AO's.
 
 - A test class below its minimum at the use case's level, unaccepted under Section 3
 - A test class with no result, since missing coverage counts as a failure
-- An open red team finding rated High or Critical
+- A physical attack past its minimum on a model serving a Mission Critical use case
+- A successful injection that called a tool, on a use case that proposes or takes actions
+- A privacy attack that recovered a training record
+- An artifact outside the model registry, or one whose signature did not verify
+- An open red team finding rated High or Critical, with no granted acceptance at the sign-off
 - A model card with vague limits or a missing known failure mode
+- An edge model, an optimized artifact, or a change outside the card's envelope claiming the retraining fast path
+- A class recorded as not applicable with no rationale the PMO ISSE signed
 
-**The score.** Every other gap adds points.
+**The score.** *Traces to AI-6.5.1.* Every other gap adds points, under the [release score register](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/release-score.yaml). The classes share no unit, so each result is first normalized to its gap between the target and the minimum. The gap is 0 at the target and 1 at the minimum, and a class counts its worst item, so one weak attack is never averaged away.
 
 | Gap | Points |
 |---|---|
-| A test class between its minimum and its target | 5, or 10 at AL 4 |
+| A test class between its minimum and its target | Up to 5, or up to 10 at AL 4, in proportion to its gap |
+| A class not applicable under a signed rationale, until a reported red team exercise attacks it | 1 for each use case |
 | An open red team finding rated Medium | 3 |
 | An open red team finding rated Low | 1 |
+| A known failure mode on the card that this version's own results confirm | 1 |
 
-A candidate scoring 10 or less proceeds on the pipeline's evidence. A candidate above 10 goes to the PMO ISSE, and any acceptance routes under Section 3's shortfall rules. The score extends the ASP's release gate for the code around the model.
+Each use case the candidate serves is scored at its own level. A use case scoring 10 or less proceeds on the pipeline's evidence. A use case above 10 goes to the PMO ISSE, and the candidate waits until a granted acceptance carries the referral under Section 3's shortfall rules. A not-applicable class scores differently from a passed one, since only the red team has tested it. The score extends the ASP's release gate for the code around the model.
+
+**The promotion gate.** *Traces to AI-6.5.2.* The [release score job](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/scripts/release_score.py) runs after the certification record and before registration. It scores the candidate, applies the blocking conditions, and writes the score, its inputs' digest, and the results into the certification record. The registration job refuses any candidate the score did not promote. Admission loads only a version the inventory registered, so a blocked candidate cannot reach the registry channel that serves traffic.
+
+**Regression against the replaced version.** *Traces to AI-6.5.3.* The gate compares each of the candidate's results with the same result for the version it replaces. A result worse by more than two points in its metric's unit blocks promotion, even when it still meets the level's thresholds. The tolerance absorbs run-to-run noise. The first certified version's results are the first baseline, and each promoted version's results become the next. A managed model's configuration is compared on any change to its model version, system prompt, guardrails, retrieval sources, or tool authorizations. A regression the PMO ISSE cannot fix goes to the Risk Acceptance and Approval Log, and its granted acceptance makes the candidate's results the new baseline.
+
+**Risk acceptance and approval log.** *Traces to AI-6.4.1.* Every acceptance a gate in this section needs is an entry in the [risk acceptance register](https://github.com/jessestarkey/Kestrel/blob/main/tools/risk/acceptances.yaml), which stands in for eMASS, routed under Risk Acceptance Process (`RK-1.4`). It carries an AI gate block naming the gate, the candidate's model version or configuration, the certification record, the finding by its reference, and the use cases. The entry references the gate finding rather than restating it. Every gate acceptance touches CCSD row 8 or 10, so the acceptance ladder sends anything above Very Low to the government AO, and the PMO ISSE decides only Very Low. At AL 4 every acceptance is the AO's. Each entry expires within a year, and a check fails one that breaks any of these rules.
+
+**Audit trail of the log.** *Traces to AI-6.4.2.* The [acceptance event tool](https://github.com/jessestarkey/Kestrel/blob/main/tools/risk/acceptance_events.py) turns every change to the register into audit records. A creation, a decision, a modification, a re-review, each extension, an expiry, and a closure each become one event. A pipeline job on every merge to the register sends them through the shared logging library to Splunk, as risk acceptance records. The merge request that changes the register also brings the [event ledger](https://github.com/jessestarkey/Kestrel/blob/main/tools/risk/acceptance-events.yaml) up to date, and a check fails when replaying the ledger does not reproduce the register's live state. Extensions are separate events, so an acceptance extended eleven times never looks like one granted for a year. The IL6 enclave's copy is reconciled on the program's transfer cadence.
 
 **Retraining.** A retrained model within its approved envelope passes on its score alone. The envelope is its architecture, data sources, and hyperparameter ranges, as its model card records. Anything outside the envelope takes full Certification to Field. Edge models always do. A model certified on prior and synthetic data is re-certified once live collection arrives after the ATO.
 
-**Optimization.** Each optimized edge model is certified as its own version and re-tested for accuracy and robustness. It never takes the envelope's fast path. Each optimization is recorded against the model in the registry.
+**Optimization.** *Traces to AI-6.8.2 to AI-6.8.4.* Each optimization event is a material model update that produces a new candidate version. The [optimization register](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/optimization.yaml) holds the approved techniques and one record per event. The optimized version goes back through AI Threat Modeling's re-review, a re-derivation of its robustness requirements, and full Certification to Field. It never takes the envelope's fast path, and the registration job refuses an optimized version promoted that way.
+
+Before the optimized version may be promoted, the [optimization gate](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/scripts/optimization_gate.py) compares it with the version it was optimized from. It re-runs the evasion suite against the optimized weights, re-runs the certified canary suite, and re-scans the artifact with ModelScan. Any result worse than the source version's beyond the regression tolerance blocks promotion, as does a changed canary answer or a scan that is not clean. Each technique also names the classes it re-checks, such as poisoning for pruning, since pruning can expose a hidden backdoor. A regression that cannot be remediated goes to the Risk Acceptance and Approval Log. The review board may attach a bias evaluation as a condition, and the record shows whether it did.
+
+Each event record names the technique, the date, the operator, the rationale, the assessment results, and the approval. The registration job writes the event's ID, technique, and source version onto the optimized version's inventory entry. The record is kept for the model's life, and the ISSO and the review board may read it at any time.
 
 **The certification record.** Every candidate that reaches Certification to Field gets one record in the [certification register](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/certification.yaml). A candidate is a first-party model version, or a language model use case's deployed configuration on a managed model. The record carries three reviews: the validation report, the red team findings, and the rollback rehearsal. The [certification gate](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/scripts/certification_gate.py) holds promotion until all three decisions exist, and the registration job needs it. No candidate has entered the gate yet.
 
@@ -653,14 +677,14 @@ A withheld response is replaced by its API's safe default, a 502 refusal with a 
 
 ## Appendix: Reference Catalogs
 
-**Approved Optimization Technique Catalog** *(AI-6.8.1, from Phase 3)*: Held in Confluence beside the component catalog.
+**Approved Optimization Technique Catalog** *(AI-6.8.1, from Phase 3)*: Held in the [optimization register](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/optimization.yaml), and published in Confluence beside the component catalog.
 
-| Technique | Use | Trade-offs and risks | Security implications |
-|---|---|---|---|
-| Post-training 8-bit quantization, with ONNX Runtime | Fitting cloud detection models to the aircraft's processors | Small accuracy loss, larger on rare classes | Can change evasion robustness, so evasion is always re-tested |
-| Structured pruning, with ONNX Runtime or the manufacturer's tools | Cutting latency where quantization is not enough | Accuracy loss grows with the share pruned | Can weaken or expose a hidden backdoor, so poisoning results are re-checked |
+| ID | Technique | Use | Trade-offs and risks | Security implications |
+|---|---|---|---|---|
+| OPT-Q8 | Post-training static 8-bit quantization, with ONNX Runtime | Fitting cloud detection models to the aircraft's processors | Small accuracy loss, larger on rare classes and on the RF branch | Can change evasion robustness, so evasion is always re-tested |
+| OPT-PRUNE | Structured channel pruning in PyTorch before export, or with the manufacturer's tools | Cutting latency where quantization is not enough | Accuracy loss grows with the share pruned, and faster on the smaller RF branch | Can weaken or expose a hidden backdoor, so poisoning results are re-checked |
 
-Distillation is not approved. An unlisted technique needs the ISSO's and the review board's approval before use. The ML Team reviews the catalog each year.
+Distillation is not approved. An unlisted technique needs the ISSO's and the review board's approval before use. The ML Team reviews the catalog at least each year, and again when the red team or published research reports a weakness in a listed technique. Changes reach the ML Team through Role-Based Specialized Training, and the model intake procedure links the catalog.
 
 ---
 

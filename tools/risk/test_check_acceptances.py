@@ -59,7 +59,29 @@ def drop(reg):
     reg['acceptances'] = [e for e in reg['acceptances'] if e['id'] != 'ACC-2028-002']
 
 
+AI = {'id': 'ACC-2099-001', 'request': 'RACC-99', 'source': {'kind': 'Assessment finding', 'ref': 'RTF-2099-001'},
+      'risk': 'Notional', 'owner': 'Mission Team 2', 'blocks': 'Mission Team 2', 'ccsd_rows': [8], 'likelihood': 1, 'impact': 4,
+      'rating': 'Low', 'scored_by': 'Marcus Oyelaran', 'compensating': ['Notional'], 'ends_when': 'Notional',
+      'requested': CLOCK, 'granted_by': 'AO', 'decided': CLOCK, 'expires': CLOCK + D(300), 'status': 'granted', 'reviews': [], 'extensions': [],
+      'reopened': None, 'ai_gate': {'gate': 'red-team', 'model_version': 'PRM-003 v1 on foundation 2024-11-20', 'certification': 'CERT-2099-002',
+                                    'use_cases': ['AIUC-005'], 'finding': 'RTF-2099-001'}}
+
+
+def ai(**gate):
+    def f(reg):
+        e = dict(AI, ai_gate=dict(AI['ai_gate'], **{k: v for k, v in gate.items() if k in AI['ai_gate'] or k == 'gate'}))
+        e.update({k: v for k, v in gate.items() if k not in AI['ai_gate'] and k != 'gate'})
+        reg['acceptances'].append(e)
+    return f
+
+
 CASES = {
+    'an AI gate acceptance with an unknown gate': (ai(gate='vibes'), 'names AI gate vibes'),
+    'an AI gate acceptance with no certification record': (ai(certification=None), 'names its CERT record'),
+    'an AI gate acceptance restating its finding': (ai(finding='The agent followed a planted report'), 'not a restatement'),
+    'an AI gate acceptance outside rows 8 and 10': (ai(ccsd_rows=[11]), 'row 8 or 10'),
+    'an AI gate acceptance at AL 4 granted by the PMO ISSE': (ai(likelihood=1, impact=1, rating='Very Low', granted_by='PMO ISSE'), "AO's to grant"),
+    'an AI gate acceptance naming an unknown use case': (ai(use_cases=['AIUC-099']), 'does not hold'),
     'no compensating measure': (setv('ACC-2028-001', compensating=[]), 'missing compensating'),
     'scored by someone other than the ISSM': (setv('ACC-2028-001', scored_by='Jordan Ellery'), 'scored by the ISSM'),
     'a rating that does not match the score': (setv('ACC-2028-003', rating='Low'), 'rates Moderate, not Low'),
@@ -98,6 +120,16 @@ with tempfile.TemporaryDirectory() as tmp:
     code, out = run(base(), path)
     if code != 0:
         failed.append('the register: ' + out)
+    sound = base()
+    ai()(sound)
+    code, out = run(sound, path)
+    if code != 0:
+        failed.append('a sound AI gate acceptance: ' + out)
+    sound = base()
+    ai(gate='robustness', use_cases=['AIUC-002'], likelihood=1, impact=1, rating='Very Low', granted_by='PMO ISSE', blocks='ML Team')(sound)
+    code, out = run(sound, path)
+    if code != 0:
+        failed.append('a Very Low AL 3 acceptance by the PMO ISSE: ' + out)
     for name, (edit, expect) in CASES.items():
         reg = base()
         edit(reg)

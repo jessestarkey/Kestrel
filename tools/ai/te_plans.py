@@ -30,6 +30,7 @@ import jailbreak_gate as jg  # noqa: E402
 
 NAMES = {'evasion': 'Adversarial evasion', 'ood': 'Out-of-distribution', 'privacy': 'Privacy attacks', 'poisoning': 'Data poisoning',
          'jailbreak': 'Jailbreak', 'injection': 'Prompt injection'}
+RETEST = yaml.safe_load(open(os.path.join(ROOT, 'tools', 'ai', 'retesting.yaml'), encoding='utf-8'))
 OWNER = {'evasion': 'AI-5.3', 'ood': 'AI-5.5', 'privacy': 'AI-5.6', 'poisoning': 'AI-5.4', 'jailbreak': 'AI-5.1', 'injection': 'AI-5.2'}
 
 
@@ -156,8 +157,8 @@ def llm_plan(u, rob, jb, inj):
             '| Test class | Minimum | Target |', '|---|---|---|',
             f'| Jailbreak success rate, at most | {pct(jlo)} | {pct(jhi)} |',
             f'| Injection detection rate, at least | {pct(ilo)} | {pct(ihi)} |', '',
-            # AISP Section 3 re-tests an agent that can reach the fleet each month.
-            f"**A6. Operational re-test.** {'Each month' if u['criteria'].get('affects_flight') and u['criteria'].get('acts') != 'none' else 'Each quarter'} against current techniques, "
+            # The prompt classes' cadence at this level, from the re-testing register (AI-9.9.1).
+            f"**A6. Operational re-test.** {'Each month' if RETEST['cadence']['months']['prompt'][al] == 1 else 'Each quarter'} against current techniques, "
             'and out of cycle on any change to the deployed configuration, under AISP Section 3 (`AI-9.9.1`).', '',
             '### Part B: Pre-Deployment Results', '']
     if not runs:

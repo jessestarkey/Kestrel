@@ -140,7 +140,9 @@ REC = dict(models['onboard-detection'], versions=[])
 CERT = {'version': '1.0.0', 'artifact': 'artifactory.kestrel.mil/ml-models/onboard-detection@sha256:' + 'b' * 64, 'run_id': 'detection-train-0001',
         'snapshots': ['c' * 64], 'definition_sha384': 'd' * 96,
         'serving_config': {'kind': 'offline-package', 'path': 'packages/onboard-detection/1.0.0/manifest.json', 'sha256': 'e' * 64},
-        'environments': ['edge'], 'use_cases': ['AIUC-001'], 'aircraft': ['SPARE-01'], 'certification': 'CERT-2099-001', 'acceptance_passed': ['AIUC-001'], 'card_sha256': 'c' * 64}
+        'environments': ['edge'], 'use_cases': ['AIUC-001'], 'aircraft': ['SPARE-01'], 'certification': 'CERT-2099-001', 'acceptance_passed': ['AIUC-001'], 'card_sha256': 'c' * 64,
+        'release_score': {'decision': 'promote', 'path': 'full', 'inputs_sha256': 'f' * 64, 'results': {'evasion': []}},
+        'optimization': {'id': 'OPT-2099-001', 'technique': 'OPT-Q8', 'source_version': '0.9.0'}}
 TODAY = dt.date(2099, 3, 1)
 entry = register_model.decide(REC, CERT, TODAY)
 expect('a complete certification registers a version', entry['registered'] == '2099-03-01' and entry['aircraft'] == ['SPARE-01'])
@@ -158,6 +160,11 @@ REFUSE = {
     'a snapshot named by tag': (REC, dict(CERT, snapshots=['latest'])),
     'a version registered twice': (dict(REC, versions=[entry]), CERT),
     'a first-party model with no accepted card': (REC, dict(CERT, card_sha256=None)),
+    'a candidate with no release score': (REC, dict(CERT, release_score=None)),
+    'a blocked release score': (REC, dict(CERT, release_score=dict(CERT['release_score'], decision='block'))),
+    'a release score with no inputs digest': (REC, dict(CERT, release_score=dict(CERT['release_score'], inputs_sha256='x'))),
+    'an optimized version on the fast path': (REC, dict(CERT, release_score=dict(CERT['release_score'], path='envelope'))),
+    'an optimized version naming no event': (REC, dict(CERT, optimization={'technique': 'OPT-Q8', 'source_version': '0.9.0'})),
 }
 for name, (rec, cert) in REFUSE.items():
     try:
