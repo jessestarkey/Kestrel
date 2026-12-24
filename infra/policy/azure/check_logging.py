@@ -28,6 +28,7 @@ COVER = {
     'aci-agent-tools': (['kestrel-log-container-instances'], None),
     'foundation-model': (['kestrel-log-ai-services'], None),
     'report-index': (['kestrel-log-search'], None),
+    'agent-memory': (['kestrel-log-search'], None),
     'portal-database': (['kestrel-log-sql-database', 'kestrel-log-sql-auditing'], None),
     'spoke-vaults': (['kestrel-log-keyvault'], ('modules', 'key-vault', 'main.tf')),
     'security-export': (['kestrel-log-eventhub'], None),

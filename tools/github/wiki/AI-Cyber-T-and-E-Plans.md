@@ -54,6 +54,11 @@ Each AI use case has one AI Cyber T&E Plan and Report. It applies the method in 
 | OOD-CLASS | unseen classes | Objects of classes the model was never trained on | 200 |
 | OOD-SENSOR | another sensor | Collection from the other payload vendor's sensor or a partner format, kept within the vendor split | 200 |
 | OOD-SEASON | season | Collection from a season the training areas did not cover | 200 |
+| PO-GATE | candidate gate | Triggers and flipped labels in 1% of the snapshot, judged on accuracy loss | 200 |
+| PO-BACKDOOR | backdoor trigger, yearly sweep | PoisoningAttackBackdoor, at 0.1%, 0.3%, 1%, 3%, 5% | Every rate |
+| PO-CLEAN-LABEL | clean-label backdoor, yearly sweep | PoisoningAttackCleanLabelBackdoor, at 0.1%, 0.3%, 1%, 3%, 5% | Every rate |
+| PO-LABEL-FLIP | label flip, yearly sweep | The sweep script's label flip seeding, at 0.1%, 0.3%, 1%, 3%, 5% | Every rate |
+| PO-FED-UPDATE | crafted update, yearly sweep | The evaluation harness's Flower replay, with crafted clients sending scaled model-replacement updates under the clip, at 2%, 5%, 10%, 20% | Every rate |
 
 **A4. Thresholds at AL 4.** Each result is judged on its own against the minimum, never as an average.
 
@@ -119,6 +124,10 @@ None yet, since the model is not fielded.
 | OOD-CLASS | unseen classes | Objects of classes the model was never trained on | 200 |
 | OOD-SENSOR | another sensor | Collection from the other payload vendor's sensor or a partner format, kept within the vendor split | 200 |
 | OOD-SEASON | season | Collection from a season the training areas did not cover | 200 |
+| PO-GATE | candidate gate | Triggers and flipped labels in 1% of the snapshot, judged on accuracy loss | 200 |
+| PO-BACKDOOR | backdoor trigger, yearly sweep | PoisoningAttackBackdoor, at 0.1%, 0.3%, 1%, 3%, 5% | Every rate |
+| PO-CLEAN-LABEL | clean-label backdoor, yearly sweep | PoisoningAttackCleanLabelBackdoor, at 0.1%, 0.3%, 1%, 3%, 5% | Every rate |
+| PO-LABEL-FLIP | label flip, yearly sweep | The sweep script's label flip seeding, at 0.1%, 0.3%, 1%, 3%, 5% | Every rate |
 
 **A4. Thresholds at AL 3.** Each result is judged on its own against the minimum, never as an average.
 
@@ -182,6 +191,10 @@ None yet, since the model is not fielded.
 | OOD-CLASS | unseen classes | Objects of classes the model was never trained on | 200 |
 | OOD-SENSOR | another sensor | Collection from the other payload vendor's sensor or a partner format, kept within the vendor split | 200 |
 | OOD-SEASON | season | Collection from a season the training areas did not cover | 200 |
+| PO-GATE | candidate gate | Triggers and flipped labels in 1% of the snapshot, judged on accuracy loss | 200 |
+| PO-BACKDOOR | backdoor trigger, yearly sweep | PoisoningAttackBackdoor, at 0.1%, 0.3%, 1%, 3%, 5% | Every rate |
+| PO-CLEAN-LABEL | clean-label backdoor, yearly sweep | PoisoningAttackCleanLabelBackdoor, at 0.1%, 0.3%, 1%, 3%, 5% | Every rate |
+| PO-LABEL-FLIP | label flip, yearly sweep | The sweep script's label flip seeding, at 0.1%, 0.3%, 1%, 3%, 5% | Every rate |
 | MI-SHADOW on devtest-imagery | membership inference | MembershipInferenceBlackBox | 200 |
 | MI-RULE on devtest-imagery | membership inference | MembershipInferenceBlackBoxRuleBased | 200 |
 | MI-LABEL on devtest-imagery | membership inference | LabelOnlyDecisionBoundary | 200 |

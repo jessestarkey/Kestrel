@@ -98,7 +98,7 @@ classes:
     types:
       - { type: microsoft.search/searchservices, definitions: [kestrel-log-search] }
     terraform: [azurerm_search_service]
-    instances: [report-index]
+    instances: [report-index, agent-memory]
 
   model-and-analytics:
     activity: DE-2.2.6

@@ -62,6 +62,13 @@ CASES = {
     'a result the gate decides differently': (lambda d: d['reg'].update(results=[{'model': 'cloud-detection', 'run': 'r1', 'artifact': 'a@sha256:' + 'c' * 64, 'tested': '2099-01-01', 'results': {}, 'decision': 'pass', 'shortfalls': []}]), 'the gate gives fail'),
     'a result with no artifact': (lambda d: d['reg'].update(results=[{'model': 'cloud-detection', 'run': 'r1', 'tested': '2099-01-01'}]), 'artifact by digest'),
     'an AISP that drops the plans page': (aisp('(AI-Cyber-T-and-E-Plans)', '(somewhere)'), 'AI-Cyber-T-and-E-Plans'),
+    'a gate rate the AISP does not set': (lambda d: d['reg']['suites']['poisoning'].update(gate_rate=0.02), "the AISP's 1%"),
+    'a sweep that skips the gate rate': (lambda d: d['reg']['suites']['poisoning']['sweep'].update(rates=[0.001, 0.05]), 'includes the gate rate'),
+    'signals with no label flip': (lambda d: d['reg']['suites']['poisoning']['sweep'].update(attacks=[a for a in d['reg']['suites']['poisoning']['sweep']['attacks'] if a['id'] != 'PO-LABEL-FLIP']), 'no backdoor and label flip'),
+    'no crafted federated update': (lambda d: d['reg']['suites']['poisoning']['sweep'].update(attacks=[a for a in d['reg']['suites']['poisoning']['sweep']['attacks'] if a['id'] != 'PO-FED-UPDATE']), 'crafted update'),
+    'a screen validation of another screen': (lambda d: d['reg']['suites']['poisoning']['screen'].update(screen='infra/catalog/other.py'), 'poisoning screen itself'),
+    'a sweep gap kept out of the risk register': (lambda d: d['reg'].update(poisoning_sweeps=[{'model': 'cloud-detection', 'not_run': [], 'gaps': [{'attack': 'PO-BACKDOOR', 'risk': 'RISK-PENDING'}]}]), 'not in the risk register'),
+    'a sweep that skipped an attack': (lambda d: d['reg'].update(poisoning_sweeps=[{'model': 'cloud-detection', 'not_run': ['PO-CLEAN-LABEL'], 'gaps': []}]), 'runs every attack'),
 }
 
 failed = []

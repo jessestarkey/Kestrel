@@ -89,6 +89,14 @@ def plan(u, reg, inv, privacy):
         for c in s['ood']['conditions']:
             if set(c['modalities']) & set(mods):
                 out.append(f"| {c['id']} | {c['context']} | {c['source']} | {size('ood')} |")
+    if 'poisoning' in applies:
+        po = s['poisoning']
+        out.append(f"| PO-GATE | candidate gate | Triggers and flipped labels in {pct(po['gate_rate'])} of the snapshot, judged on accuracy loss | {size('poisoning')} |")
+        for a in po['sweep']['attacks']:
+            if set(a.get('modalities') or []) & set(mods) or model in reg.get(a.get('applies'), []):
+                rates = po['sweep']['federated_rates'] if a.get('applies') == 'federated' else po['sweep']['rates']
+                method = a['art'] if a['art'] != 'none' else a['harness']
+                out.append(f"| {a['id']} | {a['kind']}, yearly sweep | {method}, at {', '.join(pct(r) for r in rates)} | Every rate |")
     if 'privacy' in applies:
         for cat in gate.privacy_categories(privacy, inv, model):
             for t in s['privacy']['membership']['techniques']:

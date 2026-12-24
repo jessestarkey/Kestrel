@@ -1,0 +1,58 @@
+# Model watermarking for provenance and theft attribution, and the release register.
+# AI-8.11.2, under AISP Section 7.
+#
+# Every model version that leaves KESTREL's own serving carries a mark tied to the
+# recipient it was issued to, so a copy recovered from a captured aircraft, a partner, or
+# a subcontractor can be traced to that release. The mark is embedded before Certification
+# to Field, so the certified artifact is the marked one. watermark.py derives each mark,
+# issues the release entry, and attributes a recovered copy. check_watermarks.py holds
+# this file to the certification register, the model inventory, and the AISP.
+#
+# NOTIONAL: KESTREL is fictional. The trigger counts and thresholds are the program's
+# starting values, which the first durability tests tune.
+
+activity: AI-8.11.2
+# The models a mark applies to. Every model with an edge deployment is marked, since its
+# artifact rests on aircraft that can be lost. A model issued to a partner, subcontractor,
+# or uncontrolled device joins this list before its first release.
+models: [onboard-detection]
+# Who a release may be issued to. The fleet is one recipient, since a recovered copy from
+# any aircraft traces to the version, and the loss itself names the aircraft. Each partner
+# or subcontractor release is its own recipient, added here when the review board approves it.
+recipients:
+  - { id: kestrel-fleet, what: Every KESTREL aircraft and spare, loaded during maintenance, approved_by: AIRB-2027-006 }
+
+# How the mark is made. A weight-space mark in the low bits of the weights does not survive
+# the 8-bit quantization every edge model goes through, so KESTREL uses an output-space
+# trigger set: a keyed set of inputs, each trained to a chosen label during the final
+# fine-tuning pass, which an unmarked model labels at chance.
+method:
+  kind: output-space trigger set
+  embedded: During the final fine-tuning pass of each edge version, before Certification to Field
+  # Each recipient's triggers come from an HMAC of the version and recipient under this
+  # key, so nobody without the key can enumerate or strip them.
+  key: kv-kestrel-ml-devtest/watermark-key, read only by the release runner's identity
+  triggers_per_recipient: 100
+  # A recovered copy is attributed when at least this share of one recipient's triggers
+  # answer with their target labels, every other recipient's stay at or below the
+  # ceiling, and chance could not explain the match.
+  attribute_at: 0.8
+  others_at_most: 0.2
+  max_p_value: 1.0e-6
+  # The mark must cost the clean model almost nothing.
+  max_clean_accuracy_loss_points: 0.5
+# The changes a thief could make, which each version's mark must survive at attribute_at.
+durability:
+  - { id: WM-QUANT, change: "8-bit post-training quantization with ONNX Runtime, the approved edge technique" }
+  - { id: WM-FINETUNE, change: "Fine-tuning on a tenth of the training data for five epochs" }
+  - { id: WM-DISTILL, change: "Distillation into a student of the same architecture from the model's own outputs" }
+  - { id: WM-PRUNE, change: "Structured pruning of 30 percent of channels" }
+not_applicable:
+  - { id: WM-PARAPHRASE, why: "KESTREL releases no generative model, so no output can be paraphrased to strip a text mark" }
+# The verification procedure, run by the ML Team lead with the Security Team when a copy is
+# recovered, and on every version before certification.
+extraction: Query the recovered copy with every recipient's trigger set for its version in the evaluation environment, then run watermark.py attribute on the results, and hand an attribution to the IRP as evidence
+# Each issued release, once one is. An entry names the model, version, artifact digest,
+# recipient, mark ID, the durability results, the clean accuracy loss, and the date
+# issued. None is issued, since no edge model has been certified.
+releases: []

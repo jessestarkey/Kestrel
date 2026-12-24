@@ -166,6 +166,7 @@ technical_assets:
     communication_links: {}
 
   # component: Coding agent service
+  # service: agent-memory
   Coding Agent Memory Index:
     id: coding-agent-memory
     description: >

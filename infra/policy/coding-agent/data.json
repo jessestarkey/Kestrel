@@ -11,5 +11,12 @@
     "protected_files": [".gitlab-ci.yml", ".gitlab/", "CODEOWNERS", ".gitleaks.toml", "prompts/"],
     "instruction_files": ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".agents/", ".openhands/"],
     "setup_script": ".openhands/setup.sh"
+  },
+  "agent_memory": {
+    "comment": "The coding agent's memory write policy settings. AI-8.15.1 and AI-8.15.2, under AISP Section 9. infra/coding-agent/check_memory.py holds this file to infra/coding-agent/memory.yaml. A write is allowed only from an origin listed here, into a scope listed here, keyed to the session's own repository or developer.",
+    "scopes": {"repository": "repository", "user": "developer"},
+    "origins": ["developer-request", "developer-approved"],
+    "approval_required": ["developer-approved"],
+    "max_chars": 2000
   }
 }

@@ -8,7 +8,7 @@ import os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ORIG = open(os.path.join(HERE, 'platform-baselines.yaml'), encoding='utf-8').read()
 CASES = {
-    'a managed service with no baseline': ('    services: [report-index]\n', '    services: []\n'),
+    'a managed service with no baseline': ('    services: [report-index, agent-memory]\n', '    services: []\n'),
     'a baseline for a service that does not exist': ('    services: [portal-database]\n', '    services: [portal-database, reporting-database]\n'),
     'two baselines for one resource type': ('    type: Microsoft.Sql/servers\n', '    type: Microsoft.Search/searchServices\n'),
     'a baseline with nothing for authentication': ('    authentication: { policies: [kestrel-search-local-auth-disabled] }\n', ''),

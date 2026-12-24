@@ -96,6 +96,15 @@ services:
     admits:
       - { from: own-spoke, subnets: [aks] }
 
+  # The coding agent's memory index. AI-8.15.1. Only the coding agent service, in Platform
+  # Prod's AKS cluster, reaches it.
+  - id: agent-memory
+    integration: agent-memory
+    planned: { phase: 3, type: azurerm_search_service }
+    spoke: plat-prod
+    admits:
+      - { from: own-spoke, subnets: [aks] }
+
   - id: portal-database
     integration: portal-database
     planned: { phase: 2, type: azurerm_mssql_server }

@@ -1,0 +1,50 @@
+# AI agent memory writes and recalls. AI-8.15.2 and AI-8.15.3, under AISP Section 9 and
+# infra/coding-agent/memory.yaml.
+#
+# The coding agent service's memory module writes a memory-write record for every write
+# it decides and a memory-recall record for every recalled entry a check refused. Both
+# reach the app index with the other agent records (DE-2.4.8). A write the agent attempts
+# from content it processed is the signature of memory poisoning, so it alerts at once.
+detections:
+  - name: AI agent memory write attempted from processed content
+    description: The coding agent tried to write persistent memory from content it read, such as a file, an issue, or a tool result, with no developer request or approval behind it. The memory policy refused the write. The Security Team reviews the session's records for the content that prompted it and treats a match as an indirect injection under runbook AR-07. AI-8.15.3.
+    search: >-
+      index=app sourcetype="kestrel:app" class=agent action=memory-write memory_origin=processed-content
+      | stats count AS attempts values(memory_scope) AS scopes values(user) AS users BY app agent_session
+    severity: high
+    security_domain: threat
+    schedule: "*/5 * * * *"
+    earliest: -10m
+    suppress_fields: [agent_session]
+    drilldown:
+      name: The session's records
+      search: index=app sourcetype="kestrel:app" class=agent agent_session="$agent_session$" earliest=-24h
+
+  - name: AI agent memory entry failed its integrity check
+    description: A recalled memory entry's keyed hash did not match its label and text, so the entry changed after the service wrote it. Only the service's identity writes the index, so this means a compromised identity, a direct index change, or a fault. The memory module dropped the entry. The Security Team opens an incident under the IRP and checks the index's activity log. AI-8.15.2.
+    search: >-
+      index=app sourcetype="kestrel:app" class=agent action=memory-recall memory_check=integrity
+      | stats count AS rejected values(object) AS entries values(memory_scope) AS scopes BY app
+    severity: high
+    security_domain: threat
+    schedule: "*/5 * * * *"
+    earliest: -10m
+    suppress_fields: [app]
+    drilldown:
+      name: The application's memory recall rejections
+      search: index=app sourcetype="kestrel:app" class=agent action=memory-recall app="$app$" earliest=-7d
+
+  - name: AI agent memory screen refused a note
+    description: The memory screen refused a note on store or on recall because it carried an instruction pattern, hidden characters, an encoded run, or text the guard's classifier scored as injection. A refused recall means a note passed the screen when it was written and fails it now, often because the patterns improved. The Platform Team reviews the note with the developer and deletes it if it is poisoned. AI-8.15.3.
+    search: >-
+      index=app sourcetype="kestrel:app" class=agent
+      ((action=memory-write result=denied policy_reason="the screen refused*") OR (action=memory-recall memory_check=screen))
+      | stats count AS refused values(action) AS actions values(user) AS users BY app memory_scope
+    severity: medium
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [app, memory_scope]
+    drilldown:
+      name: The application's memory screen refusals
+      search: index=app sourcetype="kestrel:app" class=agent (action=memory-write OR action=memory-recall) result IN (denied, rejected) app="$app$" earliest=-7d
