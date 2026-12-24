@@ -28,7 +28,7 @@ AC-20(1),"System-Specific, implemented",,,0,continuous,none
 AC-20(2),"System-Specific, implemented",,,0,continuous,none
 AC-21,"System-Specific, implemented",,,0,continuous,none
 AC-22,"System-Specific, implemented",,,0,continuous,none
-AC-3,"System-Specific, partially implemented",,RISK-2028-005 RISK-2029-101,0,continuous,risk above tolerance
+AC-3,"System-Specific, implemented",,RISK-2028-005 RISK-2029-101,0,continuous,risk above tolerance
 AC-3(14),"System-Specific, implemented",,,0,continuous,none
 AC-4,"System-Specific, implemented",,,0,continuous,none
 AC-4(4),"System-Specific, implemented",,,0,continuous,none
@@ -84,7 +84,7 @@ CA-3,"System-Specific, implemented",,,0,continuous,none
 CA-3(6),"System-Specific, implemented",,,0,continuous,none
 CA-5,"System-Specific, implemented",,,0,continuous,none
 CA-6,"System-Specific, implemented",,,0,continuous,none
-CA-7,"System-Specific, partially implemented",,RISK-2028-011,0,continuous,risk above tolerance
+CA-7,"System-Specific, implemented",,RISK-2028-011,0,continuous,risk above tolerance
 CA-7(1),"System-Specific, implemented",,,0,2030-07-15,none
 CA-7(4),"System-Specific, implemented",,,0,2029-10-14,none
 CA-8,"System-Specific, implemented",,,0,continuous,none
@@ -96,7 +96,7 @@ CM-11,"System-Specific, implemented",,,0,continuous,none
 CM-12,"System-Specific, implemented",,,0,continuous,none
 CM-12(1),"System-Specific, implemented",,,0,continuous,none
 CM-2,"System-Specific, implemented",,,0,continuous,none
-CM-2(2),"System-Specific, partially implemented",,,0,continuous,none
+CM-2(2),"System-Specific, implemented",,,0,continuous,none
 CM-2(3),"System-Specific, implemented",,,0,continuous,none
 CM-2(7),"System-Specific, implemented",,,0,none,no evidence record
 CM-3,"System-Specific, implemented",,RISK-2028-011,0,continuous,risk above tolerance
@@ -175,7 +175,7 @@ IA-4(4),"System-Specific, implemented",,,0,continuous,none
 IA-5,"System-Specific, implemented",,RISK-2029-103,0,continuous,risk above tolerance
 IA-5(1),"System-Specific, implemented",,,0,continuous,none
 IA-5(2),"Hybrid, implemented",,,0,continuous,none
-IA-5(6),"System-Specific, partially implemented",,,0,continuous,none
+IA-5(6),"System-Specific, implemented",,,0,continuous,none
 IA-6,"System-Specific, implemented",,,0,continuous,none
 IA-7,"System-Specific, implemented",,,0,continuous,none
 IA-8,"System-Specific, implemented",,,0,none,no evidence record
@@ -224,10 +224,10 @@ MP-6(2),"System-Specific, implemented",,,0,continuous,none
 MP-7,"System-Specific, implemented",,,0,continuous,none
 PE-2,"Hybrid, implemented",,,0,continuous,none
 PE-3,"Hybrid, implemented",,,0,continuous,none
-PL-1,"System-Specific, partially implemented",,,0,continuous,none
+PL-1,"System-Specific, implemented",,,0,continuous,none
 PL-10,"System-Specific, implemented",,,0,continuous,none
 PL-11,"System-Specific, implemented",,,0,continuous,none
-PL-2,"System-Specific, partially implemented",,,0,continuous,none
+PL-2,"System-Specific, implemented",,,0,continuous,none
 PL-4,"System-Specific, implemented",,,0,continuous,none
 PL-4(1),"System-Specific, implemented",,,0,continuous,none
 PL-8,"System-Specific, implemented",,,0,continuous,none
@@ -243,7 +243,7 @@ PM-28,"System-Specific, implemented",,,0,continuous,none
 PM-31,"System-Specific, implemented",,,0,continuous,none
 PM-4,"System-Specific, implemented",,,0,continuous,none
 PM-5(1),"System-Specific, implemented",,,0,continuous,none
-PM-6,"System-Specific, partially implemented",,,0,continuous,none
+PM-6,"System-Specific, implemented",,,0,continuous,none
 PM-7,"System-Specific, implemented",,,0,continuous,none
 PM-9,"System-Specific, implemented",,,0,continuous,none
 PS-7,"Hybrid, implemented",,,0,continuous,none
@@ -263,13 +263,13 @@ RA-5(11),"System-Specific, implemented",,,0,continuous,none
 RA-5(2),"System-Specific, partially implemented",,,0,continuous,none
 RA-5(4),"System-Specific, implemented",,,0,continuous,none
 RA-5(5),"System-Specific, partially implemented",,,0,continuous,none
-RA-7,"System-Specific, partially implemented",,,0,continuous,none
+RA-7,"System-Specific, implemented",,,0,continuous,none
 RA-8,"System-Specific, implemented",,,0,continuous,none
 RA-9,"System-Specific, implemented",,,0,continuous,none
 SA-1,"System-Specific, implemented",,,0,continuous,none
 SA-10,"System-Specific, implemented",,,0,continuous,none
-SA-11,"System-Specific, partially implemented",,RISK-2028-010,0,continuous,risk above tolerance
-SA-15,"System-Specific, partially implemented",POAM-2028-004 POAM-2028-005,RISK-2028-003 RISK-2028-004,0,continuous,open POA&M item; risk above tolerance
+SA-11,"System-Specific, implemented",,RISK-2028-010,0,continuous,risk above tolerance
+SA-15,"System-Specific, implemented",POAM-2028-004 POAM-2028-005,RISK-2028-003 RISK-2028-004,0,continuous,open POA&M item; risk above tolerance
 SA-15(3),"System-Specific, implemented",,,0,2030-07-15,none
 SA-16,"System-Specific, implemented",,,0,2030-07-15,none
 SA-17,"System-Specific, implemented",,,0,continuous,none
@@ -304,7 +304,7 @@ SC-22,"System-Specific, implemented",,,0,continuous,none
 SC-23,"System-Specific, implemented",,RISK-2028-006,0,continuous,none
 SC-24,"System-Specific, implemented",,,0,continuous,none
 SC-28,"System-Specific, implemented",,,0,continuous,none
-SC-28(1),"System-Specific, partially implemented",,,0,continuous,none
+SC-28(1),"System-Specific, implemented",,,0,continuous,none
 SC-3,"System-Specific, implemented",,,0,continuous,none
 SC-39,"System-Specific, implemented",,,0,continuous,none
 SC-4,"Hybrid, implemented",,,0,continuous,none
@@ -323,7 +323,7 @@ SC-8(1),"System-Specific, implemented",,,0,continuous,none
 SI-1,"System-Specific, implemented",,,0,continuous,none
 SI-10,"System-Specific, implemented",,RISK-2029-102,0,continuous,risk above tolerance
 SI-11,"System-Specific, implemented",,,0,continuous,none
-SI-12,"System-Specific, partially implemented",,,0,continuous,none
+SI-12,"System-Specific, implemented",,,0,continuous,none
 SI-12(1),"System-Specific, implemented",,,0,continuous,none
 SI-12(2),"System-Specific, implemented",,,0,2030-07-15,none
 SI-12(3),"System-Specific, implemented",,,0,continuous,none

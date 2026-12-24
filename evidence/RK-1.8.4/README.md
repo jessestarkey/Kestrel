@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [RK-1.8](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2029-06-22, on the demo clock |
+| Story | [RK-1.8](https://github.com/jessestarkey/Kestrel/issues/1534) |
+| Issue | [#1671](https://github.com/jessestarkey/Kestrel/issues/1671) |
 | Performed by | Security Team, with the owning teams deciding each flag through the ISSM |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-188](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | CA-5 (partial) |
 
 ## What Was Done

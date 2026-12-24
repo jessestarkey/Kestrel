@@ -257,7 +257,7 @@ CYCLES = {
                   'alert arrive, confirm a directory session is logged off at four hours, then rotate and reseal every '
                   'credential used and record the result.'),
         'triggers': 'a change to a break-glass account, its custodians, its consoles, or the identity platform it recovers',
-        'due': [('2028-Q1', '2028-01-21', '2028-03-31'), ('2028-Q2', '2028-04-01', '2028-06-30'), ('2028-Q3', '2028-07-01', '2028-09-30'), ('2028-Q4', '2028-10-01', '2028-12-31'), ('2029-Q1', '2029-01-01', '2029-03-31')],
+        'due': [('2028-Q1', '2028-01-21', '2028-03-31'), ('2028-Q2', '2028-04-01', '2028-06-30'), ('2028-Q3', '2028-07-01', '2028-09-30'), ('2028-Q4', '2028-10-01', '2028-12-31'), ('2029-Q1', '2029-01-01', '2029-03-31'), ('2029-Q2', '2029-04-01', '2029-06-30'), ('2029-Q3', '2029-07-01', '2029-09-30')],
     },
     'RK-1.8.2': {
         'title': 'POA&M milestone review',
@@ -270,7 +270,7 @@ CYCLES = {
                   'interim authorization to test, and escalate to the AO any item whose slip would reach a condition\'s '
                   'due date. Send open items by severity, and the conditions, to the AO in the monthly summary.'),
         'triggers': 'a slip on an item tied to an authorization condition, or a new SAR',
-        'due': [('2027-12', '2027-12-24', '2027-12-31'), ('2028-01', '2028-01-24', '2028-01-31'), ('2028-02', '2028-02-22', '2028-02-29'), ('2028-03', '2028-03-24', '2028-03-31'), ('2028-04', '2028-04-23', '2028-04-30'), ('2028-05', '2028-05-24', '2028-05-31'), ('2028-06', '2028-06-23', '2028-06-30'), ('2028-07', '2028-07-24', '2028-07-31'), ('2028-08', '2028-08-24', '2028-08-31'), ('2028-09', '2028-09-23', '2028-09-30'), ('2028-10', '2028-10-24', '2028-10-31'), ('2028-11', '2028-11-23', '2028-11-30'), ('2028-12', '2028-12-24', '2028-12-31'), ('2029-01', '2029-01-24', '2029-01-31'), ('2029-02', '2029-02-24', '2029-02-28'), ('2029-03', '2029-03-24', '2029-03-31'), ('2029-04', '2029-04-24', '2029-04-30'), ('2029-05', '2029-05-24', '2029-05-31')],
+        'due': [('2027-12', '2027-12-24', '2027-12-31'), ('2028-01', '2028-01-24', '2028-01-31'), ('2028-02', '2028-02-22', '2028-02-29'), ('2028-03', '2028-03-24', '2028-03-31'), ('2028-04', '2028-04-23', '2028-04-30'), ('2028-05', '2028-05-24', '2028-05-31'), ('2028-06', '2028-06-23', '2028-06-30'), ('2028-07', '2028-07-24', '2028-07-31'), ('2028-08', '2028-08-24', '2028-08-31'), ('2028-09', '2028-09-23', '2028-09-30'), ('2028-10', '2028-10-24', '2028-10-31'), ('2028-11', '2028-11-23', '2028-11-30'), ('2028-12', '2028-12-24', '2028-12-31'), ('2029-01', '2029-01-24', '2029-01-31'), ('2029-02', '2029-02-24', '2029-02-28'), ('2029-03', '2029-03-24', '2029-03-31'), ('2029-04', '2029-04-24', '2029-04-30'), ('2029-05', '2029-05-24', '2029-05-31'), ('2029-06', '2029-06-24', '2029-06-30')],
     },
     'GV-4.1.3': {
         'title': 'AI use case inventory review and discovery sweep',
@@ -283,7 +283,7 @@ CYCLES = {
                   'state. Send anything found through intake or switch it off, record the sweep, and reassess any use case '
                   'whose purpose, data, autonomy, or users changed.'),
         'triggers': 'a new product or contract, a vendor release that adds an AI feature, or a change to a use case',
-        'due': [('2028-Q1', '2028-03-15', '2028-03-31'), ('2028-Q2', '2028-06-01', '2028-06-30'), ('2028-Q3', '2028-09-01', '2028-09-30'), ('2028-Q4', '2028-12-01', '2028-12-31'), ('2029-Q1', '2029-03-01', '2029-03-31')],
+        'due': [('2028-Q1', '2028-03-15', '2028-03-31'), ('2028-Q2', '2028-06-01', '2028-06-30'), ('2028-Q3', '2028-09-01', '2028-09-30'), ('2028-Q4', '2028-12-01', '2028-12-31'), ('2029-Q1', '2029-03-01', '2029-03-31'), ('2029-Q2', '2029-06-01', '2029-06-30'), ('2029-Q3', '2029-09-01', '2029-09-30')],
     },
     'RS-4.1.3': {
         'title': 'Incident response plan review',
@@ -307,7 +307,7 @@ CYCLES = {
                   'its source and rationale, and that each open condition is still tracked or has been closed by '
                   'a later decision. Report the month\'s decisions to the program manager.'),
         'triggers': 'an escalation to the steering committee or the AO',
-        'due': [('2027-08', '2027-08-25', '2027-08-31'), ('2027-09', '2027-09-24', '2027-09-30'), ('2027-10', '2027-10-25', '2027-10-31'), ('2027-11', '2027-11-24', '2027-11-30'), ('2027-12', '2027-12-24', '2027-12-31'), ('2028-01', '2028-01-24', '2028-01-31'), ('2028-02', '2028-02-22', '2028-02-29'), ('2028-03', '2028-03-24', '2028-03-31'), ('2028-04', '2028-04-23', '2028-04-30'), ('2028-05', '2028-05-24', '2028-05-31'), ('2028-06', '2028-06-23', '2028-06-30'), ('2028-07', '2028-07-24', '2028-07-31'), ('2028-08', '2028-08-24', '2028-08-31'), ('2028-09', '2028-09-23', '2028-09-30'), ('2028-10', '2028-10-24', '2028-10-31'), ('2028-11', '2028-11-23', '2028-11-30'), ('2028-12', '2028-12-24', '2028-12-31'), ('2029-01', '2029-01-24', '2029-01-31'), ('2029-02', '2029-02-24', '2029-02-28'), ('2029-03', '2029-03-24', '2029-03-31'), ('2029-04', '2029-04-24', '2029-04-30'), ('2029-05', '2029-05-24', '2029-05-31')],
+        'due': [('2027-08', '2027-08-25', '2027-08-31'), ('2027-09', '2027-09-24', '2027-09-30'), ('2027-10', '2027-10-25', '2027-10-31'), ('2027-11', '2027-11-24', '2027-11-30'), ('2027-12', '2027-12-24', '2027-12-31'), ('2028-01', '2028-01-24', '2028-01-31'), ('2028-02', '2028-02-22', '2028-02-29'), ('2028-03', '2028-03-24', '2028-03-31'), ('2028-04', '2028-04-23', '2028-04-30'), ('2028-05', '2028-05-24', '2028-05-31'), ('2028-06', '2028-06-23', '2028-06-30'), ('2028-07', '2028-07-24', '2028-07-31'), ('2028-08', '2028-08-24', '2028-08-31'), ('2028-09', '2028-09-23', '2028-09-30'), ('2028-10', '2028-10-24', '2028-10-31'), ('2028-11', '2028-11-23', '2028-11-30'), ('2028-12', '2028-12-24', '2028-12-31'), ('2029-01', '2029-01-24', '2029-01-31'), ('2029-02', '2029-02-24', '2029-02-28'), ('2029-03', '2029-03-24', '2029-03-31'), ('2029-04', '2029-04-24', '2029-04-30'), ('2029-05', '2029-05-24', '2029-05-31'), ('2029-06', '2029-06-24', '2029-06-30')],
     },
     'DI-1.1.5': {
         'title': 'License and usage review',
@@ -330,7 +330,7 @@ CYCLES = {
         'scope': ('Review every IaC scanning rule disabled in the program ruleset, every per-file suppression, and every '
                   'finding dismissed or left open in the quarter. Close or renew each entry, and set its next review date.'),
         'triggers': 'an update to the IaC analyzer rules, or a confirmed misconfiguration a suppression had hidden',
-        'due': [('2028-Q2', '2028-06-16', '2028-06-30'), ('2028-Q3', '2028-09-16', '2028-09-30'), ('2028-Q4', '2028-12-16', '2028-12-31'), ('2029-Q1', '2029-03-16', '2029-03-31')],
+        'due': [('2028-Q2', '2028-06-16', '2028-06-30'), ('2028-Q3', '2028-09-16', '2028-09-30'), ('2028-Q4', '2028-12-16', '2028-12-31'), ('2029-Q1', '2029-03-16', '2029-03-31'), ('2029-Q2', '2029-06-16', '2029-06-30'), ('2029-Q3', '2029-09-16', '2029-09-30')],
     },
     'RC-2.1.1': {
         'title': 'Backup platform access review',
@@ -341,7 +341,7 @@ CYCLES = {
         'scope': ('Compare the backup console role list, MFA, FIPS mode, and service account with the backup security '
                   'register, and review the members and checkouts of the two backup safes with the ISSO.'),
         'triggers': 'a backup platform upgrade, or a change to either backup safe',
-        'due': [('2028-Q2', '2028-06-16', '2028-06-30'), ('2028-Q3', '2028-09-16', '2028-09-30'), ('2028-Q4', '2028-12-16', '2028-12-31'), ('2029-Q1', '2029-03-16', '2029-03-31')],
+        'due': [('2028-Q2', '2028-06-16', '2028-06-30'), ('2028-Q3', '2028-09-16', '2028-09-30'), ('2028-Q4', '2028-12-16', '2028-12-31'), ('2029-Q1', '2029-03-16', '2029-03-31'), ('2029-Q2', '2029-06-16', '2029-06-30'), ('2029-Q3', '2029-09-16', '2029-09-30')],
     },
     'RC-2.2.2': {
         'title': 'Backup key recovery test',
@@ -386,7 +386,7 @@ CYCLES = {
         'scope': ('Draft the report with tools/authorization/status_report.py, add the ISSM determination, send it to '
                   'the AO through eMASS, and mark each Security Impact Analysis record it reports.'),
         'triggers': 'the end of each quarter while the authorization stands',
-        'due': [('2028-Q1', '2028-03-17', '2028-03-31'), ('2028-Q2', '2028-06-16', '2028-06-30'), ('2028-Q3', '2028-09-16', '2028-09-30'), ('2028-Q4', '2028-12-16', '2028-12-31'), ('2029-Q1', '2029-03-16', '2029-03-31')],
+        'due': [('2028-Q1', '2028-03-17', '2028-03-31'), ('2028-Q2', '2028-06-16', '2028-06-30'), ('2028-Q3', '2028-09-16', '2028-09-30'), ('2028-Q4', '2028-12-16', '2028-12-31'), ('2029-Q1', '2029-03-16', '2029-03-31'), ('2029-Q2', '2029-06-16', '2029-06-30'), ('2029-Q3', '2029-09-16', '2029-09-30')],
     },
     'RK-1.2.3': {
         'title': 'Risk appetite and tolerance review',
@@ -420,7 +420,7 @@ CYCLES = {
         'scope': ('Review each waiver in infra/policy/hardening/waivers.yaml for its compensating control and expiry, '
                   'decide again any waiver expiring before the next review, and close any whose cause is fixed.'),
         'triggers': 'a waiver within 90 days of expiry, or a fix that removes a waiver\'s cause',
-        'due': [('2028-Q2', '2028-06-16', '2028-06-30'), ('2028-Q3', '2028-09-16', '2028-09-30'), ('2028-Q4', '2028-12-16', '2028-12-31'), ('2029-Q1', '2029-03-16', '2029-03-31')],
+        'due': [('2028-Q2', '2028-06-16', '2028-06-30'), ('2028-Q3', '2028-09-16', '2028-09-30'), ('2028-Q4', '2028-12-16', '2028-12-31'), ('2029-Q1', '2029-03-16', '2029-03-31'), ('2029-Q2', '2029-06-16', '2029-06-30'), ('2029-Q3', '2029-09-16', '2029-09-30')],
     },
     'RK-1.4.3': {
         'title': 'Risk acceptance re-review',
@@ -431,7 +431,7 @@ CYCLES = {
         'scope': ('Re-score each acceptance in tools/risk/acceptances.yaml against the bands in force, send each to its '
                   'deciding authority to keep, extend, or reopen, and record the review date in the register.'),
         'triggers': 'an acceptance within 30 days of expiry, or a change to the tolerance bands',
-        'due': [('2028-Q2', '2028-06-13', '2028-06-27'), ('2028-Q3', '2028-09-12', '2028-09-26'), ('2028-Q4', '2028-12-12', '2028-12-26'), ('2029-Q1', '2029-03-12', '2029-03-26')],
+        'due': [('2028-Q2', '2028-06-13', '2028-06-27'), ('2028-Q3', '2028-09-12', '2028-09-26'), ('2028-Q4', '2028-12-12', '2028-12-26'), ('2029-Q1', '2029-03-12', '2029-03-26'), ('2029-Q2', '2029-06-12', '2029-06-26'), ('2029-Q3', '2029-09-12', '2029-09-26')],
     },
     'GV-5.2.3': {
         'title': 'Security Implementation Plan review',
@@ -443,7 +443,7 @@ CYCLES = {
                   'changes, and route any substitution through a Security Impact Analysis before the program manager '
                   'approves the revision.'),
         'triggers': 'a product or contract change, or a record that falls behind the board',
-        'due': [('2028-Q2', '2028-06-16', '2028-06-30'), ('2028-Q3', '2028-09-16', '2028-09-30'), ('2028-Q4', '2028-12-16', '2028-12-31'), ('2029-Q1', '2029-03-16', '2029-03-31')],
+        'due': [('2028-Q2', '2028-06-16', '2028-06-30'), ('2028-Q3', '2028-09-16', '2028-09-30'), ('2028-Q4', '2028-12-16', '2028-12-31'), ('2029-Q1', '2029-03-16', '2029-03-31'), ('2029-Q2', '2029-06-16', '2029-06-30'), ('2029-Q3', '2029-09-16', '2029-09-30')],
     },
     'DA-2.5.1': {
         'title': 'Customer-managed key decision review',
@@ -625,7 +625,7 @@ CYCLES = {
         'procedure': f'{WIKI}/Application-Security-Plan#5-release-gates',
         'scope': ('Publish the monthly branch protection compliance report from the governance scan, and send each drift and exception to its project owner and the PMO ISSE.'),
         'triggers': 'a new protected project, a branch protection exception, or a drift finding',
-        'due': [('2028-09', '2028-10-01', '2028-10-08'), ('2028-10', '2028-11-01', '2028-11-08'), ('2028-11', '2028-12-01', '2028-12-08'), ('2028-12', '2029-01-01', '2029-01-08'), ('2029-01', '2029-02-01', '2029-02-08'), ('2029-02', '2029-03-01', '2029-03-08'), ('2029-03', '2029-04-01', '2029-04-08'), ('2029-04', '2029-05-01', '2029-05-08'), ('2029-05', '2029-06-01', '2029-06-08')],
+        'due': [('2028-09', '2028-10-01', '2028-10-08'), ('2028-10', '2028-11-01', '2028-11-08'), ('2028-11', '2028-12-01', '2028-12-08'), ('2028-12', '2029-01-01', '2029-01-08'), ('2029-01', '2029-02-01', '2029-02-08'), ('2029-02', '2029-03-01', '2029-03-08'), ('2029-03', '2029-04-01', '2029-04-08'), ('2029-04', '2029-05-01', '2029-05-08'), ('2029-05', '2029-06-01', '2029-06-08'), ('2029-06', '2029-07-01', '2029-07-08')],
     },
     'DA-3.5.4': {
         'title': 'Key escrow recovery rehearsal',
@@ -725,7 +725,7 @@ CYCLES = {
         'procedure': f'{WIKI}/AI-ML-Governance-Charter',
         'scope': ('Present the generated posture tables in Section 8 of the charter to the review board, and record each decision the board takes on a measure that misses its target.'),
         'triggers': 'a new use case, a measure that misses its target, or a change to a model in production',
-        'due': [('2028-Q4', '2028-10-01', '2028-12-31'), ('2029-Q1', '2029-01-01', '2029-03-31')],
+        'due': [('2028-Q4', '2028-10-01', '2028-12-31'), ('2029-Q1', '2029-01-01', '2029-03-31'), ('2029-Q2', '2029-04-01', '2029-06-30'), ('2029-Q3', '2029-07-01', '2029-09-30')],
     },
     'AI-3.1.2': {
         'title': 'Training environment isolation review',
@@ -735,7 +735,7 @@ CYCLES = {
         'procedure': f'{WIKI}/AI-ML-Security-Plan',
         'scope': ('Confirm the training clusters, the experimentation workspaces, and their identities still match infra/pipeline/training.yaml and the workspace register, and close any drift.'),
         'triggers': 'a new training cluster, a new workspace, or a change to a data grant',
-        'due': [('2028-Q4', '2028-10-01', '2028-12-31'), ('2029-Q1', '2029-01-01', '2029-03-31')],
+        'due': [('2028-Q4', '2028-10-01', '2028-12-31'), ('2029-Q1', '2029-01-01', '2029-03-31'), ('2029-Q2', '2029-04-01', '2029-06-30'), ('2029-Q3', '2029-07-01', '2029-09-30')],
     },
     'AI-4.4.2': {
         'title': 'Training code scan tuning review',
@@ -745,7 +745,7 @@ CYCLES = {
         'procedure': f'{WIKI}/AI-ML-Security-Plan',
         'scope': ('Review the training pipeline findings, false positives, and disabled rules, and record each tuning change in the policy exception register.'),
         'triggers': 'a new scanner version, a rule disabled for training code, or a missed finding',
-        'due': [('2028-Q4', '2028-10-01', '2028-12-31'), ('2029-Q1', '2029-01-01', '2029-03-31')],
+        'due': [('2028-Q4', '2028-10-01', '2028-12-31'), ('2029-Q1', '2029-01-01', '2029-03-31'), ('2029-Q2', '2029-04-01', '2029-06-30'), ('2029-Q3', '2029-07-01', '2029-09-30')],
     },
     'AI-4.6.2': {
         'title': 'Training dependency pin review',
@@ -755,7 +755,7 @@ CYCLES = {
         'procedure': f'{WIKI}/AI-ML-Security-Plan',
         'scope': ('Review the pinned training dependencies against new advisories and upstream releases, and update each pin through a merge request.'),
         'triggers': 'a new advisory against a pinned package, or an upstream release the models need',
-        'due': [('2028-10', '2028-11-01', '2028-11-08'), ('2028-11', '2028-12-01', '2028-12-08'), ('2028-12', '2029-01-01', '2029-01-08'), ('2029-01', '2029-02-01', '2029-02-08'), ('2029-02', '2029-03-01', '2029-03-08'), ('2029-03', '2029-04-01', '2029-04-08'), ('2029-04', '2029-05-01', '2029-05-08'), ('2029-05', '2029-06-01', '2029-06-08')],
+        'due': [('2028-10', '2028-11-01', '2028-11-08'), ('2028-11', '2028-12-01', '2028-12-08'), ('2028-12', '2029-01-01', '2029-01-08'), ('2029-01', '2029-02-01', '2029-02-08'), ('2029-02', '2029-03-01', '2029-03-08'), ('2029-03', '2029-04-01', '2029-04-08'), ('2029-04', '2029-05-01', '2029-05-08'), ('2029-05', '2029-06-01', '2029-06-08'), ('2029-06', '2029-07-01', '2029-07-08')],
     },
     'AI-4.8.2': {
         'title': 'Training fuzz findings review',
@@ -765,7 +765,7 @@ CYCLES = {
         'procedure': f'{WIKI}/AI-ML-Security-Plan',
         'scope': ('Review the fuzz findings in the training pipeline register, confirm each fix or acceptance, and add targets for new data loaders.'),
         'triggers': 'a new data loader, a new input format, or a crash in production',
-        'due': [('2028-Q4', '2028-10-01', '2028-12-31'), ('2029-Q1', '2029-01-01', '2029-03-31')],
+        'due': [('2028-Q4', '2028-10-01', '2028-12-31'), ('2029-Q1', '2029-01-01', '2029-03-31'), ('2029-Q2', '2029-04-01', '2029-06-30'), ('2029-Q3', '2029-07-01', '2029-09-30')],
     },
     'RK-3.2.2': {
         'title': 'Business impact analysis',
@@ -795,7 +795,7 @@ CYCLES = {
         'procedure': f'{WIKI}/Contingency-Plan',
         'scope': ('Run the coverage report from infra/backup/monitor.py, and update each gap in infra/backup/coverage-gaps.yaml with its owner and due date.'),
         'triggers': 'a new system, a new gap, or a gap past its due date',
-        'due': [('2028-10', '2028-11-01', '2028-11-08'), ('2028-11', '2028-12-01', '2028-12-08'), ('2028-12', '2029-01-01', '2029-01-08'), ('2029-01', '2029-02-01', '2029-02-08'), ('2029-02', '2029-03-01', '2029-03-08'), ('2029-03', '2029-04-01', '2029-04-08'), ('2029-04', '2029-05-01', '2029-05-08'), ('2029-05', '2029-06-01', '2029-06-08')],
+        'due': [('2028-10', '2028-11-01', '2028-11-08'), ('2028-11', '2028-12-01', '2028-12-08'), ('2028-12', '2029-01-01', '2029-01-08'), ('2029-01', '2029-02-01', '2029-02-08'), ('2029-02', '2029-03-01', '2029-03-08'), ('2029-03', '2029-04-01', '2029-04-08'), ('2029-04', '2029-05-01', '2029-05-08'), ('2029-05', '2029-06-01', '2029-06-08'), ('2029-06', '2029-07-01', '2029-07-08')],
     },
     'RC-3.2.1': {
         'title': 'Restore testing strategy review',
@@ -815,7 +815,7 @@ CYCLES = {
         'procedure': f'{WIKI}/Contingency-Plan',
         'scope': ('Restore the quarter\'s sample from the strategy, measure each restore against its objective, and record the results in infra/backup/restore-tests/.'),
         'triggers': 'a failed restore, a new backup platform, or a change to an objective',
-        'due': [('2028-Q4', '2028-10-01', '2028-12-31'), ('2029-Q1', '2029-01-01', '2029-03-31')],
+        'due': [('2028-Q4', '2028-10-01', '2028-12-31'), ('2029-Q1', '2029-01-01', '2029-03-31'), ('2029-Q2', '2029-04-01', '2029-06-30'), ('2029-Q3', '2029-07-01', '2029-09-30')],
     },
     'AP-2.2.2': {
         'title': 'Paved road catalog review',
@@ -825,7 +825,7 @@ CYCLES = {
         'procedure': f'{WIKI}/Application-Security-Plan',
         'scope': ('Review the paved road catalog and its templates against new advisories and the application security rules, and update each template\'s pinned versions.'),
         'triggers': 'a new advisory against a template, a new language, or a change to the rules',
-        'due': [('2028-Q4', '2028-10-01', '2028-12-31'), ('2029-Q1', '2029-01-01', '2029-03-31')],
+        'due': [('2028-Q4', '2028-10-01', '2028-12-31'), ('2029-Q1', '2029-01-01', '2029-03-31'), ('2029-Q2', '2029-04-01', '2029-06-30'), ('2029-Q3', '2029-07-01', '2029-09-30')],
     },
     'NE-2.12.4': {
         'title': 'PPSM recertification',
@@ -845,7 +845,7 @@ CYCLES = {
         'procedure': f'{WIKI}/Account-Management-Plan',
         'scope': ('Review every grant and finding in the access section of infra/pipeline/training.yaml, the custom roles and their holders, and the model registry write permission against 180 days of use, and revoke each unused grant.'),
         'triggers': 'a new pipeline identity, a new custom role, or a finding closed',
-        'due': [('2028-H2', '2028-10-01', '2028-12-31')],
+        'due': [('2028-H2', '2028-10-01', '2028-12-31'), ('2029-H1', '2029-04-01', '2029-06-30'), ('2029-H2', '2029-10-01', '2029-12-31')],
     },
     'NE-3.2.5': {
         'title': 'IDPS signature tuning review',
@@ -855,7 +855,7 @@ CYCLES = {
         'procedure': f'{WIKI}/Configuration-Management-Plan',
         'scope': ('Review each narrowing in the tuning section of infra/network/threat-prevention.yaml against the quarter\'s matches, remove narrowings no longer needed, and record the review in infra/network/tuning-reviews/.'),
         'triggers': 'a new signature set, a false positive that blocks a mission flow, or a missed detection',
-        'due': [('2028-Q4', '2028-10-01', '2028-12-31'), ('2029-Q1', '2029-01-01', '2029-03-31')],
+        'due': [('2028-Q4', '2028-10-01', '2028-12-31'), ('2029-Q1', '2029-01-01', '2029-03-31'), ('2029-Q2', '2029-04-01', '2029-06-30'), ('2029-Q3', '2029-07-01', '2029-09-30')],
     },
     'AP-5.2.2': {
         'title': 'STIG risk tracking review',
@@ -865,7 +865,7 @@ CYCLES = {
         'procedure': f'{WIKI}/Application-Security-Plan',
         'scope': ('Review the STIG register built from each fielded release, confirm every open finding is bound to a POA&M item, and escalate each missed milestone or category over tolerance.'),
         'triggers': 'a new fielded release, a missed milestone, or a category over tolerance',
-        'due': [('2028-10', '2028-11-01', '2028-11-08'), ('2028-11', '2028-12-01', '2028-12-08'), ('2028-12', '2029-01-01', '2029-01-08'), ('2029-01', '2029-02-01', '2029-02-08'), ('2029-02', '2029-03-01', '2029-03-08'), ('2029-03', '2029-04-01', '2029-04-08'), ('2029-04', '2029-05-01', '2029-05-08'), ('2029-05', '2029-06-01', '2029-06-08')],
+        'due': [('2028-10', '2028-11-01', '2028-11-08'), ('2028-11', '2028-12-01', '2028-12-08'), ('2028-12', '2029-01-01', '2029-01-08'), ('2029-01', '2029-02-01', '2029-02-08'), ('2029-02', '2029-03-01', '2029-03-08'), ('2029-03', '2029-04-01', '2029-04-08'), ('2029-04', '2029-05-01', '2029-05-08'), ('2029-05', '2029-06-01', '2029-06-08'), ('2029-06', '2029-07-01', '2029-07-08')],
     },
     'AP-5.4.1': {
         'title': 'Registry hygiene check',
@@ -875,7 +875,7 @@ CYCLES = {
         'procedure': f'{WIKI}/Application-Security-Plan',
         'scope': ('Confirm the weekly registry hygiene job ran, review what it deleted and what it held, and fix any run that failed.'),
         'triggers': 'a failed hygiene run, a new repository, or a change to the retention windows',
-        'due': [('2028-10', '2028-11-01', '2028-11-08'), ('2028-11', '2028-12-01', '2028-12-08'), ('2028-12', '2029-01-01', '2029-01-08'), ('2029-01', '2029-02-01', '2029-02-08'), ('2029-02', '2029-03-01', '2029-03-08'), ('2029-03', '2029-04-01', '2029-04-08'), ('2029-04', '2029-05-01', '2029-05-08'), ('2029-05', '2029-06-01', '2029-06-08')],
+        'due': [('2028-10', '2028-11-01', '2028-11-08'), ('2028-11', '2028-12-01', '2028-12-08'), ('2028-12', '2029-01-01', '2029-01-08'), ('2029-01', '2029-02-01', '2029-02-08'), ('2029-02', '2029-03-01', '2029-03-08'), ('2029-03', '2029-04-01', '2029-04-08'), ('2029-04', '2029-05-01', '2029-05-08'), ('2029-05', '2029-06-01', '2029-06-08'), ('2029-06', '2029-07-01', '2029-07-08')],
     },
     'AP-5.4.2': {
         'title': 'Registry hygiene report review',
@@ -885,7 +885,7 @@ CYCLES = {
         'procedure': f'{WIKI}/Application-Security-Plan',
         'scope': ('Review the monthly hygiene reports, the items held past their window, and the applications below the rollback depth, and revise the retention section of infra/artifactory/repositories.yaml.'),
         'triggers': 'a release missing from the registry, an application below its rollback depth, or a change to the windows',
-        'due': [('2028-Q4', '2028-10-01', '2028-12-31'), ('2029-Q1', '2029-01-01', '2029-03-31')],
+        'due': [('2028-Q4', '2028-10-01', '2028-12-31'), ('2029-Q1', '2029-01-01', '2029-03-31'), ('2029-Q2', '2029-04-01', '2029-06-30'), ('2029-Q3', '2029-07-01', '2029-09-30')],
     },
     'RS-1.1.1': {
         'title': 'Cloud incident runbook review',
@@ -1005,7 +1005,7 @@ CYCLES = {
         'procedure': f'{WIKI}/Contingency-Plan',
         'scope': ('Confirm the month\'s Veeam health checks ran on every job kind and the cloud copies passed their MD5 checks, and fix each failure.'),
         'triggers': 'a failed health check or a new job kind',
-        'due': [('2029-01', '2029-01-01', '2029-01-31'), ('2029-02', '2029-02-01', '2029-02-28'), ('2029-03', '2029-03-01', '2029-03-31'), ('2029-04', '2029-04-01', '2029-04-30'), ('2029-05', '2029-05-01', '2029-05-31')],
+        'due': [('2029-01', '2029-01-01', '2029-01-31'), ('2029-02', '2029-02-01', '2029-02-28'), ('2029-03', '2029-03-01', '2029-03-31'), ('2029-04', '2029-04-01', '2029-04-30'), ('2029-05', '2029-05-01', '2029-05-31'), ('2029-06', '2029-06-01', '2029-06-30')],
     },
     'RC-1.1.2': {
         'title': 'Backup coverage gap analysis',
@@ -1075,7 +1075,7 @@ CYCLES = {
         'procedure': f'{WIKI}/Incident-Response-Plan',
         'scope': ('Review every record in infra/response/contacts.yaml, confirm each provider portal still shows the listed contacts, and send a test message to every role address.'),
         'triggers': 'a Security Team rotation change, a provider added or removed, or a role address change',
-        'due': [('2029-Q1', '2029-01-01', '2029-03-31')],
+        'due': [('2029-Q1', '2029-01-01', '2029-03-31'), ('2029-Q2', '2029-04-01', '2029-06-30'), ('2029-Q3', '2029-07-01', '2029-09-30')],
     },
     'RS-1.3.1': {
         'title': 'Incident response tabletop exercise',
@@ -1125,7 +1125,7 @@ CYCLES = {
         'procedure': f'{WIKI}/Application-Security-Plan',
         'scope': ('Run the design risk trend report on the risk register, and bring each design risk past its review date or above tolerance to the quarterly review of the register for escalation.'),
         'triggers': 'a new accepted design risk or an expiring acceptance',
-        'due': [('2029-Q1', '2029-01-01', '2029-03-31')],
+        'due': [('2029-Q1', '2029-01-01', '2029-03-31'), ('2029-Q2', '2029-04-01', '2029-06-30'), ('2029-Q3', '2029-07-01', '2029-09-30')],
     },
     'RK-1.3.3': {
         'title': 'Risk register review',
@@ -1135,7 +1135,7 @@ CYCLES = {
         'procedure': f'{WIKI}/Risk-Register',
         'scope': ('Work the risk register with every open entry owner present, re-score changed entries, close completed ones, send untreated ones to the Risk Acceptance Process, record the review, and report the register to the steering committee.'),
         'triggers': 'a risk rated above tolerance or a new intake route',
-        'due': [('2029-Q1', '2029-01-01', '2029-03-31')],
+        'due': [('2029-Q1', '2029-01-01', '2029-03-31'), ('2029-Q2', '2029-04-01', '2029-06-30'), ('2029-Q3', '2029-07-01', '2029-09-30')],
     },
     'GV-1.4.3': {
         'title': 'Steering committee meeting',
@@ -1145,7 +1145,7 @@ CYCLES = {
         'procedure': f'{WIKI}/Governance-Program-Charter',
         'scope': ('Hold the monthly steering committee meeting with quorum, carry forward every open item, record decisions and actions with an owner and due date in tools/governance/steering.yaml, and review the leadership posture dashboard.'),
         'triggers': 'an urgent escalation from the ISSM, which brings an out-of-cycle meeting within two business days',
-        'due': [('2028-10', '2028-10-24', '2028-10-31'), ('2028-11', '2028-11-23', '2028-11-30'), ('2028-12', '2028-12-24', '2028-12-31'), ('2029-01', '2029-01-24', '2029-01-31'), ('2029-02', '2029-02-24', '2029-02-28'), ('2029-03', '2029-03-24', '2029-03-31'), ('2029-04', '2029-04-24', '2029-04-30'), ('2029-05', '2029-05-24', '2029-05-31')],
+        'due': [('2028-10', '2028-10-24', '2028-10-31'), ('2028-11', '2028-11-23', '2028-11-30'), ('2028-12', '2028-12-24', '2028-12-31'), ('2029-01', '2029-01-24', '2029-01-31'), ('2029-02', '2029-02-24', '2029-02-28'), ('2029-03', '2029-03-24', '2029-03-31'), ('2029-04', '2029-04-24', '2029-04-30'), ('2029-05', '2029-05-24', '2029-05-31'), ('2029-06', '2029-06-24', '2029-06-30')],
     },
     'GV-3.5.3': {
         'title': 'SCRM plan review',
@@ -1165,7 +1165,7 @@ CYCLES = {
         'procedure': f'{WIKI}/Risk-Management-Program-Charter',
         'scope': ('Run the weekly remediation forum in rank order against each team stated capacity, record each deviation with its reason and approver, and report the month of deviations to the steering committee.'),
         'triggers': 'a cross-team deviation, or a deferred directive or known exploited item, which goes to the steering committee',
-        'due': [('2028-10', '2028-10-24', '2028-10-31'), ('2028-11', '2028-11-23', '2028-11-30'), ('2028-12', '2028-12-24', '2028-12-31'), ('2029-01', '2029-01-24', '2029-01-31'), ('2029-02', '2029-02-24', '2029-02-28'), ('2029-03', '2029-03-24', '2029-03-31'), ('2029-04', '2029-04-24', '2029-04-30'), ('2029-05', '2029-05-24', '2029-05-31')],
+        'due': [('2028-10', '2028-10-24', '2028-10-31'), ('2028-11', '2028-11-23', '2028-11-30'), ('2028-12', '2028-12-24', '2028-12-31'), ('2029-01', '2029-01-24', '2029-01-31'), ('2029-02', '2029-02-24', '2029-02-28'), ('2029-03', '2029-03-24', '2029-03-31'), ('2029-04', '2029-04-24', '2029-04-30'), ('2029-05', '2029-05-24', '2029-05-31'), ('2029-06', '2029-06-24', '2029-06-30')],
     },
     'RK-3.1.3': {
         'title': 'Remediation ranking recalibration',
@@ -1175,7 +1175,7 @@ CYCLES = {
         'procedure': f'{WIKI}/Risk-Management-Program-Charter',
         'scope': ('Recalibrate the ranking model in tools/risk/ranking.yaml against the deviation log and the flaws exploited that quarter, raise its version on any change, and re-rank the backlog.'),
         'triggers': 'three deviations in one direction, or a change to the risk scales, tolerance bands, VPMP tiers, or mission criticality ratings',
-        'due': [('2029-Q1', '2029-01-01', '2029-03-31')],
+        'due': [('2029-Q1', '2029-01-01', '2029-03-31'), ('2029-Q2', '2029-04-01', '2029-06-30')],
     },
     'ID-5.2.1': {
         'title': 'AMP reconciliation',
@@ -1185,7 +1185,7 @@ CYCLES = {
         'procedure': f'{WIKI}/Account-Management-Plan',
         'scope': ('Export the Entra ID settings, the access package policies, the CyberArk safes and members, and the domain password policy from a privileged access workstation, run amp_reconcile.py --live, attach the variance report, and enter each variance in the register.'),
         'triggers': 'a variance open 30 days, which goes to the ISSM for a POA&M item or a risk acceptance',
-        'due': [('2028-10', '2028-10-24', '2028-10-31'), ('2028-11', '2028-11-23', '2028-11-30'), ('2028-12', '2028-12-24', '2028-12-31'), ('2029-01', '2029-01-24', '2029-01-31'), ('2029-02', '2029-02-24', '2029-02-28'), ('2029-03', '2029-03-24', '2029-03-31'), ('2029-04', '2029-04-24', '2029-04-30'), ('2029-05', '2029-05-24', '2029-05-31')],
+        'due': [('2028-10', '2028-10-24', '2028-10-31'), ('2028-11', '2028-11-23', '2028-11-30'), ('2028-12', '2028-12-24', '2028-12-31'), ('2029-01', '2029-01-24', '2029-01-31'), ('2029-02', '2029-02-24', '2029-02-28'), ('2029-03', '2029-03-24', '2029-03-31'), ('2029-04', '2029-04-24', '2029-04-30'), ('2029-05', '2029-05-24', '2029-05-31'), ('2029-06', '2029-06-24', '2029-06-30')],
     },
     'DE-2.2.6': {
         'title': 'Data service enumeration',
@@ -1195,7 +1195,7 @@ CYCLES = {
         'procedure': f'{WIKI}/Configuration-Management-Plan',
         'scope': ('Export the subscriptions data resources with Resource Graph and run check_data_services.py against that export, classing any new data service before it is used.'),
         'triggers': 'a new data service type, or a service the register lists as not adopted appearing in a subscription',
-        'due': [('2029-Q1', '2029-01-01', '2029-03-31')],
+        'due': [('2029-Q1', '2029-01-01', '2029-03-31'), ('2029-Q2', '2029-04-01', '2029-06-30'), ('2029-Q3', '2029-07-01', '2029-09-30')],
     },
     'AI-2.3.2': {
         'title': 'Raw training data access re-attestation',
@@ -1205,7 +1205,7 @@ CYCLES = {
         'procedure': f'{WIKI}/AI-ML-Security-Plan',
         'scope': ('Have the Data Team lead and the privacy officer re-attest each member of the raw staging prefix group, and remove anyone no longer reviewing frames.'),
         'triggers': 'a reviewer leaving the Data Team, or a change to the person-detection model',
-        'due': [('2029-Q1', '2029-01-01', '2029-03-31')],
+        'due': [('2029-Q1', '2029-01-01', '2029-03-31'), ('2029-Q2', '2029-04-01', '2029-06-30'), ('2029-Q3', '2029-07-01', '2029-09-30')],
     },
     'AI-4.11.2': {
         'title': 'Training pipeline abuse case execution',
@@ -1225,7 +1225,7 @@ CYCLES = {
         'procedure': f'{WIKI}/AI-ML-Security-Plan',
         'scope': ('Review the quarter of weekly ISSO training audit reviews with the ISSO, confirm each finding was worked, and adjust the review searches.'),
         'triggers': 'a training audit finding the weekly review missed',
-        'due': [('2029-Q1', '2029-01-01', '2029-03-31')],
+        'due': [('2029-Q1', '2029-01-01', '2029-03-31'), ('2029-Q2', '2029-04-01', '2029-06-30'), ('2029-Q3', '2029-07-01', '2029-09-30')],
     },
     'NE-1.5.6': {
         'title': 'Segmentation enforcement test',
@@ -1275,7 +1275,7 @@ CYCLES = {
         'procedure': f'{WIKI}/AI-ML-Governance-Charter',
         'scope': ('Sample 50 assistant summaries against their findings, record misses and unsupported claims in tools/ai/assistant-samples.yaml, and suspend the assistant past either threshold.'),
         'triggers': 'a model version change, which brings a fresh sample',
-        'due': [('2029-Q1', '2029-01-01', '2029-03-31')],
+        'due': [('2029-Q1', '2029-01-01', '2029-03-31'), ('2029-Q2', '2029-04-01', '2029-06-30'), ('2029-Q3', '2029-07-01', '2029-09-30')],
     },
     'AI-3.4.1': {
         'title': 'ML source access review',
@@ -1295,7 +1295,7 @@ CYCLES = {
         'procedure': f'{WIKI}/Application-Security-Plan',
         'scope': ('Run the monthly findings report, open each team its confidential cut, and report the ranked backlog and its trend to the steering committee.'),
         'triggers': 'a known exploited finding or a missed tier, which goes to the ISSM at once',
-        'due': [('2028-11', '2028-11-23', '2028-11-30'), ('2028-12', '2028-12-24', '2028-12-31'), ('2029-01', '2029-01-24', '2029-01-31'), ('2029-02', '2029-02-24', '2029-02-28'), ('2029-03', '2029-03-24', '2029-03-31'), ('2029-04', '2029-04-24', '2029-04-30'), ('2029-05', '2029-05-24', '2029-05-31')],
+        'due': [('2028-11', '2028-11-23', '2028-11-30'), ('2028-12', '2028-12-24', '2028-12-31'), ('2029-01', '2029-01-24', '2029-01-31'), ('2029-02', '2029-02-24', '2029-02-28'), ('2029-03', '2029-03-24', '2029-03-31'), ('2029-04', '2029-04-24', '2029-04-30'), ('2029-05', '2029-05-24', '2029-05-31'), ('2029-06', '2029-06-24', '2029-06-30')],
     },
     'DA-3.2.2': {
         'title': 'CNSA 2.0 transition plan review',
@@ -1385,7 +1385,7 @@ CYCLES = {
         'procedure': f'{WIKI}/Data-Management-Plan',
         'scope': ('Revoke one protected test document and let another expire, confirm neither opens, and record the result in infra/dlp/rights-exercises.yaml.'),
         'triggers': 'a change to the label template or the tenant key',
-        'due': [('2029-Q1', '2029-01-01', '2029-03-31')],
+        'due': [('2029-Q1', '2029-01-01', '2029-03-31'), ('2029-Q2', '2029-04-01', '2029-06-30'), ('2029-Q3', '2029-07-01', '2029-09-30')],
     },
     'DA-2.1.1': {
         'title': 'Encryption by label mapping review',
@@ -1405,7 +1405,7 @@ CYCLES = {
         'procedure': f'{WIKI}/Incident-Response-Plan',
         'scope': ('Reimage the forensic workstation from its baseline, update the toolchain, and rerun the isolation probes.'),
         'triggers': 'any use of the workstation on a case',
-        'due': [('2029-Q1', '2029-01-01', '2029-03-31')],
+        'due': [('2029-Q1', '2029-01-01', '2029-03-31'), ('2029-Q2', '2029-04-01', '2029-06-30'), ('2029-Q3', '2029-07-01', '2029-09-30')],
     },
     'RS-2.3.4': {
         'title': 'Evidence retention and legal hold review',
@@ -1425,7 +1425,7 @@ CYCLES = {
         'procedure': f'{WIKI}/Configuration-Management-Plan',
         'scope': ('Read every refused, tuned, and fallback session on the launch and recovery conduit, decide each command under tuning, and file the review under infra/network/dpi-tuning.'),
         'triggers': 'a maintenance window that changes launch equipment firmware',
-        'due': [('2029-Q1', '2029-01-01', '2029-03-31')],
+        'due': [('2029-Q1', '2029-01-01', '2029-03-31'), ('2029-Q2', '2029-04-01', '2029-06-30'), ('2029-Q3', '2029-07-01', '2029-09-30')],
     },
     'RS-3.3.1': {
         'title': 'Fleet containment ratings review',
@@ -2026,6 +2026,86 @@ CYCLES = {
         'scope': ('Confirm each model record in infra/inventory/applications.yaml lists every place the model rests, and run check_disposal.py.'),
         'triggers': 'a new model, a new serving platform, or a new resting place',
         'due': [('2029', '2029-06-01', '2029-06-30'), ('2030', '2030-06-01', '2030-06-30')],
+    },
+    'AI-6.8.1': {
+        'title': 'AI release risk score calibration review',
+        'outcome': 'AI-6.8',
+        'conmon': 'Periodic (Annual)',
+        'team': 'ML Team',
+        'procedure': f'{WIKI}/AI-ML-Security-Plan',
+        'scope': ('Compare each release risk score in the past year with what the red team and production monitoring later found, and adjust the weights or the referral limit through the board.'),
+        'triggers': 'a fielded model incident the score did not predict, or a new assurance level',
+        'due': [('2029-12', '2029-11-14', '2029-12-14'), ('2030-12', '2030-11-14', '2030-12-14')],
+    },
+    'AI-5.4.1': {
+        'title': 'Data poisoning sweep review',
+        'outcome': 'AI-5.4',
+        'conmon': 'Periodic (Annual)',
+        'team': 'ML Team, on Platform Team tooling',
+        'procedure': f'{WIKI}/AI-ML-Security-Plan',
+        'scope': ('Confirm each training dataset was swept for poisoning before its last training run, and review every flagged sample decision.'),
+        'triggers': 'a new dataset, a new data source, or a flagged sample released into training',
+        'due': [('2029', '2029-12-01', '2029-12-31'), ('2030', '2030-12-01', '2030-12-31')],
+    },
+    'AI-5.4.2': {
+        'title': 'Poisoning resistance retest',
+        'outcome': 'AI-5.4',
+        'conmon': 'Periodic (Annual)',
+        'team': 'ML Team',
+        'procedure': f'{WIKI}/AI-ML-Security-Plan',
+        'scope': ('Rerun the poisoning resistance cases against each fielded model, and record any drop against its last result.'),
+        'triggers': 'a retraining, or a new poisoning technique in ATLAS',
+        'due': [('2029', '2029-12-01', '2029-12-31'), ('2030', '2030-12-01', '2030-12-31')],
+    },
+    'AI-8.4.4': {
+        'title': 'Embedding inversion retest',
+        'outcome': 'AI-8.4',
+        'conmon': 'Periodic (Annual)',
+        'team': 'ML Team',
+        'procedure': f'{WIKI}/AI-ML-Security-Plan',
+        'scope': ('Run check_inversion.py against each retrieval corpus, and confirm no recovered text passes the similarity limit.'),
+        'triggers': 'a new embedding model, a new corpus, or a published inversion method',
+        'due': [('2029', '2029-12-01', '2029-12-31'), ('2030', '2030-12-01', '2030-12-31')],
+    },
+    'RK-1.8.4': {
+        'title': 'POA&M consistency review',
+        'outcome': 'RK-1.8',
+        'conmon': 'Periodic (Monthly)',
+        'team': 'Security Team (ISSM)',
+        'procedure': f'{WIKI}/Plan-of-Action-and-Milestones',
+        'scope': ('Run the consistency review over the POA&M, have each owning team decide every flag through the ISSM within 30 days, and confirm each accepted correction was applied.'),
+        'triggers': 'a new SAR, or a batch of new POA&M items',
+        'due': [('2029-07', '2029-07-24', '2029-07-31'), ('2029-08', '2029-08-24', '2029-08-31'), ('2029-09', '2029-09-24', '2029-09-30'), ('2029-10', '2029-10-24', '2029-10-31'), ('2029-11', '2029-11-24', '2029-11-30'), ('2029-12', '2029-12-24', '2029-12-31'), ('2030-01', '2030-01-24', '2030-01-31'), ('2030-02', '2030-02-24', '2030-02-28'), ('2030-03', '2030-03-24', '2030-03-31'), ('2030-04', '2030-04-24', '2030-04-30'), ('2030-05', '2030-05-24', '2030-05-31'), ('2030-06', '2030-06-24', '2030-06-30')],
+    },
+    'GV-2.1.6': {
+        'title': 'Policy-to-control gap analysis',
+        'outcome': 'GV-2.1',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Security Team (ISSM)',
+        'procedure': f'{WIKI}/Governance-Program-Charter',
+        'scope': ('Run the gap analysis over each policy and charter section, and have each owner and the ISSM decide every gap within 60 days.'),
+        'triggers': 'a new or revised policy, or a control added to the baseline',
+        'due': [('2029', '2029-12-01', '2029-12-31'), ('2030', '2030-12-01', '2030-12-31')],
+    },
+    'RK-1.9.1': {
+        'title': 'Emerging technology watch list refresh',
+        'outcome': 'RK-1.9',
+        'conmon': 'Periodic (Semi-Annual)',
+        'team': 'Program Office (chief engineer)',
+        'procedure': f'{WIKI}/Risk-Management-Program-Charter',
+        'scope': ('Refresh the watch list in tools/risk/emerging.yaml over a three-year horizon, record each entry added or dropped with its reason, and raise an assessment for any entry that reaches the program.'),
+        'triggers': 'a technology the program plans to adopt, or a new DoD or NIST advisory',
+        'due': [('2029-H2', '2029-12-01', '2029-12-31'), ('2030-H1', '2030-06-01', '2030-06-30')],
+    },
+    'RS-3.7.3': {
+        'title': 'Cross-incident pattern review',
+        'outcome': 'RS-3.7',
+        'conmon': 'Periodic (Semi-Annual)',
+        'team': 'Security Team',
+        'procedure': f'{WIKI}/Incident-Response-Plan',
+        'scope': ('Run the pattern analysis over the incidents and exercises closed since the last review, and turn each accepted pattern into an improvement item.'),
+        'triggers': 'a major incident, or three incidents of one kind within a quarter',
+        'due': [('2029-H2', '2029-12-01', '2029-12-31'), ('2030-H1', '2030-06-01', '2030-06-30')],
     },
 }
 PATH = os.path.join(I.STATE, 'recurring.json')

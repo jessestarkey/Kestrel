@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AP-3.2](STORY-PENDING) |
-| Issue | ISSUE-PENDING |
+| As of | 2029-06-22, on the demo clock |
+| Story | [AP-3.2](https://github.com/jessestarkey/Kestrel/issues/598) |
+| Issue | [#600](https://github.com/jessestarkey/Kestrel/issues/600) |
 | Performed by | Owen Pritchard, Platform Team, with the mission teams and Tomás Herrera, ISSO |
-| Approved by | [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | [CCB-2027-187](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SA-11(9) (partial), SA-11(8) (partial) |
 
 ## What Was Done

@@ -6,7 +6,7 @@
 |---|---|
 | Party | The program's contracting officer |
 | Delivered | Contract C19 with Contrast Security for the self-hosted TeamServer and its Java, Python, and Node.js agents, under Assess and Protect licensing (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-06-08 |
 | Received by | Platform Team, with the Security Team |
 | Unblocks | AP-3.2.2, AP-5.9.1, AP-5.9.2 |
 

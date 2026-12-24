@@ -17,8 +17,8 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.14 |
-| Date | 2028-12-31 |
+| Charter Version | 0.15 |
+| Date | 2029-06-22 |
 | Prepared By | PMO ISSE, with the chief engineer as board chair, the privacy officer, program legal counsel, the ML Team lead, and the intelligence mission leads |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 1.0 |
@@ -43,6 +43,7 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | 0.12 | 2028-11-24 | PMO ISSE | Mapped the disclosure commitment in Section 3 to Output Validation, closing the AI marking gap |
 | 0.13 | 2028-12-13 | PMO ISSE | Recorded the prohibited use case register and its board approval in Section 4. Moved each use case's reassessment date in Section 1 after the 2028-12-08 reassessment, which kept every tier |
 | 0.14 | 2028-12-31 | PMO ISSE | Added AI supplier tiers, findings, and third-party model registration to Section 6 |
+| 0.15 | 2029-06-22 | PMO ISSE | Added the code security and adversarial analysis assistants and the compliance review tasks to Section 7, and widened the alert triage data boundary |
 
 ---
 
@@ -87,11 +88,11 @@ The Azure check runs the Resource Graph query in `tools/ai/discovery.kql`. Each 
 <!-- ai-use-cases:start -->
 | Use case | Sponsor | Models | Can act | Tier | Status | Reassess by |
 |---|---|---|---|---|---|---|
-| AIUC-001: Onboard detection | Intelligence mission leads | Onboard EO/IR and RF detection models | No, it cues the operator in flight | High | Approved | 2029-06-08 |
+| AIUC-001: Onboard detection | Intelligence mission leads | Onboard EO/IR and RF detection models | No, it cues the operator in flight | High | Approved | 2029-12-07 |
 | AIUC-002: Cloud detection | Intelligence mission leads | Cloud EO/IR and RF detection models | No, analysts review every detection | Moderate | Approved | 2029-12-08 |
-| AIUC-003: Imagery sanitizing | Intelligence mission leads | Person-detection model | No, but its misses reach partner releases | High | Approved | 2029-06-08 |
+| AIUC-003: Imagery sanitizing | Intelligence mission leads | Person-detection model | No, but its misses reach partner releases | High | Approved | 2029-12-07 |
 | AIUC-004: LLM analyst assistant with report search | Mission Team 1's mission lead | Foundation model deployment, embedding model | No | Moderate | Approved | 2029-12-08 |
-| AIUC-005: Mission-planning agent | Mission Team 2's mission lead | Foundation model deployment | Yes, it drafts flight plans an operator approves | High | Approved | 2029-06-08 |
+| AIUC-005: Mission-planning agent | Mission Team 2's mission lead | Foundation model deployment | Yes, it drafts flight plans an operator approves | High | Approved | 2029-12-07 |
 | AIUC-006: AI-assisted alert triage | ISSM | Foundation model deployment | No, it summarizes and takes no action | Low | Approved | 2029-12-08 |
 | AIUC-007: Coding agent | Engineering lead | Foundation model deployment | Yes, it opens merge requests a developer approves, and keeps notes per repository and developer | Moderate | Approved | 2029-12-08 |
 <!-- ai-use-cases:end -->
@@ -166,12 +167,12 @@ KESTREL adopts the DoD AI ethical principles: responsible, equitable, traceable,
 |---|---|---|---|---|
 | Responsible | Every use case has a named sponsor and every model a named owner, who answer for its output | Reject a use case whose intake names a team rather than a person as sponsor, or a model with no owner in its Assets record | AI Use Case Intake and Onboarding (`AI-1.1`), AI/ML Use Case Inventory (`GV-4.1`), Model Registration and Inventory Logging (`AI-6.7`) | 3 of 3 |
 | Responsible | AI assistance in security work informs a decision but never makes or approves one, a named person owns each decision it informs, and every claim it makes links to its source record | Reject an assistant whose scope lets its output close, suppress, or approve anything, or whose output carries a claim with no source record | AI Assistance in Security Functions (`GV-4.7`) | 1 of 1 |
-| Equitable | Each detection model's recall in every tested condition stays within 10 points of its overall recall, across terrain, lighting, weather, and sensor type | Reject a certification whose robustness report lacks a condition or shows a gap of more than 10 points | Out-of-Distribution Robustness Testing (`AI-5.5`), Model Deployment Risk Threshold Evaluation (`AI-6.5`) | 1 of 2 |
+| Equitable | Each detection model's recall in every tested condition stays within 10 points of its overall recall, across terrain, lighting, weather, and sensor type | Reject a certification whose robustness report lacks a condition or shows a gap of more than 10 points | Out-of-Distribution Robustness Testing (`AI-5.5`), Model Deployment Risk Threshold Evaluation (`AI-6.5`) | 2 of 2 |
 | Equitable | No model decides anything about an individual person, so no model is evaluated for disparate performance across groups of people | Reject a use case whose output names, scores, or ranks a person | Open gap: Disparate performance across groups of people | Nothing to build |
 | Traceable | Analysts and product consumers can see when AI contributed to a product, and how | Reject a product path that carries model output to a report or release without its AI marking | Model Card Generation (`AI-5.8`), Output Validation (`AI-8.6`) | 2 of 2 |
 | Traceable | Every certified model traces to the data, code, and base model it was built from | Reject a certification whose AI-BOM or lineage record does not resolve to registered snapshots and a cataloged base | Dataset Lineage and Version Control (`AI-2.4`), AI-BOM Generation (`AI-4.15`), Model Registration and Inventory Logging (`AI-6.7`) | 3 of 3 |
 | Traceable | People an automated decision affects are told of it where KESTREL makes such a decision | Reject a use case that decides about a person outside the ISR mission without a notice path | Open gap: Disclosure to people an automated decision affects | Nothing to build |
-| Reliable | Each model meets its use case's certified thresholds in production, and drift beyond them sends it back to certification | Reject a deployment with no certified thresholds or no drift alert against them | Model Deployment Risk Threshold Evaluation (`AI-6.5`), Model Drift Detection and Alerting (`AI-9.1`) | 1 of 2 |
+| Reliable | Each model meets its use case's certified thresholds in production, and drift beyond them sends it back to certification | Reject a deployment with no certified thresholds or no drift alert against them | Model Deployment Risk Threshold Evaluation (`AI-6.5`), Model Drift Detection and Alerting (`AI-9.1`) | 2 of 2 |
 | Governable | No model commands an aircraft, and a person approves every AI agent action that affects a flight | Reject a design with any path from a model or agent to a flight control, payload, or station other than the operator approval queue | OT and Safety-Critical AI Governance (`AI-1.8`), Agentic Tool-Call/Action Output Validation (`AI-8.7`), AI Agent Identities (`ID-3.3`) | 3 of 3 |
 | Governable | Every model can be withdrawn at once, and its use case keeps a manual way to work without it | Reject a fielding with no tested kill switch or no manual procedure for the work the model supports | Rollback/Kill-Switch Mechanism (`AI-8.14`), AI Assistance in Security Functions (`GV-4.7`) | 2 of 2 |
 | Governable | The approval gates a person holds over AI actions are judged sufficient by the board each year | Reject a use case that acts if the board's last sufficiency judgment is more than a year old | Open gap: Documented human oversight | Nothing to build |
@@ -328,7 +329,7 @@ This section covers the AI KESTREL uses for its own security work, as distinct f
 <!-- ai-assistants:start -->
 | Assistant | Use case | May read | May produce | Never | Decisions a person keeps | Model and data boundary | Fallback |
 |---|---|---|---|---|---|---|---|
-| AI-assisted alert triage | AIUC-006, decided under AIRB-2027-001 | The fields of a Splunk Enterprise Security finding, the raw events SOAR attaches to it | A summary of the finding that cites the event behind each claim, a suggested next query for the analyst | Close a finding, suppress a finding, change a finding's severity, declare or close an incident, run or approve a SOAR action | Every disposition, every escalation and declaration, every containment request, by the analyst on duty | Azure OpenAI in Azure Government at IL5, which may receive CUI, receiving CCSD row 14 and never anything from the IL6 side, raw collection, or credentials and key material in an event | The analyst triages from the finding and its drilldown under IRP Section 2, as the queue ran before the assistant |
+| AI-assisted alert triage | AIUC-006, decided under AIRB-2027-001 | The fields of a Splunk Enterprise Security finding, the raw events SOAR attaches to it | A summary of the finding that cites the event behind each claim, a suggested next query for the analyst | Close a finding, suppress a finding, change a finding's severity, declare or close an incident, run or approve a SOAR action | Every disposition, every escalation and declaration, every containment request, by the analyst on duty | Azure OpenAI in Azure Government at IL5, which may receive CUI, receiving CCSD row 9, 11, 14 and never anything from the IL6 side, raw collection, or credentials and key material in an event | The analyst triages from the finding and its drilldown under IRP Section 2, as the queue ran before the assistant |
 | Code security assistant | AIUC-007, decided under AIRB-2027-004 | One SonarQube for IDE finding, the lines of the file around it | A candidate patch confined to those lines, a reason that cites the finding's rule | Write to the repository, commit or push, close or suppress a finding, approve a merge request, read a secret finding | Whether to apply the patch, every dismissal of the finding, by the developer | Azure OpenAI in Azure Government at IL5, which may receive CUI, receiving CCSD row 9 and never any IL6 data, a secret finding or the lines around it, credentials and key material | The developer fixes the finding from SonarQube for IDE's own rule description |
 | Adversarial analysis assistant | AIUC-007, decided under AIRB-2027-004 | The merge request's complete change set, the adversarial review criteria it matched | Numbered leads, AI-1 onward, each naming a changed line and the criterion it touches | Write to the repository, comment on or approve the merge request, close or suppress a lead, record the review | Every finding the review records, the review's outcome, by the adversarial reviewer | Azure OpenAI in Azure Government at IL5, which may receive CUI, receiving CCSD row 9 and never any IL6 data, credentials and key material | The reviewer works the change unaided under ASP Section 4 |
 <!-- ai-assistants:end -->

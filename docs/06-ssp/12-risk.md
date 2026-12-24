@@ -40,7 +40,7 @@ New technologies are assessed before they enter the system. Once a technology re
 | RK-1.6: Security Assessment Report (SAR) | Planned | CA-2 | [RK-1.6](../04-sip/12-risk.md#rk-16-security-assessment-report-sar) |  |
 | RK-1.7: Risk Assessment Report (RAR) | Planned | RA-3 | [RK-1.7](../04-sip/12-risk.md#rk-17-risk-assessment-report-rar) |  |
 | RK-1.8: Plan of Action and Milestones (POA&M) | Currently Does | CA-5, PM-4 | [RK-1.8](../04-sip/12-risk.md#rk-18-plan-of-action-and-milestones-poam) | Plan of Action and Milestones (POA&M) [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Plan-of-Action-and-Milestones#1-opening-an-item), [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Plan-of-Action-and-Milestones#2-milestone-monitoring-and-reporting), [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Plan-of-Action-and-Milestones#3-closure-verification) |
-| RK-1.9: Emerging Technology Risk Assessment | Partially Does | None | [RK-1.9](../04-sip/12-risk.md#rk-19-emerging-technology-risk-assessment) | Risk Management Program Charter [Section 7](https://github.com/jessestarkey/Kestrel/wiki/Risk-Management-Program-Charter#7-emerging-technology-risk-assessment) |
+| RK-1.9: Emerging Technology Risk Assessment | Currently Does | None | [RK-1.9](../04-sip/12-risk.md#rk-19-emerging-technology-risk-assessment) | Risk Management Program Charter [Section 7](https://github.com/jessestarkey/Kestrel/wiki/Risk-Management-Program-Charter#7-emerging-technology-risk-assessment) |
 
 ## RK-2: Threat Intelligence
 

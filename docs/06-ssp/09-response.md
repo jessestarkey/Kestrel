@@ -88,7 +88,7 @@ Nevertheless, the fleet rules leave a window in which a compromise cannot be con
 | RS-3.4: Eradication and Threat Removal | Currently Does | IR-4, IA-5 | [RS-3.4](../04-sip/09-response.md#rs-34-eradication-and-threat-removal) | IRP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Incident-Response-Plan#5-containment-authorities) |
 | RS-3.5: Classified Data Spillage Response | Currently Does | IR-9, IR-9(3), IR-9(4) | [RS-3.5](../04-sip/09-response.md#rs-35-classified-data-spillage-response) | IRP [Section 6](https://github.com/jessestarkey/Kestrel/wiki/Incident-Response-Plan#6-classified-data-spillage-notification) |
 | RS-3.6: Recovery and Return-to-Operations Validation | Currently Does | IR-4, SI-4 | [RS-3.6](../04-sip/09-response.md#rs-36-recovery-and-return-to-operations-validation) | IRP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Incident-Response-Plan#5-containment-authorities) |
-| RS-3.7: Systemic Lessons Learned Process | Partially Does | IR-4 | [RS-3.7](../04-sip/09-response.md#rs-37-systemic-lessons-learned-process) | IRP [Section 7](https://github.com/jessestarkey/Kestrel/wiki/Incident-Response-Plan#7-response-performance-metrics-and-continuous-improvement) |
+| RS-3.7: Systemic Lessons Learned Process | Currently Does | IR-4 | [RS-3.7](../04-sip/09-response.md#rs-37-systemic-lessons-learned-process) | IRP [Section 7](https://github.com/jessestarkey/Kestrel/wiki/Incident-Response-Plan#7-response-performance-metrics-and-continuous-improvement) |
 
 ## RS-4: Incident Response Planning
 

@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [CO-1.3](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2029-06-22, on the demo clock |
+| Story | [CO-1.3](https://github.com/jessestarkey/Kestrel/issues/1574) |
+| Issue | [#1672](https://github.com/jessestarkey/Kestrel/issues/1672) |
 | Performed by | Security Team, with the ISSOs deciding each proposal |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-188](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None, since this activity carries no control citation |
 
 ## What Was Done

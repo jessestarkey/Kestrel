@@ -55,3 +55,7 @@ events:
   - {"acceptance": "ACC-2028-006", "action": "granted", "date": "2029-03-16", "by": "PMO ISSE", "detail": "rated Low, expires 2029-09-30", "source": "backfill"}
   - {"acceptance": "ACC-2029-001", "action": "created", "date": "2029-05-21", "by": "Mission Team 2", "detail": "requested from Other ID-3.3.9 capability composition review, planning-agent", "source": "backfill"}
   - {"acceptance": "ACC-2029-002", "action": "created", "date": "2029-05-21", "by": "Platform Team", "detail": "requested from Other ID-3.3.9 capability composition review, coding-agent", "source": "backfill"}
+  - {"acceptance": "ACC-2028-001", "action": "reviewed", "date": "2029-06-12", "by": "PMO ISSE", "detail": "continue", "source": "trail"}
+  - {"acceptance": "ACC-2028-002", "action": "reviewed", "date": "2029-06-12", "by": "PMO ISSE", "detail": "continue", "source": "trail"}
+  - {"acceptance": "ACC-2028-006", "action": "reviewed", "date": "2029-06-12", "by": "PMO ISSE", "detail": "continue", "source": "trail"}
+  - {"acceptance": "ACC-2029-003", "action": "created", "date": "2029-06-08", "by": "Platform Team", "detail": "requested from Other POAM-2028-005, the eleven Confluence threat model findings still open", "source": "trail"}

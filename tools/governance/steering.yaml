@@ -147,6 +147,11 @@ meetings:
     present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Fleet Operations, Data Team, ML Team, Security Team]
     carried: [GOV-2028-004, GOV-2028-008, GOV-2028-009, GOV-2029-024, GOV-2029-025, GOV-2029-026]
     dashboard: Read the leadership posture dashboard during the assessment fieldwork, the remediation forum's April report, which recorded no deviation, and the April vulnerability posture report
+  - id: SC-2029-06
+    date: 2029-05-29
+    present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Fleet Operations, Data Team, ML Team, Security Team]
+    carried: [GOV-2028-004, GOV-2028-008, GOV-2028-009, GOV-2029-024, GOV-2029-025, GOV-2029-026]
+    dashboard: Read the leadership posture dashboard in the assessment fieldwork's last week, the remediation forum's May report, which recorded no deviation, and the May vulnerability posture report
 
 items:
   # Four supplier findings the SCRM team escalated before the committee was chartered. The

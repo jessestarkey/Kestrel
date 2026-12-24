@@ -178,15 +178,15 @@ prompts:
         requested_by: Jordan Ellery
         rationale: The first prompt, written to the code security assistant scope in the AI/ML Governance Charter Section 7
         approved_by: Priya Raman
-        date: DATE-PENDING
-        board: CCB-PENDING
+        date: 2029-06-21
+        board: CCB-2027-187
         review:
           by: Kendra Voss
-          date: DATE-PENDING
+          date: 2029-06-21
           result: pass
           findings: []
         tests:
-          date: DATE-PENDING
+          date: 2029-06-21
           material: true
           functional: pass
           output_policy: pass
@@ -210,15 +210,15 @@ prompts:
         requested_by: Jordan Ellery
         rationale: The first prompt, written to the adversarial analysis assistant scope in the AI/ML Governance Charter Section 7
         approved_by: Kendra Voss
-        date: DATE-PENDING
-        board: CCB-PENDING
+        date: 2029-06-21
+        board: CCB-2027-187
         review:
           by: Priya Raman
-          date: DATE-PENDING
+          date: 2029-06-21
           result: pass
           findings: []
         tests:
-          date: DATE-PENDING
+          date: 2029-06-21
           material: true
           functional: pass
           output_policy: pass
@@ -246,15 +246,15 @@ prompts:
         requested_by: Marcus Oyelaran
         rationale: The first prompt, written to the five compliance review tasks in the AI/ML Governance Charter's Section 7
         approved_by: Kendra Voss
-        date: DATE-PENDING
-        board: CCB-PENDING
+        date: 2029-06-21
+        board: CCB-2027-188
         review:
           by: Priya Raman
-          date: DATE-PENDING
+          date: 2029-06-21
           result: pass
           findings: []
         tests:
-          date: DATE-PENDING
+          date: 2029-06-21
           material: true
           functional: pass
           output_policy: pass

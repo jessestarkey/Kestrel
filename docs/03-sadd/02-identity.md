@@ -1365,7 +1365,7 @@
     - **Supplemental Guidance:** This activity carries the outcome's SA-9 (partial) mapping for the ongoing-monitoring element, applied to a tool catalog. An admitted server's operator can later change a tool, widen a parameter, or embed an instruction in a description without tripping any credential control. Comparison runs against the declaration, while Agentic Tool-Call/Action Output Validation watches call behavior. Expire approvals at a fixed age, since an approval is only as current as the declaration it judged.
 
 - **ID-3.3.6: Delegated Authority Attribution**
-    - **Description:** Bind every agent action back to the human or system principal that invoked it through an on-behalf-of token exchange that narrows the scope at each delegation hop, stays within a defined depth limit, and holds to the task that principal requested.
+    - **Description:** Bind every agent action back to the human or system principal that invoked it through a delegated credential, issued by token exchange or a signed delegation chain, that narrows the scope at each delegation hop, stays within a defined depth limit, and holds to the task that principal requested.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)

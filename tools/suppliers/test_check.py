@@ -21,7 +21,7 @@ CASES = {
     'an award with no SPRS check': ('checks: {sprs: 104, sprs_checked: 2027-09-17, exclusions_checked: 2027-09-17}', 'checks: {sprs: 104, exclusions_checked: 2027-09-17}'),
     'an award under do not award': ('    decision: proceed\n    awarded: 2027-12-20\n', '    decision: do not award\n    awarded: 2027-12-20\n'),
     'an open finding past due': ('        due: 2029-09-30\n        state: open\n        jira: SCRM-25\n', '        due: 2027-12-01\n        state: open\n        jira: SCRM-25\n'),
-    'a Tier 1 reassessment two years out': ('    next_reassessment: 2029-06-02\n', '    next_reassessment: 2030-06-02\n'),
+    'a Tier 1 reassessment two years out': ('    next_reassessment: 2030-06-01\n', '    next_reassessment: 2031-06-02\n'),
     'an overdue reassessment': ('    assessments: [2026-10-05, 2027-10-04, 2028-10-04]\n    rechecks:\n      - {assessment: 2027-10-04, sprs: 110, sprs_checked: 2027-10-01, exclusions_checked: 2027-10-01}\n      - {assessment: 2028-10-04, sprs: 110, sprs_checked: 2028-10-02, exclusions_checked: 2028-10-02}\n    decision: proceed\n    awarded: 2026-10-30\n    next_reassessment: 2029-10-04\n',
                                 '    assessments: [2026-10-05]\n    decision: proceed\n    awarded: 2026-10-30\n    next_reassessment: 2027-10-05\n'),
     'a past-due finding not escalated': ('        due: 2029-09-30\n        state: open\n        jira: SCRM-25\n', '        due: 2027-12-01\n        state: open\n        jira: SCRM-25\n'),

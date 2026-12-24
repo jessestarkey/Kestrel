@@ -1,7 +1,7 @@
 # A generated draft, not a threat model. AP-1.4.6. check_drafts.py holds it.
 draft:
   generated_by: tools/threat-models/generate.py
-  generated: DATE-PENDING
+  generated: 2029-06-21
   from:
   - infra/network/flows.yaml
   - the asset libraries

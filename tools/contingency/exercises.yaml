@@ -108,7 +108,10 @@ findings:
     target: { kind: cp-section, ref: "3. Recovery Objectives and Restoration Priorities" }
     owner: Platform Team lead, with the ISSM
     due: 2029-05-31
-    status: open
+    status: closed
+    # Decided by the Platform Team lead and the ISSM on 2029-05-28, with the CSSP's agreement.
+    closed_by: "The CP's Section 3 keeps Splunk fifth, since the CSSP reads its telemetry through Splunk, and now says the CSSP's monitoring of a recovered site starts when Splunk returns"
+    marker: "The CSSP's monitoring of a recovered site starts when Splunk returns in this order"
   - id: F-2028-H2-04
     exercise: TT-2028-H2
     finding: "The printed call tree at the alternate site was out of date, so the recovery coordinator paged a departed lead"

@@ -73,7 +73,7 @@ watch:
   sources: [program engineering roadmap, program prototypes, standards bodies, vendor roadmaps, research publications]
   not_listed: { technology: The post-quantum transition, owner: DA-3.2, why: A mandate with its own transition plan, not a technology KESTREL may decline }
   # The first refresh, which built the list. The next falls due within six months.
-  refreshed: DATE-PENDING
+  refreshed: 2029-06-21
   next_due: 2029-12-31
   # NOTIONAL: the entries are generic technologies, and the dates and sources invented.
   entries:

@@ -16,7 +16,7 @@
 # NOTIONAL: KESTREL is fictional.
 
 decided_by: Jordan Ellery, PMO ISSE
-approved: CCB-PENDING
+approved: CCB-2027-187
 
 promotion:
   monitor_days: 30
@@ -57,10 +57,10 @@ suppressed: []
 # Each application's mode. since is the date it entered the mode, and a promoted
 # application names the approval that moved it to blocking.
 applications:
-  analyst-portal: { mode: monitor, since: DATE-PENDING }
-  workbench: { mode: monitor, since: DATE-PENDING }
-  assistant: { mode: monitor, since: DATE-PENDING }
-  partner-api: { mode: monitor, since: DATE-PENDING }
+  analyst-portal: { mode: monitor, since: 2029-06-21 }
+  workbench: { mode: monitor, since: 2029-06-21 }
+  assistant: { mode: monitor, since: 2029-06-21 }
+  partner-api: { mode: monitor, since: 2029-06-21 }
 
 # Per-application deviations from the class treatments. Each is an exception in the
 # program's exception index (tools/exceptions/register.yaml), with an ID, its reason, the

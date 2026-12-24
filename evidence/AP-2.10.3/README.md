@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AP-2.10](STORY-PENDING) |
-| Issue | ISSUE-PENDING |
+| As of | 2029-06-22, on the demo clock |
+| Story | [AP-2.10](https://github.com/jessestarkey/Kestrel/issues/539) |
+| Issue | [#542](https://github.com/jessestarkey/Kestrel/issues/542) |
 | Performed by | Kendra Voss, ISSO, with Owen Pritchard, Platform Team |
-| Approved by | [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | [CCB-2027-187](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None, since this activity carries no control citation |
 
 ## What Was Done

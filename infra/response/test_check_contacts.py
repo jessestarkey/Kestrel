@@ -27,7 +27,7 @@ CASES = {
     'a review with no test message': ('contacts.yaml', [('  test_message: required\n', '  test_message: optional\n')]),
     'a review no rotation change triggers': ('contacts.yaml', [('A member joins or leaves the Security Team\'s rotation, ', '')]),
     'a review where an address went unanswered': ('contacts.yaml', [REVIEW]),
-    'a next review on or before the clock': ('contacts.yaml', [('next_due: 2029-06-22\n', f'next_due: {clock.isoformat()}\n')]),
+    'a next review on or before the clock': ('contacts.yaml', [('next_due: 2029-09-14\n', f'next_due: {clock.isoformat()}\n')]),
 }
 
 failed = []

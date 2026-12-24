@@ -5,16 +5,16 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [RK-1.9](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2029-06-22, on the demo clock |
+| Story | [RK-1.9](https://github.com/jessestarkey/Kestrel/issues/1538) |
+| Issue | [#1539](https://github.com/jessestarkey/Kestrel/issues/1539) |
 | Performed by | Program Office, the chief engineer with the PMO ISSE |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-188](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None, since this activity carries no control citation |
 
 ## What Was Done
 
-The watch list now sits in `emerging.yaml` beside the assessments. Ruth Castellanos, the chief engineer, and Jordan Ellery, the PMO ISSE, refresh it every six months over a three-year horizon. Its sources are the program's engineering roadmap and prototypes first, then standards bodies, vendor roadmaps, and research publications. Each entry names its class, its source, and why it could reach KESTREL. The three technologies already assessed are entries that name their assessments. Five more are watched: agent-to-agent protocols, an offline small language model at the ground station, a hyperspectral payload, a software-defined datalink radio, and confidential computing GPUs. The post-quantum transition is left to Post-Quantum Cryptography Readiness, since it is a mandate. The first refresh is dated DATE-PENDING and the next falls due 2029-12-31. Risk Management Program Charter Section 7 describes the list.
+The watch list now sits in `emerging.yaml` beside the assessments. Ruth Castellanos, the chief engineer, and Jordan Ellery, the PMO ISSE, refresh it every six months over a three-year horizon. Its sources are the program's engineering roadmap and prototypes first, then standards bodies, vendor roadmaps, and research publications. Each entry names its class, its source, and why it could reach KESTREL. The three technologies already assessed are entries that name their assessments. Five more are watched: agent-to-agent protocols, an offline small language model at the ground station, a hyperspectral payload, a software-defined datalink radio, and confidential computing GPUs. The post-quantum transition is left to Post-Quantum Cryptography Readiness, since it is a mandate. The first refresh is dated 2029-06-21 and the next falls due 2029-12-31. Risk Management Program Charter Section 7 describes the list.
 
 ## Artifacts
 

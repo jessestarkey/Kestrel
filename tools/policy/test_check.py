@@ -33,7 +33,7 @@ CASES = {
     'a tier with no drafting template': ('      procedure: The step, owner, and evidence form of the standard it carries out\n', ''),
     'no copy for the control-system enclave': ('    enclave_copy: ground-segment\n', '    enclave_copy: fleet\n'),
     'an overdue review with no first review scheduled': ('    page: Privacy-Program-Charter-and-Policy\n    names: [Privacy Program Charter and Policy]\n    owner: Privacy officer\n    locations: all\n    populations: all\n    # Version 0.2 dates from 2026-11-26 and had no yearly review before the cadence was\n    # set, so its first review was scheduled for 2028-09-29. The privacy officer held it on\n    # 2028-09-27 under the GV-2.1.2 2028 cycle and found no change needed, so the next review\n    # falls a year later. GV-2.1.2.\n    review_due: 2029-09-27\n',
-                                                         '    page: Plan-of-Action-and-Milestones\n    names: [Privacy Program Charter and Policy]\n    owner: Privacy officer\n    locations: all\n    populations: all\n'),
+                                                         '    page: Risk-Acceptance-Process\n    names: [Privacy Program Charter and Policy]\n    owner: Privacy officer\n    locations: all\n    populations: all\n'),
     'a first review scheduled in the past': ('    review_due: 2029-09-27\n', '    review_due: 2028-01-31\n'),
     'a retirement with no archive retention': ('    retain_years: 6\n', ''),
     'a retirement another authority approves': ('    approved_by: tier\n', '    approved_by: the ISSM\n'),

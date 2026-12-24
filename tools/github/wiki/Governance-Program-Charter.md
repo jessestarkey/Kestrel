@@ -13,8 +13,8 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.9 |
-| Date | 2029-02-17 |
+| Charter Version | 0.10 |
+| Date | 2029-06-22 |
 | Prepared By | PMO ISSE, with the ISSM, the program manager, and the chief engineer |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
@@ -34,6 +34,7 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 | 0.7 | 2028-10-18 | PMO ISSE | Approved Section 3, the steering committee, with its membership, decision authority, decision log, and posture dashboard |
 | 0.8 | 2028-12-31 | PMO ISSE | Added the privacy officer appointment to Section 2, the zero trust assessment and roadmap to Section 6, and steering committee meeting SC-2028-05 with decisions GOV-2028-017 and GOV-2028-018 to Section 3 |
 | 0.9 | 2029-02-17 | PMO ISSE | Added the policy as code index to Section 1 and exception trend reporting to Section 5 |
+| 0.10 | 2029-06-22 | PMO ISSE | Added the policy-to-control gap analysis to Section 1 |
 
 ---
 
@@ -359,7 +360,7 @@ The assessment of 2028-12-30 rated 45 capabilities across the seven pillars. 40 
 | GOV-2029-027 | Decision | The 2029-03 decision log review found 116 board conditions due by 2029-03-31 still open, most of them Platform Team live confirmations | The 2029-03 decision log review | Dana Whitfield, program manager | 2029-03-27 | Closed at SC-2029-04 |
 | GOV-2029-028 | Decision | Eleven of POAM-2028-005's eighteen Confluence findings missed 2029-04-13, and its completion moved to 2029-06-30 | RISK-2028-004 | Dana Whitfield, program manager | 2029-04-26 | Closed at SC-2029-05 |
 
-Meetings held: SC-2028-01 (2028-10-06), SC-2028-02 (2028-10-30), SC-2028-03 (2028-11-14), SC-2028-04 (2028-11-29), SC-2028-05 (2028-12-14), SC-2029-01 (2029-01-29), SC-2029-02 (2029-02-16), SC-2029-03 (2029-02-26), SC-2029-04 (2029-03-27), SC-2029-05 (2029-04-26).
+Meetings held: SC-2028-01 (2028-10-06), SC-2028-02 (2028-10-30), SC-2028-03 (2028-11-14), SC-2028-04 (2028-11-29), SC-2028-05 (2028-12-14), SC-2029-01 (2029-01-29), SC-2029-02 (2029-02-16), SC-2029-03 (2029-02-26), SC-2029-04 (2029-03-27), SC-2029-05 (2029-04-26), SC-2029-06 (2029-05-29).
 <!-- steering-items:end -->
 
 **Security Program Metrics/Posture Dashboard** *(GV-1.4.4)*: The [leadership posture dashboard](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/dashboards/leadership-posture.yaml) in Splunk. It reads the risk register, the POA&M, the compliance status store, the AI/ML Governance Posture Report's measures, the detection queue, and this log, and recomputes none of them.

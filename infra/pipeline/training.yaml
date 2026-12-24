@@ -273,16 +273,19 @@ access:
       # Arizona backups until the contract engineers start. Re-decided again on 2029-03-26
       # at the 2029-03 decision log review, its second extension, since the training
       # workspace is still not built. GOV-2029-027 moved the condition to 2029-06-15.
-      due: 2029-06-15
+      # Re-decided by the Platform Team lead with the ISSM on 2029-06-14, its third
+      # extension. The workspace is still not built, so no job runs under the grant, and the
+      # condition goes into the package as an open item under GOV-2029-027.
+      due: 2029-09-30
     - holder: KESTREL ML Cloud Administrators
       kind: group
       scope: PIM-eligible Contributor on the ML Dev/Test subscription
       problem: ML engineers can activate a privileged role over the training cluster, which the design gives only to the Platform Team under Just in Time Access
       remedy: Scope the group's eligibility to the spoke's other resource groups, and make the Platform Team's cloud administrators eligible on rg-kestrel-ml-devtest-training
       owner: Platform Team
-      # Re-decided with runner-ml's finding on 2028-12-15 and again on 2029-03-26, for the
-      # same reasons.
-      due: 2029-06-15
+      # Re-decided with runner-ml's finding on 2028-12-15, 2029-03-26, and 2029-06-14, for
+      # the same reasons.
+      due: 2029-09-30
   # AI-4.2.2. The review campaign runs inside the Identity focus area's access reviews.
   review:
     cadence: Periodic (Semi-Annual)

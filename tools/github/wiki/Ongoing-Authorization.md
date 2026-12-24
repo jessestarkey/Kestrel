@@ -140,10 +140,10 @@ The report leads with exceptions. A condition off track, a trigger met, or a con
 |---|---|---|---|---|
 | AC-17(4) | System-Specific, implemented | None | None | no evidence record |
 | AC-18(1) | System-Specific, implemented | None | None | no evidence record |
-| AC-3 | System-Specific, partially implemented | None | RISK-2028-005 RISK-2029-101 | risk above tolerance |
+| AC-3 | System-Specific, implemented | None | RISK-2028-005 RISK-2029-101 | risk above tolerance |
 | AC-6 | System-Specific, implemented | None | RISK-2029-101 RISK-2029-103 | risk above tolerance |
 | CA-2(2) | System-Specific, planned | None | None | no evidence record |
-| CA-7 | System-Specific, partially implemented | None | RISK-2028-011 | risk above tolerance |
+| CA-7 | System-Specific, implemented | None | RISK-2028-011 | risk above tolerance |
 | CM-2(7) | System-Specific, implemented | None | None | no evidence record |
 | CM-3 | System-Specific, implemented | None | RISK-2028-011 | risk above tolerance |
 | CM-7 | System-Specific, implemented | None | RISK-2029-102 | risk above tolerance |
@@ -153,8 +153,8 @@ The report leads with exceptions. A condition off track, a trigger met, or a con
 | IA-8(1) | System-Specific, implemented | None | None | no evidence record |
 | PM-14 | System-Specific, planned | None | None | no evidence record |
 | RA-3 | System-Specific, partially implemented | POAM-2028-004 POAM-2028-005 | RISK-2028-003 RISK-2028-004 RISK-2028-010 | open POA&M item, risk above tolerance |
-| SA-11 | System-Specific, partially implemented | None | RISK-2028-010 | risk above tolerance |
-| SA-15 | System-Specific, partially implemented | POAM-2028-004 POAM-2028-005 | RISK-2028-003 RISK-2028-004 | open POA&M item, risk above tolerance |
+| SA-11 | System-Specific, implemented | None | RISK-2028-010 | risk above tolerance |
+| SA-15 | System-Specific, implemented | POAM-2028-004 POAM-2028-005 | RISK-2028-003 RISK-2028-004 | open POA&M item, risk above tolerance |
 | SI-10 | System-Specific, implemented | None | RISK-2029-102 | risk above tolerance |
 | SI-4(20) | System-Specific, implemented | None | None | no evidence record |
 <!-- posture:end -->

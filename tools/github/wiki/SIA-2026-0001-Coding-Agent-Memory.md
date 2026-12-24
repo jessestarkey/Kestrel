@@ -110,7 +110,7 @@ Not applicable. This change went through normal review.
 
 *Traces to GV-5.11.4. The change is built and tested in the repository, and memory stays turned off until the review board closes its condition, so operation is verified when it turns on.*
 
-**Change implemented on:** DATE-PENDING, built under AI-8.15 with memory turned off.
+**Change implemented on:** 2029-06-21, built under AI-8.15 with memory turned off.
 
 | Control ID | Implemented Correctly | Operating as Intended | Meeting Its Security and Privacy Requirements | Method / Evidence | Verified By / Date |
 |---|---|---|---|---|---|

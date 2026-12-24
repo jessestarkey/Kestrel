@@ -27,4 +27,17 @@ sample_size: 5
 # The ATO assessment opened on 2029-01-02, before this procedure. The first cycles it
 # covers are the first three-year cycle's, which open on 2029-07-01.
 first_cycle_opens: 2029-07-01
-reviews: []
+reviews:
+  # CO-1.3.3@2029-Q3. The four missing controls are implemented but have no evidence record
+  # yet, so each goes to the activity that should file one (see the cycle's record).
+  - cycles: [quarterly-keys-2029-Q3, quarterly-privileged-2029-Q3, quarterly-change-2029-Q3, year-1-2029, year-1-sc-2029]
+    date: 2029-05-30
+    reviewer: Kendra Voss
+    missing: 4
+    stale: 0
+    samples:
+      - { record: evidence/DA-2.2.1/README.md, result: shows }
+      - { record: evidence/ID-2.1.1/README.md, result: shows }
+      - { record: evidence/AP-2.16.2/2029-Q1.md, result: shows }
+      - { record: evidence/AI-1.2.1/README.md, result: shows }
+      - { record: evidence/AI-4.1.1/README.md, result: shows }

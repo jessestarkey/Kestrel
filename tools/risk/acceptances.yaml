@@ -81,6 +81,7 @@ acceptances:
       - { date: 2028-12-22, by: PMO ISSE, decision: continue, note: "Re-scored at the same Low against the bands in force. Azure Files NFS still supports no client or user authentication, and the four compensating measures still hold. The PMO ISSE decides at the 2029-Q1 re-review whether to extend it past 2029-02-28" }
       - { date: 2029-02-26, by: PMO ISSE, decision: extend, note: "Re-scored at the same Low against the bands in force, two days before expiry and ahead of the 2029-Q1 re-review. Azure Files NFS still supports no client or user authentication, and the four compensating measures still hold" }
       - { date: 2029-03-16, by: PMO ISSE, decision: continue, note: "Re-scored at the same Low at the 2029-Q1 re-review. Nothing has changed since the extension of 2029-02-26, and the four compensating measures still hold" }
+      - { date: 2029-06-12, by: PMO ISSE, decision: continue, note: "Re-scored at the same Low at the 2029-Q2 re-review. Azure Files NFS still supports no client or user authentication, and the four compensating measures still hold. The acceptance ends on 2029-06-30, and a second extension is the AO's, so the ISSM takes the request to the government AO before then" }
     extensions:
       - { date: 2029-02-26, by: PMO ISSE, expires: 2029-06-30, reason: "Azure Files NFS still offers no client authentication, so the acceptance runs to the ATO decision. A second extension would go to the AO, as the process requires" }
     reopened: null
@@ -114,6 +115,7 @@ acceptances:
       - { date: 2028-09-26, by: PMO ISSE, decision: continue, note: Re-scored 2 x 3 Low. The session limits and the CAC at every sign-in still hold, and ID-2.6.6 remains in Phase 2 ahead of the 2028-12-31 expiry }
       - { date: 2028-12-22, by: PMO ISSE, decision: extend, note: "Re-scored 2 x 3 Low against the bands in force. ID-2.6.6 was built on 2028-11-24, but its session register lists Confluence as unbound, since Confluence keeps a bearer session cookie. The owner asked for a renewal on 2028-12-01 on the same compensating measures, which still hold" }
       - { date: 2029-03-16, by: PMO ISSE, decision: continue, note: "Re-scored 2 x 3 Low at the 2029-Q1 re-review. No Confluence release binds its session to the device, and the session limits and the CAC at every sign-in still hold" }
+      - { date: 2029-06-12, by: PMO ISSE, decision: continue, note: "Re-scored 2 x 3 Low at the 2029-Q2 re-review. No Confluence release binds its session to the device, and both measures still hold. The acceptance ends on 2029-06-30, and a second extension is the AO's, so the ISSM takes the request to the government AO before then" }
     extensions:
       - { date: 2028-12-22, by: PMO ISSE, expires: 2029-06-30, reason: "No planned change binds Confluence's session, so the acceptance runs to the ATO decision. A second extension would go to the AO, as the process requires" }
     reopened: null
@@ -245,7 +247,8 @@ acceptances:
     decided: 2029-03-16
     expires: 2029-09-30
     status: granted
-    reviews: []
+    reviews:
+      - { date: 2029-06-12, by: PMO ISSE, decision: continue, note: "Re-scored 2 x 3 Low at the 2029-Q2 re-review. The provider still attests nothing about either corpus, and the three compensating measures still hold" }
     extensions: []
     reopened: null
 
@@ -303,6 +306,38 @@ acceptances:
     ends_when: No planned change retires it, since the agent's purpose needs all three legs. Each annual review asks whether a leg can be split.
     requested: 2029-05-21
     granted_by: AO
+    decided: null
+    expires: null
+    status: requested
+    reviews: []
+    extensions: []
+    reopened: null
+
+  # POAM-2028-005's second milestone. The eleven Confluence threat model findings still open
+  # after the 2029-03-14 re-run, taken to the Risk Acceptance Process as one request, as the
+  # steering committee asked under GOV-2029-028. The PMO ISSE asked at the 2029-Q2 re-review
+  # for one entry per finding, so each can cite its own threat model tracking entry.
+  - id: ACC-2029-003
+    request: RACC-9
+    source:
+      kind: Other
+      ref: POAM-2028-005, the eleven Confluence threat model findings still open
+      finding: POAM-2028-005
+      file: tools/poam/poam.yaml
+    risk: Eleven design weaknesses in Confluence's threat model stay open past their due dates, so the documentation platform runs with gaps in its logging, hardening, key handling, and incident response testing.
+    owner: Platform Team
+    blocks: Platform Team
+    ccsd_rows: [11, 12]
+    likelihood: 2
+    impact: 3
+    rating: Low
+    scored_by: Marcus Oyelaran
+    compensating:
+      - The seven findings fixed in stage by 2029-04-10 closed the boundary and backup weaknesses the model rated most severe
+      - Confluence is reached only through the DMZ gateway and Entra ID with a CAC, under ACC-2028-002's session limits
+    ends_when: Each finding is split into its own entry, which the PMO ISSE then decides, or it is fixed first.
+    requested: 2029-06-08
+    granted_by: PMO ISSE
     decided: null
     expires: null
     status: requested

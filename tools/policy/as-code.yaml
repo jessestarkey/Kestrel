@@ -32,6 +32,7 @@ excluded:
   - { path: infra/policy/opa/training_test.rego, why: The training platform rules' tests }
   - { path: infra/policy/abac/bucket_conformance_test.rego, why: The bucket conformance tests }
   - { path: infra/policy/coding-agent/sandbox_test.rego, why: The coding agent sandbox policy's tests }
+  - { path: infra/policy/coding-agent/memory_test.rego, why: The coding agent memory policy's tests }
   - { path: infra/policy/agent-tools/tool_call_test.rego, why: The tool call policy's tests }
   - { path: infra/policy/abac/data_access_test.rego, why: The data access policy's tests }
   - { path: infra/policy/abac/data_flow_test.rego, why: The data flow policy's tests }
@@ -240,3 +241,10 @@ statements:
     text: OPA refuses any directive outside its task or contract, and the gateway returns the action's safe default to the model
     values: [traced_params, unseen_ids, instructions_seen]
     paths: [infra/policy/agent-tools/tool_call.rego]
+  - id: PAC-22
+    statement: The coding agent writes memory only at a developer's request or approval, in a listed scope
+    document: aisp
+    section: 9
+    text: OPA authorizes each write
+    values: [origins, approval_required]
+    paths: [infra/policy/coding-agent/memory.rego]

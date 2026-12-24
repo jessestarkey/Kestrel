@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 2.21 |
-| Date | 2029-05-22 |
+| AMP Version | 2.22 |
+| Date | 2029-06-22 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -64,6 +64,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 2.19 | 2029-02-17 | KESTREL ISSM | Added the WidePoint ORC ECA 9 issuing authority to the Appendix's approved external certificate authorities, as ECA 8's successor |
 | 2.20 | 2029-04-05 | KESTREL ISSM | Added physical access removal and reconciliation to Section 4, and the badge correlation rules to Section 7 |
 | 2.21 | 2029-05-22 | KESTREL ISSM | Added AI agent registration and the non-person entity inventory to Section 4, agent session suspension to Section 7, and OT maintenance windows to Section 10 |
+| 2.22 | 2029-06-22 | KESTREL ISSM | Added SaaS discovery and posture management to Section 12 |
 
 ---
 

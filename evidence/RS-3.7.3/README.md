@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [RS-3.7](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2029-06-22, on the demo clock |
+| Story | [RS-3.7](https://github.com/jessestarkey/Kestrel/issues/1276) |
+| Issue | [#1670](https://github.com/jessestarkey/Kestrel/issues/1670) |
 | Performed by | Security Team, with the lessons-learned review deciding each pattern |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-188](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | IR-4 (partial) |
 
 ## What Was Done

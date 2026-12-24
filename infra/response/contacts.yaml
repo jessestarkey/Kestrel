@@ -96,4 +96,22 @@ reviews:
         kestrel-security-team@kestrel.mil: Priya Raman, 2029-03-24
       cssp-contact:
         kestrel-security-team@kestrel.mil: Priya Raman, 2029-03-24
-next_due: 2029-06-22
+  # RS-1.4.2, the 2029-Q2 review (evidence/RS-1.4.2/2029-Q2.md).
+  - date: 2029-06-15
+    by: Marcus Oyelaran
+    answered:
+      defender-subscriptions:
+        kestrel-security-team@kestrel.mil: Kendra Voss, 2029-06-15
+        cssp-operations-center@cssp.kestrel.mil: The CSSP watch officer, 2029-06-15
+      entra-tenant:
+        kestrel-security-team@kestrel.mil: Kendra Voss, 2029-06-15
+      azure-support:
+        kestrel-security-team@kestrel.mil: Kendra Voss, 2029-06-15
+        cssp-operations-center@cssp.kestrel.mil: The CSSP watch officer, 2029-06-15
+      splunk-advisories:
+        kestrel-security-team@kestrel.mil: Kendra Voss, 2029-06-15
+      palo-alto-advisories:
+        kestrel-security-team@kestrel.mil: Kendra Voss, 2029-06-15
+      cssp-contact:
+        kestrel-security-team@kestrel.mil: Kendra Voss, 2029-06-15
+next_due: 2029-09-14

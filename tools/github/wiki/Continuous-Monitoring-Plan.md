@@ -15,8 +15,8 @@ This plan sets what KESTREL monitors, how often each control is checked and asse
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ConMon Version | 1.3 |
-| Date | 2029-02-17 |
+| ConMon Version | 1.4 |
+| Date | 2029-06-22 |
 | Prepared By | KESTREL ISSM, with the Platform Team and the Security Team as owners of the monitoring tools |
 | Approved By | The AO, as the interim plan, on 2027-11-27 |
 | Source SADD Version | 1.0 |
@@ -33,6 +33,7 @@ This plan sets what KESTREL monitors, how often each control is checked and asse
 | 1.1 | 2028-07-18 | KESTREL ISSM | The first annual review. Read all 36 metrics, set the yearly review in Section 5, and proposed six changes for the full plan |
 | 1.2 | 2028-09-29 | KESTREL ISSM | Added the compliance status store and the tracking of each compliance finding to Section 4 |
 | 1.3 | 2029-02-17 | KESTREL ISSM | Added the evidence completeness and quality review to Section 4 |
+| 1.4 | 2029-06-22 | KESTREL ISSM | Added the review of proposed evidence-to-control mappings to Section 4 |
 
 ---
 

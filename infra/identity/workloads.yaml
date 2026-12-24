@@ -625,7 +625,7 @@ application_identities:
     grants: mdca
     purpose: Uploads each egress firewall's daily traffic export to Defender for Cloud Apps discovery, and nothing else
     credential: { kind: none, held_in: "The upload host's Azure Arc agent, which obtains its own tokens", rotation: none needed }
-    entered: DATE-PENDING
+    entered: 2029-06-21
 
 # AI agents, a kind of their own in this inventory. ID-3.3.1. Each names the base identity
 # it authenticates with, from identities or application_identities above, and its full

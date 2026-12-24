@@ -53,7 +53,9 @@ use_cases:
     criteria: { affects_flight: true, acts: none, output: mission, reviewed: true, data: [vendor], reach: [internal] }
     can_act: No, it cues the operator in flight
     tier: High
-    assessed: 2028-12-08
+    # Reassessed at the 2029-Q2 sweep, six months after its 2028-12-08 assessment, with no
+    # change to its purpose, data, autonomy, or users. GV-4.1.3.
+    assessed: 2029-06-08
     status: approved
     decision: AIRB-2027-006
     intake: ai-onboard-detection
@@ -80,7 +82,9 @@ use_cases:
     can_act: No, but its misses reach partner releases
     partner_release: true
     tier: High
-    assessed: 2028-12-08
+    # Reassessed at the 2029-Q2 sweep, six months after its 2028-12-08 assessment, with no
+    # change to its purpose, data, autonomy, or users. GV-4.1.3.
+    assessed: 2029-06-08
     status: approved
     decision: AIRB-2027-005
     intake: ai-imagery-sanitizing
@@ -106,7 +110,9 @@ use_cases:
     criteria: { affects_flight: true, acts: proposes, output: mission, reviewed: true, data: [], reach: [internal] }
     can_act: Yes, it drafts flight plans an operator approves
     tier: High
-    assessed: 2028-12-08
+    # Reassessed at the 2029-Q2 sweep, six months after its 2028-12-08 assessment, with no
+    # change to its purpose, data, autonomy, or users. GV-4.1.3.
+    assessed: 2029-06-08
     status: approved
     decision: AIRB-2027-007
     intake: ai-mission-planning-agent

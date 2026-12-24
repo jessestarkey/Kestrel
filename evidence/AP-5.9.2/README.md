@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AP-5.9](STORY-PENDING) |
-| Issue | ISSUE-PENDING |
+| As of | 2029-06-22, on the demo clock |
+| Story | [AP-5.9](https://github.com/jessestarkey/Kestrel/issues/670) |
+| Issue | [#672](https://github.com/jessestarkey/Kestrel/issues/672) |
 | Performed by | Jordan Ellery, PMO ISSE, with Kendra Voss, ISSO |
-| Approved by | [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | [CCB-2027-187](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SI-7(17) (partial) |
 
 ## What Was Done

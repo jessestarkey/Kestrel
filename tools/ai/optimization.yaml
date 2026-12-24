@@ -65,7 +65,7 @@ review:
     - A new aircraft processor or onboard runtime
   communicated_through: Role-Based Specialized Training for the ML Team, and the model intake procedure, which links the catalog
   reviews:
-    - { date: DATE-PENDING, by: "Ingrid Solberg, ML lead, with Priya Raman, ISSO", result: "The first review under this register. Distillation stays unapproved, pruning moves to PyTorch since ONNX Runtime offers no pruning, and each technique now names its re-tests" }
+    - { date: 2029-06-21, by: "Ingrid Solberg, ML lead, with Priya Raman, ISSO", result: "The first review under this register. Distillation stays unapproved, pruning moves to PyTorch since ONNX Runtime offers no pruning, and each technique now names its re-tests" }
   next_due: 2029-12-14
 
 # AI-6.8.2. Every optimization event is a material model update. It produces a new

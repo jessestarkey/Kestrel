@@ -89,6 +89,8 @@ jobs:
           python3 tools/risk/wiki.py --check
           python3 tools/risk/check_acceptances.py
           python3 tools/risk/test_check_acceptances.py
+          python3 tools/risk/acceptance_events.py check
+          python3 tools/risk/test_acceptance_events.py
       - name: Check the risk register against its procedure
         run: |
           python3 tools/risk/check_register.py
@@ -397,6 +399,30 @@ jobs:
           python3 tools/poam/test_check.py
           python3 tools/poam/wiki.py --check
           python3 tools/poam/oscal.py --check
+      - name: Evidence-to-control mapping review
+        run: |
+          python3 tools/evidence/mapping.py --check
+          python3 tools/ai/test_review_assist.py
+      - name: POA&M consistency review
+        run: |
+          python3 tools/poam/consistency.py --check
+          python3 tools/poam/test_consistency.py
+      - name: Policy-to-control gap analysis
+        run: |
+          python3 tools/policy/gap.py --check
+          python3 tools/policy/test_gap.py
+      - name: SSP narrative consistency check
+        run: |
+          python3 tools/ssp/consistency.py --check
+          python3 tools/ssp/test_consistency.py
+      - name: Cross-incident pattern analysis
+        run: |
+          python3 infra/response/patterns.py --check
+          python3 infra/response/test_patterns.py
+      - name: SaaS discovery and posture management
+        run: |
+          python3 infra/casb/check_casb.py
+          python3 infra/casb/test_check_casb.py
       - name: Check the application security requirements baseline
         run: |
           python3 tools/requirements/check.py
@@ -709,6 +735,8 @@ jobs:
           python3 tools/threat-models/test_staleness.py
           python3 tools/threat-models/check_ai.py
           python3 tools/threat-models/test_check_ai.py
+          python3 tools/threat-models/check_drafts.py
+          python3 tools/threat-models/test_check_drafts.py
       - name: Check the paved road catalog
         run: |
           python3 infra/policy/paved-road/check.py
@@ -754,6 +782,12 @@ jobs:
           python3 tools/ai/test_check_injection.py
           python3 tools/ai/check_certification.py
           python3 tools/ai/test_check_certification.py
+          python3 tools/ai/check_release_score.py
+          python3 tools/ai/test_check_release_score.py
+          python3 tools/ai/check_optimization.py
+          python3 tools/ai/test_check_optimization.py
+          python3 tools/ai/check_retesting.py
+          python3 tools/ai/test_check_retesting.py
           python3 infra/pipeline/check_feedback.py
           python3 infra/pipeline/test_check_feedback.py
           python3 infra/model-monitoring/check.py
@@ -947,6 +981,15 @@ jobs:
         run: |
           python3 infra/network/check_ot_profiles.py
           python3 infra/network/test_check_ot_profiles.py
+      - name: Check reproduction, watermarks, and poisoning sweeps
+        run: |
+          python3 infra/pipeline/check_reproduction.py
+          python3 infra/pipeline/test_check_reproduction.py
+          python3 infra/pipeline/scripts/test_reproduce.py
+          python3 infra/pipeline/scripts/test_poisoning_sweep.py
+          python3 infra/pipeline/scripts/test_watermark.py
+          python3 infra/pipeline/check_watermarks.py
+          python3 infra/pipeline/test_check_watermarks.py
       - name: Check GNSS spoofing and jamming detection
         run: |
           python3 infra/network/check_pnt.py
@@ -956,6 +999,10 @@ jobs:
           python3 infra/coding-agent/check.py
           python3 infra/coding-agent/test_check.py
           python3 infra/coding-agent/test_analyzer.py
+          python3 infra/coding-agent/check_memory.py
+          python3 infra/coding-agent/test_check_memory.py
+          python3 infra/coding-agent/test_memory.py
+          python3 infra/coding-agent/test_security_tasks.py
       - name: Check the AI gateway
         run: |
           python3 infra/network/check_ai_gateway.py
@@ -974,6 +1021,17 @@ jobs:
           python3 infra/retrieval/check.py
           python3 infra/retrieval/test_check.py
           python3 infra/retrieval/test_retrieval.py
+          python3 infra/retrieval/check_inversion.py
+          python3 infra/retrieval/test_inversion.py
+      - name: Check IAST and RASP instrumentation
+        run: |
+          python3 infra/kubernetes/contrast/check.py
+          python3 infra/kubernetes/contrast/test_check.py
+          python3 infra/kubernetes/contrast/test_coverage.py
+          python3 infra/kubernetes/contrast/render.py --check
+      - name: Test the IAST results writer
+        run: |
+          python3 infra/pipeline/scripts/test_iast_report.py
       - name: Check model artifact encryption
         run: |
           python3 infra/crypto/check_model_artifacts.py

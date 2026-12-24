@@ -30,7 +30,11 @@ gaps:
     # Moved from 2029-02-28 on 2029-03-06 at the February gap review (RC-1.7.2). The
     # contract engineers came off conditions C2 and C3 on 2029-02-28 and start the bindings
     # in April, after the CCB live confirmations.
-    due: 2029-05-31
+    # Moved from 2029-05-31 on 2029-05-29 by the Platform Team lead, since the bindings
+    # tested in stage in April missed the 2029-05-26 patch window, whose change slots went
+    # to the month's security patches. The May gap review (RC-1.7.2) confirmed the new date
+    # on 2029-06-05.
+    due: 2029-07-31
 
   - id: BCG-002
     kind: coverage
@@ -45,7 +49,11 @@ gaps:
     # Moved from 2029-02-28 on 2029-03-06 at the February gap review (RC-1.7.2). The
     # contract engineers came off conditions C2 and C3 on 2029-02-28 and start the bindings
     # in April, after the CCB live confirmations.
-    due: 2029-05-31
+    # Moved from 2029-05-31 on 2029-05-29 by the Platform Team lead, since the bindings
+    # tested in stage in April missed the 2029-05-26 patch window, whose change slots went
+    # to the month's security patches. The May gap review (RC-1.7.2) confirmed the new date
+    # on 2029-06-05.
+    due: 2029-07-31
 
   # Point-in-time restore keeps at most 35 days, so a database on it alone cannot hold
   # the 4h policy's 12 monthly copies. Azure Backup's vaulted long-term retention for
@@ -64,7 +72,11 @@ gaps:
     # Moved from 2029-02-28 on 2029-03-06 at the February gap review (RC-1.7.2). The
     # contract engineers came off conditions C2 and C3 on 2029-02-28 and start the bindings
     # in April, after the CCB live confirmations.
-    due: 2029-05-31
+    # Moved from 2029-05-31 on 2029-05-29 by the Platform Team lead, since the bindings
+    # tested in stage in April missed the 2029-05-26 patch window, whose change slots went
+    # to the month's security patches. The May gap review (RC-1.7.2) confirmed the new date
+    # on 2029-06-05.
+    due: 2029-07-31
 
   - id: BCG-004
     kind: retention
@@ -77,4 +89,8 @@ gaps:
     # Moved from 2029-02-28 on 2029-03-06 at the February gap review (RC-1.7.2). The
     # contract engineers came off conditions C2 and C3 on 2029-02-28 and start the bindings
     # in April, after the CCB live confirmations.
-    due: 2029-05-31
+    # Moved from 2029-05-31 on 2029-05-29 by the Platform Team lead, since the bindings
+    # tested in stage in April missed the 2029-05-26 patch window, whose change slots went
+    # to the month's security patches. The May gap review (RC-1.7.2) confirmed the new date
+    # on 2029-06-05.
+    due: 2029-07-31

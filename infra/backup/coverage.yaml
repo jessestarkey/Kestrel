@@ -85,7 +85,9 @@ strategy_gaps:
     owner: Platform Team
     # Moved from 2029-03-31 on 2029-03-29 at the 2029-Q1 restore test, since the
     # contract engineers spent February on the Arizona failover.
-    due: 2029-06-15
+    # Moved from 2029-06-15 on 2029-06-05 at the May gap review (RC-1.7.2), since the
+    # contract engineers' production changes waited on the backup bindings.
+    due: 2029-07-31
   - id: SG-002
     asset: StorageGRID grid configuration and recovery package
     segment: dc-mt1-data-lake, dc-mt2-data-lake, dc-shared-reports
@@ -98,7 +100,9 @@ strategy_gaps:
     owner: Platform Team
     # Moved from 2029-03-31 on 2029-03-29 at the 2029-Q1 restore test, since the
     # contract engineers spent February on the Arizona failover.
-    due: 2029-06-15
+    # Moved from 2029-06-15 on 2029-06-05 at the May gap review (RC-1.7.2), since the
+    # contract engineers' production changes waited on the backup bindings.
+    due: 2029-07-31
   - id: SG-003
     asset: Entra ID directory objects
     segment: tenant
@@ -111,7 +115,9 @@ strategy_gaps:
     owner: Security Team (ISSM)
     # Moved from 2029-03-31 on 2029-03-29 at the 2029-Q1 restore test, since the
     # contract engineers spent February on the Arizona failover.
-    due: 2029-06-15
+    # Moved from 2029-06-15 on 2029-06-05 at the May gap review (RC-1.7.2), since the
+    # contract engineers' production changes waited on the backup bindings.
+    due: 2029-07-31
 
 systems:
   # Four-hour objective. Losing these stops identity, signing, or release, or the

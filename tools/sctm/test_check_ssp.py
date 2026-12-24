@@ -54,11 +54,13 @@ for name, edit in CASES.items():
         failed.append(name)
     print(f"{'rejected' if r.returncode else 'ACCEPTED'}: {name}")
 
-# A matrix row whose status no longer matches the SSP.
-old = '| AC-3 | Access Enforcement | System-Specific | Partially implemented |'
+# A matrix row whose status no longer matches the SSP. The row is found at run time, since
+# a control's status changes as the work lands.
+import re
+old = re.search(r'^\| [A-Z]{2}-\d+ \| [^|]+ \| System-Specific \| Partially implemented \|', SCTM, re.M).group(0)
 assert SCTM.count(old) == 1, 'the matrix case no longer matches the SCTM'
 with tempfile.NamedTemporaryFile('w', suffix='.md', delete=False, encoding='utf-8') as f:
-    f.write(SCTM.replace(old, '| AC-3 | Access Enforcement | System-Specific | Implemented |'))
+    f.write(SCTM.replace(old, old.replace('Partially implemented', 'Implemented')))
 r = subprocess.run([sys.executable, os.path.join(HERE, 'check_ssp.py'), f.name], capture_output=True, text=True)
 os.unlink(f.name)
 if r.returncode == 0:

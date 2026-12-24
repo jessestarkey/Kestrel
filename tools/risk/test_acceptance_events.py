@@ -33,7 +33,8 @@ def entry(reg, acc):
 expect('the committed ledger replays to the register', not ae.problems(REG, EVENTS), ae.problems(REG, EVENTS))
 
 reg = copy.deepcopy(REG)
-entry(reg, 'ACC-2028-006')['reviews'] = [{'date': '2099-01-10', 'by': 'PMO ISSE', 'decision': 'continue', 'note': 'Notional'}]
+# Add a review to whatever the register already holds, so the case does not depend on its count.
+entry(reg, 'ACC-2028-006')['reviews'] = list(entry(reg, 'ACC-2028-006')['reviews'] or []) + [{'date': '2099-01-10', 'by': 'PMO ISSE', 'decision': 'continue', 'note': 'Notional'}]
 expect('a review with no event fails', any('reviews' in p for p in ae.problems(reg, EVENTS)))
 new = ae.pending(reg, EVENTS, '2099-01-10')
 expect('sync adds one reviewed event', [e['action'] for e in new] == ['reviewed'] and new[0]['source'] == 'trail')

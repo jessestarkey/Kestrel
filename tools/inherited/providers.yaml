@@ -250,9 +250,9 @@ open_items:
     status: open
     needed_by: 2028-03-01
     owner: Platform Team (Tier 0 administrators)
-    chased: 2029-02-28
-    follow_up: 2029-05-31
-    interim: The management root writes the delegate condition in code, and its OpenTofu test holds the condition to the three delegate roles. Until Microsoft confirms that Azure Government enforces role assignment conditions, the root is not applied, and a Tier 0 administrator makes each delegate role assignment by hand through Privileged Identity Management. Microsoft gave no date when the Platform Team chased on 2028-03-01, 2028-05-31, or 2028-08-31. It gave none again when chased on the follow-up date, 2028-11-30. Microsoft gave none again when chased on 2029-02-28, and the next follow-up is 2029-05-31.
+    chased: 2029-05-31
+    follow_up: 2029-08-31
+    interim: The management root writes the delegate condition in code, and its OpenTofu test holds the condition to the three delegate roles. Until Microsoft confirms that Azure Government enforces role assignment conditions, the root is not applied, and a Tier 0 administrator makes each delegate role assignment by hand through Privileged Identity Management. Microsoft gave no date when the Platform Team chased on 2028-03-01, 2028-05-31, or 2028-08-31. It gave none again when chased on the follow-up date, 2028-11-30. Microsoft gave none again when chased on 2029-02-28 or on the follow-up date, 2029-05-31, and the next follow-up is 2029-08-31.
     fallback: Keep the delegate role assignments as a Tier 0 manual step under Privileged Identity Management, recorded in each change, and take the lost automation through Risk Acceptance Process (RK-1.4).
 
   - id: content-filtering

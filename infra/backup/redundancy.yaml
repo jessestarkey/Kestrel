@@ -77,7 +77,9 @@ gaps:
     owner: Platform Team
     # Moved from 2029-03-31 on 2029-03-29 at the 2029-Q1 restore test. The pg_dump export
     # waits on the Arizona backup store's new container, built with the failover exercise.
-    due: 2029-06-15
+    # Moved from 2029-06-15 on 2029-06-05 at the May gap review (RC-1.7.2), since the
+    # contract engineers' production changes waited on the backup bindings.
+    due: 2029-07-31
 
 # KESTREL runs no air-gapped enclave inside its boundary. The IL6 enclave is a separate
 # system reached only through the cross domain solution. If one is added, offline media

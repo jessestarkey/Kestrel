@@ -17,8 +17,8 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CP Version | 1.3 |
-| Date | 2029-04-05 |
+| CP Version | 1.4 |
+| Date | 2029-05-28 |
 | Prepared By | Platform Team lead, with Fleet Operations for the fleet and ground segment sections and each team for its restoration order |
 | Reviewed By | ISSM |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -45,6 +45,7 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | 1.1 | 2028-12-13 | Platform Team lead, with Fleet Operations | Added the manual procedures, observable triggers, and drills to Section 5, and rewrote the alternate site and telecommunications in Section 6 |
 | 1.2 | 2028-12-31 | Platform Team lead, with Fleet Operations | Added the clean-state gate to Section 3, the failover exercise plan, the tabletop, and its findings to Section 5, and a backup releasing authority to Section 7 |
 | 1.3 | 2029-04-05 | Platform Team lead, with Fleet Operations | Moved the backup coverage baseline to version 2.1 in Section 1, and added fleet configuration captures and their restoration to Section 4 |
+| 1.4 | 2029-05-28 | Platform Team lead, with Fleet Operations | Added to Section 3 when the CSSP's monitoring of a recovered site starts, closing finding F-2028-H2-03 |
 
 **Handling.** *Traces to RC-4.1.1.* This plan would help an adversary who obtained it, since it names the critical assets, the restoration order, and who acts during a disruption. It is marked CUI and kept in a restricted space in KESTREL's Confluence, readable only by the holders under Approval. Only the Platform Team lead, Fleet Operations' operations lead for the fleet sections, and the ISSM can edit it. The printed copies are kept locked at each site, and a superseded printed copy is destroyed when its replacement arrives. Confluence's audit log records every view and change.
 
@@ -153,6 +154,8 @@ Raw collection has an extra safeguard. Aircraft storage modules keep each record
 8. The data lake, then each mission team's zone in its own spoke
 9. The mission applications, the partner API, and the service desk
 10. Systems at the 7-day objective, last
+
+The CSSP's monitoring of a recovered site starts when Splunk returns in this order, since the CSSP reads its telemetry through Splunk's forwarding. Until then, each restored system and the hub firewalls keep their own logs, which Splunk forwards to the CSSP once it returns.
 
 **The known state.** Each system is restored to its last backup from before the disruption. After an incident, no restore of a system starts until the IRP's clean-state gate approves its source. The gate takes the newest source that predates the earliest confirmed adversary activity and passes a scan for the incident's indicators. With none, the system is rebuilt from its golden image or OpenTofu root, and only its data is restored. A restored system returns to service only when it passes these checks:
 

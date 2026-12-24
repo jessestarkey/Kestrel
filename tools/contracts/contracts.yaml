@@ -159,9 +159,9 @@ contracts:
     supplier: contrast
     kinds: [software]
     carries: [base, software]
-    executed: DATE-PENDING
-    verified: DATE-PENDING
-    review: {held: DATE-PENDING, next: 2030-05-10, result: met}
+    executed: 2029-06-08
+    verified: 2029-06-12
+    review: {held: 2029-06-12, next: 2030-05-10, result: met}
   C20:
     supplier: microchip
     kinds: [hardware]
