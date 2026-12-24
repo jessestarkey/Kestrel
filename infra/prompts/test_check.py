@@ -17,8 +17,8 @@ V1 = str(yaml.safe_load(open(os.path.join(HERE, 'register.yaml'), encoding='utf-
 # Each case: edits to the register as (old, new), an optional prompt file edit, and the rule.
 CASES = {
     'a use case on the foundation model with no prompt': ([('  - id: PRM-004\n    use_case: AIUC-007', '  - id: PRM-004\n    use_case: AIUC-006')], None, '(1)'),
-    'a model the use case does not run': ([('    use_case: AIUC-006\n    application: alert-triage\n    model: foundation', '    use_case: AIUC-006\n    application: alert-triage\n    model: embedding')], None, '(1)'),
-    'the wrong application record': ([('    application: alert-triage\n', '    application: coding-agent\n')], None, '(1)'),
+    'a model the use case does not run': ([('  - id: PRM-001\n    use_case: AIUC-006\n    application: alert-triage\n    model: foundation', '  - id: PRM-001\n    use_case: AIUC-006\n    application: alert-triage\n    model: embedding')], None, '(1)'),
+    'the wrong application record': ([('  - id: PRM-001\n    use_case: AIUC-006\n    application: alert-triage\n', '  - id: PRM-001\n    use_case: AIUC-006\n    application: coding-agent\n')], None, '(1)'),
     'no rollback time': ([('    rollback_hours: 4\n    versions:\n      - version: 1\n        digest: 3064', '    versions:\n      - version: 1\n        digest: 3064')], None, '(2)'),
     'an ISSO who holds no appointment': ([('    isso: Tomás Herrera\n', '    isso: Jordan Ellery\n')], None, '(2)'),
     'a prompt outside prompts/': ([('    repository_path: prompts/kestrel-instructions.md', '    repository_path: AGENTS.md')], None, '(2)'),

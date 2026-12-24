@@ -1,0 +1,22 @@
+# Cloud applications discovered outside KESTREL's sanctioned list. ID-1.6.2, under
+# infra/casb/casb.yaml and AMP Section 12.
+#
+# Defender for Cloud Apps' app discovery policy raises an alert for each application the
+# egress traffic reaches that is not tagged Sanctioned. The alert reaches the alerts index
+# through the platform-alerts source, which pulls the Graph security alerts API. KESTREL
+# denies all other egress, so any such application means an allow rule is wider than its
+# flow. The field values are confirmed against the first alerts.
+detections:
+  - name: SaaS application discovered outside the sanctioned list
+    description: Defender for Cloud Apps discovered traffic to a cloud application that casb.yaml does not sanction. The Security Team tags it Unsanctioned and finds the rule that admitted it, and the Platform Team narrows that rule through a CMP change.
+    search: >-
+      index=alerts serviceSource="microsoftDefenderForCloudApps" (title="*discovery*" OR category="*Discovery*")
+      | stats count latest(_time) AS last_seen values(title) AS alert values(alertWebUrl) AS link BY id
+    severity: medium
+    security_domain: network
+    schedule: "*/30 * * * *"
+    earliest: -35m
+    suppress_fields: [id]
+    drilldown:
+      name: Discovery alerts in the last month
+      search: index=alerts serviceSource="microsoftDefenderForCloudApps" earliest=-30d | table _time title severity status alertWebUrl

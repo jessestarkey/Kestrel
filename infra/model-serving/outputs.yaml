@@ -78,7 +78,9 @@ principals:
     max_verbatim_words: 40
     allow: []
   alert-triage:
-    citations: { pattern: '\bevent [0-9a-f]{8,}\b', unless: The finding does not hold enough to summarize }
+    # The triage prompt cites events as [evt:ID], and its compliance review tasks cite
+    # records as [rec:ID], each on every line, under infra/prompts.
+    citations: { pattern: '\[(?:evt|rec):[^\]\s]+\]', unless: Nothing in the data supports a claim. }
     max_verbatim_words: 25
     allow: []
   planning-agent:

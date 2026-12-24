@@ -22,6 +22,11 @@
 #     scheduled_completion: 2028-03-15
 #     status: Completed          # Ongoing, Delayed, or Completed
 #     rebaselines: []          # { date, field, from, to, reason } for each moved date
+#     corrections: []          # { date, field, from, to, reason, flag } for any other corrected field
+#
+# A rebaseline or correction made on a POA&M consistency flag (RK-1.8.4) adds flag: with
+# the flag's ID from consistency.yaml, and consistency.py --check confirms the flag was
+# accepted.
 #     closure: { date, verified_by: an appointed ISSO by name, verifier_team, method, evidence: evidence/... }
 #
 # A VPMP finding that will miss its deadline adds deadline: under source, and the item

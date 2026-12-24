@@ -52,7 +52,9 @@ targets:
 # The items. Each has an id, its source (exercise or incident), the exercise cycle or
 # incident record it came from, the finding, the target kind and target, an owning team,
 # opened and due dates, a status of open or closed, and when closed, the closing date and
-# the change that closed it. An item from an exercise whose held date is still pending
+# the change that closed it. An item the lessons-learned review records from a
+# cross-incident pattern (RS-3.7.3) also carries pattern: with the accepted candidate's ID
+# from patterns.yaml. An item from an exercise whose held date is still pending
 # carries that placeholder as its opened date. No severity 1 or 2 incident has occurred
 # yet. The first functional exercise, FX-2029-1, produced the items below (RS-1.3.2).
 # NOTIONAL: the findings are invented to show what a functional exercise records.

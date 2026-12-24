@@ -1,0 +1,32 @@
+# The policy-to-control gap analysis runs and the owners' decisions. GV-2.1.6, under
+# Governance Program Charter Section 1.
+#
+# Each run is one document's pass of gap.py's policy-gap task at its yearly review. The
+# assistant names each control part a section addresses, and gap.py turns every part no
+# verified answer addresses into a flag quoting the control text. The document's owner
+# decides each flag with the ISSM within 60 days. An accepted flag names the page and
+# section changed to address the part. A flag set aside gives its reason, such as another
+# document or an inherited provider holding the part. gap.py --check holds this file to
+# these rules.
+#
+# A run looks like this:
+#   - date: 2030-05-08
+#     task: policy-gap
+#     prompt: PRM-007
+#     prompt_version: 1
+#     model_version: '2024-11-20'
+#     items:
+#       - id: PGA-amp-2030-05-08-001
+#         subject: AC-2 g.
+#         claim: not addressed
+#         cites: [{ record: controls/amp, quote: the control part's text }]
+#         verified: true
+#         disposition: rejected          # pending, accepted, or rejected
+#         decided_by: The document's owner, by name
+#         decided: 2030-05-20
+#         reason: The Continuous Monitoring Plan's Section 4 holds account monitoring
+#
+# The assistant is not yet in use, since the triage service it runs on is still being
+# built. Until it is, each owner reads the document against the SCTM's controls at its
+# yearly review.
+runs: []

@@ -66,9 +66,9 @@ def in_class(rob, inv):
 def check(d):
     reg, rob, errors = d['reg'], d['rob'], []
     targets = {t['use_case']: t for t in reg.get('targets') or []}
-    # A security task's prompt (task:) is tested before its scope enters use, so each use
-    # case's target stays the prompt of its main service.
-    prompts = {p['use_case']: p for p in d['prompts']['prompts'] if not p.get('task')}
+    # A security task's prompt (task:) or a prompt that serves a use case's tasks (tasks:)
+    # is not the use case's own prompt, so each target stays the main service's prompt.
+    prompts = {p['use_case']: p for p in d['prompts']['prompts'] if not p.get('task') and not p.get('tasks')}
     paths = {p['id']: p for p in reg.get('paths') or []}
 
     # (1)

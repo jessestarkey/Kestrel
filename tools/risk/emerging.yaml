@@ -1,4 +1,4 @@
-# KESTREL's emerging technology risk assessments. RK-1.9.2 and RK-1.9.3, under Section 7
+# KESTREL's emerging technology watch list and risk assessments. RK-1.9.1 to RK-1.9.3, under Section 7
 # of the Risk Management Program Charter.
 #
 # A technology on the watch list is assessed once it reaches a serious adoption
@@ -56,6 +56,78 @@ process:
     GV-4.1: AI/ML Use Case Inventory, for an AI or ML technology, in tools/ai/use-cases.yaml
     GV-4.6: AI/ML Vendor/Model Risk Assessment, for an AI or ML technology, in tools/ai/vendor-risk.yaml
     GV-5.11: Security Impact Analysis, for any technology that changes the system once adopted
+
+# RK-1.9.1. The watch list of technologies that could plausibly reach KESTREL within the
+# planning horizon. The chief engineer and the PMO ISSE refresh it every six months from
+# its sources, with the program's own engineering roadmap and prototypes first, since most
+# new technology arrives from inside. Each entry stays watching until a named lead
+# proposes it for a dated decision, when it is assessed below and its entry names the
+# assessment. An entry that no longer could reach KESTREL is dropped with its reason,
+# never deleted. The post-quantum transition is a mandate, not a candidate, so it is
+# owned by Post-Quantum Cryptography Readiness (DA-3.2) rather than listed here.
+watch:
+  cadence: Periodic (Semi-Annual)
+  owner: Ruth Castellanos, chief engineer, with Jordan Ellery, PMO ISSE
+  horizon_years: 3
+  classes: [foundation models and agent frameworks, payload sensors, datalinks and satellite communications, compute and hosting platforms]
+  sources: [program engineering roadmap, program prototypes, standards bodies, vendor roadmaps, research publications]
+  not_listed: { technology: The post-quantum transition, owner: DA-3.2, why: A mandate with its own transition plan, not a technology KESTREL may decline }
+  # The first refresh, which built the list. The next falls due within six months.
+  refreshed: DATE-PENDING
+  next_due: 2029-12-31
+  # NOTIONAL: the entries are generic technologies, and the dates and sources invented.
+  entries:
+    - id: ETW-001
+      technology: The next foundation model generation the IL5 cloud provider offers for the chat deployment
+      class: foundation models and agent frameworks
+      source: vendor roadmaps
+      why: The provider retires each model version on a published schedule, so the chat deployment must move within the horizon
+      status: assessed
+      assessment: ETA-2029-001
+    - id: ETW-002
+      technology: Model Context Protocol servers giving the agents their tools through one interface
+      class: foundation models and agent frameworks
+      source: program engineering roadmap
+      why: The chief engineer has proposed it for both agents in Phase 4
+      status: assessed
+      assessment: ETA-2029-002
+    - id: ETW-003
+      technology: A commercial low earth orbit satellite terminal on the aircraft
+      class: datalinks and satellite communications
+      source: program engineering roadmap
+      why: The Phase 4 aircraft refit considered a beyond line of sight link
+      status: assessed
+      assessment: ETA-2029-003
+    - id: ETW-004
+      technology: Agent-to-agent protocols that let one agent delegate a task to another
+      class: foundation models and agent frameworks
+      source: standards bodies
+      why: Agent frameworks are adopting a common delegation protocol, and the planning agent could hand work to a peer
+      status: watching
+    - id: ETW-005
+      technology: A small language model running on the ground control station without a cloud connection
+      class: foundation models and agent frameworks
+      source: program prototypes
+      why: Mission Team 2 has prototyped offline plan checks for disconnected operations
+      status: watching
+    - id: ETW-006
+      technology: A hyperspectral imaging payload alongside the EO/IR and RF payloads
+      class: payload sensors
+      source: vendor roadmaps
+      why: Two payload vendors list a hyperspectral sensor in the aircraft's weight class for the next refit
+      status: watching
+    - id: ETW-007
+      technology: A software-defined datalink radio that loads new waveforms in the field
+      class: datalinks and satellite communications
+      source: research publications
+      why: The command datalink vendor's next radio replaces fixed waveforms with loadable ones, which changes how a load is verified
+      status: watching
+    - id: ETW-008
+      technology: Confidential computing GPUs for model training in the IL5 cloud
+      class: compute and hosting platforms
+      source: vendor roadmaps
+      why: The cloud provider plans confidential GPU hosts in the government regions, which could change how training data is protected in use
+      status: watching
 
 assessments:
   - id: ETA-2029-001

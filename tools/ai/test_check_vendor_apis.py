@@ -27,7 +27,7 @@ CASES = {
     'a row both permitted and prohibited': (lambda d: api(d)['prohibited'].append(3), 'both permitted and prohibited'),
     'raw collection allowed': (lambda d: api(d)['prohibited'].remove(1), 'always prohibited'),
     'a row sent by a use case on another model': (lambda d: api(d)['permitted'][0]['use_cases'].append('AIUC-001'), 'not a current use case on this API'),
-    'a use case that sends nothing on record': (lambda d: api(d).update(permitted=[p for p in api(d)['permitted'] if p['row'] != 14]), 'AIUC-006 runs on this API'),
+    'a use case that sends nothing on record': (lambda d: api(d).update(permitted=[p for p in api(d)['permitted'] if 'AIUC-006' not in p['use_cases']]), 'AIUC-006 runs on this API'),
     'a row with no DMP retention': (text('dmp', '| 14 | Security telemetry', '| 99 | Security telemetry'), "DMP's retention schedule"),
     'retrieved context left out': (lambda d: api(d).update(includes_retrieved_context=False), 'retrieved context'),
     'a commercial region': (lambda d: api(d)['terms']['regions'].append('eastus'), 'US Gov regions'),

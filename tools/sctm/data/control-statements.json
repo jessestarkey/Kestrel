@@ -1,0 +1,5383 @@
+{
+"source": "NIST SP 800-53 Rev 5, Electronic (OSCAL) Version of NIST SP 800-53 Rev 5.2.0 Controls and SP 800-53A Rev 5.2.0 Assessment Procedures, version 5.2.0, from usnistgov/oscal-content, trimmed to the statement parts of the SCTM controls",
+"controls": {
+"AC-1": [
+{
+"part": "a.",
+"text": "Develop, document, and disseminate to [Assignment: organization-defined personnel or roles]:"
+},
+{
+"part": "a.1.",
+"text": "[Selection (one or more): organization-level; mission/business process-level; system-level] access control policy that:"
+},
+{
+"part": "a.1.(a)",
+"text": "Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and"
+},
+{
+"part": "a.1.(b)",
+"text": "Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and"
+},
+{
+"part": "a.2.",
+"text": "Procedures to facilitate the implementation of the access control policy and the associated access controls;"
+},
+{
+"part": "b.",
+"text": "Designate an [Assignment: organization-defined official] to manage the development, documentation, and dissemination of the access control policy and procedures; and"
+},
+{
+"part": "c.",
+"text": "Review and update the current access control:"
+},
+{
+"part": "c.1.",
+"text": "Policy [Assignment: organization-defined frequency] and following [Assignment: organization-defined events] ; and"
+},
+{
+"part": "c.2.",
+"text": "Procedures [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]."
+}
+],
+"AC-10": [
+{
+"part": "AC-10",
+"text": "Limit the number of concurrent sessions for each [Assignment: organization-defined account and/or account types] to [Assignment: organization-defined number]."
+}
+],
+"AC-11": [
+{
+"part": "a.",
+"text": "Prevent further access to the system by [Selection (one or more): initiating a device lock after [Assignment: organization-defined time period] of inactivity; requiring the user to initiate a device lock before leaving the system unattended] ; and"
+},
+{
+"part": "b.",
+"text": "Retain the device lock until the user reestablishes access using established identification and authentication procedures."
+}
+],
+"AC-11(1)": [
+{
+"part": "AC-11(1)",
+"text": "Conceal, via the device lock, information previously visible on the display with a publicly viewable image."
+}
+],
+"AC-12": [
+{
+"part": "AC-12",
+"text": "Automatically terminate a user session after [Assignment: organization-defined conditions or trigger events]."
+}
+],
+"AC-14": [
+{
+"part": "a.",
+"text": "Identify [Assignment: organization-defined user actions] that can be performed on the system without identification or authentication consistent with organizational mission and business functions; and"
+},
+{
+"part": "b.",
+"text": "Document and provide supporting rationale in the security plan for the system, user actions not requiring identification or authentication."
+}
+],
+"AC-17": [
+{
+"part": "a.",
+"text": "Establish and document usage restrictions, configuration/connection requirements, and implementation guidance for each type of remote access allowed; and"
+},
+{
+"part": "b.",
+"text": "Authorize each type of remote access to the system prior to allowing such connections."
+}
+],
+"AC-17(1)": [
+{
+"part": "AC-17(1)",
+"text": "Employ automated mechanisms to monitor and control remote access methods."
+}
+],
+"AC-17(2)": [
+{
+"part": "AC-17(2)",
+"text": "Implement cryptographic mechanisms to protect the confidentiality and integrity of remote access sessions."
+}
+],
+"AC-17(3)": [
+{
+"part": "AC-17(3)",
+"text": "Route remote accesses through authorized and managed network access control points."
+}
+],
+"AC-17(4)": [
+{
+"part": "(a)",
+"text": "Authorize the execution of privileged commands and access to security-relevant information via remote access only in a format that provides assessable evidence and for the following needs: [Assignment: organization-defined needs] ; and"
+},
+{
+"part": "(b)",
+"text": "Document the rationale for remote access in the security plan for the system."
+}
+],
+"AC-18": [
+{
+"part": "a.",
+"text": "Establish configuration requirements, connection requirements, and implementation guidance for each type of wireless access; and"
+},
+{
+"part": "b.",
+"text": "Authorize each type of wireless access to the system prior to allowing such connections."
+}
+],
+"AC-18(1)": [
+{
+"part": "AC-18(1)",
+"text": "Protect wireless access to the system using authentication of [Selection (one or more): users; devices] and encryption."
+}
+],
+"AC-18(3)": [
+{
+"part": "AC-18(3)",
+"text": "Disable, when not intended for use, wireless networking capabilities embedded within system components prior to issuance and deployment."
+}
+],
+"AC-18(4)": [
+{
+"part": "AC-18(4)",
+"text": "Identify and explicitly authorize users allowed to independently configure wireless networking capabilities."
+}
+],
+"AC-18(5)": [
+{
+"part": "AC-18(5)",
+"text": "Select radio antennas and calibrate transmission power levels to reduce the probability that signals from wireless access points can be received outside of organization-controlled boundaries."
+}
+],
+"AC-19": [
+{
+"part": "a.",
+"text": "Establish configuration requirements, connection requirements, and implementation guidance for organization-controlled mobile devices, to include when such devices are outside of controlled areas; and"
+},
+{
+"part": "b.",
+"text": "Authorize the connection of mobile devices to organizational systems."
+}
+],
+"AC-19(5)": [
+{
+"part": "AC-19(5)",
+"text": "Employ [Selection: full-device encryption; container-based encryption] to protect the confidentiality and integrity of information on [Assignment: organization-defined mobile devices]."
+}
+],
+"AC-2": [
+{
+"part": "a.",
+"text": "Define and document the types of accounts allowed and specifically prohibited for use within the system;"
+},
+{
+"part": "b.",
+"text": "Assign account managers;"
+},
+{
+"part": "c.",
+"text": "Require [Assignment: organization-defined prerequisites and criteria] for group and role membership;"
+},
+{
+"part": "d.",
+"text": "Specify:"
+},
+{
+"part": "d.1.",
+"text": "Authorized users of the system;"
+},
+{
+"part": "d.2.",
+"text": "Group and role membership; and"
+},
+{
+"part": "d.3.",
+"text": "Access authorizations (i.e., privileges) and [Assignment: organization-defined attributes (as required)] for each account;"
+},
+{
+"part": "e.",
+"text": "Require approvals by [Assignment: organization-defined personnel or roles] for requests to create accounts;"
+},
+{
+"part": "f.",
+"text": "Create, enable, modify, disable, and remove accounts in accordance with [Assignment: organization-defined policy, procedures, prerequisites, and criteria];"
+},
+{
+"part": "g.",
+"text": "Monitor the use of accounts;"
+},
+{
+"part": "h.",
+"text": "Notify account managers and [Assignment: organization-defined personnel or roles] within:"
+},
+{
+"part": "h.1.",
+"text": "[Assignment: organization-defined time period] when accounts are no longer required;"
+},
+{
+"part": "h.2.",
+"text": "[Assignment: organization-defined time period] when users are terminated or transferred; and"
+},
+{
+"part": "h.3.",
+"text": "[Assignment: organization-defined time period] when system usage or need-to-know changes for an individual;"
+},
+{
+"part": "i.",
+"text": "Authorize access to the system based on:"
+},
+{
+"part": "i.1.",
+"text": "A valid access authorization;"
+},
+{
+"part": "i.2.",
+"text": "Intended system usage; and"
+},
+{
+"part": "i.3.",
+"text": "[Assignment: organization-defined attributes (as required)];"
+},
+{
+"part": "j.",
+"text": "Review accounts for compliance with account management requirements [Assignment: organization-defined frequency];"
+},
+{
+"part": "k.",
+"text": "Establish and implement a process for changing shared or group account authenticators (if deployed) when individuals are removed from the group; and"
+},
+{
+"part": "l.",
+"text": "Align account management processes with personnel termination and transfer processes."
+}
+],
+"AC-2(1)": [
+{
+"part": "AC-2(1)",
+"text": "Support the management of system accounts using [Assignment: organization-defined automated mechanisms]."
+}
+],
+"AC-2(11)": [
+{
+"part": "AC-2(11)",
+"text": "Enforce [Assignment: organization-defined circumstances and/or usage conditions] for [Assignment: organization-defined system accounts]."
+}
+],
+"AC-2(12)": [
+{
+"part": "(a)",
+"text": "Monitor system accounts for [Assignment: organization-defined atypical usage] ; and"
+},
+{
+"part": "(b)",
+"text": "Report atypical usage of system accounts to [Assignment: organization-defined personnel or roles]."
+}
+],
+"AC-2(13)": [
+{
+"part": "AC-2(13)",
+"text": "Disable accounts of individuals within [Assignment: organization-defined time period] of discovery of [Assignment: organization-defined significant risks]."
+}
+],
+"AC-2(2)": [
+{
+"part": "AC-2(2)",
+"text": "Automatically [Selection: remove; disable] temporary and emergency accounts after [Assignment: organization-defined time period]."
+}
+],
+"AC-2(3)": [
+{
+"part": "AC-2(3)",
+"text": "Disable accounts within [Assignment: organization-defined time period] when the accounts:"
+},
+{
+"part": "(a)",
+"text": "Have expired;"
+},
+{
+"part": "(b)",
+"text": "Are no longer associated with a user or individual;"
+},
+{
+"part": "(c)",
+"text": "Are in violation of organizational policy; or"
+},
+{
+"part": "(d)",
+"text": "Have been inactive for [Assignment: organization-defined time period]."
+}
+],
+"AC-2(4)": [
+{
+"part": "AC-2(4)",
+"text": "Automatically audit account creation, modification, enabling, disabling, and removal actions."
+}
+],
+"AC-2(5)": [
+{
+"part": "AC-2(5)",
+"text": "Require that users log out when [Assignment: organization-defined time period of expected inactivity or description of when to log out]."
+}
+],
+"AC-20": [
+{
+"part": "a.",
+"text": "[Selection (one or more): establish [Assignment: organization-defined terms and conditions] ; identify [Assignment: organization-defined controls asserted] ] , consistent with the trust relationships established with other organizations owning, operating, and/or maintaining external systems, allowing authorized individuals to:"
+},
+{
+"part": "a.1.",
+"text": "Access the system from external systems; and"
+},
+{
+"part": "a.2.",
+"text": "Process, store, or transmit organization-controlled information using external systems; or"
+},
+{
+"part": "b.",
+"text": "Prohibit the use of [Assignment: organization-defined prohibited types of external systems]."
+}
+],
+"AC-20(1)": [
+{
+"part": "AC-20(1)",
+"text": "Permit authorized individuals to use an external system to access the system or to process, store, or transmit organization-controlled information only after:"
+},
+{
+"part": "(a)",
+"text": "Verification of the implementation of controls on the external system as specified in the organization’s security and privacy policies and security and privacy plans; or"
+},
+{
+"part": "(b)",
+"text": "Retention of approved system connection or processing agreements with the organizational entity hosting the external system."
+}
+],
+"AC-20(2)": [
+{
+"part": "AC-20(2)",
+"text": "Restrict the use of organization-controlled portable storage devices by authorized individuals on external systems using [Assignment: organization-defined restrictions]."
+}
+],
+"AC-21": [
+{
+"part": "a.",
+"text": "Enable authorized users to determine whether access authorizations assigned to a sharing partner match the information’s access and use restrictions for [Assignment: organization-defined information-sharing circumstances] ; and"
+},
+{
+"part": "b.",
+"text": "Employ [Assignment: organization-defined automated mechanisms] to assist users in making information sharing and collaboration decisions."
+}
+],
+"AC-22": [
+{
+"part": "a.",
+"text": "Designate individuals authorized to make information publicly accessible;"
+},
+{
+"part": "b.",
+"text": "Train authorized individuals to ensure that publicly accessible information does not contain nonpublic information;"
+},
+{
+"part": "c.",
+"text": "Review the proposed content of information prior to posting onto the publicly accessible system to ensure that nonpublic information is not included; and"
+},
+{
+"part": "d.",
+"text": "Review the content on the publicly accessible system for nonpublic information [Assignment: organization-defined frequency] and remove such information, if discovered."
+}
+],
+"AC-3": [
+{
+"part": "AC-3",
+"text": "Enforce approved authorizations for logical access to information and system resources in accordance with applicable access control policies."
+}
+],
+"AC-3(14)": [
+{
+"part": "AC-3(14)",
+"text": "Provide [Assignment: organization-defined mechanisms] to enable individuals to have access to the following elements of their personally identifiable information: [Assignment: organization-defined elements]."
+}
+],
+"AC-4": [
+{
+"part": "AC-4",
+"text": "Enforce approved authorizations for controlling the flow of information within the system and between connected systems based on [Assignment: organization-defined information flow control policies]."
+}
+],
+"AC-4(4)": [
+{
+"part": "AC-4(4)",
+"text": "Prevent encrypted information from bypassing [Assignment: organization-defined information flow control mechanisms] by [Selection (one or more): decrypting the information; blocking the flow of the encrypted information; terminating communications sessions attempting to pass encrypted information; [Assignment: organization-defined procedure or method] ]."
+}
+],
+"AC-5": [
+{
+"part": "a.",
+"text": "Identify and document [Assignment: organization-defined duties of individuals] ; and"
+},
+{
+"part": "b.",
+"text": "Define system access authorizations to support separation of duties."
+}
+],
+"AC-6": [
+{
+"part": "AC-6",
+"text": "Employ the principle of least privilege, allowing only authorized accesses for users (or processes acting on behalf of users) that are necessary to accomplish assigned organizational tasks."
+}
+],
+"AC-6(1)": [
+{
+"part": "AC-6(1)",
+"text": "Authorize access for [Assignment: organization-defined individuals and roles] to:"
+},
+{
+"part": "(a)",
+"text": "[Assignment: organization-defined security functions (deployed in hardware, software, and firmware)] ; and"
+},
+{
+"part": "(b)",
+"text": "[Assignment: organization-defined security-relevant information]."
+}
+],
+"AC-6(10)": [
+{
+"part": "AC-6(10)",
+"text": "Prevent non-privileged users from executing privileged functions."
+}
+],
+"AC-6(2)": [
+{
+"part": "AC-6(2)",
+"text": "Require that users of system accounts (or roles) with access to [Assignment: organization-defined security functions or security-relevant information] use non-privileged accounts or roles, when accessing nonsecurity functions."
+}
+],
+"AC-6(3)": [
+{
+"part": "AC-6(3)",
+"text": "Authorize network access to [Assignment: organization-defined privileged commands] only for [Assignment: organization-defined compelling operational needs] and document the rationale for such access in the security plan for the system."
+}
+],
+"AC-6(5)": [
+{
+"part": "AC-6(5)",
+"text": "Restrict privileged accounts on the system to [Assignment: organization-defined personnel or roles]."
+}
+],
+"AC-6(7)": [
+{
+"part": "(a)",
+"text": "Review [Assignment: organization-defined frequency] the privileges assigned to [Assignment: organization-defined roles and classes] to validate the need for such privileges; and"
+},
+{
+"part": "(b)",
+"text": "Reassign or remove privileges, if necessary, to correctly reflect organizational mission and business needs."
+}
+],
+"AC-6(9)": [
+{
+"part": "AC-6(9)",
+"text": "Log the execution of privileged functions."
+}
+],
+"AC-7": [
+{
+"part": "a.",
+"text": "Enforce a limit of [Assignment: organization-defined number] consecutive invalid logon attempts by a user during a [Assignment: organization-defined time period] ; and"
+},
+{
+"part": "b.",
+"text": "Automatically [Selection (one or more): lock the account or node for [Assignment: organization-defined time period] ; lock the account or node until released by an administrator; delay next logon prompt per [Assignment: organization-defined delay algorithm] ; notify system administrator; take other [Assignment: organization-defined action] ] when the maximum number of unsuccessful attempts is exceeded."
+}
+],
+"AC-8": [
+{
+"part": "a.",
+"text": "Display [Assignment: organization-defined system use notification] to users before granting access to the system that provides privacy and security notices consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines and state that:"
+},
+{
+"part": "a.1.",
+"text": "Users are accessing a U.S. Government system;"
+},
+{
+"part": "a.2.",
+"text": "System usage may be monitored, recorded, and subject to audit;"
+},
+{
+"part": "a.3.",
+"text": "Unauthorized use of the system is prohibited and subject to criminal and civil penalties; and"
+},
+{
+"part": "a.4.",
+"text": "Use of the system indicates consent to monitoring and recording;"
+},
+{
+"part": "b.",
+"text": "Retain the notification message or banner on the screen until users acknowledge the usage conditions and take explicit actions to log on to or further access the system; and"
+},
+{
+"part": "c.",
+"text": "For publicly accessible systems:"
+},
+{
+"part": "c.1.",
+"text": "Display system use information [Assignment: organization-defined conditions] , before granting further access to the publicly accessible system;"
+},
+{
+"part": "c.2.",
+"text": "Display references, if any, to monitoring, recording, or auditing that are consistent with privacy accommodations for such systems that generally prohibit those activities; and"
+},
+{
+"part": "c.3.",
+"text": "Include a description of the authorized uses of the system."
+}
+],
+"AT-1": [
+{
+"part": "a.",
+"text": "Develop, document, and disseminate to [Assignment: organization-defined personnel or roles]:"
+},
+{
+"part": "a.1.",
+"text": "[Selection (one or more): organization-level; mission/business process-level; system-level] awareness and training policy that:"
+},
+{
+"part": "a.1.(a)",
+"text": "Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and"
+},
+{
+"part": "a.1.(b)",
+"text": "Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and"
+},
+{
+"part": "a.2.",
+"text": "Procedures to facilitate the implementation of the awareness and training policy and the associated awareness and training controls;"
+},
+{
+"part": "b.",
+"text": "Designate an [Assignment: organization-defined official] to manage the development, documentation, and dissemination of the awareness and training policy and procedures; and"
+},
+{
+"part": "c.",
+"text": "Review and update the current awareness and training:"
+},
+{
+"part": "c.1.",
+"text": "Policy [Assignment: organization-defined frequency] and following [Assignment: organization-defined events] ; and"
+},
+{
+"part": "c.2.",
+"text": "Procedures [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]."
+}
+],
+"AT-2": [
+{
+"part": "a.",
+"text": "Provide security and privacy literacy training to system users (including managers, senior executives, and contractors):"
+},
+{
+"part": "a.1.",
+"text": "As part of initial training for new users and [Assignment: organization-defined frequency] thereafter; and"
+},
+{
+"part": "a.2.",
+"text": "When required by system changes or following [Assignment: organization-defined events];"
+},
+{
+"part": "b.",
+"text": "Employ the following techniques to increase the security and privacy awareness of system users [Assignment: organization-defined awareness techniques];"
+},
+{
+"part": "c.",
+"text": "Update literacy training and awareness content [Assignment: organization-defined frequency] and following [Assignment: organization-defined events] ; and"
+},
+{
+"part": "d.",
+"text": "Incorporate lessons learned from internal or external security incidents or breaches into literacy training and awareness techniques."
+}
+],
+"AT-2(2)": [
+{
+"part": "AT-2(2)",
+"text": "Provide literacy training on recognizing and reporting potential indicators of insider threat."
+}
+],
+"AT-2(3)": [
+{
+"part": "AT-2(3)",
+"text": "Provide literacy training on recognizing and reporting potential and actual instances of social engineering and social mining."
+}
+],
+"AT-3": [
+{
+"part": "a.",
+"text": "Provide role-based security and privacy training to personnel with the following roles and responsibilities: [Assignment: organization-defined roles and responsibilities]:"
+},
+{
+"part": "a.1.",
+"text": "Before authorizing access to the system, information, or performing assigned duties, and [Assignment: organization-defined frequency] thereafter; and"
+},
+{
+"part": "a.2.",
+"text": "When required by system changes;"
+},
+{
+"part": "b.",
+"text": "Update role-based training content [Assignment: organization-defined frequency] and following [Assignment: organization-defined events] ; and"
+},
+{
+"part": "c.",
+"text": "Incorporate lessons learned from internal or external security incidents or breaches into role-based training."
+}
+],
+"AT-3(5)": [
+{
+"part": "AT-3(5)",
+"text": "Provide [Assignment: organization-defined personnel or roles] with initial and [Assignment: organization-defined frequency] training in the employment and operation of personally identifiable information processing and transparency controls."
+}
+],
+"AT-4": [
+{
+"part": "a.",
+"text": "Document and monitor information security and privacy training activities, including security and privacy awareness training and specific role-based security and privacy training; and"
+},
+{
+"part": "b.",
+"text": "Retain individual training records for [Assignment: organization-defined time period]."
+}
+],
+"AU-1": [
+{
+"part": "a.",
+"text": "Develop, document, and disseminate to [Assignment: organization-defined personnel or roles]:"
+},
+{
+"part": "a.1.",
+"text": "[Selection (one or more): organization-level; mission/business process-level; system-level] audit and accountability policy that:"
+},
+{
+"part": "a.1.(a)",
+"text": "Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and"
+},
+{
+"part": "a.1.(b)",
+"text": "Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and"
+},
+{
+"part": "a.2.",
+"text": "Procedures to facilitate the implementation of the audit and accountability policy and the associated audit and accountability controls;"
+},
+{
+"part": "b.",
+"text": "Designate an [Assignment: organization-defined official] to manage the development, documentation, and dissemination of the audit and accountability policy and procedures; and"
+},
+{
+"part": "c.",
+"text": "Review and update the current audit and accountability:"
+},
+{
+"part": "c.1.",
+"text": "Policy [Assignment: organization-defined frequency] and following [Assignment: organization-defined events] ; and"
+},
+{
+"part": "c.2.",
+"text": "Procedures [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]."
+}
+],
+"AU-10": [
+{
+"part": "AU-10",
+"text": "Provide irrefutable evidence that an individual (or process acting on behalf of an individual) has performed [Assignment: organization-defined actions]."
+}
+],
+"AU-11": [
+{
+"part": "AU-11",
+"text": "Retain audit records for [Assignment: organization-defined time period] to provide support for after-the-fact investigations of incidents and to meet regulatory and organizational information retention requirements."
+}
+],
+"AU-12": [
+{
+"part": "a.",
+"text": "Provide audit record generation capability for the event types the system is capable of auditing as defined in [AU-2a](#au-2_smt.a) on [Assignment: organization-defined system components];"
+},
+{
+"part": "b.",
+"text": "Allow [Assignment: organization-defined personnel or roles] to select the event types that are to be logged by specific components of the system; and"
+},
+{
+"part": "c.",
+"text": "Generate audit records for the event types defined in [AU-2c](#au-2_smt.c) that include the audit record content defined in [AU-3](#au-3)."
+}
+],
+"AU-12(1)": [
+{
+"part": "AU-12(1)",
+"text": "Compile audit records from [Assignment: organization-defined system components] into a system-wide (logical or physical) audit trail that is time-correlated to within [Assignment: organization-defined level of tolerance]."
+}
+],
+"AU-12(3)": [
+{
+"part": "AU-12(3)",
+"text": "Provide and implement the capability for [Assignment: organization-defined individuals or roles] to change the logging to be performed on [Assignment: organization-defined system components] based on [Assignment: organization-defined selectable event criteria] within [Assignment: organization-defined time thresholds]."
+}
+],
+"AU-2": [
+{
+"part": "a.",
+"text": "Identify the types of events that the system is capable of logging in support of the audit function: [Assignment: organization-defined event types];"
+},
+{
+"part": "b.",
+"text": "Coordinate the event logging function with other organizational entities requiring audit-related information to guide and inform the selection criteria for events to be logged;"
+},
+{
+"part": "c.",
+"text": "Specify the following event types for logging within the system: [Assignment: organization-defined event types (subset of the event types defined in [AU-2a.](#au-2_smt.a)) along with the frequency of (or situation requiring) logging for each identified event type];"
+},
+{
+"part": "d.",
+"text": "Provide a rationale for why the event types selected for logging are deemed to be adequate to support after-the-fact investigations of incidents; and"
+},
+{
+"part": "e.",
+"text": "Review and update the event types selected for logging [Assignment: organization-defined frequency]."
+}
+],
+"AU-3": [
+{
+"part": "AU-3",
+"text": "Ensure that audit records contain information that establishes the following:"
+},
+{
+"part": "a.",
+"text": "What type of event occurred;"
+},
+{
+"part": "b.",
+"text": "When the event occurred;"
+},
+{
+"part": "c.",
+"text": "Where the event occurred;"
+},
+{
+"part": "d.",
+"text": "Source of the event;"
+},
+{
+"part": "e.",
+"text": "Outcome of the event; and"
+},
+{
+"part": "f.",
+"text": "Identity of any individuals, subjects, or objects/entities associated with the event."
+}
+],
+"AU-3(1)": [
+{
+"part": "AU-3(1)",
+"text": "Generate audit records containing the following additional information: [Assignment: organization-defined additional information]."
+}
+],
+"AU-3(3)": [
+{
+"part": "AU-3(3)",
+"text": "Limit personally identifiable information contained in audit records to the following elements identified in the privacy risk assessment: [Assignment: organization-defined elements]."
+}
+],
+"AU-4": [
+{
+"part": "AU-4",
+"text": "Allocate audit log storage capacity to accommodate [Assignment: organization-defined audit log retention requirements]."
+}
+],
+"AU-5": [
+{
+"part": "a.",
+"text": "Alert [Assignment: organization-defined personnel or roles] within [Assignment: organization-defined time period] in the event of an audit logging process failure; and"
+},
+{
+"part": "b.",
+"text": "Take the following additional actions: [Assignment: organization-defined additional actions]."
+}
+],
+"AU-5(1)": [
+{
+"part": "AU-5(1)",
+"text": "Provide a warning to [Assignment: organization-defined personnel, roles, and/or locations] within [Assignment: organization-defined time period] when allocated audit log storage volume reaches [Assignment: organization-defined percentage] of repository maximum audit log storage capacity."
+}
+],
+"AU-5(2)": [
+{
+"part": "AU-5(2)",
+"text": "Provide an alert within [Assignment: organization-defined real-time period] to [Assignment: organization-defined personnel, roles, and/or locations] when the following audit failure events occur: [Assignment: organization-defined audit logging failure events requiring real-time alerts]."
+}
+],
+"AU-6": [
+{
+"part": "a.",
+"text": "Review and analyze system audit records [Assignment: organization-defined frequency] for indications of [Assignment: organization-defined inappropriate or unusual activity] and the potential impact of the inappropriate or unusual activity;"
+},
+{
+"part": "b.",
+"text": "Report findings to [Assignment: organization-defined personnel or roles] ; and"
+},
+{
+"part": "c.",
+"text": "Adjust the level of audit record review, analysis, and reporting within the system when there is a change in risk based on law enforcement information, intelligence information, or other credible sources of information."
+}
+],
+"AU-6(1)": [
+{
+"part": "AU-6(1)",
+"text": "Integrate audit record review, analysis, and reporting processes using [Assignment: organization-defined automated mechanisms]."
+}
+],
+"AU-6(3)": [
+{
+"part": "AU-6(3)",
+"text": "Analyze and correlate audit records across different repositories to gain organization-wide situational awareness."
+}
+],
+"AU-6(5)": [
+{
+"part": "AU-6(5)",
+"text": "Integrate analysis of audit records with analysis of [Selection (one or more): vulnerability scanning information; performance data; system monitoring information; [Assignment: organization-defined data/information collected from other sources] ] to further enhance the ability to identify inappropriate or unusual activity."
+}
+],
+"AU-6(6)": [
+{
+"part": "AU-6(6)",
+"text": "Correlate information from audit records with information obtained from monitoring physical access to further enhance the ability to identify suspicious, inappropriate, unusual, or malevolent activity."
+}
+],
+"AU-7": [
+{
+"part": "AU-7",
+"text": "Provide and implement an audit record reduction and report generation capability that:"
+},
+{
+"part": "a.",
+"text": "Supports on-demand audit record review, analysis, and reporting requirements and after-the-fact investigations of incidents; and"
+},
+{
+"part": "b.",
+"text": "Does not alter the original content or time ordering of audit records."
+}
+],
+"AU-7(1)": [
+{
+"part": "AU-7(1)",
+"text": "Provide and implement the capability to process, sort, and search audit records for events of interest based on the following content: [Assignment: organization-defined fields within audit records]."
+}
+],
+"AU-8": [
+{
+"part": "a.",
+"text": "Use internal system clocks to generate time stamps for audit records; and"
+},
+{
+"part": "b.",
+"text": "Record time stamps for audit records that meet [Assignment: organization-defined granularity of time measurement] and that use Coordinated Universal Time, have a fixed local time offset from Coordinated Universal Time, or that include the local time offset as part of the time stamp."
+}
+],
+"AU-9": [
+{
+"part": "a.",
+"text": "Protect audit information and audit logging tools from unauthorized access, modification, and deletion; and"
+},
+{
+"part": "b.",
+"text": "Alert [Assignment: organization-defined personnel or roles] upon detection of unauthorized access, modification, or deletion of audit information."
+}
+],
+"AU-9(2)": [
+{
+"part": "AU-9(2)",
+"text": "Store audit records [Assignment: organization-defined frequency] in a repository that is part of a physically different system or system component than the system or component being audited."
+}
+],
+"AU-9(3)": [
+{
+"part": "AU-9(3)",
+"text": "Implement cryptographic mechanisms to protect the integrity of audit information and audit tools."
+}
+],
+"AU-9(4)": [
+{
+"part": "AU-9(4)",
+"text": "Authorize access to management of audit logging functionality to only [Assignment: organization-defined subset of privileged users or roles]."
+}
+],
+"CA-1": [
+{
+"part": "a.",
+"text": "Develop, document, and disseminate to [Assignment: organization-defined personnel or roles]:"
+},
+{
+"part": "a.1.",
+"text": "[Selection (one or more): organization-level; mission/business process-level; system-level] assessment, authorization, and monitoring policy that:"
+},
+{
+"part": "a.1.(a)",
+"text": "Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and"
+},
+{
+"part": "a.1.(b)",
+"text": "Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and"
+},
+{
+"part": "a.2.",
+"text": "Procedures to facilitate the implementation of the assessment, authorization, and monitoring policy and the associated assessment, authorization, and monitoring controls;"
+},
+{
+"part": "b.",
+"text": "Designate an [Assignment: organization-defined official] to manage the development, documentation, and dissemination of the assessment, authorization, and monitoring policy and procedures; and"
+},
+{
+"part": "c.",
+"text": "Review and update the current assessment, authorization, and monitoring:"
+},
+{
+"part": "c.1.",
+"text": "Policy [Assignment: organization-defined frequency] and following [Assignment: organization-defined events] ; and"
+},
+{
+"part": "c.2.",
+"text": "Procedures [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]."
+}
+],
+"CA-2": [
+{
+"part": "a.",
+"text": "Select the appropriate assessor or assessment team for the type of assessment to be conducted;"
+},
+{
+"part": "b.",
+"text": "Develop a control assessment plan that describes the scope of the assessment including:"
+},
+{
+"part": "b.1.",
+"text": "Controls and control enhancements under assessment;"
+},
+{
+"part": "b.2.",
+"text": "Assessment procedures to be used to determine control effectiveness; and"
+},
+{
+"part": "b.3.",
+"text": "Assessment environment, assessment team, and assessment roles and responsibilities;"
+},
+{
+"part": "c.",
+"text": "Ensure the control assessment plan is reviewed and approved by the authorizing official or designated representative prior to conducting the assessment;"
+},
+{
+"part": "d.",
+"text": "Assess the controls in the system and its environment of operation [Assignment: organization-defined assessment frequency] to determine the extent to which the controls are implemented correctly, operating as intended, and producing the desired outcome with respect to meeting established security and privacy requirements;"
+},
+{
+"part": "e.",
+"text": "Produce a control assessment report that document the results of the assessment; and"
+},
+{
+"part": "f.",
+"text": "Provide the results of the control assessment to [Assignment: organization-defined individuals or roles]."
+}
+],
+"CA-2(1)": [
+{
+"part": "CA-2(1)",
+"text": "Employ independent assessors or assessment teams to conduct control assessments."
+}
+],
+"CA-2(2)": [
+{
+"part": "CA-2(2)",
+"text": "Include as part of control assessments, [Assignment: organization-defined specialized assessment frequency], [Selection: announced; unannounced], [Selection (one or more): in-depth monitoring; security instrumentation; automated security test cases; vulnerability scanning; malicious user testing; insider threat assessment; performance and load testing; data leakage or data loss assessment; [Assignment: organization-defined other forms of assessment] ]."
+}
+],
+"CA-3": [
+{
+"part": "a.",
+"text": "Approve and manage the exchange of information between the system and other systems using [Selection (one or more): interconnection security agreements; information exchange security agreements; memoranda of understanding or agreement; service level agreements; user agreements; non-disclosure agreements; [Assignment: organization-defined type of agreement] ];"
+},
+{
+"part": "b.",
+"text": "Document, as part of each exchange agreement, the interface characteristics, security and privacy requirements, controls, and responsibilities for each system, and the impact level of the information communicated; and"
+},
+{
+"part": "c.",
+"text": "Review and update the agreements [Assignment: organization-defined frequency]."
+}
+],
+"CA-3(6)": [
+{
+"part": "CA-3(6)",
+"text": "Verify that individuals or systems transferring data between interconnecting systems have the requisite authorizations (i.e., write permissions or privileges) prior to accepting such data."
+}
+],
+"CA-5": [
+{
+"part": "a.",
+"text": "Develop a plan of action and milestones for the system to document the planned remediation actions of the organization to correct weaknesses or deficiencies noted during the assessment of the controls and to reduce or eliminate known vulnerabilities in the system; and"
+},
+{
+"part": "b.",
+"text": "Update existing plan of action and milestones [Assignment: organization-defined frequency] based on the findings from control assessments, independent audits or reviews, and continuous monitoring activities."
+}
+],
+"CA-6": [
+{
+"part": "a.",
+"text": "Assign a senior official as the authorizing official for the system;"
+},
+{
+"part": "b.",
+"text": "Assign a senior official as the authorizing official for common controls available for inheritance by organizational systems;"
+},
+{
+"part": "c.",
+"text": "Ensure that the authorizing official for the system, before commencing operations:"
+},
+{
+"part": "c.1.",
+"text": "Accepts the use of common controls inherited by the system; and"
+},
+{
+"part": "c.2.",
+"text": "Authorizes the system to operate;"
+},
+{
+"part": "d.",
+"text": "Ensure that the authorizing official for common controls authorizes the use of those controls for inheritance by organizational systems;"
+},
+{
+"part": "e.",
+"text": "Update the authorizations [Assignment: organization-defined frequency]."
+}
+],
+"CA-7": [
+{
+"part": "CA-7",
+"text": "Develop a system-level continuous monitoring strategy and implement continuous monitoring in accordance with the organization-level continuous monitoring strategy that includes:"
+},
+{
+"part": "a.",
+"text": "Establishing the following system-level metrics to be monitored: [Assignment: organization-defined system-level metrics];"
+},
+{
+"part": "b.",
+"text": "Establishing [Assignment: organization-defined frequencies] for monitoring and [Assignment: organization-defined frequencies] for assessment of control effectiveness;"
+},
+{
+"part": "c.",
+"text": "Ongoing control assessments in accordance with the continuous monitoring strategy;"
+},
+{
+"part": "d.",
+"text": "Ongoing monitoring of system and organization-defined metrics in accordance with the continuous monitoring strategy;"
+},
+{
+"part": "e.",
+"text": "Correlation and analysis of information generated by control assessments and monitoring;"
+},
+{
+"part": "f.",
+"text": "Response actions to address results of the analysis of control assessment and monitoring information; and"
+},
+{
+"part": "g.",
+"text": "Reporting the security and privacy status of the system to [Assignment: organization-defined personnel or roles] [Assignment: organization-defined frequency]."
+}
+],
+"CA-7(1)": [
+{
+"part": "CA-7(1)",
+"text": "Employ independent assessors or assessment teams to monitor the controls in the system on an ongoing basis."
+}
+],
+"CA-7(4)": [
+{
+"part": "CA-7(4)",
+"text": "Ensure risk monitoring is an integral part of the continuous monitoring strategy that includes the following:"
+},
+{
+"part": "(a)",
+"text": "Effectiveness monitoring;"
+},
+{
+"part": "(b)",
+"text": "Compliance monitoring; and"
+},
+{
+"part": "(c)",
+"text": "Change monitoring."
+}
+],
+"CA-8": [
+{
+"part": "CA-8",
+"text": "Conduct penetration testing [Assignment: organization-defined frequency] on [Assignment: organization-defined system(s) or system components]."
+}
+],
+"CA-8(1)": [
+{
+"part": "CA-8(1)",
+"text": "Employ an independent penetration testing agent or team to perform penetration testing on the system or system components."
+}
+],
+"CA-9": [
+{
+"part": "a.",
+"text": "Authorize internal connections of [Assignment: organization-defined system components] to the system;"
+},
+{
+"part": "b.",
+"text": "Document, for each internal connection, the interface characteristics, security and privacy requirements, and the nature of the information communicated;"
+},
+{
+"part": "c.",
+"text": "Terminate internal system connections after [Assignment: organization-defined conditions] ; and"
+},
+{
+"part": "d.",
+"text": "Review [Assignment: organization-defined frequency] the continued need for each internal connection."
+}
+],
+"CM-1": [
+{
+"part": "a.",
+"text": "Develop, document, and disseminate to [Assignment: organization-defined personnel or roles]:"
+},
+{
+"part": "a.1.",
+"text": "[Selection (one or more): organization-level; mission/business process-level; system-level] configuration management policy that:"
+},
+{
+"part": "a.1.(a)",
+"text": "Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and"
+},
+{
+"part": "a.1.(b)",
+"text": "Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and"
+},
+{
+"part": "a.2.",
+"text": "Procedures to facilitate the implementation of the configuration management policy and the associated configuration management controls;"
+},
+{
+"part": "b.",
+"text": "Designate an [Assignment: organization-defined official] to manage the development, documentation, and dissemination of the configuration management policy and procedures; and"
+},
+{
+"part": "c.",
+"text": "Review and update the current configuration management:"
+},
+{
+"part": "c.1.",
+"text": "Policy [Assignment: organization-defined frequency] and following [Assignment: organization-defined events] ; and"
+},
+{
+"part": "c.2.",
+"text": "Procedures [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]."
+}
+],
+"CM-10": [
+{
+"part": "a.",
+"text": "Use software and associated documentation in accordance with contract agreements and copyright laws;"
+},
+{
+"part": "b.",
+"text": "Track the use of software and associated documentation protected by quantity licenses to control copying and distribution; and"
+},
+{
+"part": "c.",
+"text": "Control and document the use of peer-to-peer file sharing technology to ensure that this capability is not used for the unauthorized distribution, display, performance, or reproduction of copyrighted work."
+}
+],
+"CM-11": [
+{
+"part": "a.",
+"text": "Establish [Assignment: organization-defined policies] governing the installation of software by users;"
+},
+{
+"part": "b.",
+"text": "Enforce software installation policies through the following methods: [Assignment: organization-defined methods] ; and"
+},
+{
+"part": "c.",
+"text": "Monitor policy compliance [Assignment: organization-defined frequency]."
+}
+],
+"CM-12": [
+{
+"part": "a.",
+"text": "Identify and document the location of [Assignment: organization-defined information] and the specific system components on which the information is processed and stored;"
+},
+{
+"part": "b.",
+"text": "Identify and document the users who have access to the system and system components where the information is processed and stored; and"
+},
+{
+"part": "c.",
+"text": "Document changes to the location (i.e., system or system components) where the information is processed and stored."
+}
+],
+"CM-12(1)": [
+{
+"part": "CM-12(1)",
+"text": "Use automated tools to identify [Assignment: organization-defined information by information type] on [Assignment: organization-defined system components] to ensure controls are in place to protect organizational information and individual privacy."
+}
+],
+"CM-2": [
+{
+"part": "a.",
+"text": "Develop, document, and maintain under configuration control, a current baseline configuration of the system; and"
+},
+{
+"part": "b.",
+"text": "Review and update the baseline configuration of the system:"
+},
+{
+"part": "b.1.",
+"text": "[Assignment: organization-defined frequency];"
+},
+{
+"part": "b.2.",
+"text": "When required due to [Assignment: organization-defined circumstances] ; and"
+},
+{
+"part": "b.3.",
+"text": "When system components are installed or upgraded."
+}
+],
+"CM-2(2)": [
+{
+"part": "CM-2(2)",
+"text": "Maintain the currency, completeness, accuracy, and availability of the baseline configuration of the system using [Assignment: organization-defined automated mechanisms]."
+}
+],
+"CM-2(3)": [
+{
+"part": "CM-2(3)",
+"text": "Retain [Assignment: organization-defined number] of previous versions of baseline configurations of the system to support rollback."
+}
+],
+"CM-2(7)": [
+{
+"part": "(a)",
+"text": "Issue [Assignment: organization-defined systems or system components] with [Assignment: organization-defined configurations] to individuals traveling to locations that the organization deems to be of significant risk; and"
+},
+{
+"part": "(b)",
+"text": "Apply the following controls to the systems or components when the individuals return from travel: [Assignment: organization-defined controls]."
+}
+],
+"CM-3": [
+{
+"part": "a.",
+"text": "Determine and document the types of changes to the system that are configuration-controlled;"
+},
+{
+"part": "b.",
+"text": "Review proposed configuration-controlled changes to the system and approve or disapprove such changes with explicit consideration for security and privacy impact analyses;"
+},
+{
+"part": "c.",
+"text": "Document configuration change decisions associated with the system;"
+},
+{
+"part": "d.",
+"text": "Implement approved configuration-controlled changes to the system;"
+},
+{
+"part": "e.",
+"text": "Retain records of configuration-controlled changes to the system for [Assignment: organization-defined time period];"
+},
+{
+"part": "f.",
+"text": "Monitor and review activities associated with configuration-controlled changes to the system; and"
+},
+{
+"part": "g.",
+"text": "Coordinate and provide oversight for configuration change control activities through [Assignment: organization-defined configuration change control element] that convenes [Selection (one or more): [Assignment: organization-defined frequency] ; when [Assignment: organization-defined configuration change conditions] ]."
+}
+],
+"CM-3(1)": [
+{
+"part": "CM-3(1)",
+"text": "Use [Assignment: organization-defined automated mechanisms] to:"
+},
+{
+"part": "(a)",
+"text": "Document proposed changes to the system;"
+},
+{
+"part": "(b)",
+"text": "Notify [Assignment: organization-defined approval authorities] of proposed changes to the system and request change approval;"
+},
+{
+"part": "(c)",
+"text": "Highlight proposed changes to the system that have not been approved or disapproved within [Assignment: organization-defined time period];"
+},
+{
+"part": "(d)",
+"text": "Prohibit changes to the system until designated approvals are received;"
+},
+{
+"part": "(e)",
+"text": "Document all changes to the system; and"
+},
+{
+"part": "(f)",
+"text": "Notify [Assignment: organization-defined personnel] when approved changes to the system are completed."
+}
+],
+"CM-3(2)": [
+{
+"part": "CM-3(2)",
+"text": "Test, validate, and document changes to the system before finalizing the implementation of the changes."
+}
+],
+"CM-3(4)": [
+{
+"part": "CM-3(4)",
+"text": "Require [Assignment: organization-defined security and privacy representatives] to be members of the [Assignment: organization-defined configuration change control element]."
+}
+],
+"CM-3(6)": [
+{
+"part": "CM-3(6)",
+"text": "Ensure that cryptographic mechanisms used to provide the following controls are under configuration management: [Assignment: organization-defined controls]."
+}
+],
+"CM-4": [
+{
+"part": "CM-4",
+"text": "Analyze changes to the system to determine potential security and privacy impacts prior to change implementation."
+}
+],
+"CM-4(1)": [
+{
+"part": "CM-4(1)",
+"text": "Analyze changes to the system in a separate test environment before implementation in an operational environment, looking for security and privacy impacts due to flaws, weaknesses, incompatibility, or intentional malice."
+}
+],
+"CM-4(2)": [
+{
+"part": "CM-4(2)",
+"text": "After system changes, verify that the impacted controls are implemented correctly, operating as intended, and producing the desired outcome with regard to meeting the security and privacy requirements for the system."
+}
+],
+"CM-5": [
+{
+"part": "CM-5",
+"text": "Define, document, approve, and enforce physical and logical access restrictions associated with changes to the system."
+}
+],
+"CM-5(1)": [
+{
+"part": "(a)",
+"text": "Enforce access restrictions using [Assignment: organization-defined automated mechanisms] ; and"
+},
+{
+"part": "(b)",
+"text": "Automatically generate audit records of the enforcement actions."
+}
+],
+"CM-6": [
+{
+"part": "a.",
+"text": "Establish and document configuration settings for components employed within the system that reflect the most restrictive mode consistent with operational requirements using [Assignment: organization-defined common secure configurations];"
+},
+{
+"part": "b.",
+"text": "Implement the configuration settings;"
+},
+{
+"part": "c.",
+"text": "Identify, document, and approve any deviations from established configuration settings for [Assignment: organization-defined system components] based on [Assignment: organization-defined operational requirements] ; and"
+},
+{
+"part": "d.",
+"text": "Monitor and control changes to the configuration settings in accordance with organizational policies and procedures."
+}
+],
+"CM-6(1)": [
+{
+"part": "CM-6(1)",
+"text": "Manage, apply, and verify configuration settings for [Assignment: organization-defined system components] using [Assignment: organization-defined automated mechanisms]."
+}
+],
+"CM-6(2)": [
+{
+"part": "CM-6(2)",
+"text": "Take the following actions in response to unauthorized changes to [Assignment: organization-defined configuration settings]: [Assignment: organization-defined actions]."
+}
+],
+"CM-7": [
+{
+"part": "a.",
+"text": "Configure the system to provide only [Assignment: organization-defined mission-essential capabilities] ; and"
+},
+{
+"part": "b.",
+"text": "Prohibit or restrict the use of the following functions, ports, protocols, software, and/or services: [Assignment: organization-defined prohibited or restricted functions, system ports, protocols, software, and/or services]."
+}
+],
+"CM-7(1)": [
+{
+"part": "(a)",
+"text": "Review the system [Assignment: organization-defined frequency] to identify unnecessary and/or nonsecure functions, ports, protocols, software, and services; and"
+},
+{
+"part": "(b)",
+"text": "Disable or remove [Assignment: organization-defined functions, ports, protocols, software, and services within the system deemed to be unnecessary and/or nonsecure]."
+}
+],
+"CM-7(2)": [
+{
+"part": "CM-7(2)",
+"text": "Prevent program execution in accordance with [Selection (one or more): [Assignment: organization-defined policies, rules of behavior, and/or access agreements regarding software program usage and restrictions] ; rules authorizing the terms and conditions of software program usage]."
+}
+],
+"CM-7(5)": [
+{
+"part": "(a)",
+"text": "Identify [Assignment: organization-defined software programs];"
+},
+{
+"part": "(b)",
+"text": "Employ a deny-all, permit-by-exception policy to allow the execution of authorized software programs on the system; and"
+},
+{
+"part": "(c)",
+"text": "Review and update the list of authorized software programs [Assignment: organization-defined frequency]."
+}
+],
+"CM-8": [
+{
+"part": "a.",
+"text": "Develop and document an inventory of system components that:"
+},
+{
+"part": "a.1.",
+"text": "Accurately reflects the system;"
+},
+{
+"part": "a.2.",
+"text": "Includes all components within the system;"
+},
+{
+"part": "a.3.",
+"text": "Does not include duplicate accounting of components or components assigned to any other system;"
+},
+{
+"part": "a.4.",
+"text": "Is at the level of granularity deemed necessary for tracking and reporting; and"
+},
+{
+"part": "a.5.",
+"text": "Includes the following information to achieve system component accountability: [Assignment: organization-defined information] ; and"
+},
+{
+"part": "b.",
+"text": "Review and update the system component inventory [Assignment: organization-defined frequency]."
+}
+],
+"CM-8(1)": [
+{
+"part": "CM-8(1)",
+"text": "Update the inventory of system components as part of component installations, removals, and system updates."
+}
+],
+"CM-8(2)": [
+{
+"part": "CM-8(2)",
+"text": "Maintain the currency, completeness, accuracy, and availability of the inventory of system components using [Assignment: organization-defined automated mechanisms]."
+}
+],
+"CM-8(3)": [
+{
+"part": "(a)",
+"text": "Detect the presence of unauthorized hardware, software, and firmware components within the system using [Assignment: organization-defined automated mechanisms] [Assignment: organization-defined frequency] ; and"
+},
+{
+"part": "(b)",
+"text": "Take the following actions when unauthorized components are detected: [Selection (one or more): disable network access by unauthorized components; isolate unauthorized components; notify [Assignment: organization-defined personnel or roles] ]."
+}
+],
+"CM-8(4)": [
+{
+"part": "CM-8(4)",
+"text": "Include in the system component inventory information, a means for identifying by [Selection (one or more): name; position; role] , individuals responsible and accountable for administering those components."
+}
+],
+"CM-9": [
+{
+"part": "CM-9",
+"text": "Develop, document, and implement a configuration management plan for the system that:"
+},
+{
+"part": "a.",
+"text": "Addresses roles, responsibilities, and configuration management processes and procedures;"
+},
+{
+"part": "b.",
+"text": "Establishes a process for identifying configuration items throughout the system development life cycle and for managing the configuration of the configuration items;"
+},
+{
+"part": "c.",
+"text": "Defines the configuration items for the system and places the configuration items under configuration management;"
+},
+{
+"part": "d.",
+"text": "Is reviewed and approved by [Assignment: organization-defined personnel or roles] ; and"
+},
+{
+"part": "e.",
+"text": "Protects the configuration management plan from unauthorized disclosure and modification."
+}
+],
+"CP-1": [
+{
+"part": "a.",
+"text": "Develop, document, and disseminate to [Assignment: organization-defined personnel or roles]:"
+},
+{
+"part": "a.1.",
+"text": "[Selection (one or more): organization-level; mission/business process-level; system-level] contingency planning policy that:"
+},
+{
+"part": "a.1.(a)",
+"text": "Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and"
+},
+{
+"part": "a.1.(b)",
+"text": "Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and"
+},
+{
+"part": "a.2.",
+"text": "Procedures to facilitate the implementation of the contingency planning policy and the associated contingency planning controls;"
+},
+{
+"part": "b.",
+"text": "Designate an [Assignment: organization-defined official] to manage the development, documentation, and dissemination of the contingency planning policy and procedures; and"
+},
+{
+"part": "c.",
+"text": "Review and update the current contingency planning:"
+},
+{
+"part": "c.1.",
+"text": "Policy [Assignment: organization-defined frequency] and following [Assignment: organization-defined events] ; and"
+},
+{
+"part": "c.2.",
+"text": "Procedures [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]."
+}
+],
+"CP-10": [
+{
+"part": "CP-10",
+"text": "Provide for the recovery and reconstitution of the system to a known state within [Assignment: organization-defined time period consistent with recovery time and recovery point objectives] after a disruption, compromise, or failure."
+}
+],
+"CP-10(2)": [
+{
+"part": "CP-10(2)",
+"text": "Implement transaction recovery for systems that are transaction-based."
+}
+],
+"CP-10(4)": [
+{
+"part": "CP-10(4)",
+"text": "Provide the capability to restore system components within [Assignment: organization-defined restoration time periods] from configuration-controlled and integrity-protected information representing a known, operational state for the components."
+}
+],
+"CP-2": [
+{
+"part": "a.",
+"text": "Develop a contingency plan for the system that:"
+},
+{
+"part": "a.1.",
+"text": "Identifies essential mission and business functions and associated contingency requirements;"
+},
+{
+"part": "a.2.",
+"text": "Provides recovery objectives, restoration priorities, and metrics;"
+},
+{
+"part": "a.3.",
+"text": "Addresses contingency roles, responsibilities, assigned individuals with contact information;"
+},
+{
+"part": "a.4.",
+"text": "Addresses maintaining essential mission and business functions despite a system disruption, compromise, or failure;"
+},
+{
+"part": "a.5.",
+"text": "Addresses eventual, full system restoration without deterioration of the controls originally planned and implemented;"
+},
+{
+"part": "a.6.",
+"text": "Addresses the sharing of contingency information; and"
+},
+{
+"part": "a.7.",
+"text": "Is reviewed and approved by [Assignment: organization-defined personnel or roles];"
+},
+{
+"part": "b.",
+"text": "Distribute copies of the contingency plan to [Assignment: organization-defined key contingency personnel (identified by name and/or by role) and organizational elements];"
+},
+{
+"part": "c.",
+"text": "Coordinate contingency planning activities with incident handling activities;"
+},
+{
+"part": "d.",
+"text": "Review the contingency plan for the system [Assignment: organization-defined frequency];"
+},
+{
+"part": "e.",
+"text": "Update the contingency plan to address changes to the organization, system, or environment of operation and problems encountered during contingency plan implementation, execution, or testing;"
+},
+{
+"part": "f.",
+"text": "Communicate contingency plan changes to [Assignment: organization-defined key contingency personnel (identified by name and/or by role) and organizational elements];"
+},
+{
+"part": "g.",
+"text": "Incorporate lessons learned from contingency plan testing, training, or actual contingency activities into contingency testing and training; and"
+},
+{
+"part": "h.",
+"text": "Protect the contingency plan from unauthorized disclosure and modification."
+}
+],
+"CP-2(1)": [
+{
+"part": "CP-2(1)",
+"text": "Coordinate contingency plan development with organizational elements responsible for related plans."
+}
+],
+"CP-2(2)": [
+{
+"part": "CP-2(2)",
+"text": "Conduct capacity planning so that necessary capacity for information processing, telecommunications, and environmental support exists during contingency operations."
+}
+],
+"CP-2(3)": [
+{
+"part": "CP-2(3)",
+"text": "Plan for the resumption of [Selection: all; essential] mission and business functions within [Assignment: organization-defined time period] of contingency plan activation."
+}
+],
+"CP-2(5)": [
+{
+"part": "CP-2(5)",
+"text": "Plan for the continuance of [Selection: all; essential] mission and business functions with minimal or no loss of operational continuity and sustains that continuity until full system restoration at primary processing and/or storage sites."
+}
+],
+"CP-2(8)": [
+{
+"part": "CP-2(8)",
+"text": "Identify critical system assets supporting [Selection: all; essential] mission and business functions."
+}
+],
+"CP-3": [
+{
+"part": "a.",
+"text": "Provide contingency training to system users consistent with assigned roles and responsibilities:"
+},
+{
+"part": "a.1.",
+"text": "Within [Assignment: organization-defined time period] of assuming a contingency role or responsibility;"
+},
+{
+"part": "a.2.",
+"text": "When required by system changes; and"
+},
+{
+"part": "a.3.",
+"text": "[Assignment: organization-defined frequency] thereafter; and"
+},
+{
+"part": "b.",
+"text": "Review and update contingency training content [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]."
+}
+],
+"CP-3(1)": [
+{
+"part": "CP-3(1)",
+"text": "Incorporate simulated events into contingency training to facilitate effective response by personnel in crisis situations."
+}
+],
+"CP-4": [
+{
+"part": "a.",
+"text": "Test the contingency plan for the system [Assignment: organization-defined frequency] using the following tests to determine the effectiveness of the plan and the readiness to execute the plan: [Assignment: organization-defined tests]."
+},
+{
+"part": "b.",
+"text": "Review the contingency plan test results; and"
+},
+{
+"part": "c.",
+"text": "Initiate corrective actions, if needed."
+}
+],
+"CP-4(1)": [
+{
+"part": "CP-4(1)",
+"text": "Coordinate contingency plan testing with organizational elements responsible for related plans."
+}
+],
+"CP-4(2)": [
+{
+"part": "CP-4(2)",
+"text": "Test the contingency plan at the alternate processing site:"
+},
+{
+"part": "(a)",
+"text": "To familiarize contingency personnel with the facility and available resources; and"
+},
+{
+"part": "(b)",
+"text": "To evaluate the capabilities of the alternate processing site to support contingency operations."
+}
+],
+"CP-6": [
+{
+"part": "a.",
+"text": "Establish an alternate storage site, including necessary agreements to permit the storage and retrieval of system backup information; and"
+},
+{
+"part": "b.",
+"text": "Ensure that the alternate storage site provides controls equivalent to that of the primary site."
+}
+],
+"CP-6(1)": [
+{
+"part": "CP-6(1)",
+"text": "Identify an alternate storage site that is sufficiently separated from the primary storage site to reduce susceptibility to the same threats."
+}
+],
+"CP-6(2)": [
+{
+"part": "CP-6(2)",
+"text": "Configure the alternate storage site to facilitate recovery operations in accordance with recovery time and recovery point objectives."
+}
+],
+"CP-6(3)": [
+{
+"part": "CP-6(3)",
+"text": "Identify potential accessibility problems to the alternate storage site in the event of an area-wide disruption or disaster and outline explicit mitigation actions."
+}
+],
+"CP-7": [
+{
+"part": "a.",
+"text": "Establish an alternate processing site, including necessary agreements to permit the transfer and resumption of [Assignment: organization-defined system operations] for essential mission and business functions within [Assignment: organization-defined time period] when the primary processing capabilities are unavailable;"
+},
+{
+"part": "b.",
+"text": "Make available at the alternate processing site, the equipment and supplies required to transfer and resume operations or put contracts in place to support delivery to the site within the organization-defined time period for transfer and resumption; and"
+},
+{
+"part": "c.",
+"text": "Provide controls at the alternate processing site that are equivalent to those at the primary site."
+}
+],
+"CP-7(1)": [
+{
+"part": "CP-7(1)",
+"text": "Identify an alternate processing site that is sufficiently separated from the primary processing site to reduce susceptibility to the same threats."
+}
+],
+"CP-7(2)": [
+{
+"part": "CP-7(2)",
+"text": "Identify potential accessibility problems to alternate processing sites in the event of an area-wide disruption or disaster and outlines explicit mitigation actions."
+}
+],
+"CP-7(3)": [
+{
+"part": "CP-7(3)",
+"text": "Develop alternate processing site agreements that contain priority-of-service provisions in accordance with availability requirements (including recovery time objectives)."
+}
+],
+"CP-7(4)": [
+{
+"part": "CP-7(4)",
+"text": "Prepare the alternate processing site so that the site can serve as the operational site supporting essential mission and business functions."
+}
+],
+"CP-8": [
+{
+"part": "CP-8",
+"text": "Establish alternate telecommunications services, including necessary agreements to permit the resumption of [Assignment: organization-defined system operations] for essential mission and business functions within [Assignment: organization-defined time period] when the primary telecommunications capabilities are unavailable at either the primary or alternate processing or storage sites."
+}
+],
+"CP-8(1)": [
+{
+"part": "(a)",
+"text": "Develop primary and alternate telecommunications service agreements that contain priority-of-service provisions in accordance with availability requirements (including recovery time objectives); and"
+},
+{
+"part": "(b)",
+"text": "Request Telecommunications Service Priority for all telecommunications services used for national security emergency preparedness if the primary and/or alternate telecommunications services are provided by a common carrier."
+}
+],
+"CP-8(2)": [
+{
+"part": "CP-8(2)",
+"text": "Obtain alternate telecommunications services to reduce the likelihood of sharing a single point of failure with primary telecommunications services."
+}
+],
+"CP-8(3)": [
+{
+"part": "CP-8(3)",
+"text": "Obtain alternate telecommunications services from providers that are separated from primary service providers to reduce susceptibility to the same threats."
+}
+],
+"CP-8(4)": [
+{
+"part": "(a)",
+"text": "Require primary and alternate telecommunications service providers to have contingency plans;"
+},
+{
+"part": "(b)",
+"text": "Review provider contingency plans to ensure that the plans meet organizational contingency requirements; and"
+},
+{
+"part": "(c)",
+"text": "Obtain evidence of contingency testing and training by providers [Assignment: organization-defined frequency]."
+}
+],
+"CP-9": [
+{
+"part": "a.",
+"text": "Conduct backups of user-level information contained in [Assignment: organization-defined system components] [Assignment: organization-defined frequency];"
+},
+{
+"part": "b.",
+"text": "Conduct backups of system-level information contained in the system [Assignment: organization-defined frequency];"
+},
+{
+"part": "c.",
+"text": "Conduct backups of system documentation, including security- and privacy-related documentation [Assignment: organization-defined frequency] ; and"
+},
+{
+"part": "d.",
+"text": "Protect the confidentiality, integrity, and availability of backup information."
+}
+],
+"CP-9(1)": [
+{
+"part": "CP-9(1)",
+"text": "Test backup information [Assignment: organization-defined frequency] to verify media reliability and information integrity."
+}
+],
+"CP-9(2)": [
+{
+"part": "CP-9(2)",
+"text": "Use a sample of backup information in the restoration of selected system functions as part of contingency plan testing."
+}
+],
+"CP-9(3)": [
+{
+"part": "CP-9(3)",
+"text": "Store backup copies of [Assignment: organization-defined critical system software and other security-related information] in a separate facility or in a fire rated container that is not collocated with the operational system."
+}
+],
+"CP-9(5)": [
+{
+"part": "CP-9(5)",
+"text": "Transfer system backup information to the alternate storage site [Assignment: organization-defined time period and transfer rate consistent with the recovery time and recovery point objectives]."
+}
+],
+"CP-9(8)": [
+{
+"part": "CP-9(8)",
+"text": "Implement cryptographic mechanisms to prevent unauthorized disclosure and modification of [Assignment: organization-defined backup information]."
+}
+],
+"IA-1": [
+{
+"part": "a.",
+"text": "Develop, document, and disseminate to [Assignment: organization-defined personnel or roles]:"
+},
+{
+"part": "a.1.",
+"text": "[Selection (one or more): organization-level; mission/business process-level; system-level] identification and authentication policy that:"
+},
+{
+"part": "a.1.(a)",
+"text": "Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and"
+},
+{
+"part": "a.1.(b)",
+"text": "Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and"
+},
+{
+"part": "a.2.",
+"text": "Procedures to facilitate the implementation of the identification and authentication policy and the associated identification and authentication controls;"
+},
+{
+"part": "b.",
+"text": "Designate an [Assignment: organization-defined official] to manage the development, documentation, and dissemination of the identification and authentication policy and procedures; and"
+},
+{
+"part": "c.",
+"text": "Review and update the current identification and authentication:"
+},
+{
+"part": "c.1.",
+"text": "Policy [Assignment: organization-defined frequency] and following [Assignment: organization-defined events] ; and"
+},
+{
+"part": "c.2.",
+"text": "Procedures [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]."
+}
+],
+"IA-11": [
+{
+"part": "IA-11",
+"text": "Require users to re-authenticate when [Assignment: organization-defined circumstances or situations]."
+}
+],
+"IA-12": [
+{
+"part": "a.",
+"text": "Identity proof users that require accounts for logical access to systems based on appropriate identity assurance level requirements as specified in applicable standards and guidelines;"
+},
+{
+"part": "b.",
+"text": "Resolve user identities to a unique individual; and"
+},
+{
+"part": "c.",
+"text": "Collect, validate, and verify identity evidence."
+}
+],
+"IA-12(2)": [
+{
+"part": "IA-12(2)",
+"text": "Require evidence of individual identification be presented to the registration authority."
+}
+],
+"IA-12(3)": [
+{
+"part": "IA-12(3)",
+"text": "Require that the presented identity evidence be validated and verified through [Assignment: organization-defined methods of validation and verification]."
+}
+],
+"IA-12(4)": [
+{
+"part": "IA-12(4)",
+"text": "Require that the validation and verification of identity evidence be conducted in person before a designated registration authority."
+}
+],
+"IA-12(5)": [
+{
+"part": "IA-12(5)",
+"text": "Require that a [Selection: registration code; notice of proofing] be delivered through an out-of-band channel to verify the users address (physical or digital) of record."
+}
+],
+"IA-2": [
+{
+"part": "IA-2",
+"text": "Uniquely identify and authenticate organizational users and associate that unique identification with processes acting on behalf of those users."
+}
+],
+"IA-2(1)": [
+{
+"part": "IA-2(1)",
+"text": "Implement multi-factor authentication for access to privileged accounts."
+}
+],
+"IA-2(12)": [
+{
+"part": "IA-2(12)",
+"text": "Accept and electronically verify Personal Identity Verification-compliant credentials."
+}
+],
+"IA-2(2)": [
+{
+"part": "IA-2(2)",
+"text": "Implement multi-factor authentication for access to non-privileged accounts."
+}
+],
+"IA-2(5)": [
+{
+"part": "IA-2(5)",
+"text": "When shared accounts or authenticators are employed, require users to be individually authenticated before granting access to the shared accounts or resources."
+}
+],
+"IA-2(8)": [
+{
+"part": "IA-2(8)",
+"text": "Implement replay-resistant authentication mechanisms for access to [Selection (one or more): privileged accounts; non-privileged accounts]."
+}
+],
+"IA-3": [
+{
+"part": "IA-3",
+"text": "Uniquely identify and authenticate [Assignment: organization-defined devices and/or types of devices] before establishing a [Selection (one or more): local; remote; network] connection."
+}
+],
+"IA-4": [
+{
+"part": "IA-4",
+"text": "Manage system identifiers by:"
+},
+{
+"part": "a.",
+"text": "Receiving authorization from [Assignment: organization-defined personnel or roles] to assign an individual, group, role, service, or device identifier;"
+},
+{
+"part": "b.",
+"text": "Selecting an identifier that identifies an individual, group, role, service, or device;"
+},
+{
+"part": "c.",
+"text": "Assigning the identifier to the intended individual, group, role, service, or device; and"
+},
+{
+"part": "d.",
+"text": "Preventing reuse of identifiers for [Assignment: organization-defined time period]."
+}
+],
+"IA-4(4)": [
+{
+"part": "IA-4(4)",
+"text": "Manage individual identifiers by uniquely identifying each individual as [Assignment: organization-defined characteristics]."
+}
+],
+"IA-5": [
+{
+"part": "IA-5",
+"text": "Manage system authenticators by:"
+},
+{
+"part": "a.",
+"text": "Verifying, as part of the initial authenticator distribution, the identity of the individual, group, role, service, or device receiving the authenticator;"
+},
+{
+"part": "b.",
+"text": "Establishing initial authenticator content for any authenticators issued by the organization;"
+},
+{
+"part": "c.",
+"text": "Ensuring that authenticators have sufficient strength of mechanism for their intended use;"
+},
+{
+"part": "d.",
+"text": "Establishing and implementing administrative procedures for initial authenticator distribution, for lost or compromised or damaged authenticators, and for revoking authenticators;"
+},
+{
+"part": "e.",
+"text": "Changing default authenticators prior to first use;"
+},
+{
+"part": "f.",
+"text": "Changing or refreshing authenticators [Assignment: organization-defined time period by authenticator type] or when [Assignment: organization-defined events] occur;"
+},
+{
+"part": "g.",
+"text": "Protecting authenticator content from unauthorized disclosure and modification;"
+},
+{
+"part": "h.",
+"text": "Requiring individuals to take, and having devices implement, specific controls to protect authenticators; and"
+},
+{
+"part": "i.",
+"text": "Changing authenticators for group or role accounts when membership to those accounts changes."
+}
+],
+"IA-5(1)": [
+{
+"part": "IA-5(1)",
+"text": "For password-based authentication:"
+},
+{
+"part": "(a)",
+"text": "Maintain a list of commonly-used, expected, or compromised passwords and update the list [Assignment: organization-defined frequency] and when organizational passwords are suspected to have been compromised directly or indirectly;"
+},
+{
+"part": "(b)",
+"text": "Verify, when users create or update passwords, that the passwords are not found on the list of commonly-used, expected, or compromised passwords in IA-5(1)(a);"
+},
+{
+"part": "(c)",
+"text": "Transmit passwords only over cryptographically-protected channels;"
+},
+{
+"part": "(d)",
+"text": "Store passwords using an approved salted key derivation function, preferably using a keyed hash;"
+},
+{
+"part": "(e)",
+"text": "Require immediate selection of a new password upon account recovery;"
+},
+{
+"part": "(f)",
+"text": "Allow user selection of long passwords and passphrases, including spaces and all printable characters;"
+},
+{
+"part": "(g)",
+"text": "Employ automated tools to assist the user in selecting strong password authenticators; and"
+},
+{
+"part": "(h)",
+"text": "Enforce the following composition and complexity rules: [Assignment: organization-defined composition and complexity rules]."
+}
+],
+"IA-5(2)": [
+{
+"part": "(a)",
+"text": "For public key-based authentication:"
+},
+{
+"part": "(a)(1)",
+"text": "Enforce authorized access to the corresponding private key; and"
+},
+{
+"part": "(a)(2)",
+"text": "Map the authenticated identity to the account of the individual or group; and"
+},
+{
+"part": "(b)",
+"text": "When public key infrastructure (PKI) is used:"
+},
+{
+"part": "(b)(1)",
+"text": "Validate certificates by constructing and verifying a certification path to an accepted trust anchor, including checking certificate status information; and"
+},
+{
+"part": "(b)(2)",
+"text": "Implement a local cache of revocation data to support path discovery and validation."
+}
+],
+"IA-5(6)": [
+{
+"part": "IA-5(6)",
+"text": "Protect authenticators commensurate with the security category of the information to which use of the authenticator permits access."
+}
+],
+"IA-6": [
+{
+"part": "IA-6",
+"text": "Obscure feedback of authentication information during the authentication process to protect the information from possible exploitation and use by unauthorized individuals."
+}
+],
+"IA-7": [
+{
+"part": "IA-7",
+"text": "Implement mechanisms for authentication to a cryptographic module that meet the requirements of applicable laws, executive orders, directives, policies, regulations, standards, and guidelines for such authentication."
+}
+],
+"IA-8": [
+{
+"part": "IA-8",
+"text": "Uniquely identify and authenticate non-organizational users or processes acting on behalf of non-organizational users."
+}
+],
+"IA-8(1)": [
+{
+"part": "IA-8(1)",
+"text": "Accept and electronically verify Personal Identity Verification-compliant credentials from other federal agencies."
+}
+],
+"IA-8(2)": [
+{
+"part": "(a)",
+"text": "Accept only external authenticators that are NIST-compliant; and"
+},
+{
+"part": "(b)",
+"text": "Document and maintain a list of accepted external authenticators."
+}
+],
+"IA-8(4)": [
+{
+"part": "IA-8(4)",
+"text": "Conform to the following profiles for identity management [Assignment: organization-defined identity management profiles]."
+}
+],
+"IR-1": [
+{
+"part": "a.",
+"text": "Develop, document, and disseminate to [Assignment: organization-defined personnel or roles]:"
+},
+{
+"part": "a.1.",
+"text": "[Selection (one or more): organization-level; mission/business process-level; system-level] incident response policy that:"
+},
+{
+"part": "a.1.(a)",
+"text": "Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and"
+},
+{
+"part": "a.1.(b)",
+"text": "Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and"
+},
+{
+"part": "a.2.",
+"text": "Procedures to facilitate the implementation of the incident response policy and the associated incident response controls;"
+},
+{
+"part": "b.",
+"text": "Designate an [Assignment: organization-defined official] to manage the development, documentation, and dissemination of the incident response policy and procedures; and"
+},
+{
+"part": "c.",
+"text": "Review and update the current incident response:"
+},
+{
+"part": "c.1.",
+"text": "Policy [Assignment: organization-defined frequency] and following [Assignment: organization-defined events] ; and"
+},
+{
+"part": "c.2.",
+"text": "Procedures [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]."
+}
+],
+"IR-2": [
+{
+"part": "a.",
+"text": "Provide incident response training to system users consistent with assigned roles and responsibilities:"
+},
+{
+"part": "a.1.",
+"text": "Within [Assignment: organization-defined time period] of assuming an incident response role or responsibility or acquiring system access;"
+},
+{
+"part": "a.2.",
+"text": "When required by system changes; and"
+},
+{
+"part": "a.3.",
+"text": "[Assignment: organization-defined frequency] thereafter; and"
+},
+{
+"part": "b.",
+"text": "Review and update incident response training content [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]."
+}
+],
+"IR-2(1)": [
+{
+"part": "IR-2(1)",
+"text": "Incorporate simulated events into incident response training to facilitate the required response by personnel in crisis situations."
+}
+],
+"IR-2(2)": [
+{
+"part": "IR-2(2)",
+"text": "Provide an incident response training environment using [Assignment: organization-defined automated mechanisms]."
+}
+],
+"IR-2(3)": [
+{
+"part": "IR-2(3)",
+"text": "Provide incident response training on how to identify and respond to a breach, including the organization’s process for reporting a breach."
+}
+],
+"IR-3": [
+{
+"part": "IR-3",
+"text": "Test the effectiveness of the incident response capability for the system [Assignment: organization-defined frequency] using the following tests: [Assignment: organization-defined tests]."
+}
+],
+"IR-3(2)": [
+{
+"part": "IR-3(2)",
+"text": "Coordinate incident response testing with organizational elements responsible for related plans."
+}
+],
+"IR-4": [
+{
+"part": "a.",
+"text": "Implement an incident handling capability for incidents that is consistent with the incident response plan and includes preparation, detection and analysis, containment, eradication, and recovery;"
+},
+{
+"part": "b.",
+"text": "Coordinate incident handling activities with contingency planning activities;"
+},
+{
+"part": "c.",
+"text": "Incorporate lessons learned from ongoing incident handling activities into incident response procedures, training, and testing, and implement the resulting changes accordingly; and"
+},
+{
+"part": "d.",
+"text": "Ensure the rigor, intensity, scope, and results of incident handling activities are comparable and predictable across the organization."
+}
+],
+"IR-4(1)": [
+{
+"part": "IR-4(1)",
+"text": "Support the incident handling process using [Assignment: organization-defined automated mechanisms]."
+}
+],
+"IR-4(11)": [
+{
+"part": "IR-4(11)",
+"text": "Establish and maintain an integrated incident response team that can be deployed to any location identified by the organization in [Assignment: organization-defined time period]."
+}
+],
+"IR-4(4)": [
+{
+"part": "IR-4(4)",
+"text": "Correlate incident information and individual incident responses to achieve an organization-wide perspective on incident awareness and response."
+}
+],
+"IR-5": [
+{
+"part": "IR-5",
+"text": "Track and document incidents."
+}
+],
+"IR-5(1)": [
+{
+"part": "IR-5(1)",
+"text": "Track incidents and collect and analyze incident information using [Assignment: organization-defined automated mechanisms]."
+}
+],
+"IR-6": [
+{
+"part": "a.",
+"text": "Require personnel to report suspected incidents to the organizational incident response capability within [Assignment: organization-defined time period] ; and"
+},
+{
+"part": "b.",
+"text": "Report incident information to [Assignment: organization-defined authorities]."
+}
+],
+"IR-6(1)": [
+{
+"part": "IR-6(1)",
+"text": "Report incidents using [Assignment: organization-defined automated mechanisms]."
+}
+],
+"IR-6(3)": [
+{
+"part": "IR-6(3)",
+"text": "Provide incident information to the provider of the product or service and other organizations involved in the supply chain or supply chain governance for systems or system components related to the incident."
+}
+],
+"IR-7": [
+{
+"part": "IR-7",
+"text": "Provide an incident response support resource, integral to the organizational incident response capability, that offers advice and assistance to users of the system for the handling and reporting of incidents."
+}
+],
+"IR-7(1)": [
+{
+"part": "IR-7(1)",
+"text": "Increase the availability of incident response information and support using [Assignment: organization-defined automated mechanisms]."
+}
+],
+"IR-8": [
+{
+"part": "a.",
+"text": "Develop an incident response plan that:"
+},
+{
+"part": "a.1.",
+"text": "Provides the organization with a roadmap for implementing its incident response capability;"
+},
+{
+"part": "a.2.",
+"text": "Describes the structure and organization of the incident response capability;"
+},
+{
+"part": "a.3.",
+"text": "Provides a high-level approach for how the incident response capability fits into the overall organization;"
+},
+{
+"part": "a.4.",
+"text": "Meets the unique requirements of the organization, which relate to mission, size, structure, and functions;"
+},
+{
+"part": "a.5.",
+"text": "Defines reportable incidents;"
+},
+{
+"part": "a.6.",
+"text": "Provides metrics for measuring the incident response capability within the organization;"
+},
+{
+"part": "a.7.",
+"text": "Defines the resources and management support needed to effectively maintain and mature an incident response capability;"
+},
+{
+"part": "a.8.",
+"text": "Addresses the sharing of incident information;"
+},
+{
+"part": "a.9.",
+"text": "Is reviewed and approved by [Assignment: organization-defined personnel or roles] [Assignment: organization-defined frequency] ; and"
+},
+{
+"part": "a.10.",
+"text": "Explicitly designates responsibility for incident response to [Assignment: organization-defined entities, personnel, or roles]."
+},
+{
+"part": "b.",
+"text": "Distribute copies of the incident response plan to [Assignment: organization-defined incident response personnel];"
+},
+{
+"part": "c.",
+"text": "Update the incident response plan to address system and organizational changes or problems encountered during plan implementation, execution, or testing;"
+},
+{
+"part": "d.",
+"text": "Communicate incident response plan changes to [Assignment: organization-defined incident response personnel (identified by name and/or by role) and organizational elements] ; and"
+},
+{
+"part": "e.",
+"text": "Protect the incident response plan from unauthorized disclosure and modification."
+}
+],
+"IR-8(1)": [
+{
+"part": "IR-8(1)",
+"text": "Include the following in the Incident Response Plan for breaches involving personally identifiable information:"
+},
+{
+"part": "(a)",
+"text": "A process to determine if notice to individuals or other organizations, including oversight organizations, is needed;"
+},
+{
+"part": "(b)",
+"text": "An assessment process to determine the extent of the harm, embarrassment, inconvenience, or unfairness to affected individuals and any mechanisms to mitigate such harms; and"
+},
+{
+"part": "(c)",
+"text": "Identification of applicable privacy requirements."
+}
+],
+"MA-1": [
+{
+"part": "a.",
+"text": "Develop, document, and disseminate to [Assignment: organization-defined personnel or roles]:"
+},
+{
+"part": "a.1.",
+"text": "[Selection (one or more): organization-level; mission/business process-level; system-level] maintenance policy that:"
+},
+{
+"part": "a.1.(a)",
+"text": "Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and"
+},
+{
+"part": "a.1.(b)",
+"text": "Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and"
+},
+{
+"part": "a.2.",
+"text": "Procedures to facilitate the implementation of the maintenance policy and the associated maintenance controls;"
+},
+{
+"part": "b.",
+"text": "Designate an [Assignment: organization-defined official] to manage the development, documentation, and dissemination of the maintenance policy and procedures; and"
+},
+{
+"part": "c.",
+"text": "Review and update the current maintenance:"
+},
+{
+"part": "c.1.",
+"text": "Policy [Assignment: organization-defined frequency] and following [Assignment: organization-defined events] ; and"
+},
+{
+"part": "c.2.",
+"text": "Procedures [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]."
+}
+],
+"MA-2": [
+{
+"part": "a.",
+"text": "Schedule, document, and review records of maintenance, repair, and replacement on system components in accordance with manufacturer or vendor specifications and/or organizational requirements;"
+},
+{
+"part": "b.",
+"text": "Approve and monitor all maintenance activities, whether performed on site or remotely and whether the system or system components are serviced on site or removed to another location;"
+},
+{
+"part": "c.",
+"text": "Require that [Assignment: organization-defined personnel or roles] explicitly approve the removal of the system or system components from organizational facilities for off-site maintenance, repair, or replacement;"
+},
+{
+"part": "d.",
+"text": "Sanitize equipment to remove the following information from associated media prior to removal from organizational facilities for off-site maintenance, repair, or replacement: [Assignment: organization-defined information];"
+},
+{
+"part": "e.",
+"text": "Check all potentially impacted controls to verify that the controls are still functioning properly following maintenance, repair, or replacement actions; and"
+},
+{
+"part": "f.",
+"text": "Include the following information in organizational maintenance records: [Assignment: organization-defined information]."
+}
+],
+"MA-2(2)": [
+{
+"part": "(a)",
+"text": "Schedule, conduct, and document maintenance, repair, and replacement actions for the system using [Assignment: organization-defined automated mechanisms] ; and"
+},
+{
+"part": "(b)",
+"text": "Produce up-to date, accurate, and complete records of all maintenance, repair, and replacement actions requested, scheduled, in process, and completed."
+}
+],
+"MA-3": [
+{
+"part": "a.",
+"text": "Approve, control, and monitor the use of system maintenance tools; and"
+},
+{
+"part": "b.",
+"text": "Review previously approved system maintenance tools [Assignment: organization-defined frequency]."
+}
+],
+"MA-3(1)": [
+{
+"part": "MA-3(1)",
+"text": "Inspect the maintenance tools used by maintenance personnel for improper or unauthorized modifications."
+}
+],
+"MA-3(2)": [
+{
+"part": "MA-3(2)",
+"text": "Check media containing diagnostic and test programs for malicious code before the media are used in the system."
+}
+],
+"MA-3(3)": [
+{
+"part": "MA-3(3)",
+"text": "Prevent the removal of maintenance equipment containing organizational information by:"
+},
+{
+"part": "(a)",
+"text": "Verifying that there is no organizational information contained on the equipment;"
+},
+{
+"part": "(b)",
+"text": "Sanitizing or destroying the equipment;"
+},
+{
+"part": "(c)",
+"text": "Retaining the equipment within the facility; or"
+},
+{
+"part": "(d)",
+"text": "Obtaining an exemption from [Assignment: organization-defined personnel or roles] explicitly authorizing removal of the equipment from the facility."
+}
+],
+"MA-4": [
+{
+"part": "a.",
+"text": "Approve and monitor nonlocal maintenance and diagnostic activities;"
+},
+{
+"part": "b.",
+"text": "Allow the use of nonlocal maintenance and diagnostic tools only as consistent with organizational policy and documented in the security plan for the system;"
+},
+{
+"part": "c.",
+"text": "Employ strong authentication in the establishment of nonlocal maintenance and diagnostic sessions;"
+},
+{
+"part": "d.",
+"text": "Maintain records for nonlocal maintenance and diagnostic activities; and"
+},
+{
+"part": "e.",
+"text": "Terminate session and network connections when nonlocal maintenance is completed."
+}
+],
+"MA-4(3)": [
+{
+"part": "(a)",
+"text": "Require that nonlocal maintenance and diagnostic services be performed from a system that implements a security capability comparable to the capability implemented on the system being serviced; or"
+},
+{
+"part": "(b)",
+"text": "Remove the component to be serviced from the system prior to nonlocal maintenance or diagnostic services; sanitize the component (for organizational information); and after the service is performed, inspect and sanitize the component (for potentially malicious software) before reconnecting the component to the system."
+}
+],
+"MA-5": [
+{
+"part": "a.",
+"text": "Establish a process for maintenance personnel authorization and maintain a list of authorized maintenance organizations or personnel;"
+},
+{
+"part": "b.",
+"text": "Verify that non-escorted personnel performing maintenance on the system possess the required access authorizations; and"
+},
+{
+"part": "c.",
+"text": "Designate organizational personnel with required access authorizations and technical competence to supervise the maintenance activities of personnel who do not possess the required access authorizations."
+}
+],
+"MA-5(1)": [
+{
+"part": "(a)",
+"text": "Implement procedures for the use of maintenance personnel that lack appropriate security clearances or are not U.S. citizens, that include the following requirements:"
+},
+{
+"part": "(a)(1)",
+"text": "Maintenance personnel who do not have needed access authorizations, clearances, or formal access approvals are escorted and supervised during the performance of maintenance and diagnostic activities on the system by approved organizational personnel who are fully cleared, have appropriate access authorizations, and are technically qualified; and"
+},
+{
+"part": "(a)(2)",
+"text": "Prior to initiating maintenance or diagnostic activities by personnel who do not have needed access authorizations, clearances or formal access approvals, all volatile information storage components within the system are sanitized and all nonvolatile storage media are removed or physically disconnected from the system and secured; and"
+},
+{
+"part": "(b)",
+"text": "Develop and implement [Assignment: organization-defined alternate controls] in the event a system component cannot be sanitized, removed, or disconnected from the system."
+}
+],
+"MA-6": [
+{
+"part": "MA-6",
+"text": "Obtain maintenance support and/or spare parts for [Assignment: organization-defined system components] within [Assignment: organization-defined time period] of failure."
+}
+],
+"MP-1": [
+{
+"part": "a.",
+"text": "Develop, document, and disseminate to [Assignment: organization-defined personnel or roles]:"
+},
+{
+"part": "a.1.",
+"text": "[Selection (one or more): organization-level; mission/business process-level; system-level] media protection policy that:"
+},
+{
+"part": "a.1.(a)",
+"text": "Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and"
+},
+{
+"part": "a.1.(b)",
+"text": "Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and"
+},
+{
+"part": "a.2.",
+"text": "Procedures to facilitate the implementation of the media protection policy and the associated media protection controls;"
+},
+{
+"part": "b.",
+"text": "Designate an [Assignment: organization-defined official] to manage the development, documentation, and dissemination of the media protection policy and procedures; and"
+},
+{
+"part": "c.",
+"text": "Review and update the current media protection:"
+},
+{
+"part": "c.1.",
+"text": "Policy [Assignment: organization-defined frequency] and following [Assignment: organization-defined events] ; and"
+},
+{
+"part": "c.2.",
+"text": "Procedures [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]."
+}
+],
+"MP-2": [
+{
+"part": "MP-2",
+"text": "Restrict access to [Assignment: organization-defined types of digital and/or non-digital media] to [Assignment: organization-defined personnel or roles]."
+}
+],
+"MP-3": [
+{
+"part": "a.",
+"text": "Mark system media indicating the distribution limitations, handling caveats, and applicable security markings (if any) of the information; and"
+},
+{
+"part": "b.",
+"text": "Exempt [Assignment: organization-defined types of media exempted from marking] from marking if the media remain within [Assignment: organization-defined controlled areas]."
+}
+],
+"MP-4": [
+{
+"part": "a.",
+"text": "Physically control and securely store [Assignment: organization-defined types of digital and/or non-digital media] within [Assignment: organization-defined controlled areas] ; and"
+},
+{
+"part": "b.",
+"text": "Protect system media types defined in MP-4a until the media are destroyed or sanitized using approved equipment, techniques, and procedures."
+}
+],
+"MP-5": [
+{
+"part": "a.",
+"text": "Protect and control [Assignment: organization-defined types of system media] during transport outside of controlled areas using [Assignment: organization-defined controls];"
+},
+{
+"part": "b.",
+"text": "Maintain accountability for system media during transport outside of controlled areas;"
+},
+{
+"part": "c.",
+"text": "Document activities associated with the transport of system media; and"
+},
+{
+"part": "d.",
+"text": "Restrict the activities associated with the transport of system media to authorized personnel."
+}
+],
+"MP-6": [
+{
+"part": "a.",
+"text": "Sanitize [Assignment: organization-defined system media] prior to disposal, release out of organizational control, or release for reuse using [Assignment: organization-defined sanitization techniques and procedures] ; and"
+},
+{
+"part": "b.",
+"text": "Employ sanitization mechanisms with the strength and integrity commensurate with the security category or classification of the information."
+}
+],
+"MP-6(1)": [
+{
+"part": "MP-6(1)",
+"text": "Review, approve, track, document, and verify media sanitization and disposal actions."
+}
+],
+"MP-6(2)": [
+{
+"part": "MP-6(2)",
+"text": "Test sanitization equipment and procedures [Assignment: organization-defined frequency] to ensure that the intended sanitization is being achieved."
+}
+],
+"MP-6(3)": [
+{
+"part": "MP-6(3)",
+"text": "Apply nondestructive sanitization techniques to portable storage devices prior to connecting such devices to the system under the following circumstances: [Assignment: organization-defined circumstances]."
+}
+],
+"MP-7": [
+{
+"part": "a.",
+"text": "[Selection: restrict; prohibit] the use of [Assignment: organization-defined types of system media] on [Assignment: organization-defined systems or system components] using [Assignment: organization-defined controls] ; and"
+},
+{
+"part": "b.",
+"text": "Prohibit the use of portable storage devices in organizational systems when such devices have no identifiable owner."
+}
+],
+"PE-1": [
+{
+"part": "a.",
+"text": "Develop, document, and disseminate to [Assignment: organization-defined personnel or roles]:"
+},
+{
+"part": "a.1.",
+"text": "[Selection (one or more): organization-level; mission/business process-level; system-level] physical and environmental protection policy that:"
+},
+{
+"part": "a.1.(a)",
+"text": "Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and"
+},
+{
+"part": "a.1.(b)",
+"text": "Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and"
+},
+{
+"part": "a.2.",
+"text": "Procedures to facilitate the implementation of the physical and environmental protection policy and the associated physical and environmental protection controls;"
+},
+{
+"part": "b.",
+"text": "Designate an [Assignment: organization-defined official] to manage the development, documentation, and dissemination of the physical and environmental protection policy and procedures; and"
+},
+{
+"part": "c.",
+"text": "Review and update the current physical and environmental protection:"
+},
+{
+"part": "c.1.",
+"text": "Policy [Assignment: organization-defined frequency] and following [Assignment: organization-defined events] ; and"
+},
+{
+"part": "c.2.",
+"text": "Procedures [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]."
+}
+],
+"PE-10": [
+{
+"part": "a.",
+"text": "Provide the capability of shutting off power to [Assignment: organization-defined system or individual system components] in emergency situations;"
+},
+{
+"part": "b.",
+"text": "Place emergency shutoff switches or devices in [Assignment: organization-defined location] to facilitate access for authorized personnel; and"
+},
+{
+"part": "c.",
+"text": "Protect emergency power shutoff capability from unauthorized activation."
+}
+],
+"PE-11": [
+{
+"part": "PE-11",
+"text": "Provide an uninterruptible power supply to facilitate [Selection: an orderly shutdown of the system; transition of the system to long-term alternate power] in the event of a primary power source loss."
+}
+],
+"PE-11(1)": [
+{
+"part": "PE-11(1)",
+"text": "Provide an alternate power supply for the system that is activated [Selection: manually; automatically] and that can maintain minimally required operational capability in the event of an extended loss of the primary power source."
+}
+],
+"PE-12": [
+{
+"part": "PE-12",
+"text": "Employ and maintain automatic emergency lighting for the system that activates in the event of a power outage or disruption and that covers emergency exits and evacuation routes within the facility."
+}
+],
+"PE-13": [
+{
+"part": "PE-13",
+"text": "Employ and maintain fire detection and suppression systems that are supported by an independent energy source."
+}
+],
+"PE-13(1)": [
+{
+"part": "PE-13(1)",
+"text": "Employ fire detection systems that activate automatically and notify [Assignment: organization-defined personnel or roles] and [Assignment: organization-defined emergency responders] in the event of a fire."
+}
+],
+"PE-13(2)": [
+{
+"part": "(a)",
+"text": "Employ fire suppression systems that activate automatically and notify [Assignment: organization-defined personnel or roles] and [Assignment: organization-defined emergency responders] ; and"
+},
+{
+"part": "(b)",
+"text": "Employ an automatic fire suppression capability when the facility is not staffed on a continuous basis."
+}
+],
+"PE-14": [
+{
+"part": "a.",
+"text": "Maintain [Selection (one or more): temperature; humidity; pressure; radiation; [Assignment: organization-defined environmental control] ] levels within the facility where the system resides at [Assignment: organization-defined acceptable levels] ; and"
+},
+{
+"part": "b.",
+"text": "Monitor environmental control levels [Assignment: organization-defined frequency]."
+}
+],
+"PE-15": [
+{
+"part": "PE-15",
+"text": "Protect the system from damage resulting from water leakage by providing master shutoff or isolation valves that are accessible, working properly, and known to key personnel."
+}
+],
+"PE-15(1)": [
+{
+"part": "PE-15(1)",
+"text": "Detect the presence of water near the system and alert [Assignment: organization-defined personnel or roles] using [Assignment: organization-defined automated mechanisms]."
+}
+],
+"PE-16": [
+{
+"part": "a.",
+"text": "Authorize and control [Assignment: organization-defined types of system components] entering and exiting the facility; and"
+},
+{
+"part": "b.",
+"text": "Maintain records of the system components."
+}
+],
+"PE-17": [
+{
+"part": "a.",
+"text": "Determine and document the [Assignment: organization-defined alternate work sites] allowed for use by employees;"
+},
+{
+"part": "b.",
+"text": "Employ the following controls at alternate work sites: [Assignment: organization-defined controls];"
+},
+{
+"part": "c.",
+"text": "Assess the effectiveness of controls at alternate work sites; and"
+},
+{
+"part": "d.",
+"text": "Provide a means for employees to communicate with information security and privacy personnel in case of incidents."
+}
+],
+"PE-18": [
+{
+"part": "PE-18",
+"text": "Position system components within the facility to minimize potential damage from [Assignment: organization-defined physical and environmental hazards] and to minimize the opportunity for unauthorized access."
+}
+],
+"PE-2": [
+{
+"part": "a.",
+"text": "Develop, approve, and maintain a list of individuals with authorized access to the facility where the system resides;"
+},
+{
+"part": "b.",
+"text": "Issue authorization credentials for facility access;"
+},
+{
+"part": "c.",
+"text": "Review the access list detailing authorized facility access by individuals [Assignment: organization-defined frequency] ; and"
+},
+{
+"part": "d.",
+"text": "Remove individuals from the facility access list when access is no longer required."
+}
+],
+"PE-3": [
+{
+"part": "a.",
+"text": "Enforce physical access authorizations at [Assignment: organization-defined entry and exit points] by:"
+},
+{
+"part": "a.1.",
+"text": "Verifying individual access authorizations before granting access to the facility; and"
+},
+{
+"part": "a.2.",
+"text": "Controlling ingress and egress to the facility using [Selection (one or more): [Assignment: organization-defined systems or devices] ; guards];"
+},
+{
+"part": "b.",
+"text": "Maintain physical access audit logs for [Assignment: organization-defined entry or exit points];"
+},
+{
+"part": "c.",
+"text": "Control access to areas within the facility designated as publicly accessible by implementing the following controls: [Assignment: organization-defined physical access controls];"
+},
+{
+"part": "d.",
+"text": "Escort visitors and control visitor activity [Assignment: organization-defined circumstances];"
+},
+{
+"part": "e.",
+"text": "Secure keys, combinations, and other physical access devices;"
+},
+{
+"part": "f.",
+"text": "Inventory [Assignment: organization-defined physical access devices] every [Assignment: organization-defined frequency] ; and"
+},
+{
+"part": "g.",
+"text": "Change combinations and keys [Assignment: organization-defined frequency] and/or when keys are lost, combinations are compromised, or when individuals possessing the keys or combinations are transferred or terminated."
+}
+],
+"PE-3(1)": [
+{
+"part": "PE-3(1)",
+"text": "Enforce physical access authorizations to the system in addition to the physical access controls for the facility at [Assignment: organization-defined physical spaces]."
+}
+],
+"PE-4": [
+{
+"part": "PE-4",
+"text": "Control physical access to [Assignment: organization-defined system distribution and transmission lines] within organizational facilities using [Assignment: organization-defined security controls]."
+}
+],
+"PE-5": [
+{
+"part": "PE-5",
+"text": "Control physical access to output from [Assignment: organization-defined output devices] to prevent unauthorized individuals from obtaining the output."
+}
+],
+"PE-6": [
+{
+"part": "a.",
+"text": "Monitor physical access to the facility where the system resides to detect and respond to physical security incidents;"
+},
+{
+"part": "b.",
+"text": "Review physical access logs [Assignment: organization-defined frequency] and upon occurrence of [Assignment: organization-defined events] ; and"
+},
+{
+"part": "c.",
+"text": "Coordinate results of reviews and investigations with the organizational incident response capability."
+}
+],
+"PE-6(1)": [
+{
+"part": "PE-6(1)",
+"text": "Monitor physical access to the facility where the system resides using physical intrusion alarms and surveillance equipment."
+}
+],
+"PE-6(4)": [
+{
+"part": "PE-6(4)",
+"text": "Monitor physical access to the system in addition to the physical access monitoring of the facility at [Assignment: organization-defined physical spaces]."
+}
+],
+"PE-8": [
+{
+"part": "a.",
+"text": "Maintain visitor access records to the facility where the system resides for [Assignment: organization-defined time period];"
+},
+{
+"part": "b.",
+"text": "Review visitor access records [Assignment: organization-defined frequency] ; and"
+},
+{
+"part": "c.",
+"text": "Report anomalies in visitor access records to [Assignment: organization-defined personnel]."
+}
+],
+"PE-8(1)": [
+{
+"part": "PE-8(1)",
+"text": "Maintain and review visitor access records using [Assignment: organization-defined automated mechanisms]."
+}
+],
+"PE-8(3)": [
+{
+"part": "PE-8(3)",
+"text": "Limit personally identifiable information contained in visitor access records to the following elements identified in the privacy risk assessment: [Assignment: organization-defined elements]."
+}
+],
+"PE-9": [
+{
+"part": "PE-9",
+"text": "Protect power equipment and power cabling for the system from damage and destruction."
+}
+],
+"PL-1": [
+{
+"part": "a.",
+"text": "Develop, document, and disseminate to [Assignment: organization-defined personnel or roles]:"
+},
+{
+"part": "a.1.",
+"text": "[Selection (one or more): organization-level; mission/business process-level; system-level] planning policy that:"
+},
+{
+"part": "a.1.(a)",
+"text": "Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and"
+},
+{
+"part": "a.1.(b)",
+"text": "Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and"
+},
+{
+"part": "a.2.",
+"text": "Procedures to facilitate the implementation of the planning policy and the associated planning controls;"
+},
+{
+"part": "b.",
+"text": "Designate an [Assignment: organization-defined official] to manage the development, documentation, and dissemination of the planning policy and procedures; and"
+},
+{
+"part": "c.",
+"text": "Review and update the current planning:"
+},
+{
+"part": "c.1.",
+"text": "Policy [Assignment: organization-defined frequency] and following [Assignment: organization-defined events] ; and"
+},
+{
+"part": "c.2.",
+"text": "Procedures [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]."
+}
+],
+"PL-10": [
+{
+"part": "PL-10",
+"text": "Select a control baseline for the system."
+}
+],
+"PL-11": [
+{
+"part": "PL-11",
+"text": "Tailor the selected control baseline by applying specified tailoring actions."
+}
+],
+"PL-2": [
+{
+"part": "a.",
+"text": "Develop security and privacy plans for the system that:"
+},
+{
+"part": "a.1.",
+"text": "Are consistent with the organization’s enterprise architecture;"
+},
+{
+"part": "a.2.",
+"text": "Explicitly define the constituent system components;"
+},
+{
+"part": "a.3.",
+"text": "Describe the operational context of the system in terms of mission and business processes;"
+},
+{
+"part": "a.4.",
+"text": "Identify the individuals that fulfill system roles and responsibilities;"
+},
+{
+"part": "a.5.",
+"text": "Identify the information types processed, stored, and transmitted by the system;"
+},
+{
+"part": "a.6.",
+"text": "Provide the security categorization of the system, including supporting rationale;"
+},
+{
+"part": "a.7.",
+"text": "Describe any specific threats to the system that are of concern to the organization;"
+},
+{
+"part": "a.8.",
+"text": "Provide the results of a privacy risk assessment for systems processing personally identifiable information;"
+},
+{
+"part": "a.9.",
+"text": "Describe the operational environment for the system and any dependencies on or connections to other systems or system components;"
+},
+{
+"part": "a.10.",
+"text": "Provide an overview of the security and privacy requirements for the system;"
+},
+{
+"part": "a.11.",
+"text": "Identify any relevant control baselines or overlays, if applicable;"
+},
+{
+"part": "a.12.",
+"text": "Describe the controls in place or planned for meeting the security and privacy requirements, including a rationale for any tailoring decisions;"
+},
+{
+"part": "a.13.",
+"text": "Include risk determinations for security and privacy architecture and design decisions;"
+},
+{
+"part": "a.14.",
+"text": "Include security- and privacy-related activities affecting the system that require planning and coordination with [Assignment: organization-defined individuals or groups] ; and"
+},
+{
+"part": "a.15.",
+"text": "Are reviewed and approved by the authorizing official or designated representative prior to plan implementation."
+},
+{
+"part": "b.",
+"text": "Distribute copies of the plans and communicate subsequent changes to the plans to [Assignment: organization-defined personnel or roles];"
+},
+{
+"part": "c.",
+"text": "Review the plans [Assignment: organization-defined frequency];"
+},
+{
+"part": "d.",
+"text": "Update the plans to address changes to the system and environment of operation or problems identified during plan implementation or control assessments; and"
+},
+{
+"part": "e.",
+"text": "Protect the plans from unauthorized disclosure and modification."
+}
+],
+"PL-4": [
+{
+"part": "a.",
+"text": "Establish and provide to individuals requiring access to the system, the rules that describe their responsibilities and expected behavior for information and system usage, security, and privacy;"
+},
+{
+"part": "b.",
+"text": "Receive a documented acknowledgment from such individuals, indicating that they have read, understand, and agree to abide by the rules of behavior, before authorizing access to information and the system;"
+},
+{
+"part": "c.",
+"text": "Review and update the rules of behavior [Assignment: organization-defined frequency] ; and"
+},
+{
+"part": "d.",
+"text": "Require individuals who have acknowledged a previous version of the rules of behavior to read and re-acknowledge [Selection (one or more): [Assignment: organization-defined frequency] ; when the rules are revised or updated]."
+}
+],
+"PL-4(1)": [
+{
+"part": "PL-4(1)",
+"text": "Include in the rules of behavior, restrictions on:"
+},
+{
+"part": "(a)",
+"text": "Use of social media, social networking sites, and external sites/applications;"
+},
+{
+"part": "(b)",
+"text": "Posting organizational information on public websites; and"
+},
+{
+"part": "(c)",
+"text": "Use of organization-provided identifiers (e.g., email addresses) and authentication secrets (e.g., passwords) for creating accounts on external sites/applications."
+}
+],
+"PL-8": [
+{
+"part": "a.",
+"text": "Develop security and privacy architectures for the system that:"
+},
+{
+"part": "a.1.",
+"text": "Describe the requirements and approach to be taken for protecting the confidentiality, integrity, and availability of organizational information;"
+},
+{
+"part": "a.2.",
+"text": "Describe the requirements and approach to be taken for processing personally identifiable information to minimize privacy risk to individuals;"
+},
+{
+"part": "a.3.",
+"text": "Describe how the architectures are integrated into and support the enterprise architecture; and"
+},
+{
+"part": "a.4.",
+"text": "Describe any assumptions about, and dependencies on, external systems and services;"
+},
+{
+"part": "b.",
+"text": "Review and update the architectures [Assignment: organization-defined frequency] to reflect changes in the enterprise architecture; and"
+},
+{
+"part": "c.",
+"text": "Reflect planned architecture changes in security and privacy plans, Concept of Operations (CONOPS), criticality analysis, organizational procedures, and procurements and acquisitions."
+}
+],
+"PL-9": [
+{
+"part": "PL-9",
+"text": "Centrally manage [Assignment: organization-defined controls and related processes]."
+}
+],
+"PM-10": [
+{
+"part": "a.",
+"text": "Manage the security and privacy state of organizational systems and the environments in which those systems operate through authorization processes;"
+},
+{
+"part": "b.",
+"text": "Designate individuals to fulfill specific roles and responsibilities within the organizational risk management process; and"
+},
+{
+"part": "c.",
+"text": "Integrate the authorization processes into an organization-wide risk management program."
+}
+],
+"PM-11": [
+{
+"part": "a.",
+"text": "Define organizational mission and business processes with consideration for information security and privacy and the resulting risk to organizational operations, organizational assets, individuals, other organizations, and the Nation; and"
+},
+{
+"part": "b.",
+"text": "Determine information protection and personally identifiable information processing needs arising from the defined mission and business processes; and"
+},
+{
+"part": "c.",
+"text": "Review and revise the mission and business processes [Assignment: organization-defined frequency]."
+}
+],
+"PM-13": [
+{
+"part": "PM-13",
+"text": "Establish a security and privacy workforce development and improvement program."
+}
+],
+"PM-14": [
+{
+"part": "a.",
+"text": "Implement a process for ensuring that organizational plans for conducting security and privacy testing, training, and monitoring activities associated with organizational systems:"
+},
+{
+"part": "a.1.",
+"text": "Are developed and maintained; and"
+},
+{
+"part": "a.2.",
+"text": "Continue to be executed; and"
+},
+{
+"part": "b.",
+"text": "Review testing, training, and monitoring plans for consistency with the organizational risk management strategy and organization-wide priorities for risk response actions."
+}
+],
+"PM-17": [
+{
+"part": "a.",
+"text": "Establish policy and procedures to ensure that requirements for the protection of controlled unclassified information that is processed, stored or transmitted on external systems, are implemented in accordance with applicable laws, executive orders, directives, policies, regulations, and standards; and"
+},
+{
+"part": "b.",
+"text": "Review and update the policy and procedures [Assignment: organization-defined frequency]."
+}
+],
+"PM-18": [
+{
+"part": "a.",
+"text": "Develop and disseminate an organization-wide privacy program plan that provides an overview of the agency’s privacy program, and:"
+},
+{
+"part": "a.1.",
+"text": "Includes a description of the structure of the privacy program and the resources dedicated to the privacy program;"
+},
+{
+"part": "a.2.",
+"text": "Provides an overview of the requirements for the privacy program and a description of the privacy program management controls and common controls in place or planned for meeting those requirements;"
+},
+{
+"part": "a.3.",
+"text": "Includes the role of the senior agency official for privacy and the identification and assignment of roles of other privacy officials and staff and their responsibilities;"
+},
+{
+"part": "a.4.",
+"text": "Describes management commitment, compliance, and the strategic goals and objectives of the privacy program;"
+},
+{
+"part": "a.5.",
+"text": "Reflects coordination among organizational entities responsible for the different aspects of privacy; and"
+},
+{
+"part": "a.6.",
+"text": "Is approved by a senior official with responsibility and accountability for the privacy risk being incurred to organizational operations (including mission, functions, image, and reputation), organizational assets, individuals, other organizations, and the Nation; and"
+},
+{
+"part": "b.",
+"text": "Update the plan [Assignment: organization-defined frequency] and to address changes in federal privacy laws and policy and organizational changes and problems identified during plan implementation or privacy control assessments."
+}
+],
+"PM-19": [
+{
+"part": "PM-19",
+"text": "Appoint a senior agency official for privacy with the authority, mission, accountability, and resources to coordinate, develop, and implement, applicable privacy requirements and manage privacy risks through the organization-wide privacy program."
+}
+],
+"PM-20": [
+{
+"part": "PM-20",
+"text": "Maintain a central resource webpage on the organization’s principal public website that serves as a central source of information about the organization’s privacy program and that:"
+},
+{
+"part": "a.",
+"text": "Ensures that the public has access to information about organizational privacy activities and can communicate with its senior agency official for privacy;"
+},
+{
+"part": "b.",
+"text": "Ensures that organizational privacy practices and reports are publicly available; and"
+},
+{
+"part": "c.",
+"text": "Employs publicly facing email addresses and/or phone lines to enable the public to provide feedback and/or direct questions to privacy offices regarding privacy practices."
+}
+],
+"PM-20(1)": [
+{
+"part": "PM-20(1)",
+"text": "Develop and post privacy policies on all external-facing websites, mobile applications, and other digital services, that:"
+},
+{
+"part": "(a)",
+"text": "Are written in plain language and organized in a way that is easy to understand and navigate;"
+},
+{
+"part": "(b)",
+"text": "Provide information needed by the public to make an informed decision about whether and how to interact with the organization; and"
+},
+{
+"part": "(c)",
+"text": "Are updated whenever the organization makes a substantive change to the practices it describes and includes a time/date stamp to inform the public of the date of the most recent changes."
+}
+],
+"PM-21": [
+{
+"part": "a.",
+"text": "Develop and maintain an accurate accounting of disclosures of personally identifiable information, including:"
+},
+{
+"part": "a.1.",
+"text": "Date, nature, and purpose of each disclosure; and"
+},
+{
+"part": "a.2.",
+"text": "Name and address, or other contact information of the individual or organization to which the disclosure was made;"
+},
+{
+"part": "b.",
+"text": "Retain the accounting of disclosures for the length of the time the personally identifiable information is maintained or five years after the disclosure is made, whichever is longer; and"
+},
+{
+"part": "c.",
+"text": "Make the accounting of disclosures available to the individual to whom the personally identifiable information relates upon request."
+}
+],
+"PM-22": [
+{
+"part": "PM-22",
+"text": "Develop and document organization-wide policies and procedures for:"
+},
+{
+"part": "a.",
+"text": "Reviewing for the accuracy, relevance, timeliness, and completeness of personally identifiable information across the information life cycle;"
+},
+{
+"part": "b.",
+"text": "Correcting or deleting inaccurate or outdated personally identifiable information;"
+},
+{
+"part": "c.",
+"text": "Disseminating notice of corrected or deleted personally identifiable information to individuals or other appropriate entities; and"
+},
+{
+"part": "d.",
+"text": "Appeals of adverse decisions on correction or deletion requests."
+}
+],
+"PM-24": [
+{
+"part": "PM-24",
+"text": "Establish a Data Integrity Board to:"
+},
+{
+"part": "a.",
+"text": "Review proposals to conduct or participate in a matching program; and"
+},
+{
+"part": "b.",
+"text": "Conduct an annual review of all matching programs in which the agency has participated."
+}
+],
+"PM-25": [
+{
+"part": "a.",
+"text": "Develop, document, and implement policies and procedures that address the use of personally identifiable information for internal testing, training, and research;"
+},
+{
+"part": "b.",
+"text": "Limit or minimize the amount of personally identifiable information used for internal testing, training, and research purposes;"
+},
+{
+"part": "c.",
+"text": "Authorize the use of personally identifiable information when such information is required for internal testing, training, and research; and"
+},
+{
+"part": "d.",
+"text": "Review and update policies and procedures [Assignment: organization-defined frequency]."
+}
+],
+"PM-26": [
+{
+"part": "PM-26",
+"text": "Implement a process for receiving and responding to complaints, concerns, or questions from individuals about the organizational security and privacy practices that includes:"
+},
+{
+"part": "a.",
+"text": "Mechanisms that are easy to use and readily accessible by the public;"
+},
+{
+"part": "b.",
+"text": "All information necessary for successfully filing complaints;"
+},
+{
+"part": "c.",
+"text": "Tracking mechanisms to ensure all complaints received are reviewed and addressed within [Assignment: organization-defined time period];"
+},
+{
+"part": "d.",
+"text": "Acknowledgement of receipt of complaints, concerns, or questions from individuals within [Assignment: organization-defined time period] ; and"
+},
+{
+"part": "e.",
+"text": "Response to complaints, concerns, or questions from individuals within [Assignment: organization-defined time period]."
+}
+],
+"PM-27": [
+{
+"part": "a.",
+"text": "Develop [Assignment: organization-defined privacy reports] and disseminate to:"
+},
+{
+"part": "a.1.",
+"text": "[Assignment: organization-defined oversight bodies] to demonstrate accountability with statutory, regulatory, and policy privacy mandates; and"
+},
+{
+"part": "a.2.",
+"text": "[Assignment: organization-defined officials] and other personnel with responsibility for monitoring privacy program compliance; and"
+},
+{
+"part": "b.",
+"text": "Review and update privacy reports [Assignment: organization-defined frequency]."
+}
+],
+"PM-28": [
+{
+"part": "a.",
+"text": "Identify and document:"
+},
+{
+"part": "a.1.",
+"text": "Assumptions affecting risk assessments, risk responses, and risk monitoring;"
+},
+{
+"part": "a.2.",
+"text": "Constraints affecting risk assessments, risk responses, and risk monitoring;"
+},
+{
+"part": "a.3.",
+"text": "Priorities and trade-offs considered by the organization for managing risk; and"
+},
+{
+"part": "a.4.",
+"text": "Organizational risk tolerance;"
+},
+{
+"part": "b.",
+"text": "Distribute the results of risk framing activities to [Assignment: organization-defined personnel] ; and"
+},
+{
+"part": "c.",
+"text": "Review and update risk framing considerations [Assignment: organization-defined frequency]."
+}
+],
+"PM-3": [
+{
+"part": "a.",
+"text": "Include the resources needed to implement the information security and privacy programs in capital planning and investment requests and document all exceptions to this requirement;"
+},
+{
+"part": "b.",
+"text": "Prepare documentation required for addressing information security and privacy programs in capital planning and investment requests in accordance with applicable laws, executive orders, directives, policies, regulations, standards; and"
+},
+{
+"part": "c.",
+"text": "Make available for expenditure, the planned information security and privacy resources."
+}
+],
+"PM-31": [
+{
+"part": "PM-31",
+"text": "Develop an organization-wide continuous monitoring strategy and implement continuous monitoring programs that include:"
+},
+{
+"part": "a.",
+"text": "Establishing the following organization-wide metrics to be monitored: [Assignment: organization-defined metrics];"
+},
+{
+"part": "b.",
+"text": "Establishing [Assignment: organization-defined monitoring frequencies] and [Assignment: organization-defined assessment frequencies] for control effectiveness;"
+},
+{
+"part": "c.",
+"text": "Ongoing monitoring of organizationally-defined metrics in accordance with the continuous monitoring strategy;"
+},
+{
+"part": "d.",
+"text": "Correlation and analysis of information generated by control assessments and monitoring;"
+},
+{
+"part": "e.",
+"text": "Response actions to address results of the analysis of control assessment and monitoring information; and"
+},
+{
+"part": "f.",
+"text": "Reporting the security and privacy status of organizational systems to [Assignment: organization-defined personnel or roles] [Assignment: organization-defined frequency]."
+}
+],
+"PM-4": [
+{
+"part": "a.",
+"text": "Implement a process to ensure that plans of action and milestones for the information security, privacy, and supply chain risk management programs and associated organizational systems:"
+},
+{
+"part": "a.1.",
+"text": "Are developed and maintained;"
+},
+{
+"part": "a.2.",
+"text": "Document the remedial information security, privacy, and supply chain risk management actions to adequately respond to risk to organizational operations and assets, individuals, other organizations, and the Nation; and"
+},
+{
+"part": "a.3.",
+"text": "Are reported in accordance with established reporting requirements."
+},
+{
+"part": "b.",
+"text": "Review plans of action and milestones for consistency with the organizational risk management strategy and organization-wide priorities for risk response actions."
+}
+],
+"PM-5(1)": [
+{
+"part": "PM-5(1)",
+"text": "Establish, maintain, and update [Assignment: organization-defined frequency] an inventory of all systems, applications, and projects that process personally identifiable information."
+}
+],
+"PM-6": [
+{
+"part": "PM-6",
+"text": "Develop, monitor, and report on the results of information security and privacy measures of performance."
+}
+],
+"PM-7": [
+{
+"part": "PM-7",
+"text": "Develop and maintain an enterprise architecture with consideration for information security, privacy, and the resulting risk to organizational operations and assets, individuals, other organizations, and the Nation."
+}
+],
+"PM-8": [
+{
+"part": "PM-8",
+"text": "Address information security and privacy issues in the development, documentation, and updating of a critical infrastructure and key resources protection plan."
+}
+],
+"PM-9": [
+{
+"part": "a.",
+"text": "Develops a comprehensive strategy to manage:"
+},
+{
+"part": "a.1.",
+"text": "Security risk to organizational operations and assets, individuals, other organizations, and the Nation associated with the operation and use of organizational systems; and"
+},
+{
+"part": "a.2.",
+"text": "Privacy risk to individuals resulting from the authorized processing of personally identifiable information;"
+},
+{
+"part": "b.",
+"text": "Implement the risk management strategy consistently across the organization; and"
+},
+{
+"part": "c.",
+"text": "Review and update the risk management strategy [Assignment: organization-defined frequency] or as required, to address organizational changes."
+}
+],
+"PS-1": [
+{
+"part": "a.",
+"text": "Develop, document, and disseminate to [Assignment: organization-defined personnel or roles]:"
+},
+{
+"part": "a.1.",
+"text": "[Selection (one or more): organization-level; mission/business process-level; system-level] personnel security policy that:"
+},
+{
+"part": "a.1.(a)",
+"text": "Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and"
+},
+{
+"part": "a.1.(b)",
+"text": "Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and"
+},
+{
+"part": "a.2.",
+"text": "Procedures to facilitate the implementation of the personnel security policy and the associated personnel security controls;"
+},
+{
+"part": "b.",
+"text": "Designate an [Assignment: organization-defined official] to manage the development, documentation, and dissemination of the personnel security policy and procedures; and"
+},
+{
+"part": "c.",
+"text": "Review and update the current personnel security:"
+},
+{
+"part": "c.1.",
+"text": "Policy [Assignment: organization-defined frequency] and following [Assignment: organization-defined events] ; and"
+},
+{
+"part": "c.2.",
+"text": "Procedures [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]."
+}
+],
+"PS-2": [
+{
+"part": "a.",
+"text": "Assign a risk designation to all organizational positions;"
+},
+{
+"part": "b.",
+"text": "Establish screening criteria for individuals filling those positions; and"
+},
+{
+"part": "c.",
+"text": "Review and update position risk designations [Assignment: organization-defined frequency]."
+}
+],
+"PS-3": [
+{
+"part": "a.",
+"text": "Screen individuals prior to authorizing access to the system; and"
+},
+{
+"part": "b.",
+"text": "Rescreen individuals in accordance with [Assignment: organization-defined conditions requiring rescreening and, where rescreening is so indicated, the frequency of rescreening]."
+}
+],
+"PS-4": [
+{
+"part": "PS-4",
+"text": "Upon termination of individual employment:"
+},
+{
+"part": "a.",
+"text": "Disable system access within [Assignment: organization-defined time period];"
+},
+{
+"part": "b.",
+"text": "Terminate or revoke any authenticators and credentials associated with the individual;"
+},
+{
+"part": "c.",
+"text": "Conduct exit interviews that include a discussion of [Assignment: organization-defined information security topics];"
+},
+{
+"part": "d.",
+"text": "Retrieve all security-related organizational system-related property; and"
+},
+{
+"part": "e.",
+"text": "Retain access to organizational information and systems formerly controlled by terminated individual."
+}
+],
+"PS-4(2)": [
+{
+"part": "PS-4(2)",
+"text": "Use [Assignment: organization-defined automated mechanisms] to [Selection (one or more): notify [Assignment: organization-defined personnel or roles] of individual termination actions; disable access to system resources]."
+}
+],
+"PS-5": [
+{
+"part": "a.",
+"text": "Review and confirm ongoing operational need for current logical and physical access authorizations to systems and facilities when individuals are reassigned or transferred to other positions within the organization;"
+},
+{
+"part": "b.",
+"text": "Initiate [Assignment: organization-defined transfer or reassignment actions] within [Assignment: organization-defined time period following the formal transfer action];"
+},
+{
+"part": "c.",
+"text": "Modify access authorization as needed to correspond with any changes in operational need due to reassignment or transfer; and"
+},
+{
+"part": "d.",
+"text": "Notify [Assignment: organization-defined personnel or roles] within [Assignment: organization-defined time period]."
+}
+],
+"PS-6": [
+{
+"part": "a.",
+"text": "Develop and document access agreements for organizational systems;"
+},
+{
+"part": "b.",
+"text": "Review and update the access agreements [Assignment: organization-defined frequency] ; and"
+},
+{
+"part": "c.",
+"text": "Verify that individuals requiring access to organizational information and systems:"
+},
+{
+"part": "c.1.",
+"text": "Sign appropriate access agreements prior to being granted access; and"
+},
+{
+"part": "c.2.",
+"text": "Re-sign access agreements to maintain access to organizational systems when access agreements have been updated or [Assignment: organization-defined frequency]."
+}
+],
+"PS-7": [
+{
+"part": "a.",
+"text": "Establish personnel security requirements, including security roles and responsibilities for external providers;"
+},
+{
+"part": "b.",
+"text": "Require external providers to comply with personnel security policies and procedures established by the organization;"
+},
+{
+"part": "c.",
+"text": "Document personnel security requirements;"
+},
+{
+"part": "d.",
+"text": "Require external providers to notify [Assignment: organization-defined personnel or roles] of any personnel transfers or terminations of external personnel who possess organizational credentials and/or badges, or who have system privileges within [Assignment: organization-defined time period] ; and"
+},
+{
+"part": "e.",
+"text": "Monitor provider compliance with personnel security requirements."
+}
+],
+"PS-8": [
+{
+"part": "a.",
+"text": "Employ a formal sanctions process for individuals failing to comply with established information security and privacy policies and procedures; and"
+},
+{
+"part": "b.",
+"text": "Notify [Assignment: organization-defined personnel or roles] within [Assignment: organization-defined time period] when a formal employee sanctions process is initiated, identifying the individual sanctioned and the reason for the sanction."
+}
+],
+"PS-9": [
+{
+"part": "PS-9",
+"text": "Incorporate security and privacy roles and responsibilities into organizational position descriptions."
+}
+],
+"PT-1": [
+{
+"part": "a.",
+"text": "Develop, document, and disseminate to [Assignment: organization-defined personnel or roles]:"
+},
+{
+"part": "a.1.",
+"text": "[Selection (one or more): organization-level; mission/business process-level; system-level] personally identifiable information processing and transparency policy that:"
+},
+{
+"part": "a.1.(a)",
+"text": "Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and"
+},
+{
+"part": "a.1.(b)",
+"text": "Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and"
+},
+{
+"part": "a.2.",
+"text": "Procedures to facilitate the implementation of the personally identifiable information processing and transparency policy and the associated personally identifiable information processing and transparency controls;"
+},
+{
+"part": "b.",
+"text": "Designate an [Assignment: organization-defined official] to manage the development, documentation, and dissemination of the personally identifiable information processing and transparency policy and procedures; and"
+},
+{
+"part": "c.",
+"text": "Review and update the current personally identifiable information processing and transparency:"
+},
+{
+"part": "c.1.",
+"text": "Policy [Assignment: organization-defined frequency] and following [Assignment: organization-defined events] ; and"
+},
+{
+"part": "c.2.",
+"text": "Procedures [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]."
+}
+],
+"PT-2": [
+{
+"part": "a.",
+"text": "Determine and document the [Assignment: organization-defined authority] that permits the [Assignment: organization-defined processing] of personally identifiable information; and"
+},
+{
+"part": "b.",
+"text": "Restrict the [Assignment: organization-defined processing] of personally identifiable information to only that which is authorized."
+}
+],
+"PT-3": [
+{
+"part": "a.",
+"text": "Identify and document the [Assignment: organization-defined purpose(s)] for processing personally identifiable information;"
+},
+{
+"part": "b.",
+"text": "Describe the purpose(s) in the public privacy notices and policies of the organization;"
+},
+{
+"part": "c.",
+"text": "Restrict the [Assignment: organization-defined processing] of personally identifiable information to only that which is compatible with the identified purpose(s); and"
+},
+{
+"part": "d.",
+"text": "Monitor changes in processing personally identifiable information and implement [Assignment: organization-defined mechanisms] to ensure that any changes are made in accordance with [Assignment: organization-defined requirements]."
+}
+],
+"PT-4": [
+{
+"part": "PT-4",
+"text": "Implement [Assignment: organization-defined tools or mechanisms] for individuals to consent to the processing of their personally identifiable information prior to its collection that facilitate individuals’ informed decision-making."
+}
+],
+"PT-5": [
+{
+"part": "PT-5",
+"text": "Provide notice to individuals about the processing of personally identifiable information that:"
+},
+{
+"part": "a.",
+"text": "Is available to individuals upon first interacting with an organization, and subsequently at [Assignment: organization-defined frequency];"
+},
+{
+"part": "b.",
+"text": "Is clear and easy-to-understand, expressing information about personally identifiable information processing in plain language;"
+},
+{
+"part": "c.",
+"text": "Identifies the authority that authorizes the processing of personally identifiable information;"
+},
+{
+"part": "d.",
+"text": "Identifies the purposes for which personally identifiable information is to be processed; and"
+},
+{
+"part": "e.",
+"text": "Includes [Assignment: organization-defined information]."
+}
+],
+"PT-5(2)": [
+{
+"part": "PT-5(2)",
+"text": "Include Privacy Act statements on forms that collect information that will be maintained in a Privacy Act system of records, or provide Privacy Act statements on separate forms that can be retained by individuals."
+}
+],
+"PT-6": [
+{
+"part": "PT-6",
+"text": "For systems that process information that will be maintained in a Privacy Act system of records:"
+},
+{
+"part": "a.",
+"text": "Draft system of records notices in accordance with OMB guidance and submit new and significantly modified system of records notices to the OMB and appropriate congressional committees for advance review;"
+},
+{
+"part": "b.",
+"text": "Publish system of records notices in the Federal Register; and"
+},
+{
+"part": "c.",
+"text": "Keep system of records notices accurate, up-to-date, and scoped in accordance with policy."
+}
+],
+"PT-6(1)": [
+{
+"part": "PT-6(1)",
+"text": "Review all routine uses published in the system of records notice at [Assignment: organization-defined frequency] to ensure continued accuracy, and to ensure that routine uses continue to be compatible with the purpose for which the information was collected."
+}
+],
+"PT-6(2)": [
+{
+"part": "PT-6(2)",
+"text": "Review all Privacy Act exemptions claimed for the system of records at [Assignment: organization-defined frequency] to ensure they remain appropriate and necessary in accordance with law, that they have been promulgated as regulations, and that they are accurately described in the system of records notice."
+}
+],
+"PT-7": [
+{
+"part": "PT-7",
+"text": "Apply [Assignment: organization-defined processing conditions] for specific categories of personally identifiable information."
+}
+],
+"PT-7(1)": [
+{
+"part": "PT-7(1)",
+"text": "When a system processes Social Security numbers:"
+},
+{
+"part": "(a)",
+"text": "Eliminate unnecessary collection, maintenance, and use of Social Security numbers, and explore alternatives to their use as a personal identifier;"
+},
+{
+"part": "(b)",
+"text": "Do not deny any individual any right, benefit, or privilege provided by law because of such individual’s refusal to disclose his or her Social Security number; and"
+},
+{
+"part": "(c)",
+"text": "Inform any individual who is asked to disclose his or her Social Security number whether that disclosure is mandatory or voluntary, by what statutory or other authority such number is solicited, and what uses will be made of it."
+}
+],
+"PT-7(2)": [
+{
+"part": "PT-7(2)",
+"text": "Prohibit the processing of information describing how any individual exercises rights guaranteed by the First Amendment unless expressly authorized by statute or by the individual or unless pertinent to and within the scope of an authorized law enforcement activity."
+}
+],
+"PT-8": [
+{
+"part": "PT-8",
+"text": "When a system or organization processes information for the purpose of conducting a matching program:"
+},
+{
+"part": "a.",
+"text": "Obtain approval from the Data Integrity Board to conduct the matching program;"
+},
+{
+"part": "b.",
+"text": "Develop and enter into a computer matching agreement;"
+},
+{
+"part": "c.",
+"text": "Publish a matching notice in the Federal Register;"
+},
+{
+"part": "d.",
+"text": "Independently verify the information produced by the matching program before taking adverse action against an individual, if required; and"
+},
+{
+"part": "e.",
+"text": "Provide individuals with notice and an opportunity to contest the findings before taking adverse action against an individual."
+}
+],
+"RA-1": [
+{
+"part": "a.",
+"text": "Develop, document, and disseminate to [Assignment: organization-defined personnel or roles]:"
+},
+{
+"part": "a.1.",
+"text": "[Selection (one or more): organization-level; mission/business process-level; system-level] risk assessment policy that:"
+},
+{
+"part": "a.1.(a)",
+"text": "Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and"
+},
+{
+"part": "a.1.(b)",
+"text": "Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and"
+},
+{
+"part": "a.2.",
+"text": "Procedures to facilitate the implementation of the risk assessment policy and the associated risk assessment controls;"
+},
+{
+"part": "b.",
+"text": "Designate an [Assignment: organization-defined official] to manage the development, documentation, and dissemination of the risk assessment policy and procedures; and"
+},
+{
+"part": "c.",
+"text": "Review and update the current risk assessment:"
+},
+{
+"part": "c.1.",
+"text": "Policy [Assignment: organization-defined frequency] and following [Assignment: organization-defined events] ; and"
+},
+{
+"part": "c.2.",
+"text": "Procedures [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]."
+}
+],
+"RA-2": [
+{
+"part": "a.",
+"text": "Categorize the system and information it processes, stores, and transmits;"
+},
+{
+"part": "b.",
+"text": "Document the security categorization results, including supporting rationale, in the security plan for the system; and"
+},
+{
+"part": "c.",
+"text": "Verify that the authorizing official or authorizing official designated representative reviews and approves the security categorization decision."
+}
+],
+"RA-3": [
+{
+"part": "a.",
+"text": "Conduct a risk assessment, including:"
+},
+{
+"part": "a.1.",
+"text": "Identifying threats to and vulnerabilities in the system;"
+},
+{
+"part": "a.2.",
+"text": "Determining the likelihood and magnitude of harm from unauthorized access, use, disclosure, disruption, modification, or destruction of the system, the information it processes, stores, or transmits, and any related information; and"
+},
+{
+"part": "a.3.",
+"text": "Determining the likelihood and impact of adverse effects on individuals arising from the processing of personally identifiable information;"
+},
+{
+"part": "b.",
+"text": "Integrate risk assessment results and risk management decisions from the organization and mission or business process perspectives with system-level risk assessments;"
+},
+{
+"part": "c.",
+"text": "Document risk assessment results in [Selection: security and privacy plans; risk assessment report; [Assignment: organization-defined document] ];"
+},
+{
+"part": "d.",
+"text": "Review risk assessment results [Assignment: organization-defined frequency];"
+},
+{
+"part": "e.",
+"text": "Disseminate risk assessment results to [Assignment: organization-defined personnel or roles] ; and"
+},
+{
+"part": "f.",
+"text": "Update the risk assessment [Assignment: organization-defined frequency] or when there are significant changes to the system, its environment of operation, or other conditions that may impact the security or privacy state of the system."
+}
+],
+"RA-3(1)": [
+{
+"part": "(a)",
+"text": "Assess supply chain risks associated with [Assignment: organization-defined systems, system components, and system services] ; and"
+},
+{
+"part": "(b)",
+"text": "Update the supply chain risk assessment [Assignment: organization-defined frequency] , when there are significant changes to the relevant supply chain, or when changes to the system, environments of operation, or other conditions may necessitate a change in the supply chain."
+}
+],
+"RA-5": [
+{
+"part": "a.",
+"text": "Monitor and scan for vulnerabilities in the system and hosted applications [Assignment: organization-defined frequency and/or randomly in accordance with organization-defined process] and when new vulnerabilities potentially affecting the system are identified and reported;"
+},
+{
+"part": "b.",
+"text": "Employ vulnerability monitoring tools and techniques that facilitate interoperability among tools and automate parts of the vulnerability management process by using standards for:"
+},
+{
+"part": "b.1.",
+"text": "Enumerating platforms, software flaws, and improper configurations;"
+},
+{
+"part": "b.2.",
+"text": "Formatting checklists and test procedures; and"
+},
+{
+"part": "b.3.",
+"text": "Measuring vulnerability impact;"
+},
+{
+"part": "c.",
+"text": "Analyze vulnerability scan reports and results from vulnerability monitoring;"
+},
+{
+"part": "d.",
+"text": "Remediate legitimate vulnerabilities [Assignment: organization-defined response times] in accordance with an organizational assessment of risk;"
+},
+{
+"part": "e.",
+"text": "Share information obtained from the vulnerability monitoring process and control assessments with [Assignment: organization-defined personnel or roles] to help eliminate similar vulnerabilities in other systems; and"
+},
+{
+"part": "f.",
+"text": "Employ vulnerability monitoring tools that include the capability to readily update the vulnerabilities to be scanned."
+}
+],
+"RA-5(11)": [
+{
+"part": "RA-5(11)",
+"text": "Establish a public reporting channel for receiving reports of vulnerabilities in organizational systems and system components."
+}
+],
+"RA-5(2)": [
+{
+"part": "RA-5(2)",
+"text": "Update the system vulnerabilities to be scanned [Selection (one or more): [Assignment: organization-defined frequency] ; prior to a new scan; when new vulnerabilities are identified and reported]."
+}
+],
+"RA-5(4)": [
+{
+"part": "RA-5(4)",
+"text": "Determine information about the system that is discoverable and take [Assignment: organization-defined corrective actions]."
+}
+],
+"RA-5(5)": [
+{
+"part": "RA-5(5)",
+"text": "Implement privileged access authorization to [Assignment: organization-defined system components] for [Assignment: organization-defined vulnerability scanning activities]."
+}
+],
+"RA-7": [
+{
+"part": "RA-7",
+"text": "Respond to findings from security and privacy assessments, monitoring, and audits in accordance with organizational risk tolerance."
+}
+],
+"RA-8": [
+{
+"part": "RA-8",
+"text": "Conduct privacy impact assessments for systems, programs, or other activities before:"
+},
+{
+"part": "a.",
+"text": "Developing or procuring information technology that processes personally identifiable information; and"
+},
+{
+"part": "b.",
+"text": "Initiating a new collection of personally identifiable information that:"
+},
+{
+"part": "b.1.",
+"text": "Will be processed using information technology; and"
+},
+{
+"part": "b.2.",
+"text": "Includes personally identifiable information permitting the physical or virtual (online) contacting of a specific individual, if identical questions have been posed to, or identical reporting requirements imposed on, ten or more individuals, other than agencies, instrumentalities, or employees of the federal government."
+}
+],
+"RA-9": [
+{
+"part": "RA-9",
+"text": "Identify critical system components and functions by performing a criticality analysis for [Assignment: organization-defined systems, system components, or system services] at [Assignment: organization-defined decision points in the system development life cycle]."
+}
+],
+"SA-1": [
+{
+"part": "a.",
+"text": "Develop, document, and disseminate to [Assignment: organization-defined personnel or roles]:"
+},
+{
+"part": "a.1.",
+"text": "[Selection (one or more): organization-level; mission/business process-level; system-level] system and services acquisition policy that:"
+},
+{
+"part": "a.1.(a)",
+"text": "Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and"
+},
+{
+"part": "a.1.(b)",
+"text": "Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and"
+},
+{
+"part": "a.2.",
+"text": "Procedures to facilitate the implementation of the system and services acquisition policy and the associated system and services acquisition controls;"
+},
+{
+"part": "b.",
+"text": "Designate an [Assignment: organization-defined official] to manage the development, documentation, and dissemination of the system and services acquisition policy and procedures; and"
+},
+{
+"part": "c.",
+"text": "Review and update the current system and services acquisition:"
+},
+{
+"part": "c.1.",
+"text": "Policy [Assignment: organization-defined frequency] and following [Assignment: organization-defined events] ; and"
+},
+{
+"part": "c.2.",
+"text": "Procedures [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]."
+}
+],
+"SA-10": [
+{
+"part": "SA-10",
+"text": "Require the developer of the system, system component, or system service to:"
+},
+{
+"part": "a.",
+"text": "Perform configuration management during system, component, or service [Selection (one or more): design; development; implementation; operation; disposal];"
+},
+{
+"part": "b.",
+"text": "Document, manage, and control the integrity of changes to [Assignment: organization-defined configuration items];"
+},
+{
+"part": "c.",
+"text": "Implement only organization-approved changes to the system, component, or service;"
+},
+{
+"part": "d.",
+"text": "Document approved changes to the system, component, or service and the potential security and privacy impacts of such changes; and"
+},
+{
+"part": "e.",
+"text": "Track security flaws and flaw resolution within the system, component, or service and report findings to [Assignment: organization-defined personnel]."
+}
+],
+"SA-11": [
+{
+"part": "SA-11",
+"text": "Require the developer of the system, system component, or system service, at all post-design stages of the system development life cycle, to:"
+},
+{
+"part": "a.",
+"text": "Develop and implement a plan for ongoing security and privacy control assessments;"
+},
+{
+"part": "b.",
+"text": "Perform [Selection (one or more): unit; integration; system; regression] testing/evaluation [Assignment: organization-defined frequency to conduct] at [Assignment: organization-defined depth and coverage];"
+},
+{
+"part": "c.",
+"text": "Produce evidence of the execution of the assessment plan and the results of the testing and evaluation;"
+},
+{
+"part": "d.",
+"text": "Implement a verifiable flaw remediation process; and"
+},
+{
+"part": "e.",
+"text": "Correct flaws identified during testing and evaluation."
+}
+],
+"SA-15": [
+{
+"part": "a.",
+"text": "Require the developer of the system, system component, or system service to follow a documented development process that:"
+},
+{
+"part": "a.1.",
+"text": "Explicitly addresses security and privacy requirements;"
+},
+{
+"part": "a.2.",
+"text": "Identifies the standards and tools used in the development process;"
+},
+{
+"part": "a.3.",
+"text": "Documents the specific tool options and tool configurations used in the development process; and"
+},
+{
+"part": "a.4.",
+"text": "Documents, manages, and ensures the integrity of changes to the process and/or tools used in development; and"
+},
+{
+"part": "b.",
+"text": "Review the development process, standards, tools, tool options, and tool configurations [Assignment: organization-defined frequency] to determine if the process, standards, tools, tool options and tool configurations selected and employed can satisfy the following security and privacy requirements: [Assignment: organization-defined security and privacy requirements]."
+}
+],
+"SA-15(3)": [
+{
+"part": "SA-15(3)",
+"text": "Require the developer of the system, system component, or system service to perform a criticality analysis:"
+},
+{
+"part": "(a)",
+"text": "At the following decision points in the system development life cycle: [Assignment: organization-defined decision points] ; and"
+},
+{
+"part": "(b)",
+"text": "At the following level of rigor: [Assignment: organization-defined breadth and depth of criticality analysis]."
+}
+],
+"SA-16": [
+{
+"part": "SA-16",
+"text": "Require the developer of the system, system component, or system service to provide the following training on the correct use and operation of the implemented security and privacy functions, controls, and/or mechanisms: [Assignment: organization-defined training]."
+}
+],
+"SA-17": [
+{
+"part": "SA-17",
+"text": "Require the developer of the system, system component, or system service to produce a design specification and security and privacy architecture that:"
+},
+{
+"part": "a.",
+"text": "Is consistent with the organization’s security and privacy architecture that is an integral part the organization’s enterprise architecture;"
+},
+{
+"part": "b.",
+"text": "Accurately and completely describes the required security and privacy functionality, and the allocation of controls among physical and logical components; and"
+},
+{
+"part": "c.",
+"text": "Expresses how individual security and privacy functions, mechanisms, and services work together to provide required security and privacy capabilities and a unified approach to protection."
+}
+],
+"SA-2": [
+{
+"part": "a.",
+"text": "Determine the high-level information security and privacy requirements for the system or system service in mission and business process planning;"
+},
+{
+"part": "b.",
+"text": "Determine, document, and allocate the resources required to protect the system or system service as part of the organizational capital planning and investment control process; and"
+},
+{
+"part": "c.",
+"text": "Establish a discrete line item for information security and privacy in organizational programming and budgeting documentation."
+}
+],
+"SA-21": [
+{
+"part": "SA-21",
+"text": "Require that the developer of [Assignment: organization-defined system, systems component, or system service]:"
+},
+{
+"part": "a.",
+"text": "Has appropriate access authorizations as determined by assigned [Assignment: organization-defined official government duties] ; and"
+},
+{
+"part": "b.",
+"text": "Satisfies the following additional personnel screening criteria: [Assignment: organization-defined additional personnel screening criteria]."
+}
+],
+"SA-22": [
+{
+"part": "a.",
+"text": "Replace system components when support for the components is no longer available from the developer, vendor, or manufacturer; or"
+},
+{
+"part": "b.",
+"text": "Provide the following options for alternative sources for continued support for unsupported components [Selection (one or more): in-house support; [Assignment: organization-defined support from external providers] ]."
+}
+],
+"SA-3": [
+{
+"part": "a.",
+"text": "Acquire, develop, and manage the system using [Assignment: organization-defined system-development life cycle] that incorporates information security and privacy considerations;"
+},
+{
+"part": "b.",
+"text": "Define and document information security and privacy roles and responsibilities throughout the system development life cycle;"
+},
+{
+"part": "c.",
+"text": "Identify individuals having information security and privacy roles and responsibilities; and"
+},
+{
+"part": "d.",
+"text": "Integrate the organizational information security and privacy risk management process into system development life cycle activities."
+}
+],
+"SA-4": [
+{
+"part": "SA-4",
+"text": "Include the following requirements, descriptions, and criteria, explicitly or by reference, using [Selection (one or more): standardized contract language; [Assignment: organization-defined contract language] ] in the acquisition contract for the system, system component, or system service:"
+},
+{
+"part": "a.",
+"text": "Security and privacy functional requirements;"
+},
+{
+"part": "b.",
+"text": "Strength of mechanism requirements;"
+},
+{
+"part": "c.",
+"text": "Security and privacy assurance requirements;"
+},
+{
+"part": "d.",
+"text": "Controls needed to satisfy the security and privacy requirements."
+},
+{
+"part": "e.",
+"text": "Security and privacy documentation requirements;"
+},
+{
+"part": "f.",
+"text": "Requirements for protecting security and privacy documentation;"
+},
+{
+"part": "g.",
+"text": "Description of the system development environment and environment in which the system is intended to operate;"
+},
+{
+"part": "h.",
+"text": "Allocation of responsibility or identification of parties responsible for information security, privacy, and supply chain risk management; and"
+},
+{
+"part": "i.",
+"text": "Acceptance criteria."
+}
+],
+"SA-4(1)": [
+{
+"part": "SA-4(1)",
+"text": "Require the developer of the system, system component, or system service to provide a description of the functional properties of the controls to be implemented."
+}
+],
+"SA-4(10)": [
+{
+"part": "SA-4(10)",
+"text": "Employ only information technology products on the FIPS 201-approved products list for Personal Identity Verification (PIV) capability implemented within organizational systems."
+}
+],
+"SA-4(2)": [
+{
+"part": "SA-4(2)",
+"text": "Require the developer of the system, system component, or system service to provide design and implementation information for the controls that includes: [Selection (one or more): security-relevant external system interfaces; high-level design; low-level design; source code or hardware schematics; [Assignment: organization-defined design and implementation information] ] at [Assignment: organization-defined level of detail]."
+}
+],
+"SA-4(5)": [
+{
+"part": "SA-4(5)",
+"text": "Require the developer of the system, system component, or system service to:"
+},
+{
+"part": "(a)",
+"text": "Deliver the system, component, or service with [Assignment: organization-defined security configurations] implemented; and"
+},
+{
+"part": "(b)",
+"text": "Use the configurations as the default for any subsequent system, component, or service reinstallation or upgrade."
+}
+],
+"SA-4(9)": [
+{
+"part": "SA-4(9)",
+"text": "Require the developer of the system, system component, or system service to identify the functions, ports, protocols, and services intended for organizational use."
+}
+],
+"SA-5": [
+{
+"part": "a.",
+"text": "Obtain or develop administrator documentation for the system, system component, or system service that describes:"
+},
+{
+"part": "a.1.",
+"text": "Secure configuration, installation, and operation of the system, component, or service;"
+},
+{
+"part": "a.2.",
+"text": "Effective use and maintenance of security and privacy functions and mechanisms; and"
+},
+{
+"part": "a.3.",
+"text": "Known vulnerabilities regarding configuration and use of administrative or privileged functions;"
+},
+{
+"part": "b.",
+"text": "Obtain or develop user documentation for the system, system component, or system service that describes:"
+},
+{
+"part": "b.1.",
+"text": "User-accessible security and privacy functions and mechanisms and how to effectively use those functions and mechanisms;"
+},
+{
+"part": "b.2.",
+"text": "Methods for user interaction, which enables individuals to use the system, component, or service in a more secure manner and protect individual privacy; and"
+},
+{
+"part": "b.3.",
+"text": "User responsibilities in maintaining the security of the system, component, or service and privacy of individuals;"
+},
+{
+"part": "c.",
+"text": "Document attempts to obtain system, system component, or system service documentation when such documentation is either unavailable or nonexistent and take [Assignment: organization-defined actions] in response; and"
+},
+{
+"part": "d.",
+"text": "Distribute documentation to [Assignment: organization-defined personnel or roles]."
+}
+],
+"SA-8": [
+{
+"part": "SA-8",
+"text": "Apply the following systems security and privacy engineering principles in the specification, design, development, implementation, and modification of the system and system components: [Assignment: organization-defined systems security and privacy engineering principles]."
+}
+],
+"SA-8(33)": [
+{
+"part": "SA-8(33)",
+"text": "Implement the privacy principle of minimization using [Assignment: organization-defined processes]."
+}
+],
+"SA-9": [
+{
+"part": "a.",
+"text": "Require that providers of external system services comply with organizational security and privacy requirements and employ the following controls: [Assignment: organization-defined controls];"
+},
+{
+"part": "b.",
+"text": "Define and document organizational oversight and user roles and responsibilities with regard to external system services; and"
+},
+{
+"part": "c.",
+"text": "Employ the following processes, methods, and techniques to monitor control compliance by external service providers on an ongoing basis: [Assignment: organization-defined processes, methods, and techniques]."
+}
+],
+"SA-9(2)": [
+{
+"part": "SA-9(2)",
+"text": "Require providers of the following external system services to identify the functions, ports, protocols, and other services required for the use of such services: [Assignment: organization-defined external system services]."
+}
+],
+"SA-9(5)": [
+{
+"part": "SA-9(5)",
+"text": "Restrict the location of [Selection (one or more): information processing; information or data; system services] to [Assignment: organization-defined locations] based on [Assignment: organization-defined requirements]."
+}
+],
+"SC-1": [
+{
+"part": "a.",
+"text": "Develop, document, and disseminate to [Assignment: organization-defined personnel or roles]:"
+},
+{
+"part": "a.1.",
+"text": "[Selection (one or more): organization-level; mission/business-process-level; system-level] system and communications protection policy that:"
+},
+{
+"part": "a.1.(a)",
+"text": "Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and"
+},
+{
+"part": "a.1.(b)",
+"text": "Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and"
+},
+{
+"part": "a.2.",
+"text": "Procedures to facilitate the implementation of the system and communications protection policy and the associated system and communications protection controls;"
+},
+{
+"part": "b.",
+"text": "Designate an [Assignment: organization-defined official] to manage the development, documentation, and dissemination of the system and communications protection policy and procedures; and"
+},
+{
+"part": "c.",
+"text": "Review and update the current system and communications protection:"
+},
+{
+"part": "c.1.",
+"text": "Policy [Assignment: organization-defined frequency] and following [Assignment: organization-defined events] ; and"
+},
+{
+"part": "c.2.",
+"text": "Procedures [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]."
+}
+],
+"SC-10": [
+{
+"part": "SC-10",
+"text": "Terminate the network connection associated with a communications session at the end of the session or after [Assignment: organization-defined time period] of inactivity."
+}
+],
+"SC-12": [
+{
+"part": "SC-12",
+"text": "Establish and manage cryptographic keys when cryptography is employed within the system in accordance with the following key management requirements: [Assignment: organization-defined requirements]."
+}
+],
+"SC-12(1)": [
+{
+"part": "SC-12(1)",
+"text": "Maintain availability of information in the event of the loss of cryptographic keys by users."
+}
+],
+"SC-13": [
+{
+"part": "a.",
+"text": "Determine the [Assignment: organization-defined cryptographic uses] ; and"
+},
+{
+"part": "b.",
+"text": "Implement the following types of cryptography required for each specified cryptographic use: [Assignment: organization-defined types of cryptography]."
+}
+],
+"SC-15": [
+{
+"part": "a.",
+"text": "Prohibit remote activation of collaborative computing devices and applications with the following exceptions: [Assignment: organization-defined exceptions where remote activation is to be allowed] ; and"
+},
+{
+"part": "b.",
+"text": "Provide an explicit indication of use to users physically present at the devices."
+}
+],
+"SC-17": [
+{
+"part": "a.",
+"text": "Issue public key certificates under an [Assignment: organization-defined certificate policy] or obtain public key certificates from an approved service provider; and"
+},
+{
+"part": "b.",
+"text": "Include only approved trust anchors in trust stores or certificate stores managed by the organization."
+}
+],
+"SC-18": [
+{
+"part": "a.",
+"text": "Define acceptable and unacceptable mobile code and mobile code technologies; and"
+},
+{
+"part": "b.",
+"text": "Authorize, monitor, and control the use of mobile code within the system."
+}
+],
+"SC-2": [
+{
+"part": "SC-2",
+"text": "Separate user functionality, including user interface services, from system management functionality."
+}
+],
+"SC-20": [
+{
+"part": "a.",
+"text": "Provide additional data origin authentication and integrity verification artifacts along with the authoritative name resolution data the system returns in response to external name/address resolution queries; and"
+},
+{
+"part": "b.",
+"text": "Provide the means to indicate the security status of child zones and (if the child supports secure resolution services) to enable verification of a chain of trust among parent and child domains, when operating as part of a distributed, hierarchical namespace."
+}
+],
+"SC-21": [
+{
+"part": "SC-21",
+"text": "Request and perform data origin authentication and data integrity verification on the name/address resolution responses the system receives from authoritative sources."
+}
+],
+"SC-22": [
+{
+"part": "SC-22",
+"text": "Ensure the systems that collectively provide name/address resolution service for an organization are fault-tolerant and implement internal and external role separation."
+}
+],
+"SC-23": [
+{
+"part": "SC-23",
+"text": "Protect the authenticity of communications sessions."
+}
+],
+"SC-24": [
+{
+"part": "SC-24",
+"text": "Fail to a [Assignment: organization-defined known system state] for the following failures on the indicated components while preserving [Assignment: organization-defined system state information] in failure: [Assignment: organization-defined types of system failures on system components]."
+}
+],
+"SC-28": [
+{
+"part": "SC-28",
+"text": "Protect the [Selection (one or more): confidentiality; integrity] of the following information at rest: [Assignment: organization-defined information at rest]."
+}
+],
+"SC-28(1)": [
+{
+"part": "SC-28(1)",
+"text": "Implement cryptographic mechanisms to prevent unauthorized disclosure and modification of the following information at rest on [Assignment: organization-defined system components or media]: [Assignment: organization-defined information]."
+}
+],
+"SC-3": [
+{
+"part": "SC-3",
+"text": "Isolate security functions from nonsecurity functions."
+}
+],
+"SC-39": [
+{
+"part": "SC-39",
+"text": "Maintain a separate execution domain for each executing system process."
+}
+],
+"SC-4": [
+{
+"part": "SC-4",
+"text": "Prevent unauthorized and unintended information transfer via shared system resources."
+}
+],
+"SC-5": [
+{
+"part": "a.",
+"text": "[Selection: protect against; limit] the effects of the following types of denial-of-service events: [Assignment: organization-defined types of denial-of-service events] ; and"
+},
+{
+"part": "b.",
+"text": "Employ the following controls to achieve the denial-of-service objective: [Assignment: organization-defined controls by type of denial-of-service event]."
+}
+],
+"SC-7": [
+{
+"part": "a.",
+"text": "Monitor and control communications at the external managed interfaces to the system and at key internal managed interfaces within the system;"
+},
+{
+"part": "b.",
+"text": "Implement subnetworks for publicly accessible system components that are [Selection: physically; logically] separated from internal organizational networks; and"
+},
+{
+"part": "c.",
+"text": "Connect to external networks or systems only through managed interfaces consisting of boundary protection devices arranged in accordance with an organizational security and privacy architecture."
+}
+],
+"SC-7(18)": [
+{
+"part": "SC-7(18)",
+"text": "Prevent systems from entering unsecure states in the event of an operational failure of a boundary protection device."
+}
+],
+"SC-7(21)": [
+{
+"part": "SC-7(21)",
+"text": "Employ boundary protection mechanisms to isolate [Assignment: organization-defined system components] supporting [Assignment: organization-defined missions and/or business functions]."
+}
+],
+"SC-7(24)": [
+{
+"part": "SC-7(24)",
+"text": "For systems that process personally identifiable information:"
+},
+{
+"part": "(a)",
+"text": "Apply the following processing rules to data elements of personally identifiable information: [Assignment: organization-defined processing rules];"
+},
+{
+"part": "(b)",
+"text": "Monitor for permitted processing at the external interfaces to the system and at key internal boundaries within the system;"
+},
+{
+"part": "(c)",
+"text": "Document each processing exception; and"
+},
+{
+"part": "(d)",
+"text": "Review and remove exceptions that are no longer supported."
+}
+],
+"SC-7(3)": [
+{
+"part": "SC-7(3)",
+"text": "Limit the number of external network connections to the system."
+}
+],
+"SC-7(4)": [
+{
+"part": "(a)",
+"text": "Implement a managed interface for each external telecommunication service;"
+},
+{
+"part": "(b)",
+"text": "Establish a traffic flow policy for each managed interface;"
+},
+{
+"part": "(c)",
+"text": "Protect the confidentiality and integrity of the information being transmitted across each interface;"
+},
+{
+"part": "(d)",
+"text": "Document each exception to the traffic flow policy with a supporting mission or business need and duration of that need;"
+},
+{
+"part": "(e)",
+"text": "Review exceptions to the traffic flow policy [Assignment: organization-defined frequency] and remove exceptions that are no longer supported by an explicit mission or business need;"
+},
+{
+"part": "(f)",
+"text": "Prevent unauthorized exchange of control plane traffic with external networks;"
+},
+{
+"part": "(g)",
+"text": "Publish information to enable remote networks to detect unauthorized control plane traffic from internal networks; and"
+},
+{
+"part": "(h)",
+"text": "Filter unauthorized control plane traffic from external networks."
+}
+],
+"SC-7(5)": [
+{
+"part": "SC-7(5)",
+"text": "Deny network communications traffic by default and allow network communications traffic by exception [Selection (one or more): at managed interfaces; for [Assignment: organization-defined systems] ]."
+}
+],
+"SC-7(7)": [
+{
+"part": "SC-7(7)",
+"text": "Prevent split tunneling for remote devices connecting to organizational systems unless the split tunnel is securely provisioned using [Assignment: organization-defined safeguards]."
+}
+],
+"SC-7(8)": [
+{
+"part": "SC-7(8)",
+"text": "Route [Assignment: organization-defined internal communications traffic] to [Assignment: organization-defined external networks] through authenticated proxy servers at managed interfaces."
+}
+],
+"SC-8": [
+{
+"part": "SC-8",
+"text": "Protect the [Selection (one or more): confidentiality; integrity] of transmitted information."
+}
+],
+"SC-8(1)": [
+{
+"part": "SC-8(1)",
+"text": "Implement cryptographic mechanisms to [Selection (one or more): prevent unauthorized disclosure of information; detect changes to information] during transmission."
+}
+],
+"SI-1": [
+{
+"part": "a.",
+"text": "Develop, document, and disseminate to [Assignment: organization-defined personnel or roles]:"
+},
+{
+"part": "a.1.",
+"text": "[Selection (one or more): organization-level; mission/business process-level; system-level] system and information integrity policy that:"
+},
+{
+"part": "a.1.(a)",
+"text": "Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and"
+},
+{
+"part": "a.1.(b)",
+"text": "Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and"
+},
+{
+"part": "a.2.",
+"text": "Procedures to facilitate the implementation of the system and information integrity policy and the associated system and information integrity controls;"
+},
+{
+"part": "b.",
+"text": "Designate an [Assignment: organization-defined official] to manage the development, documentation, and dissemination of the system and information integrity policy and procedures; and"
+},
+{
+"part": "c.",
+"text": "Review and update the current system and information integrity:"
+},
+{
+"part": "c.1.",
+"text": "Policy [Assignment: organization-defined frequency] and following [Assignment: organization-defined events] ; and"
+},
+{
+"part": "c.2.",
+"text": "Procedures [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]."
+}
+],
+"SI-10": [
+{
+"part": "SI-10",
+"text": "Check the validity of the following information inputs: [Assignment: organization-defined information inputs]."
+}
+],
+"SI-11": [
+{
+"part": "a.",
+"text": "Generate error messages that provide information necessary for corrective actions without revealing information that could be exploited; and"
+},
+{
+"part": "b.",
+"text": "Reveal error messages only to [Assignment: organization-defined personnel or roles]."
+}
+],
+"SI-12": [
+{
+"part": "SI-12",
+"text": "Manage and retain information within the system and information output from the system in accordance with applicable laws, executive orders, directives, regulations, policies, standards, guidelines and operational requirements."
+}
+],
+"SI-12(1)": [
+{
+"part": "SI-12(1)",
+"text": "Limit personally identifiable information being processed in the information life cycle to the following elements of personally identifiable information: [Assignment: organization-defined elements of personally identifiable information]."
+}
+],
+"SI-12(2)": [
+{
+"part": "SI-12(2)",
+"text": "Use the following techniques to minimize the use of personally identifiable information for research, testing, or training: [Assignment: organization-defined techniques]."
+}
+],
+"SI-12(3)": [
+{
+"part": "SI-12(3)",
+"text": "Use the following techniques to dispose of, destroy, or erase information following the retention period: [Assignment: organization-defined techniques]."
+}
+],
+"SI-16": [
+{
+"part": "SI-16",
+"text": "Implement the following controls to protect the system memory from unauthorized code execution: [Assignment: organization-defined controls]."
+}
+],
+"SI-18": [
+{
+"part": "a.",
+"text": "Check the accuracy, relevance, timeliness, and completeness of personally identifiable information across the information life cycle [Assignment: organization-defined frequency] ; and"
+},
+{
+"part": "b.",
+"text": "Correct or delete inaccurate or outdated personally identifiable information."
+}
+],
+"SI-18(4)": [
+{
+"part": "SI-18(4)",
+"text": "Correct or delete personally identifiable information upon request by individuals or their designated representatives."
+}
+],
+"SI-19": [
+{
+"part": "a.",
+"text": "Remove the following elements of personally identifiable information from datasets: [Assignment: organization-defined elements] ; and"
+},
+{
+"part": "b.",
+"text": "Evaluate [Assignment: organization-defined frequency] for effectiveness of de-identification."
+}
+],
+"SI-2": [
+{
+"part": "a.",
+"text": "Identify, report, and correct system flaws;"
+},
+{
+"part": "b.",
+"text": "Test software and firmware updates related to flaw remediation for effectiveness and potential side effects before installation;"
+},
+{
+"part": "c.",
+"text": "Install security-relevant software and firmware updates within [Assignment: organization-defined time period] of the release of the updates; and"
+},
+{
+"part": "d.",
+"text": "Incorporate flaw remediation into the organizational configuration management process."
+}
+],
+"SI-2(2)": [
+{
+"part": "SI-2(2)",
+"text": "Determine if system components have applicable security-relevant software and firmware updates installed using [Assignment: organization-defined automated mechanisms] [Assignment: organization-defined frequency]."
+}
+],
+"SI-3": [
+{
+"part": "a.",
+"text": "Implement [Selection (one or more): signature-based; non-signature-based] malicious code protection mechanisms at system entry and exit points to detect and eradicate malicious code;"
+},
+{
+"part": "b.",
+"text": "Automatically update malicious code protection mechanisms as new releases are available in accordance with organizational configuration management policy and procedures;"
+},
+{
+"part": "c.",
+"text": "Configure malicious code protection mechanisms to:"
+},
+{
+"part": "c.1.",
+"text": "Perform periodic scans of the system [Assignment: organization-defined frequency] and real-time scans of files from external sources at [Selection (one or more): endpoint; network entry and exit points] as the files are downloaded, opened, or executed in accordance with organizational policy; and"
+},
+{
+"part": "c.2.",
+"text": "[Selection (one or more): block malicious code; quarantine malicious code; take [Assignment: organization-defined action] ] ; and send alert to [Assignment: organization-defined personnel or roles] in response to malicious code detection; and"
+},
+{
+"part": "d.",
+"text": "Address the receipt of false positives during malicious code detection and eradication and the resulting potential impact on the availability of the system."
+}
+],
+"SI-4": [
+{
+"part": "a.",
+"text": "Monitor the system to detect:"
+},
+{
+"part": "a.1.",
+"text": "Attacks and indicators of potential attacks in accordance with the following monitoring objectives: [Assignment: organization-defined monitoring objectives] ; and"
+},
+{
+"part": "a.2.",
+"text": "Unauthorized local, network, and remote connections;"
+},
+{
+"part": "b.",
+"text": "Identify unauthorized use of the system through the following techniques and methods: [Assignment: organization-defined techniques and methods];"
+},
+{
+"part": "c.",
+"text": "Invoke internal monitoring capabilities or deploy monitoring devices:"
+},
+{
+"part": "c.1.",
+"text": "Strategically within the system to collect organization-determined essential information; and"
+},
+{
+"part": "c.2.",
+"text": "At ad hoc locations within the system to track specific types of transactions of interest to the organization;"
+},
+{
+"part": "d.",
+"text": "Analyze detected events and anomalies;"
+},
+{
+"part": "e.",
+"text": "Adjust the level of system monitoring activity when there is a change in risk to organizational operations and assets, individuals, other organizations, or the Nation;"
+},
+{
+"part": "f.",
+"text": "Obtain legal opinion regarding system monitoring activities; and"
+},
+{
+"part": "g.",
+"text": "Provide [Assignment: organization-defined system monitoring information] to [Assignment: organization-defined personnel or roles] [Selection (one or more): as needed; [Assignment: organization-defined frequency] ]."
+}
+],
+"SI-4(10)": [
+{
+"part": "SI-4(10)",
+"text": "Make provisions so that [Assignment: organization-defined encrypted communications traffic] is visible to [Assignment: organization-defined system monitoring tools and mechanisms]."
+}
+],
+"SI-4(12)": [
+{
+"part": "SI-4(12)",
+"text": "Alert [Assignment: organization-defined personnel or roles] using [Assignment: organization-defined automated mechanisms] when the following indications of inappropriate or unusual activities with security or privacy implications occur: [Assignment: organization-defined activities that trigger alerts]."
+}
+],
+"SI-4(14)": [
+{
+"part": "SI-4(14)",
+"text": "Employ a wireless intrusion detection system to identify rogue wireless devices and to detect attack attempts and potential compromises or breaches to the system."
+}
+],
+"SI-4(2)": [
+{
+"part": "SI-4(2)",
+"text": "Employ automated tools and mechanisms to support near real-time analysis of events."
+}
+],
+"SI-4(20)": [
+{
+"part": "SI-4(20)",
+"text": "Implement the following additional monitoring of privileged users: [Assignment: organization-defined additional monitoring]."
+}
+],
+"SI-4(22)": [
+{
+"part": "(a)",
+"text": "Detect network services that have not been authorized or approved by [Assignment: organization-defined authorization or approval processes] ; and"
+},
+{
+"part": "(b)",
+"text": "[Selection (one or more): audit; alert [Assignment: organization-defined personnel or roles] ] when detected."
+}
+],
+"SI-4(4)": [
+{
+"part": "(a)",
+"text": "Determine criteria for unusual or unauthorized activities or conditions for inbound and outbound communications traffic;"
+},
+{
+"part": "(b)",
+"text": "Monitor inbound and outbound communications traffic [Assignment: organization-defined frequency] for [Assignment: organization-defined unusual or unauthorized activities or conditions]."
+}
+],
+"SI-4(5)": [
+{
+"part": "SI-4(5)",
+"text": "Alert [Assignment: organization-defined personnel or roles] when the following system-generated indications of compromise or potential compromise occur: [Assignment: organization-defined compromise indicators]."
+}
+],
+"SI-5": [
+{
+"part": "a.",
+"text": "Receive system security alerts, advisories, and directives from [Assignment: organization-defined external organizations] on an ongoing basis;"
+},
+{
+"part": "b.",
+"text": "Generate internal security alerts, advisories, and directives as deemed necessary;"
+},
+{
+"part": "c.",
+"text": "Disseminate security alerts, advisories, and directives to: [Selection (one or more): [Assignment: organization-defined personnel or roles] ; [Assignment: organization-defined elements] ; [Assignment: organization-defined external organizations] ] ; and"
+},
+{
+"part": "d.",
+"text": "Implement security directives in accordance with established time frames, or notify the issuing organization of the degree of noncompliance."
+}
+],
+"SI-5(1)": [
+{
+"part": "SI-5(1)",
+"text": "Broadcast security alert and advisory information throughout the organization using [Assignment: organization-defined automated mechanisms]."
+}
+],
+"SI-6": [
+{
+"part": "a.",
+"text": "Verify the correct operation of [Assignment: organization-defined security and privacy functions];"
+},
+{
+"part": "b.",
+"text": "Perform the verification of the functions specified in SI-6a [Selection (one or more): [Assignment: organization-defined system transitional states] ; upon command by user with appropriate privilege; [Assignment: organization-defined frequency] ];"
+},
+{
+"part": "c.",
+"text": "Alert [Assignment: organization-defined personnel or roles] to failed security and privacy verification tests; and"
+},
+{
+"part": "d.",
+"text": "[Selection (one or more): shut the system down; restart the system; [Assignment: organization-defined alternative action(s)] ] when anomalies are discovered."
+}
+],
+"SI-7": [
+{
+"part": "a.",
+"text": "Employ integrity verification tools to detect unauthorized changes to the following software, firmware, and information: [Assignment: organization-defined software, firmware, and information] ; and"
+},
+{
+"part": "b.",
+"text": "Take the following actions when unauthorized changes to the software, firmware, and information are detected: [Assignment: organization-defined actions]."
+}
+],
+"SI-7(1)": [
+{
+"part": "SI-7(1)",
+"text": "Perform an integrity check of [Assignment: organization-defined software, firmware, and information] [Selection (one or more): at startup; at [Assignment: organization-defined transitional states or security-relevant events] ; [Assignment: organization-defined frequency] ]."
+}
+],
+"SI-7(15)": [
+{
+"part": "SI-7(15)",
+"text": "Implement cryptographic mechanisms to authenticate the following software or firmware components prior to installation: [Assignment: organization-defined software or firmware components]."
+}
+],
+"SI-7(2)": [
+{
+"part": "SI-7(2)",
+"text": "Employ automated tools that provide notification to [Assignment: organization-defined personnel or roles] upon discovering discrepancies during integrity verification."
+}
+],
+"SI-7(5)": [
+{
+"part": "SI-7(5)",
+"text": "Automatically [Selection (one or more): shut down the system; restart the system; implement [Assignment: organization-defined controls] ] when integrity violations are discovered."
+}
+],
+"SI-7(7)": [
+{
+"part": "SI-7(7)",
+"text": "Incorporate the detection of the following unauthorized changes into the organizational incident response capability: [Assignment: organization-defined changes]."
+}
+],
+"SI-8": [
+{
+"part": "a.",
+"text": "Employ spam protection mechanisms at system entry and exit points to detect and act on unsolicited messages; and"
+},
+{
+"part": "b.",
+"text": "Update spam protection mechanisms when new releases are available in accordance with organizational configuration management policy and procedures."
+}
+],
+"SI-8(2)": [
+{
+"part": "SI-8(2)",
+"text": "Automatically update spam protection mechanisms [Assignment: organization-defined frequency]."
+}
+],
+"SR-1": [
+{
+"part": "a.",
+"text": "Develop, document, and disseminate to [Assignment: organization-defined personnel or roles]:"
+},
+{
+"part": "a.1.",
+"text": "[Selection (one or more): organization-level; mission/business process-level; system-level] supply chain risk management policy that:"
+},
+{
+"part": "a.1.(a)",
+"text": "Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and"
+},
+{
+"part": "a.1.(b)",
+"text": "Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and"
+},
+{
+"part": "a.2.",
+"text": "Procedures to facilitate the implementation of the supply chain risk management policy and the associated supply chain risk management controls;"
+},
+{
+"part": "b.",
+"text": "Designate an [Assignment: organization-defined official] to manage the development, documentation, and dissemination of the supply chain risk management policy and procedures; and"
+},
+{
+"part": "c.",
+"text": "Review and update the current supply chain risk management:"
+},
+{
+"part": "c.1.",
+"text": "Policy [Assignment: organization-defined frequency] and following [Assignment: organization-defined events] ; and"
+},
+{
+"part": "c.2.",
+"text": "Procedures [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]."
+}
+],
+"SR-10": [
+{
+"part": "SR-10",
+"text": "Inspect the following systems or system components [Selection (one or more): at random; at [Assignment: organization-defined frequency] ; upon [Assignment: organization-defined indications of need for inspection] ] to detect tampering: [Assignment: organization-defined systems or system components]."
+}
+],
+"SR-11": [
+{
+"part": "a.",
+"text": "Develop and implement anti-counterfeit policy and procedures that include the means to detect and prevent counterfeit components from entering the system; and"
+},
+{
+"part": "b.",
+"text": "Report counterfeit system components to [Selection (one or more): source of counterfeit component; [Assignment: organization-defined external reporting organizations] ; [Assignment: organization-defined personnel or roles] ]."
+}
+],
+"SR-11(1)": [
+{
+"part": "SR-11(1)",
+"text": "Train [Assignment: organization-defined personnel or roles] to detect counterfeit system components (including hardware, software, and firmware)."
+}
+],
+"SR-11(2)": [
+{
+"part": "SR-11(2)",
+"text": "Maintain configuration control over the following system components awaiting service or repair and serviced or repaired components awaiting return to service: [Assignment: organization-defined system components]."
+}
+],
+"SR-11(3)": [
+{
+"part": "SR-11(3)",
+"text": "Scan for counterfeit system components [Assignment: organization-defined frequency]."
+}
+],
+"SR-12": [
+{
+"part": "SR-12",
+"text": "Dispose of [Assignment: organization-defined data, documentation, tools, or system components] using the following techniques and methods: [Assignment: organization-defined techniques and methods]."
+}
+],
+"SR-2": [
+{
+"part": "a.",
+"text": "Develop a plan for managing supply chain risks associated with the research and development, design, manufacturing, acquisition, delivery, integration, operations and maintenance, and disposal of the following systems, system components or system services: [Assignment: organization-defined systems, system components, or system services];"
+},
+{
+"part": "b.",
+"text": "Review and update the supply chain risk management plan [Assignment: organization-defined frequency] or as required, to address threat, organizational or environmental changes; and"
+},
+{
+"part": "c.",
+"text": "Protect the supply chain risk management plan from unauthorized disclosure and modification."
+}
+],
+"SR-2(1)": [
+{
+"part": "SR-2(1)",
+"text": "Establish a supply chain risk management team consisting of [Assignment: organization-defined personnel, roles and responsibilities] to lead and support the following SCRM activities: [Assignment: organization-defined supply chain risk management activities]."
+}
+],
+"SR-3": [
+{
+"part": "a.",
+"text": "Establish a process or processes to identify and address weaknesses or deficiencies in the supply chain elements and processes of [Assignment: organization-defined system or system component] in coordination with [Assignment: organization-defined supply chain personnel];"
+},
+{
+"part": "b.",
+"text": "Employ the following controls to protect against supply chain risks to the system, system component, or system service and to limit the harm or consequences from supply chain-related events: [Assignment: organization-defined supply chain controls] ; and"
+},
+{
+"part": "c.",
+"text": "Document the selected and implemented supply chain processes and controls in [Selection (one or more): security and privacy plans; supply chain risk management plan; [Assignment: organization-defined document] ]."
+}
+],
+"SR-5": [
+{
+"part": "SR-5",
+"text": "Employ the following acquisition strategies, contract tools, and procurement methods to protect against, identify, and mitigate supply chain risks: [Assignment: organization-defined strategies, tools, and methods]."
+}
+],
+"SR-6": [
+{
+"part": "SR-6",
+"text": "Assess and review the supply chain-related risks associated with suppliers or contractors and the system, system component, or system service they provide [Assignment: organization-defined frequency]."
+}
+],
+"SR-8": [
+{
+"part": "SR-8",
+"text": "Establish agreements and procedures with entities involved in the supply chain for the system, system component, or system service for the [Selection (one or more): notification of supply chain compromises; [Assignment: organization-defined results of assessments or audits] ]."
+}
+],
+"SR-9": [
+{
+"part": "SR-9",
+"text": "Implement a tamper protection program for the system, system component, or system service."
+}
+],
+"SR-9(1)": [
+{
+"part": "SR-9(1)",
+"text": "Employ anti-tamper technologies, tools, and techniques throughout the system development life cycle."
+}
+]
+}
+}

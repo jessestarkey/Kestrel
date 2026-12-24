@@ -1,0 +1,30 @@
+# The POA&M consistency review's runs and the decisions on its flags. RK-1.8.4, under the
+# Plan of Action and Milestones page, Section 2.
+#
+# Each run is one pass of consistency.py's poam-consistency task over the open items,
+# ahead of the monthly milestone review. Every flag enters as pending, with whether it was
+# verified. The ISSM decides it with the item's owner within 30 days, so before the next
+# monthly review. An accepted flag is carried into the item as a rebaseline or a
+# correction whose flag: names it. A rejected flag gives its reason. An unverified flag is
+# never accepted. consistency.py --check holds this file to these rules.
+#
+# A run looks like this:
+#   - date: 2029-07-25
+#     task: poam-consistency
+#     prompt: PRM-007
+#     prompt_version: 1
+#     model_version: '2024-11-20'
+#     items:
+#       - id: PCR-2029-07-25-001
+#         subject: POAM-2028-004
+#         claim: Milestone 1 is due after the date the risk register entry gives for the same models
+#         cites: [{ record: poam/POAM-2028-004, quote: ... }, { record: risk/RISK-2028-003, quote: ... }]
+#         verified: true
+#         disposition: accepted          # pending, accepted, or rejected
+#         decided_by: Marcus Oyelaran    # the ISSM, with the item's owner
+#         decided: 2029-07-26
+#         change: A correction to POAM-2028-004 citing this flag
+#
+# The assistant is not yet in use, since the triage service it runs on is still being
+# built. Until it is, the ISSM reads each open item against its sources at the review.
+runs: []

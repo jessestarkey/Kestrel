@@ -306,7 +306,9 @@ The register records each trigger, the processes it affects, and when each was r
 
 ## 7. Emerging Technology Risk Assessment
 
-*Traces to RK-1.9.2 and RK-1.9.3.*
+*Traces to RK-1.9.1, RK-1.9.2, and RK-1.9.3.*
+
+**The watch list.** *Traces to RK-1.9.1.* The chief engineer and the PMO ISSE keep a list of the technologies that could reach KESTREL within three years. They refresh it every six months from the program's own engineering roadmap and prototypes first, then from standards bodies, vendor roadmaps, and research publications. Each entry names its technology class and source, and why it could reach KESTREL. The classes are foundation models and agent frameworks, payload sensors, datalinks and satellite communications, and compute and hosting platforms. An entry stays on the list until it is proposed for a decision and assessed below, or it is dropped with its reason. The post-quantum transition is not listed, since it is a mandate that Post-Quantum Cryptography Readiness (`DA-3.2`) owns.
 
 **When a technology is assessed.** A technology on the watch list is assessed once it reaches a serious adoption discussion. That means a named lead proposes it for a dated decision. The PMO ISSE assesses it, with the ML lead for an AI or ML technology and the chief engineer for one that changes the system.
 
@@ -316,7 +318,7 @@ The register records each trigger, the processes it affects, and when each was r
 
 **Into the risk register.** Each material exposure enters the [risk register](Risk-Register) through its emerging-technology route, scored the same way. An exposure is material when it is rated Moderate or above, or left as a gap. An entry for a declined or deferred technology is closed with its reasoning rather than deleted, since the question usually returns. An entry for a gap stays open while the technology is pending or adopted.
 
-**How it is kept.** The assessments are filed in [`emerging.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/risk/emerging.yaml), and a [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/risk/check_emerging.py) holds each one to these rules and to its register entries. The first three assessments are notional: a new foundation model generation, Model Context Protocol servers for the two agents, and a low earth orbit satellite terminal. The steering committee declined the terminal, so its two entries are closed. The watch list itself is kept from Phase 4.
+**How it is kept.** The assessments are filed in [`emerging.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/risk/emerging.yaml), and a [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/risk/check_emerging.py) holds each one to these rules and to its register entries. The first three assessments are notional: a new foundation model generation, Model Context Protocol servers for the two agents, and a low earth orbit satellite terminal. The steering committee declined the terminal, so its two entries are closed. The watch list is kept in the same file, and the check holds each assessment to one assessed entry on it, and only one. Its entries are notional and generic.
 
 ---
 

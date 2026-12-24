@@ -672,6 +672,8 @@ This plan names what KESTREL implements and what it does not yet, so it is a tar
 - An assessment finding that a narrative no longer matches what is built
 - A product substitution recorded in the Security Implementation Plan
 
+**Narrative consistency check.** *Traces to GV-5.3.5.* On each revision trigger, and before each package compilation, the compliance review assistant reads each changed narrative sentence by sentence. It reads them beside the outcomes' SADD intents, the Security Implementation Plan's selections, and the evidence the outcomes filed. It runs as the alert triage assistant's ssp-consistency task, through the AI gateway, and marks each sentence a source supports or contradicts, with a quoted passage. A script lists every sentence with no verified support, and every contradicted one, as a flag. The narrative's author, the ISSM or an ISSO, accepts or rejects each flag within 30 days, and an accepted flag is closed by rewriting the sentence. The flags and decisions are filed in [`consistency.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/ssp/consistency.yaml), and a [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/ssp/consistency.py) fails an accepted flag whose sentence is still in the narrative.
+
 ---
 
 ## 10. Machine-Readable Authoring

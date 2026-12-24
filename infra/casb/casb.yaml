@@ -1,0 +1,94 @@
+# SaaS application discovery and SaaS security posture management. ID-1.6.2, under AMP
+# Section 12.
+#
+# Defender for Cloud Apps, in KESTREL's Microsoft 365 DoD tenant, does two things here.
+# Discovery reads the egress firewalls' traffic and lists every cloud application KESTREL's
+# identities and hosts reach, and each one the allow-list below does not cover is a
+# finding. Posture management reads the configuration of each SaaS tenant KESTREL depends
+# on and turns each gap into a recommendation for the tenant's owner. check_casb.py holds
+# this file to the rule base, the firewall baselines, the tenant baseline, the workload
+# inventory, and the Splunk detection.
+#
+# The rule for every location and every SaaS service KESTREL could add: discovery reads
+# every firewall that carries traffic outside the boundary, and every SaaS tenant admitted
+# under AMP Section 12 is connected for posture management before it holds KESTREL data.
+#
+# NOTIONAL: KESTREL is fictional. The data source names and the API URL are placeholders
+# for the values the tenant's portal shows.
+
+product: Microsoft Defender for Cloud Apps, in the Microsoft 365 DoD tenant
+
+# Discovery. The vendor's log collector takes Syslog or FTP, and KESTREL accepts neither in
+# plaintext, while Splunk already holds every firewall's traffic logs. So a scheduled
+# Splunk export writes each firewall's previous day of outbound traffic, and
+# discovery_upload.py sends it through the Cloud Discovery API into that firewall's
+# continuous report data source. The upload leaves through the DoD tenant's endpoint list
+# under F29, the route the Defender sensors already use.
+discovery:
+  export:
+    index: pan
+    search: index=pan sourcetype="pan:traffic" dest_zone="outside" earliest=-1d@d latest=@d
+    format: The firewall's native traffic log lines, as the Palo Alto Networks add-on indexes them
+    schedule: daily, at 01:00
+  upload:
+    script: infra/casb/discovery_upload.py
+    host: The data center's security monitoring segment, beside the Splunk heavy forwarders
+    identity: KESTREL CASB Discovery Upload
+    permission: Discovery.manage
+    api_url: https://kestrel.us3.portal.cloudappsecurity.com
+    flow: F29
+    rule: f29-m365-dod
+  # One continuous report data source per firewall. source is the Cloud Discovery API's
+  # value for the firewall's log format.
+  data_sources:
+    - { name: kestrel-cloud-hub, firewall: cloud hub VM-Series pair, source: PALO_ALTO }
+    - { name: kestrel-dc-hub, firewall: data center hub PA-Series pair, source: PALO_ALTO }
+    - { name: kestrel-alternate-site, firewall: alternate site firewall, source: PALO_ALTO }
+  # Defender for Cloud Apps analyzes uploaded data four times a day, so a new application
+  # is listed within a day of its first traffic.
+  analysis: four times a day
+
+# Every outside destination the shared rule base admits is a sanctioned application. Each
+# names its rule base entry, so the allow-list and the sanctioned list stay one list. An
+# application discovered outside this list is tagged Unsanctioned and becomes a finding.
+sanctioned:
+  - { app: Microsoft 365 DoD, egress: m365-dod-endpoints }
+  - { app: Container, package, and model sources, egress: kestrel-package-sources }
+  - { app: Vulnerability advisory feeds, egress: kestrel-advisory-feeds }
+  - { app: DoD PKI revocation, egress: kestrel-revocation }
+  - { app: Exposure monitoring services, egress: kestrel-exposure-services }
+  - { app: Cyber defense service provider, egress: cssp-endpoints }
+  - { app: Cross domain service provider, egress: cds-endpoints }
+  - { app: DNS threat feed, egress: dns-feed-endpoints }
+  - { app: DoD resolvers, egress: dod-resolvers }
+  - { app: Paging service, egress: paging-endpoints }
+
+# The block tier of the indicator feed is a deny list, not an application.
+not_applications: [kestrel-indicator-addresses]
+
+# What happens to an application nobody sanctioned. KESTREL denies all other egress, so
+# traffic to one means an allow rule is wider than its flow.
+unsanctioned:
+  tag: Unsanctioned
+  finding_to: The Security Team's Security Triage queue, through the Splunk detection below
+  detection: SaaS application discovered outside the sanctioned list
+  remedy: The Platform Team narrows the rule that admitted it through a CMP change, and the Security Team confirms the application stops appearing in discovery
+  # The block script the portal generates for Palo Alto Networks is read, not loaded,
+  # since the rule base admits only named destinations already.
+  block_script: Palo Alto Networks format, read to confirm no domain on it is admitted
+
+# Posture management. Microsoft Security Exposure Management is unavailable in the US
+# government clouds, so posture recommendations are read through Microsoft Secure Score,
+# as Microsoft recommends for those clouds.
+posture:
+  tenants:
+    - service: Microsoft 365 DoD tenant
+      connector: Microsoft 365 app connector, with security recommendations turned on
+      recommendations: Microsoft Secure Score, filtered to the Microsoft 365 products
+      owner: Platform Team (Tier 0 administrators)
+      triage_days: 30
+  # The owner triages each recommendation within triage_days of its appearing or changing.
+  # Each recommendation not met is remediated in the tenant baseline through the CMP, or
+  # taken to Risk Acceptance Process. The broker judges the tenant, and the tenant's owner
+  # fixes it, since CM-6 covers only systems KESTREL operates.
+  dispositions: [remediate through the tenant baseline, accept through Risk Acceptance Process]

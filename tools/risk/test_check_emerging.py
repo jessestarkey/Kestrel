@@ -1,5 +1,5 @@
 """Prove check_emerging.py rejects broken assessments and broken register links.
-RK-1.9.2 and RK-1.9.3.
+RK-1.9.1 to RK-1.9.3.
 
 Each case copies the assessments and the register in memory, breaks one thing, and
 expects the check to name the rule. Nothing is written to the repository, and no case
@@ -95,6 +95,27 @@ case('a declined technology whose register entry stays open',
      lambda s: [risk(s, x['risk']).update(status='treating') for x in other(s)['exposures'] if x.get('risk')], '(6)')
 case('a pending technology whose gap entry was closed', lambda s: risk(s, gap(s)[1]['risk']).update(status='closed'), '(6)')
 
+
+# RK-1.9.1. The watch list's cases.
+def watch(s):
+    return s['emerging']['watch']
+
+
+def entry(s, status):
+    return next(x for x in watch(s)['entries'] if x['status'] == status)
+
+
+case('a watch list refreshed yearly', lambda s: watch(s).update(cadence='Periodic (Annual)'), '(7)')
+case('a watch list with no sources', lambda s: watch(s).update(sources=[]), '(7)')
+case('a next refresh more than a half-year out', lambda s: watch(s).update(refreshed='DATE-PENDING', next_due='2099-12-31'), '(7)')
+case('a next refresh already past', lambda s: watch(s).update(refreshed='2001-01-10', next_due='2001-06-30'), '(7)')
+case('two entries sharing an ID', lambda s: watch(s)['entries'][1].update(id=watch(s)['entries'][0]['id']), '(7)')
+case('an entry from a source the list does not name', lambda s: entry(s, 'watching').update(source='a conference hallway'), '(7)')
+case('an entry in a class the list does not name', lambda s: entry(s, 'watching').update(**{'class': 'weather balloons'}), '(7)')
+case('an assessed entry naming no assessment', lambda s: entry(s, 'assessed').update(assessment='ETA-2099-999'), '(7)')
+case('an assessment no entry traces to', lambda s: entry(s, 'assessed').update(status='watching'), '(7)')
+case('a dropped entry with no reason', lambda s: entry(s, 'watching').update(status='dropped'), '(7)')
+
 if failed:
     sys.exit(f'{len(failed)} expectations failed: {failed}')
-print('the emerging technology assessments held and 22 broken copies were rejected')
+print('the emerging technology assessments and watch list held and 32 broken copies were rejected')

@@ -5871,6 +5871,11 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-1.8.3/README.md",
               "rel": "evidence",
               "text": "Evidence record for RK-1.8.3"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-1.8.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RK-1.8.4"
             }
           ],
           "by-components": [
@@ -11075,6 +11080,11 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-3.7.2/README.md",
               "rel": "evidence",
               "text": "Evidence record for RS-3.7.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-3.7.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RS-3.7.3"
             }
           ],
           "by-components": [
@@ -13450,6 +13460,11 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.3.4/README.md",
               "rel": "evidence",
               "text": "Evidence record for GV-5.3.4"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.3.5/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for GV-5.3.5"
             }
           ],
           "by-components": [
@@ -19087,6 +19102,11 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID-1.4.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for ID-1.4.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID-1.6.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for ID-1.6.2"
             }
           ],
           "by-components": [
