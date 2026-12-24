@@ -116,6 +116,10 @@ stores:
   portal-database: { system: Mission team applications and databases }
   report-index: { system: Mission team applications and databases }
   aml-training: { system: Training and experimentation }
+  agent-memory:
+    rating: mission-support
+    owner: Platform
+    why: The coding agent's notes speed developers' work but stop no mission process, and losing them only means a developer repeats an instruction, so no backup system holds them
   foundation-model: { system: Model serving }
   aci-agent-tools:
     rating: mission-critical

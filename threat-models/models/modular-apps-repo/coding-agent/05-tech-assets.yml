@@ -343,6 +343,7 @@ technical_assets:
 
   # Source library: 04-platform-applications.yml
   # component: Coding agent service
+  # service: agent-memory
   Coding Agent Memory Index:
     id: coding-agent-memory
     description: 'The Azure AI Search index, under a customer-managed key, holding the coding agent''s notes per repository

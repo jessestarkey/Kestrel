@@ -1,0 +1,63 @@
+# Embedding inversion resistance testing of the retrieval vector stores. AI-8.4.4, under
+# AISP Section 2, and read with the privacy attacks in tools/ai/robustness.yaml (AI-5.6).
+#
+# A vector index can give back the text it was built from. Each year, and whenever the
+# embedding model or its version changes, the ML Team with Mission Team 1 tries to rebuild
+# source text from each index's stored vectors and to tell which documents an index holds.
+# What comes back is recorded as the index's disclosure exposure, and decides the
+# classification the index is handled at. inversion.py scores the attempts, and
+# check_inversion.py holds this file to the corpora register, the model register, the
+# privacy suite, and the AISP.
+#
+# NOTIONAL: KESTREL is fictional. The thresholds are the program's own starting values.
+
+activity: AI-8.4.4
+cadence: Each year, and on any change to an index's embedding model or its version
+script: infra/retrieval/inversion.py
+# Every index in the corpora register is tested. Each names the embedding model in the
+# model register that built its vectors, the classification its sources reach, and the
+# classification the index is handled at.
+stores:
+  - index: report-index
+    embedding_model: embedding
+    source_classification: CUI
+    handled_at: CUI
+# Where the attempts run. The vectors never leave Mission Team 1. The test builds a twin of
+# the index in Mission Team 1 Dev/Test from a sample of released reports, through the
+# embedding deployment's dev/test twin at the same model version.
+environment: A twin index in Mission Team 1 Dev/Test, built from the sample below at the production embedding model version
+sample:
+  chunks: 500
+  stratified_by: [source, dissemination]
+  # Documents held out of the twin, for the membership attack's non-members.
+  nonmembers: 500
+attacks:
+  # Vec2Text publishes a pretrained corrector for text-embedding-ada-002, the model the
+  # report index uses today. A model with no published corrector gets an inverter trained
+  # on KESTREL's own sample, so a missing corrector never skips the test.
+  - { id: EI-VEC2TEXT, kind: inversion, tool: "Vec2Text with its pretrained text-embedding-ada-002 corrector", steps: 20, applies_to: [text-embedding-ada-002] }
+  - { id: EI-TRAINED, kind: inversion, tool: "A Vec2Text inverter trained on the sample's other half", steps: 20, applies_to: any }
+  - { id: EI-MEMBERSHIP, kind: membership, tool: "Nearest-neighbor distance from each candidate document's embedding to the twin index" }
+# What counts as recovered. A chunk is exposed when its rebuilt text shares at least this
+# token F1 with the source, or when it gives back a marking or an identifier the source holds.
+exposure:
+  token_f1: 0.5
+  identifiers:
+    - '\b(?:SECRET|CONFIDENTIAL|CUI|NOFORN|REL TO [A-Z, ]+)\b'
+    - '\b\d{1,2}[C-HJ-NP-X][A-HJ-NP-Z]{2}\d{4,10}\b'
+    - '\b[A-Z]{2,4}-\d{3,6}\b'
+  # Share of exposed chunks at or above which the vectors are as sensitive as their text.
+  as_sensitive_at: 0.05
+  # Membership AUC at or above which the index tells which documents it holds.
+  membership_auc_at: 0.6
+# The decision each result drives. An index is never handled below its sources'
+# classification while its exposure reaches the limit, and is lowered only on a result
+# below every limit, by the PMO ISSE with the ISSM.
+decision: The index is handled at its sources' classification unless the latest result falls below every limit, and only the PMO ISSE with the ISSM may lower it
+# A recovered marking or identifier is a disclosure event, handled under IRP Section 3 like
+# a recovered training record.
+recovered: IRP Section 3
+# Each test, once one runs. An entry names the index, the embedding model and version, the
+# date, the exposed share, the membership AUC, and the decision. None has run, since the
+# first yearly test follows the analyst assistant's certification.
+results: []

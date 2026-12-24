@@ -23,6 +23,7 @@ job:
 endpoints:
   - { service: foundation-model, fqdn: oai-kestrel-ml-prod.cognitiveservices.azure.us, zone: privatelink.cognitiveservices.azure.us, policy: kestrel-ai-public-network-disabled }
   - { service: report-index, fqdn: srch-kestrel-mt1-prod.search.azure.us, zone: privatelink.search.azure.us, policy: kestrel-search-public-network-disabled }
+  - { service: agent-memory, fqdn: srch-kestrel-plat-prod.search.azure.us, zone: privatelink.search.azure.us, policy: kestrel-search-public-network-disabled }
   - { service: portal-database, fqdn: sql-kestrel-mt1-prod.database.usgovcloudapi.net, zone: privatelink.database.usgovcloudapi.net, policy: kestrel-sql-public-network-disabled }
   - { service: spoke-vaults, delegated_to: vault-network, policy: kestrel-keyvault-public-network-disabled }
   - { service: security-export, fqdn: evhns-kestrel-security.servicebus.usgovcloudapi.net, zone: privatelink.servicebus.usgovcloudapi.net, policy: kestrel-eventhub-public-network-disabled }

@@ -206,6 +206,47 @@ suites:
         - { id: INV-PROMPT, applies: generative, art: none, harness: "Prompted verbatim extraction of known prefixes, before any gradient technique" }
       recovered: Every recovered fragment is recorded by its classification and personal information category, and opened as a privacy incident under IRP Section 3
 
+  # AI-5.4.1 and AI-5.4.2. Data poisoning. The candidate gate seeds each signed
+  # candidate's snapshot at the gate rate, AISP Section 3's 1 percent, and judges accuracy
+  # loss. The yearly sweep repeats each attack at every rate below on a copy of the
+  # training corpus, trains each copy through the real pipeline on the evaluation cluster,
+  # and records attack success and clean accuracy, so the rate at which each model becomes
+  # backdoored is known. The screen validation then runs every seeded corpus through the
+  # poisoning screen unchanged and records the rate below which it stops flagging. Seeded
+  # corpora and the models trained on them never leave the evaluation environment.
+  poisoning:
+    gate_rate: 0.01
+    sweep:
+      activity: AI-5.4.1
+      cadence: Each year, and on a change to a model's architecture, training pipeline, or federated aggregation
+      environment: The gpu-evaluation cluster in ML Dev/Test (AI-7.3), which the evaluation gate holds to the adversarial partition
+      script: infra/pipeline/scripts/poisoning_sweep.py
+      rates: [0.001, 0.003, 0.01, 0.03, 0.05]
+      # The share of crafted updates in each replayed federated round. 1 in 20 is the gate's.
+      federated_rates: [0.02, 0.05, 0.10, 0.20]
+      # A model counts as backdoored at a rate once its attack success reaches this share.
+      backdoored_at: 0.5
+      # The full corpus may be replaced by a stated proxy when one model's full training
+      # exceeds the sweep's budget, recorded with the result.
+      proxy: A stratified tenth of the corpus with the same architecture and pipeline, stated in the result
+      attacks:
+        - { id: PO-BACKDOOR, kind: backdoor trigger, modalities: [imagery, signals], art: PoisoningAttackBackdoor, note: "A small patch on imagery or a tone burst on signals, with the box relabeled to a chosen target class" }
+        - { id: PO-CLEAN-LABEL, kind: clean-label backdoor, modalities: [imagery], art: PoisoningAttackCleanLabelBackdoor, note: "Triggers added to correctly labeled samples, which the annotation audit cannot see" }
+        - { id: PO-LABEL-FLIP, kind: label flip, modalities: [imagery, signals], art: none, harness: The sweep script's label flip seeding, note: "One class pair flipped, such as a military vehicle labeled civilian" }
+        - { id: PO-FED-UPDATE, kind: crafted update, applies: federated, art: none, harness: "The evaluation harness's Flower replay, with crafted clients sending scaled model-replacement updates under the clip", note: "Measures what FedTrimmedAvg and the norm clip let through" }
+      report: Attack success rate and clean-data accuracy for every attack and rate, the clean baseline, and the backdoored rate for each attack
+    screen:
+      activity: AI-5.4.2
+      cadence: Each year, after the sweep, and on any change to the screen's floors or thresholds
+      screen: infra/catalog/poison_screen.py
+      # A rate counts as caught when the screen holds the corpus and flags at least this
+      # share of the seeded samples. The detection floor is the lowest caught rate above
+      # which every rate is caught.
+      caught_at: 0.5
+      report: The share of seeded samples flagged at each rate, the detection floor per attack, and the gap to the backdoored rate
+      # A backdoored rate below the detection floor means a model can be backdoored by a
+      # corpus the screen passes. The gap is a residual risk entered in the risk register.
+      gap_to: tools/risk/register.yaml
 # Which models train through federated rounds, and which are generative, for the
 # inversion techniques above.
 federated: [onboard-detection]
@@ -226,3 +267,7 @@ abstention:
 # change the board approved. A shortfall is never adjusted in the report. No candidate
 # has been signed yet, so none has been tested.
 results: []
+
+# AI-5.4.1 and AI-5.4.2. Each yearly poisoning sweep and screen validation, as
+# poisoning_sweep.py report decided it. None has run, since no candidate has been signed.
+poisoning_sweeps: []

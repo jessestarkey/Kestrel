@@ -61,7 +61,7 @@ baselines:
 
   - class: search
     type: Microsoft.Search/searchServices
-    services: [report-index]
+    services: [report-index, agent-memory]
     network: { policies: [kestrel-search-public-network-disabled] }
     authentication: { policies: [kestrel-search-local-auth-disabled] }
     encryption: { policies: [kestrel-search-cmk] }

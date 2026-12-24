@@ -221,6 +221,14 @@ keys:
     # Microsoft's flow logs stop when their storage account's key rotates, so the key job
     # turns every flow log off and on again after rotating this key.
     restarts_flow_logs: true
+  # The coding agent's memory index. AI-8.15.1, under AISP Section 9.
+  - spoke: plat-prod
+    name: agent-memory
+    protects: The coding agent's repository and user notes in the agent-memory index
+    consumers: [agent-memory]
+    data_class: notes about source repositories and developers' preferences
+    classes: [9, 15]
+    owner: Platform Team
   - spoke: hub
     name: fw-disks
     protects: The cloud hub firewalls' disks, through the hub's disk encryption set

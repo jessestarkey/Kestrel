@@ -58,6 +58,10 @@ optional:
   policy_reason: Why the policy decided as it did
   disposition: Whether the call was dispatched, blocked, or escalated to a person
   termination_reason: Why an agent session ended, such as completed, stopped by the developer, timed out, or killed by policy
+  # AI-8.15.2 and AI-8.15.3. The fields of an agent's memory write and recall records.
+  memory_scope: The memory scope a write or recall concerns, repository or user, never the entry's text
+  memory_origin: What caused a memory write, which is a developer request, a developer approval of a proposed note, or processed content
+  memory_check: Which recall check refused an entry, which is scope, integrity, or screen
   # AI-7.4.1. The registered submitter class of a feedback record, from infra/pipeline/feedback.yaml.
   feedback_source: The submitter class a feedback submission was authenticated as
   # AI-9.1.1. The drift findings of one output window, each a segment, metric, value, and limit.
@@ -92,7 +96,9 @@ classes:
     # one when the session ends. Every record of a run carries its trace ID. A session
     # suspended at a boundary signal, and its resumption by a named person, are records too
     # (ID-3.3.8).
-    actions: [tool-call, session-end, session-suspended, session-resumed]
+    # Each memory write the service decides, and each recalled entry a check refused, are
+    # records too (AI-8.15.2 and AI-8.15.3).
+    actions: [tool-call, session-end, session-suspended, session-resumed, memory-write, memory-recall]
   feedback:
     activity: AI-7.4.1
     # One record per feedback submission the endpoint decides, admitted or refused, which the
@@ -128,6 +134,8 @@ action_fields:
     session-end: [termination_reason]
     session-suspended: [termination_reason]
     session-resumed: [approval]
+    memory-write: [memory_scope, memory_origin, disposition, policy_decision, policy_reason]
+    memory-recall: [memory_scope, memory_check, disposition, policy_reason]
 dispositions: [dispatched, blocked, escalated]
 
 # The runtime baseline's logging probe (RB-16) looks for these actions from every

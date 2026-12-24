@@ -98,6 +98,10 @@ stores:
     detection: [log-based]
     detections: [Data store permissions changed outside the pipeline]
     data_owner: Both intelligence mission leads
+  - store: agent-memory
+    detection: [log-based]
+    detections: [Data store permissions changed outside the pipeline, AI agent memory write attempted from processed content, AI agent memory entry failed its integrity check]
+    data_owner: Platform Team lead
   - store: aml-training
     detection: [native, log-based]
     plan: StorageAccounts

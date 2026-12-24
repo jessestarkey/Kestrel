@@ -101,8 +101,8 @@ copy_classes:
     sanitize: purge
     replacement: The affected buckets rebuilt from unaffected events, so detection continues on every other source
   - id: collaboration
-    what: Mailboxes, Teams chats, Confluence pages and attachments, service desk tickets, the source repository, and the evidence repository
-    stores: [confluence-database, confluence-shared-home, service-desk, source-repository, evidence-repository, aci-agent-tools]
+    what: Mailboxes, Teams chats, Confluence pages and attachments, service desk tickets, the source repository, the evidence repository, and the coding agent's memory notes
+    stores: [confluence-database, confluence-shared-home, service-desk, source-repository, evidence-repository, aci-agent-tools, agent-memory]
     owner: IT Operations
     traced_by: A Microsoft Purview content search, and each platform's own search, for the incident's markers
     feeds: [endpoints, backups]

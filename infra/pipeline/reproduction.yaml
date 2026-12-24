@@ -1,0 +1,53 @@
+# Reproducibility validation of training runs. AI-3.2.2, under AISP Section 6.
+#
+# A run record (AI-3.2.1) is only as good as what it lets someone rebuild. This register
+# sets which signed runs are re-executed, how the re-execution is built from the record
+# alone, the tolerance each metric is held to, and what a divergence opens.
+# reproduce.py samples, plans, and compares, and check_reproduction.py holds this file to
+# the run record schema, the training register, and the AISP.
+#
+# NOTIONAL: KESTREL is fictional. The tolerances are the program's starting values, which
+# the first year of reproductions tunes through the review board.
+
+activity: AI-3.2.2
+script: infra/pipeline/scripts/reproduce.py
+# Every run whose model is bound for Certification to Field is reproduced before the
+# certification review, and a keyed-hash sample of the other signed runs each month.
+sample:
+  promotion_bound: all
+  other_signed_rate: 0.10
+  # The key changes each month and is held by the ML Team lead, so nobody can predict
+  # which runs are drawn.
+  key: The month's sampling key in ML Dev/Test's Key Vault, kv-kestrel-ml-devtest/reproduction-sample
+# The re-execution is built from these run record fields alone, never from a researcher's
+# notes, a branch head, or a tag that can move.
+from_record: [code_revision, definition_sha384, image, environment_sha256, dependency_lock_sha256, hyperparameters, snapshots, base_model, approach, task]
+# The hyperparameter that pins the run's random seeds. Each training package seeds Python,
+# NumPy, and PyTorch from it and turns on PyTorch's deterministic algorithms, so a record
+# without it cannot be reproduced. The reproduction job also sets these variables, which
+# deterministic cuBLAS and hashing need.
+seed_input: seed
+environment: { CUBLAS_WORKSPACE_CONFIG: ':4096:8', PYTHONHASHSEED: from the seed input }
+# Each metric's absolute tolerance. A metric the record holds but this list does not
+# name is held to the default. GPU kernels may still differ in the last bits, so the
+# weights digest is compared and reported but is not itself a failure.
+tolerance:
+  default: 0.005
+  metrics: { map50: 0.005, map: 0.005, recall: 0.005, precision: 0.005, loss: 0.02 }
+weights_digest: reported
+# The re-execution runs on the training cluster in its own experiment, tagged with the run
+# it reproduces. The sign job reads only the run its own pipeline's submit job started, so
+# a reproduction never reaches the model registry.
+tag: kestrel.reproduces
+experiment_suffix: -reproduction
+# A divergence is a defect in the tracking record, not acceptable variance. It opens a
+# finding for the ML Team with this due date, and a promotion-bound original waits for
+# Certification to Field until the finding closes.
+on_divergence:
+  finding_to: ML Team
+  due_days: 30
+  holds: Certification to Field of the original run's model
+# Each reproduction, once one runs. An entry names the original run, the reproduction
+# run, the date, the outcome compare gave, and any finding. None has run, since sampled
+# reproduction starts in Phase 4 with the first certified models.
+results: []

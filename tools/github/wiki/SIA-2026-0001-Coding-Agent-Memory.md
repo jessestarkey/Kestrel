@@ -108,17 +108,17 @@ Not applicable. This change went through normal review.
 
 ## 5. Post-Change Control Verification
 
-*Traces to GV-5.11.4. Pending until the change is built in Phase 3.*
+*Traces to GV-5.11.4. The change is built and tested in the repository, and memory stays turned off until the review board closes its condition, so operation is verified when it turns on.*
 
-**Change implemented on:** Pending.
+**Change implemented on:** DATE-PENDING, built under AI-8.15 with memory turned off.
 
 | Control ID | Implemented Correctly | Operating as Intended | Meeting Its Security and Privacy Requirements | Method / Evidence | Verified By / Date |
 |---|---|---|---|---|---|
-| AC-3 | Pending | Pending | Pending | Test: a session on one repository cannot recall another repository's notes, and one developer cannot recall another's | Pending |
-| SI-7(1) | Pending | Pending | Pending | Test: an entry altered in the index is rejected on recall | Pending |
-| SI-12 | Pending | Pending | Pending | Inspection: an entry past 180 days without confirmation is gone | Pending |
+| AC-3 | Yes | Pending, memory is off | Pending | Test: a session on one repository cannot recall another repository's notes, and one developer cannot recall another's. The memory module's test and the memory policy's tests show both. | Priya Raman, ISSO, DATE-PENDING |
+| SI-7(1) | Yes | Pending, memory is off | Pending | Test: an entry altered in the index is rejected on recall. The memory module's test alters an entry's text and its trust label, and both are refused. | Priya Raman, ISSO, DATE-PENDING |
+| SI-12 | Yes | Pending, memory is off | Pending | Inspection: an entry past 180 days without confirmation is gone. The memory module's test shows expiry, renewal by confirmation, and the nightly purge. | Priya Raman, ISSO, DATE-PENDING |
 | SC-28 | Pending | Pending | Pending | CO-1.2 result: the index uses a customer-managed key | Pending |
-| AU-12 | Pending | Pending | Pending | Test: a write the agent attempts from processed content is blocked and appears in Splunk | Pending |
+| AU-12 | Yes | Pending, memory is off | Pending | Test: a write the agent attempts from processed content is blocked and appears in Splunk. The test shows the blocked record, and the Splunk detection reads it. | Priya Raman, ISSO, DATE-PENDING |
 | CM-8 | Pending | Pending | Pending | Inspection: the index is in Jira Service Management Assets with its owner | Pending |
 
 **Failures:** None yet.

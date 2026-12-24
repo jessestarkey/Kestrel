@@ -1,0 +1,27 @@
+{
+  "name": "agent-memory",
+  "fields": [
+    { "name": "id", "type": "Edm.String", "key": true, "filterable": true, "retrievable": true },
+    { "name": "scope", "type": "Edm.String", "filterable": true, "retrievable": true },
+    { "name": "scope_key", "type": "Edm.String", "filterable": true, "retrievable": true },
+    { "name": "text", "type": "Edm.String", "searchable": true, "filterable": false, "retrievable": true },
+    { "name": "origin", "type": "Edm.String", "filterable": true, "retrievable": true },
+    { "name": "author", "type": "Edm.String", "filterable": true, "retrievable": true },
+    { "name": "approval", "type": "Edm.String", "filterable": false, "retrievable": true },
+    { "name": "delegation", "type": "Collection(Edm.String)", "filterable": false, "retrievable": true },
+    { "name": "agent_session", "type": "Edm.String", "filterable": true, "retrievable": true },
+    { "name": "written", "type": "Edm.DateTimeOffset", "filterable": true, "sortable": true, "retrievable": true },
+    { "name": "confirmed", "type": "Edm.DateTimeOffset", "filterable": true, "sortable": true, "retrievable": true },
+    { "name": "trust", "type": "Edm.String", "filterable": true, "retrievable": true },
+    { "name": "content_sha256", "type": "Edm.String", "filterable": true, "retrievable": true },
+    { "name": "mac", "type": "Edm.String", "filterable": false, "retrievable": true }
+  ],
+  "encryptionKey": {
+    "keyVaultUri": "https://kv-kestrel-plat-prod.vault.usgovcloudapi.net",
+    "keyVaultKeyName": "agent-memory",
+    "identity": {
+      "@odata.type": "#Microsoft.Azure.Search.DataUserAssignedIdentity",
+      "userAssignedIdentity": "/subscriptions/plat-prod/resourceGroups/rg-kestrel-plat-prod-search/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-srch-kestrel-plat-prod"
+    }
+  }
+}

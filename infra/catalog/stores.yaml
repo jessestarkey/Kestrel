@@ -126,6 +126,14 @@ stores:
     status: planned
     phase: 2
     note: Built with the LLM analyst assistant. Embeddings carry the source report's labels, which the index keeps as metadata
+  - id: agent-memory
+    what: The coding agent's memory index, notes about source repositories and developers' preferences
+    location: cloud
+    rows: [9, 15]
+    methods: [store]
+    status: planned
+    phase: 3
+    note: Built with the coding agent under AI-8.15 and kept off until the review board closes its condition. Each note carries its scope and origin, and the screen keeps processed content out
   - id: aml-training
     what: The ML Dev/Test workspace's datastores and model outputs
     location: cloud

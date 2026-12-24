@@ -35,6 +35,12 @@ The rules:
       artifact by digest, and a test date, and its decision and shortfalls are the ones
       robustness_gate.py gives.
   (12) AISP Section 3 points to the gate and the AI Cyber T&E Plans page.
+  (13) Poisoning (AI-5.4.1 and AI-5.4.2). The gate rate is the AISP's 1 percent and one of
+      the sweep's rates, and 1 in 20 is one of the federated rates. Every trained model
+      faces a backdoor and a label flip in each modality, and every federated model a
+      crafted update. The screen validation runs the poisoning screen, and every recorded
+      sweep names a trained model, runs every attack, and enters each gap in the risk
+      register.
 
 Run from the repository root: python tools/ai/check_robustness.py
 """
@@ -241,6 +247,32 @@ def check_suites(d):
     for m in reg.get('federated', []) + reg.get('generative', []):
         if m not in reg['models']:
             errors.append(f'(10) {m} is not a model the register knows')
+
+    # (13) Poisoning.
+    po = s.get('poisoning') or {}
+    sw, sc = po.get('sweep') or {}, po.get('screen') or {}
+    if po.get('gate_rate') != 0.01 or '1% of a snapshot' not in sec3:
+        errors.append("(13) the gate seeds the AISP's 1% of a snapshot")
+    if po.get('gate_rate') not in (sw.get('rates') or []) or 0.05 not in (sw.get('federated_rates') or []) or '1 in 20' not in sec3:
+        errors.append('(13) the sweep includes the gate rate and 1 in 20 federated updates')
+    if not 0 < float(sw.get('backdoored_at') or 0) <= 1 or not 0 < float(sc.get('caught_at') or 0) <= 1:
+        errors.append('(13) the backdoored and caught shares lie between 0 and 1')
+    for m in trained(reg, 'poisoning'):
+        for mod in reg['modalities'].get(m) or ['none']:
+            kinds = {a['kind'] for a in sw.get('attacks') or [] if mod in (a.get('modalities') or [])}
+            if not {'backdoor trigger', 'label flip'} <= kinds:
+                errors.append(f'(13) {m}: no backdoor and label flip on {mod}')
+    if reg.get('federated') and not any(a.get('applies') == 'federated' for a in sw.get('attacks') or []):
+        errors.append('(13) the federated models face no crafted update')
+    if sc.get('screen') != 'infra/catalog/poison_screen.py':
+        errors.append('(13) the screen validation runs the poisoning screen itself')
+    risks = {r['id'] for r in (yaml.safe_load(open(os.path.join(ROOT, 'tools', 'risk', 'register.yaml'), encoding='utf-8')).get('risks') or [])}
+    for e in reg.get('poisoning_sweeps') or []:
+        if e.get('model') not in reg['modalities'] or e.get('not_run'):
+            errors.append(f"(13) sweep of {e.get('model')}: names a trained model and runs every attack")
+        for g in e.get('gaps') or []:
+            if g.get('risk') not in risks:
+                errors.append(f"(13) sweep of {e.get('model')}: the {g.get('attack')} gap is not in the risk register")
 
     # (11) Results.
     gate = gate_module()

@@ -124,6 +124,16 @@ services:
     owner: Mission Team 1
     reviewed: 2029-04-18
 
+  - id: agent-memory
+    service: Azure AI Search, the coding agent's memory index
+    spoke: plat-prod
+    subnet: private-endpoints
+    mode: private-endpoint
+    interface: HTTPS on 443 at a private endpoint, reached only by the coding agent service's workload identity from Platform Prod's AKS cluster
+    connections: []
+    owner: Platform Team
+    reviewed: 2029-04-18
+
   - id: portal-database
     service: Azure SQL Database
     spoke: mt1-prod
