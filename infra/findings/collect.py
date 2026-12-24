@@ -12,6 +12,9 @@ platform runner. Each subcommand reads or writes one store:
                       findings-reader account, with ACCESS_TOKEN
   run MONTH OUT       the last successful findings run of a month, from its job's artifacts,
                       or none
+  sarif DIR           each application's latest IAST SARIF log from its default branch's
+                      iast-results jobs (AP-3.2.2), with GOVERNANCE_TOKEN, one file per
+                      project and job
   post EVENTS         each event to Splunk's HTTP Event Collector, with SPLUNK_HEC_TOKEN
   deliver DIR         each team's monthly cut as a confidential issue in that team's
                       findings project, with DRIFT_TICKET_TOKEN (api, Reporter), so only
@@ -139,6 +142,28 @@ def run(month, out):
     print(f'no findings run in {month}')
 
 
+def sarif(out):
+    """The latest gl-iast-report.sarif of each project's iast-results jobs on its default branch."""
+    api, token, n = os.environ['CI_API_V4_URL'], os.environ['GOVERNANCE_TOKEN'], 0
+    os.makedirs(out, exist_ok=True)
+    for page in range(1, 50):
+        projects = call(f'{api}/groups/{GROUP}/projects?include_subgroups=true&archived=false&per_page=100&page={page}', token, header='PRIVATE-TOKEN')
+        for p in projects:
+            seen = set()
+            jobs = call(f"{api}/projects/{p['id']}/jobs?scope[]=success&per_page=100", token, header='PRIVATE-TOKEN')
+            for j in jobs:
+                if not j['name'].startswith('iast-results') or j['name'] in seen or j.get('ref') != p.get('default_branch'):
+                    continue
+                seen.add(j['name'])
+                data = call(f"{api}/projects/{p['id']}/jobs/{j['id']}/artifacts/gl-iast-report.sarif", token, header='PRIVATE-TOKEN', raw=True)
+                name = re.sub(r'[^A-Za-z0-9._-]+', '~', p['path_with_namespace']) + '__' + re.sub(r'[^A-Za-z0-9._-]+', '-', j['name'])
+                open(os.path.join(out, f'{name}.sarif'), 'wb').write(data)
+                n += 1
+        if not projects:
+            break
+    print(f'{n} IAST logs read')
+
+
 def post(events):
     url, token, n = os.environ['SPLUNK_HEC_URL'], os.environ['SPLUNK_HEC_TOKEN'], 0
     lines = open(events, encoding='utf-8').read().splitlines()
@@ -167,7 +192,7 @@ def deliver(directory):
 
 if __name__ == '__main__':
     cmd, *args = sys.argv[1:] or ['']
-    fns = {'gitlab': gitlab, 'tickets': tickets, 'vex': vex, 'run': run, 'post': post, 'deliver': deliver}
+    fns = {'gitlab': gitlab, 'tickets': tickets, 'vex': vex, 'run': run, 'sarif': sarif, 'post': post, 'deliver': deliver}
     if cmd not in fns:
         sys.exit(__doc__)
     fns[cmd](*args)

@@ -163,3 +163,28 @@ use_cases:
     status: approved
     decision: AIRB-2027-004
     intake: ai-coding-agent
+    # Two security tasks of the same agent, through the same gateway principal, each not in
+    # use until the board decides the wider scope. AP-2.1.2 and AP-2.10.3, under GV-4.7.
+    assistants:
+      - in_use: false
+        name: Code security assistant
+        function: Candidate fixes for SonarQube for IDE findings in the developer's editor, under ASP Section 3
+        reads: [one SonarQube for IDE finding, the lines of the file around it]
+        produces: [a candidate patch confined to those lines, a reason that cites the finding's rule]
+        may_not: [write to the repository, commit or push, close or suppress a finding, approve a merge request, read a secret finding]
+        decisions: { owner: the developer, kept: [whether to apply the patch, every dismissal of the finding] }
+        citation: Every patch cites the rule of the finding it answers. infra/coding-agent/security_assist.py refuses a patch that cites no rule or edits outside the lines sent.
+        boundary: { model: foundation, accredited: 'Azure OpenAI in Azure Government at IL5, which may receive CUI', ccsd_rows: [9], never: [any IL6 data, a secret finding or the lines around it, credentials and key material] }
+        fallback: { procedure: The developer fixes the finding from SonarQube for IDE's own rule description, as before the assistant, exercise_due: 2030-03-31 }
+        sampling: { cadence: Periodic (Quarterly), team: Platform Team, sample: 50, miss_max_pct: 10, unsupported_max_pct: 5 }
+      - in_use: false
+        name: Adversarial analysis assistant
+        function: Preparatory adversarial analysis of a high-risk merge request, under ASP Section 4
+        reads: [the merge request's complete change set, the adversarial review criteria it matched]
+        produces: [numbered leads, AI-1 onward, each naming a changed line and the criterion it touches]
+        may_not: [write to the repository, comment on or approve the merge request, close or suppress a lead, record the review]
+        decisions: { owner: the adversarial reviewer, kept: [every finding the review records, the review's outcome] }
+        citation: Every lead cites a changed file and line. infra/coding-agent/adversarial_analysis.py drops a lead that cites no line in the change set.
+        boundary: { model: foundation, accredited: 'Azure OpenAI in Azure Government at IL5, which may receive CUI', ccsd_rows: [9], never: [any IL6 data, credentials and key material] }
+        fallback: { procedure: The reviewer works the change unaided under ASP Section 4, as every review ran before the assistant, exercise_due: 2030-03-31 }
+        sampling: { cadence: Periodic (Quarterly), team: Security Team, sample: 50, miss_max_pct: 10, unsupported_max_pct: 5 }

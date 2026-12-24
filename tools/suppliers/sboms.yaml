@@ -130,6 +130,14 @@ pending_records:
     status: gap
     finding: SCRM-25
     monitoring: The sensors stay passive with no outbound connection, each release is installed only after its hash matches Bastille's signed release notes, and the supply chain lead reviews each Bastille advisory by hand.
+  # AP-3.2.2 and AP-5.9.1. Asked under KC-10 at award. The agents and operator enter the
+  # inventory when they are fielded in Phase 4.
+  contrast:
+    supplier: contrast
+    contract: C19
+    product: Contrast TeamServer, its Java, Python, and Node.js agents, and the agent operator
+    status: requested
+    due: 2029-11-30
   blancco:
     supplier: blancco
     contract: C30

@@ -1,0 +1,68 @@
+# The runtime protection policy. AP-5.9.2, under ASP Section 6.
+#
+# This file is the policy the ASP's RASP table states, in the form render.py writes into
+# each production agent's configuration. Each detection class has one treatment:
+#   block     the agent refuses the request once the application is promoted to blocking
+#   monitor   the agent reports the attack and lets the request through
+#   off       the class is suppressed, which needs the Security Team's approval and a
+#             quarterly review
+# Every application starts in monitor mode, where each class only reports. It is promoted
+# to blocking after 30 days in monitor mode with no unexplained false positive, on the
+# Security Team's approval, and only the block classes then refuse requests. Every event,
+# blocked or not, reaches Splunk as a security event. The policy is the PMO ISSE's risk
+# decision, and a deviation for one application is recorded under deviations with its
+# reason and approval. check.py holds this file to the ASP and to the rendered agents.
+#
+# NOTIONAL: KESTREL is fictional.
+
+decided_by: Jordan Ellery, PMO ISSE
+approved: CCB-PENDING
+
+promotion:
+  monitor_days: 30
+  unexplained_false_positives: 0
+  approver: Security Team (ISSO)
+
+# The detection classes, each with the Contrast Protect rule IDs it covers. The rule IDs
+# marked confirm come from Contrast's rule list rather than the Java agent's configuration
+# template, and are checked against the agent version on a live system.
+classes:
+  - name: SQL and command injection
+    rules: [sql-injection, cmd-injection]
+    treatment: block
+  - name: Path traversal
+    rules: [path-traversal]
+    treatment: block
+  - name: Unsafe deserialization
+    rules: [untrusted-deserialization]
+    treatment: block
+    confirm: true
+  - name: Expression language injection
+    rules: [expression-language-injection]
+    treatment: block
+    confirm: true
+  - name: XML external entities
+    rules: [xxe]
+    treatment: block
+  - name: Cross-site scripting
+    rules: [reflected-xss]
+    treatment: monitor
+  - name: Method tampering
+    rules: [method-tampering]
+    treatment: monitor
+
+# Probing that matches no rule is reported by the agent as a probe and is never blocked.
+suppressed: []
+
+# Each application's mode. since is the date it entered the mode, and a promoted
+# application names the approval that moved it to blocking.
+applications:
+  analyst-portal: { mode: monitor, since: DATE-PENDING }
+  workbench: { mode: monitor, since: DATE-PENDING }
+  assistant: { mode: monitor, since: DATE-PENDING }
+  partner-api: { mode: monitor, since: DATE-PENDING }
+
+# Per-application deviations from the class treatments. Each is an exception in the
+# program's exception index (tools/exceptions/register.yaml), with an ID, its reason, the
+# Security Team's approval and date, an owner, and an end date within a year. None today.
+deviations: []

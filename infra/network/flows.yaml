@@ -30,6 +30,9 @@ ports:
   app: [tcp/8080]
   # Splunk's HTTP Event Collector, which the firewall carries as ssl on its own service.
   splunk-hec: [tcp/8088]
+  # The Contrast agents' reports to the TeamServer in security monitoring, F10. AP-3.2.2
+  # and AP-5.9.1, under infra/kubernetes/contrast/contrast.yaml.
+  contrast-agent: [tcp/8443]
   # The vulnerability scanners' protocols, F48. Windows management instrumentation answers
   # on the dynamic RPC range after the endpoint mapper on 135.
   ping: [icmp/*]
@@ -234,12 +237,14 @@ spokes:
           - { to: dc-mt1-data-lake, ports: [ssl] }
           - { to: dc-shared-reports, ports: [ssl] }
           - { to: ml-prod-ai-gateway, ports: [ssl] }
+          - { to: dc-security-monitoring, ports: [contrast-agent] }
       - name: llm-assistant
         serves: LLM analyst assistant
         ingress: [analyst-portal]
         egress:
           - { to: report-index, ports: [app] }
           - { to: ml-prod-ai-gateway, ports: [ssl] }
+          - { to: dc-security-monitoring, ports: [contrast-agent] }
       - name: report-index
         serves: Mission report index
         ingress: [llm-assistant]
@@ -268,12 +273,14 @@ spokes:
         egress:
           - { to: llm-assistant, ports: [app] }
           - { to: private-endpoints, ports: [ssl] }
+          - { to: dc-security-monitoring, ports: [contrast-agent] }
       - name: llm-assistant
         serves: LLM analyst assistant
         ingress: [analyst-portal]
         egress:
           - { to: ml-devtest-aks, ports: [ssl] }
           - { to: ml-devtest-private-endpoints, ports: [ssl] }
+          - { to: dc-security-monitoring, ports: [contrast-agent] }
 
   mt2-prod:
     team: Mission Team 2
@@ -291,12 +298,14 @@ spokes:
           - { to: dc-mt2-data-lake, ports: [ssl] }
           - { to: dc-shared-reports, ports: [ssl] }
           - { to: ml-prod-ai-gateway, ports: [ssl] }
+          - { to: dc-security-monitoring, ports: [contrast-agent] }
       - name: partner-api
         serves: Partner API
         ingress: [gateway]
         egress:
           - { to: dc-mt2-data-lake, ports: [ssl] }
           - { to: dc-shared-reports, ports: [ssl] }
+          - { to: dc-security-monitoring, ports: [contrast-agent] }
       - name: planning-agent
         serves: Mission-planning agent
         ingress: [gateway]
@@ -324,6 +333,7 @@ spokes:
           - { to: private-endpoints, ports: [ssl] }
           - { to: ml-devtest-aks, ports: [ssl] }
           - { to: ml-devtest-private-endpoints, ports: [ssl] }
+          - { to: dc-security-monitoring, ports: [contrast-agent] }
       - name: planning-agent
         serves: Mission-planning agent
         ingress: [gateway]

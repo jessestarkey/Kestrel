@@ -67,7 +67,7 @@ run "image_remotes_serve_only_their_namespaces" {
   command = plan
 
   assert {
-    condition     = artifactory_remote_docker_repository.upstream["dockerhub"].includes_pattern == "openpolicyagent/**,curlimages/**,atlassian/**,clamav/**,aquasec/**"
+    condition     = artifactory_remote_docker_repository.upstream["dockerhub"].includes_pattern == "openpolicyagent/**,curlimages/**,atlassian/**,clamav/**,aquasec/**,contrast/**"
     error_message = "Docker Hub supplies only the projects KESTREL names."
   }
   assert {

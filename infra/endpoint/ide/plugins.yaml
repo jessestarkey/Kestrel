@@ -50,6 +50,23 @@ plugins:
     secrets: false
     source: https://docs.sonarsource.com/sonarqube-for-vs-code/getting-started/requirements/
 
+# The code security assistant. AP-2.1.2, under ASP Section 3 and the AIUC-007 scope in the
+# AI/ML Governance Charter Section 7. The Platform Team builds the extension, which adds a
+# code action to each SonarQube for IDE finding and shows the coding agent's candidate fix
+# as a preview the developer applies or discards. It sends one finding and at most 40 lines
+# to the coding agent service, which reaches the model only through the AI gateway. The
+# service is reachable only from the developer VDI pool over F54, so on a laptop the
+# extension offers no fix. It never sends a secret finding, and it writes nothing itself.
+assistants:
+  - name: KESTREL Security Assist
+    extension: kestrel.security-assist
+    version: built in platform/vscode-security-assist, signed, and recorded at each rollout from the Artifactory mirror
+    sends_code_to: coding-agent
+    flow: F54
+    works_from: vdi-pool-developer
+    reads: SonarQube for IDE's diagnostics in the open file
+    service: infra/coding-agent/security_assist.py
+
 # The language extensions developers may also install, one per approved language. Each
 # edits and builds locally, and none is a security plugin. Every extension the settings
 # allow is a plugin above or one of these.

@@ -21,6 +21,8 @@ services:
   kestrel-syslog-tls: { protocol: tcp, port: "6514-6519" }
   kestrel-splunk-forwarding: { protocol: tcp, port: "9997" }
   kestrel-splunk-hec: { protocol: tcp, port: "8088" }
+  # The Contrast agents' reports to the TeamServer, which runs beside Splunk. AP-5.9.1.
+  kestrel-contrast-agent: { protocol: tcp, port: "8443" }
 
 zones:
   spokes: [dmz, vdi, plat-devtest, plat-prod, ml-devtest, ml-prod, mt1-devtest, mt1-prod, mt2-devtest, mt2-prod, recovery-keys]
@@ -762,7 +764,7 @@ rules:
     source: [any]
     destination: [dc-security-monitoring]
     applications: [ssl]
-    services: [kestrel-syslog-tls, kestrel-splunk-forwarding, kestrel-splunk-hec]
+    services: [kestrel-syslog-tls, kestrel-splunk-forwarding, kestrel-splunk-hec, kestrel-contrast-agent]
     action: allow
 
   # One data center heavy forwarder pulls the cloud's logs: the security workspace's

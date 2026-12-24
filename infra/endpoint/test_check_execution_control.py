@@ -30,7 +30,7 @@ CASES = {
     'the microphone left on in the VDI image': ('vdi', "Name = 'LetAppsAccessMicrophone'; Value = 2", "Name = 'LetAppsAccessMicrophone'; Value = 1", 'LetAppsAccessMicrophone: the VDI image'),
     'an Edge extension the baseline never approved': ('role', 'execution_control_edge_extensions: []', 'execution_control_edge_extensions: [abcdefghijklmnopabcdefghijklmnop]', 'exactly the approved Edge extensions'),
     'Edge extensions open in the VDI image': ('vdi', "ExtensionInstallBlocklist' -Name '1' -Value '*'", "ExtensionInstallBlocklist' -Name '1' -Value ''", 'block every extension'),
-    'a VS Code extension the IDE settings never approved': ('vdi', '"dbaeumer.vscode-eslint":true}', '"dbaeumer.vscode-eslint":true,"github.copilot":true}', 'VS Code extensions'),
+    'a VS Code extension the IDE settings never approved': ('vdi', '"kestrel.security-assist":true}', '"kestrel.security-assist":true,"github.copilot":true}', 'VS Code extensions'),
 }
 
 tmp = tempfile.mkdtemp()

@@ -101,6 +101,7 @@ identities:
     vault_grants:
       - { spoke: plat-devtest, kind: key, name: devtest-signing, role: Key Vault Crypto User }
       - { spoke: plat-prod, kind: secret, name: gitlab-guard-token, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: contrast-stage-token, role: Key Vault Secrets User }
     azure_roles: [{ spoke: mt1-devtest, role: Contributor }]
   - name: runner-mt2
     spoke: plat-prod
@@ -113,6 +114,7 @@ identities:
     vault_grants:
       - { spoke: plat-devtest, kind: key, name: devtest-signing, role: Key Vault Crypto User }
       - { spoke: plat-prod, kind: secret, name: gitlab-guard-token, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: contrast-stage-token, role: Key Vault Secrets User }
     azure_roles: [{ spoke: mt2-devtest, role: Contributor }]
   - name: runner-release
     spoke: plat-prod
@@ -125,6 +127,7 @@ identities:
     vault_grants:
       - { spoke: plat-prod, kind: key, name: release-signing, role: Key Vault Crypto User }
       - { spoke: plat-prod, kind: secret, name: jira-assets-release, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: contrast-audit-token, role: Key Vault Secrets User }
       - { spoke: plat-prod, kind: secret, name: net-state-panorama, role: Key Vault Secrets User }
       - { spoke: plat-prod, kind: secret, name: net-state-aci, role: Key Vault Secrets User }
       - { spoke: plat-prod, kind: secret, name: panorama-drift-api-key, role: Key Vault Secrets User }

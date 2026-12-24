@@ -71,7 +71,7 @@ foreach ($p in @(
 New-Item -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\ExtensionInstallBlocklist' -Force | Out-Null
 Set-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\ExtensionInstallBlocklist' -Name '1' -Value '*' -Type String
 New-Item -Path 'HKLM:\SOFTWARE\Policies\Microsoft\VSCode' -Force | Out-Null
-Set-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\VSCode' -Name 'AllowedExtensions' -Value '{"SonarSource.sonarlint-vscode":true,"redhat.java":true,"golang.go":true,"ms-python.python":true,"rust-lang.rust-analyzer":true,"ms-vscode.cpptools":true,"dbaeumer.vscode-eslint":true}' -Type String
+Set-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\VSCode' -Name 'AllowedExtensions' -Value '{"SonarSource.sonarlint-vscode":true,"redhat.java":true,"golang.go":true,"ms-python.python":true,"rust-lang.rust-analyzer":true,"ms-vscode.cpptools":true,"dbaeumer.vscode-eslint":true,"kestrel.security-assist":true}' -Type String
 Set-Service -Name bthserv -StartupType Disabled -ErrorAction SilentlyContinue
 
 New-Item -Path 'HKLM:\SOFTWARE\KESTREL' -Force | Out-Null

@@ -72,6 +72,14 @@ registers:
     file: infra/policy/hardening/waivers.yaml
     path: waivers
     fields: { id: id, reason: justification, compensating: compensating_control, approver: decision, approved: approved, ends: expires, owner: owner }
+  # AP-5.9.2. A per-application departure from the RASP policy's class treatments.
+  - id: rasp-deviations
+    title: Runtime protection policy deviations
+    outcome: AP-5.9
+    file: infra/kubernetes/contrast/protect-policy.yaml
+    path: deviations
+    owner: Owning team of the application
+    fields: { id: id, reason: reason, approver: approval, approved: approved, ends: expires, owner: owner }
   - id: container-vulnerabilities
     title: Accepted container image vulnerabilities
     outcome: AP-2.5

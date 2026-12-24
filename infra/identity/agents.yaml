@@ -56,13 +56,15 @@ agents:
     use_case: AIUC-007
     application: coding-agent
     owner: Platform Team
-    purpose: Proposes code changes as merge requests in a developer's own repositories, for that developer's team to review
+    purpose: Proposes code changes as merge requests in a developer's own repositories, for that developer's team to review, and drafts candidate fixes and adversarial review leads that a person accepts or discards
     model: foundation
     identity: { workload: coding-agent, gateway_principal: coding-agent, delegation_name: coding-agent, gitlab_account: kestrel-coding-agent }
     acts_for: person
     requesters: [developer]
     providers: [openhands-actions]
-    tasks: [propose-change]
+    # suggest-fix (AP-2.1.2) and analyze-change (AP-2.10.3) are single gateway completions
+    # with no sandbox session and no tool call, under the use case's assistant scopes.
+    tasks: [propose-change, suggest-fix, analyze-change]
     tools: [run, read, write, edit, load_instructions, delegate, finish, message, think]
     data:
       - The developer's checkout of one repository the developer may write, in the session sandbox

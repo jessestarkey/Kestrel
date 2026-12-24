@@ -65,10 +65,10 @@ products:
     displayed_at: The summary's first line on the finding
   - principal: coding-agent
     use_case: AIUC-007
-    product: Merge requests and commits the coding agent drafts
+    product: Merge requests and commits the coding agent drafts, and the candidate fixes a developer applies from its code security assistant
     role: drafted
     carried_by: coding-agent
-    displayed_at: An AI-Assisted-By trailer on each commit, and a label on the merge request
+    displayed_at: An AI-Assisted-By trailer on each commit, which the Security Assist extension also adds to the commit message when a developer applies a candidate fix, and a label on the merge request
   - principal: analyst-portal
     use_case: AIUC-002
     product: Detections shown to analysts and released to partners

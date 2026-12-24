@@ -8,7 +8,9 @@ notes from GitLab and fails unless both of these hold:
       sit in the authoring team
   (2) that reviewer left a review note in the record's format, naming every matched
       criterion, at least one attempt for each, settling each attempt as sound or as a
-      finding, and settling each finding as fixed here or as a ticket
+      finding, and settling each finding as fixed here or as a ticket. When the note
+      says the reviewer read the AI adversarial analysis (AP-2.10.3), each criterion also
+      needs an attempt the reviewer made independently, one that cites no AI lead
 GitLab's approval policy already refuses an approval from anyone who committed to the
 change, and merge_separation.py checks the same person by person before release.
 
@@ -23,6 +25,7 @@ import yaml
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 FINDING_ID = re.compile(r'ARF-\d{4}-\d{3,}')
+AI_LEAD = re.compile(r'\bAI-\d+\b')
 TICKET = re.compile(r'\bticket\s+[A-Z][A-Z0-9]+-\d+\b')
 
 
@@ -61,11 +64,14 @@ def parse_note(body, cfg):
     rec = cfg['record']
     if not body.lstrip().startswith(rec['heading']):
         return None
-    criteria, attempts, findings, section = [], [], {}, None
+    criteria, attempts, findings, section, ai = [], [], {}, None, None
     for raw in body.splitlines()[1:]:
         line = raw.strip()
         if line.startswith('Criteria:'):
             criteria = re.findall(r'AR-\d+', line)
+            section = None
+        elif line.startswith('AI analysis:'):
+            ai = line.split(':', 1)[1].strip()
             section = None
         elif line.startswith('Attempted:'):
             section = 'attempted'
@@ -79,7 +85,7 @@ def parse_note(body, cfg):
             m = re.match(r'- (ARF-\d{4}-\d{3,}): (\w+), (.+)$', line)
             if m:
                 findings[m.group(1)] = {'severity': m.group(2), 'settled': m.group(3)}
-    return {'criteria': criteria, 'attempts': attempts, 'findings': findings}
+    return {'criteria': criteria, 'attempts': attempts, 'findings': findings, 'ai': ai}
 
 
 def record_errors(rec, matched, cfg):
@@ -93,6 +99,13 @@ def record_errors(rec, matched, cfg):
     for cid in matched:
         if not any(a.get('criterion') == cid for a in rec['attempts']):
             errs.append(f'the review note records no attempt against {cid}')
+    # AP-2.10.3. A review made entirely of the agent's leads was not performed.
+    if rec.get('ai') not in (None, *cfg['record']['ai_analysis']):
+        errs.append(f"the AI analysis line must say {' or '.join(cfg['record']['ai_analysis'])}, not {rec['ai']}")
+    if rec.get('ai') == 'read':
+        for cid in matched:
+            if not any(a.get('criterion') == cid and not AI_LEAD.search(a.get('what', '')) for a in rec['attempts']):
+                errs.append(f'the review note records no independent attempt against {cid}, only AI leads')
     for a in rec['attempts']:
         if a.get('finding') and a['finding'] not in rec['findings']:
             errs.append(f"finding {a['finding']} is not settled under Findings")

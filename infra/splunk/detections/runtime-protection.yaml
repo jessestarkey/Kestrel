@@ -1,0 +1,61 @@
+# Runtime application self-protection. AP-5.9.1 and AP-5.9.2, under ASP Section 6 and
+# infra/kubernetes/contrast/.
+#
+# Each production Contrast agent writes its security events to the container's output in
+# CEF, and Container Insights already brings that output to the k8s index through the
+# container_logs input, so no new source is added. The CEF fields named here (the rule in
+# pri, the result in outcome) are confirmed against the first records. The daily
+# rasp-coverage job's failures arrive with the other runtime audit jobs.
+detections:
+  # AP-5.9.2. In monitor mode an attack that reached its sink is reported, not stopped, so
+  # each one is investigated as a possible compromise.
+  - name: RASP saw an attack reach the code in production
+    description: A Contrast Protect agent reported an attack that reached its sink, because the application is in monitor mode or the rule only monitors. The Security Team investigates it as a possible compromise under the IRP, and the PMO ISSE weighs whether the rule should move to blocking under ASP Section 6.
+    search: >-
+      index=k8s sourcetype="mscs:kql" LogMessage="CEF:0|Contrast Security|*"
+      | rex field=LogMessage "pri=(?<rule>\S+)" | rex field=LogMessage "outcome=(?<outcome>\S+)" | rex field=LogMessage "src=(?<src>\S+)"
+      | where outcome="EXPLOITED"
+      | stats count AS attacks values(rule) AS rules values(src) AS sources BY PodNamespace
+    severity: high
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [PodNamespace]
+    drilldown:
+      name: The namespace's Contrast events
+      search: index=k8s sourcetype="mscs:kql" PodNamespace="$PodNamespace$" LogMessage="CEF:0|Contrast Security|*" earliest=-24h
+
+  # AP-5.9.2. A blocked attack did no harm, but a burst of blocks from one source is an
+  # attacker probing, and a block on ordinary traffic is a false positive to tune.
+  - name: RASP blocked attacks in production
+    description: Contrast Protect agents blocked ten or more requests from one source in an hour. The Security Team checks whether the source is an attacker, which goes to the IRP, or legitimate traffic the rule misreads, which is a false positive the policy records before the application stays in blocking.
+    search: >-
+      index=k8s sourcetype="mscs:kql" LogMessage="CEF:0|Contrast Security|*"
+      | rex field=LogMessage "pri=(?<rule>\S+)" | rex field=LogMessage "outcome=(?<outcome>\S+)" | rex field=LogMessage "src=(?<src>\S+)"
+      | where outcome IN ("BLOCKED", "BLOCKED_AT_PERIMETER")
+      | stats count AS blocked values(rule) AS rules values(PodNamespace) AS namespaces BY src
+      | where blocked >= 10
+    severity: medium
+    security_domain: threat
+    schedule: "5 * * * *"
+    earliest: -60m
+    suppress_fields: [src]
+    drilldown:
+      name: The source's blocked requests
+      search: index=k8s sourcetype="mscs:kql" LogMessage="CEF:0|Contrast Security|*" LogMessage="*src=$src$*" earliest=-24h
+
+  # AP-5.9.1. An instance running without its agent is a coverage gap, never a tolerated
+  # exception, and a missed run means nothing is checking.
+  - name: Production instance running without its RASP agent
+    description: The daily RASP coverage report found a production pod of an internet-reachable application that the Contrast operator did not inject, or whose agent has not reported to the TeamServer within the hour. The job's rasp-coverage.jsonl names the pod. The owning team restarts or redeploys it so the operator injects the agent, and the Platform Team fixes the operator or the TeamServer when the cause is theirs.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="rasp-coverage*" build_status=failed
+      | stats latest(build_status_changed_at) AS failed_at values(build_name) AS clusters BY project_name pipeline_id
+    severity: high
+    security_domain: endpoint
+    schedule: "40 7 * * *"
+    earliest: -24h
+    suppress_fields: [project_name, pipeline_id]
+    drilldown:
+      name: The RASP coverage report's runs over the last week
+      search: index=app sourcetype="gitlab:job" build_name="rasp-coverage*" earliest=-7d

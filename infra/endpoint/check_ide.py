@@ -14,6 +14,9 @@ The rules, from ASP Section 3:
   (5) Triage records a disposition and a reason for every dismissal, and a rule many
       developers dismiss goes to the SAST baseline review.
   (6) ASP Section 3 names the register, the settings, and the dismissal record.
+  (7) AP-2.1.2. An assistant extension sends code only to the coding agent service, over a
+      flow the network rulebase allows from the developer VDI pool to Platform Prod, and
+      names the service module, which calls the model only through the AI gateway.
 
 Run from the repository root: python infra/endpoint/check_ide.py [plugins.yaml] [vscode-settings.json] [asp]
 """
@@ -63,7 +66,8 @@ for key, want in WANT.items():
 if settings.get('sonarlint.connectedMode.project') or settings.get('sonarlint.connectedMode.servers'):
     errors.append('settings: bind no connected-mode project or server')
 allowed = settings.get('extensions.allowed') or {}
-expect = {p['extension'] for p in plugins} | set((reg.get('language_support') or {}).values())
+assistants = reg.get('assistants') or []
+expect = {p['extension'] for p in plugins} | set((reg.get('language_support') or {}).values()) | {a['extension'] for a in assistants}
 if set(allowed) != expect or not all(v is True for v in allowed.values()):
     errors.append(f'settings: extensions.allowed must allow exactly {sorted(expect)}, not {sorted(allowed)}')
 if any('.' not in k or '*' in k for k in allowed):
@@ -94,6 +98,19 @@ for what, needle in {'the plugin register': 'infra/endpoint/ide/plugins.yaml', '
                      'the dismissal record': str(tri.get('record'))}.items():
     if needle not in asp:
         errors.append(f'ASP: does not name {what}')
+
+# (7) Assistants.
+rulebase = yaml.safe_load(open(os.path.join(ROOT, 'infra', 'network', 'rulebase.yaml'), encoding='utf-8'))
+for a in assistants:
+    ok_flow = any(a.get('flow') in (r.get('flows') or []) and r.get('action') == 'allow' and a.get('works_from') in (r.get('source') or [])
+                  and 'plat-prod' in (r.get('to') or []) for r in rulebase.get('rules') or [])
+    if a.get('sends_code_to') != 'coding-agent' or not ok_flow:
+        errors.append(f"{a.get('name')}: sends code only to the coding agent service, over an allowed flow from its VDI pool")
+    svc = os.path.join(ROOT, str(a.get('service')))
+    if not os.path.exists(svc) or 'import completion' not in open(svc, encoding='utf-8').read():
+        errors.append(f"{a.get('name')}: names a service module that calls the model through the AI gateway")
+    if not re.fullmatch(r'[A-Za-z0-9-]+\.[A-Za-z0-9-]+', str(a.get('extension'))):
+        errors.append(f"{a.get('name')}: needs its full extension ID")
 
 if errors:
     print('\n'.join(errors))

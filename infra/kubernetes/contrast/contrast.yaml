@@ -1,0 +1,128 @@
+# Contrast instrumentation for interactive testing and runtime protection. AP-3.2.2,
+# AP-5.9.1, and AP-5.9.2, under ASP Sections 5 and 6.
+#
+# One Contrast agent does both jobs, set apart by where it runs. In each stage namespace
+# the agent runs Contrast Assess, so the DAST and API security scans are observed from
+# inside the process (AP-3.2.2). In each production namespace of an internet-reachable
+# application it runs Contrast Protect, which refuses or reports attacks as they reach the
+# code (AP-5.9.1). The Contrast Agent Operator injects the agent when a pod starts, so no
+# release image ever carries it, and the image Certification to Field signed is the image
+# that runs. render.py writes each cluster's operator resources from this file, and
+# check.py holds it to the DAST and API test targets, the edge applications, the RASP
+# policy, and the flow map.
+#
+# NOTIONAL: KESTREL is fictional. The server address, versions, and runtimes are planning
+# values, and the operator's injected container names are confirmed on a live system.
+
+# The TeamServer, Contrast's on-premises server, which every agent reports to. It runs in
+# the data center's security monitoring segment beside Splunk, under contract C19, and the
+# rule base admits agents to it on F10 only. No agent reaches Contrast's cloud.
+server:
+  url: https://contrast.dc.kestrel.mil/Contrast
+  segment: dc-security-monitoring
+  port: tcp/8443
+  flow: F10
+  contract: C19
+  # Each agent connection reads its keys from a Kubernetes Secret that the spoke's Key
+  # Vault syncs through the Secrets Store CSI driver, never from this repository.
+  credentials:
+    secret: contrast-agent-connection
+    synced_from: kv-kestrel-{cluster}
+    keys: [apiKey, serviceKey, userName]
+
+# The operator, installed once per cluster by the Platform Team's cluster pipeline from
+# Contrast's published manifest at a pinned release. Its image and the agent images come
+# through Artifactory's Docker Hub remote, which serves only the namespaces it lists. Its
+# namespace is a platform namespace in the deployment inventory.
+operator:
+  namespace: contrast-agent-operator
+  release: pinned at each rollout, recorded in the CMP's component baseline
+  agent_registry: artifactory.kestrel.mil/dockerhub/contrast
+  api_version: agents.contrastsecurity.com/v1beta1
+
+# The agent version each injector pins, mirrored into Artifactory. A new version is a
+# change under the CMP, tested in stage before production takes it.
+versions:
+  python: 8.6.0
+  java: 6.12.0
+  nodejs: 5.24.0
+
+# AP-5.9.1. Coverage, which coverage.py checks each day on the runtime audit's export. A
+# running production pod is covered only when it carries the operator's injection
+# annotation and the TeamServer heard from its namespace's agent within the window. The
+# annotation name is confirmed against the operator release on a live system.
+coverage:
+  injection_annotation: agents.contrastsecurity.com/is-injected
+  reporting_window_minutes: 60
+  script: infra/kubernetes/contrast/coverage.py
+
+# The runtimes the operator injects into, from Contrast's agent operator supported
+# technologies page, and the rule for the approved languages it does not. A runtime the
+# operator cannot reach is recorded as a gap on the application, never silently skipped.
+runtimes:
+  injected: { Python: python, Java: java, TypeScript: nodejs }
+  not_injected:
+    Go: Contrast's Go agent is compiled in with contrast-go, so a Go service needs a separate instrumented test build for Assess, and a Protect build becomes its release artifact. Each Go service decides through the CMP before it is fielded.
+    Rust: No Contrast agent supports Rust, so a Rust service has no interactive testing or runtime protection and relies on SAST, fuzzing, DAST, and the WAF.
+    C: No Contrast agent supports C, which the coding standard allows only where a vendor SDK requires it.
+    C++: No Contrast agent supports C++, for the same reason as C.
+  browser: Client-side TypeScript runs in the user's browser, where no agent can observe it, so SI-7(17) is partial there.
+
+# Agent settings by environment. A stage agent assesses and never protects, and a
+# production agent protects and never assesses, so interactive testing stays out of
+# production and the release artifact.
+environments:
+  stage:
+    server_environment: QA
+    assess: true
+    protect: false
+  prod:
+    server_environment: PRODUCTION
+    assess: false
+    protect: true
+    # Security events are written to the container's output in Contrast's CEF format,
+    # which Container Insights already sends to the k8s index (the clusters source).
+    security_log: /dev/stdout
+    # AP-5.9.1. When the agent cannot load or cannot reach the TeamServer, the
+    # application keeps serving without protection rather than refusing traffic. The WAF
+    # and API Management stay in front of it, and the silent-agent detection reports the
+    # gap within the hour.
+    failure_mode: open
+
+# The applications. Each stage entry is an IAST target for its DAST or API security test
+# target, and each prod entry a RASP target for an internet-reachable application.
+applications:
+  - application: analyst-portal
+    team: Mission Team 1
+    runtime: Python
+    stage: { cluster: mt1-devtest, namespace: analyst-portal, tested_by: dast }
+    prod: { cluster: mt1-prod, namespace: analyst-portal }
+  - application: workbench
+    team: Mission Team 2
+    runtime: Python
+    stage: { cluster: mt2-devtest, namespace: signals-workbench, tested_by: dast }
+    prod: { cluster: mt2-prod, namespace: signals-workbench }
+  - application: assistant
+    team: Mission Team 1
+    runtime: Python
+    stage: { cluster: mt1-devtest, namespace: llm-assistant, tested_by: dast }
+    prod: { cluster: mt1-prod, namespace: llm-assistant }
+  - application: partner-api
+    team: Mission Team 2
+    runtime: Java
+    # The partner API's stage instance answers the API security tests, but the approved
+    # flow map holds no partner-api namespace in mt2-devtest, so its agent waits for one.
+    stage: { cluster: mt2-devtest, namespace: partner-api, tested_by: api-security, pending: "MT2-1312, add the partner API's stage namespace to the flow map, so its stage agent can be rendered" }
+    prod: { cluster: mt2-prod, namespace: partner-api }
+
+# The API security test targets each instrumented application answers, by API.
+api_tests:
+  analyst-assistant-questions: assistant
+  partner-products: partner-api
+
+# DAST targets (by application) and API security test targets (by API) with no agent,
+# each with its reason. Every other target has an application above.
+not_instrumented:
+  service-desk: Atlassian's Jira, a vendor product KESTREL does not build, so its findings come from DAST and the supplier
+  planning-agent-drafts: The mission-planning agent is reached only from the planning console and is not internet-reachable. API security testing covers it, and an agent is added if Mission Team 2 asks for one through the CMP
+  cloud-detection-inference: The detection model server in ML Dev/Test runs the vendor's serving runtime rather than first-party web code, so there is no application code for an agent to observe

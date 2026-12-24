@@ -35,7 +35,7 @@ resolved, and that comparison is what the dashboard trends.
 
 Usage:
   python3.12 aggregate.py --gitlab NODES.json --tickets TICKETS.json --vex DIR [--kev KEV.json]
-                          [--assets ROWS.json] [--previous PREVIOUS.json] [--on DATE]
+                          [--assets ROWS.json] [--previous PREVIOUS.json] [--on DATE] [--sarif DIR]
                           --out RUN.json [--events EVENTS.jsonl]
 ROWS.json is the Assets export's inventory rows, for the criticality and exposure of a
 host a ticket names.
@@ -56,7 +56,8 @@ import vpmp_clock  # noqa: E402
 # GitLab's report types, named as release_gate_inputs.py names them.
 TYPES = {'SAST': 'sast', 'DEPENDENCY_SCANNING': 'dependency', 'CONTAINER_SCANNING': 'container', 'DAST': 'dast',
          'API_FUZZING': 'api_fuzzing', 'SECRET_DETECTION': 'secrets', 'CLUSTER_IMAGE_SCANNING': 'container'}
-REACHABLE = {'dast', 'api_fuzzing', 'api_tests'}
+# Contrast's interactive findings were reached by a scan from outside the process (AP-3.2.2).
+REACHABLE = {'dast', 'api_fuzzing', 'api_tests', 'contrast'}
 UNDERLYING = {'dependency', 'container', 'dependency-track', 'acas'}
 CVE = re.compile(r'\bCVE-\d{4}-\d{4,}\b')
 TIER_LABEL = re.compile(r'^vpmp-(3-day-triage|3-day|14-day|60-day|next-upgrade|untiered)$')
@@ -322,12 +323,15 @@ def main(argv=None):
     ap.add_argument('--on', default=dt.date.today().isoformat())
     ap.add_argument('--out', required=True)
     ap.add_argument('--events', default=None)
+    ap.add_argument('--sarif', default=None)
     a = ap.parse_args(argv)
     load = lambda p: json.load(open(p, encoding='utf-8'))
     kev = {v['cveID'] for v in load(a.kev)['vulnerabilities']} if a.kev else set()
     previous = load(a.previous)['findings'] if a.previous and os.path.exists(a.previous) else []
     vex = sorted(glob.glob(os.path.join(a.vex, '*.json'))) if a.vex else []
-    result = run(load(a.gitlab), load(a.tickets), vex, kev, previous, a.on, asset_rows=load(a.assets) if a.assets else ())
+    # collect.py names each SARIF file for its project path, with ~ for each slash.
+    docs = [(os.path.basename(p).split('__')[0].replace('~', '/'), load(p)) for p in sorted(glob.glob(os.path.join(a.sarif, '*.sarif')))] if a.sarif else ()
+    result = run(load(a.gitlab), load(a.tickets), vex, kev, previous, a.on, sarif_docs=docs, asset_rows=load(a.assets) if a.assets else ())
     json.dump(json.loads(json.dumps(result, default=str)), open(a.out, 'w', encoding='utf-8'), indent=1)
     if a.events:
         with open(a.events, 'w', encoding='utf-8') as f:

@@ -30,7 +30,7 @@ CERT = '$SPLUNK_HOME/etc/auth/kestrel/server.pem'
 # test, AI-4.10.2, and the gate threshold report, AI-4.17.1. The retraining pipeline adds its
 # monthly scan, patch escalation, and integrity check, AI-7.1 and AI-9.3, and the runtime
 # audit adds the model source report, AI-9.6.
-KEPT_JOBS = ['pipeline-integrity', 'training-drift', 'branch-protection-scan', 'ci-variable-audit', 'merge-separation', 'malware-quarantine', r'verify-bundle-[a-z0-9-]+', r'network-drift[^"]*', r'(?:registry-source|deployment-inventory|runtime-secrets|lineage-report)[^"]*', 'registry-hygiene', 'stig-tracking', 'secret-exposure-sweep', 'container-hardening-scan', 'submit', r'[a-z0-9-]*(?:intake|promote)', 'poison-screen', 'training-privacy', 'training-snapshot', 'hyperparameter-diff', 'training-authz', 'gate-threshold-change', 'retraining-scan', 'retraining-patch', 'retraining-integrity', r'model-source[^"]*', 'input-drift', 'canary', 'model-registry-hygiene', 'output-drift']
+KEPT_JOBS = ['pipeline-integrity', 'training-drift', 'branch-protection-scan', 'ci-variable-audit', 'merge-separation', 'malware-quarantine', r'verify-bundle-[a-z0-9-]+', r'network-drift[^"]*', r'(?:registry-source|deployment-inventory|runtime-secrets|lineage-report|rasp-coverage)[^"]*', 'registry-hygiene', 'stig-tracking', 'secret-exposure-sweep', 'container-hardening-scan', 'submit', r'[a-z0-9-]*(?:intake|promote)', 'poison-screen', 'training-privacy', 'training-snapshot', 'hyperparameter-diff', 'training-authz', 'gate-threshold-change', 'retraining-scan', 'retraining-patch', 'retraining-integrity', r'model-source[^"]*', 'input-drift', 'canary', 'model-registry-hygiene', 'output-drift']
 GUARD_JOB_REGEX = r'"build_name"\s*:\s*"(?:' + '|'.join(KEPT_JOBS) + ')"'
 
 

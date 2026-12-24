@@ -111,7 +111,7 @@ A clause marked for flow-down goes into every subcontract that touches KESTREL c
 | C16 | NetApp | base, hardware, software |  | Not yet | Before award |  |  |  |
 | C17 | Acalvio | base, software |  | Not yet | Before award |  |  |  |
 | C18 | AttackIQ | base, software |  | Not yet | Before award |  |  |  |
-| C19 | Contrast Security | base, software |  | Not yet | Before award |  |  |  |
+| C19 | Contrast Security | base, software |  | DATE-PENDING | DATE-PENDING |  | DATE-PENDING, met | 2030-05-10 |
 | C20 | Microchip Technology | base, hardware |  | 2027-06-21 | 2027-06-21 |  | 2029-05-10, met | 2030-05-10 |
 | C21 | Red Hat | base, software |  | 2027-04-12 | 2027-04-12 |  | 2029-05-10, met | 2030-05-10 |
 | C22 | Pomerium | base, software |  | 2027-09-20 | 2027-09-20 |  | 2029-05-10, met | 2030-05-10 |

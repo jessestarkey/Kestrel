@@ -81,18 +81,18 @@ def assistants(uc, samples):
     """Each security assistant's last sample, or that it is not yet in use."""
     out = []
     for u in uc:
-        a = u.get('assistant')
-        if not a:
-            continue
-        mine = sorted((s for s in samples if s.get('use_case') == u['id'] and not s.get('not_in_use')), key=lambda s: str(s.get('drawn')))
-        if not mine:
-            out.append(f"{u['id']} not yet sampled" + ('' if a.get('in_use') else ', not yet in use'))
-            continue
-        items = mine[-1].get('items') or []
-        n = len(items) or 1
-        miss = 100 * sum(bool(i.get('missed')) for i in items) / n
-        unsup = 100 * sum(bool(i.get('unsupported')) for i in items) / n
-        out.append(f"{u['id']} in {mine[-1]['quarter']}: {miss:.0f} percent missed, {unsup:.0f} percent unsupported")
+        for a in ([u['assistant']] if u.get('assistant') else []) + list(u.get('assistants') or []):
+            label = f"{u['id']} {a['name']}" if u.get('assistants') and a.get('name') else u['id']
+            mine = sorted((s for s in samples if s.get('use_case') == u['id'] and s.get('scope', a.get('name')) == a.get('name') and not s.get('not_in_use')),
+                          key=lambda s: str(s.get('drawn')))
+            if not mine:
+                out.append(f"{label} not yet sampled" + ('' if a.get('in_use') else ', not yet in use'))
+                continue
+            items = mine[-1].get('items') or []
+            n = len(items) or 1
+            miss = 100 * sum(bool(i.get('missed')) for i in items) / n
+            unsup = 100 * sum(bool(i.get('unsupported')) for i in items) / n
+            out.append(f"{label} in {mine[-1]['quarter']}: {miss:.0f} percent missed, {unsup:.0f} percent unsupported")
     return '. '.join(out) or 'No security assistant is in use'
 
 
