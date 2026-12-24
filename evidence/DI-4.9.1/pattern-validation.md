@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Exercise | Validation of the compensating control pattern in `infra/vpmp/unpatchable.yaml` |
-| Window | DATE-PENDING, the bench's maintenance window |
+| Window | 2029-05-15, the bench's maintenance window |
 | Device | spare-gcs-01, standing in for an unpatchable asset |
 | Firewall | bench-gsfw-01, with conduits C4 and C6 enabled on its bench copy only |
 | Run by | Fleet Operations, with the Security Team |

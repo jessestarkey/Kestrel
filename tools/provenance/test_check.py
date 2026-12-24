@@ -31,8 +31,10 @@ CASES = {
     'an inspection missing an indicator': ('{id: INSP-2028-004, class: time-servers, event: baseline,', '{id: INSP-2028-004, class: time-servers, event: baseline, indicators: [packaging, serial],'),
     'a quarantine not reported': ('{id: INSP-2028-007, class: rf-sensors, event: baseline, by: Platform Team, date: 2028-05-12, result: pass}',
                                   '{id: INSP-2028-007, class: rf-sensors, event: baseline, by: Platform Team, date: 2028-05-12, result: quarantined, reported: [GIDEP]}'),
-    'a class in service with no inspection': ('  - {id: INSP-2028-001, class: hsm, event: baseline, by: Platform Team, date: 2028-05-12, result: pass}\n', ''),
-    'a rescan past its cadence': ('  cadence_days: 365\n  order:', '  cadence_days: 30\n  order:'),
+    'a class in service with no inspection': ('  - {id: INSP-2028-008, class: security-keys, event: baseline, by: Platform Team, date: 2028-05-12, result: pass}\n'
+                                              '  # The first yearly rescan (evidence/GV-3.4.3/2029.md), held site by site in the rescan order.\n'
+                                              '  - {id: INSP-2029-001, class: security-keys, event: rescan, by: Platform Team, date: 2029-05-02, result: pass}\n', ''),
+    'a rescan past its cadence': ('  cadence_days: 365\n  order:', '  cadence_days: 1\n  order:'),
     'a rescan with no site order': ('  order: [Each operating site, The alternate site, The data center]\n', ''),
     'a class with no disposal technique': ('    fabric: { decommissioning: datacenter-server,', '    fabric-old: { decommissioning: datacenter-server,'),
     'a disposal naming no decommissioning entry': ('    hsm: { decommissioning: hsm,', '    hsm: { decommissioning: hsm-retired,'),

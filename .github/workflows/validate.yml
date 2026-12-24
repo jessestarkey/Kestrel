@@ -326,6 +326,8 @@ jobs:
           python3 tools/vpmp/test_check.py
           python3 infra/vpmp/check_fleet.py
           python3 infra/vpmp/test_check_fleet.py
+          python3 infra/vpmp/check_unpatchable.py
+          python3 infra/vpmp/test_check_unpatchable.py
       - name: Check the appointment register against the charter
         run: |
           python3 tools/appointments/check.py
@@ -358,6 +360,8 @@ jobs:
           python3 tools/ai/test_check_aisp.py
           python3 tools/ai/check_kill_switch.py
           python3 tools/ai/test_kill_switch.py
+          python3 tools/ai/check_disposal.py
+          python3 tools/ai/test_check_disposal.py
           python3 tools/ai/test_suspend.py
           python3 tools/ai/check_abuse_cases.py
           python3 tools/ai/test_check_abuse_cases.py
@@ -421,6 +425,8 @@ jobs:
           python3 tools/privacy/plans.py --check
           python3 tools/privacy/training.py check
           python3 tools/privacy/test_training.py
+          python3 tools/privacy/inference.py check
+          python3 tools/privacy/test_inference.py
       - name: Check the IDE security plugins and dismissals
         run: |
           python3 infra/endpoint/check_ide.py
@@ -538,6 +544,15 @@ jobs:
           python3 infra/identity/check_secret_dispositions.py
           python3 infra/identity/test_check_secret_dispositions.py
           python3 infra/identity/test_runtime_secrets.py
+      - name: Check the AI agent identities
+        run: |
+          python3 infra/identity/check_agents.py
+          python3 infra/identity/test_check_agents.py
+      - name: Check fleet maintenance windows
+        run: |
+          python3 infra/identity/check_maintenance_windows.py
+          python3 infra/identity/test_check_maintenance_windows.py
+          python3 infra/identity/test_maintenance_window.py
       - name: Check the entitlement catalog and access requests
         run: |
           python3 infra/identity/check_entitlements.py
@@ -735,10 +750,16 @@ jobs:
           python3 infra/pipeline/scripts/test_retraining.py
           python3 tools/ai/check_jailbreak.py
           python3 tools/ai/test_check_jailbreak.py
+          python3 tools/ai/check_injection.py
+          python3 tools/ai/test_check_injection.py
+          python3 tools/ai/check_certification.py
+          python3 tools/ai/test_check_certification.py
           python3 infra/pipeline/check_feedback.py
           python3 infra/pipeline/test_check_feedback.py
           python3 infra/model-monitoring/check.py
           python3 infra/model-monitoring/test_check.py
+          python3 infra/model-monitoring/check_output_drift.py
+          python3 infra/model-monitoring/test_check_output_drift.py
           python3 infra/artifactory/test_model_hygiene.py
       - name: Validate the fuzz campaign namespace
         run: docker run --rm -v "$PWD/infra/kubernetes:/k" ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' /k/namespaces/plat-devtest/fuzz-campaigns.yaml
@@ -917,15 +938,31 @@ jobs:
           python3 infra/network/test_check_ot_telemetry.py
           python3 infra/network/test_ot_normalize.py
           python3 infra/inventory/test_ot_reconcile.py
+      - name: Check fleet configuration drift
+        run: |
+          python3 infra/network/check_ot_drift.py
+          python3 infra/network/test_check_ot_drift.py
+          python3 infra/network/test_ot_drift.py
+      - name: Check the OT traffic profiles
+        run: |
+          python3 infra/network/check_ot_profiles.py
+          python3 infra/network/test_check_ot_profiles.py
+      - name: Check GNSS spoofing and jamming detection
+        run: |
+          python3 infra/network/check_pnt.py
+          python3 infra/network/test_check_pnt.py
       - name: Check the coding agent guardrails and credentials
         run: |
           python3 infra/coding-agent/check.py
           python3 infra/coding-agent/test_check.py
+          python3 infra/coding-agent/test_analyzer.py
       - name: Check the AI gateway
         run: |
           python3 infra/network/check_ai_gateway.py
           python3 infra/network/test_check_ai_gateway.py
           python3 infra/model-serving/test_transformer.py
+          python3 infra/model-serving/check_outputs.py
+          python3 infra/model-serving/test_check_outputs.py
       - name: Check the agent tool contracts
         run: |
           python3 infra/agent-tools/render.py --check
@@ -1099,6 +1136,8 @@ jobs:
           python3 infra/detection/test_check_native.py
           python3 infra/detection/check_coverage.py
           python3 infra/detection/test_check_coverage.py
+          python3 infra/detection/check_ai_abuse.py
+          python3 infra/detection/test_check_ai_abuse.py
           python3 infra/detection/check_behavior.py
           python3 infra/detection/test_check_behavior.py
           python3 infra/detection/test_alert_quality.py
@@ -1401,6 +1440,9 @@ jobs:
         working-directory: infra/ansible
       - name: Test the end of vendor engagements
         run: ansible-playbook tests/end-vendor-engagement.yml
+        working-directory: infra/ansible
+      - name: Test the OT maintenance window playbook
+        run: ansible-playbook tests/ot-maintenance-window.yml
         working-directory: infra/ansible
       - name: Test the SSH and RDP hardening
         run: ansible-playbook tests/remote-access-settings.yml

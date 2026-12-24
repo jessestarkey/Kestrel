@@ -48,7 +48,7 @@ agents:
       - Collection requests, read-only
       - The approved operating areas and airspace, read-only
       - The operator approval queue, write-only, for drafts
-    registered: DATE-PENDING
+    registered: 2029-05-21
     approved_by: AI/ML Governance Review Board, AIRB-2027-007, with the ISSO
     review_due: 2030-03-31
     status: registered
@@ -68,7 +68,7 @@ agents:
       - The developer's checkout of one repository the developer may write, in the session sandbox
       - The developer's notes for that repository
       - The agent's own branch, pushed by the service for the developer
-    registered: DATE-PENDING
+    registered: 2029-05-21
     approved_by: AI/ML Governance Review Board, AIRB-2027-004, with the ISSO
     review_due: 2030-03-31
     status: registered
@@ -88,7 +88,7 @@ agents:
     tools: []
     data:
       - The fields of one Splunk Enterprise Security finding and the raw events SOAR attaches to it, handed in with the request
-    registered: DATE-PENDING
+    registered: 2029-05-21
     approved_by: AI/ML Governance Review Board, AIRB-2027-001, with the ISSO
     review_due: 2030-03-31
     status: registered
@@ -120,7 +120,7 @@ providers:
     trust_terms: Built and released by Mission Team 2 under the action contracts, each class under its own managed identity, and every call signed by the gateway
     catalog_sha256: 5098a984c520538b43a258b1b17b216bbe501209aa3c3c9efe826369d32715c2
     reviewed_by: Tomás Herrera, ISSO, with Simone Achterberg, Mission Team 2 lead
-    approved: DATE-PENDING
+    approved: 2029-05-21
     expires: 2030-03-31
     status: approved
   - id: openhands-actions
@@ -133,7 +133,7 @@ providers:
     trust_terms: Vendor code pinned by digest in the component catalog, with no Model Context Protocol server configured
     catalog_sha256: 538c85a43b214e1253d55d6e56ef34d3bdcfe5ebb9d44599e56c67fa258cfa3a
     reviewed_by: Priya Raman, ISSO, with Owen Pritchard, Platform Team lead
-    approved: DATE-PENDING
+    approved: 2029-05-21
     expires: 2030-03-31
     status: approved
 
@@ -255,7 +255,7 @@ composition:
     # condition rather than a measure in place.
     conditions: [A deterministic route check against the approved areas and airspace before release]
     reviewed_by: Tomás Herrera, ISSO, with Jordan Ellery, PMO ISSE
-    reviewed: DATE-PENDING
+    reviewed: 2029-05-21
   - agent: coding-agent
     untrusted: { holds: true, why: It reads third-party code and issue text }
     sensitive: { holds: true, why: It holds KESTREL source code }
@@ -268,7 +268,7 @@ composition:
       - { what: Nothing the agent pushes merges before a person in the team reviews it, file: infra/gitlab/merge-separation.yaml }
       - { what: Only the protected release runner reaches a prod spoke, so an unreviewed branch never runs with a prod identity, file: infra/pipeline/runners.yaml }
     reviewed_by: Priya Raman, ISSO, with Jordan Ellery, PMO ISSE
-    reviewed: DATE-PENDING
+    reviewed: 2029-05-21
   - agent: alert-triage
     untrusted: { holds: true, why: Event fields can carry text an attacker wrote, such as a command line or a user agent }
     sensitive: { holds: true, why: It reads security findings and their events }
@@ -277,4 +277,4 @@ composition:
     enforcement:
       - { what: The assistant scope names everything it may not do, file: tools/ai/use-cases.yaml }
     reviewed_by: Kendra Voss, ISSO, with Jordan Ellery, PMO ISSE
-    reviewed: DATE-PENDING
+    reviewed: 2029-05-21

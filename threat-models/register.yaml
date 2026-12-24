@@ -71,8 +71,8 @@ models:
     # 2028-06-30 rebaseline, to 2028-11-30 at its 2028-08-31 one, and to 2028-12-31 at its
     # 2028-10-31 one, since no model was started. Re-dated to 2029-04-13 at its 2028-12-14
     # rebaseline, after the seven platform models, and to 2029-06-12 at its 2029-03-14
-    # rebaseline, behind them still.
-    due: 2029-06-12
+    # rebaseline, behind them still. Re-dated to 2029-06-26 at its 2029-05-14 rebaseline.
+    due: 2029-06-26
 
   - id: TM-003
     application: Artifactory
@@ -83,8 +83,8 @@ models:
     # 2028-06-30 rebaseline, to 2028-11-30 at its 2028-08-31 one, and to 2028-12-31 at its
     # 2028-10-31 one, since no model was started. Re-dated to 2029-04-13 at its 2028-12-14
     # rebaseline, after the seven platform models, and to 2029-06-12 at its 2029-03-14
-    # rebaseline, behind them still.
-    due: 2029-06-12
+    # rebaseline, behind them still. Re-dated to 2029-06-26 at its 2029-05-14 rebaseline.
+    due: 2029-06-26
 
   - id: TM-004
     application: Dependency-Track
@@ -95,8 +95,8 @@ models:
     # 2028-06-30 rebaseline, to 2028-11-30 at its 2028-08-31 one, and to 2028-12-31 at its
     # 2028-10-31 one, since no model was started. Re-dated to 2029-04-13 at its 2028-12-14
     # rebaseline, after the seven platform models, and to 2029-06-12 at its 2029-03-14
-    # rebaseline, behind them still.
-    due: 2029-06-12
+    # rebaseline, behind them still. Re-dated to 2029-06-26 at its 2029-05-14 rebaseline.
+    due: 2029-06-26
 
   - id: TM-005
     application: Onboard detection
@@ -270,7 +270,8 @@ models:
     # to 2028-12-15 at its 2028-10-31 rebaseline, since no model was started. Re-dated to
     # 2029-03-15 at its 2028-12-14 rebaseline, under GOV-2028-017's contract threat modeler,
     # and to 2029-05-15 at its 2029-03-14 rebaseline, since no draft cleared its gate.
-    due: 2029-05-15
+    # Re-dated to 2029-06-12 at its 2029-05-14 rebaseline, behind the assessment fieldwork.
+    due: 2029-06-12
 
   - id: TM-013
     application: Splunk Enterprise, Enterprise Security, and SOAR
@@ -281,7 +282,8 @@ models:
     # to 2028-12-15 at its 2028-10-31 rebaseline, since no model was started. Re-dated to
     # 2029-03-15 at its 2028-12-14 rebaseline, under GOV-2028-017's contract threat modeler,
     # and to 2029-05-15 at its 2029-03-14 rebaseline, since no draft cleared its gate.
-    due: 2029-05-15
+    # Re-dated to 2029-06-12 at its 2029-05-14 rebaseline, behind the assessment fieldwork.
+    due: 2029-06-12
 
   - id: TM-014
     application: Privileged Access Manager
@@ -292,7 +294,8 @@ models:
     # to 2028-12-15 at its 2028-10-31 rebaseline, since no model was started. Re-dated to
     # 2029-03-15 at its 2028-12-14 rebaseline, under GOV-2028-017's contract threat modeler,
     # and to 2029-05-15 at its 2029-03-14 rebaseline, since no draft cleared its gate.
-    due: 2029-05-15
+    # Re-dated to 2029-06-12 at its 2029-05-14 rebaseline, behind the assessment fieldwork.
+    due: 2029-06-12
 
   - id: TM-015
     application: Keyfactor Command
@@ -303,7 +306,8 @@ models:
     # to 2028-12-15 at its 2028-10-31 rebaseline, since no model was started. Re-dated to
     # 2029-03-15 at its 2028-12-14 rebaseline, under GOV-2028-017's contract threat modeler,
     # and to 2029-05-15 at its 2029-03-14 rebaseline, since no draft cleared its gate.
-    due: 2029-05-15
+    # Re-dated to 2029-06-12 at its 2029-05-14 rebaseline, behind the assessment fieldwork.
+    due: 2029-06-12
 
   - id: TM-016
     application: Panorama
@@ -314,7 +318,8 @@ models:
     # to 2028-12-15 at its 2028-10-31 rebaseline, since no model was started. Re-dated to
     # 2029-03-15 at its 2028-12-14 rebaseline, under GOV-2028-017's contract threat modeler,
     # and to 2029-05-15 at its 2029-03-14 rebaseline, since no draft cleared its gate.
-    due: 2029-05-15
+    # Re-dated to 2029-06-12 at its 2029-05-14 rebaseline, behind the assessment fieldwork.
+    due: 2029-06-12
 
   - id: TM-017
     application: Pomerium Enterprise
@@ -325,7 +330,8 @@ models:
     # to 2028-12-15 at its 2028-10-31 rebaseline, since no model was started. Re-dated to
     # 2029-03-15 at its 2028-12-14 rebaseline, under GOV-2028-017's contract threat modeler,
     # and to 2029-05-15 at its 2029-03-14 rebaseline, since no draft cleared its gate.
-    due: 2029-05-15
+    # Re-dated to 2029-06-12 at its 2029-05-14 rebaseline, behind the assessment fieldwork.
+    due: 2029-06-12
 
   - id: TM-018
     application: Ansible Automation Platform
@@ -336,4 +342,5 @@ models:
     # to 2028-12-15 at its 2028-10-31 rebaseline, since no model was started. Re-dated to
     # 2029-03-15 at its 2028-12-14 rebaseline, under GOV-2028-017's contract threat modeler,
     # and to 2029-05-15 at its 2029-03-14 rebaseline, since no draft cleared its gate.
-    due: 2029-05-15
+    # Re-dated to 2029-06-12 at its 2029-05-14 rebaseline, behind the assessment fieldwork.
+    due: 2029-06-12

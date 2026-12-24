@@ -116,7 +116,9 @@ exports:
     # Jira's database is not yet in infra/landing-zone/databases. It joins there, and its
     # copy job joins jobs.yaml, as Confluence's did. Moved from 2028-12-31 at the December
     # coverage gap review, with the Platform Team's contract engineers on the Arizona work.
-    due: 2029-04-30
+    # Moved from 2029-04-30 at the March review on 2029-04-06, since the same engineers
+    # bind BCG-001 to BCG-004 first, by 2029-05-31.
+    due: 2029-06-30
     credential: { workload_identity: jira-shared-home-backup }
     verify: { format: azcopy-summary, min_bytes: 1 }
     signal: { sourcetype: "kestrel:backup:run", index: backup, job: jira-shared-home }

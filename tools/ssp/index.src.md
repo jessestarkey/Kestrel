@@ -135,6 +135,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.106 | 2028-12-31 | KESTREL ISSM | Recorded the last Phase 2 batch, covering containment and recovery, correlated and identity detection, compliance and privacy, and supply chain and testing |
 | 0.107 | 2029-02-17 | KESTREL ISSM | Recorded the first Phase 3 batch, covering AI testing, the AI pipeline and serving, fleet operations, and governance and authorization |
 | 0.108 | 2029-04-05 | KESTREL ISSM | Recorded the second Phase 3 batch, covering assessment planning and threat intelligence, detection and insider threat, response and fleet recovery, model serving, and AI testing and monitoring |
+| 0.109 | 2029-05-22 | KESTREL ISSM | Recorded the third Phase 3 batch, covering AI certification and injection testing, output validation and serving monitoring, retraining integrity and agent identities, OT drift and maintenance windows, and OT passive monitoring and PNT integrity |
 
 ---
 

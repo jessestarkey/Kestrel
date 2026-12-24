@@ -6,7 +6,7 @@
 |---|---|
 | Party | The aircraft and ground equipment manufacturer |
 | Delivered | The PNT record layout the stations write, the receiver status fields the telemetry downlink carries, and the navigation error model's reported bounds (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-05-21 |
 | Received by | Fleet Operations, with the Security Team |
 | Unblocks | NE-3.9.1, NE-3.9.2, and NE-3.9.3 |
 

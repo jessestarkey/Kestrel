@@ -9,7 +9,7 @@
 # The date and the change record's approval fill in once the window runs on the bench.
 id: WIN-2029-0001
 site: bench
-window: { date: DATE-PENDING, start: '02:00', end: '06:00' }
+window: { date: 2029-05-15, start: '02:00', end: '06:00' }
 change: { id: CHG-2029-0141, status: Approved, airborne_check: true, checked_by: Shift lead Calvin Brandt }
 work: Rotate the station's and launcher's vaulted passwords, export each device's configuration for drift comparison, and validate the unpatchable asset pattern on spare-gcs-01
 
@@ -35,6 +35,6 @@ close: { at: '06:00', group_emptied: true, sessions_ended: 0, credentials_change
 
 review:
   by: ISSO Kendra Voss
-  date: DATE-PENDING
+  date: 2029-05-16
   findings: []
   notes: Every session was by an approved maintainer on an approved device inside the window, the group was empty at 06:00, and the CPM changed each retrieved credential at check-in

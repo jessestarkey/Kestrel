@@ -6,7 +6,7 @@
 |---|---|
 | Party | The ground control station, launch and recovery, datalink, and aircraft manufacturers, under their support agreements |
 | Delivered | Each manufacturer's description of the configuration export its maintenance tool writes, and the settings it carries (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-05-21 |
 | Received by | Fleet Operations |
 | Unblocks | DI-4.7.1 and DI-4.7.2 |
 

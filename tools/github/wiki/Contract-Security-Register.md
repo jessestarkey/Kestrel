@@ -92,40 +92,40 @@ A clause marked for flow-down goes into every subcontract that touches KESTREL c
 
 | Contract | Party | Clause sets | Specific clauses | Executed | Verified | Modification | Last review | Next review |
 |---|---|---|---|---|---|---|---|---|
-| Prime contract | The performer | base, software, service, cui, development, personnel |  | 2026-10-30 | 2028-05-12 | P00007, adds KC-40, KC-70, KC-71, KC-72, KC-73, DFARS 252.204-7021, accepted 2028-05-12 | 2028-05-12, met | 2029-05-12 |
-| C01 | Microsoft Azure Government (IL5) | base, cloud, service, software |  | 2027-01-11 | 2027-01-11 |  | 2028-05-12, met | 2029-05-12 |
-| C02 | Microsoft | base, cloud, service, software |  | 2027-03-15 | 2027-03-15 |  | 2028-05-12, met | 2029-05-12 |
-| C03 | Atlassian | base, software |  | 2027-09-06 | 2027-09-06 |  | 2028-05-12, met | 2029-05-12 |
-| C04 | GitLab | base, software |  | 2027-10-25 | 2027-10-25 |  | 2028-05-12, met | 2029-05-12 |
-| C05 | JFrog | base, software |  | 2027-10-25 | 2027-10-25 |  | 2028-05-12, met | 2029-05-12 |
-| C06 | Splunk | base, software |  | 2027-05-10 | 2027-05-10 |  | 2028-05-12, met | 2029-05-12 |
-| C07 | CyberArk | base, software |  | 2027-06-14 | 2027-06-14 |  | 2028-05-12, met | 2029-05-12 |
-| C08 | Palo Alto Networks | base, hardware, software |  | 2027-05-24 | 2027-05-24 |  | 2028-05-12, met | 2029-05-12 |
-| C09 | Cisco | base, hardware, software |  | 2027-05-10 | 2027-05-10 |  | 2028-05-12, met | 2029-05-12 |
-| C10 | Entrust | base, hardware, software | KC-87 | 2027-07-12 | 2027-07-12 |  | 2028-05-12, met | 2029-05-12 |
-| C11 | Keyfactor | base, software |  | 2027-07-12 | 2027-07-12 |  | 2028-05-12, met | 2029-05-12 |
-| C12 | Infoblox | base, software |  | 2027-07-19 | 2027-07-19 |  | 2028-05-12, finding SCRM-11 | 2029-05-12 |
-| C13 | Nozomi Networks | base, software |  | 2027-08-16 | 2027-08-16 |  | 2028-05-12, met | 2029-05-12 |
-| C14 | Corelight | base, software |  | 2027-08-16 | 2027-08-16 |  | 2028-05-12, met | 2029-05-12 |
+| Prime contract | The performer | base, software, service, cui, development, personnel |  | 2026-10-30 | 2028-05-12 | P00007, adds KC-40, KC-70, KC-71, KC-72, KC-73, DFARS 252.204-7021, accepted 2028-05-12 | 2029-05-10, met | 2030-05-10 |
+| C01 | Microsoft Azure Government (IL5) | base, cloud, service, software |  | 2027-01-11 | 2027-01-11 |  | 2029-05-10, met | 2030-05-10 |
+| C02 | Microsoft | base, cloud, service, software |  | 2027-03-15 | 2027-03-15 |  | 2029-05-10, met | 2030-05-10 |
+| C03 | Atlassian | base, software |  | 2027-09-06 | 2027-09-06 |  | 2029-05-10, met | 2030-05-10 |
+| C04 | GitLab | base, software |  | 2027-10-25 | 2027-10-25 |  | 2029-05-10, met | 2030-05-10 |
+| C05 | JFrog | base, software |  | 2027-10-25 | 2027-10-25 |  | 2029-05-10, met | 2030-05-10 |
+| C06 | Splunk | base, software |  | 2027-05-10 | 2027-05-10 |  | 2029-05-10, met | 2030-05-10 |
+| C07 | CyberArk | base, software |  | 2027-06-14 | 2027-06-14 |  | 2029-05-10, met | 2030-05-10 |
+| C08 | Palo Alto Networks | base, hardware, software |  | 2027-05-24 | 2027-05-24 |  | 2029-05-10, met | 2030-05-10 |
+| C09 | Cisco | base, hardware, software |  | 2027-05-10 | 2027-05-10 |  | 2029-05-10, met | 2030-05-10 |
+| C10 | Entrust | base, hardware, software | KC-87 | 2027-07-12 | 2027-07-12 |  | 2029-05-10, met | 2030-05-10 |
+| C11 | Keyfactor | base, software |  | 2027-07-12 | 2027-07-12 |  | 2029-05-10, met | 2030-05-10 |
+| C12 | Infoblox | base, software |  | 2027-07-19 | 2027-07-19 |  | 2029-05-10, met | 2030-05-10 |
+| C13 | Nozomi Networks | base, software |  | 2027-08-16 | 2027-08-16 |  | 2029-05-10, met | 2030-05-10 |
+| C14 | Corelight | base, software |  | 2027-08-16 | 2027-08-16 |  | 2029-05-10, met | 2030-05-10 |
 | C15 | Veeam | base, software |  | Not yet | Before award |  |  |  |
 | C16 | NetApp | base, hardware, software |  | Not yet | Before award |  |  |  |
 | C17 | Acalvio | base, software |  | Not yet | Before award |  |  |  |
 | C18 | AttackIQ | base, software |  | Not yet | Before award |  |  |  |
 | C19 | Contrast Security | base, software |  | Not yet | Before award |  |  |  |
-| C20 | Microchip Technology | base, hardware |  | 2027-06-21 | 2027-06-21 |  | 2028-05-12, met | 2029-05-12 |
-| C21 | Red Hat | base, software |  | 2027-04-12 | 2027-04-12 |  | 2028-05-12, met | 2029-05-12 |
-| C22 | Pomerium | base, software |  | 2027-09-20 | 2027-09-20 |  | 2028-05-12, met | 2029-05-12 |
-| C23 | Bastille | base, hardware, software |  | 2027-10-18 | 2027-10-18 |  | 2028-05-12, met | 2029-05-12 |
-| C24 | Yubico | base, hardware, identity | KC-88 | 2027-06-07 | 2027-06-07 |  | 2028-05-12, met | 2029-05-12 |
-| C25 | The circuit carriers | base, service | KC-80, KC-81 | 2027-04-26 | 2028-05-12 | P00002, adds KC-80, KC-81, accepted 2028-05-12 | 2028-05-12, met | 2029-05-12 |
-| C26 | The aircraft, ground control station, and launch equipment manufacturer | base, hardware, software, cui, development, personnel | KC-82 | 2027-02-22 | 2028-05-12 | P00004, adds KC-82, KC-40, KC-54, accepted 2028-05-12 | 2028-05-12, met | 2029-05-12 |
-| C27 | Payload Vendor A and Payload Vendor B | base, hardware, software, cui, development, personnel | KC-83 | 2027-03-08 | 2028-05-12 | P00003, adds KC-40, KC-54, accepted 2028-05-12 | 2028-05-12, met | 2029-05-12 |
-| C28 | The penetration testing provider | base, service, cui, personnel | KC-84, KC-85 | 2027-11-08 | 2028-05-12 | P00001, adds KC-85, accepted 2028-05-12 | 2028-05-12, met | 2029-05-12 |
-| C29 | Tenable and GitGuardian | base, service |  | 2027-09-27 | 2027-09-27 |  | 2028-05-12, met | 2029-05-12 |
-| C30 | Blancco | base, software |  | 2027-11-15 | 2027-11-15 |  | 2028-05-12, met | 2029-05-12 |
-| C31 | The CSSP service agreement amendment | None | KC-86 | 2028-05-19 | 2028-05-19 | KESTREL annex, adds KC-86, accepted 2028-05-19 | 2028-05-19, met | 2029-05-12 |
+| C20 | Microchip Technology | base, hardware |  | 2027-06-21 | 2027-06-21 |  | 2029-05-10, met | 2030-05-10 |
+| C21 | Red Hat | base, software |  | 2027-04-12 | 2027-04-12 |  | 2029-05-10, met | 2030-05-10 |
+| C22 | Pomerium | base, software |  | 2027-09-20 | 2027-09-20 |  | 2029-05-10, met | 2030-05-10 |
+| C23 | Bastille | base, hardware, software |  | 2027-10-18 | 2027-10-18 |  | 2029-05-10, finding SCRM-25 | 2030-05-10 |
+| C24 | Yubico | base, hardware, identity | KC-88 | 2027-06-07 | 2027-06-07 |  | 2029-05-10, met | 2030-05-10 |
+| C25 | The circuit carriers | base, service | KC-80, KC-81 | 2027-04-26 | 2028-05-12 | P00002, adds KC-80, KC-81, accepted 2028-05-12 | 2029-05-10, met | 2030-05-10 |
+| C26 | The aircraft, ground control station, and launch equipment manufacturer | base, hardware, software, cui, development, personnel | KC-82 | 2027-02-22 | 2028-05-12 | P00004, adds KC-82, KC-40, KC-54, accepted 2028-05-12 | 2029-05-10, met | 2030-05-10 |
+| C27 | Payload Vendor A and Payload Vendor B | base, hardware, software, cui, development, personnel | KC-83 | 2027-03-08 | 2028-05-12 | P00003, adds KC-40, KC-54, accepted 2028-05-12 | 2029-05-10, met | 2030-05-10 |
+| C28 | The penetration testing provider | base, service, cui, personnel | KC-84, KC-85 | 2027-11-08 | 2028-05-12 | P00001, adds KC-85, accepted 2028-05-12 | 2029-05-10, met | 2030-05-10 |
+| C29 | Tenable and GitGuardian | base, service |  | 2027-09-27 | 2027-09-27 |  | 2029-05-10, met | 2030-05-10 |
+| C30 | Blancco | base, software |  | 2027-11-15 | 2027-11-15 |  | 2029-05-10, met | 2030-05-10 |
+| C31 | The CSSP service agreement amendment | None | KC-86 | 2028-05-19 | 2028-05-19 | KESTREL annex, adds KC-86, accepted 2028-05-19 | 2029-05-10, met | 2030-05-10 |
 | C32 | Trellix | base, software | KC-89 | Not yet | Before award |  |  |  |
-| C33 | The paging service | base, service | KC-90 | 2027-12-20 | 2027-12-20 |  | 2028-05-12, met | 2029-05-12 |
+| C33 | The paging service | base, service | KC-90 | 2027-12-20 | 2027-12-20 |  | 2029-05-10, met | 2030-05-10 |
 
 ## Flow-Down to Subcontracts
 
@@ -142,12 +142,12 @@ Each party below holds KESTREL's CUI on its own systems. Before any CUI was shar
 
 | Party | Contract | What it holds | SPRS assessment | CMMC Level 2 | Last affirmed | Verified | CUI first shared |
 |---|---|---|---|---|---|---|---|
-| The performer | Prime contract | Source code on the performer laptops, design documents, and the authorization package drafts | 2026-09-15 | 2026-09-15 to 2029-09-15 | 2028-04-20 | 2026-10-05 | 2026-10-30 |
-| The performer's test and evaluation subcontractor | Prime contract | Test plans and results for KESTREL releases | 2027-11-02 | 2027-11-02 to 2030-11-02 | 2028-04-20 | 2028-05-12 | 2028-05-12 |
+| The performer | Prime contract | Source code on the performer laptops, design documents, and the authorization package drafts | 2026-09-15 | 2026-09-15 to 2029-09-15 | 2029-04-18 | 2026-10-05 | 2026-10-30 |
+| The performer's test and evaluation subcontractor | Prime contract | Test plans and results for KESTREL releases | 2027-11-02 | 2027-11-02 to 2030-11-02 | 2029-04-18 | 2028-05-12 | 2028-05-12 |
 | The aircraft, ground control station, and launch equipment manufacturer | C26 | Interface control documents, the onboard model packaging format, and KESTREL's datalink key loading procedures | 2026-12-01 | 2026-12-01 to 2029-12-01 | 2029-01-11 | 2027-01-18 | 2027-02-22 |
 | The flight control firmware house | C26 | The flight control interface control documents | 2027-05-20 | 2027-05-20 to 2030-05-20 | 2029-02-27 | 2028-05-12 | 2028-05-12 |
 | The datalink firmware house | C26 | The datalink interface control documents | 2027-04-11 | 2027-04-11 to 2030-04-11 | 2029-02-27 | 2028-05-12 | 2028-05-12 |
 | Payload Vendor A | C27 | Payload interface control documents and the processing pipeline's integration specifications | 2026-11-20 | 2026-11-20 to 2029-11-20 | 2029-01-22 | 2027-02-03 | 2027-03-08 |
 | Payload Vendor B | C27 | Payload interface control documents and the processing pipeline's integration specifications | 2027-12-08 | 2027-12-08 to 2030-12-08 | 2029-01-22 | 2027-12-09 | 2027-12-10 |
 | Payload Vendor B's sensor firmware house | C27 | The sensor interface control documents | 2027-08-30 | 2027-08-30 to 2030-08-30 | 2029-02-08 | 2028-05-12 | 2028-05-12 |
-| The penetration testing provider | C28 | Test findings, rules of engagement, and the architecture extracts each test needs | 2027-06-20 | 2027-06-20 to 2030-06-20 | 2028-04-11 | 2027-10-04 | 2027-11-08 |
+| The penetration testing provider | C28 | Test findings, rules of engagement, and the architecture extracts each test needs | 2027-06-20 | 2027-06-20 to 2030-06-20 | 2029-04-09 | 2027-10-04 | 2027-11-08 |

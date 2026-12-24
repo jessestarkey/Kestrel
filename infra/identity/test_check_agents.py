@@ -118,7 +118,10 @@ _, finds = agent_scope.decide(r, records + [{'app': 'coding-agent', 'tool': 'bro
 ok = any('browse' in f for f in finds)
 print(f"{'ok' if ok else 'WRONG'}: a dispatched call to an unregistered tool is a finding")
 failed += [] if ok else ['agent_scope finding']
-props, _ = agent_scope.decide(REG, [], day)
+pend = copy.deepcopy(REG)
+for a in pend['agents']:
+    a['registered'] = 'DATE-PENDING'
+props, _ = agent_scope.decide(pend, [], day)
 ok = props == []
 print(f"{'ok' if ok else 'WRONG'}: nothing is proposed before an agent has a registration date")
 failed += [] if ok else ['agent_scope pending']

@@ -114,12 +114,17 @@ suppliers:
     # roadmap keeps the self-hosted Privileged Access Manager supported, with no interface
     # change announced through 2030. The SOC 2 Type II report is still in force, the SPRS
     # score is unchanged, and no exclusion was found.
-    assessments: [2027-05-12, 2028-05-12]
+    # Reassessed 2029-05-09: the questionnaire answered again with no ownership change
+    # beyond the Palo Alto Networks parent, and the roadmap still keeps the self-hosted
+    # product supported with no interface change announced. The SOC 2 Type II report was
+    # renewed, the SPRS score is unchanged, and no exclusion was found.
+    assessments: [2027-05-12, 2028-05-12, 2029-05-09]
     rechecks:
       - {assessment: 2028-05-12, sprs: 106, sprs_checked: 2028-05-10, exclusions_checked: 2028-05-10}
+      - {assessment: 2029-05-09, sprs: 106, sprs_checked: 2029-05-07, exclusions_checked: 2029-05-07}
     decision: proceed
     awarded: 2027-06-14
-    next_reassessment: 2029-05-12
+    next_reassessment: 2030-05-09
     findings:
       - id: SCRM-16
         severity: Moderate
@@ -143,12 +148,15 @@ suppliers:
     # Reassessed 2028-04-20: the questionnaire answered again, reporting the CyberArk
     # acquisition that SCRM-16 already tracks and no other ownership change. The SOC 2 Type II
     # report is still in force and the SPRS score is unchanged. No exclusion was found.
-    assessments: [2027-04-20, 2028-04-20]
+    # Reassessed 2029-04-18: the questionnaire answered again with no ownership change, the
+    # SOC 2 Type II report renewed, and the SPRS score unchanged. No exclusion was found.
+    assessments: [2027-04-20, 2028-04-20, 2029-04-18]
     rechecks:
       - {assessment: 2028-04-20, sprs: 108, sprs_checked: 2028-04-18, exclusions_checked: 2028-04-18}
+      - {assessment: 2029-04-18, sprs: 108, sprs_checked: 2029-04-16, exclusions_checked: 2029-04-16}
     decision: proceed
     awarded: 2027-05-24
-    next_reassessment: 2029-04-20
+    next_reassessment: 2030-04-18
     findings: []
 
   entrust:
@@ -274,12 +282,16 @@ suppliers:
     # Reassessed 2028-05-03: the questionnaire answered again with no ownership change, the
     # FIPS 140-3 certificate still active, and the SPRS score unchanged. No exclusion was
     # found, and the PSO's FOCI referral stands with nothing new reported.
-    assessments: [2027-05-03, 2028-05-03]
+    # Reassessed 2029-05-01: the questionnaire answered again with no ownership change, the
+    # FIPS 140-3 certificate still active, and the SPRS score unchanged. No exclusion was
+    # found, and the PSO had nothing new to add to the FOCI referral.
+    assessments: [2027-05-03, 2028-05-03, 2029-05-01]
     rechecks:
       - {assessment: 2028-05-03, sprs: 95, sprs_checked: 2028-05-01, exclusions_checked: 2028-05-01}
+      - {assessment: 2029-05-01, sprs: 95, sprs_checked: 2029-04-30, exclusions_checked: 2029-04-30}
     decision: proceed
     awarded: 2027-06-07
-    next_reassessment: 2029-05-03
+    next_reassessment: 2030-05-01
     findings: []
 
   aircraft-manufacturer:

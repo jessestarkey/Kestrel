@@ -16,15 +16,15 @@ This register records every provider KESTREL inherits a control from, the author
 
 | Provider | Authorization | Granted | Expires | Last verified | Responsibility matrix | Controls inherited |
 |---|---|---|---|---|---|---|
-| Azure Government | DoD IL5 provisional authorization from DISA, in US Gov Virginia and US Gov Arizona | 2024-03-18 | Continuous monitoring | 2029-01-05 | Version 2027.2, integrated 2027-07-14 | MA-2, MA-4, MA-5, MA-6, MP-6, PE, SC-4 |
-| Microsoft 365 DoD tenant | DoD IL5 provisional authorization from DISA | 2023-11-02 | Continuous monitoring | 2029-01-05 | Version 2027.1, integrated 2027-07-14 | None yet |
-| DISA | The Boundary Cloud Access Point's and DISN's authorizations to operate, under DISA's AO | 2028-09-26 | 2031-09-26 | 2029-01-05 | Version 2025.3, integrated 2027-07-10 | CP-8, SC-5, SC-7, SC-7(4) |
-| DoD PKI | DoD PKI's authorization to operate, under DISA's AO | 2028-04-03 | 2031-04-03 | 2029-01-05 | Not applicable | IA-12(4), IA-5(2), SC-17 |
-| The CSSP | CSSP certification under DoDI 8530.01, and KESTREL's service agreement | 2026-05-01 | 2029-05-01 | 2029-01-05 | Version 2026.1, integrated 2027-07-12 | AU-6, IR-4, IR-6, IR-7, SI-4 |
-| The cross domain service provider | The enterprise cross domain solution's accreditation, and its entry on the NCDSMO Baseline List | 2028-12-18 | 2031-12-18 | 2029-01-05 | Version 2026.2, integrated 2027-07-12 | AC-4(12), AC-4(15), AC-4(17), AC-4(26), AC-4(31), AC-4(8) |
-| The parent organization | The parent organization's enterprise security program, including the PSO and the alternate site facility's accreditation | 2028-12-20 | 2031-12-20 | 2029-01-05 | Not applicable | PE, PM-3, PS |
-| DoD enterprise services | Relied on by DoD issuance, not by a system authorization | Not applicable | Not applicable | 2029-01-05 | Not applicable | AT-2, AT-3, PM-13, PM-8 |
-| The DoD component privacy office | The component privacy program and its DoD-wide systems of records notices | Not applicable | Not applicable | 2029-01-05 | Not applicable | IR-2(3), PM-20, PM-20(1), PM-21, PM-24, PM-25, PM-26, PM-27, PT-4, PT-6, PT-6(1), PT-6(2) |
+| Azure Government | DoD IL5 provisional authorization from DISA, in US Gov Virginia and US Gov Arizona | 2024-03-18 | Continuous monitoring | 2029-04-06 | Version 2027.2, integrated 2027-07-14 | MA-2, MA-4, MA-5, MA-6, MP-6, PE, SC-4 |
+| Microsoft 365 DoD tenant | DoD IL5 provisional authorization from DISA | 2023-11-02 | Continuous monitoring | 2029-04-06 | Version 2027.1, integrated 2027-07-14 | None yet |
+| DISA | The Boundary Cloud Access Point's and DISN's authorizations to operate, under DISA's AO | 2028-09-26 | 2031-09-26 | 2029-04-06 | Version 2025.3, integrated 2027-07-10 | CP-8, SC-5, SC-7, SC-7(4) |
+| DoD PKI | DoD PKI's authorization to operate, under DISA's AO | 2028-04-03 | 2031-04-03 | 2029-04-06 | Not applicable | IA-12(4), IA-5(2), SC-17 |
+| The CSSP | CSSP certification under DoDI 8530.01, and KESTREL's service agreement | 2026-05-01, renewed 2029-03-29 | 2032-03-29 | 2029-04-06 | Version 2026.1, integrated 2027-07-12 | AU-6, IR-4, IR-6, IR-7, SI-4 |
+| The cross domain service provider | The enterprise cross domain solution's accreditation, and its entry on the NCDSMO Baseline List | 2028-12-18 | 2031-12-18 | 2029-04-06 | Version 2026.2, integrated 2027-07-12 | AC-4(12), AC-4(15), AC-4(17), AC-4(26), AC-4(31), AC-4(8) |
+| The parent organization | The parent organization's enterprise security program, including the PSO and the alternate site facility's accreditation | 2028-12-20 | 2031-12-20 | 2029-04-06 | Not applicable | PE, PM-3, PS |
+| DoD enterprise services | Relied on by DoD issuance, not by a system authorization | Not applicable | Not applicable | 2029-04-06 | Not applicable | AT-2, AT-3, PM-13, PM-8 |
+| The DoD component privacy office | The component privacy program and its DoD-wide systems of records notices | Not applicable | Not applicable | 2029-04-06 | Not applicable | IR-2(3), PM-20, PM-20(1), PM-21, PM-24, PM-25, PM-26, PM-27, PT-4, PT-6, PT-6(1), PT-6(2) |
 
 ## Items Providers Must Confirm
 

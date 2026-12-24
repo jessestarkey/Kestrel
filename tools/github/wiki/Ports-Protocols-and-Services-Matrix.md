@@ -71,7 +71,7 @@ This matrix lists every port, protocol, and service that crosses a KESTREL bound
 
 | Flow | What is needed | Owner | Needed by |
 |---|---|---|---|
-| F33 | Each operating site's backhaul to the IT/OT DMZ, an encrypted tunnel over a DISN transport using IKE and ESP under the circuits' CNSA profile, as ot-zones.yaml names them. It is registered with each site's DISN transport before the first conduit carries traffic. | Fleet Operations | 2029-04-30 |
+| F33 | Each operating site's backhaul to the IT/OT DMZ, an encrypted tunnel over a DISN transport using IKE and ESP under the circuits' CNSA profile, as ot-zones.yaml names them. It is registered with each site's DISN transport before the first conduit carries traffic. | Fleet Operations | 2029-09-30 |
 
 ## Periodic Review
 

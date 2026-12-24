@@ -18,13 +18,13 @@ This register records every commercial supplier, the tier its reach puts it in, 
 |---|---|---|---|---|---|---|
 | The aircraft, ground control station, and launch equipment manufacturer | C26 | Fleet, builds | 1 | Proceed with conditions | 2027-02-22 | 2030-01-14 |
 | Contrast Security | C19 | Mission data | 1 | Proceed with conditions | Not yet | 2029-12-04 |
-| CyberArk (Palo Alto Networks, since February 2026) | C07 | Keys | 1 | Proceed | 2027-06-14 | 2029-05-12 |
+| CyberArk (Palo Alto Networks, since February 2026) | C07 | Keys | 1 | Proceed | 2027-06-14 | 2030-05-09 |
 | Entrust | C10 | Keys | 1 | Proceed | 2027-07-12 | 2029-06-01 |
 | GitLab | C04 | Builds | 1 | Proceed | 2027-10-25 | 2029-09-19 |
 | JFrog | C05 | Builds | 1 | Proceed with conditions | 2027-10-25 | 2029-09-21 |
 | Keyfactor | C11 | Keys | 1 | Proceed | 2027-07-12 | 2029-06-02 |
 | Microsoft | C02 | Mission data, builds | 1 | Proceed | 2027-03-15 | 2030-02-09 |
-| Palo Alto Networks | C08 | Mission data, security configuration | 1 | Proceed | 2027-05-24 | 2029-04-20 |
+| Palo Alto Networks | C08 | Mission data, security configuration | 1 | Proceed | 2027-05-24 | 2030-04-18 |
 | Payload Vendor A | C27 | Fleet, mission data | 1 | Proceed | 2027-03-08 | 2030-01-24 |
 | Payload Vendor B | C27 | Fleet, mission data | 1 | Proceed with conditions | 2027-03-08 | 2030-01-24 |
 | The penetration testing provider | C28 | Mission data, keys | 1 | Proceed | 2027-11-08 | 2029-10-03 |
@@ -32,7 +32,7 @@ This register records every commercial supplier, the tier its reach puts it in, 
 | Pomerium | C22 | Mission data | 1 | Proceed with conditions | 2027-09-20 | 2029-08-15 |
 | Red Hat | C21 | Mission data, builds | 1 | Proceed | 2027-04-12 | 2030-03-06 |
 | Trellix | C32 | Mission data | 1 | Not yet assessed | Not yet | Before award, Supply chain lead |
-| Yubico | C24 | Keys | 1 | Proceed | 2027-06-07 | 2029-05-03 |
+| Yubico | C24 | Keys | 1 | Proceed | 2027-06-07 | 2030-05-01 |
 | Acalvio | C17 | Security configuration | 2 | Not yet assessed | Not yet | Before award, Supply chain lead |
 | Atlassian | C03 | Security configuration | 2 | Proceed | 2027-09-06 | 2030-08-01 |
 | AttackIQ | C18 | Security configuration | 2 | Not yet assessed | Not yet | Before award, Supply chain lead |

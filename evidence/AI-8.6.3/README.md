@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AI-8.6](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2029-05-22, on the demo clock |
+| Story | [AI-8.6](https://github.com/jessestarkey/Kestrel/issues/894) |
+| Issue | [#1875](https://github.com/jessestarkey/Kestrel/issues/1875) |
 | Performed by | Ingrid Solberg, ML Team lead, with Jordan Ellery, PMO ISSE |
-| Approved by | [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | [CCB-2027-181](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | AC-16 (partial) |
 
 ## What Was Done
@@ -20,7 +20,7 @@ The AI gateway sets the X-Kestrel-AI-Participation header on every API. The chat
 
 The application that builds a product copies the mark beside its markings, and it is displayed in the banner line when the product leaves KESTREL. The two use cases outside the gateway name what carries their mark.
 
-The AI/ML Governance Review Board recommends the product list and the role wording, and the Configuration Control Board approves it under CCB-PENDING.
+The AI/ML Governance Review Board recommends the product list and the role wording, and the Configuration Control Board approves it under [CCB-2027-181](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log).
 
 Items to confirm on a live system:
 - That the analyst portal, the partner API, and the report editor copy the header into each product's banner line.

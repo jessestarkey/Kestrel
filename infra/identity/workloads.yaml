@@ -338,7 +338,7 @@ identities:
     service_account: planning-agent
     owner: Mission Team 2
     purpose: The mission-planning agent, which calls the AI gateway and hands every tool call to the planning tool gateway
-    entered: DATE-PENDING
+    entered: 2029-05-21
     vault_grants: []
     azure_roles: []
   - name: planning-tool-gateway
@@ -349,7 +349,7 @@ identities:
     service_account: planning-tool-gateway
     owner: Mission Team 2
     purpose: The planning tool gateway, which signs approved tool requests with the agent-tool-binding key
-    entered: DATE-PENDING
+    entered: 2029-05-21
     vault_grants: []
     azure_roles: []
   - name: coding-agent
@@ -360,7 +360,7 @@ identities:
     service_account: coding-agent
     owner: Platform Team
     purpose: The coding agent service, which calls the AI gateway and performs clone and push for each developer's session
-    entered: DATE-PENDING
+    entered: 2029-05-21
     vault_grants: []
     azure_roles: []
 
@@ -613,16 +613,16 @@ application_identities:
     grants: ai-gateway
     purpose: Calls the foundation model through the AI gateway as the alert-triage principal, and nothing else
     credential: { kind: none, held_in: "The triage host's Azure Arc agent, which obtains its own tokens", rotation: none needed }
-    entered: DATE-PENDING
+    entered: 2029-05-21
 
 # AI agents, a kind of their own in this inventory. ID-3.3.1. Each names the base identity
 # it authenticates with, from identities or application_identities above, and its full
 # registration (tools, providers, credentials, delegation, sessions, and composition
 # review) is in infra/identity/agents.yaml, which check_agents.py holds to this list.
 agents:
-  - { name: planning-agent, identity: planning-agent, owner: Mission Team 2, use_case: AIUC-005, purpose: Drafts flight and collection plans for an operator to approve, entered: DATE-PENDING }
-  - { name: coding-agent, identity: coding-agent, owner: Platform Team, use_case: AIUC-007, purpose: Proposes code changes as merge requests for a developer, entered: DATE-PENDING }
-  - { name: alert-triage, identity: KESTREL AI Alert Triage, owner: Security Team, use_case: AIUC-006, purpose: Summarizes Splunk findings for the analyst on duty, entered: DATE-PENDING }
+  - { name: planning-agent, identity: planning-agent, owner: Mission Team 2, use_case: AIUC-005, purpose: Drafts flight and collection plans for an operator to approve, entered: 2029-05-21 }
+  - { name: coding-agent, identity: coding-agent, owner: Platform Team, use_case: AIUC-007, purpose: Proposes code changes as merge requests for a developer, entered: 2029-05-21 }
+  - { name: alert-triage, identity: KESTREL AI Alert Triage, owner: Security Team, use_case: AIUC-006, purpose: Summarizes Splunk findings for the analyst on duty, entered: 2029-05-21 }
 
 # How every KESTREL service proves itself and authenticates its callers. ID-3.4.1 to
 # ID-3.4.3, under AMP Section 2.

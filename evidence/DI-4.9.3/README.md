@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [DI-4.9](STORY-PENDING) |
-| Issue | ISSUE-PENDING |
+| As of | 2029-05-22, on the demo clock |
+| Story | [DI-4.9](https://github.com/jessestarkey/Kestrel/issues/272) |
+| Issue | [#275](https://github.com/jessestarkey/Kestrel/issues/275) |
 | Performed by | Security Team, with Fleet Operations |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-183](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SI-4 (partial) |
 
 ## What Was Done

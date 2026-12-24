@@ -23,6 +23,11 @@ policy:
   version: '1.0'
   issued: 2028-05-12
   signed_by: Program manager, Dana Whitfield
+  # The ISSM and the program manager held the first yearly review on 2029-05-08 under the
+  # GV-2.1.2 2029 cycle and found no change needed, so version 1.0 stands and the next
+  # review falls a year after this one.
+  reviewed: 2029-05-08
+  review_due: 2030-05-08
   review: Each year, and on a boundary change, a re-categorization, the AO's retailoring of the control set, or a serious incident
 
 # GV-1.1.1: what each tier is, who approves it, and what it cites. A document cites the

@@ -78,7 +78,7 @@ assets:
 validation:
   device: spare-gcs-01
   firewall: bench-gsfw-01
-  window: DATE-PENDING
+  window: 2029-05-15
   record: evidence/DI-4.9.1/pattern-validation.md
   controls:
     - { control: segmentation, test: ot_validation.py matrix for the reserved zone, with C4 and C6 enabled on the bench copy only, result: passed }

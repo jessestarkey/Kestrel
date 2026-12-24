@@ -99,11 +99,11 @@ Each record's status is its story's status on the board, from the board snapshot
 
 | Pillar | Focus Area | Records | Activities | Not Started | In Progress | Blocked | Delivered |
 |---|---|---|---|---|---|---|---|
-| Protect | [ID: Identity](02-identity.md) | 32 | 141 | 3 | 0 | 0 | 29 |
-| Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 113 | 3 | 1 | 0 | 25 |
-| Protect | [NE: Network and Environment](04-network-and-environment.md) | 28 | 125 | 2 | 0 | 0 | 26 |
+| Protect | [ID: Identity](02-identity.md) | 32 | 141 | 1 | 0 | 0 | 31 |
+| Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 113 | 1 | 1 | 0 | 27 |
+| Protect | [NE: Network and Environment](04-network-and-environment.md) | 28 | 125 | 0 | 0 | 0 | 28 |
 | Protect | [AP: Application](05-application.md) | 55 | 152 | 3 | 2 | 0 | 50 |
-| Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 188 | 17 | 2 | 1 | 60 |
+| Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 188 | 7 | 2 | 1 | 70 |
 | Protect | [DA: Data](07-data.md) | 27 | 83 | 0 | 0 | 0 | 27 |
 | Operate | [DE: Detection](08-detection.md) | 20 | 97 | 3 | 2 | 2 | 13 |
 | Operate | [RS: Response](09-response.md) | 20 | 62 | 2 | 0 | 1 | 17 |
@@ -111,7 +111,7 @@ Each record's status is its story's status on the board, from the board snapshot
 | Manage | [GV: Governance](11-governance.md) | 34 | 123 | 1 | 2 | 0 | 31 |
 | Manage | [RK: Risk](12-risk.md) | 14 | 45 | 0 | 1 | 3 | 10 |
 | Manage | [CO: Compliance](13-compliance.md) | 10 | 35 | 0 | 1 | 3 | 6 |
-| | **Total** | **365** | **1205** | **34** | **11** | **10** | **310** |
+| | **Total** | **365** | **1205** | **18** | **11** | **10** | **326** |
 
 ---
 

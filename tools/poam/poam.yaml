@@ -126,12 +126,12 @@ items:
     resources: The Platform Team and each product's owner to build the models on the register's engine, and the PMO ISSE for each design gate review
     opened: 2028-04-28
     milestones:
-      - { due: 2029-05-15, action: Model the seven platform products due 2028-04-30 and review their gates, TM-012 to TM-018 }
-      - { due: 2029-06-12, action: Model GitLab, Artifactory, and Dependency-Track and review their gates, TM-002 to TM-004 }
+      - { due: 2029-06-12, action: Model the seven platform products due 2028-04-30 and review their gates, TM-012 to TM-018 }
+      - { due: 2029-06-26, action: Model GitLab, Artifactory, and Dependency-Track and review their gates, TM-002 to TM-004 }
     scheduled_completion: 2029-06-30
     # The completion date moved, so the item is Delayed (RK-1.8.2, 2028-06 review). The
-    # third slip, at the 2028-10 review, was reported to the government AO, and so was the
-    # fourth, on 2028-12-14 under GOV-2028-017.
+    # third slip, at the 2028-10 review, was reported to the government AO, and so were the
+    # fourth, on 2028-12-14 under GOV-2028-017, and the sixth, on 2029-05-14.
     status: Delayed
     rebaselines:
       - { date: 2028-06-30, field: milestone 1, from: 2028-06-30, to: 2028-09-30, reason: "No model of GitLab, Artifactory, or Dependency-Track was started, since the PMO ISSE spent June on the board packages for CCB-2027-109 to CCB-2027-119 and on SIP 1.1 and 1.2. The three models now follow the seven platform models, so the PMO ISSE reviews one design gate at a time." }
@@ -148,6 +148,8 @@ items:
       - { date: 2029-03-14, field: milestone 1, from: 2029-03-15, to: 2029-05-15, reason: "The contract threat modeler drafted all seven platform models, but each needs its owning team to confirm the interfaces before a gate review, and those engineers were on conditions C2 and C3 until 2029-02-28. Three drafts reached the PMO ISSE by 2029-03-14 and none was cleared, the item's fifth slip. The PMO ISSE told the ISSM on 2029-03-13, and the ISSM reported it to the government AO in the March summary." }
       - { date: 2029-03-14, field: milestone 2, from: 2029-04-13, to: 2029-06-12, reason: "The GitLab, Artifactory, and Dependency-Track models still follow the seven platform models, one design gate at a time." }
       - { date: 2029-03-14, field: scheduled_completion, from: 2029-04-30, to: 2029-06-30, reason: "The second milestone ends the item, so its completion date moves with it. No authorization condition rests on this item, and the move keeps it inside the authorization to test." }
+      - { date: 2029-05-14, field: milestone 1, from: 2029-05-15, to: 2029-06-12, reason: "The owning teams confirmed the interfaces of all seven drafts by 2029-05-10, but none cleared its gate, the item's sixth slip. The PMO ISSE's review time went to the SCA's assessment fieldwork, which runs to 2029-05-31. The gate reviews start on 2029-06-01, two each week. The PMO ISSE told the ISSM on 2029-05-13, and the ISSM reported the slip to the government AO on 2029-05-14." }
+      - { date: 2029-05-14, field: milestone 2, from: 2029-06-12, to: 2029-06-26, reason: "The GitLab, Artifactory, and Dependency-Track models still follow the seven platform models, one design gate at a time. The completion date holds at 2029-06-30, inside the authorization to test." }
   - id: POAM-2028-005
     # Widened at the 2028-09 review to carry PLAT-1218 and PLAT-1220, which passed their
     # 2028-09-30 due dates. PLAT-1219 was done on 2028-09-30 and is not part of the item.
@@ -161,10 +163,10 @@ items:
     opened: 2028-08-31
     milestones:
       - { due: 2029-03-15, action: Re-run the Confluence model against the controls built since March and mark each finding mitigated or still open, done: 2029-03-14 }
-      - { due: 2029-04-13, action: Fix each finding still open, including the log shipper and the tabletop, or take it to the Risk Acceptance Process }
-    scheduled_completion: 2029-04-30
-    # The completion date moved at the rebaselines of 2028-11-06 and 2029-01-08, so the
-    # item is Delayed (RK-1.8.2).
+      - { due: 2029-06-12, action: Fix each finding still open, including the log shipper and the tabletop, or take it to the Risk Acceptance Process }
+    scheduled_completion: 2029-06-30
+    # The completion date moved at the rebaselines of 2028-11-06, 2029-01-08, and
+    # 2029-04-10, so the item is Delayed (RK-1.8.2).
     status: Delayed
     rebaselines:
       - { date: 2028-10-15, field: milestone 1, from: 2028-10-15, to: 2028-11-06, reason: "The re-run was not started. The Platform Team spent the first half of October on endpoint and host protection, and the PMO ISSE's review time went to the seven platform models of POAM-2028-004. The re-run now also reads the container logging built under CCB-2027-145, although that logging does not collect Confluence's file logs, so PLAT-1218 stays open. The completion date holds." }
@@ -174,6 +176,8 @@ items:
       - { date: 2029-01-08, field: milestone 1, from: 2029-01-15, to: 2029-03-15, reason: "The re-run was again not started, its third slip. The Platform Team and its contract engineers are on conditions C2 and C3 until 2029-02-28, and the Platform Team lead told the ISSM on 2029-01-08. No authorization condition rests on this item." }
       - { date: 2029-01-08, field: milestone 2, from: 2029-02-15, to: 2029-04-13, reason: "Each finding's fix waits on the re-run's result, so the milestone keeps a month after it." }
       - { date: 2029-01-08, field: scheduled_completion, from: 2029-02-28, to: 2029-04-30, reason: "The item cannot keep 2029-02-28, since its first milestone now falls after that date. The completion date moves, and the item stays Delayed." }
+      - { date: 2029-04-10, field: milestone 2, from: 2029-04-13, to: 2029-06-12, reason: "Seven of the eighteen findings were fixed and verified in stage by 2029-04-10 (Notional). The other eleven, including the log shipper and the tabletop, cannot be fixed before the assessment ends, so the Platform Team lead takes them to the 2029-Q2 risk acceptance re-review. The Platform Team lead told the ISSM on 2029-04-10, and no authorization condition rests on this item." }
+      - { date: 2029-04-10, field: scheduled_completion, from: 2029-04-30, to: 2029-06-30, reason: "The second milestone now falls after 2029-04-30, so the completion date moves with it and stays inside the authorization to test. The steering committee accepted the move as GOV-2029-028 at SC-2029-05." }
   - id: POAM-2028-006
     weakness: The four use cases on the foundation model deployment test prompt injection only through their own content paths, so a technique found against one is not tried against the others
     source: { kind: Requirement gap, ref: The program-level AI threat assessment's estate weakness AIA-2028-001 }

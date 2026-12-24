@@ -6,7 +6,7 @@
 |---|---|
 | Party | The IL6 enclave's owner, under the interconnection agreement |
 | Delivered | Agreement to acknowledge each retired baseline notice and dispose of its copy under the enclave's procedures (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-05-21 |
 | Received by | ML Team lead |
 | Unblocks | AI-9.8.1 |
 

@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AI-9.4](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2029-05-22, on the demo clock |
+| Story | [AI-9.4](https://github.com/jessestarkey/Kestrel/issues/935) |
+| Issue | [#937](https://github.com/jessestarkey/Kestrel/issues/937) |
 | Performed by | Kendra Voss, ISSO, with Marcus Oyelaran, ISSM |
-| Approved by | [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | [CCB-2027-181](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SI-4(12) (partial) |
 
 ## What Was Done

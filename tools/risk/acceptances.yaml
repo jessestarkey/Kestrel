@@ -262,7 +262,7 @@ acceptances:
       - The planning tool gateway refuses any action outside the operator's task, and any draft citing an area or request the session never read
       - Every tool call is signed by the gateway and verified where it executes, and the session ends at 30 minutes
     ends_when: The deterministic route check against the approved areas and airspace is built, which the review lists as a condition, and the acceptance is then re-scored.
-    requested: DATE-PENDING
+    requested: 2029-05-21
     granted_by: AO
     decided: null
     expires: null
@@ -291,7 +291,7 @@ acceptances:
       - The sandbox holds no credential, and the service performs clone and push for the developer
       - Nothing the agent pushes merges before a person in the team approves it, and only the protected release runner reaches a prod spoke
     ends_when: No planned change retires it, since the agent's purpose needs all three legs. Each annual review asks whether a leg can be split.
-    requested: DATE-PENDING
+    requested: 2029-05-21
     granted_by: AO
     decided: null
     expires: null

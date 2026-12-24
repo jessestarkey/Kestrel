@@ -75,13 +75,13 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 **The report.** Each review reports the population's shape to the steering committee and the ISSM, rather than a list of open entries. The steering committee also sees the report at each monthly meeting. The report shows aging by rating band, the load on each owner, and every entry above its tolerance tier's carried bands with how it is held.
 
 <!-- report:start -->
-**Open entries by rating and age** (as of 2029-04-04):
+**Open entries by rating and age** (as of 2029-05-14):
 
 | Rating | Under 90 days | 90 to 179 days | 180 days or more |
 |---|---|---|---|
 | Very High | 0 | 0 | 0 |
 | High | 0 | 0 | 0 |
-| Moderate | 3 | 2 | 1 |
+| Moderate | 3 | 1 | 2 |
 | Low | 0 | 0 | 3 |
 | Very Low | 0 | 0 | 0 |
 
@@ -120,7 +120,7 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 | Control | SCTM designation and status | Open risks | Open POA&M items |
 |---|---|---|---|
 | AC-3 | System-Specific, partially implemented | RISK-2028-005, RISK-2029-101 | None |
-| AC-6 | System-Specific, partially implemented | RISK-2029-101, RISK-2029-103 | None |
+| AC-6 | System-Specific, implemented | RISK-2029-101, RISK-2029-103 | None |
 | CA-7 | System-Specific, partially implemented | RISK-2028-011 | None |
 | CM-3 | System-Specific, implemented | RISK-2028-011 | None |
 | CM-7 | System-Specific, implemented | RISK-2029-102 | None |
@@ -131,7 +131,7 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 | SA-11 | System-Specific, partially implemented | RISK-2028-010 | None |
 | SA-15 | System-Specific, partially implemented | RISK-2028-003, RISK-2028-004 | POAM-2028-004, POAM-2028-005 |
 | SC-23 | System-Specific, implemented | RISK-2028-006 | None |
-| SI-10 | System-Specific, partially implemented | RISK-2029-102 | None |
+| SI-10 | System-Specific, implemented | RISK-2029-102 | None |
 <!-- risk-controls:end -->
 
 ---

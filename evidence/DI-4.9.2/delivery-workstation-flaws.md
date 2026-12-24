@@ -6,7 +6,7 @@
 |---|---|
 | Party | Payload Vendor A, under its support agreement |
 | Delivered | A notice listing the known flaws in the processing workstation's certified image that the vendor will not fix, with the exploit captures it holds for each (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-05-21 |
 | Received by | Fleet Operations, with the Security Team |
 | Unblocks | DI-4.9.2 and DI-4.9.1 |
 

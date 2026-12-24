@@ -142,6 +142,11 @@ meetings:
     present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Fleet Operations, Data Team, ML Team, Security Team]
     carried: [GOV-2028-002, GOV-2028-004, GOV-2028-008, GOV-2028-009]
     dashboard: Read the leadership posture dashboard after conditions C2 and C3 closed, the remediation forum's March report, which recorded no deviation, and the March vulnerability posture report
+  - id: SC-2029-05
+    date: 2029-04-26
+    present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Fleet Operations, Data Team, ML Team, Security Team]
+    carried: [GOV-2028-004, GOV-2028-008, GOV-2028-009, GOV-2029-024, GOV-2029-025, GOV-2029-026]
+    dashboard: Read the leadership posture dashboard during the assessment fieldwork, the remediation forum's April report, which recorded no deviation, and the April vulnerability posture report
 
 items:
   # Four supplier findings the SCRM team escalated before the committee was chartered. The
@@ -445,3 +450,14 @@ items:
     status: closed
     closed: SC-2029-04
     outcome: Re-dated the 116 conditions to 2029-06-15, the day before package submission, since the contract engineers spent February closing conditions C2 and C3. A condition still open on that date goes into the package as an open item for the government AO.
+  - id: GOV-2029-028
+    kind: decision
+    title: Eleven of POAM-2028-005's eighteen Confluence findings missed 2029-04-13, and its completion moved to 2029-06-30
+    source: { kind: risk-register, ref: RISK-2028-004 }
+    opened: SC-2029-05
+    owner: Dana Whitfield
+    owner_role: program manager
+    due: 2029-04-26
+    status: closed
+    closed: SC-2029-05
+    outcome: Accepted the move, since no authorization condition rests on the item and it still completes inside the authorization to test. The committee asked the Platform Team lead to take the eleven findings to the 2029-Q2 risk acceptance re-review as one request.

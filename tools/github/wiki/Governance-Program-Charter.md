@@ -355,8 +355,9 @@ The assessment of 2028-12-30 rated 45 capabilities across the seven pillars. 40 
 | GOV-2029-025 | Action | The onboard detection use case's two fielding conditions, the OT-adjacent risk assessment and the signed boundary diagram, could not be met by their 2029-03-31 date | AIRB-2027-006 | Ingrid Solberg, ML Team lead, with the fleet ISSO | 2029-09-30 | Open |
 | GOV-2029-026 | Action | The mission-planning agent's three fielding conditions could not be met by their 2029-03-31 date | AIRB-2027-007 | Ingrid Solberg, ML Team lead, with Mission Team 2's mission lead and the fleet ISSO | 2029-09-30 | Open |
 | GOV-2029-027 | Decision | The 2029-03 decision log review found 116 board conditions due by 2029-03-31 still open, most of them Platform Team live confirmations | The 2029-03 decision log review | Dana Whitfield, program manager | 2029-03-27 | Closed at SC-2029-04 |
+| GOV-2029-028 | Decision | Eleven of POAM-2028-005's eighteen Confluence findings missed 2029-04-13, and its completion moved to 2029-06-30 | RISK-2028-004 | Dana Whitfield, program manager | 2029-04-26 | Closed at SC-2029-05 |
 
-Meetings held: SC-2028-01 (2028-10-06), SC-2028-02 (2028-10-30), SC-2028-03 (2028-11-14), SC-2028-04 (2028-11-29), SC-2028-05 (2028-12-14), SC-2029-01 (2029-01-29), SC-2029-02 (2029-02-16), SC-2029-03 (2029-02-26), SC-2029-04 (2029-03-27).
+Meetings held: SC-2028-01 (2028-10-06), SC-2028-02 (2028-10-30), SC-2028-03 (2028-11-14), SC-2028-04 (2028-11-29), SC-2028-05 (2028-12-14), SC-2029-01 (2029-01-29), SC-2029-02 (2029-02-16), SC-2029-03 (2029-02-26), SC-2029-04 (2029-03-27), SC-2029-05 (2029-04-26).
 <!-- steering-items:end -->
 
 **Security Program Metrics/Posture Dashboard** *(GV-1.4.4)*: The [leadership posture dashboard](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/dashboards/leadership-posture.yaml) in Splunk. It reads the risk register, the POA&M, the compliance status store, the AI/ML Governance Posture Report's measures, the detection queue, and this log, and recomputes none of them.

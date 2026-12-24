@@ -21,8 +21,8 @@
 approval:
   recommended_by: AI/ML Governance Review Board
   approved_by: Configuration Control Board
-  decision: CCB-PENDING
-  date: DATE-PENDING
+  decision: CCB-2027-181
+  date: 2029-05-21
 
 header: X-Kestrel-AI-Participation
 # The attribute's form, written the same way in the header, the detection record, and

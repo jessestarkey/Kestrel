@@ -18,7 +18,8 @@ deliveries:
   security-modifications: 2028-05-12
 
 # The yearly compliance review covers every executed contract at once, so no contract's
-# anniversary falls between reviews.
+# anniversary falls between reviews. The first sweep was held on 2028-05-12 and the second
+# on 2029-05-10 (evidence/GV-3.2.3/2029.md), and each review row holds the latest sweep.
 contracts:
   prime:
     party: The performer
@@ -30,70 +31,70 @@ contracts:
     verified: 2028-05-12
     subcontracts:
       - {party: "The performer's test and evaluation subcontractor", holds_cui: true, flowed: 2028-05-12}
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C01:
     party: Microsoft Azure Government (IL5)
     kinds: [cloud, service, software]
     carries: [base, cloud, service, software]
     executed: 2027-01-11
     verified: 2027-01-11
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C02:
     supplier: microsoft
     kinds: [cloud, service, software]
     carries: [base, cloud, service, software]
     executed: 2027-03-15
     verified: 2027-03-15
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C03:
     supplier: atlassian
     kinds: [software]
     carries: [base, software]
     executed: 2027-09-06
     verified: 2027-09-06
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C04:
     supplier: gitlab
     kinds: [software]
     carries: [base, software]
     executed: 2027-10-25
     verified: 2027-10-25
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C05:
     supplier: jfrog
     kinds: [software]
     carries: [base, software]
     executed: 2027-10-25
     verified: 2027-10-25
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C06:
     supplier: splunk
     kinds: [software]
     carries: [base, software]
     executed: 2027-05-10
     verified: 2027-05-10
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C07:
     supplier: cyberark
     kinds: [software]
     carries: [base, software]
     executed: 2027-06-14
     verified: 2027-06-14
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C08:
     supplier: palo-alto
     kinds: [hardware, software]
     carries: [base, hardware, software]
     executed: 2027-05-24
     verified: 2027-05-24
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C09:
     supplier: cisco
     kinds: [hardware, software]
     carries: [base, hardware, software]
     executed: 2027-05-10
     verified: 2027-05-10
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C10:
     supplier: entrust
     kinds: [hardware, software]
@@ -101,37 +102,37 @@ contracts:
     specific: [KC-87]
     executed: 2027-07-12
     verified: 2027-07-12
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C11:
     supplier: keyfactor
     kinds: [software]
     carries: [base, software]
     executed: 2027-07-12
     verified: 2027-07-12
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C12:
     supplier: infoblox
     kinds: [software]
     carries: [base, software]
     executed: 2027-07-19
     verified: 2027-07-19
-    # The SBOM clause requires component hashes, and NIOS's SBOMs have none. The
-    # non-performance is the supplier register's finding, not a second one.
-    review: {held: 2028-05-12, next: 2029-05-12, result: finding, findings: [SCRM-11]}
+    # The 2028 sweep found SCRM-11, since NIOS's SBOMs had no component hashes. Infoblox
+    # delivered a hashed SBOM on 2029-02-20, so the 2029 sweep found the clause met.
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C13:
     supplier: nozomi
     kinds: [software]
     carries: [base, software]
     executed: 2027-08-16
     verified: 2027-08-16
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C14:
     supplier: corelight
     kinds: [software]
     carries: [base, software]
     executed: 2027-08-16
     verified: 2027-08-16
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C15:
     supplier: veeam
     kinds: [software]
@@ -163,28 +164,30 @@ contracts:
     carries: [base, hardware]
     executed: 2027-06-21
     verified: 2027-06-21
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C21:
     supplier: red-hat
     kinds: [software]
     carries: [base, software]
     executed: 2027-04-12
     verified: 2027-04-12
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C22:
     supplier: pomerium
     kinds: [software]
     carries: [base, software]
     executed: 2027-09-20
     verified: 2027-09-20
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C23:
     supplier: bastille
     kinds: [hardware, software]
     carries: [base, hardware, software]
     executed: 2027-10-18
     verified: 2027-10-18
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    # Bastille sent no SBOM by the date KC-10 set. The non-performance is the supplier
+    # register's finding, not a second one.
+    review: {held: 2029-05-10, next: 2030-05-10, result: finding, findings: [SCRM-25]}
   C24:
     supplier: yubico
     kinds: [hardware, identity]
@@ -192,7 +195,7 @@ contracts:
     specific: [KC-88]
     executed: 2027-06-07
     verified: 2027-06-07
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C25:
     supplier: circuit-carriers
     kinds: [service]
@@ -201,7 +204,7 @@ contracts:
     executed: 2027-04-26
     modification: {id: P00002, adds: [KC-80, KC-81], accepted: security-modifications}
     verified: 2028-05-12
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C26:
     supplier: aircraft-manufacturer
     kinds: [hardware, software, cui, development, personnel]
@@ -213,7 +216,7 @@ contracts:
     subcontracts:
       - {party: The flight control firmware house, holds_cui: true, flowed: 2028-05-12}
       - {party: The datalink firmware house, holds_cui: true, flowed: 2028-05-12}
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C27:
     supplier: [payload-vendor-a, payload-vendor-b]
     kinds: [hardware, software, cui, development, personnel]
@@ -224,7 +227,7 @@ contracts:
     verified: 2028-05-12
     subcontracts:
       - {party: "Payload Vendor B's sensor firmware house", holds_cui: true, flowed: 2028-05-12}
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C28:
     supplier: pentest
     kinds: [service, cui, personnel]
@@ -233,21 +236,21 @@ contracts:
     executed: 2027-11-08
     modification: {id: P00001, adds: [KC-85], accepted: security-modifications}
     verified: 2028-05-12
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C29:
     supplier: [tenable, gitguardian]
     kinds: [service]
     carries: [base, service]
     executed: 2027-09-27
     verified: 2027-09-27
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C30:
     supplier: blancco
     kinds: [software]
     carries: [base, software]
     executed: 2027-11-15
     verified: 2027-11-15
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C31:
     party: The CSSP service agreement amendment
     kinds: [service-agreement]
@@ -258,7 +261,7 @@ contracts:
     # countersigned under RS-1.7.1, carries KC-86.
     verified: 2028-05-19
     modification: {id: KESTREL annex, adds: [KC-86], accepted: 2028-05-19}
-    review: {held: 2028-05-19, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
   C32:
     supplier: trellix
     kinds: [software]
@@ -272,7 +275,7 @@ contracts:
     specific: [KC-90]
     executed: 2027-12-20
     verified: 2027-12-20
-    review: {held: 2028-05-12, next: 2029-05-12, result: met}
+    review: {held: 2029-05-10, next: 2030-05-10, result: met}
 
 # GV-3.2.4: every party holding KESTREL's CUI on its own systems. Each was verified, its
 # SPRS assessment and CMMC Level 2 certificate both current, before any CUI was shared.
@@ -283,7 +286,8 @@ cui_holders:
     holds: Source code on the performer laptops, design documents, and the authorization package drafts
     assessed_against: 2
     sprs_assessment: 2026-09-15
-    cmmc: {level: 2, certified: 2026-09-15, expires: 2029-09-15, affirmed: 2028-04-20}
+    # Affirmed again on 2029-04-18, a year after the 2028-04-20 affirmation.
+    cmmc: {level: 2, certified: 2026-09-15, expires: 2029-09-15, affirmed: 2029-04-18}
     verified: 2026-10-05
     shared: 2026-10-30
   - party: "The performer's test and evaluation subcontractor"
@@ -291,7 +295,8 @@ cui_holders:
     holds: Test plans and results for KESTREL releases
     assessed_against: 2
     sprs_assessment: 2027-11-02
-    cmmc: {level: 2, certified: 2027-11-02, expires: 2030-11-02, affirmed: 2028-04-20}
+    # Affirmed again on 2029-04-18, a year after the 2028-04-20 affirmation.
+    cmmc: {level: 2, certified: 2027-11-02, expires: 2030-11-02, affirmed: 2029-04-18}
     verified: 2028-05-12
     shared: 2028-05-12
   - party: The aircraft, ground control station, and launch equipment manufacturer
@@ -349,6 +354,7 @@ cui_holders:
     holds: Test findings, rules of engagement, and the architecture extracts each test needs
     assessed_against: 2
     sprs_assessment: 2027-06-20
-    cmmc: {level: 2, certified: 2027-06-20, expires: 2030-06-20, affirmed: 2028-04-11}
+    # Affirmed again on 2029-04-09, a year after the 2028-04-11 affirmation.
+    cmmc: {level: 2, certified: 2027-06-20, expires: 2030-06-20, affirmed: 2029-04-09}
     verified: 2027-10-04
     shared: 2027-11-08

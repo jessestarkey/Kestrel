@@ -1,0 +1,22 @@
+{
+ "note": "NOTIONAL. KESTREL is fictional. One result per person from the 2029-H1 round, keyed by a placeholder in place of the DoD ID number. Input to infra/identity/exercise_followup.py.",
+ "round_date": "2029-04-20",
+ "previous": [],
+ "results": [
+  {"dod_id": "notional-001", "team": "Program Office", "program": "phishing-parent", "result": "reported"},
+  {"dod_id": "notional-002", "team": "Program Office", "program": "phishing-parent", "result": "reported"},
+  {"dod_id": "notional-003", "team": "Security Team", "program": "phishing-parent", "result": "reported"},
+  {"dod_id": "notional-004", "team": "Security Team", "program": "phishing-parent", "result": "reported"},
+  {"dod_id": "notional-005", "team": "Fleet Operations", "program": "phishing-parent", "result": "no-action"},
+  {"dod_id": "notional-006", "team": "Fleet Operations", "program": "phishing-parent", "result": "reported"},
+  {"dod_id": "notional-007", "team": "Platform Team", "program": "phishing-performer", "result": "reported"},
+  {"dod_id": "notional-008", "team": "Platform Team", "program": "phishing-performer", "result": "reported"},
+  {"dod_id": "notional-009", "team": "Platform Team", "program": "phishing-performer", "result": "no-action"},
+  {"dod_id": "notional-010", "team": "Data Team", "program": "phishing-performer", "result": "clicked"},
+  {"dod_id": "notional-011", "team": "Data Team", "program": "phishing-performer", "result": "reported"},
+  {"dod_id": "notional-012", "team": "ML Team", "program": "phishing-performer", "result": "reported"},
+  {"dod_id": "notional-013", "team": "IT Operations", "program": "pretext-reset", "result": "refused-and-reported"},
+  {"dod_id": "notional-014", "team": "IT Operations", "program": "pretext-reset", "result": "refused-and-reported"},
+  {"dod_id": "notional-015", "team": "IT Operations", "program": "pretext-reset", "result": "refused"}
+ ]
+}

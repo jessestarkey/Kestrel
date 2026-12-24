@@ -33,7 +33,9 @@ for pid, p in reg['providers'].items():
     crm = p.get('crm')
     crm_s = f"Version {crm['version']}, integrated {crm['integrated']}" if crm else 'Not applicable'
     ctl = ', '.join(sorted(cited.get(pid, []))) or 'None yet'
-    L.append(f"| {p['name'][0].upper() + p['name'][1:]} | {p['authorization']} | {p.get('granted', 'Not applicable')} | "
+    # A renewal keeps the first grant date and shows the renewal beside it.
+    granted = f"{p['granted']}, renewed {p['renewed']}" if p.get('renewed') else p.get('granted', 'Not applicable')
+    L.append(f"| {p['name'][0].upper() + p['name'][1:]} | {p['authorization']} | {granted} | "
              f"{p.get('expires', 'Not applicable' if p['kind'] == 'policy' else 'Continuous monitoring')} | {p['last_verified']} | {crm_s} | {ctl} |")
 L += ['', '## Items Providers Must Confirm', '',
       '| Item | Provider | What KESTREL needs | Blocks | Status | Result or owner |', '|---|---|---|---|---|---|']

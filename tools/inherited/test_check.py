@@ -10,7 +10,7 @@ ORIG = open(os.path.join(HERE, 'providers.yaml'), encoding='utf-8').read()
 CASES = {
     'a provider the SCTM cites is missing': ('  pki:\n    name: DoD PKI\n', '  pki-old:\n    name: DoD PKI\n'),
     'an expired authorization': ('    expires: 2031-04-03\n', '    expires: 2027-04-15\n'),
-    'a provider not verified this quarter': ('    last_verified: 2029-01-05\n    crm: { version: 2026.1', '    last_verified: 2027-03-01\n    crm: { version: 2026.1'),
+    'a provider not verified this quarter': ('    last_verified: 2029-04-06\n    crm: { version: 2026.1', '    last_verified: 2027-03-01\n    crm: { version: 2026.1'),
     'a lapsed status': ('    granted: 2028-12-18\n    expires: 2031-12-18\n    status: current', '    granted: 2028-12-18\n    expires: 2031-12-18\n    status: suspended'),
     'a cloud service with no CRM integrated': ('    crm: { version: 2027.2, integrated: 2027-07-14 }\n', ''),
     'an open item with no owner': ('    needed_by: 2028-07-01\n    owner: ML Team, with the ISSM\n', '    needed_by: 2028-07-01\n'),

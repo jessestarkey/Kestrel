@@ -6,7 +6,7 @@
 |---|---|
 | Party | Microsoft, as the Azure Government provider, under the contract |
 | Delivered | Acceptance of clause KC-91 by contract modification (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2029-05-21 |
 | Received by | Program Office (contracting officer's representative) |
 | Unblocks | AI-9.8.1 |
 

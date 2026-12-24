@@ -150,6 +150,8 @@ risks:
       - { date: 2029-02-14, by: Jordan Ellery, status: treating, note: "The contract threat modeler started on 2029-01-02 and has drafted the GitLab, Artifactory, and Splunk models. None has reached the register yet, and the first three remain due 2029-03-15" }
       - { date: 2029-03-14, by: Jordan Ellery, status: treating, note: "None of the seven platform models cleared its gate by 2029-03-15, the fifth slip. Three drafts reached the PMO ISSE, and POAM-2028-004 moved to 2029-05-15, 2029-06-12, and 2029-06-30" }
       - { date: 2029-03-28, by: Jordan Ellery, status: treating, note: "Re-scored at the same Moderate at the 2029-Q1 review. The owning teams now confirm the drafts, and the owner reports in April whether 2029-05-15 holds" }
+      - { date: 2029-04-26, by: Jordan Ellery, status: treating, note: "The owning teams confirmed the interfaces of four of the seven drafts in April. The PMO ISSE holds the gate reviews once the assessment fieldwork allows, and the owner reports by 2029-05-14 whether 2029-05-15 holds" }
+      - { date: 2029-05-14, by: Jordan Ellery, status: treating, note: "None of the seven platform models cleared its gate by 2029-05-15, the sixth slip, since the PMO ISSE spent May on the assessment fieldwork. POAM-2028-004 moved to 2029-06-12 and 2029-06-26 with its completion held at 2029-06-30, and the ISSM reported the slip to the government AO" }
   - id: RISK-2028-004
     risk: Sixteen accepted Confluence threat model findings passed their due dates with no recorded fix, so the controls they called for may still be missing
     source: { route: threat-model, ref: TM-001 }
@@ -176,6 +178,8 @@ risks:
       - { date: 2029-02-16, by: Owen Pritchard, status: treating, note: "The steering committee accepted the January rebaseline as GOV-2029-020 on 2029-01-29. The re-run starts once the failover exercise ends, and the owner reports in March whether 2029-03-15 holds" }
       - { date: 2029-03-14, by: Owen Pritchard, status: treating, note: "The Confluence model was re-run against the controls built since March 2028, meeting POAM-2028-005 milestone 1. The findings stand, and the eighteen past-due items are fixed or taken to acceptance by 2029-04-13" }
       - { date: 2029-03-28, by: Owen Pritchard, status: treating, note: "Re-scored at the same Moderate at the 2029-Q1 review. Seven of the eighteen items have fixes in review, and the rest go to the Risk Acceptance Process" }
+      - { date: 2029-04-10, by: Owen Pritchard, status: treating, note: "Seven of the eighteen items were fixed and verified in stage by 2029-04-10 (Notional). The other eleven go to the 2029-Q2 risk acceptance re-review, so POAM-2028-005 moved to 2029-06-12 and 2029-06-30" }
+      - { date: 2029-04-27, by: Owen Pritchard, status: treating, note: "No change at the April POA&M review. The eleven remaining items are written up for the 2029-Q2 risk acceptance re-review, and the steering committee accepted the slip as GOV-2029-028" }
   - id: RISK-2028-005
     risk: A host that reaches the Confluence shared home's private endpoint can mount the NFS share without authenticating
     source: { route: architecture-risk, ref: TM-001 stkestrelconfhomeva }
@@ -207,6 +211,7 @@ risks:
       - { date: 2029-02-16, by: Owen Pritchard, status: accepted, note: "The compensating measures still hold, and no host outside the documentation spoke has reached the share's private endpoint. ACC-2028-001 expires 2029-02-28, and the PMO ISSE re-decides it at the 2029-Q1 re-review before then" }
       - { date: 2029-02-26, by: Owen Pritchard, status: accepted, note: "The PMO ISSE extended ACC-2028-001 to 2029-06-30, its first extension, on the same compensating measures" }
       - { date: 2029-03-28, by: Owen Pritchard, status: accepted, note: "Re-scored at the same Low at the 2029-Q1 review, since Azure Files NFS still offers no client authentication" }
+      - { date: 2029-04-27, by: Owen Pritchard, status: accepted, note: "No change. Azure Files NFS still offers no client authentication, so ACC-2028-001 stays in force to 2029-06-30, when the 2029-Q2 re-review decides it again" }
   - id: RISK-2028-006
     risk: Confluence's session cookie is not bound to the device that signed in, so a stolen cookie works from another host until the session ends
     source: { route: architecture-risk, ref: TM-001 entra-id }
@@ -237,6 +242,7 @@ risks:
       - { date: 2028-12-22, by: Owen Pritchard, status: accepted, note: "The PMO ISSE extended ACC-2028-002 to 2029-06-30 at the quarterly re-review, on the same compensating measures. The entry is next reviewed by that date" }
       - { date: 2029-02-16, by: Owen Pritchard, status: accepted, note: "No Confluence release in the period binds its session to the device, so ACC-2028-002 stays in force to 2029-06-30 on the same measures" }
       - { date: 2029-03-28, by: Owen Pritchard, status: accepted, note: "Re-scored at the same Low at the 2029-Q1 review. No Confluence release binds its session, so ACC-2028-002 stays in force to 2029-06-30" }
+      - { date: 2029-04-27, by: Owen Pritchard, status: accepted, note: "No Confluence release in April binds its session to the device, so ACC-2028-002 stays in force to 2029-06-30 on the same measures" }
   - id: RISK-2028-007
     risk: The DMZ gateway has no recorded containment disposition, so an analyst could quarantine it without knowing it cuts every user off from the applications behind it
     source: { route: architecture-risk, ref: TM-001 agw-dmz-edge }
@@ -332,6 +338,7 @@ risks:
       - { date: 2029-02-15, by: Ingrid Solberg, status: treating, note: "The corpus holds every technique found against the four use cases through January, and the corpus milestone of POAM-2028-006 stays due 2029-02-28. The ML Team found no new technique in the month" }
       - { date: 2029-03-28, by: Ingrid Solberg, status: treating, note: "POAM-2028-006 met both milestones, and the corpus now runs in all four suites on every change. The entry stays open one more quarter to re-score once the corpus has run against a full release" }
       - { date: 2029-04-04, by: Ingrid Solberg, status: treating, note: "The threat landscape watch entered TTP-2029-001, indirect injection through planted documents, now reported against assistants in the wild. No detection raises a planted instruction that passes the gateway until the AI detection rules over logged prompts are built, so the likelihood stays 3" }
+      - { date: 2029-04-27, by: Ingrid Solberg, status: treating, note: "No new injection technique was found against any use case in April, and TTP-2029-001 still has no detection. The likelihood stays 3 until the AI detection rules over logged prompts run against planted instructions" }
   - id: RISK-2028-011
     risk: Live confirmations under four board conditions have missed three dates, so a component could reach test traffic or the authorization package with a setting never shown to work as designed
     source: { route: continuous-monitoring, ref: "GV-1.5.3 2028-11 review, CCB-2027-103, CCB-2027-116, and CCB-2027-117" }
@@ -352,6 +359,7 @@ risks:
       - { date: 2028-12-28, by: Owen Pritchard, status: treating, note: "No change this month, since none of the four conditions was confirmed in December, and no component they name carries test traffic yet. The contract engineers start on 2029-01-02, and the owner reports their progress each month" }
       - { date: 2029-02-16, by: Owen Pritchard, status: treating, note: "None of the four conditions was confirmed in January or February, since no component they name carries test traffic before the Arizona failover exercise. The owner reports their progress each month" }
       - { date: 2029-03-28, by: Owen Pritchard, status: treating, note: "Two of the four conditions were confirmed in March, once the contract engineers came off conditions C2 and C3. The other two wait on components that carry no test traffic yet" }
+      - { date: 2029-04-27, by: Owen Pritchard, status: treating, note: "Neither of the two remaining conditions was confirmed in April, since the components they name still carry no test traffic. Condition C4 keeps both components from test traffic until each condition closes" }
   - id: RISK-2029-101
     risk: The next foundation model generation can batch tool calls, which the mission-planning agent's approval gate checks only one at a time, so an unapproved call could ride in a batch
     source: { route: emerging-technology, ref: ETA-2029-001 E2 }
@@ -370,6 +378,7 @@ risks:
     updates:
       - { date: 2029-02-16, by: Ingrid Solberg, status: treating, note: "Entered from the emerging technology assessment ETA-2029-001. The agents stay on the pinned version until the tool gate holds every call in a batch to the same approval, or batched calls are turned off" }
       - { date: 2029-03-28, by: Ingrid Solberg, status: treating, note: "No change at the 2029-Q1 review. The agents stay on the pinned model version, and batched tool calls stay off" }
+      - { date: 2029-04-27, by: Ingrid Solberg, status: treating, note: "No change in April. The agents stay on the pinned model version, and batched tool calls stay off" }
   - id: RISK-2029-102
     risk: A Model Context Protocol server's tool descriptions reach the model as trusted text, so a changed description could steer an agent toward a tool or argument nobody approved
     source: { route: emerging-technology, ref: ETA-2029-002 E1 }
@@ -388,6 +397,7 @@ risks:
     updates:
       - { date: 2029-02-16, by: Ruth Castellanos, status: treating, note: "Entered from the emerging technology assessment ETA-2029-002. No agent uses a Model Context Protocol server until each server's tool manifest is pinned by digest, reviewed at intake, and refused when it differs" }
       - { date: 2029-03-28, by: Ruth Castellanos, status: treating, note: "No change at the 2029-Q1 review. No agent uses a Model Context Protocol server, and the manifest pinning design is drafted" }
+      - { date: 2029-04-27, by: Ruth Castellanos, status: treating, note: "No change in April. No agent uses a Model Context Protocol server, and the manifest pinning design is still in review" }
   - id: RISK-2029-103
     risk: A Model Context Protocol server holding the agent's token for every tool would let one compromised server reach systems no single tool needs
     source: { route: emerging-technology, ref: ETA-2029-002 E2 }
@@ -406,6 +416,7 @@ risks:
     updates:
       - { date: 2029-02-16, by: Ruth Castellanos, status: treating, note: "Entered from the emerging technology assessment ETA-2029-002. No agent uses a Model Context Protocol server until each server holds its own workload identity scoped to its own tools" }
       - { date: 2029-03-28, by: Ruth Castellanos, status: treating, note: "No change at the 2029-Q1 review. No agent uses a Model Context Protocol server yet" }
+      - { date: 2029-04-27, by: Ruth Castellanos, status: treating, note: "No change in April. No agent uses a Model Context Protocol server yet" }
   - id: RISK-2029-104
     risk: Command traffic over a commercial low earth orbit terminal would cross a ground segment outside DoD control
     source: { route: emerging-technology, ref: ETA-2029-003 E1 }

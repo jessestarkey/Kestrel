@@ -51,15 +51,15 @@ profiles:
     status: protecting
     window_days: 35
     observed: [launch-recovery, maintenance-window]
-    protecting_from: DATE-PENDING
+    protecting_from: 2029-05-21
     approved_by: [Fleet Operations, Security Team]
   - site: os1
     status: learning
-    learning_from: DATE-PENDING
+    learning_from: 2029-05-21
     observed: []
   - site: os2
     status: learning
-    learning_from: DATE-PENDING
+    learning_from: 2029-05-21
     observed: []
 
 # NE-3.8.2. The tuning decisions, each recorded in CMP Section 11. Strict holds each node

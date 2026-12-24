@@ -10,11 +10,11 @@ This space holds KESTREL's working documents, namely the governing plans and the
 
 | Plan | SADD outcome | Status |
 |---|---|---|
-| [Account Management Plan (AMP)](Account-Management-Plan) | ID-5.1 | Approved 1.0, 2027-03-10, amended 2.20, 2029-04-05 |
-| [Configuration Management Plan (CMP)](Configuration-Management-Plan) | DI-6.1 | Approved 1.0, 2028-03-27, amended 1.15, 2029-04-05 |
-| [Vulnerability and Patch Management Plan (VPMP)](Vulnerability-and-Patch-Management-Plan) | DI-7.1 | Approved 1.0, 2027-11-29, amended 1.8, 2029-02-17 |
+| [Account Management Plan (AMP)](Account-Management-Plan) | ID-5.1 | Approved 1.0, 2027-03-10, amended 2.21, 2029-05-22 |
+| [Configuration Management Plan (CMP)](Configuration-Management-Plan) | DI-6.1 | Approved 1.0, 2028-03-27, amended 1.16, 2029-05-22 |
+| [Vulnerability and Patch Management Plan (VPMP)](Vulnerability-and-Patch-Management-Plan) | DI-7.1 | Approved 1.0, 2027-11-29, amended 1.9, 2029-05-22 |
 | [Application Security Plan (ASP)](Application-Security-Plan) | AP-6.1 | Approved 1.0, 2027-11-06, amended 1.24, 2029-02-17 |
-| [AI/ML Security Plan (AISP)](AI-ML-Security-Plan) | AI-10.1 | Approved 1.0, 2027-12-17, amended 1.11, 2029-04-05 |
+| [AI/ML Security Plan (AISP)](AI-ML-Security-Plan) | AI-10.1 | Approved 1.0, 2027-12-17, amended 1.12, 2029-05-22 |
 | [Data Management Plan (DMP)](Data-Management-Plan) | DA-1.9 | Approved 1.0, 2028-05-12, amended 1.9, 2028-11-24 |
 | [Media Protection Procedures](Media-Protection-Procedures) | DA-1.8 | Approved 1.0, 2028-05-12, amended 1.1, 2028-07-18 |
 | [Security Awareness and Training Procedures](Security-Awareness-and-Training-Procedures) | GV-2.3 | Approved 1.0, 2028-06-30, amended 1.2, 2028-11-06 |
@@ -46,7 +46,7 @@ This space holds KESTREL's working documents, namely the governing plans and the
 |---|---|---|
 | [SIA-2026-0001: Persistent Memory for the Coding Agent](SIA-2026-0001-Coding-Agent-Memory) | GV-5.11 | Not significant, verification pending in Phase 3 |
 | [SIA-2027-0001: Code Ownership of the Application Intake Request Type](SIA-2027-0001-Intake-Code-Ownership) | GV-5.11 | Not significant, verified and closed |
-| [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log) | GV-1.5.3 | 177 decisions through 2029-04-05, 200 conditions open |
+| [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log) | GV-1.5.3 | 184 decisions through 2029-05-22, 210 conditions open |
 | [Provider Authorization Register](Provider-Authorization-Register) | GV-5.12 | Nine providers current as of 2028-01-08, twelve items open, five overdue with a follow-up and fallback recorded |
 | [Interconnection Agreement Register](Interconnection-Agreement-Register) | GV-5.6 | Seven agreements signed, two partner MOAs drafted |
 | [AI Component Catalog](AI-Component-Catalog) | AI-1.4 | Ten entries approved 2028-01-15, no guardrail model yet |
