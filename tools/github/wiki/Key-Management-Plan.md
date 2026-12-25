@@ -15,8 +15,8 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| KMP Version | 1.11 |
-| Date | 2028-12-31 |
+| KMP Version | 1.12 |
+| Date | 2029-10-31 |
 | Prepared By | The Platform Team's Tier 0 administrators, with Fleet Operations for the datalink key procedures, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -53,6 +53,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | 1.9 | 2028-11-24 | KESTREL Tier 0 administrators, with the PMO ISSE | Re-dated the open module findings in Section 1 to 2028-12-08, with POAM-2028-003's rebaseline under GOV-2028-013 |
 | 1.10 | 2028-12-13 | KESTREL Tier 0 administrators, with the PMO ISSE | Added the onboard model keys to Section 3. Recorded in Section 1 that five uses still name no module and are replaced or reconfigured by 2028-12-22, with POAM-2028-003, after Splunk and Entrust named theirs |
 | 1.11 | 2028-12-31 | KESTREL Tier 0 administrators, with the PMO ISSE | Re-dated the replacement of the five uses with no named module in Section 1 to 2029-02-15, with POAM-2028-003's rebaseline under GOV-2028-018 |
+| 1.12 | 2029-10-31 | KESTREL Tier 0 administrators, with the PMO ISSE | Updated the CNSA 2.0 transition milestones in Section 1 |
 
 ---
 
@@ -126,11 +127,11 @@ The category deadlines are NSA's CNSA 2.0 timeline, which the PMO ISSE confirms 
 | Milestone | By | What it means |
 |---|---|---|
 | PQC-1 | 2029-03-31 | Every supplier gating a step has answered the readiness questions |
-| PQC-2 | 2029-12-31 | Every software and firmware signing key has moved, a year before the 2030 deadline |
+| PQC-2 | 2030-06-30 | Every software and firmware signing key has moved, six months before the 2030 deadline |
 | PQC-3 | 2030-12-31 | The ML-DSA-87 root and issuing authorities are in service, and the network equipment uses CNSA 2.0 exclusively |
 | PQC-4 | 2033-12-31 | Every use uses CNSA 2.0 exclusively, or is isolated and carried as a mitigation with an AO waiver |
 
-A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/check_transition.py) in the Validate infrastructure workflow fails when an inventory entry has no step, or a target falls after its deadline. It also fails when a gate names no known provider item or supplier, or a milestone or mitigation review passes on the clock. A missed milestone revises this section. The PMO ISSE reviews the plan each year with the inventory, next by 2029-11-03.
+A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/check_transition.py) in the Validate infrastructure workflow fails when an inventory entry has no step, or a target falls after its deadline. It also fails when a gate names no known provider item or supplier, or a milestone or mitigation review passes on the clock. A missed milestone revises this section. The 2029 review moved PQC-2 from 2029-12-31 to 2030-06-30, since Key Vault offers no CNSA 2.0 signing key and the aircraft's LMS verifiers have not arrived. The PMO ISSE reviews the plan each year with the inventory, next by 2030-11-03.
 
 Every contract signed from 2027-01-01 requires CNSA 2.0 support, or an NSA-approved exception or AO waiver.
 

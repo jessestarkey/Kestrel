@@ -1,40 +1,6 @@
 {
  "items": [
   {
-   "ticket": "ACC-2028-001",
-   "model": "TM-001",
-   "application": "Confluence",
-   "kind": "acceptance",
-   "owner": "Program Office (PMO ISSE)",
-   "severity": "high",
-   "due": "2029-06-30",
-   "converted": "2028-03-27",
-   "categories": [
-    "missing-authentication"
-   ],
-   "findings": [
-    "missing-authentication@pe-stkestrelconfhomeva>file-share@pe-stkestrelconfhomeva@stkestrelconfhomeva"
-   ],
-   "summary": "Confluence threat model: missing-authentication"
-  },
-  {
-   "ticket": "ACC-2028-002",
-   "model": "TM-001",
-   "application": "Confluence",
-   "kind": "acceptance",
-   "owner": "Program Office (PMO ISSE)",
-   "severity": "high",
-   "due": "2029-06-30",
-   "converted": "2028-03-27",
-   "categories": [
-    "missing-token-binding"
-   ],
-   "findings": [
-    "missing-token-binding@entra-id"
-   ],
-   "summary": "Confluence threat model: missing-token-binding"
-  },
-  {
    "ticket": "PLAT-1201",
    "model": "TM-001",
    "application": "Confluence",
@@ -533,6 +499,40 @@
    "summary": "Confluence threat model: unchecked-deployment"
   },
   {
+   "ticket": "POAM-2029-001",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "high",
+   "due": "2030-04-30",
+   "converted": "2029-12-20",
+   "categories": [
+    "missing-authentication"
+   ],
+   "findings": [
+    "missing-authentication@pe-stkestrelconfhomeva>file-share@pe-stkestrelconfhomeva@stkestrelconfhomeva"
+   ],
+   "summary": "Confluence threat model: missing-authentication"
+  },
+  {
+   "ticket": "POAM-2029-002",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "high",
+   "due": "2030-04-30",
+   "converted": "2029-12-20",
+   "categories": [
+    "missing-token-binding"
+   ],
+   "findings": [
+    "missing-token-binding@entra-id"
+   ],
+   "summary": "Confluence threat model: missing-token-binding"
+  },
+  {
    "ticket": "PLAT-1301",
    "model": "TM-005",
    "application": "Onboard detection",
@@ -948,8 +948,8 @@
    "kind": "coverage",
    "owner": "ML Team",
    "severity": "high",
-   "due": "2029-07-31",
-   "converted": "2028-07-31",
+   "due": "2030-03-31",
+   "converted": "2029-07-26",
    "categories": [
     "coverage:extraction",
     "coverage:poisoning"

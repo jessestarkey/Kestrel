@@ -3,7 +3,7 @@ T1005,ATT&CK,partial,asserted,defender-endpoint,,,,,
 T1040,ATT&CK,partial,asserted,defender-endpoint,,,,,
 T1059,ATT&CK,covered,asserted,defender-endpoint; Container runtime threat,,,,,
 T1068,ATT&CK,partial,asserted,defender-endpoint; Exploit protection stopped a process,,,,,
-T1070,ATT&CK,covered,asserted,"Host audit log cleared; Change to a log store's retention, deletion, or export; Vault protection or logging changed; GitLab audit stream changed or silent",,,,,
+T1070,ATT&CK,covered,demonstrated,"Host audit log cleared; Change to a log store's retention, deletion, or export; Vault protection or logging changed; GitLab audit stream changed or silent",evidence/DE-1.2.1/BAS-0002.md,,,,
 T1078,ATT&CK,covered,asserted,entra-id-protection; defender-identity; Tier 0 account used outside a privileged access workstation; Secret read from outside KESTREL's networks,,,,,
 T1078.004,ATT&CK,covered,asserted,entra-id-protection; defender-resource-manager; Cloud resource changed by a person,,,,,
 T1083,ATT&CK,partial,asserted,defender-endpoint,,,,,
@@ -21,7 +21,7 @@ T1550.001,ATT&CK,partial,asserted,entra-id-protection; Application consent grant
 T1552,ATT&CK,covered,asserted,"Secret found on a machine or in storage; Secret exposed in a job log, ticket, or page; Secret found in a container image",,,,,
 T1552.001,ATT&CK,covered,asserted,Secret found on a machine or in storage; Secret push protection skipped,,,,,
 T1552.004,ATT&CK,partial,asserted,"Secret found in a container image; Key backup, restore, or release attempted",,,,,
-T1552.005,ATT&CK,uncovered,asserted,,,GAP-01,"Security Team, with the Platform Team",telemetry-source,2029-09-30
+T1552.005,ATT&CK,uncovered,asserted,,,GAP-01,"Security Team, with the Platform Team",telemetry-source,2030-03-31
 T1555,ATT&CK,covered,asserted,defender-key-vault; Many secrets read by one identity; Secret read by an identity with no grant,,,,,
 T1557,ATT&CK,partial,asserted,defender-identity; Datalink frame failed authentication or was refused as a replay; TLS session below the CNSA baseline,,,,,
 T1562,ATT&CK,covered,asserted,Endpoint agent tampering attempt; Threat logs stopped from a firewall; Log source gone silent; Threat Defense feeds stopped updating,,,,,
@@ -32,40 +32,40 @@ T1611,ATT&CK,partial,asserted,defender-containers,,,,,
 AML.T0010,ATLAS,partial,asserted,"Model refused at intake, promotion, or the base gate; Hosted model deployment changed outside the pipeline",,,,,
 AML.T0011.000,ATLAS,partial,asserted,"Model refused at intake, promotion, or the base gate",,,,,
 AML.T0012,ATLAS,partial,asserted,entra-id-protection; Training job submitted with no person behind it,,,,,
-AML.T0015,ATLAS,uncovered,asserted,,,GAP-05,"Security Team, with the ML Team",custom-rule,2029-09-30
+AML.T0015,ATLAS,partial,asserted,AI gateway refusing many malformed requests from one caller,,,,,
 AML.T0018.000,ATLAS,partial,asserted,Hosted model deployment changed outside the pipeline; Training job differs from its signed definition,,,,,
 AML.T0020,ATLAS,partial,asserted,Training corpus held by the poisoning screen; Training snapshot refused with samples held,,,,,
 AML.T0024,ATLAS,partial,asserted,AI gateway caller exhausting its limits for an hour,,,,,
 AML.T0024.002,ATLAS,partial,asserted,AI gateway caller exhausting its limits for an hour,,,,,
-AML.T0025,ATLAS,partial,asserted,Training cluster sent a corpus-sized transfer; Training cluster tried a destination outside its allow-list; Large blob download by one identity,,,,,
+AML.T0025,ATLAS,partial,asserted,Training cluster sent a corpus-sized transfer; Training cluster tried a destination outside its allow-list; Large blob download by one identity; Agent session read a secret and then reached outward; Agent tool parameters carrying encoded or bulk data outward,,,,,
 AML.T0036,ATLAS,partial,asserted,Bulk read from a data lake zone; Data lake zone reached by a new identity or segment,,,,,
-AML.T0037,ATLAS,uncovered,asserted,,,GAP-04,"Security Team, with the ML Team",custom-rule,2029-09-30
+AML.T0037,ATLAS,partial,asserted,Agent session read a secret and then reached outward,,,,,
 AML.T0040,ATLAS,partial,asserted,AI gateway calls from unadmitted principals or a team throttled across principals,,,,,
-AML.T0043,ATLAS,uncovered,asserted,,,GAP-05,"Security Team, with the ML Team",custom-rule,2029-09-30
+AML.T0043,ATLAS,partial,asserted,AI gateway refusing many malformed requests from one caller,,,,,
 AML.T0043.004,ATLAS,partial,asserted,Training corpus held by the poisoning screen,,,,,
 AML.T0049,ATLAS,partial,asserted,Malformed or smuggled requests at the edge; Serious intrusion signature at a KESTREL firewall,,,,,
-AML.T0051.000,ATLAS,uncovered,asserted,,,GAP-03,"Security Team, with the ML Team",new-product,2029-12-31
-AML.T0051.001,ATLAS,uncovered,asserted,,,GAP-03,"Security Team, with the ML Team",new-product,2029-12-31
-AML.T0051.002,ATLAS,uncovered,asserted,,,GAP-04,"Security Team, with the ML Team",custom-rule,2029-09-30
-AML.T0053,ATLAS,uncovered,asserted,,,GAP-04,"Security Team, with the ML Team",custom-rule,2029-09-30
-AML.T0054,ATLAS,uncovered,asserted,,,GAP-03,"Security Team, with the ML Team",new-product,2029-12-31
-AML.T0056,ATLAS,uncovered,asserted,,,GAP-02,"Security Team, with the ML Team",custom-rule,2029-09-30
-AML.T0057,ATLAS,uncovered,asserted,,,GAP-03,"Security Team, with the ML Team",new-product,2029-12-31
+AML.T0051.000,ATLAS,uncovered,asserted,,,GAP-03,"Security Team, with the ML Team",new-product,2030-06-30
+AML.T0051.001,ATLAS,partial,asserted,Agent tool call parameters carrying instruction text; Agent session escalating calls traced to untrusted content,,,,,
+AML.T0051.002,ATLAS,partial,asserted,Agent session escalating calls traced to untrusted content,,,,,
+AML.T0053,ATLAS,partial,asserted,Agent tool call parameters carrying instruction text; Agent tool call outside its established pattern,,,,,
+AML.T0054,ATLAS,uncovered,asserted,,,GAP-03,"Security Team, with the ML Team",new-product,2030-06-30
+AML.T0056,ATLAS,partial,asserted,AI gateway withheld a response that repeated its system prompt,,,,,
+AML.T0057,ATLAS,uncovered,asserted,,,GAP-03,"Security Team, with the ML Team",new-product,2030-06-30
 AML.T0059,ATLAS,partial,asserted,Training corpus held by the poisoning screen,,,,,
-AML.T0062,ATLAS,uncovered,asserted,,,GAP-02,"Security Team, with the ML Team",custom-rule,2029-09-30
-AML.T0065,ATLAS,uncovered,asserted,,,GAP-02,"Security Team, with the ML Team",custom-rule,2029-09-30
-AML.T0066,ATLAS,uncovered,asserted,,,GAP-04,"Security Team, with the ML Team",custom-rule,2029-09-30
-AML.T0067,ATLAS,uncovered,asserted,,,GAP-04,"Security Team, with the ML Team",custom-rule,2029-09-30
-AML.T0068,ATLAS,uncovered,asserted,,,GAP-02,"Security Team, with the ML Team",custom-rule,2029-09-30
-AML.T0069,ATLAS,uncovered,asserted,,,GAP-02,"Security Team, with the ML Team",custom-rule,2029-09-30
-AML.T0070,ATLAS,uncovered,asserted,,,GAP-06,"Security Team, with the Data Team",custom-rule,2029-09-30
-AML.T0071,ATLAS,uncovered,asserted,,,GAP-06,"Security Team, with the Data Team",custom-rule,2029-09-30
-AML.T0073,ATLAS,uncovered,asserted,,,GAP-04,"Security Team, with the ML Team",custom-rule,2029-09-30
-AML.T0074,ATLAS,uncovered,asserted,,,GAP-04,"Security Team, with the ML Team",custom-rule,2029-09-30
-AML.T0077,ATLAS,uncovered,asserted,,,GAP-05,"Security Team, with the ML Team",custom-rule,2029-09-30
-AML.T0080,ATLAS,uncovered,asserted,,,GAP-04,"Security Team, with the ML Team",custom-rule,2029-09-30
+AML.T0062,ATLAS,partial,asserted,AI gateway caller crafting prompts against the guards,,,,,
+AML.T0065,ATLAS,partial,asserted,AI gateway caller crafting prompts against the guards,,,,,
+AML.T0066,ATLAS,partial,asserted,Report held out of the retrieval index by the screen,,,,,
+AML.T0067,ATLAS,uncovered,asserted,,,GAP-10,"Security Team, with the ML Team",custom-rule,2030-06-30
+AML.T0068,ATLAS,partial,asserted,AI gateway refused prompts hiding text from the model's readers,,,,,
+AML.T0069,ATLAS,partial,asserted,AI gateway withheld a response that repeated its system prompt,,,,,
+AML.T0070,ATLAS,partial,asserted,Report held out of the retrieval index by the screen; Retrieved chunk tampered or past the entitlement filter,,,,,
+AML.T0071,ATLAS,partial,asserted,Report held out of the retrieval index by the screen; Retrieved chunk tampered or past the entitlement filter,,,,,
+AML.T0073,ATLAS,partial,asserted,Agent delegation chain wider than its session's person,,,,,
+AML.T0074,ATLAS,uncovered,asserted,,,GAP-10,"Security Team, with the ML Team",custom-rule,2030-06-30
+AML.T0077,ATLAS,uncovered,asserted,,,GAP-11,"Security Team, with the ML Team",custom-rule,2030-06-30
+AML.T0080,ATLAS,partial,asserted,AI agent memory write attempted from processed content; AI agent memory screen refused a note,,,,,
 AML.T0081,ATLAS,partial,asserted,Hosted model deployment changed outside the pipeline,,,,,
-AML.T0092,ATLAS,uncovered,asserted,,,GAP-04,"Security Team, with the ML Team",custom-rule,2029-09-30
-AML.T0093,ATLAS,uncovered,asserted,,,GAP-02,"Security Team, with the ML Team",custom-rule,2029-09-30
-AML.T0094,ATLAS,uncovered,asserted,,,GAP-04,"Security Team, with the ML Team",custom-rule,2029-09-30
-AML.T0126,ATLAS,uncovered,asserted,,,GAP-04,"Security Team, with the ML Team",custom-rule,2029-09-30
+AML.T0092,ATLAS,uncovered,asserted,,,GAP-10,"Security Team, with the ML Team",custom-rule,2030-06-30
+AML.T0093,ATLAS,uncovered,asserted,,,GAP-09,"Security Team, with the ML Team",custom-rule,2030-06-30
+AML.T0094,ATLAS,uncovered,asserted,,,GAP-10,"Security Team, with the ML Team",custom-rule,2030-06-30
+AML.T0126,ATLAS,uncovered,asserted,,,GAP-10,"Security Team, with the ML Team",custom-rule,2030-06-30

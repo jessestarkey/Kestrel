@@ -4,7 +4,7 @@ Each case edits a parsed copy of acceptances.yaml, writes it to a temporary file
 the check on it. A date still awaiting its decision is set to the demo clock first.
 Run from the repository root: python tools/risk/test_check_acceptances.py
 """
-import datetime as dt, json, os, subprocess, sys, tempfile
+import datetime as dt, json, os, shutil, subprocess, sys, tempfile
 
 import yaml
 
@@ -13,6 +13,9 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 CHECK = os.path.join(HERE, 'check_acceptances.py')
 CLOCK = dt.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
 D = dt.timedelta
+MODELS = os.path.join(ROOT, 'threat-models', 'models')
+TRACKING = os.path.join('modular-apps-repo', 'confluence', '08-risk-tracking.yml')
+TOKEN = 'missing-token-binding@entra-id'
 
 
 def base():
@@ -31,7 +34,7 @@ def setv(acc_id, **kw):
 
 
 def overdue(reg):
-    e = entry(reg, 'ACC-2028-001')
+    e = entry(reg, 'ACC-2028-006')
     e.update(requested=CLOCK - D(100), decided=CLOCK - D(100), expires=CLOCK + D(200), reviews=[], extensions=[])
 
 
@@ -57,6 +60,38 @@ def finding(reg):
 
 def drop(reg):
     reg['acceptances'] = [e for e in reg['acceptances'] if e['id'] != 'ACC-2028-002']
+
+
+# No threat model finding is accepted since ACC-2028-001 and ACC-2028-002 expired, so the
+# cases that need one grant ACC-2028-002 again and mark its finding accepted in a copy of
+# the models, with the expiration given.
+def granted(reg):
+    entry(reg, 'ACC-2028-002').update(
+        status='granted', reopened=None,
+        reviews=[{'date': CLOCK - D(10), 'by': 'PMO ISSE', 'decision': 'extend', 'note': 'Notional'}],
+        extensions=[{'date': CLOCK - D(10), 'by': 'PMO ISSE', 'expires': CLOCK + D(60), 'reason': 'Notional'}])
+
+
+def accepted(expires=CLOCK + D(60)):
+    def make(tmp):
+        dst = os.path.join(tmp, 'models')
+        shutil.rmtree(dst, ignore_errors=True)
+        shutil.copytree(MODELS, dst)
+        path = os.path.join(dst, TRACKING)
+        data = yaml.safe_load(open(path, encoding='utf-8'))
+        data['risk_tracking'][TOKEN] = {'status': 'accepted', 'ticket': 'ACC-2028-002', 'date': str(CLOCK),
+                                        'justification': f'Notional, as ACC-2028-002. Expiration: {expires}.'}
+        with open(path, 'w', encoding='utf-8') as f:
+            yaml.safe_dump(data, f, sort_keys=False)
+        return dst
+    return make
+
+
+def both(*fs):
+    def f(reg):
+        for g in fs:
+            g(reg)
+    return f
 
 
 AI = {'id': 'ACC-2099-001', 'request': 'RACC-99', 'source': {'kind': 'Assessment finding', 'ref': 'RTF-2099-001'},
@@ -86,7 +121,7 @@ CASES = {
     'scored by someone other than the ISSM': (setv('ACC-2028-001', scored_by='Jordan Ellery'), 'scored by the ISSM'),
     'a rating that does not match the score': (setv('ACC-2028-003', rating='Low'), 'rates Moderate, not Low'),
     'a delegate accepting above the ladder': (setv('ACC-2028-003', status='granted', granted_by='PMO ISSE'), 'to accept, not the PMO ISSE'),
-    'a flight safety row in a delegated acceptance': (setv('ACC-2028-001', ccsd_rows=[11, 13]), 'to accept, not the PMO ISSE'),
+    'a flight safety row in a delegated acceptance': (setv('ACC-2028-006', ccsd_rows=[11, 13]), 'to accept, not the PMO ISSE'),
     'a never-carried risk accepted': (setv('ACC-2028-003', status='granted', likelihood=5, impact=5, rating='Very High'), 'never carried'),
     'an authority accepting what blocks its own team': (setv('ACC-2028-001', blocks='Program Office (PMO ISSE)'), 'blocks its own team'),
     'an expiry more than a year out': (setv('ACC-2028-001', expires=CLOCK + D(400)), 'within a year'),
@@ -94,23 +129,22 @@ CASES = {
     'a decision after the clock': (setv('ACC-2028-001', requested=CLOCK, decided=CLOCK + D(5)), 'not after the clock'),
     'a quarterly re-review overdue': (overdue, 'quarterly re-review is overdue'),
     'an expired acceptance still granted': (expired, 'is still granted'),
-    'an expired acceptance with nothing reopened': (setv('ACC-2028-002', status='expired'), 'names no open finding'),
+    'an expired acceptance with nothing reopened': (setv('ACC-2028-002', reopened=None), 'names no open finding'),
     'a second extension not by the AO': (two_extensions, 'goes to the AO'),
     'a review by someone not entitled': (setv('ACC-2028-001', reviews=[{'date': CLOCK, 'by': 'ISSM', 'decision': 'continue'}]), 'not entitled'),
-    'an accepted threat model finding with no acceptance': (drop, 'cites no granted acceptance'),
+    'an accepted threat model finding with no acceptance': (drop, 'cites no granted acceptance', accepted()),
     'a source finding that does not exist': (finding, 'does not hold'),
-    # ACC-2028-001's extension now sets its expiration, so the case changes the extension.
-    'an expiration the threat model does not state': (lambda reg: entry(reg, 'ACC-2028-001')['extensions'][-1].update(expires=dt.date(2029, 7, 31)), 'Expiration: 2029-07-31'),
+    'an expiration the threat model does not state': (granted, f'Expiration: {CLOCK + D(60)}', accepted(CLOCK + D(90))),
     'a source of no listed kind': (kind, 'listed kinds'),
     'a duplicate ID': (setv('ACC-2028-002', id='ACC-2028-001'), 'unique ID'),
-    'a closed acceptance whose finding is still accepted': (setv('ACC-2028-002', status='closed'), 'still marked accepted'),
+    'a closed acceptance whose finding is still accepted': (both(granted, setv('ACC-2028-002', status='closed')), 'still marked accepted', accepted()),
 }
 
 
-def run(reg, path):
+def run(reg, path, models=None):
     with open(path, 'w', encoding='utf-8') as f:
         yaml.safe_dump(reg, f, sort_keys=False, allow_unicode=True)
-    r = subprocess.run([sys.executable, CHECK, path], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, CHECK, path] + ([models] if models else []), capture_output=True, text=True)
     return r.returncode, r.stdout + r.stderr
 
 
@@ -130,10 +164,16 @@ with tempfile.TemporaryDirectory() as tmp:
     code, out = run(sound, path)
     if code != 0:
         failed.append('a Very Low AL 3 acceptance by the PMO ISSE: ' + out)
-    for name, (edit, expect) in CASES.items():
+    sound = base()
+    granted(sound)
+    code, out = run(sound, path, accepted()(tmp))
+    if code != 0:
+        failed.append('a granted acceptance whose finding is accepted: ' + out)
+    for name, case in CASES.items():
+        edit, expect = case[:2]
         reg = base()
         edit(reg)
-        code, out = run(reg, path)
+        code, out = run(reg, path, case[2](tmp) if len(case) > 2 else None)
         if code == 0 or expect not in out:
             failed.append(f'{name}: expected a failure naming "{expect}", got: {out.strip()[:300]}')
         else:

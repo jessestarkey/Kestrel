@@ -49,10 +49,11 @@ waivers:
     # which trades KSV-0012 for KSV-0022. The shorter term lets the next decision follow
     # the non-root trial on a stage node, which the decision sets as a condition.
     residual_risk: Very Low
-    # Decided again under CCB-2027-178 after the non-root trial on 2029-03-21. The waiver
-    # lapsed from 2029-02-28 to 2029-04-05, and the weekly job stayed suspended in that time.
-    # CCB-2027-130 approved the earlier term, from 2028-08-24 to 2029-02-28.
-    decision: CCB-2027-178
+    # Decided again under CCB-2027-194, recorded after the fact on 2029-12-31. The waiver
+    # lapsed from 2029-09-30 to 2029-12-31, and the weekly job stayed suspended in that time.
+    # CCB-2027-178 approved the term from 2029-04-05 to 2029-09-30, after the non-root trial
+    # on 2029-03-21. CCB-2027-130 approved the first term, from 2028-08-24 to 2029-02-28.
+    decision: CCB-2027-194
     risk_acceptance: Not required
-    approved: 2029-04-05
-    expires: 2029-09-30
+    approved: 2029-12-31
+    expires: 2030-06-30

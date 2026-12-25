@@ -1,0 +1,8 @@
+``` HUNT-002, for HYP-002. DE-1.4.2, under CMP Section 11.
+    Looks for any flow to the instance metadata endpoint in the spokes' traffic analytics, and
+    any cluster audit record naming it. Both came back empty because neither source can see a
+    pod's connection that stays on its node, which is GAP-01's blind spot. Run over 30 days. ```
+index=network Type=NTANetAnalytics DestIp="169.254.169.254"
+| eval seen_in="traffic analytics"
+| append [search index=k8s "169.254.169.254" | eval seen_in="cluster audit"]
+| stats count min(_time) AS first max(_time) AS last BY seen_in

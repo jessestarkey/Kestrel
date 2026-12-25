@@ -55,11 +55,10 @@ variables {
   tenant_id        = "00000000-0000-0000-0000-000000000000"
   state_passphrase = "test-only-passphrase"
   trust_anchor_certificates = {
-    dod-root-ca-3         = "TU9DSw=="
     dod-root-ca-6         = "TU9DSw=="
-    dod-id-ca-72          = "TU9DSw=="
-    dod-id-ca-73          = "TU9DSw=="
-    eca-root-ca-4         = "TU9DSw=="
+    dod-id-ca-74          = "TU9DSw=="
+    dod-id-ca-75          = "TU9DSw=="
+    eca-root-ca-5         = "TU9DSw=="
     widepoint-orc-eca-9   = "TU9DSw=="
     kestrel-breakglass-ca = "TU9DSw=="
   }
@@ -78,7 +77,7 @@ run "eca_authorities_sign_in_only_vendors" {
   }
 
   assert {
-    condition     = length(msgraph_resource.trust_anchor) == 7
+    condition     = length(msgraph_resource.trust_anchor) == 6
     error_message = "Every Phase 1 anchor must be in the trust store."
   }
 }

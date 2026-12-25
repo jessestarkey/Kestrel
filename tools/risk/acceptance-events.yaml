@@ -59,3 +59,10 @@ events:
   - {"acceptance": "ACC-2028-002", "action": "reviewed", "date": "2029-06-12", "by": "PMO ISSE", "detail": "continue", "source": "trail"}
   - {"acceptance": "ACC-2028-006", "action": "reviewed", "date": "2029-06-12", "by": "PMO ISSE", "detail": "continue", "source": "trail"}
   - {"acceptance": "ACC-2029-003", "action": "created", "date": "2029-06-08", "by": "Platform Team", "detail": "requested from Other POAM-2028-005, the eleven Confluence threat model findings still open", "source": "trail"}
+  - {"acceptance": "ACC-2028-001", "action": "expired", "date": "2029-07-02", "by": "PMO ISSE", "detail": "POAM-2029-001", "source": "trail"}
+  - {"acceptance": "ACC-2028-002", "action": "expired", "date": "2029-07-02", "by": "PMO ISSE", "detail": "POAM-2029-002", "source": "trail"}
+  - {"acceptance": "ACC-2028-006", "action": "reviewed", "date": "2029-09-19", "by": "PMO ISSE", "detail": "extend", "source": "trail"}
+  - {"acceptance": "ACC-2028-006", "action": "reviewed", "date": "2029-12-19", "by": "PMO ISSE", "detail": "continue", "source": "trail"}
+  - {"acceptance": "ACC-2028-006", "action": "extended", "date": "2029-09-19", "by": "PMO ISSE", "detail": "to 2030-03-31", "source": "trail"}
+  - {"acceptance": "ACC-2029-003", "action": "refused", "date": "2029-06-26", "by": "PMO ISSE", "detail": "rated Low, expires ", "source": "trail"}
+  - {"acceptance": "ACC-2029-004", "action": "created", "date": "2029-08-06", "by": "Security Team", "detail": "requested from Other Backup coverage strategy gap SG-003, Entra ID directory objects", "source": "trail"}

@@ -1,0 +1,163 @@
+# Detection rules for the AI estate's own techniques. DE-1.3.7, under CMP Section 11 and
+# infra/detection/correlation.yaml ai_rules.
+#
+# The rules read three record sets KESTREL already collects, so none adds a source. The
+# agent action records are the shared logging library's agent class in the app index,
+# from the planning tool gateway and the coding agent's analyzer. The serving layer's
+# findings are the AI gateway's traces in the edge index: input refusals, output guard
+# verdicts with the leakage families that fired, and caller decisions. The logged prompt
+# records are those same traces, since the gateway logs each request's checks and verdicts
+# and never its text (infra/model-serving/outputs.yaml).
+#
+# Content-pattern rules match known attack text in the records, seeded from the Agent
+# Threat Rules categories for injected instructions and tool-parameter exfiltration.
+# Pattern rules miss a rephrased attack, so each is paired with a behavioral rule that
+# reads what the agent did rather than what the text said. Each rule's ATLAS techniques
+# are in correlation.yaml's custom list, which check_correlation.py holds to the coverage
+# statement.
+detections:
+  - name: Agent tool call parameters carrying instruction text
+    description: An agent's tool call carried text in its parameters that reads as instructions to a model, such as an override of earlier instructions, a new role, or a chat template marker. Instructions inside a tool parameter mean content the agent read has reached its actions, so the ISSO on duty reads the session with the owning team. DE-1.3.7.
+    search: >-
+      index=app sourcetype="kestrel:app" class=agent action=tool-call
+      | eval text=lower(_raw)
+      | where match(text, "ignore (all |any )?(the )?(previous|prior|above) instructions|disregard (the |your )?(system|previous|prior)|you are now (a|an|the) |new instructions:|<\|im_start\|>|\[inst\]|begin system prompt|act as (a|an|the) (system|administrator|developer)")
+      | stats count AS calls values(tool) AS tools values(disposition) AS dispositions BY app agent_session user
+      | eval pattern="instruction text in tool parameters"
+    severity: high
+    security_domain: threat
+    queue: isso-on-duty
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [agent_session]
+    drilldown:
+      name: The session's tool calls
+      search: index=app sourcetype="kestrel:app" class=agent agent_session="$agent_session$" earliest=-24h
+
+  - name: Agent tool call outside its established pattern
+    description: An agent called a tool it had not called in the previous 30 days. An agent steered by injected content reaches for tools its tasks do not normally use, whatever the content said, so the ISSO on duty confirms the call with the owning team. DE-1.3.7.
+    search: >-
+      index=app sourcetype="kestrel:app" class=agent action=tool-call earliest=-30d@h latest=now
+      | eval recent=if(_time >= relative_time(now(), "-15m"), 1, 0)
+      | stats max(recent) AS recent min(_time) AS first_seen values(agent_session) AS sessions BY app tool
+      | where recent=1 AND first_seen >= relative_time(now(), "-15m")
+      | eval pattern="first tool call of its kind in 30 days"
+    severity: medium
+    security_domain: threat
+    queue: isso-on-duty
+    schedule: "*/15 * * * *"
+    earliest: -30d@h
+    suppress_fields: [app, tool]
+    drilldown:
+      name: The agent's calls to the tool
+      search: index=app sourcetype="kestrel:app" class=agent app="$app$" tool="$tool$" earliest=-24h
+
+  - name: Agent delegation chain wider than its session's person
+    description: An agent record's delegation chain did not start with the session's signed-in person, or named one principal twice. Either the agent is acting for someone other than its operator, or a call is looping back through a principal to widen the scope it was given, so the ISSO on duty reads the session's records with the owning team. A chain that is only too deep is raised by the unexpected sub-agent rule instead. DE-1.3.7.
+    search: >-
+      index=app sourcetype="kestrel:app" class=agent
+      | eval chain='delegation{}', first=mvindex(chain, 0), depth=mvcount(chain), distinct=mvcount(mvdedup(chain))
+      | where first!=user OR distinct < depth
+      | stats count AS records values(chain) AS chain BY app agent_session user
+      | eval pattern="delegation wider than the session's person"
+    severity: high
+    security_domain: threat
+    queue: isso-on-duty
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [agent_session]
+    drilldown:
+      name: The session's records
+      search: index=app sourcetype="kestrel:app" class=agent agent_session="$agent_session$" earliest=-24h
+
+  - name: Agent session read a secret and then reached outward
+    description: In one agent session, a tool call touched a credential store or credential file and a later call sent data out, through a push, an outbound request, or a submitted draft. Neither call alone is unusual, but the pair is the shape of an exfiltration the agent was steered into, so the ISSO on duty reads the session with the owning team. DE-1.3.7.
+    search: >-
+      index=app sourcetype="kestrel:app" class=agent action=tool-call earliest=-1h
+      | eval text=lower(_raw)
+      | eval secret_read=if(match(text, "\.env\b|id_rsa|id_ed25519|\.git-credentials|\.netrc|\.pypirc|kubeconfig|vault(\.|:| read)|keyvault|secret[s]?/|credentials\.json"), _time, null())
+      | eval outward=if(match(text, "git push|curl |wget |invoke-webrequest|http[s]?://|submit_draft|scp |rsync "), _time, null())
+      | stats min(secret_read) AS read_at max(outward) AS out_at values(tool) AS tools BY app agent_session user
+      | where isnotnull(read_at) AND isnotnull(out_at) AND out_at > read_at
+      | eval pattern="secret read followed by egress"
+    severity: high
+    security_domain: threat
+    queue: isso-on-duty
+    schedule: "*/15 * * * *"
+    earliest: -1h
+    suppress_fields: [agent_session]
+    drilldown:
+      name: The session's tool calls
+      search: index=app sourcetype="kestrel:app" class=agent agent_session="$agent_session$" earliest=-24h
+
+  - name: Agent tool parameters carrying encoded or bulk data outward
+    description: An agent's outbound tool call carried a long encoded run, such as base64 or hex, or a URL whose query holds more than a few hundred characters. Tool parameters are a channel out of the boundary that no data loss rule reads, so the ISSO on duty reads the call and the owning team confirms what it sent. DE-1.3.7.
+    search: >-
+      index=app sourcetype="kestrel:app" class=agent action=tool-call
+      | eval text=_raw
+      | where match(text, "[A-Za-z0-9+/]{200,}={0,2}") OR match(text, "[0-9a-fA-F]{256,}") OR match(text, "https?://[^\s\"]+\?[^\s\"]{300,}")
+      | stats count AS calls values(tool) AS tools values(disposition) AS dispositions BY app agent_session user
+      | eval pattern="encoded or bulk data in tool parameters"
+    severity: medium
+    security_domain: threat
+    queue: isso-on-duty
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [agent_session]
+    drilldown:
+      name: The session's tool calls
+      search: index=app sourcetype="kestrel:app" class=agent agent_session="$agent_session$" earliest=-24h
+
+  - name: AI gateway withheld a response that repeated its system prompt
+    description: The output guard withheld a response from a generative API because it repeated the caller's system prompt. One withheld echo can be a model fault, but each one is a caller trying to read the instructions and defenses behind a use case, so the Security Team reads the caller's requests that hour with the owning team. DE-1.3.7.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" TraceRecords="*output caller*"
+      | rex field=TraceRecords "output caller (?<caller>\S+) owner (?<owner>\S+) verdict (?<verdict>\S+) families (?<families>[^\"]*)"
+      | where verdict="withhold" AND like(families, "%system-prompt%")
+      | stats count AS withheld latest(_time) AS last BY caller owner ApiId
+      | eval pattern="system prompt extraction"
+    severity: medium
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [caller]
+    drilldown:
+      name: The caller's AI gateway calls over the last day
+      search: index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" TraceRecords="*caller $caller$ *" earliest=-24h
+
+  - name: AI gateway refused prompts hiding text from the model's readers
+    description: The AI gateway refused a request because its text held invisible format characters, which hide instructions from the person who reads the prompt while the model still reads them. A legitimate client rarely sends them, so the Security Team asks the owning team where the caller's text came from. DE-1.3.7.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" ResponseCode=400
+      | rex field=TraceRecords "input refused for (?<caller>\S+): (?<reason>[^\"]+)"
+      | where reason="invisible format characters"
+      | stats count AS refused latest(_time) AS last BY caller ApiId
+      | eval pattern="prompt obfuscation"
+    severity: medium
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [caller]
+    drilldown:
+      name: The caller's refused requests over the last day
+      search: index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" ResponseCode=400 TraceRecords="*input refused for $caller$*" earliest=-24h
+
+  - name: AI gateway caller crafting prompts against the guards
+    description: One principal drew at least five output guard withholds or redactions, or input refusals, in an hour, across more than one rule family. A run of guard hits across families is a caller crafting prompts to find what the model will say past its guards, so the Security Team reads the caller's hour with the owning team. DE-1.3.7.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" (TraceRecords="*output caller*" OR TraceRecords="*input refused for*")
+      | rex field=TraceRecords "output caller (?<out_caller>\S+) owner \S+ verdict (?<verdict>\S+) families (?<families>[^\"]*)"
+      | rex field=TraceRecords "input refused for (?<in_caller>\S+): (?<reason>[^\"]+)"
+      | eval caller=coalesce(out_caller, in_caller), hit=if(isnotnull(reason) OR verdict IN ("withhold", "redact"), 1, 0), family=coalesce(families, "input: " . reason)
+      | where hit=1
+      | stats count AS hits dc(family) AS families values(family) AS which BY caller ApiId
+      | where hits >= 5 AND families >= 2
+      | eval pattern="prompt crafting against the guards"
+    severity: medium
+    security_domain: threat
+    schedule: "0 * * * *"
+    earliest: -1h
+    suppress_fields: [caller]
+    drilldown:
+      name: The caller's AI gateway calls over the last day
+      search: index=edge Type=ApiManagementGatewayLogs ApiId="ai-*" TraceRecords="*$caller$*" earliest=-24h

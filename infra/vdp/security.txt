@@ -11,4 +11,4 @@ Canonical: https://partner-api.kestrel.mil/.well-known/security.txt
 Canonical: https://confluence.kestrel.mil/.well-known/security.txt
 Canonical: https://servicedesk.kestrel.mil/.well-known/security.txt
 Canonical: https://assistant.kestrel.mil/.well-known/security.txt
-Expires: 2029-08-31T00:00:00Z
+Expires: 2030-08-31T00:00:00Z

@@ -55,13 +55,24 @@ MOVED6 = ("    # Moved from 2029-05-31 on 2029-05-29 by the Platform Team lead, 
           "    # tested in stage in April missed the 2029-05-26 patch window, whose change slots went\n"
           "    # to the month's security patches. The May gap review (RC-1.7.2) confirmed the new date\n"
           "    # on 2029-06-05.\n")
+# The comment BCG-001 and BCG-002 carry since the July gap review moved them to 2030-02-28.
+MOVED7 = ("    # Moved from 2029-07-31 on 2029-08-07 at the July gap review (RC-1.7.2). The July\n"
+          "    # stage run found the veeam_jobs role builds only Windows agent jobs, while these\n"
+          "    # hosts run RHEL, so the binding needs a Linux job path in the role first. The\n"
+          "    # Platform Team's change slots through December went to the SIEM's Phase 4 build\n"
+          "    # (DE-3.1), so the role change and the binding follow in February.\n")
+# The comment BCG-003 and BCG-004 carry since the July gap review joined them to RG-001.
+MOVED7D = ("    # Re-decided on 2029-08-07 at the July gap review (RC-1.7.2). Vaulted long-term\n"
+           "    # retention is still unconfirmed in US Gov Virginia, so the nightly dump that\n"
+           "    # closes RG-001 closes this gap too, since it keeps a monthly copy for a year. It\n"
+           "    # shares RG-001's date.\n")
 CASES = {
     'a coverage gap with no entry': ('  - id: BCG-002\n    kind: coverage\n    system: Data center application hosts\n', '  - id: BCG-002\n    kind: retention\n    system: Data center application hosts\n', 'register entries, not one'),
     'an entry for a system that is covered': ('    system: Security monitoring platform\n', '    system: Edge services\n', 'no longer a coverage gap'),
-    'a gap with no owner': ('    disposition: bind\n    owner: Platform Team\n    ticket: Notional, in the service desk\'s backup queue\n' + MOVED + MOVED5 + MOVED6 + '    due: 2029-07-31\n\n  - id: BCG-002',
-                            '    disposition: bind\n    ticket: Notional, in the service desk\'s backup queue\n' + MOVED + MOVED5 + MOVED6 + '    due: 2029-07-31\n\n  - id: BCG-002', 'needs an owner'),
-    'a bind past its date': (MOVED3 + MOVED5 + MOVED6 + '    due: 2029-07-31\n\n  - id: BCG-004', MOVED3 + MOVED5 + MOVED6 + '    due: 2027-12-31\n\n  - id: BCG-004', 'clock has not passed'),
-    'an exception with no acceptance': ('    disposition: bind\n    owner: Platform Team\n    ticket: Notional, in the service desk\'s backup queue\n' + MOVED3 + MOVED5 + MOVED6 + '    due: 2029-07-31\n\n  - id: BCG-004',
+    'a gap with no owner': ('    disposition: bind\n    owner: Platform Team\n    ticket: Notional, in the service desk\'s backup queue\n' + MOVED + MOVED5 + MOVED6 + MOVED7 + '    due: 2030-02-28\n\n  - id: BCG-002',
+                            '    disposition: bind\n    ticket: Notional, in the service desk\'s backup queue\n' + MOVED + MOVED5 + MOVED6 + MOVED7 + '    due: 2030-02-28\n\n  - id: BCG-002', 'needs an owner'),
+    'a bind past its date': (MOVED3 + MOVED5 + MOVED6 + MOVED7D + '    due: 2030-03-31\n\n  - id: BCG-004', MOVED3 + MOVED5 + MOVED6 + MOVED7D + '    due: 2027-12-31\n\n  - id: BCG-004', 'clock has not passed'),
+    'an exception with no acceptance': ('    disposition: bind\n    owner: Platform Team\n    ticket: Notional, in the service desk\'s backup queue\n' + MOVED3 + MOVED5 + MOVED6 + MOVED7D + '    due: 2030-03-31\n\n  - id: BCG-004',
                                         '    disposition: exception\n    owner: Platform Team\n    ticket: Notional, in the service desk\'s backup queue\n    approved_by: ISSM\n\n  - id: BCG-004', 'names its approval and its risk acceptance'),
     'a retirement with no change': ('    finding: Dependency-Track\'s database keeps 35 days of point-in-time restore, but the 4h policy keeps 12 monthly copies.\n    disposition: bind',
                                     '    finding: Dependency-Track\'s database keeps 35 days of point-in-time restore, but the 4h policy keeps 12 monthly copies.\n    disposition: retire', 'names its change request'),

@@ -13,7 +13,7 @@
 # by names native services (native.yaml) and Splunk detections. basis is asserted, read
 # from documentation and the detections' logic, or demonstrated, shown by a run of
 # Adversary Emulation and Detection Validation (DE-1.2), whose record validated_by names.
-# Nothing is demonstrated yet, since emulation starts in Phase 4.
+# T1070 is the first, shown by the re-run that closed a detection finding.
 #
 # The Security Team reviews the list each quarter, and the latest review's counts must
 # match the list. Each uncovered technique belongs to one open gap below, which names its
@@ -26,6 +26,9 @@ review:
     - { date: 2028-12-12, covered: 15, partial: 25, uncovered: 30 }
     - { date: 2029-03-20, covered: 15, partial: 25, uncovered: 30 }
     - { date: 2029-04-04, covered: 15, partial: 28, uncovered: 27 }
+    - { date: 2029-06-19, covered: 15, partial: 28, uncovered: 27 }
+    - { date: 2029-09-24, covered: 15, partial: 44, uncovered: 11 }
+    - { date: 2029-12-14, covered: 15, partial: 44, uncovered: 11 }
 
 techniques:
   # MITRE ATT&CK
@@ -33,7 +36,7 @@ techniques:
   T1040: { status: partial, by: [defender-endpoint], basis: asserted }
   T1059: { status: covered, by: [defender-endpoint, Container runtime threat], basis: asserted }
   T1068: { status: partial, by: [defender-endpoint, Exploit protection stopped a process], basis: asserted }
-  T1070: { status: covered, by: [Host audit log cleared, "Change to a log store's retention, deletion, or export", Vault protection or logging changed, GitLab audit stream changed or silent], basis: asserted }
+  T1070: { status: covered, by: [Host audit log cleared, "Change to a log store's retention, deletion, or export", Vault protection or logging changed, GitLab audit stream changed or silent], basis: demonstrated, validated_by: evidence/DE-1.2.1/BAS-0002.md }
   T1078: { status: covered, by: [entra-id-protection, defender-identity, Tier 0 account used outside a privileged access workstation, "Secret read from outside KESTREL's networks"], basis: asserted }
   T1078.004: { status: covered, by: [entra-id-protection, defender-resource-manager, Cloud resource changed by a person], basis: asserted }
   T1083: { status: partial, by: [defender-endpoint], basis: asserted }
@@ -64,43 +67,43 @@ techniques:
   AML.T0010: { status: partial, by: ["Model refused at intake, promotion, or the base gate", Hosted model deployment changed outside the pipeline], basis: asserted }
   AML.T0011.000: { status: partial, by: ["Model refused at intake, promotion, or the base gate"], basis: asserted }
   AML.T0012: { status: partial, by: [entra-id-protection, Training job submitted with no person behind it], basis: asserted }
-  AML.T0015: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over serving records, from Phase 3 }
+  AML.T0015: { status: partial, by: [AI gateway refusing many malformed requests from one caller], basis: asserted }
   AML.T0018.000: { status: partial, by: [Hosted model deployment changed outside the pipeline, Training job differs from its signed definition], basis: asserted }
   AML.T0020: { status: partial, by: [Training corpus held by the poisoning screen, Training snapshot refused with samples held], basis: asserted }
   AML.T0024: { status: partial, by: [AI gateway caller exhausting its limits for an hour], basis: asserted }
   AML.T0024.002: { status: partial, by: [AI gateway caller exhausting its limits for an hour], basis: asserted }
-  AML.T0025: { status: partial, by: [Training cluster sent a corpus-sized transfer, Training cluster tried a destination outside its allow-list, Large blob download by one identity], basis: asserted }
+  AML.T0025: { status: partial, by: [Training cluster sent a corpus-sized transfer, Training cluster tried a destination outside its allow-list, Large blob download by one identity, Agent session read a secret and then reached outward, Agent tool parameters carrying encoded or bulk data outward], basis: asserted }
   AML.T0036: { status: partial, by: [Bulk read from a data lake zone, Data lake zone reached by a new identity or segment], basis: asserted }
-  AML.T0037: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over agent action records, from Phase 3 }
+  AML.T0037: { status: partial, by: [Agent session read a secret and then reached outward], basis: asserted }
   AML.T0040: { status: partial, by: [AI gateway calls from unadmitted principals or a team throttled across principals], basis: asserted }
-  AML.T0043: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over serving records, from Phase 3 }
+  AML.T0043: { status: partial, by: [AI gateway refusing many malformed requests from one caller], basis: asserted }
   AML.T0043.004: { status: partial, by: [Training corpus held by the poisoning screen], basis: asserted }
   AML.T0049: { status: partial, by: [Malformed or smuggled requests at the edge, Serious intrusion signature at a KESTREL firewall], basis: asserted }
   AML.T0051.000: { status: uncovered, by: [], basis: asserted, until: Defender for AI Services once confirmed, and the AI detection rules from Phase 3 }
-  AML.T0051.001: { status: uncovered, by: [], basis: asserted, until: Defender for AI Services once confirmed, and the AI detection rules from Phase 3 }
-  AML.T0051.002: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over agent action records, from Phase 3 }
-  AML.T0053: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over agent action records, from Phase 3 }
+  AML.T0051.001: { status: partial, by: [Agent tool call parameters carrying instruction text, Agent session escalating calls traced to untrusted content], basis: asserted }
+  AML.T0051.002: { status: partial, by: [Agent session escalating calls traced to untrusted content], basis: asserted }
+  AML.T0053: { status: partial, by: [Agent tool call parameters carrying instruction text, Agent tool call outside its established pattern], basis: asserted }
   AML.T0054: { status: uncovered, by: [], basis: asserted, until: Defender for AI Services once confirmed, and the AI detection rules from Phase 3 }
-  AML.T0056: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over logged prompts, from Phase 3 }
+  AML.T0056: { status: partial, by: [AI gateway withheld a response that repeated its system prompt], basis: asserted }
   AML.T0057: { status: uncovered, by: [], basis: asserted, until: Defender for AI Services once confirmed, and the AI detection rules from Phase 3 }
   AML.T0059: { status: partial, by: [Training corpus held by the poisoning screen], basis: asserted }
-  AML.T0062: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over logged prompts, from Phase 3 }
-  AML.T0065: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over logged prompts, from Phase 3 }
-  AML.T0066: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over agent action records, from Phase 3 }
-  AML.T0067: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over agent action records, from Phase 3 }
-  AML.T0068: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over logged prompts, from Phase 3 }
-  AML.T0069: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over logged prompts, from Phase 3 }
-  AML.T0070: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over retrieval corpus writes, from Phase 3 }
-  AML.T0071: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over retrieval corpus writes, from Phase 3 }
-  AML.T0073: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over agent action records, from Phase 3 }
-  AML.T0074: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over agent action records, from Phase 3 }
-  AML.T0077: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over serving records, from Phase 3 }
-  AML.T0080: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over agent action records, from Phase 3 }
+  AML.T0062: { status: partial, by: [AI gateway caller crafting prompts against the guards], basis: asserted }
+  AML.T0065: { status: partial, by: [AI gateway caller crafting prompts against the guards], basis: asserted }
+  AML.T0066: { status: partial, by: [Report held out of the retrieval index by the screen], basis: asserted }
+  AML.T0067: { status: uncovered, by: [], basis: asserted, until: The GAP-10 rules over agent session records }
+  AML.T0068: { status: partial, by: ["AI gateway refused prompts hiding text from the model's readers"], basis: asserted }
+  AML.T0069: { status: partial, by: [AI gateway withheld a response that repeated its system prompt], basis: asserted }
+  AML.T0070: { status: partial, by: [Report held out of the retrieval index by the screen, Retrieved chunk tampered or past the entitlement filter], basis: asserted }
+  AML.T0071: { status: partial, by: [Report held out of the retrieval index by the screen, Retrieved chunk tampered or past the entitlement filter], basis: asserted }
+  AML.T0073: { status: partial, by: ["Agent delegation chain wider than its session's person"], basis: asserted }
+  AML.T0074: { status: uncovered, by: [], basis: asserted, until: The GAP-10 rules over agent session records }
+  AML.T0077: { status: uncovered, by: [], basis: asserted, until: The GAP-11 rule over the output guard rendering redactions }
+  AML.T0080: { status: partial, by: [AI agent memory write attempted from processed content, AI agent memory screen refused a note], basis: asserted }
   AML.T0081: { status: partial, by: [Hosted model deployment changed outside the pipeline], basis: asserted }
-  AML.T0092: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over agent action records, from Phase 3 }
-  AML.T0093: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over logged prompts, from Phase 3 }
-  AML.T0094: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over agent action records, from Phase 3 }
-  AML.T0126: { status: uncovered, by: [], basis: asserted, until: The AI detection rules over agent action records, from Phase 3 }
+  AML.T0092: { status: uncovered, by: [], basis: asserted, until: The GAP-10 rules over agent session records }
+  AML.T0093: { status: uncovered, by: [], basis: asserted, until: The GAP-09 rule over retrieved documents and guard hits }
+  AML.T0094: { status: uncovered, by: [], basis: asserted, until: The GAP-10 rules over agent session records }
+  AML.T0126: { status: uncovered, by: [], basis: asserted, until: The GAP-10 rules over agent session records }
 
 # Addressing Detection Gaps. DE-1.1.3, under CMP Section 11.
 #
@@ -124,41 +127,49 @@ gaps:
     closure: telemetry-source
     plan: "A pod reaching the instance metadata endpoint never crosses a virtual network flow log. The Platform Team adds the clusters' network policy logs as a source, and the Security Team writes the rule over them."
     opened: 2029-04-04
-    due: 2029-09-30
+    # Moved from 2029-09-30 at the weekly detection review on 2029-09-28. The new source
+    # would push planned Splunk volume past the license headroom, which sources.yaml
+    # already fills at 480 GB a day, so the Security Team first trims another source.
+    due: 2030-03-31
     status: open
   - id: GAP-02
-    techniques: [AML.T0056, AML.T0062, AML.T0065, AML.T0068, AML.T0069, AML.T0093]
+    techniques: [AML.T0056, AML.T0062, AML.T0065, AML.T0068, AML.T0069]
     owner: Security Team, with the ML Team
     closure: custom-rule
     plan: Behavioral rules over the logged prompts and responses, each mapped to its ATLAS technique, seeded from Agent Threat Rules where a rule matches known attack content.
     opened: 2029-04-04
     due: 2029-09-30
-    status: open
+    status: closed
+    closed: 2029-09-24
   - id: GAP-03
-    techniques: [AML.T0051.000, AML.T0051.001, AML.T0054, AML.T0057]
+    techniques: [AML.T0051.000, AML.T0054, AML.T0057]
     owner: Security Team, with the ML Team
     closure: new-product
     product: defender-ai
     plan: "Defender for AI Services raises prompt injection, jailbreak, and data leakage alerts on the foundation model deployment once the inherited control check confirms it works under the modified abuse monitoring approval. The logged prompt rules under GAP-02 back it up."
     opened: 2029-04-04
-    due: 2029-12-31
+    # Moved from 2029-12-31 at the coverage review on 2029-12-14, since the inherited
+    # control check that gates Defender for AI Services still waits on Microsoft.
+    due: 2030-06-30
     status: open
   - id: GAP-04
-    techniques: [AML.T0037, AML.T0051.002, AML.T0053, AML.T0066, AML.T0067, AML.T0073, AML.T0074, AML.T0080, AML.T0092, AML.T0094, AML.T0126]
+    techniques: [AML.T0037, AML.T0051.002, AML.T0053, AML.T0066, AML.T0073, AML.T0080]
     owner: Security Team, with the ML Team
     closure: custom-rule
     plan: Rules over the agent tool-call records the application log library writes, raising a tool call outside the agent's allowed set, a call chain no plan produced, and a write to agent memory or configuration.
     opened: 2029-04-04
     due: 2029-09-30
-    status: open
+    status: closed
+    closed: 2029-09-24
   - id: GAP-05
-    techniques: [AML.T0015, AML.T0043, AML.T0077]
+    techniques: [AML.T0015, AML.T0043]
     owner: Security Team, with the ML Team
     closure: custom-rule
     plan: Rules over the model serving records, raising inputs the serving guard refused in a burst from one caller and confidence shifts on one model across callers.
     opened: 2029-04-04
     due: 2029-09-30
-    status: open
+    status: closed
+    closed: 2029-09-24
   - id: GAP-06
     techniques: [AML.T0070, AML.T0071]
     owner: Security Team, with the Data Team
@@ -166,7 +177,8 @@ gaps:
     plan: Rules over the retrieval corpus's object store writes, raising a write by any identity other than the ingestion pipeline and a document added outside its source's schedule.
     opened: 2029-04-04
     due: 2029-09-30
-    status: open
+    status: closed
+    closed: 2029-09-24
   - id: GAP-07
     techniques: [AML.T0024, AML.T0024.002]
     owner: Security Team, with the ML Team
@@ -185,3 +197,29 @@ gaps:
     due: 2029-09-30
     status: closed
     closed: 2029-04-04
+  # DE-1.3.7 closed the custom-rule gaps above for the techniques its rules raise. The
+  # techniques no rule raises yet moved to these gaps, with the same owners.
+  - id: GAP-09
+    techniques: [AML.T0093]
+    owner: Security Team, with the ML Team
+    closure: custom-rule
+    plan: A rule pairing a retrieved or tool-returned document with the guard hits that follow it in the same session, once the analyst assistant logs which documents each answer read.
+    opened: 2029-09-24
+    due: 2030-06-30
+    status: open
+  - id: GAP-10
+    techniques: [AML.T0067, AML.T0074, AML.T0092, AML.T0094, AML.T0126]
+    owner: Security Team, with the ML Team
+    closure: custom-rule
+    plan: Rules over the agent records for a tool call that fires long after the content that caused it, a principal named as another, and a session that edits its own history. Each waits on a session record field the logging library adds under DE-2.4.8.
+    opened: 2029-09-24
+    due: 2030-06-30
+    status: open
+  - id: GAP-11
+    techniques: [AML.T0077]
+    owner: Security Team, with the ML Team
+    closure: custom-rule
+    plan: A rule over the output guard's redactions of links, images, and markup in a response, once the guard traces a rendering family of its own.
+    opened: 2029-09-24
+    due: 2030-06-30
+    status: open

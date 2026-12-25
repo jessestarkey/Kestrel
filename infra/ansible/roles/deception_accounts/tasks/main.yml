@@ -1,0 +1,21 @@
+---
+# The description reads like an ordinary account's, since an account labeled as a decoy
+# draws no intruder. Defender for Identity's Honeytoken tag is set in the Defender portal.
+- name: Create each canary directory account with a password nobody keeps
+  microsoft.ad.user:
+    name: "{{ item.sam }}"
+    sam_account_name: "{{ item.sam }}"
+    path: "{{ item.path }}"
+    description: "{{ item.description }}"
+    password: "{{ lookup('ansible.builtin.password', '/dev/null', length=64) }}"
+    update_password: on_create
+    password_never_expires: true
+    enabled: true
+    spn:
+      set: "{{ [item.spn] if item.spn is defined else [] }}"
+    state: present
+  loop: "{{ deception_accounts_entries }}"
+  loop_control:
+    label: "{{ item.sam }}"
+  no_log: true
+  run_once: true

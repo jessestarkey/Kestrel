@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CHECK = os.path.join(HERE, 'check_api_protection.py')
 BASE = yaml.safe_load(open(os.path.join(HERE, 'api-protection.yaml'), encoding='utf-8'))
 SCHEMA = yaml.safe_load(open(os.path.join(HERE, 'apis', 'partner-products.openapi.yaml'), encoding='utf-8'))
-GOOD = {'nation': 'GBR', 'fingerprint': 'A' * 40, 'anchor': 'dod-root-ca-3'}
+GOOD = {'nation': 'GBR', 'fingerprint': 'A' * 40, 'anchor': 'dod-root-ca-6'}
 
 
 def api(r): return r['apis']['partner-products']

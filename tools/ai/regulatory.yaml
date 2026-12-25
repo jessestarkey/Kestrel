@@ -185,24 +185,32 @@ gaps:
     title: Documented human oversight
     owner: PMO ISSE
     position: The approval gates are built, but their sufficiency is a judgment the board re-records each year
-    recorded: 2028-09-10
+    # First recorded 2028-09-10, and re-recorded unchanged by its owner at the responsible
+    # AI policy review. GV-4.5.1.
+    recorded: 2029-10-16
   - id: disparate-performance
     title: Disparate performance across groups of people
     owner: ML Team lead
     position: KESTREL's models do not decide about individuals. The Equitable commitment covers performance across conditions instead.
-    recorded: 2028-09-10
+    # First recorded 2028-09-10, and re-recorded unchanged by its owner at the responsible
+    # AI policy review. GV-4.5.1.
+    recorded: 2029-10-16
   - id: disclosure
     title: Disclosure to people an automated decision affects
     owner: Program legal counsel
     position: ISR subjects are not notified. Disclosure runs to analysts and product consumers through AI marking.
-    recorded: 2028-09-10
+    # First recorded 2028-09-10, and re-recorded unchanged by its owner at the responsible
+    # AI policy review. GV-4.5.1.
+    recorded: 2029-10-16
 
 # The mapping as last run, with the requirements each use case was found in scope of. The
 # check recomputes scope from the inventory's current criteria, so a use case that becomes
 # agentic, reaches a flight, or takes in personal data fails the check until the mapping
 # is re-run (GV-4.5.3).
 mapping:
-  run: 2028-09-10
+  # First run 2028-09-10. Re-run on 2029-12-10 for the yearly gap analysis, which found
+  # every use case's scope unchanged. GV-4.5.1.
+  run: 2029-12-10
   by: Jordan Ellery, PMO ISSE
   cadence: Periodic (Annual)
   in_scope:
@@ -243,5 +251,19 @@ watch:
       found: >-
         No instrument KESTREL is bound by was revised, and no new instrument reaches the program this quarter.
         The OWASP GenAI Security Project releases were screened against the agentic and serving requirements already mapped, and they add no requirement the mapping lacks.
+        No use case became agentic, gained a path to a flight, took in personal data, or moved model source, so the mapping was not re-run.
+      rerun: false
+    - date: 2029-07-13
+      checked: [DoD CIO AI and cybersecurity issuances, the DoD Chief Digital and AI Office, NIST AI publications, OMB AI memoranda, OWASP GenAI Security Project releases]
+      found: >-
+        No instrument KESTREL is bound by was revised, and no new instrument reaches the program this quarter.
+        The OWASP GenAI Security Project releases were screened against the agentic and serving requirements already mapped, and they add no requirement the mapping lacks.
+        No use case became agentic, gained a path to a flight, took in personal data, or moved model source, so the mapping was not re-run.
+      rerun: false
+    - date: 2029-10-12
+      checked: [DoD CIO AI and cybersecurity issuances, the DoD Chief Digital and AI Office, NIST AI publications, OMB AI memoranda, OWASP GenAI Security Project releases]
+      found: >-
+        No instrument KESTREL is bound by was revised, and no new instrument reaches the program this quarter.
+        The new rule drafting and incident timeline tasks run under AIUC-006's existing scope, so no use case changed its criteria.
         No use case became agentic, gained a path to a flight, took in personal data, or moved model source, so the mapping was not re-run.
       rerun: false

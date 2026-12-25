@@ -16,15 +16,15 @@ This register records every exchange that crosses KESTREL's authorization bounda
 
 | Party | Instrument | Number | Flows | Firewall rules | Status | Next review or needed by |
 |---|---|---|---|---|---|---|
-| The cyber defense service provider | Service agreement with an interconnection security annex | KESTREL-ISA-2027-01 | F11, F17, F31 | `f11-f31-cssp`, `f11-cssp-telemetry-forwarding`, `inbound-to-the-edge` | Signed 2027-12-30 | 2029-12-28 |
-| The enterprise cross domain service provider, with the IL6 enclave's AO | Interconnection security agreement | KESTREL-ISA-2027-02 | F12, F13 | `f12-f13-cds-provider`, `f13-cds-to-feedback-endpoints` | Signed 2027-12-30 | 2029-12-28 |
-| Partner Nation A (Notional) | Memorandum of agreement | KESTREL-MOA-2028-01 | F7 | `inbound-to-the-edge`, `f7-edge-to-mission-prod` | Drafted | Needed by 2029-06-30, Program Office, with the foreign disclosure officer |
-| Partner Nation B (Notional) | Memorandum of agreement | KESTREL-MOA-2028-02 | F7 | `inbound-to-the-edge`, `f7-edge-to-mission-prod` | Drafted | Needed by 2029-06-30, Program Office, with the foreign disclosure officer |
-| The performer | Interconnection security agreement | KESTREL-ISA-2027-03 | F14, F15, F40, F44 | `inbound-to-the-edge`, `f14-f38-f40-edge-to-platform` | Signed 2027-12-30 | 2029-12-28 |
-| The parent organization's enterprise network and managed devices | Interconnection security agreement | KESTREL-ISA-2027-04 | F38, F40, F44 | `inbound-to-the-edge`, `f14-f38-f40-edge-to-platform` | Signed 2027-12-30 | 2029-12-28 |
-| DoD PKI and the External Certificate Authorities | Relying party agreement | KESTREL-RPA-2027-01 | F29 | `f29-revocation` | Signed 2027-12-30 | 2029-12-28 |
-| The DNS threat feed vendor | Interconnection security agreement | KESTREL-ISA-2027-05 | F29 | `f29-dns-threat-feed` | Signed 2027-12-30 | 2029-12-28 |
-| The paging service | Service contract with interconnection terms | KESTREL-SVC-2027-01 | F29 | `f29-paging` | Signed 2027-12-30 | 2029-12-28 |
+| The cyber defense service provider | Service agreement with an interconnection security annex | KESTREL-ISA-2027-01 | F11, F17, F31 | `f11-f31-cssp`, `f11-cssp-telemetry-forwarding`, `inbound-to-the-edge` | Signed 2027-12-30 | 2030-12-28 |
+| The enterprise cross domain service provider, with the IL6 enclave's AO | Interconnection security agreement | KESTREL-ISA-2027-02 | F12, F13 | `f12-f13-cds-provider`, `f13-cds-to-feedback-endpoints` | Signed 2027-12-30 | 2030-12-28 |
+| Partner Nation A (Notional) | Memorandum of agreement | KESTREL-MOA-2028-01 | F7 | `inbound-to-the-edge`, `f7-edge-to-mission-prod` | Drafted | Needed by 2030-06-30, Program Office, with the foreign disclosure officer |
+| Partner Nation B (Notional) | Memorandum of agreement | KESTREL-MOA-2028-02 | F7 | `inbound-to-the-edge`, `f7-edge-to-mission-prod` | Drafted | Needed by 2030-06-30, Program Office, with the foreign disclosure officer |
+| The performer | Interconnection security agreement | KESTREL-ISA-2027-03 | F14, F15, F40, F44 | `inbound-to-the-edge`, `f14-f38-f40-edge-to-platform` | Signed 2027-12-30 | 2030-12-28 |
+| The parent organization's enterprise network and managed devices | Interconnection security agreement | KESTREL-ISA-2027-04 | F38, F40, F44 | `inbound-to-the-edge`, `f14-f38-f40-edge-to-platform` | Signed 2027-12-30 | 2030-12-28 |
+| DoD PKI and the External Certificate Authorities | Relying party agreement | KESTREL-RPA-2027-01 | F29 | `f29-revocation` | Signed 2027-12-30 | 2030-12-28 |
+| The DNS threat feed vendor | Interconnection security agreement | KESTREL-ISA-2027-05 | F29 | `f29-dns-threat-feed` | Signed 2027-12-30 | 2030-12-28 |
+| The paging service | Service contract with interconnection terms | KESTREL-SVC-2027-01 | F29 | `f29-paging` | Signed 2027-12-30 | 2030-12-28 |
 
 ## Terms of Each Agreement
 

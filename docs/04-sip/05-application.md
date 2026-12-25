@@ -39,13 +39,12 @@
 
 | Rank | Gap | Outcome | Team | Gap description | Impact | Owner | Target | One-time | Recurring |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | G-01 | AP-5.12 | Mission Team 2 | Mission Team 2 names no owner for fielded dependency alerts on the signals workbench, so they reach only the Platform Team | High | Mission Team 2 | 2029-03-31 | 0 | 18 |
-| 2 | G-02 | AP-3.5 | Program-wide | No penetration test has run against KESTREL. The provider is under contract C28, and the first full test, PT-2029-01, is scheduled for February 2029 | Moderate | Security Team (ISSM) | 2029-03-31 | 185 | 150 |
-| 3 | G-03 | AP-3.2 | ML Team | The ML Team's model serving endpoints have no DAST scan profile, so only the mission teams' front ends are scanned | Moderate | ML Team | 2029-04-30 | 45 | 10 |
-| 4 | G-04 | AP-1.4 | Data Team | The Data Team has no trained threat modeling champion, so its ingest pipeline models wait on the PMO ISSE | Moderate | Data Team | 2029-04-30 | 12 | 18 |
-| 5 | G-05 | AP-4.6 | Mission Team 2 | Mission Team 2 releases the signals workbench to every user at once, with no progressive delivery stage | Moderate | Mission Team 2 | 2029-05-31 | 36 | 0 |
+| 1 | G-01 | AP-5.12 | Mission Team 2 | Mission Team 2 names no owner for fielded dependency alerts on the signals workbench, so they reach only the Platform Team | High | Mission Team 2 | 2030-01-31 | 0 | 18 |
+| 2 | G-03 | AP-3.2 | ML Team | The ML Team's model serving endpoints have no DAST scan profile, so only the mission teams' front ends are scanned | Moderate | ML Team | 2030-03-31 | 45 | 10 |
+| 3 | G-04 | AP-1.4 | Data Team | The Data Team has no trained threat modeling champion, so its ingest pipeline models wait on the PMO ISSE | Moderate | Data Team | 2030-04-30 | 12 | 18 |
+| 4 | G-02 | AP-3.5 | Program-wide | No penetration test result is recorded against KESTREL. PT-2029-01 waits on the provider under contract C28 | Moderate | Security Team (ISSM) | 2030-06-30 | 0 | 150 |
 
-**Budget Line:** Application security, a discrete line item in the FY30 budget request, RDT&E and O&M, held by the Program Office (program managers): 278K one-time and 196K a year, the gaps' totals.
+**Budget Line:** Application security, a discrete line item in the FY31 budget request, RDT&E and O&M, held by the Program Office (program managers): 57K one-time and 196K a year, the gaps' totals.
 
 ### AP-1.2: Application Intake and Onboarding
 

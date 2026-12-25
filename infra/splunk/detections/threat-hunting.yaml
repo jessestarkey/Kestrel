@@ -1,0 +1,39 @@
+# Detection rules converted from threat hunts. DE-1.4.3, under CMP Section 11 and
+# infra/detection/hunts.yaml.
+#
+# Each rule raises the durable signal a hunt found, over a source the hunt searched or one
+# that records the same activity in Splunk. The hunt register names the rule as its
+# conversion, and the correlation register lists it with input hunt. Field names are the
+# Splunk Add-on for Microsoft Windows' for XML-rendered Security events, and are confirmed
+# against the first records each rule reads.
+detections:
+  - name: Kerberos service ticket issued with RC4 encryption
+    description: A domain controller issued a service ticket with RC4 encryption. Every gMSA and service account takes AES-256 only, so an RC4 ticket means a client forced a downgrade, often to crack the ticket offline, or an account lost its encryption setting. A Tier 0 administrator checks the account's msDS-SupportedEncryptionTypes, and the Security Team checks the requesting host. DE-1.4.3, from HUNT-005.
+    search: >-
+      index=wineventlog source="XmlWinEventLog:Security" EventCode=4769 Status="0x0" TicketEncryptionType IN ("0x17", "0x18")
+      | stats count min(_time) AS first max(_time) AS last dc(ServiceName) AS services values(ServiceName) AS service_names values(TargetUserName) AS requesters BY host IpAddress
+    severity: high
+    security_domain: identity
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [IpAddress]
+    drilldown:
+      name: Service tickets requested from the address over the last day
+      search: index=wineventlog source="XmlWinEventLog:Security" EventCode=4769 IpAddress="$IpAddress$" earliest=-24h
+
+  - name: Password-protected archive created on a Windows server or workstation
+    description: An archive tool ran with a password switch on a Windows server or privileged access workstation. Nothing on these hosts creates password-protected archives in routine work, and an archive with a password hides its contents from data loss inspection, so the analyst identifies the files and the account and opens an incident under the IRP unless a change record explains it. DE-1.4.3, from HUNT-004.
+    search: >-
+      index=wineventlog source="XmlWinEventLog:Security" EventCode=4688
+      (New_Process_Name="*\\7z.exe" OR New_Process_Name="*\\7za.exe" OR New_Process_Name="*\\7zr.exe" OR New_Process_Name="*\\rar.exe" OR New_Process_Name="*\\winrar.exe" OR New_Process_Name="*\\zip.exe")
+      NOT Creator_Process_Name="*\\Veeam\\*"
+      | regex Process_Command_Line="\s-(p|hp)\S*"
+      | stats count min(_time) AS first max(_time) AS last values(Process_Command_Line) AS commands BY host SubjectUserName
+    severity: high
+    security_domain: endpoint
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [host, SubjectUserName]
+    drilldown:
+      name: The host's process creation over the last day
+      search: index=wineventlog source="XmlWinEventLog:Security" EventCode=4688 host="$host$" earliest=-24h

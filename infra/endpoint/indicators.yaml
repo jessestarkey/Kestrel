@@ -40,7 +40,8 @@ file:
     severity: Informational
     title: EICAR test file
     source: Test
-    expires: 2029-09-15
+    # Renewed on 2029-09-12, when the Security Team re-ran the end-to-end block test.
+    expires: 2030-09-15
     approved_by: Security Team
   - id: IOC-F-0002
     type: FileSha1
@@ -49,7 +50,8 @@ file:
     severity: Informational
     title: EICAR test file
     source: Test
-    expires: 2029-09-15
+    # Renewed on 2029-09-12, when the Security Team re-ran the end-to-end block test.
+    expires: 2030-09-15
     approved_by: Security Team
   - id: IOC-F-0003
     type: FileSha256
@@ -58,8 +60,8 @@ file:
     severity: High
     title: Notional loader dropped in a ground segment intrusion reported by the CSSP
     source: CSSP
-    # Renewed on 2029-03-27, when the CSSP confirmed the indicator still active.
-    expires: 2029-09-30
+    # Renewed on 2029-09-26, when the CSSP confirmed the indicator still active.
+    expires: 2030-09-30
     approved_by: Security Team
 
 # Attributes no hash expresses, searched in Splunk against the hosts' process and file
@@ -69,8 +71,8 @@ attribute_rules:
     title: Notional loader that renames itself after a Windows binary and runs from a user profile
     match: { file_name: svchost.exe, path_not_under: 'C:\Windows\System32' }
     source: CSSP
-    # Renewed on 2029-03-27, when the CSSP confirmed the indicator still active.
-    expires: 2029-09-30
+    # Renewed on 2029-09-26, when the CSSP confirmed the indicator still active.
+    expires: 2030-09-30
     approved_by: Security Team
 
 # YARA rules from the CSSP, loaded into ClamAV beside its signatures through Artifactory.
@@ -79,6 +81,7 @@ yara_rules:
   path: artifactory.kestrel.mil/artifactory/clamav-signatures/kestrel-yara/
 
 network:
+  # IOC-N-0003 was retired on 2029-09-26, when DC3 withdrew the advisory it came from.
   # A single address in TEST-NET-3, which routes nowhere, to prove a network block on
   # Windows and a detection on RHEL.
   - id: IOC-N-0001
@@ -88,7 +91,8 @@ network:
     severity: Informational
     title: Network indicator test address
     source: Test
-    expires: 2029-09-15
+    # Renewed on 2029-09-12, when the Security Team re-ran the end-to-end block test.
+    expires: 2030-09-15
     approved_by: Security Team
   - id: IOC-N-0002
     type: DomainName
@@ -97,15 +101,6 @@ network:
     severity: Informational
     title: Network indicator test domain
     source: Test
-    expires: 2029-09-15
-    approved_by: Security Team
-  - id: IOC-N-0003
-    type: Url
-    value: https://update-check.example.invalid/c2/beacon
-    action: Block
-    severity: High
-    title: Notional command and control beacon address from a DC3 advisory
-    source: DC3
-    # Renewed on 2029-03-27, when the CSSP confirmed the indicator still active.
-    expires: 2029-09-30
+    # Renewed on 2029-09-12, when the Security Team re-ran the end-to-end block test.
+    expires: 2030-09-15
     approved_by: Security Team

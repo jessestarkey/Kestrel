@@ -278,30 +278,30 @@ The approver is never the team whose delivery the requirement blocks. No excepti
 **Tracking.** Progress goes to the steering committee each quarter. An entry closes when its outcomes are Done on the board, and the check fails until the closure is recorded and the capability re-rated. The assessment is re-run each year against the department's current target, since that target moves. The [zero trust register](https://github.com/jessestarkey/Kestrel/blob/main/tools/governance/zero-trust.yaml) holds the mapping, the ratings, and the roadmap, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/governance/check_zero_trust.py) in the Validate infrastructure workflow writes the tables below.
 
 <!-- zero-trust:start -->
-The assessment of 2028-12-30 rated 45 capabilities across the seven pillars. 40 are at target level or beyond, and 5 are below it.
+The assessment of 2029-12-31 rated 45 capabilities across the seven pillars. 45 are at target level or beyond, and 0 are below it.
 
 | Pillar | Capabilities | Advanced | Target | Partial | Not met |
 |---|---|---|---|---|---|
-| User | 9 | 3 | 6 | 0 | 0 |
-| Device | 7 | 1 | 5 | 0 | 1 |
-| Application and Workload | 5 | 2 | 3 | 0 | 0 |
+| User | 9 | 6 | 3 | 0 | 0 |
+| Device | 7 | 5 | 2 | 0 | 0 |
+| Application and Workload | 5 | 4 | 1 | 0 | 0 |
 | Data | 7 | 2 | 5 | 0 | 0 |
 | Network and Environment | 4 | 3 | 1 | 0 | 0 |
-| Automation and Orchestration | 7 | 0 | 6 | 0 | 1 |
-| Visibility and Analytics | 6 | 0 | 3 | 1 | 2 |
+| Automation and Orchestration | 7 | 2 | 5 | 0 | 0 |
+| Visibility and Analytics | 6 | 2 | 4 | 0 | 0 |
 
 | Rank | Entry | Capability | Rated | Outcomes to finish | Owner | Target |
 |---|---|---|---|---|---|---|
 | 1 | ZT-01 | 1.5 Identity Federation and User Credentialing | Target | ID-1.2 | IT Operations | 2029-06-30 |
-| 2 | ZT-02 | 7.2 Security Information and Event Management | Partial | DE-3.1 | Security Team | 2029-12-31 |
-| 3 | ZT-03 | 2.5 Partially and Fully Automated Asset | Target | DI-4.8 | IT Operations, with the Platform Team and Fleet Operations | 2029-06-30 |
+| 2 | ZT-02 | 7.2 Security Information and Event Management | Target | DE-3.1 | Security Team | 2029-12-31 |
+| 3 | ZT-03 | 2.5 Partially and Fully Automated Asset | Advanced | DI-4.8 | IT Operations, with the Platform Team and Fleet Operations | 2029-06-30 |
 | 4 | ZT-04 | 6.2 Critical Process Automation | Target | ID-1.8 | IT Operations | 2029-06-30 |
 | 5 | ZT-05 | 6.3 Machine Learning | Target | DE-1.6 | Security Team | 2029-06-30 |
 | 6 | ZT-06 | 7.4 User and Entity Behavior Analytics | Target | DE-1.6 | Security Team | 2029-06-30 |
-| 7 | ZT-07 | 2.7 Endpoint and Extended Detection and Response | Not met | DI-5.4, DI-5.5 | Platform Team, with the Security Team | 2029-12-31 |
-| 8 | ZT-08 | 6.4 Artificial Intelligence | Not met | DE-1.3 | Security Team | 2029-12-31 |
-| 9 | ZT-09 | 7.3 Common Security and Risk Analytics | Not met | DE-1.3 | Security Team | 2029-12-31 |
-| 10 | ZT-10 | 7.5 Threat Intelligence Integration | Not met | DE-1.3 | Security Team | 2029-12-31 |
+| 7 | ZT-07 | 2.7 Endpoint and Extended Detection and Response | Advanced | DI-5.4, DI-5.5 | Platform Team, with the Security Team | 2029-12-31 |
+| 8 | ZT-08 | 6.4 Artificial Intelligence | Target | DE-1.3 | Security Team | 2029-12-31 |
+| 9 | ZT-09 | 7.3 Common Security and Risk Analytics | Target | DE-1.3 | Security Team | 2029-12-31 |
+| 10 | ZT-10 | 7.5 Threat Intelligence Integration | Target | DE-1.3 | Security Team | 2029-12-31 |
 <!-- zero-trust:end -->
 
 ---
@@ -334,12 +334,12 @@ The assessment of 2028-12-30 rated 45 capabilities across the seven pillars. 40 
 | GOV-2028-001 | Decision | The aircraft manufacturer will not deliver a flight control firmware SBOM before the 2028 production block | SCRM-4 | Dana Whitfield, program manager | 2027-09-30 | Closed at SC-2028-01 |
 | GOV-2028-002 | Action | The PSO's review of Nozomi Networks' foreign parent with DCSA, which passed its 2028-05-31 date without a result | SCRM-15 | Nadia Okafor, supply chain lead, with the PSO | 2029-03-31 | Closed at SC-2029-04 |
 | GOV-2028-003 | Action | Infoblox's answer on a hashed NIOS SBOM, which passed its 2028-06-30 date | SCRM-11 | Nadia Okafor, supply chain lead | 2029-02-28 | Closed at SC-2029-03 |
-| GOV-2028-004 | Action | CyberArk and Palo Alto Networks now share a parent, so one company is behind both the firewalls and privileged access | SCRM-16 | Nadia Okafor, supply chain lead | 2029-06-30 | Open |
+| GOV-2028-004 | Action | CyberArk and Palo Alto Networks now share a parent, so one company is behind both the firewalls and privileged access | SCRM-16 | Nadia Okafor, supply chain lead | 2029-12-15 | Closed at SC-2029-13 |
 | GOV-2028-005 | Decision | Ratify the Configuration Control Board's charter, approved by the program manager in 2027 pending this committee | Governance Program Charter Section 4 | Dana Whitfield, program manager | 2029-02-28 | Closed at SC-2028-01 |
 | GOV-2028-006 | Decision | Adopt the committee's charter, cadence, and decision tiers, and recommend them to the AO for concurrence | Governance Program Charter Section 3 | Dana Whitfield, program manager | 2029-02-28 | Closed at SC-2028-01 |
 | GOV-2028-007 | Action | The threat model POA&M item is Delayed after two rebaselines, and the seven platform models it needs are not yet modeled | RISK-2028-003 | Jordan Ellery, PMO ISSE | 2029-02-28 | Closed at SC-2028-05 |
-| GOV-2028-008 | Action | The analyst assistant's two board conditions passed 2028-09-30 unmet, since the foundation model deployment they are tested on is not built | AIRB-2027-003 | Ingrid Solberg, ML Team lead, with Mission Team 1's mission lead | 2029-07-31 | Open |
-| GOV-2028-009 | Action | The coding agent's board condition on OPA-authorized memory writes passed 2028-09-30 unmet, since the memory store and its policy are not built | AIRB-2027-004 | Owen Pritchard, Platform Team lead | 2029-07-31 | Open |
+| GOV-2028-008 | Action | The analyst assistant's two board conditions passed 2028-09-30 unmet, since the foundation model deployment they are tested on is not built | AIRB-2027-003 | Ingrid Solberg, ML Team lead, with Mission Team 1's mission lead | 2030-03-31 | Open |
+| GOV-2028-009 | Action | The coding agent's board condition on OPA-authorized memory writes passed 2028-09-30 unmet, since the memory store and its policy are not built | AIRB-2027-004 | Owen Pritchard, Platform Team lead | 2029-07-31 | Closed at SC-2029-08 |
 | GOV-2028-010 | Decision | Renew the east-west threat prevention alert window a third time, past its 2028-10-31 end, since an exception renewed once comes here before it is renewed again | threat-prevention CCB-2027-097 | Kendra Voss, ISSO, Security Team | 2029-01-31 | Closed at SC-2028-02 |
 | GOV-2028-011 | Decision | The threat model POA&M item will miss its 2028-10-31 milestone, its third slip, since the PMO ISSE's review time keeps going to board packages | RISK-2028-003 | Dana Whitfield, program manager | 2028-12-15 | Closed at SC-2028-02 |
 | GOV-2028-012 | Decision | The Arizona rebuild prerequisites will miss their 2028-11-15 milestone, its third slip, and condition C2 rests on them | RISK-2028-001 | Dana Whitfield, program manager | 2028-12-05 | Closed at SC-2028-03 |
@@ -354,13 +354,15 @@ The assessment of 2028-12-30 rated 45 capabilities across the seven pillars. 40 
 | GOV-2029-021 | Decision | The zero trust roadmap, all of whose entries finish after the department's target date | Governance Program Charter Section 6 and tools/governance/zero-trust.yaml | Jordan Ellery, PMO ISSE | 2029-01-29 | Closed at SC-2029-01 |
 | GOV-2029-022 | Decision | Whether the Phase 4 refit adds a commercial low earth orbit satellite terminal for beyond line of sight command and control | RISK-2029-105 | Ruth Castellanos, chief engineer | 2029-02-16 | Closed at SC-2029-02 |
 | GOV-2029-023 | Decision | The seven platform threat models missed 2029-03-15, their fifth slip, and POAM-2028-004's completion moved to 2029-06-30 | RISK-2028-003 | Dana Whitfield, program manager | 2029-03-27 | Closed at SC-2029-04 |
-| GOV-2029-024 | Action | The imagery sanitizing use case's two board conditions, the person-detection recall and the foreign disclosure officer's sample, could not be met by their 2029-03-31 date | AIRB-2027-005 | Ingrid Solberg, ML Team lead, with the foreign disclosure officer | 2029-09-30 | Open |
-| GOV-2029-025 | Action | The onboard detection use case's two fielding conditions, the OT-adjacent risk assessment and the signed boundary diagram, could not be met by their 2029-03-31 date | AIRB-2027-006 | Ingrid Solberg, ML Team lead, with the fleet ISSO | 2029-09-30 | Open |
-| GOV-2029-026 | Action | The mission-planning agent's three fielding conditions could not be met by their 2029-03-31 date | AIRB-2027-007 | Ingrid Solberg, ML Team lead, with Mission Team 2's mission lead and the fleet ISSO | 2029-09-30 | Open |
+| GOV-2029-024 | Action | The imagery sanitizing use case's two board conditions, the person-detection recall and the foreign disclosure officer's sample, could not be met by their 2029-03-31 date | AIRB-2027-005 | Ingrid Solberg, ML Team lead, with the foreign disclosure officer | 2030-06-30 | Open |
+| GOV-2029-025 | Action | The onboard detection use case's two fielding conditions, the OT-adjacent risk assessment and the signed boundary diagram, could not be met by their 2029-03-31 date | AIRB-2027-006 | Ingrid Solberg, ML Team lead, with the fleet ISSO | 2030-06-30 | Open |
+| GOV-2029-026 | Action | The mission-planning agent's three fielding conditions could not be met by their 2029-03-31 date | AIRB-2027-007 | Ingrid Solberg, ML Team lead, with Mission Team 2's mission lead and the fleet ISSO | 2030-06-30 | Open |
 | GOV-2029-027 | Decision | The 2029-03 decision log review found 116 board conditions due by 2029-03-31 still open, most of them Platform Team live confirmations | The 2029-03 decision log review | Dana Whitfield, program manager | 2029-03-27 | Closed at SC-2029-04 |
 | GOV-2029-028 | Decision | Eleven of POAM-2028-005's eighteen Confluence findings missed 2029-04-13, and its completion moved to 2029-06-30 | RISK-2028-004 | Dana Whitfield, program manager | 2029-04-26 | Closed at SC-2029-05 |
+| GOV-2029-029 | Decision | The 135 board conditions due by 2029-06-30 are still open, and the package they were to join as open items was not submitted on 2029-06-16 | The chief engineer | Dana Whitfield, program manager | 2029-06-26 | Closed at SC-2029-07 |
+| GOV-2029-030 | Decision | Bastille has still sent no SBOM for its sensor software, so SCRM-25 passed its 2029-09-30 date | SCRM-25 | Dana Whitfield, program manager | 2029-10-30 | Closed at SC-2029-11 |
 
-Meetings held: SC-2028-01 (2028-10-06), SC-2028-02 (2028-10-30), SC-2028-03 (2028-11-14), SC-2028-04 (2028-11-29), SC-2028-05 (2028-12-14), SC-2029-01 (2029-01-29), SC-2029-02 (2029-02-16), SC-2029-03 (2029-02-26), SC-2029-04 (2029-03-27), SC-2029-05 (2029-04-26), SC-2029-06 (2029-05-29).
+Meetings held: SC-2028-01 (2028-10-06), SC-2028-02 (2028-10-30), SC-2028-03 (2028-11-14), SC-2028-04 (2028-11-29), SC-2028-05 (2028-12-14), SC-2029-01 (2029-01-29), SC-2029-02 (2029-02-16), SC-2029-03 (2029-02-26), SC-2029-04 (2029-03-27), SC-2029-05 (2029-04-26), SC-2029-06 (2029-05-29), SC-2029-07 (2029-06-26), SC-2029-08 (2029-07-30), SC-2029-09 (2029-08-28), SC-2029-10 (2029-09-25), SC-2029-11 (2029-10-30), SC-2029-12 (2029-11-27), SC-2029-13 (2029-12-27).
 <!-- steering-items:end -->
 
 **Security Program Metrics/Posture Dashboard** *(GV-1.4.4)*: The [leadership posture dashboard](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/dashboards/leadership-posture.yaml) in Splunk. It reads the risk register, the POA&M, the compliance status store, the AI/ML Governance Posture Report's measures, the detection queue, and this log, and recomputes none of them.

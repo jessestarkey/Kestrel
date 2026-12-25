@@ -24,7 +24,7 @@ Every exception in force, from every register. An exception that is recorded but
 
 | Register | Exception | Owner | Approved by | Approved | Ends | Renewals |
 |---|---|---|---|---|---|---|
-| Hardening waivers | HW-001 | Platform Team | CCB-2027-178 | 2029-04-05 | 2029-09-30 | 0 |
+| Hardening waivers | HW-001 | Platform Team | CCB-2027-194 | 2029-12-31 | 2030-06-30 | 0 |
 
 ---
 
@@ -34,21 +34,25 @@ The ISSM reports the exception population to the steering committee every 3 mont
 
 | Requirement | Exceptions | Most renewals | Earliest approved |
 |---|---|---|---|
-| AP-2.16, Hardening waivers | 1 | 0 | 2029-04-05 |
+| AP-2.16, Hardening waivers | 1 | 0 | 2029-12-31 |
 
 | Control family | Exceptions | Most renewals | Earliest approved |
 |---|---|---|---|
-| CM | 1 | 0 | 2029-04-05 |
+| CM | 1 | 0 | 2029-12-31 |
 
 | Owner | Exceptions | Most renewals | Earliest approved |
 |---|---|---|---|
-| Platform Team | 1 | 0 | 2029-04-05 |
+| Platform Team | 1 | 0 | 2029-12-31 |
 
 **Design signals in force:** None.
 
 **Reports filed:**
 
-None yet. The first falls due 2029-06-30.
+| Quarter | Date | Delivered to | Active | Recorded | Signals |
+|---|---|---|---|---|---|
+| 2029-Q2 | 2029-06-26 | Steering committee | 1 | 2 | None |
+| 2029-Q3 | 2029-09-25 | Steering committee | 1 | 2 | None |
+| 2029-Q4 | 2029-12-20 | Steering committee | 0 | 2 | None |
 
 ---
 

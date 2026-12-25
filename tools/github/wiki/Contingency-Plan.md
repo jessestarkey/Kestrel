@@ -17,8 +17,8 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CP Version | 1.4 |
-| Date | 2029-05-28 |
+| CP Version | 1.5 |
+| Date | 2029-12-31 |
 | Prepared By | Platform Team lead, with Fleet Operations for the fleet and ground segment sections and each team for its restoration order |
 | Reviewed By | ISSM |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -46,6 +46,7 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | 1.2 | 2028-12-31 | Platform Team lead, with Fleet Operations | Added the clean-state gate to Section 3, the failover exercise plan, the tabletop, and its findings to Section 5, and a backup releasing authority to Section 7 |
 | 1.3 | 2029-04-05 | Platform Team lead, with Fleet Operations | Moved the backup coverage baseline to version 2.1 in Section 1, and added fleet configuration captures and their restoration to Section 4 |
 | 1.4 | 2029-05-28 | Platform Team lead, with Fleet Operations | Added to Section 3 when the CSSP's monitoring of a recovered site starts, closing finding F-2028-H2-03 |
+| 1.5 | 2029-12-31 | Platform Team lead, with Fleet Operations | Moved the open strategy and retention gaps' due dates in Section 1, and brought the failover exercise and tabletop schedules in Section 5 up to date |
 
 **Handling.** *Traces to RC-4.1.1.* This plan would help an adversary who obtained it, since it names the critical assets, the restoration order, and who acts during a disruption. It is marked CUI and kept in a restricted space in KESTREL's Confluence, readable only by the holders under Approval. Only the Platform Team lead, Fleet Operations' operations lead for the fleet sections, and the ISSM can edit it. The printed copies are kept locked at each site, and a superseded printed copy is destroyed when its replacement arrives. Confluence's audit log records every view and change.
 
@@ -94,9 +95,9 @@ No system is marked a gap. The documentation platform's shared home, the last on
 
 | Gap | Asset | Disposition | Owner | Due |
 |---|---|---|---|---|
-| `SG-001` | The Veeam backup server's configuration database | Protect, through Veeam's own configuration backup to the alternate site | Platform Team | 2029-03-31 |
-| `SG-002` | The StorageGRID grid's configuration and recovery package | Protect, through a custom export staged for a file job | Platform Team | 2029-03-31 |
-| `SG-003` | Entra ID directory objects | Accept, since users are re-created from the personnel feeds | Security Team (ISSM) | 2029-03-31 |
+| `SG-001` | The Veeam backup server's configuration database | Protect, through Veeam's own configuration backup to the alternate site | Platform Team | 2030-02-28 |
+| `SG-002` | The StorageGRID grid's configuration and recovery package | Protect, through a custom export staged for a file job | Platform Team | 2030-03-31 |
+| `SG-003` | Entra ID directory objects | Accept, since users are re-created from the personnel feeds | Security Team (ISSM) | 2030-01-31 |
 
 **Review and reissue.** The Platform Team reviews the baseline each year, and revises it whenever a system is added or retired, a recovery tier changes, or a recovery point is revised. The baseline is at version 2.1, which put the ground segment's configuration in place. A check fails as soon as any of those change without a new version, and it fails until the policy standard, the jobs, and the exports name the current version.
 
@@ -228,7 +229,7 @@ Separation means no shared failure, not distance alone. The [redundancy register
 | Documentation platform shared home | US Gov Virginia | Immutable backup store in US Gov Arizona | 15 minutes |
 | Evidence store | US Gov Virginia | Geo-redundant storage in the paired region | Usually under 15 minutes |
 
-One gap remains open. Gap `RG-001` covers the documentation platform and vulnerability monitor databases, whose point-in-time backups stay in US Gov Virginia. The Platform Team closes it by 2029-03-31 with a nightly verified dump of each database into a locked container in Arizona. KESTREL runs no air-gapped enclave, so no copy depends on rotating offline media.
+One gap remains open. Gap `RG-001` covers the documentation platform and vulnerability monitor databases, whose point-in-time backups stay in US Gov Virginia. The Platform Team closes it by 2030-03-31 with a nightly verified dump of each database into a locked container in Arizona. Each dump keeps a monthly copy for a year, so it also meets the 4-hour policy's retention for both databases. KESTREL runs no air-gapped enclave, so no copy depends on rotating offline media.
 
 **Who operates the backups.** The Veeam backup server holds every domain controller's image, so every Veeam role is Tier 0. Three vaulted accounts carry the roles, each bound to its own directory group. The Restore Operator and Backup Operator accounts, which restore systems and run jobs, sit in the KESTREL-BackupOps safe. The Backup Administrator account, the only one that can delete copies or shorten retention, sits in KESTREL-Backup with the repositories' root accounts, and every checkout needs an ISSO's approval. The local and domain administrator groups hold no Veeam role, and the console requires MFA.
 
@@ -260,13 +261,13 @@ One gap remains open. Gap `RG-001` covers the documentation platform and vulnera
 
 A failed test is a finding, and the restore procedure is fixed before the next quarter.
 
-**Failover exercises.** *Traces to RC-3.3.1.* Once a year, KESTREL fails its mission-critical systems over and runs the mission from the alternate site, then fails back. The [exercise register](https://github.com/jessestarkey/Kestrel/blob/main/tools/contingency/exercises.yaml) holds the plan, and a check in the Validate infrastructure workflow holds this section to it. The exercise cannot run until US Gov Arizona holds the rebuild prerequisites, which POAM-2028-002 builds by 2029-02-28. Its third milestone rebuilds one spoke there as a rehearsal, which does not count as this exercise. The first exercise is planned for 2029-05-14 to 2029-05-17, and the cycle closes by 2029-06-30.
+**Failover exercises.** *Traces to RC-3.3.1.* Once a year, KESTREL fails its mission-critical systems over and runs the mission from the alternate site, then fails back. The [exercise register](https://github.com/jessestarkey/Kestrel/blob/main/tools/contingency/exercises.yaml) holds the plan, and a check in the Validate infrastructure workflow holds this section to it. The exercise cannot run until US Gov Arizona holds the rebuild prerequisites, which POAM-2028-002 builds by 2029-02-28. Its third milestone rebuilds one spoke there as a rehearsal, which does not count as this exercise. The first exercise ran from 2029-05-14 to 2029-05-17, and every system it measured returned inside its objective. The next is planned for 2030-05-13 to 2030-05-16, and its cycle closes by 2030-06-30.
 
 - **Scope.** Every system staged at the alternate site fails over to its standby. The source repository and its runners, one mission team's prod spoke, and Platform Prod's vault and registry are rebuilt in US Gov Arizona. The stations take part on the simulator, and the operating sites' admission control in discussion only.
 - **How it runs.** The people who would staff a real activation run it from the alternate site's privileged access workstations, which surfaces badge, image, and license problems. The IRP's incident lead role, the CSSP, Microsoft, and the circuit carriers take part. The mission runs from the site for 8 hours, including one planned sortie on the simulator.
 - **Success.** Each 4-hour system is in service within 4 hours with at most 15 minutes of data lost, and each 24-hour system in scope within 24 hours. Failback returns every system to the data center with nothing lost from the operating period. Each measurement goes to the objective validation register under Section 3.
 
-**Tabletops.** *Traces to RC-3.3.2.* Every half year, the contingency roles walk this plan against a realistic disruption, without failing over any live system. The ISSM facilitates, since the ISSM holds no contingency role and so never decides as well. Each tabletop tests who may declare activation, the order of restoration, and the handoffs between roles. Every decision the group could not reach is recorded as a finding. The first tabletop is recorded in the exercise register, and the next two close by 2029-06-30 and 2029-12-31.
+**Tabletops.** *Traces to RC-3.3.2.* Every half year, the contingency roles walk this plan against a realistic disruption, without failing over any live system. The ISSM facilitates, since the ISSM holds no contingency role and so never decides as well. Each tabletop tests who may declare activation, the order of restoration, and the handoffs between roles. Every decision the group could not reach is recorded as a finding. Three tabletops are recorded in the exercise register, and the next two close by 2030-06-30 and 2030-12-31.
 
 **Exercise findings.** *Traces to RC-3.3.3.* Every defect either exercise exposes is logged against what is responsible for it, with an owner and a due date before that exercise's next cycle. A defect in a CP section revises this plan, and one in a procedure or the printed roster revises that procedure. An architecture defect is carried by its POA&M item, and a missed objective by a gap in the objective validation register. A finding closes only with what changed, so none is carried forward as a known limitation. These findings stay apart from the IRP's improvement register, since they feed this plan and its owner.
 

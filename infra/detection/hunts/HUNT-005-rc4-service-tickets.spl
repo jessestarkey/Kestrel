@@ -1,0 +1,8 @@
+``` HUNT-005, for HYP-006. DE-1.4.2, under CMP Section 11.
+    Counts service tickets the domain controllers issued by encryption type, at both sites. Every
+    gMSA and service account takes AES-256 only, so any ticket of type 0x17 (RC4) or 0x18 is a
+    downgrade or a misconfigured account. Run over 90 days. ```
+index=wineventlog source="XmlWinEventLog:Security" EventCode=4769 Status="0x0"
+| eval etype=lower(TicketEncryptionType)
+| stats count dc(ServiceName) AS services values(ServiceName) AS service_names BY host etype IpAddress
+| where etype IN ("0x17", "0x18")

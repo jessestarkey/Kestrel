@@ -9,7 +9,7 @@
 #
 # NOTIONAL: KESTREL is fictional, so these quantities and dates are invented.
 
-reviewed: 2029-04-28
+reviewed: 2029-10-26
 
 contracts:
   C01: { kind: service, metric: consumption, quantity: annual commitment, usage: Azure Cost Management by subscription, owner: Platform Team }
@@ -28,7 +28,7 @@ contracts:
   C14: { kind: hardware, metric: per sensor, quantity: 4 sensors, usage: Corelight fleet manager, owner: Security Team }
   C15: { kind: software, metric: per workload, quantity: 400 workloads, usage: Veeam license usage report, owner: Platform Team }
   C16: { kind: hardware, metric: per terabyte, quantity: 2 PB, usage: StorageGRID capacity report, owner: Data Team }
-  C17: { kind: software, metric: per protected subnet, quantity: 40 subnets, usage: ShadowPlus deployment report, owner: Security Team }
+  C17: { kind: software, metric: per protected subnet, quantity: 40 subnets, usage: ShadowPlex deployment report, owner: Security Team }
   C18: { kind: software, metric: per agent, quantity: 100 agents, usage: AttackIQ agent list, owner: Security Team }
   C19: { kind: software, metric: per application, quantity: 8 applications, usage: Contrast application list, owner: Platform Team }
   C20: { kind: hardware, metric: per unit, quantity: 2 units in the data center, 1 at the alternate site, 1 per operating site, usage: The asset inventory, owner: Platform Team }

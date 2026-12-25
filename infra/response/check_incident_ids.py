@@ -21,6 +21,7 @@ PATTERNS = [
     ('infra/jira/change.yaml', ['privileged_citation', 'incident_record_id']),
     ('infra/network/remote-access.yaml', ['disconnect', 'record_id']),
     ('infra/response/eradication.yaml', ['incident_pattern']),
+    ('infra/endpoint/response.yaml', ['live_response', 'incident_pattern']),
 ]
 GOOD = ['INC-2099-0042', 'INC-2031-9999']
 BAD = ['INC-42', 'IR-2099-0042', 'INC-2099-42', 'INC-2099-0042 host', 'inc-2099-0042']

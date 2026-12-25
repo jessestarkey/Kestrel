@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CHECK = os.path.join(HERE, 'check.py')
 clock = datetime.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
-EXPIRES = 'Expires: 2029-08-31T00:00:00Z'
+EXPIRES = 'Expires: 2030-08-31T00:00:00Z'
 REPORT = ('reports: []\n', 'reports:\n  - id: VDR-001\n    dc3_ref: DC3-VDP-0001\n    host: portal.kestrel.mil\n    relayed: 2029-03-05\n    validated: 2029-03-07\n'
           '    disposition: confirmed\n    written_disposition: Reproduced on the sign-in page and fixed under the VPMP\n    tier: 14-day\n    ticket: VULN-101\n'
           '    disclosure_date: 2029-04-30\n    credit: credited\n')

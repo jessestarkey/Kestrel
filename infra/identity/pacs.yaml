@@ -119,4 +119,8 @@ reconciliation:
 # Each quarterly run, by ID: its date, the sites it covered, and each finding with its
 # removal request and the date it closed. The first run falls in the quarter after the
 # procedure is approved.
-reconciliations: []
+reconciliations:
+  # NOTIONAL: the DoD ID numbers and requests are invented. The one finding was a former
+  # operator whose badge still held the station room after the April access review.
+  - { id: PR-2029-3, date: 2029-07-12, sites: [datacenter, alternate-site, os1, os2], findings: [{ dod_id: "1000000417", kind: not-authorized, request: KSD-4731, closed: 2029-07-19 }] }
+  - { id: PR-2029-4, date: 2029-10-11, sites: [datacenter, alternate-site, os1, os2], findings: [] }

@@ -64,6 +64,7 @@ sources:
   clusters: { zone: utc, granularity: subsecond }
   applications: { zone: offset, granularity: subsecond }
   serverless: { zone: utc, granularity: subsecond }
+  apm: { zone: utc, granularity: second, flagged: Each row summarizes a five-minute bin, so no two records need ordering within a second }
   registry-events:
     zone: utc
     granularity: subsecond

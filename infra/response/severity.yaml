@@ -27,6 +27,9 @@ inputs:
       administrative: 3
     blocked: 3
     policy-violation: 4
+    # DE-1.5.3. A touch of a decoy or canary credential. No legitimate user exists, so
+    # someone is inside the boundary acting with intent, whatever they reached.
+    deception-trigger: 2
   # The most sensitive data the incident confirms was lost or exposed.
   data:
     personal-information-lost: 1
@@ -50,6 +53,8 @@ inputs:
 confidence:
   confirmed: 0
   unconfirmed: 1
+# DE-1.5.3. Events that are confirmed by their nature, so confidence never lowers them.
+confirmed_events: [deception-trigger]
 
 # Who may change a computed severity. The reason is a required field on the record.
 override:

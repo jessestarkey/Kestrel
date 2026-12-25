@@ -21,6 +21,8 @@
 
 reviewed: 2028-11-23
 reviewed_by: [Fleet Operations' operations lead, Kendra Voss]
+# The 2029 annual review kept every rating and route (evidence/RS-3.3.1/2029.md).
+renewed: 2029-11-20
 review_cadence: Periodic (Annual)
 
 # RS-3.3.1. Each asset, the device classes in infra/identity/ot-devices.yaml it covers, the

@@ -14,6 +14,9 @@
 
 approved_by: Fleet Operations' operations lead
 approved: 2028-11-23
+# Re-approved at the 2029 annual review, after MC-1 was rehearsed on the simulator
+# (evidence/RS-3.3.3/2029.md).
+reapproved: 2029-11-21
 review_cadence: Periodic (Annual)
 rehearsal: [discussion, simulator]
 

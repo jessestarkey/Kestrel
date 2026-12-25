@@ -23,6 +23,11 @@ The rules:
   (8) DE-2.4.8. The agent class's tool-call record carries every field the design names,
       and every application whose use case can act writes agent records and names where
       they come from.
+  (9) DE-2.4.6. Every application sends performance telemetry from a site, or says why
+      it sends none. The logging root's Application Insights resource sits on the
+      security workspace with shared keys and internet access off, joins the private link
+      scope, and gives each service its own publisher. Splunk queries the register's
+      inputs into the apm source, and the Distro carries W3C trace context.
 
 A root argument points the check at a copy of the repository, for the tests.
 Run from the repository root: python infra/logging/check.py [root]
@@ -184,8 +189,55 @@ for k, r in inv.items():
         if 'agent' not in (a.get('classes') or []) or not a.get('agent_records_from'):
             errors.append(f'{k}: its use case can act, so it writes agent records and names where they come from')
 
+# (9) Application performance telemetry.
+apm = cov.get('apm') or {}
+svc = apm.get('services') or {}
+excl = apm.get('excluded') or {}
+for name in apps:
+    if name in svc and svc[name] not in ('cloud', 'data-center'):
+        errors.append(f'apm: {name} runs from {svc[name]}, which is neither cloud nor data-center')
+    elif name not in svc and not str(excl.get(name) or '').strip():
+        errors.append(f'apm: {name} sends no performance telemetry and says nothing about why')
+for name in set(svc) | set(excl):
+    if name not in apps:
+        errors.append(f'apm: {name} is not an application in the coverage register')
+if apm.get('trace_context') != 'w3c':
+    errors.append('apm: the instrumentation must carry W3C trace context, so a request joins its records on trace_id')
+root = apm.get('root', 'infra/landing-zone/logging')
+tf = read(*root.split('/'), 'main.tf')
+ai = re.search(r'resource "azurerm_application_insights" "(\w+)" \{(.*?)\n\}', tf, re.S)
+if not ai or f'"{apm.get("resource")}"' not in ai.group(2):
+    errors.append(f'apm: the logging root holds no Application Insights resource named {apm.get("resource")}')
+else:
+    body = ai.group(2)
+    for want in ('workspace_id                 = azurerm_log_analytics_workspace.security.id', 'local_authentication_enabled = false',
+                 'internet_ingestion_enabled   = false', 'internet_query_enabled       = false'):
+        if want not in body:
+            errors.append(f'apm: the Application Insights resource lacks {want.split()[0]} as the design sets it')
+    if f'linked_resource_id  = azurerm_application_insights.{ai.group(1)}.id' not in tf:
+        errors.append('apm: Application Insights does not join the private link scope')
+    if 'role_definition_name = "Monitoring Metrics Publisher"' not in tf or f'scope                = azurerm_application_insights.{ai.group(1)}.id' not in tf:
+        errors.append('apm: the publishers do not hold Monitoring Metrics Publisher on the resource')
+tfv = read(*root.split('/'), 'kestrel.auto.tfvars')
+pubs = re.search(r'apm_publishers\s*=\s*\{(.*?)\}', tfv, re.S)
+pubs = set(re.findall(r'"([\w-]+)"\s*=', pubs.group(1))) if pubs else set()
+if pubs != set(svc):
+    errors.append(f'apm: the publishers {sorted(pubs)} do not match the services {sorted(svc)}')
+plat = load('infra', 'splunk', 'platform.yaml')
+kql = {q['name']: q for q in plat['cloud_inputs']['kql']}
+for i in apm.get('inputs') or []:
+    if i not in kql or kql[i]['index'] != 'app':
+        errors.append(f'apm: Splunk has no {i} query into the app index')
+    elif 'OperationId' not in kql[i]['query']:
+        errors.append(f'apm: the {i} query drops the operation ID, so a failure cannot join its records')
+if not apm.get('inputs'):
+    errors.append('apm: the register names no Splunk inputs')
+srcs = {s['id']: s for s in load('infra', 'splunk', 'sources.yaml')['sources']}
+if srcs.get(apm.get('source'), {}).get('outcome') != 'DE-2.4':
+    errors.append(f'apm: {apm.get("source")} is not an Application/API Logging source in sources.yaml')
+
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
 print(f'Application logging: {len(classes)} event classes, {len(apps)} applications, {len(wf)} workflows, '
-      f'{len(cov.get("gateways") or {})} gateway, and function apps under {sl.get("policy")}')
+      f'{len(cov.get("gateways") or {})} gateway, function apps under {sl.get("policy")}, and {len(svc)} services sending performance telemetry')

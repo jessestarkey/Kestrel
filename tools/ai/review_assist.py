@@ -94,9 +94,10 @@ def batches(records, limit=BATCH_CHARS):
     return out
 
 
-def request(tid, records, note=''):
-    """The chat requests for one task over its records, under the compliance review prompt."""
-    system = open(os.path.join(ROOT, 'infra', 'prompts', 'compliance-review.md'), encoding='utf-8').read()
+def request(tid, records, note='', prompt_file='compliance-review.md'):
+    """The chat requests for one task over its records, under the compliance review prompt
+    or the task's own prompt file in infra/prompts."""
+    system = open(os.path.join(ROOT, 'infra', 'prompts', prompt_file), encoding='utf-8').read()
     bodies = []
     for group in batches(records):
         data = '\n\n'.join(f"RECORD rec:{r['id']}\n{r['text']}" for r in group)

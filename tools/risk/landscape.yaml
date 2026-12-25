@@ -125,10 +125,10 @@ techniques:
     actors: [TA-05]
     bears_on: [AIUC-004, AIUC-005, AIUC-006, AIUC-007]
     controls: [SI-4, SI-10]
-    coverage: uncovered
-    detections: []
+    coverage: partial
+    detections: [Agent tool call parameters carrying instruction text, Agent session escalating calls traced to untrusted content]
     would_succeed: true
-    why: The AI gateway's prompt shields and the injection suites reduce it, but no detection over logged prompts raises a planted instruction that gets through
+    why: The AI gateway's prompt shields and the injection suites reduce it, and the agent rules raise a planted instruction that reaches a tool call, but nothing raises one that only changes an answer
     finding: RISK-2028-010
     handed_to: Addressing Detection Gaps
     recommendation: Build the AI detection rules over logged prompts before the mission-planning agent's next tool change, and keep the agents on human approval until then
@@ -199,6 +199,13 @@ brief:
   feeds: [Risk Assessment Report, Enterprise Remediation Ranking Model, Governance Decision/Action Item Tracking]
   held_in: Confluence, linked from the risk register
 
-# Each brief issued, with the techniques and tracked entries it covered. None yet, since
-# the first brief is due once this register takes effect.
-briefs: []
+# Each brief issued, with the techniques and tracked entries it covered. The June,
+# September, and December briefs are the quarterly assessments (evidence/RK-2.2.3/).
+briefs:
+  - { month: 2029-06, issued: 2029-06-28, quarterly: true, techniques: [TTP-2029-001, TTP-2029-002, TTP-2029-003, TTP-2029-004] }
+  - { month: 2029-07, issued: 2029-07-30, techniques: [TTP-2029-001] }
+  - { month: 2029-08, issued: 2029-08-30, techniques: [] }
+  - { month: 2029-09, issued: 2029-09-27, quarterly: true, techniques: [TTP-2029-001, TTP-2029-002] }
+  - { month: 2029-10, issued: 2029-10-30, techniques: [TTP-2029-001] }
+  - { month: 2029-11, issued: 2029-11-29, techniques: [] }
+  - { month: 2029-12, issued: 2029-12-20, quarterly: true, techniques: [TTP-2029-001, TTP-2029-002, TTP-2029-003, TTP-2029-004] }

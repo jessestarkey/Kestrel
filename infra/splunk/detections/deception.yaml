@@ -1,0 +1,87 @@
+# Any touch of a decoy, decoy dataset, or canary credential. DE-1.5.1 to DE-1.5.3, under
+# infra/deception/deception.yaml and IRP Section 2.
+#
+# No decoy or canary has a legitimate user, so every detection here is critical, matches a
+# single record, and is never scored, correlated, or aged before it reaches the on-call
+# analyst. The triage playbook declares the incident at once, with the deception floor and
+# confirmed confidence in the severity model. The CSSP sees each finding through forwarded
+# telemetry. infra/deception/check.py holds every name and address below to the register,
+# so a canary added there and missing here fails. Each detection reads a source Splunk
+# already receives, and the field names are each source's own, confirmed against the
+# first records each delivers.
+detections:
+  - name: Canary vault secret read
+    description: Someone read the value of a canary secret in a spoke's Key Vault. No process holds or reads these secrets, so the reader is an intruder or an insider acting outside their duties. The on-call analyst declares the incident and treats the reader's identity as compromised. DE-1.5.1.
+    search: >-
+      index=azure Type=AzureDiagnostics ResourceProvider="MICROSOFT.KEYVAULT" OperationName="SecretGet"
+      (id_s="*/secrets/edge-admin-api-key*" OR id_s="*/secrets/vdi-image-local-admin*" OR id_s="*/secrets/gitlab-root-legacy*" OR id_s="*/secrets/cyberark-recon-password*" OR id_s="*/secrets/mlflow-admin-password*" OR id_s="*/secrets/registry-push-credential*" OR id_s="*/secrets/mt1-db-admin-legacy*" OR id_s="*/secrets/mt1-lake-service-key*" OR id_s="*/secrets/mt2-db-admin-legacy*" OR id_s="*/secrets/mt2-partner-api-key*")
+      | rex field=id_s "/secrets/(?<canary>[^/?]+)"
+      | stats count latest(_time) AS last_seen values(CallerIPAddress) AS caller_ip values(identity_claim_oid_g) AS caller BY Resource canary ResultSignature
+    severity: critical
+    security_domain: access
+    schedule: "*/5 * * * *"
+    earliest: -10m
+    suppress_fields: [Resource, canary]
+    drilldown:
+      name: Every operation the same caller made on any vault over the last day
+      search: index=azure Type=AzureDiagnostics ResourceProvider="MICROSOFT.KEYVAULT" CallerIPAddress="$caller_ip$" earliest=-24h
+
+  - name: Canary directory account used
+    description: A canary directory account authenticated, requested a Kerberos ticket, or failed a logon. No process uses these accounts, so a service ticket request is a Kerberoasting attempt and a logon is a guessed or cracked password. The on-call analyst declares the incident and isolates the source host. DE-1.5.1.
+    search: >-
+      index=wineventlog EventCode IN (4624, 4625, 4648, 4768, 4769, 4771, 4776)
+      (TargetUserName="svc-sqlbackup" OR TargetUserName="adm-legacy-ops" OR ServiceName="svc-sqlbackup")
+      | eval canary=lower(coalesce(ServiceName, TargetUserName))
+      | stats count latest(_time) AS last_seen values(EventCode) AS events values(IpAddress) AS source_ip values(Workstation) AS workstation BY host canary
+    severity: critical
+    security_domain: access
+    schedule: "*/5 * * * *"
+    earliest: -10m
+    suppress_fields: [canary]
+    drilldown:
+      name: The source address's logons and ticket requests over the last day
+      search: index=wineventlog EventCode IN (4624, 4625, 4648, 4768, 4769, 4771, 4776) IpAddress="$source_ip$" earliest=-24h
+
+  - name: Defender for Identity honeytoken alert
+    description: Defender for Identity raised one of its honeytoken alerts on a canary account the Security Team tagged, such as authentication activity, an LDAP query, or a change to the account. It confirms the Splunk detection on the same account, and an LDAP query alone shows an intruder enumerating the directory. DE-1.5.1.
+    search: >-
+      index=alerts serviceSource="microsoftDefenderForIdentity" title="*Honeytoken*"
+      | stats count latest(_time) AS last_seen values(severity) AS platform_severity values(entities) AS entities BY title
+    severity: critical
+    security_domain: identity
+    schedule: "*/5 * * * *"
+    earliest: -10m
+    suppress_fields: [title]
+    drilldown:
+      name: Every Defender for Identity alert over the last day
+      search: index=alerts serviceSource="microsoftDefenderForIdentity" earliest=-24h
+
+  - name: Decoy host touched
+    description: A connection reached a decoy host the Deception Center presents in a data center segment. Nothing legitimate addresses a decoy, so the source is scanning or moving laterally. The on-call analyst declares the incident and exports the Deception Center's session record for the decoy to the evidence store. DE-1.5.2.
+    search: >-
+      ((index=corelight sourcetype=corelight_conn) OR (index=pan sourcetype="pan:traffic"))
+      | eval src=coalesce('id.orig_h', src_ip, src), dest=coalesce('id.resp_h', dest_ip, dest), port=coalesce('id.resp_p', dest_port)
+      | where dest IN ("10.10.7.237", "10.10.11.237", "10.10.20.237", "10.10.21.237", "10.10.22.237", "10.10.23.237", "10.10.30.237", "10.10.31.237", "10.10.43.237", "10.10.60.237", "10.10.250.237", "10.10.200.237")
+      | stats count latest(_time) AS last_seen values(port) AS ports BY src dest
+    severity: critical
+    security_domain: network
+    schedule: "*/5 * * * *"
+    earliest: -10m
+    suppress_fields: [src, dest]
+    drilldown:
+      name: Every connection the source opened over the last day
+      search: (index=corelight sourcetype=corelight_conn id.orig_h="$src$") OR (index=pan sourcetype="pan:traffic" src_ip="$src$") earliest=-24h
+
+  - name: Decoy dataset touched
+    description: A request reached a decoy dataset bucket in a data lake zone. No policy grants it to anyone, so every request is refused, and the requester is browsing for data it was never given. The on-call analyst declares the incident and treats the identity as compromised. DE-1.5.2.
+    search: >-
+      index=storage (S3BK="kestrel-mt1-archive" OR S3BK="kestrel-mt2-archive")
+      | stats count latest(_time) AS last_seen values(ATYP) AS operations values(RSLT) AS results values(CLIP) AS client BY S3BK SUSR
+    severity: critical
+    security_domain: access
+    schedule: "*/5 * * * *"
+    earliest: -10m
+    suppress_fields: [S3BK, SUSR]
+    drilldown:
+      name: Every request the same identity made to object storage over the last day
+      search: index=storage SUSR="$SUSR$" earliest=-24h

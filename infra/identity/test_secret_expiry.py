@@ -31,6 +31,14 @@ def run(vault, name, exp=..., extra=None):
     return got[(vault, extra or name)]
 
 
+def canary_findings():
+    """DE-1.5.1. The findings that name a canary the deception register lists, which must be none."""
+    vault, name = sorted(e.canaries())[0]
+    listed = {v: dict(m) for v, m in healthy.items()}
+    listed.setdefault(vault, {})[name] = now + 300 * day
+    return [f for f in e.findings(reg, listed, now, e.canaries()) if (f['vault'], f['secret']) == (vault, name)]
+
+
 cases = [
     ('a healthy estate reports nothing', all(f['status'] == 'ok' for f in e.findings(reg, healthy, now)), True),
     ('an expired token', run('plat-prod', 'dtrack-jira-token', now - day), 'expired'),
@@ -41,6 +49,7 @@ cases = [
     ('a rotator credential inside its normal window', run('plat-prod', 'dtrack-db-password', now + 6 * day), 'ok'),
     ('a secret removed from the vault', run('dmz', 'edge-tls'), 'missing'),
     ('a secret nobody registered', run('plat-prod', 'dtrack-jira-token', now + 60 * day, extra='old-admin-password'), 'unregistered'),
+    ('a canary vault secret is skipped', canary_findings(), []),
 ]
 bad = [n for n, got, want in cases if got != want]
 for n, got, want in cases:

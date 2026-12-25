@@ -137,6 +137,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.108 | 2029-04-05 | KESTREL ISSM | Recorded the second Phase 3 batch, covering assessment planning and threat intelligence, detection and insider threat, response and fleet recovery, model serving, and AI testing and monitoring |
 | 0.109 | 2029-05-22 | KESTREL ISSM | Recorded the third Phase 3 batch, covering AI certification and injection testing, output validation and serving monitoring, retraining integrity and agent identities, OT drift and maintenance windows, and OT passive monitoring and PNT integrity |
 | 0.110 | 2029-06-22 | KESTREL ISSM | Recorded the fourth Phase 3 batch, covering AI release scoring and retesting, agent memory and poisoning sweeps, application security assistants with IAST and RASP, and the AI-assisted compliance reviews, with the first Phase 4 activities |
+| 0.111 | 2029-12-31 | KESTREL ISSM | Recorded the first Phase 4 batch, covering AI-assisted detection and triage, deception, detection validation and emulation, threat hunting, and response bounds. Recorded the slipped assessment reports and ATO submission, the Security Assessment Plan's annual revision, and the AO's conditions on it |
 
 ---
 

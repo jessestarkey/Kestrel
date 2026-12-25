@@ -26,6 +26,7 @@ SCORES = [
     ('a policy violation, unconfirmed, stays at 4', {'event': 'policy-violation'}, 4),
     ('an onboard model stolen', {'event': 'blocked', 'ai_type': 'Model theft', 'onboard': True, 'confidence': 'confirmed'}, 1),
     ('a jailbreak inside need to know', {'event': 'blocked', 'ai_type': 'Jailbreak abuse', 'confidence': 'confirmed'}, 3),
+    ('a deception trigger is confirmed by its nature', {'event': 'deception-trigger'}, 2),
 ]
 for name, rec, want in SCORES:
     got = sev.score(rec, M)['severity']

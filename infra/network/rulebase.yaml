@@ -190,6 +190,12 @@ dynamic_groups:
     filter: "'kestrel-quarantine'"
     tagged_by: The workload-quarantine action, under infra/response/isolation.yaml
     released_by: The workload-release action
+  # DE-1.5.2. Every decoy address in infra/deception/deception.yaml. A decoy answers only
+  # the sessions an intruder opens, so it is denied as a source and cannot be a foothold.
+  kestrel-decoys:
+    filter: "'kestrel-decoy'"
+    tagged_by: The Tier 0 administrators, when ShadowPlex places a decoy, under infra/deception/deception.yaml
+    released_by: The Tier 0 administrators, when a decoy is retired
 
 fqdn_addresses:
   dod-time-1: tick.usno.navy.mil
@@ -291,6 +297,17 @@ rules:
     from: [any]
     to: [any]
     source: [kestrel-indicator-addresses]
+    destination: [any]
+    applications: [any]
+    action: deny
+
+  # DE-1.5.2. A decoy opens no connection of its own. Replies to an intruder's sessions
+  # still pass, since the firewall matches them to the session the intruder opened.
+  - name: deny-from-decoys
+    flows: []
+    from: [any]
+    to: [any]
+    source: [kestrel-decoys]
     destination: [any]
     applications: [any]
     action: deny

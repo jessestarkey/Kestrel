@@ -152,7 +152,7 @@ on_premises_databases:
   # Each self-hosted engine, with the DISA STIG that hardens it. Every entry states the
   # four settings DI-3.3.4 names. The ISSOs review each checklist by hand in STIG Manager,
   # since DISA publishes no SCAP benchmark for these products.
-  - engine: PostgreSQL 17, Ansible Automation Platform's database
+  - engine: PostgreSQL 18, Ansible Automation Platform's database
     host: The controller's database host in the data center's management segment
     application: aap
     stig: DISA Crunchy Data PostgreSQL STIG

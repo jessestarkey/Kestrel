@@ -3,10 +3,12 @@
 Each case edits a copy of applications.yaml and runs the check on the copy.
 Run from the repository root: python infra/inventory/test_check_applications.py
 """
-import os, subprocess, sys, tempfile
+import datetime, json, os, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ORIG = open(os.path.join(HERE, 'applications.yaml'), encoding='utf-8').read()
+# A date after the demo clock, so the case stays in the future as the clock moves.
+LATER = (datetime.date.fromisoformat(json.load(open(os.path.join(HERE, '..', '..', 'tools', 'clock.json'), encoding='utf-8'))['as_of']) + datetime.timedelta(days=30)).isoformat()
 CASES = {
     # (1) and (2)
     'a duplicate Assets key': ('    assets: KAPP-113\n', '    assets: KAPP-112\n'),
@@ -17,7 +19,7 @@ CASES = {
                                        '    assets: KAPP-114\n    origin: first-party\n    lifecycle: in development\n    name: Cloud detection\n    owner: ML Team\n'),
     'mission criticality in words': ('    system: Documentation platform\n    host: Platform Prod, through the internal edge\n    mission_criticality: mission-essential\n',
                                      '    system: Documentation platform\n    host: Platform Prod, through the internal edge\n    mission_criticality: Mission essential\n'),
-    'a record opened in the future': ('    opened: 2027-12-09\n', '    opened: 2029-12-09\n'),
+    'a record opened in the future': ('    opened: 2027-12-09\n', f'    opened: {LATER}\n'),
     # (3)
     'a segment with no recovery objective': ('    segment: Platform Prod\n    host: Platform Prod, working through GitLab\n',
                                              '    segment: Platform QA\n    host: Platform Prod, working through GitLab\n'),

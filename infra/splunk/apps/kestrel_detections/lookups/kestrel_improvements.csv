@@ -1,4 +1,5 @@
 id,source,source_ref,target_kind,target,owner,opened,due,status,closed
-IMP-001,exercise,FX-2029-1,irp-section,5,Security Team (ISSM),2029-04-04,2029-08-31,open,
-IMP-002,exercise,FX-2029-1,detection,Pages not reaching the paging service,Security Team,2029-04-04,2029-08-31,open,
-IMP-003,exercise,FX-2029-1,procedure,Contingency-Plan,Fleet Operations,2029-04-04,2029-08-31,open,
+IMP-001,exercise,FX-2029-1,irp-section,5,Security Team (ISSM),2029-04-04,2029-08-31,closed,2029-07-18
+IMP-002,exercise,FX-2029-1,detection,Pages not reaching the paging service,Security Team,2029-04-04,2029-08-31,closed,2029-08-22
+IMP-003,exercise,FX-2029-1,procedure,Contingency-Plan,Fleet Operations,2029-04-04,2030-02-28,open,
+IMP-004,exercise,TTX-2029-2,irp-section,3,Security Team (ISSM),2029-09-17,2030-01-31,open,

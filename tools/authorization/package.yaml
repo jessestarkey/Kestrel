@@ -14,8 +14,8 @@
 # source has changed since, because the package would carry a superseded version. The
 # ISSM repackages it or records why the change does not bear on the decision.
 #
-# The ATO assessment runs from 2029-01-02 to 2029-05-31, so nothing here is packaged or
-# submitted yet. Every artifact is planned.
+# The ATO assessment ran from 2029-01-02 to 2029-05-31, but the SCA's reports are late, so
+# nothing here is packaged or submitted yet. Every artifact is planned.
 #
 # NOTIONAL: KESTREL is fictional. The AO's requirements and the dates are invented.
 requirements:
@@ -58,6 +58,15 @@ submission:
   decision: 2029-06-30
   status: planned      # planned, packaged, or submitted
   submitted: null      # the date, once submitted
+  # The planned date passed without a submission. The SCA has not delivered the SAR, due
+  # 2029-05-31, or the RAR, due 2029-06-09, so the package cannot be compiled. The ISSM
+  # sets a new planned date once both arrive, and asked the government AO to extend the
+  # interim authorization to test meanwhile. No decision on that request is recorded.
+  slipped:
+    recorded: 2029-06-17
+    reason: The SCA has not delivered the Security Assessment Report or the Risk Assessment Report
+    waiting_on: [RK-1.6, RK-1.7]
+    extension_request: IATT-2028-EXT
 
 # produced_by names the outcome that produces the artifact. Where the SIP sets that
 # outcome a target date, ready_by falls on or after it. An artifact with no repository

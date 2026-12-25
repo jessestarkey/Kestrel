@@ -73,8 +73,13 @@ security_txt:
   reason: The edge serves no static content today, and the public zone waits on its publication
   owner: Platform Team
   # Moved from 2029-03-31 on 2029-03-27, since the public zone's publication waits on the
-  # DMZ edge's static content listener, which follows the CCB live confirmations.
-  due: 2029-06-30
+  # DMZ edge's static content listener, which follows the CCB live confirmations. Moved
+  # again from 2029-06-30 on 2029-06-27, since the zone stays unpublished while the
+  # extension of the interim authorization to test is before the government AO.
+  due: 2030-03-31
+  # The Platform Team renewed security.txt on 2029-08-24, a week before its 2029-08-31
+  # expiry, changing only its Expires date.
+  renewed: 2029-08-24
 
 # Every report DC3 has relayed. Each has an id, DC3's reference, the host, when DC3
 # relayed it, when the Security Team validated it, its severity, its disposition, the

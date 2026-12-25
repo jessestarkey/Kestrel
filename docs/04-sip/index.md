@@ -100,18 +100,18 @@ Each record's status is its story's status on the board, from the board snapshot
 | Pillar | Focus Area | Records | Activities | Not Started | In Progress | Blocked | Delivered |
 |---|---|---|---|---|---|---|---|
 | Protect | [ID: Identity](02-identity.md) | 32 | 141 | 0 | 0 | 0 | 32 |
-| Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 113 | 1 | 1 | 0 | 27 |
+| Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 113 | 0 | 0 | 0 | 29 |
 | Protect | [NE: Network and Environment](04-network-and-environment.md) | 28 | 125 | 0 | 0 | 0 | 28 |
 | Protect | [AP: Application](05-application.md) | 55 | 152 | 0 | 0 | 0 | 55 |
 | Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 188 | 0 | 0 | 1 | 79 |
 | Protect | [DA: Data](07-data.md) | 27 | 83 | 0 | 0 | 0 | 27 |
-| Operate | [DE: Detection](08-detection.md) | 20 | 97 | 3 | 2 | 2 | 13 |
-| Operate | [RS: Response](09-response.md) | 20 | 62 | 1 | 0 | 1 | 18 |
+| Operate | [DE: Detection](08-detection.md) | 20 | 97 | 0 | 0 | 0 | 20 |
+| Operate | [RS: Response](09-response.md) | 20 | 62 | 0 | 0 | 0 | 20 |
 | Operate | [RC: Recovery](10-recovery.md) | 16 | 41 | 0 | 0 | 0 | 16 |
 | Manage | [GV: Governance](11-governance.md) | 34 | 123 | 1 | 0 | 0 | 33 |
-| Manage | [RK: Risk](12-risk.md) | 14 | 45 | 0 | 0 | 3 | 11 |
+| Manage | [RK: Risk](12-risk.md) | 14 | 45 | 0 | 0 | 2 | 12 |
 | Manage | [CO: Compliance](13-compliance.md) | 10 | 35 | 0 | 0 | 3 | 7 |
-| | **Total** | **365** | **1205** | **6** | **3** | **10** | **346** |
+| | **Total** | **365** | **1205** | **1** | **0** | **6** | **358** |
 
 ---
 
@@ -154,7 +154,7 @@ Each contract below groups the products bought under one vehicle. The Records co
 | C14 | Corelight sensors | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery | Standard Security Clause Library | Open | 5 |
 | C15 | Veeam Data Platform | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery | Standard Security Clause Library | Open | 14 |
 | C16 | NetApp StorageGRID | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, firmware signing | Standard Security Clause Library | Open | 12 |
-| C17 | Acalvio ShadowPlus, on-premises | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery | Standard Security Clause Library | Open | 1 |
+| C17 | Acalvio ShadowPlex, on-premises | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery | Standard Security Clause Library | Open | 1 |
 | C18 | AttackIQ Enterprise, on-premises | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery | Standard Security Clause Library | Open | 1 |
 | C19 | Contrast Security Assess and Protect, on-premises | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery | Standard Security Clause Library | Open | 2 |
 | C20 | Microchip SyncServer S650 time servers | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, firmware signing | Standard Security Clause Library | Open | 2 |

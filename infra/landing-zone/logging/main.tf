@@ -177,6 +177,38 @@ resource "azurerm_private_endpoint" "monitor" {
   }
 }
 
+# Application performance telemetry. DE-2.4.6, under infra/logging/coverage.yaml apm.
+# Workspace-based, so its records sit in the security workspace beside the logs Splunk
+# already reads, and kept off the internet and shared keys like the workspace. Each
+# service sends with its own Entra ID identity, which holds only Monitoring Metrics
+# Publisher. The data center's services reach it through the same private link scope.
+resource "azurerm_application_insights" "apm" {
+  name                         = "appi-kestrel"
+  location                     = var.location
+  resource_group_name          = azurerm_resource_group.logging.name
+  workspace_id                 = azurerm_log_analytics_workspace.security.id
+  application_type             = "other"
+  retention_in_days            = 90
+  local_authentication_enabled = false
+  internet_ingestion_enabled   = false
+  internet_query_enabled       = false
+  tags                         = var.tags
+}
+
+resource "azurerm_monitor_private_link_scoped_service" "apm" {
+  name                = "ampls-kestrel-appi"
+  resource_group_name = azurerm_resource_group.logging.name
+  scope_name          = azurerm_monitor_private_link_scope.security.name
+  linked_resource_id  = azurerm_application_insights.apm.id
+}
+
+resource "azurerm_role_assignment" "apm_publisher" {
+  for_each             = var.apm_publishers
+  scope                = azurerm_application_insights.apm.id
+  role_definition_name = "Monitoring Metrics Publisher"
+  principal_id         = each.value
+}
+
 # The flow log storage account's identity, which may use only the flow log key.
 resource "azurerm_user_assigned_identity" "flow_logs" {
   name                = "id-kestrel-flow-logs"

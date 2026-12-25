@@ -107,6 +107,20 @@ cloud_inputs:
       query: ContainerLogV2 | where ingestion_time() between (ago(10m) .. ago(5m)) | where PodNamespace !in ('kube-bench', 'gatekeeper-system') | project TimeGenerated, Computer, PodNamespace, PodName, ContainerName, ContainerId, LogSource, LogMessage
       interval: 300
       index: k8s
+    # Application performance summaries from Application Insights. DE-2.4.6, under
+    # infra/logging/coverage.yaml apm. Each run reduces one five-minute window to a row per
+    # service, operation, and result, and passes each failed request's operation ID, which
+    # is its W3C trace ID, so a failure joins the shared library's records on trace_id.
+    - name: apm_requests
+      workspace_id: 8d2f4c61-3b7e-4a95-b0c2-6e1f9a7d5c34
+      query: AppRequests | where ingestion_time() between (ago(10m) .. ago(5m)) | summarize requests=count(), failures=countif(Success == false), p95_ms=percentile(DurationMs, 95), failed_traces=make_set_if(OperationId, Success == false, 50) by AppRoleName, Name, ResultCode, bin(TimeGenerated, 5m)
+      interval: 300
+      index: app
+    - name: apm_dependencies
+      workspace_id: 8d2f4c61-3b7e-4a95-b0c2-6e1f9a7d5c34
+      query: AppDependencies | where ingestion_time() between (ago(10m) .. ago(5m)) | summarize calls=count(), failures=countif(Success == false), p95_ms=percentile(DurationMs, 95), failed_traces=make_set_if(OperationId, Success == false, 50) by AppRoleName, Target, DependencyType, ResultCode, bin(TimeGenerated, 5m)
+      interval: 300
+      index: app
     # Defender for Cloud's unhealthy secrets recommendations, which continuous export writes
     # to the workspace: a plaintext secret on a machine's disk, in a cloud deployment, or
     # in storage. ID-3.5.1 and ID-3.5.2, under infra/gitlab/secret-detection/surfaces.yaml.

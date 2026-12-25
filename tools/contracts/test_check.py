@@ -30,10 +30,12 @@ CASES = {
     'a CUI holder assessed against the wrong revision': ('    contract: C28\n    holds: Test findings, rules of engagement, and the architecture extracts each test needs\n    assessed_against: 2\n',
                                                         '    contract: C28\n    holds: Test findings, rules of engagement, and the architecture extracts each test needs\n    assessed_against: 3\n'),
     'an expired CMMC certificate': ('cmmc: {level: 2, certified: 2027-06-20, expires: 2030-06-20, affirmed: 2029-04-09}', 'cmmc: {level: 2, certified: 2025-04-20, expires: 2028-04-20, affirmed: 2029-04-09}'),
-    'a CMMC Level 1 holder': ('cmmc: {level: 2, certified: 2026-11-20,', 'cmmc: {level: 1, certified: 2026-11-20,'),
-    'a lapsed affirmation': ('expires: 2029-09-15, affirmed: 2029-04-18}', 'expires: 2029-09-15, affirmed: 2027-04-20}'),
+    'a CMMC Level 1 holder': ('cmmc: {level: 2, certified: 2029-10-30,', 'cmmc: {level: 1, certified: 2029-10-30,'),
+    'a lapsed affirmation': ('expires: 2032-08-28, affirmed: 2029-04-18,', 'expires: 2032-08-28, affirmed: 2027-04-20,'),
     'CUI shared before verification': ('    verified: 2027-12-09\n    shared: 2027-12-10\n', '    verified: 2027-12-11\n    shared: 2027-12-10\n'),
     'CUI shared before the certificate': ('    verified: 2027-12-09\n    shared: 2027-12-10\n', '    verified: 2027-12-01\n    shared: 2027-12-01\n'),
+    'CUI shared before a recertified holder\'s first certificate': ('first_certified: 2026-11-20}', 'first_certified: 2027-03-09}'),
+    'a recertified certificate running past three years': ('certified: 2029-10-30, expires: 2032-10-30,', 'certified: 2029-10-30, expires: 2033-10-30,'),
     'a CUI contract with no holder': ('    contract: C28\n', '    contract: prime\n'),
 }
 LIB_CASES = {

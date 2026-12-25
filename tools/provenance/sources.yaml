@@ -48,7 +48,9 @@ sources:
   cisco:
     classes: [fabric]
     channels:
-      - {kind: reseller, name: 'Authorized reseller B, notional', authorized_until: 2029-09-30}
+      # The manufacturer renewed reseller B's authorization on 2029-09-24 (Notional). The first
+      # authorization ran to 2029-09-30.
+      - {kind: reseller, name: 'Authorized reseller B, notional', authorized_until: 2030-09-30}
     evidence: [authorization statement, signed firmware]
     received: manufacturer-provenance
   microchip:
@@ -60,7 +62,9 @@ sources:
   netapp:
     classes: [object-store]
     channels:
-      - {kind: reseller, name: 'Authorized reseller B, notional', authorized_until: 2029-09-30}
+      # The manufacturer renewed reseller B's authorization on 2029-09-24 (Notional). The first
+      # authorization ran to 2029-09-30.
+      - {kind: reseller, name: 'Authorized reseller B, notional', authorized_until: 2030-09-30}
     evidence: [authorization statement, signed firmware]
     received: manufacturer-provenance
   bastille:
@@ -119,7 +123,10 @@ gaps:
     # extension. The contracting officer finished both reseller assessments, and the award
     # waits on the Program Office's next obligation of funds. The first server purchase is
     # not before 2029-Q3, so nothing is bought outside an assessed channel meanwhile.
-    due: 2029-06-30
+    # Moved again from 2029-06-30 on 2029-06-26 by the steering committee under GOV-2029-029,
+    # its fourth extension. The obligation of funds has not come, and no server purchase is
+    # planned before 2030-Q2, so nothing is bought outside an assessed channel meanwhile.
+    due: 2030-03-31
 
 # Purchases outside the approved channels, for a sole-source or obsolete part. Each needs
 # the SCRM team's approval, a risk acceptance under RK-1.4, and heightened inspection.

@@ -15,8 +15,8 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 1.25 |
-| Date | 2029-06-22 |
+| ASP Version | 1.26 |
+| Date | 2029-09-24 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -55,6 +55,8 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 1.23 | 2028-12-31 | PMO ISSE, with the Platform Team | Added Section 7, penetration testing |
 | 1.24 | 2029-02-17 | PMO ISSE, with the Platform Team | Added agent tool-call records and the coding agent guardrails and credentials to Section 3, and fuzz testing to Section 5 |
 | 1.25 | 2029-06-22 | PMO ISSE, with the Platform Team | Added rule-based threat model drafts, the code security assistant, AI adversarial analysis of high-risk merge requests, interactive application security testing in QA, and runtime application self-protection in monitor mode to Sections 2 to 6 |
+| 1.25.1 | 2029-07-12 | PMO ISSE | The second annual review. Revised Section 7's schedule sentence and the Periodic Review and Revision section, with no new requirement |
+| 1.26 | 2029-09-24 | PMO ISSE, with the Platform Team | Added application performance telemetry to Section 3 |
 
 ---
 
@@ -199,7 +201,7 @@ A change that adds an interface, data flow, external connection, or agent tool m
 
 ## 3. Secure Coding and Dependency Standards
 
-*Traces to AP-2.1.1, AP-2.1.3, AP-2.1.4, AP-2.1.5, AP-2.2.1, AP-2.2.2, AP-2.2.3, AP-2.2.4, AP-2.4.1, AP-2.4.2, AP-2.4.3, AP-2.4.4, AP-2.7.1, AP-2.7.2, AP-2.7.3, AP-2.8.2, AP-2.8.3, AP-2.9.1, AP-2.9.2, AP-2.11.1, AP-2.11.2, AP-2.11.3, AP-2.11.4, AP-2.14.2, AP-2.16.1, AP-2.16.2, AP-2.17.2, AP-2.23.1, AP-2.25.1, AP-2.25.2, AP-2.12.1, AP-2.12.2, AP-2.12.3, DE-2.4.1, DE-2.4.2, DE-2.4.3, DE-2.4.4, DE-2.4.5, DE-2.4.7, and DE-2.4.8.*
+*Traces to AP-2.1.1, AP-2.1.3, AP-2.1.4, AP-2.1.5, AP-2.2.1, AP-2.2.2, AP-2.2.3, AP-2.2.4, AP-2.4.1, AP-2.4.2, AP-2.4.3, AP-2.4.4, AP-2.7.1, AP-2.7.2, AP-2.7.3, AP-2.8.2, AP-2.8.3, AP-2.9.1, AP-2.9.2, AP-2.11.1, AP-2.11.2, AP-2.11.3, AP-2.11.4, AP-2.14.2, AP-2.16.1, AP-2.16.2, AP-2.17.2, AP-2.23.1, AP-2.25.1, AP-2.25.2, AP-2.12.1, AP-2.12.2, AP-2.12.3, DE-2.4.1, DE-2.4.2, DE-2.4.3, DE-2.4.4, DE-2.4.5, DE-2.4.6, DE-2.4.7, and DE-2.4.8.*
 
 **The coding standard.** The [secure coding standard](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/coding-standard/standard.yaml) holds this section's languages, prohibited patterns, required patterns, error handling rules, and build hardening as data a tool or reviewer can judge. Its pattern rules run in GitLab SAST beside GitLab's own, as High findings that hold a merge until the PMO ISSE approves it. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/coding-standard/check.py) in the Validate infrastructure workflow holds the standard to this section, the rules, and the build template. The PMO ISSE reviews it each year against the flaw classes SAST and the penetration tests report.
 
@@ -293,6 +295,8 @@ Xray and GitLab Dependency Scanning check these at every merge request. A compon
 **Application logging.** *Traces to DE-2.4.1 to DE-2.4.5, DE-2.4.7, and DE-2.4.8.* Every first-party application logs through the shared logging library, published to Artifactory as kestrel-log. The [log schema](https://github.com/jessestarkey/Kestrel/blob/main/infra/logging/schema.yaml) (`infra/logging/schema.yaml`) fixes the fields every record carries, including the acting user, source, outcome, and a W3C trace ID. It also lists the web, security, workflow, function invocation, and agent tool-call events, and the fields a record may never carry. The library refuses a record that breaks the schema in development and test, and in production it sends a schema violation in its place. Security events are written apart from the request log, and the two highest-consequence approval workflows record each step with its principal. The [coverage register](https://github.com/jessestarkey/Kestrel/blob/main/infra/logging/coverage.yaml) (`infra/logging/coverage.yaml`) lists what each application, gateway, workflow, and function app writes, and a check holds it to the inventory and the edge.
 
 **Agent tool-call records.** *Traces to DE-2.4.8.* Each application whose AI use case can act writes one agent record for every tool call or action it proposes. The coding agent and the mission planning agent are the two today. A record carries the tool, its parameters with forbidden keys dropped, the plan step, the approval behind it, and the chain of principals it acts for. It also carries the policy's decision and reason, and whether the call was dispatched, blocked, or escalated to a person. A dispatched call adds the tool's result, reduced to its status and object identifiers. A session's end is written with its reason, and every record of one run shares its trace ID, so an analyst can rebuild the run in order. The records ride the existing application source in Splunk, so no new source or volume is needed. The logging check fails when an application whose use case can act writes no agent records.
+
+**Application performance telemetry.** *Traces to DE-2.4.6.* Every first-party service sends its request and dependency telemetry to one Application Insights resource, instrumented with the Azure Monitor OpenTelemetry Distro and W3C trace context. A request's operation ID is then the trace ID the shared library's records carry, so a slow or failing request joins its security events. The resource sits on the security workspace, takes Entra ID tokens only, and accepts nothing from the internet. Each service sends with its own identity, which holds only Monitoring Metrics Publisher, and the data center's services send over the circuits to the private link scope. Splunk queries five-minute summaries per service and operation, with the trace IDs of failed requests, rather than the raw telemetry. A detection raises failures that share trace IDs with security events, since that pair is either an attack a control stopped or a control that broke a legitimate caller. The [coverage register](https://github.com/jessestarkey/Kestrel/blob/main/infra/logging/coverage.yaml)'s `apm` section lists each service and its site, and the logging check fails when an application sends nothing and says nothing about why. The onboard detection model is the one exception, since it runs on the aircraft.
 
 **Install scripts.** No package's install script runs in a build. Every runner sets each job to skip npm and Yarn package scripts and to install Python packages from wheels only, so no setup.py runs. A Python package published only as source needs the Security Team's approval at dependency review. The Platform Team then builds its wheel once, in an isolated job with no credential, scans it, and publishes it to the local repository. Cargo build scripts and Maven plugins cannot be turned off, since the build needs them, so the dependency scan reads them first.
 
@@ -524,7 +528,7 @@ Every block and every attack that reached its sink goes to Splunk as a security 
 
 **Provider and independence.** The penetration testing provider tests under contract C28, whose clause KC-84 requires rules of engagement for each test. The provider designs, builds, and operates no part of KESTREL. Its testers report to the ISSM, who scopes each engagement, so the PMO ISSE never scopes a check on the design they wrote. Testers are enrolled as outside defenders under AMP Section 1, and they hold the engagement's group only for its window.
 
-**Schedule.** All of KESTREL is tested at least once a year, and the paths reachable from outside every six months. The annual cadence is a floor. A new spoke or segment, a new or changed interconnection, a new external API, a change to how people or workloads authenticate, or a major mission release schedules a test of what changed. That test runs before the change is fielded, or within 30 days after when the AO accepts the schedule. The first full test, PT-2029-01, runs from 2029-02-05 to 2029-02-23, with its report due 2029-03-09. The first external test follows in August 2029.
+**Schedule.** All of KESTREL is tested at least once a year, and the paths reachable from outside every six months. The annual cadence is a floor. A new spoke or segment, a new or changed interconnection, a new external API, a change to how people or workloads authenticate, or a major mission release schedules a test of what changed. That test runs before the change is fielded, or within 30 days after when the AO accepts the schedule. Each engagement's window and report due date are recorded in the test record below, which is the schedule of record.
 
 **Rules of engagement.** Every engagement's rules include production, credential theft and reuse, privilege escalation toward Tier 0, and the key integrations. Those are the interconnections, the cross domain transfer paths, the Entra ID and Active Directory trust, and the pipeline. Testers also try again the vendor split and the Dev/Test to production deny that the segmentation probe checks. Denial of service, changes to mission data, and testing of live aircraft are forbidden. Fleet systems are tested only on a spare ground control station and spare datalink equipment on the bench, or on the simulator. The tester stops and calls the ISSM on reaching mission data in the clear, on any sign of a real intruder, or on any effect on operations. The CSSP is told of each window five days ahead.
 
@@ -617,7 +621,7 @@ Each item below is living data that the pipeline or a team consults, kept where 
 
 ## Periodic Review and Revision
 
-**Review Cadence:** Annually, as a floor. The first annual review is recorded in [its review record](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-6.1.3/2028.md), and the next falls a year after it.
+**Review Cadence:** Annually, as a floor. Each annual review is recorded in its own review record, the [2028 review](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-6.1.3/2028.md) and the [2029 review](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-6.1.3/2029.md), and the next falls a year after the latest.
 
 **Revision Triggers:**
 - A change to the coding standard, the approved languages, the hardening benchmarks, or the component catalog

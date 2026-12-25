@@ -8,7 +8,7 @@ This page lists every obligation that binds KESTREL, breaks each into testable r
 
 **How it is kept.** The page is generated from [`regulatory.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/compliance/regulatory.yaml) and the [AI slice](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/regulatory.yaml). A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/compliance/check_regulatory.py) in the Validate infrastructure workflow holds every requirement to the SADD, the SCTM, the provider register, and the POA&M. A requirement is met only once every outcome behind it is Done on the board.
 
-**The register.** 13 instruments and 29 general requirements, with 1 owned gap(s). The AI slice adds 26 requirements under 4 instruments. Each requirement's state is read from the project board when the check runs, with `--status`, so this page does not go stale as outcomes are built.
+**The register.** 13 instruments and 29 general requirements, with 0 owned gap(s). The AI slice adds 26 requirements under 4 instruments. Each requirement's state is read from the project board when the check runs, with `--status`, so this page does not go stale as outcomes are built.
 
 ---
 
@@ -77,7 +77,7 @@ These are tracked here but met outside the SADD:
 | CSSP-1: The system is aligned to a certified cybersecurity service provider under a service agreement | DoDI 8530.01 | `RS-1.7`, inherited from cssp | IR-4 | None |
 | CSSP-2: Security telemetry is shared with the aligned provider continuously | DoDI 8530.01 | `DE-3.1` | AU-6 | None |
 | WF-1: Each person in a privileged or security role holds the qualification its work role requires before acting in it | DoDM 8140.03 | `GV-1.3`, `GV-2.3` | AT-3 | None |
-| WF-2: Every cyber workforce position is coded to its work role, and each holder's qualification status is tracked | DoDM 8140.03 | Gap: Cyber workforce position coding and qualification tracking | None | None |
+| WF-2: Every cyber workforce position is coded to its work role, and each holder's qualification status is tracked | DoDM 8140.03 | `GV-2.3` | AT-3 | None |
 | LOG-1: The logging categories the memorandum names are collected from every system component | OMB M-21-31 | `DE-2.1`, `DE-2.5`, `DE-2.7` | AU-2, AU-12 | None |
 | LOG-2: Logs are kept 12 months in active storage and 18 more in cold storage | OMB M-21-31 | `DE-3.2` | AU-11 | None |
 | LOG-3: Logs are protected from change and deletion | OMB M-21-31 | `DE-3.3` | AU-9 | None |
@@ -90,7 +90,6 @@ These are tracked here but met outside the SADD:
 
 | Gap | Owner | Route to closure | Target |
 |---|---|---|---|
-| Cyber workforce position coding and qualification tracking | ISSM | Security Awareness and Training Program takes it at its next annual review, adding the work role code and qualification date to each role-based training record | 2029-06-30 |
 
 ## The watch
 
@@ -114,3 +113,5 @@ The inventory and the gap analysis are re-run, as a diff against this register, 
 |---|---|---|
 | 2028-12-30 | The first sitting set the baseline of 13 instruments and 29 general requirements, alongside the AI slice. No contract modification since award adds a clause, and the subcontract terms flow down only DFARS 252.204-7012. DoDM 8140.03's position coding has no owning outcome yet, so it was entered as a gap owned by the ISSM. | Yes |
 | 2029-03-27 | No instrument KESTREL is bound by was revised in the quarter, and no new instrument reaches the program. The supply chain lead reported no contract modification since the last sitting, so no clause changed. None of these is a trigger, so the mapping was not re-run. | No |
+| 2029-07-10 | No instrument KESTREL is bound by was revised in the quarter, and no new instrument reaches the program. The supply chain lead reported contract C19's award to Contrast Security, which carries the base and software clause sets, so no new clause reaches KESTREL. The gap workforce-coding closed on 2029-06-27, when GV-2.3 began recording each work role code and qualification date, so WF-2 now names that outcome. | No |
+| 2029-10-10 | No instrument KESTREL is bound by was revised in the quarter, and no new instrument reaches the program. The supply chain lead reported contract C17's award to Acalvio, which carries the base and software clause sets, so no new clause reaches KESTREL. None of these is a trigger, so the mapping was not re-run. | No |

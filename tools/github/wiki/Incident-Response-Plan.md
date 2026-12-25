@@ -17,8 +17,8 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| IRP Version | 1.14 |
-| Date | 2029-06-22 |
+| IRP Version | 1.15 |
+| Date | 2029-10-22 |
 | Prepared By | KESTREL ISSM, with Fleet Operations, the ML Team, the CSSP, the PSO, and program counsel |
 | Approved By | Configuration Control Board, chaired by the chief engineer, for the interim IRP |
 | Source SADD Version | 1.0 |
@@ -46,6 +46,7 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | 1.12 | 2029-02-17 | KESTREL ISSM | Added the criticality feed to Section 2, automated evidence collection to Section 4, and network isolation to Section 5 |
 | 1.13 | 2029-04-05 | KESTREL ISSM | Added insider threat cases to Section 2, sharing during an active incident to Section 3, and the functional exercise to Section 7 |
 | 1.14 | 2029-06-22 | KESTREL ISSM | Added the review of patterns across incidents and exercises to Section 7 |
+| 1.15 | 2029-10-22 | KESTREL ISSM | Added deception triggers and the drafted incident timeline to Section 2, and the response metrics dashboard to Section 7 |
 
 **Handling.** This plan would help an adversary who obtained it, since it names who acts, how fast, and through which channels. It is marked CUI and kept in a restricted space in KESTREL's Confluence, readable only by the circulation list under Approval and editable only by the ISSM and the ISSOs. Printed copies are not made. Confluence's audit log records every view and change, and a copy exported for the CSSP travels only over the encrypted channel in its service agreement.
 
@@ -86,7 +87,7 @@ The [response team register](https://github.com/jessestarkey/Kestrel/blob/main/i
 
 ## 2. Incident Classification, Severity, and Escalation Triggers
 
-*Traces to RS-1.5.1, RS-1.5.2, RS-2.4.1, RS-2.4.2, RS-2.5.1 to RS-2.5.3, DE-1.7.3, and DA-1.4.3.*
+*Traces to RS-1.5.1, RS-1.5.2, RS-2.2.4, RS-2.4.1, RS-2.4.2, RS-2.5.1 to RS-2.5.3, DE-1.5.3, DE-1.7.3, and DA-1.4.3.*
 
 **Asset mission criticality.** *Traces to RS-2.4.1.* Each asset carries a mission-criticality tag in Jira Service Management Assets, set from the business impact analysis. The rating is the worse of what the asset's loss and a wrong or compromised output would do. The [business impact classification register](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/criticality.yaml) (`infra/inventory/criticality.yaml`) rates every system in the backup coverage baseline and every data store in the data catalog, and names the team accountable for each rating. Applications and models carry their ratings on their own records.
 
@@ -110,7 +111,7 @@ The threat models and the VPMP use the same ratings. The Contingency Plan uses r
 | Severity | Any of these | Acknowledge within | Paging route |
 |---|---|---|---|
 | 1 | Can affect an airborne aircraft or flight control. Confirmed compromise of a mission-critical asset. Confirmed loss of partner data or personal information. | 15 minutes | On-call analyst, ISSO, ISSM, and the affected team's lead, at any hour |
-| 2 | Confirmed compromise of a mission-essential asset. Confirmed exposure of CUI inside the boundary. An AI agent acting outside its approved scope. | 30 minutes | On-call analyst, ISSM, and the affected team's lead, at any hour |
+| 2 | Confirmed compromise of a mission-essential asset. Confirmed exposure of CUI inside the boundary. An AI agent acting outside its approved scope. A touch of any decoy or canary credential. | 30 minutes | On-call analyst, ISSM, and the affected team's lead, at any hour |
 | 3 | Confirmed compromise confined to mission-support or administrative assets. A malicious event blocked before it took effect. | 4 hours | On-call analyst, in business hours |
 | 4 | A policy violation with no compromise | Next business day | Security Team queue |
 
@@ -144,12 +145,15 @@ No incident moves by mail. Splunk SOAR opens the record through Jira Service Man
 - The finding names a technique in a CSSP advisory issued in the last 30 days.
 - A Defender for Cloud finding selects a runbook.
 - A network or OT anomaly meets an adjudication rule below.
+- The finding comes from a decoy or canary credential, under the deception rules below.
 
 The record opens with the source findings, their entities, and the discovered time, which is the earliest finding's time and starts the reporting clocks. Enrichment adds the asset's owner, team, mission criticality, and containment disposition from Assets, along with the data classification, network segment, identity record, prior incidents from the last 180 days, and recent changes. An asset with no owner opens an inventory defect in the Platform Team's Assets queue rather than leaving the field blank. The on-call analyst confirms and declares the incident, or closes the record with a reason.
 
 The incident record is the master for state, owner, and closure. The ES notable, the SOAR container, the Defender for Cloud finding, and the Defender XDR incident carry its key and follow it in both directions. A platform that closes its copy first is noted on the record, which stays open. The enclave's analyst copies state across by hand at each shift handover, since no connection crosses that boundary.
 
 **Investigating an incident.** *Traces to RS-2.2.1 to RS-2.2.3.* Findings that name one entity inside their severity's suppression window join one record, and a repeat of one detection raises the record's count rather than opening another. A Defender XDR or Defender for Cloud incident with matching entities joins the open record as well. Only the incident lead splits a record. Responders investigate from the KESTREL Investigation Workbench in Splunk Enterprise Security, which shows an entity's records from every index on one UTC clock and what it reached. Each runbook names the [query sets](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/investigation.yaml) it opens first, and each query also runs from the search bar as a macro. A result set that a finding or decision rests on is exported with its search text and job ID to the incident's folder in the evidence store. Its SHA-256 hash goes on the record under Section 4. Where the default logging cannot answer a question, the incident lead asks the component's owner to raise it, which the owner does within 60 minutes. The owner returns it to baseline at closure, and a record with a raise still open cannot close. A raise on a fleet or ground segment system goes to the vendor through Fleet Operations, who must concur.
+
+**Drafting the timeline.** *Traces to RS-2.2.4.* Once an incident's first result sets are preserved, the incident lead may have the alert triage assistant draft its timeline. The assistant reads only the preserved rows and the record's entities, through the AI gateway, under the [incident timeline prompt](https://github.com/jessestarkey/Kestrel/blob/main/infra/prompts/incident-timeline.md). Each entry must quote the row it came from and give the time that row records, or [`timeline.py`](https://github.com/jessestarkey/Kestrel/blob/main/infra/response/timeline.py) marks it unverified. An unverified entry is a lead to check, never a finding. The incident lead confirms or sets aside each entry within 7 days, and only a confirmed entry reaches the record's timeline. Each draft and decision is filed in [`timelines.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/response/timelines.yaml). When the assistant is unavailable, the analyst builds the timeline from the workbench, as before.
 
 **Network and OT anomalies.** *Traces to DE-1.7.3.* The CSSP triages a network or OT anomaly first, within 30 minutes, and calls its adjudicator. Platform Team network engineers adjudicate IT anomalies, and Fleet Operations' OT maintainers adjudicate ground segment ones, since only they know whether a conversation had an operational reason. The adjudicator saves the Corelight, firewall, or Guardian capture to the triage request at triage, before the sensor buffer rolls, not at escalation. The [anomaly triage record](https://github.com/jessestarkey/Kestrel/blob/main/infra/response/anomaly-triage.yaml) (`infra/response/anomaly-triage.yaml`) names the detections, the adjudicators, and each capture with how long its sensor holds it. An anomaly becomes an incident when any of these holds:
 
@@ -172,6 +176,8 @@ A finding closes as explained, as a false positive, or as an incident. It become
 - The identity's credentials are suspected stolen.
 
 A false positive goes back to the Security Team, who tune the detection or its threshold in the DMP.
+
+**Deception triggers.** *Traces to DE-1.5.3.* Decoy hosts, decoy datasets, and canary credentials have no legitimate user, so a touch of any of them has no benign explanation. The [deception register](https://github.com/jessestarkey/Kestrel/blob/main/infra/deception/deception.yaml) names each one and the detection that raises it. Every deception finding is critical, and the triage playbook declares its incident at once, without a triage request. The severity model treats a trigger as confirmed and gives it a floor of severity 2, so it pages the on-call analyst, the ISSM, and the owning team's lead at any hour. The finding names the decoy or canary touched. The analyst exports the Deception Center's session record for a decoy to the incident's folder in the evidence store, under Section 4. A trigger is never scored by confidence, joined to a correlation first, or left to age in a queue. The finding still enters the correlation searches, so later findings on the same source join its record.
 
 ---
 
@@ -421,7 +427,7 @@ No spill report travels over a KESTREL system or the Microsoft 365 DoD tenant, s
 
 *Traces to RS-1.3.1 to RS-1.3.3, RS-2.5.4, and RS-3.7.1 to RS-3.7.3.*
 
-A response metrics dashboard in Splunk Enterprise Security tracks the measures below. The ISSM reports them in the monthly continuous monitoring report.
+The [response metrics dashboard](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/dashboards/incident-response-metrics.yaml) in Splunk Enterprise Security tracks the measures below. The ISSM reports them in the monthly continuous monitoring report.
 
 | Metric | What it measures |
 |---|---|
@@ -432,6 +438,8 @@ A response metrics dashboard in Splunk Enterprise Security tracks the measures b
 | Open incidents | By severity, and by age |
 | Acknowledgment adherence | The share of incidents acknowledged within Section 2's deadlines |
 | Reporting adherence | The share of reports made within Section 3's deadlines |
+
+*Traces to RS-2.5.4.* Each measure runs between two moments the incident record carries, such as its discovered, declared, contained, and recovered times. The [metrics register](https://github.com/jessestarkey/Kestrel/blob/main/infra/response/metrics.yaml) names each moment's field and who sets it. Each night a Splunk SOAR playbook builds one record per incident with [`metrics.py`](https://github.com/jessestarkey/Kestrel/blob/main/infra/response/metrics.py) and sends it to Splunk. Acknowledgment times come from the paging service's incident API, over the same F29 path pages use. Each acknowledgment is measured against its severity's window in Section 2, and each report against its deadline in Section 3. A moment the record does not yet carry leaves its measure empty rather than zero. The dashboard also shows open incidents by severity and by age, since an average hides one incident left open for a week. Exercises carry their own label and are left out, so the measures describe live response only.
 
 **Lessons-learned review.** Every severity 1 or 2 incident ends with a review within 10 business days of closure. The incident lead runs it, with the responders, the owning team's lead, and the CSSP. Fleet Operations joins when the fleet was involved, and the ML Team when a model was. The review is blameless. Its findings name the detection that missed, the procedure that failed, or the design weakness behind the incident. They never name a person. Each finding becomes a Jira item, and design findings go to the PMO ISSE. Exercises feed their findings through the exercise program instead.
 

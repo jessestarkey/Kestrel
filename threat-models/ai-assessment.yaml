@@ -19,7 +19,9 @@
 # the baseline is reviewed again. The baseline is also reviewed each year.
 baseline:
   digest: 66243e357119ffb4872b7c53b304722152804a7beefb00b367ae32f10b3da692
-  reviewed: 2028-10-18
+  # First reviewed 2028-10-18. Reviewed again on 2029-10-15, when the map's digest was
+  # unchanged, since the year added no use case, model, data path, or interface.
+  reviewed: 2029-10-15
   by: Jordan Ellery, PMO ISSE
   note: >-
     The first baseline. It holds seven use cases in 28 trust zones across three sites, and
@@ -29,7 +31,9 @@ baseline:
 # GV-4.2.2. Every class in threat-models/ai-taxonomy.yaml, highest first. The check
 # holds the order to score and then impact.
 ranking:
-  assessed: 2028-10-18
+  # First assessed 2028-10-18. Re-assessed on 2029-10-15, which kept every score, since no
+  # model raised a new finding class and the estate did not change.
+  assessed: 2029-10-15
   by: Jordan Ellery, PMO ISSE
   classes:
     - class: prompt-injection
@@ -150,8 +154,10 @@ estate_weaknesses:
 # red team scope.
 review:
   isso: Priya Raman
-  isso_date: 2028-10-18
-  board: AIRB-2028-003
+  # The 2028-10-18 review went to AIRB-2028-003. The 2029 re-assessment went to the ISSO
+  # the same day and to the board on 2029-10-17.
+  isso_date: 2029-10-15
+  board: AIRB-2029-002
   delivered_to:
     - { to: Risk Appetite and Tolerance Definition (RK-1.2), how: "An input to the appetite statement's next review, under its threat change trigger" }
     - { to: AI Threat Modeling (AI-1.7) and Red Teaming (AI-5.7), how: "The priority weighting in AISP Section 4, which orders each model's test scope without reducing it" }

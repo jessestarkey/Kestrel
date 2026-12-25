@@ -1,0 +1,69 @@
+# The incident response metrics dashboard. RS-2.5.4, the Automated Severity Scoring and
+# Escalation outcome's Visualize instance, under IRP Section 7.
+#
+# It shows what the program did with its incidents, in three bands. The mean times come
+# first, by severity, for the ISSM's monthly continuous monitoring report. Open incidents
+# by severity and age come next, since an average hides the one incident left open for a
+# week. Adherence to the acknowledgment and reporting commitments each severity carries
+# comes last. Every panel reads the latest incident_metrics record for each incident,
+# which metrics.py builds from the incident record, so no panel counts alerts.
+#
+# Every role the detections app grants may open it, which includes the CSSP's readers and
+# the program office, since it carries incident keys and times but no record content.
+id: kestrel_incident_response_metrics
+label: KESTREL Incident Response Metrics
+description: Mean time to detect, triage, contain, and recover by severity, open incidents by severity and age, and adherence to each severity's acknowledgment and reporting commitments. RS-2.5.4.
+rows:
+  - - title: Mean minutes to detect, triage, contain, and recover, by severity, incidents closed in the last 180 days
+      viz: table
+      earliest: -180d
+      search: |
+        index=app sourcetype="kestrel:app" event=incident_metrics
+        | dedup incident
+        | where state="closed"
+        | stats count AS incidents avg(mttd_minutes) AS mean_detect avg(mttt_minutes) AS mean_triage avg(mttc_minutes) AS mean_contain avg(mttr_minutes) AS mean_recover BY severity
+        | foreach mean_* [eval <<FIELD>>=round('<<FIELD>>', 0)]
+        | sort severity
+  - - title: Open incidents by severity and age
+      viz: chart
+      chart: column
+      earliest: -30d
+      search: |
+        index=app sourcetype="kestrel:app" event=incident_metrics
+        | dedup incident
+        | where state="open"
+        | eval age=case(age_hours < 4, "under 4 hours", age_hours < 24, "4 to 24 hours", age_hours < 72, "1 to 3 days", age_hours < 168, "3 to 7 days", true(), "over a week")
+        | chart count OVER severity BY age
+    - title: Oldest open incidents
+      viz: table
+      earliest: -30d
+      search: |
+        index=app sourcetype="kestrel:app" event=incident_metrics
+        | dedup incident
+        | where state="open"
+        | sort - age_hours
+        | head 10
+        | table incident severity age_hours
+  - - title: Acknowledgment adherence by severity, last 180 days
+      viz: table
+      earliest: -180d
+      search: |
+        index=app sourcetype="kestrel:app" event=incident_metrics
+        | dedup incident
+        | where isnotnull(ack_within)
+        | stats count AS measured sum(eval(if(ack_within="true", 1, 0))) AS within median(ack_minutes) AS median_minutes BY severity
+        | eval adherence_percent=round(100 * within / measured, 0)
+        | table severity measured within adherence_percent median_minutes
+    - title: Reporting adherence by obligation, last 180 days
+      viz: table
+      earliest: -180d
+      search: |
+        index=app sourcetype="kestrel:app" event=incident_metrics
+        | dedup incident
+        | spath path=reports{} output=report
+        | mvexpand report
+        | spath input=report
+        | where isnotnull(within)
+        | stats count AS due sum(eval(if(within="true", 1, 0))) AS within BY obligation
+        | eval adherence_percent=round(100 * within / due, 0)
+        | table obligation due within adherence_percent

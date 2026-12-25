@@ -4,7 +4,7 @@ Each case edits a copy of one input, in a temporary folder outside the repositor
 expects the check to fail. A sound finding record is written first, and must pass.
 Run from the repository root: python infra/gitlab/test_check_adversarial_review.py
 """
-import os, shutil, subprocess, sys, tempfile
+import datetime, json, os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -17,6 +17,11 @@ def read(*p):
 CFG = read('infra', 'pipeline', 'scripts', 'adversarial-review.yaml')
 CO = read('infra', 'gitlab', 'CODEOWNERS')
 ASP = read('tools', 'github', 'wiki', 'Application-Security-Plan.md')
+# The criteria's own next review, and a date a year and a half past the clock, so the case
+# survives each annual review and each move of the clock.
+NEXT = re.search(r'^next_review: \S+', CFG, re.M).group(0)
+CLOCK = datetime.date.fromisoformat(json.loads(read('tools', 'clock.json'))['as_of'])
+FAR = f'next_review: {CLOCK + datetime.timedelta(days=548)}'
 # A sound, closed finding: 60-day by its inputs, moved up to 14-day for a mission-essential application.
 FINDING = """id: ARF-2028-901
 merge_request: kestrel/mt1/assistant!7
@@ -44,7 +49,7 @@ CASES = {
     'the section owned by the wrong group': ('co', '[Adversarial review][1] @kestrel/adversarial-reviewers', '[Adversarial review][1] @kestrel/mt1'),
     'a reviewer designated without shadow reviews': ('cfg', "      founding: true\n      basis: Designated at the process's start by the ISSM, as one of its first reviewers\n    - name: Tom", "      basis: Designated at the process's start by the ISSM, as one of its first reviewers\n    - name: Tom"),
     'no reviewer outside the Security Team': ('cfg', '      team: pmo\n', '      team: security\n'),
-    'a review a year and a half away': ('cfg', 'next_review: 2029-08-31', 'next_review: 2030-06-30'),
+    'a review a year and a half away': ('cfg', NEXT, FAR),
     'the ASP not naming the job': ('asp', '(https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/templates/adversarial-review.gitlab-ci.yml)', '(the job)'),
     'a finding with no ticket': ('finding', 'ticket: APPSEC-901\n', ''),
     'a finding for an unknown application': ('finding', 'application: analyst-assistant', 'application: portal'),

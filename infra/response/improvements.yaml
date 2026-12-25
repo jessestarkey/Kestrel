@@ -68,7 +68,9 @@ items:
     owner: Security Team (ISSM)
     opened: 2029-04-04
     due: 2029-08-31
-    status: open
+    status: closed
+    closed: 2029-07-18
+    closed_by: The restore team's service desk view now shows the restore point restore_gate.py approved on the incident record, as IRP Section 5 requires (Notional view change)
   - id: IMP-002
     source: exercise
     source_ref: FX-2029-1
@@ -78,7 +80,9 @@ items:
     owner: Security Team
     opened: 2029-04-04
     due: 2029-08-31
-    status: open
+    status: closed
+    closed: 2029-08-22
+    closed_by: The exercise route in the paging service now carries the voice step the live route has, and a test page confirmed the call (Notional configuration)
   - id: IMP-003
     source: exercise
     source_ref: FX-2029-1
@@ -87,5 +91,18 @@ items:
     target: Contingency-Plan
     owner: Fleet Operations
     opened: 2029-04-04
-    due: 2029-08-31
+    # Moved from 2029-08-31 on 2029-08-28, since the Contingency Plan change needs the
+    # fallback record step the fleet operations authority is still drafting. The 2029-H2
+    # pattern review found the same late handoff behind IMP-001 and kept it here.
+    due: 2030-02-28
+    status: open
+  - id: IMP-004
+    source: exercise
+    source_ref: TTX-2029-2
+    finding: The group could not decide who tells a partner that its report carried planted instructions, since IRP Section 3 names no owner for notifying a partner source through the foreign disclosure officer
+    target_kind: irp-section
+    target: 3
+    owner: Security Team (ISSM)
+    opened: 2029-09-17
+    due: 2030-01-31
     status: open

@@ -1,0 +1,16 @@
+# The 2029-Q2 command inspection tuning review. NE-2.11.4, under CMP Section 11.
+#
+# NOTIONAL: KESTREL is fictional, so the session counts below are invented.
+quarter: 2029-Q2
+trigger: quarterly
+completed: 2029-06-27
+performed_by: [Fleet Operations, Security Team]
+sessions_reviewed: >-
+  The quarter's findings from infra/splunk/detections/ot-commands.yaml, by rule, station, and
+  command. The spare stations and the simulator sent 236 status reads and no refused command,
+  and no session fell back to the conduit's default rule.
+# No command was under tuning, so none was decided.
+under_tuning: []
+false_positives: []
+pattern_fixes: []
+fallback_sessions: []

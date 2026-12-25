@@ -223,6 +223,14 @@ def account_hygiene():
              'stale_after_hours': d['stale_after_hours']}]
 
 
+def identity_posture_components():
+    """Each posture score component's owner, weight, target, and worst value, from
+    identity-events.yaml. DE-1.8.7."""
+    p = _y(HERE, '..', 'detection', 'identity-events.yaml')['posture_score']
+    return [{'component': c['id'], 'owner': c['owner'], 'weight': c['weight'], 'target': c['target'], 'worst': c['worst']}
+            for c in p['components']]
+
+
 def identity_reconciliations():
     """Each duplicate identity candidate and its decision, from hygiene.yaml. ID-1.8.4 and ID-1.8.5."""
     h = _y(HERE, '..', 'identity', 'hygiene.yaml')
@@ -353,6 +361,7 @@ def render_views(places):
         'kestrel_investigation_runbooks': (['runbook', 'query_sets', 'macros'], investigation_runbooks(), {}),
         'kestrel_account_hygiene': (['k', 'disable_days', 'remove_days', 'stale_after_hours'], account_hygiene(), {}),
         'kestrel_identity_reconciliations': (['id', 'rule', 'found', 'decision', 'closed'], identity_reconciliations(), {}),
+        'kestrel_identity_posture_components': (['component', 'owner', 'weight', 'target', 'worst'], identity_posture_components(), {}),
         'kestrel_access_campaigns': (['campaign', 'cadence', 'reviewer', 'run_by', 'first'], access_campaigns(), {}),
         'kestrel_detection_coverage': (['technique', 'framework', 'status', 'basis', 'detections', 'validated_by', 'gap',
                                         'gap_owner', 'gap_closure', 'gap_due'], detection_coverage(), {}),

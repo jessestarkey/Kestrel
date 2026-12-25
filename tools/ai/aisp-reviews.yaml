@@ -62,3 +62,38 @@ reviews:
       '8': Unchanged. No model has been retired.
       '9': Unchanged. No agent's memory scope changed.
     outcome: Revised, and sent to the Configuration Control Board as the plan's next version
+  # Held on the plan's anniversary, since the board's yearly cycle falls later in the year.
+  - id: AISP-R-2029-1
+    kind: annual
+    date: 2029-09-06
+    by: Ingrid Solberg, ML Team lead
+    with: [Marcus Oyelaran, ISSM, AI/ML Governance Review Board]
+    sections:
+      '1': Unchanged. Versions 1.6 and 1.12 already added the privacy baseline and inference privacy, and no use case changed its intake since.
+      '2': Unchanged. Versions 1.6, 1.8, 1.10, and 1.11 carried the year's selection, prompt, gateway, and agent tool changes.
+      '3': Unchanged. Versions 1.10 to 1.13 carried the suites, red teaming, injection testing, and the release risk score, and no threshold changed after them.
+      '4': Unchanged. Versions 1.7 and 1.8 added the abuse cases and the priority weighting, and the taxonomy is unchanged.
+      '5': Unchanged. Version 1.9 added the OT-adjacent assessments and the release gate, and no new path to the fleet was added.
+      '6': Unchanged. Versions 1.6, 1.7, 1.10, 1.12, and 1.13 carried the training controls, and the training workspace is still not built.
+      '7': Unchanged. Versions 1.11 to 1.13 carried certification, output checks, drift, and optimization, and no model has been certified.
+      '8': Unchanged. Version 1.12 rewrote disposal, and no model has been retired.
+      '9': Unchanged. Version 1.13 added agent memory scopes, and no agent's memory scope changed.
+    outcome: Unchanged, since versions 1.6 to 1.13 already answered the year's changes
+  # The board's yearly cycle, held against the year's use cases, catalog, AI incidents,
+  # test results, and the AI regulatory mapping. Later reviews count from this one.
+  - id: AISP-R-2029-2
+    kind: annual
+    date: 2029-12-11
+    by: Ingrid Solberg, ML Team lead
+    with: [Marcus Oyelaran, ISSM, AI/ML Governance Review Board]
+    sections:
+      '1': Unchanged. No use case changed its intake, and the Q4 sweep reassessed all seven with no change.
+      '2': Unchanged. The catalog, the vendor API terms, and the prompt register held, and the yearly prompt audit raised no finding.
+      '3': Unchanged. No threshold or suite changed, and no model has been certified, so no certification result exists to test the method against.
+      '4': Unchanged. The yearly program-level assessment kept every class's score and the one estate-wide weakness.
+      '5': Unchanged. The OT-adjacent reassessments kept both safety risk levels, and no new path to the fleet was added.
+      '6': Unchanged. The training workspace is still not built, so no training control has run against a real job.
+      '7': Unchanged. The optimization catalog review kept every technique, and no model was optimized or certified.
+      '8': Unchanged. No model was retired, and the disposal review confirmed each vendor deletion term still holds.
+      '9': Unchanged. No agent's memory scope changed.
+    outcome: Unchanged, with no AI incident in the year and no test result that the plan no longer matches

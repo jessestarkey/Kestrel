@@ -1,4 +1,4 @@
-"""Check KESTREL's threat intelligence program. RK-2.1.1, RK-2.1.2, RK-2.3.1, RK-2.3.2, and RK-2.3.3.
+"""Check KESTREL's threat intelligence program. RK-2.1.1 to RK-2.1.3 and RK-2.3.1 to RK-2.3.3.
 
 The rules:
   (1) Every requirement states its question and the decision an answer would change.
@@ -32,10 +32,18 @@ The rules:
       with its own STIX identity, only GREEN and AMBER markings leave, sources whose terms
       forbid resharing exist, and KESTREL's own networks and domains are named. Each
       declined program says why, and the charter's Section 3 states the sharing rules.
+  (11) Maturity (RK-2.1.3). The function is assessed each year against CTI-CMM, with its
+      four levels, a target among them, and the four dimensions the SADD names. Every
+      assessment scores each dimension with a level and its evidence, and names each
+      decision a product changed, citing records that exist. A dimension below the target
+      has a shortfall with an action and an improvement item, and each shortfall names the
+      open risk register entry holding its exposure or says why there is none. The next
+      assessment falls due within a year of the latest, and the charter's Section 3 names
+      the model and the target.
 
 Run from the repository root: python tools/risk/check_threat_intel.py [register] [charter-page]
 """
-import os, re, sys
+import datetime, os, re, sys
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -220,6 +228,70 @@ if cf and (f"confidence of {adm}" not in sec or f"below {fl}" not in sec):
 
 if sh and ('**Sharing participation.**' not in sec or 'TLP:AMBER' not in sec):
     errors.append("the charter's Section 3 must state the sharing participation rules")
+
+# (11) Maturity. RK-2.1.3.
+mt = reg.get('maturity') or {}
+LEVELS = {'CTI0': 'Pre-Foundational', 'CTI1': 'Foundational', 'CTI2': 'Advanced', 'CTI3': 'Leading'}
+DIMENSIONS = {'requirements-coverage', 'source-utility', 'analyst-throughput', 'decisions-changed'}
+if mt.get('model') != 'CTI-CMM' or mt.get('levels') != LEVELS or mt.get('target') not in LEVELS:
+    errors.append('maturity: assessed against CTI-CMM, with its four levels and a target among them')
+if mt.get('cadence') != 'annual' or not mt.get('by'):
+    errors.append('maturity: assessed each year, by a named role')
+dims = mt.get('dimensions') or {}
+if set(dims) != DIMENSIONS or any(not (d or {}).get('domain') or not (d or {}).get('measures') for d in dims.values()):
+    errors.append(f'maturity: scores exactly {sorted(DIMENSIONS)}, each with its CTI-CMM domain and what it measures')
+risks = {e['id']: e for e in yaml.safe_load(open(os.path.join(ROOT, 'tools', 'risk', 'register.yaml'), encoding='utf-8'))['risks']}
+landscape = yaml.safe_load(open(os.path.join(ROOT, 'tools', 'risk', 'landscape.yaml'), encoding='utf-8'))
+products = {t['id'] for t in landscape.get('tracked') or []} | {t['id'] for t in landscape.get('techniques') or []}
+cov_gaps = {g['id'] for g in yaml.safe_load(open(os.path.join(ROOT, 'infra', 'detection', 'coverage.yaml'), encoding='utf-8')).get('gaps') or []}
+hunt_ids = {h['id'] for h in yaml.safe_load(open(os.path.join(ROOT, 'infra', 'detection', 'hunts.yaml'), encoding='utf-8')).get('hunts') or []}
+known = set(risks) | products | cov_gaps | hunt_ids | detections
+order = list(LEVELS)
+tgt = order.index(mt['target']) if mt.get('target') in LEVELS else 0
+assessments = mt.get('assessments') or []
+if not assessments:
+    errors.append('maturity: no assessment is recorded')
+for a in assessments:
+    aid = a.get('id', '?')
+    if not a.get('assessor') or not a.get('covers'):
+        errors.append(f'{aid}: names its assessor and the period it covers')
+    if a.get('date') != 'DATE-PENDING' and not re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(a.get('date'))):
+        errors.append(f'{aid}: its date is an ISO date, or DATE-PENDING until the board records it')
+    sc = a.get('scores') or {}
+    if set(sc) != DIMENSIONS:
+        errors.append(f'{aid}: scores every dimension, and only those')
+    short = a.get('shortfalls') or []
+    for dim, s_ in sc.items():
+        if (s_ or {}).get('level') not in LEVELS or not (s_ or {}).get('evidence'):
+            errors.append(f'{aid}: {dim} needs a CTI-CMM level and its evidence')
+        elif order.index(s_['level']) < tgt and not any(x.get('dimension') == dim for x in short):
+            errors.append(f'{aid}: {dim} scores below the target with no shortfall recorded')
+    dec = a.get('decisions') or []
+    if not dec:
+        errors.append(f'{aid}: names each decision a product changed, or the dimension cannot be scored')
+    for d in dec:
+        if d.get('product') not in products or not d.get('changed') or not d.get('refs') or set(d['refs']) - known:
+            errors.append(f"{aid}: decision from {d.get('product')} must name a landscape product, what changed, and records that exist")
+    for x in short:
+        xid = x.get('id', '?')
+        if x.get('dimension') not in DIMENSIONS or not x.get('what') or not x.get('action') or not x.get('item'):
+            errors.append(f'{xid}: a shortfall names its dimension, what fell short, its action, and its improvement item')
+        if x.get('register'):
+            if (risks.get(x['register']) or {}).get('status') in (None, 'closed'):
+                errors.append(f"{xid}: names {x['register']}, which is not an open risk register entry")
+        elif x.get('exposure') != 'none' or not x.get('why'):
+            errors.append(f'{xid}: names the open risk register entry holding its exposure, or says why there is none')
+if assessments:
+    last = assessments[-1]
+    nd = str(last.get('next_due', ''))
+    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', nd):
+        errors.append('maturity: the latest assessment names its next due date')
+    elif re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(last.get('date'))):
+        gap_days = (datetime.date.fromisoformat(nd) - datetime.date.fromisoformat(str(last['date']))).days
+        if not 0 < gap_days <= 366:
+            errors.append('maturity: the next assessment falls due within a year of the latest')
+if mt and ('CTI-CMM' not in sec or f"{mt.get('target')} ({LEVELS.get(mt.get('target'))})" not in sec):
+    errors.append("the charter's Section 3 must name the maturity model and its target")
 
 if errors:
     print('\n'.join(errors))

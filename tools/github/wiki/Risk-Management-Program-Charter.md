@@ -17,8 +17,8 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.17 |
-| Date | 2029-06-22 |
+| Charter Version | 0.18 |
+| Date | 2029-12-31 |
 | Prepared By | PMO ISSE, with the ISSM, the program manager, the intelligence mission leads, and Fleet Operations' operations lead |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
@@ -46,6 +46,7 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 | 0.15 | 2029-02-17 | PMO ISSE | Added Section 7, emerging technology risk assessment, pending its approver |
 | 0.16 | 2029-04-05 | PMO ISSE | Added the Security Assessment Plan to Section 3, and the threat landscape and indicator sharing to Section 4 and the appendix |
 | 0.17 | 2029-06-22 | PMO ISSE | Added the emerging technology watch list to Section 7 |
+| 0.18 | 2029-12-31 | PMO ISSE | Rewrote the threat intelligence maturity paragraph in Section 3 around a yearly CTI-CMM assessment, and added ACC-2029-002 to Section 1's scoring examples |
 
 ---
 
@@ -102,6 +103,7 @@ A likely row 13 key exposure scores 4 × 5 = 20, so the top band is reachable.
 | ACC-2028-001: the Confluence shared home's NFS share admits any host that reaches its private endpoint | 2 × 3 = 6, Low | Reaching the endpoint already needs a foothold inside the spoke, and the attachments are CUI inside the boundary |
 | ACC-2028-003: the DMZ gateway has no recorded containment disposition | 2 × 4 = 8, Moderate | Quarantining the gateway stops every mission application behind it, so impact is 4 although nothing is exposed |
 | ACC-2028-004: the automation controller's database runs PostgreSQL 15 past its end of life | 2 × 3 = 6, Low | End of life raises no score by itself, and likelihood stays 2 until a vulnerability with a reachable path is published |
+| ACC-2029-002: third-party text could steer the coding agent to push source code or a weakness out through a merge request | 2 × 4 = 8, Moderate | Each compensating measure narrows one leg of the composition but removes none, and a planted weakness would reach every release |
 | EX-1: prompt injection through a retrieved report steers the mission-planning agent | 3 × 2 = 6, Low at first, then 3 × 5 = 15, High | The scorer rated the analyst assistant's output, not the agent's tool use. A steered flight plan an operator approves could reach an aircraft, which is impact 5. |
 
 The last example is the one the training dwells on. Score the worst thing the component can do, not the thing it usually does.
@@ -184,7 +186,7 @@ Much of what answers requirements 1 to 3 is classified. Only releasable content 
 
 **The analyst function.** The function is defined by position, the threat intelligence analyst in the Security Team, and the ISSM is accountable for it. It takes half of one security analyst position, since that analyst also stands in the on-call rotation. KESTREL funds no more, so the charter states the function as half a position rather than a team. The ISSM names the holder in writing, and a change of holder changes nothing else in this section. The role needs a Secret clearance to work with the cleared point of contact, fluency in ATT&CK, ATT&CK for ICS, and ATLAS, and working knowledge of STIX and TAXII. The analyst produces the monthly threat brief, the threat landscape register, and the threat assessments for the risk register, and vets every indicator before detection uses it. The analyst reads KESTREL only through the Security Readers group, and trains under the Security Roles curriculum each year. KESTREL staffs the role itself. The CSSP's analysts cover leave and surges under its service agreement, working to the same requirements, and the ISSM keeps the tasking.
 
-**Maturity.** The Security Team assesses the function each year against the Cyber Threat Intelligence Capability Maturity Model (CTI-CMM). The assessment covers requirements coverage, source usefulness, the analyst's throughput, and whether any product changed a decision. Each shortfall becomes a Jira item.
+**Maturity.** *Traces to RK-2.1.3.* The ISSM assesses the function each year against version 1.3 of the Cyber Threat Intelligence Capability Maturity Model (CTI-CMM), which scores practices from CTI0 (Pre-Foundational) to CTI3 (Leading). The program aims at CTI2 (Advanced) in every dimension, since the leading level would need a dedicated team. The assessment scores four dimensions: requirements coverage, source usefulness, the analyst's throughput, and whether any product changed a decision. That last dimension counts only a changed detection, remediation order, or risk score, and names each one, so volume never earns a score. Each dimension below the target becomes a shortfall with an action and a Jira improvement item. A shortfall that leaves KESTREL exposed also names the open risk register entry that holds the exposure. The register records each assessment, and the first scored two dimensions at CTI1, both now shortfalls.
 
 ---
 

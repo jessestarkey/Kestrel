@@ -1,0 +1,28 @@
+# The detection rule drafting task's review record. DE-1.3.8, under CMP Section 11.
+#
+# Each run is one threat intelligence report sent to the alert triage service's
+# rule-drafting task (infra/detection/drafting.py), named by its handling ID, never its
+# text. Every draft enters as pending. The ISSM or an ISSO, as a Security Team code owner
+# for infra/splunk/, accepts or rejects each one within 14 days. An accepted draft names its
+# merge request as change and the rule it became as rule, and that rule carries
+# drafted_from with the draft's ID. A rejected draft gives its reason. An unverified draft
+# can be rejected but never accepted. drafting.py --check holds this file to those rules.
+#
+# A run looks like this:
+#   - date: the run's date
+#     task: rule-drafting
+#     prompt: PRM-008
+#     prompt_version: 1
+#     model_version: the deployment's model version
+#     report: the report's handling ID, such as the CSSP advisory number
+#     items:
+#       - id: DRF-YYYY-MM-DD-001
+#         subject: the draft rule's name
+#         claim: the behavior it detects
+#         cites: [{ record: REPORT-ID-p3, quote: the report passage }]
+#         verified: true
+#         draft: { technique, severity, search, fires_on, quiet_on }
+#         disposition: pending, accepted, or rejected
+#
+# The task enters use with the alert triage service, so no run is recorded yet.
+runs: []

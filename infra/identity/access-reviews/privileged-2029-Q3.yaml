@@ -1,0 +1,30 @@
+# The third privileged access review instance, opened 2029-07-04 and closed 2029-07-17. ID-1.9.4 and
+# ID-1.9.5, under AMP Section 6.
+#
+# NOTIONAL: KESTREL is fictional, so every account, decision, and ticket below is invented.
+campaign: privileged
+instance: 2029-Q3
+opened: 2029-07-04
+closed: 2029-07-17
+decisions:
+  - subject: owen.pritchard@kestrel.mil
+    entitlement: Tier 0 identity administrators
+    reviewer: marcus.oyelaran@kestrel.mil
+    decision: keep
+    justification: "Tier 0 administrator under the Tier 0 register, with a current appointment"
+  - subject: lena.marsh@kestrel.mil
+    entitlement: Tier 0 identity administrators
+    reviewer: marcus.oyelaran@kestrel.mil
+    decision: keep
+    justification: "Tier 0 administrator under the Tier 0 register, with a current appointment"
+  - subject: lena.marsh@kestrel.mil
+    entitlement: platform-operator
+    reviewer: owen.pritchard@kestrel.mil
+    decision: keep
+    justification: "Runs the platform pipelines and the change windows"
+  - subject: itops.admin02@kestrel.mil
+    entitlement: it-operations
+    reviewer: marcus.oyelaran@kestrel.mil
+    decision: keep
+    justification: "Runs the directory and workstation changes for IT Operations"
+removals: []

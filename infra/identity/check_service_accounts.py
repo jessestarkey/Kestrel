@@ -3,7 +3,8 @@
 The rules, from the SADD's ID-3.2 design and AMP Section 4:
   (1) Every service account any file under infra/ names is in the non-person entity
       inventory, as a directory account or an application account, and nothing is listed
-      twice.
+      twice. A canary account the deception register lists is left out, since no process
+      uses it and the inventory would give it a request, an owner, and a rotation.
   (2) Each directory account has a Service Account Request, an owning team the directory
       has an OU for, a tier, a purpose, and only data center and alternate site sites.
       A gMSA's name starts gmsa-, and every other account's svc-.
@@ -37,6 +38,8 @@ priv = yaml.safe_load(open(os.path.join(HERE, 'privileged.yaml'), encoding='utf-
 secrets = yaml.safe_load(open(os.path.join(HERE, 'secrets.yaml'), encoding='utf-8'))
 role_defaults = open(os.path.join(INFRA, 'ansible', 'roles', 'service_accounts', 'defaults', 'main.yml'), encoding='utf-8').read()
 amp = open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'Account-Management-Plan.md'), encoding='utf-8').read()
+canaries = {h['reference'] for h in yaml.safe_load(open(os.path.join(INFRA, 'deception', 'deception.yaml'), encoding='utf-8'))['honeytokens']
+            if h['kind'] == 'directory-account'}
 errors = []
 NAME = re.compile(r'(?<![\w-])((?:svc|gmsa)-[a-z0-9]+(?:-[a-z0-9]+)*)')
 
@@ -76,7 +79,7 @@ for path in glob.glob(os.path.join(INFRA, '**', '*'), recursive=True):
     for m in NAME.finditer(text):
         named.setdefault(m.group(1), os.path.relpath(path, ROOT).replace(os.sep, '/'))
 for n, where in sorted(named.items()):
-    if n not in names:
+    if n not in names and n not in canaries:
         errors.append(f'{n}: named in {where}, but not in the non-person entity inventory')
 
 # (2) to (6), each directory account.

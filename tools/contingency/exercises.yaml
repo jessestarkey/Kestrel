@@ -18,7 +18,9 @@
 owner: Platform Team
 coordinated_with: [ISSM, for the IRP's handoff, The CSSP, The parent organization's facility manager, Microsoft, The circuit carriers, Fleet Operations' operations lead]
 
-# RC-3.3.1. The full-scale failover exercise, as a plan until its first cycle runs.
+# RC-3.3.1. The full-scale failover exercise. The block plans the next cycle, and records
+# holds each exercise held. FS-2029 ran in the first window, and the 2030 window is
+# requested from the facility manager.
 full_scale:
   cadence: Periodic (Annual)
   status: planned
@@ -27,8 +29,8 @@ full_scale:
   # does not count as this exercise.
   prerequisite: POAM-2028-002
   rehearsal: "POAM-2028-002's third milestone, which rebuilds one spoke in US Gov Arizona"
-  window: { start: 2029-05-14, end: 2029-05-17 }
-  cycle_due: 2029-06-30
+  window: { start: 2030-05-13, end: 2030-05-16 }
+  cycle_due: 2030-06-30
   run_from: The alternate site, from its privileged access workstations, with the people who would staff it in a real activation
   # What fails over. Every staged system at the alternate site, and the cloud's 4-hour
   # services in the Arizona recovery spokes.
@@ -48,6 +50,20 @@ full_scale:
     - Failback returns every system to the data center with no data lost from the operating period
     - Staff enter the site, sign in at its workstations, and find every license and image they need without help from the data center
   measurements_to: infra/backup/objective-validation.yaml
+  # Each exercise held, with its result against every success criterion above.
+  records:
+    - id: FS-2029
+      held: { start: 2029-05-14, end: 2029-05-17 }
+      led_by: The Platform Team lead, as recovery coordinator
+      observed_by: [Marcus Oyelaran, ISSM, The alternate site's continuity staff]
+      results:
+        - "Every system at the 4-hour objective was in service at the alternate site within 4 hours, the slowest the issuing authority at 190 minutes, with at most 5 minutes of data lost"
+        - "The Arizona spokes came back from the restored repository and runners, with the mission team's prod spoke serving its first query 7 hours after activation"
+        - "The mission ran from the alternate site for the full 8 hours, including one planned sortie on the simulator"
+        - "Failback returned every system to the data center on 2029-05-17 with no data lost from the operating period"
+        - "Staff entered the site, signed in at its workstations, and found every license and image they needed without help from the data center"
+      measurements: [M-2029-FS-1, M-2029-FS-2, M-2029-FS-3, M-2029-FS-4, M-2029-FS-5, M-2029-FS-6, M-2029-FS-7]
+      findings: [F-2029-FS-01]
 
 # RC-3.3.2. The half-yearly tabletop, against the CP itself, without failing over any
 # live system. Each walks activation authority, recovery order, and the handoffs between
@@ -56,7 +72,7 @@ tabletop:
   cadence: Periodic (Semi-Annual)
   facilitator: The ISSM, who holds no contingency role, so the facilitator is never also deciding
   tests: [activation authority, recovery order, handoffs]
-  next_due: [2029-06-30, 2029-12-31]
+  next_due: [2030-06-30, 2030-12-31]
   records:
     - id: TT-2028-H2
       held: 2028-12-30
@@ -76,6 +92,40 @@ tabletop:
         - The chief engineer activated the alternate site as the roster's backup authority, and the program manager confirmed on landing
         - Fleet Operations moved the airborne aircraft's station to station-only operation at once, under the CP's Section 5
       findings: [F-2028-H2-01, F-2028-H2-02, F-2028-H2-03, F-2028-H2-04, F-2028-H2-05]
+    - id: TT-2029-H1
+      held: 2029-06-27
+      facilitator: Marcus Oyelaran
+      participants: [Dana Whitfield, program manager, Ruth Castellanos, chief engineer, Owen Pritchard, Tier 0 recovery, Lena Marsh, Tier 0 recovery, The Platform Team lead, recovery coordinator, The IT Operations lead, Tomás Herrera, ISSO for the IRP handoff, The CSSP's operations lead, Fleet Operations' operations lead]
+      scenario: >-
+        Notional. On a Tuesday morning, Microsoft reports a control plane fault in US Gov
+        Virginia that it expects to last 30 hours. The data center and the alternate site
+        are unaffected, while every cloud spoke's services stop answering. A partner nation's
+        daily release is due at 16:00.
+      injects:
+        - Microsoft's account team does not answer the number on the printed roster
+        - The source repository's restore in US Gov Arizona waits on a runner image that exists only in Virginia
+        - The mission team asks to run its analysis from the data center's application hosts
+      decisions_reached:
+        - The program manager activated the Arizona rebuild at the second hour, without waiting for Microsoft to call the outage regional
+        - The chief engineer sent the partner delay notice under Section 7, since the program manager was on the Microsoft bridge and could not be reached
+      findings: [F-2029-H1-01]
+    - id: TT-2029-H2
+      held: 2029-12-13
+      facilitator: Marcus Oyelaran
+      participants: [Dana Whitfield, program manager, Ruth Castellanos, chief engineer, Owen Pritchard, Tier 0 recovery, Lena Marsh, Tier 0 recovery, The Platform Team lead, recovery coordinator, The IT Operations lead, Kendra Voss, ISSO for the IRP handoff, The CSSP's operations lead, Fleet Operations' operations lead, Mei Hartigan, privacy officer]
+      scenario: >-
+        Notional. During a sortie surge, a departing administrator's script deletes 400 Entra
+        ID user objects, including the analysts on shift. Conditional access and groups are
+        code and rebuild, but the users and their authenticators survive only in the 30-day
+        deleted-items window, which strategy gap SG-003 names.
+      injects:
+        - Thirty deleted users were purged by the same script and cannot be restored from the window
+        - The personnel feed that re-creates users runs nightly, not on demand
+        - Two analysts on shift need their sign-in back before the next sortie at 14:00
+      decisions_reached:
+        - The ISSO restored the 370 users still in the window first, in restoration order by mission role
+        - The program manager kept the sortie, flown by the station crews whose sign-in does not depend on Entra ID
+      findings: [F-2029-H2-01]
 
 # RC-3.3.3. Every defect either exercise exposed. target says what it is logged against:
 #   cp-section  a CP section, fixed by revising the plan
@@ -128,3 +178,26 @@ findings:
     due: 2029-03-31
     status: closed
     closed_by: "POAM-2028-002 closed on 2029-02-28, after the failover exercise rebuilt the management spoke in US Gov Arizona, so the next tabletop can walk the 4-hour services past the repository restore"
+  - id: F-2029-FS-01
+    exercise: FS-2029
+    finding: "The directory failback procedure did not say to transfer the operations master roles back before demoting the standby, so the Tier 0 administrators worked out the order during the exercise"
+    target: { kind: procedure, ref: Failing the directory back to the data center }
+    owner: Platform Team lead
+    due: 2029-08-31
+    status: closed
+    closed_by: "The procedure now lists the role transfers as its step 4, and both Tier 0 administrators walked the revised step on 2029-07-20"
+  - id: F-2029-H1-01
+    exercise: TT-2029-H1
+    finding: "The printed roster named a Microsoft account team number that no longer answers, so nobody could reach Microsoft by phone during the cloud outage"
+    target: { kind: procedure, ref: The printed roster's quarterly update in tools/contingency/plan.yaml }
+    owner: Platform Team lead
+    due: 2029-09-30
+    status: closed
+    closed_by: "The Platform Team lead reprinted the roster on 2029-07-02 with Microsoft's current support escalation line, and the quarterly update now calls every external number"
+  - id: F-2029-H2-01
+    exercise: TT-2029-H2
+    finding: "Nobody could say how long re-creating purged users from the personnel feeds takes, since the feed runs nightly and the procedure states no on-demand run"
+    target: { kind: procedure, ref: Re-creating directory users from the personnel feeds }
+    owner: Security Team (ISSM)
+    due: 2030-03-31
+    status: open

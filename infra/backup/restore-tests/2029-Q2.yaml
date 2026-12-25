@@ -1,0 +1,51 @@
+# The 2029-Q2 restore test. RC-3.2.2, under the Contingency Plan's Section 5. Each restore
+# ran in the isolated recovery environment, and each is a measurement in
+# objective-validation.yaml.
+#
+# NOTIONAL: KESTREL is fictional, so the times below are invented.
+quarter: 2029-Q2
+restores:
+  - system: Spoke Key Vaults
+    procedure: "Recovering a deleted key and secret"
+    procedure_author: Owen Pritchard
+    performer: Lena Marsh
+    environment: isolated
+    date: 2029-06-11
+    elapsed: 45
+    data_lost: 0
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2029-Q2-1
+  - system: Vulnerability monitor
+    procedure: "Restoring Dependency-Track's database"
+    procedure_author: Lena Marsh
+    performer: Owen Pritchard
+    environment: isolated
+    date: 2029-06-12
+    elapsed: 130
+    data_lost: 5
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2029-Q2-2
+  - system: Backup key manager
+    procedure: "Restoring KeyControl from its sealed backup"
+    procedure_author: Owen Pritchard
+    performer: Lena Marsh
+    environment: isolated
+    date: 2029-06-13
+    elapsed: 95
+    data_lost: 0
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2029-Q2-3
+  - system: Automation platform
+    procedure: "Restoring the automation platform database from its dump"
+    procedure_author: Lena Marsh
+    performer: Owen Pritchard
+    environment: isolated
+    date: 2029-06-14
+    elapsed: 260
+    data_lost: 600
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2029-Q2-4

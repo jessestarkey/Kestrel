@@ -66,7 +66,8 @@ review:
   communicated_through: Role-Based Specialized Training for the ML Team, and the model intake procedure, which links the catalog
   reviews:
     - { date: 2029-06-21, by: "Ingrid Solberg, ML lead, with Priya Raman, ISSO", result: "The first review under this register. Distillation stays unapproved, pruning moves to PyTorch since ONNX Runtime offers no pruning, and each technique now names its re-tests" }
-  next_due: 2029-12-14
+    - { date: 2029-12-11, by: "Ingrid Solberg, ML lead, with Priya Raman, ISSO", result: "No trigger fired in the period and no model was optimized. Every technique, trade-off, and re-test stays as listed" }
+  next_due: 2030-12-11
 
 # AI-6.8.2. Every optimization event is a material model update. It produces a new
 # candidate version that goes back through these steps before it may serve, and it never

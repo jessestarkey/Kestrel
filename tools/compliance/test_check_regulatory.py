@@ -30,6 +30,19 @@ def inst(d, iid):
     return next(i for i in d['reg']['instruments'] if i['id'] == iid)
 
 
+def gapped(d):
+    """Give WF-2 an owned gap again, as it held before GV-2.3 took it, and return the gap."""
+    r = req(d, 'WF-2')
+    r.pop('satisfied_by', None)
+    r.pop('controls', None)
+    r['gap'] = 'workforce-coding'
+    g = {'id': 'workforce-coding', 'title': 'Cyber workforce position coding and qualification tracking', 'owner': 'ISSM',
+         'route': 'Security Awareness and Training Program takes it at its next annual review',
+         'owning_outcome': 'GV-2.3', 'target': (CLOCK + datetime.timedelta(days=90)).isoformat(), 'recorded': ago(30)}
+    d['reg'].setdefault('gaps', []).append(g)
+    return g
+
+
 CASES = {
     'an instrument with no basis': (lambda d: inst(d, 'DODI-8510.01').pop('basis'), '(1) DODI-8510.01 lacks'),
     'an instrument with an unknown basis': (lambda d: inst(d, 'DFARS-7012').update(basis='advisory'), '(1) DFARS-7012 lacks'),
@@ -47,10 +60,10 @@ CASES = {
     'a requirement inherited from no known provider': (lambda d: req(d, 'IO-2').update(inherited='nsa'), 'provider register lacks'),
     'a requirement carrying a closed POA&M item': (lambda d: req(d, 'CUI-2').update(poam='POAM-2028-003'), 'not an open POA&M item'),
     'a duplicated requirement': (lambda d: d['reg']['requirements'].append(copy.deepcopy(req(d, 'RMF-1'))), 'appears more than once'),
-    'an unused gap': (lambda d: req(d, 'WF-2').update(gap=None, satisfied_by=['GV-2.3']), '(3) gap workforce-coding is unused'),
-    'a gap with no route': (lambda d: d['reg']['gaps'][0].pop('route'), '(3) gap workforce-coding is unused, or lacks'),
-    'a gap with no outcome or POA&M item': (lambda d: d['reg']['gaps'][0].update(owning_outcome='GV-9.9'), 'neither an outcome'),
-    'a gap past its target': (lambda d: d['reg']['gaps'][0].update(target=ago(1)), 'passed its target date'),
+    'an unused gap': (lambda d: gapped(d) and req(d, 'WF-2').update(gap=None, satisfied_by=['GV-2.3']), '(3) gap workforce-coding is unused'),
+    'a gap with no route': (lambda d: gapped(d).pop('route'), '(3) gap workforce-coding is unused, or lacks'),
+    'a gap with no outcome or POA&M item': (lambda d: gapped(d).update(owning_outcome='GV-9.9'), 'neither an outcome'),
+    'a gap past its target': (lambda d: gapped(d).update(target=ago(1)), 'passed its target date'),
     'a watch with no holder': (lambda d: d['reg']['watch'].pop('holder'), '(4) the watch names no position'),
     'a watch apart from the AI watch': (lambda d: d['reg']['watch'].update(combined_with=None), '(4) the watch names no position'),
     'an AI watch held by someone else': (lambda d: d['src']['ai']['watch'].update(holder='Ruth Castellanos'), '(4) the watch names no position'),
@@ -64,6 +77,10 @@ failed = []
 found = cr.check(REG, SRC)
 if found:
     failed.append(f'the real register should pass, but: {found}')
+d = {'reg': copy.deepcopy(REG), 'src': copy.deepcopy(SRC)}
+gapped(d)
+if cr.check(d['reg'], d['src']):
+    failed.append(f"a sound owned gap should pass, but: {cr.check(d['reg'], d['src'])}")
 for name, (mutate, expect) in CASES.items():
     d = {'reg': copy.deepcopy(REG), 'src': copy.deepcopy(SRC)}
     mutate(d)

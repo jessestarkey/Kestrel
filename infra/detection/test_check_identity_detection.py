@@ -36,6 +36,14 @@ CASES = {
     'an integration source that does not exist': ('identity-events.yaml', '  - { source: platform-alerts, keeps:', '  - { source: graph-alerts, keeps:'),
     'a cloud watch with no detection': ('identity-events.yaml', 'by: Access keys listed on a resource }', 'by: Keys listed }'),
     'a cloud rule exempting another identity': ('identity-cloud.yaml', 'Caller!="00000000-0000-0000-0000-000000000221"\n      | stats count values(_ResourceId) AS identities', 'Caller!="00000000-0000-0000-0000-000000000211"\n      | stats count values(_ResourceId) AS identities'),
+    # DE-1.8.7.
+    'a posture score missing a measure': ('identity-events.yaml', '    - id: legacy-authentication\n', '    - id: basic-authentication\n'),
+    'a component owned outside Identity': ('identity-events.yaml', '      owner: ID-4.3\n', '      owner: DE-1.8\n'),
+    'weights that do not sum to 100': ('identity-events.yaml', '      weight: 30\n', '      weight: 35\n'),
+    'a component whose target is its worst': ('identity-events.yaml', '      target: 12\n      worst: 30\n', '      target: 30\n      worst: 30\n'),
+    'a quarterly score': ('identity-events.yaml', '  cadence: Periodic (Monthly)\n', '  cadence: Periodic (Quarterly)\n'),
+    'a score report that does not exist': ('identity-events.yaml', '  report: Identity posture score\n', '  report: Identity score\n'),
+    'a history nothing writes': ('identity-events.yaml', '  history: kestrel_identity_posture_score.csv\n', '  history: kestrel_identity_score.csv\n'),
     'the compromise detection ignoring exposure': ('identity-signins.yaml', '      OR (index=app sourcetype="kestrel:app" event=credential_exposure)\n', '\n'),
 }
 

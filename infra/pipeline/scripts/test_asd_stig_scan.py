@@ -59,7 +59,9 @@ expect('a reviewer decides an automated rule whose sources were not read', run(s
 expect('a reviewer cannot clear an automated rule the scan found open', run(sast=SQLI, manual=[fallback]), 'APSC-DV-002540', 'open')
 expect('a not applicable rule stays so', base, 'APSC-DV-000190', 'not_applicable')
 expect('a deviation exempts the rule', base, 'APSC-DV-003030', 'exempt')
-expect('an expired deviation does not', run(today=dt.date(2029, 7, 1)), 'APSC-DV-003030', 'open')
+# The day after the deviation's own expiry, so the case survives each new decision.
+LAPSED = MAPPING['rules']['APSC-DV-003030']['expires'] + dt.timedelta(days=1)
+expect('an expired deviation does not', run(today=LAPSED), 'APSC-DV-003030', 'open')
 narrow = copy.deepcopy(MAPPING)
 narrow['rules']['APSC-DV-003030']['projects'] = ['mt2/signals']
 expect('a deviation for another project does not', run(mapping=narrow), 'APSC-DV-003030', 'open')

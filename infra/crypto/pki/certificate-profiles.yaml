@@ -76,13 +76,13 @@ authorities:
 # RSA roots, so the ECC roots are trusted for edge server TLS alone.
 external_anchors:
   - id: dod-pki
-    anchors: [DoD Root CA 3, DoD Root CA 6]
+    anchors: [DoD Root CA 6]
     trusted_for: [user authentication, edge server TLS]
   - id: dod-pki-ecc
     anchors: [DoD Root CA 4, DoD Root CA 5]
     trusted_for: [edge server TLS]
   - id: eca
-    anchors: [ECA Root CA 4]
+    anchors: [ECA Root CA 5]
     trusted_for: [vendor and partner authentication]
   - id: partner-pkis
     anchors: [each partner nation's root, named in its memorandum of agreement]

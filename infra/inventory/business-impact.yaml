@@ -85,6 +85,8 @@ review:
   # One entry per trigger that occurred: what changed, the processes it affects, and when
   # each was rerun. An entry whose rerun moved an objective or rating names the
   # follow-ups it completed.
+  # The 2029 review, held with each mission owner on 2029-07-26, confirmed every process's
+  # objective and rating, so no follow-up ran. No trigger has occurred since 2028-08-04.
   events: []
 
 # Segments every process rests on: the hub and its circuits, the keys that recover the
@@ -125,7 +127,7 @@ processes:
         - Security monitoring platform
         - IT/OT staging servers
       result: confirmed
-      last_reviewed: 2028-08-04
+      last_reviewed: 2029-07-26
 
   - name: Signing and releasing software and models
     ccsd_rows: [9, 10, 12, 13]
@@ -162,7 +164,7 @@ processes:
         - Security monitoring platform
         - Documentation platform
       result: confirmed
-      last_reviewed: 2028-08-04
+      last_reviewed: 2029-07-26
 
   - name: Collecting and ingesting data
     ccsd_rows: [1]
@@ -195,7 +197,7 @@ processes:
         - PKI and HSMs
         - Security monitoring platform
       result: confirmed
-      last_reviewed: 2028-08-04
+      last_reviewed: 2029-07-26
 
   - name: Detecting and analyzing
     ccsd_rows: [2, 3, 5]
@@ -229,7 +231,7 @@ processes:
         - Security monitoring platform
         - Artifact and model registry
       result: confirmed
-      last_reviewed: 2028-08-04
+      last_reviewed: 2029-07-26
 
   - name: Releasing to partners
     ccsd_rows: [4]
@@ -261,7 +263,7 @@ processes:
       traced_to:
         - Security monitoring platform
       result: confirmed
-      last_reviewed: 2028-08-04
+      last_reviewed: 2029-07-26
 
   - name: Retraining models
     ccsd_rows: [7, 8]
@@ -295,4 +297,4 @@ processes:
         - Security monitoring platform
         - Source repository and CI/CD pipeline
       result: confirmed
-      last_reviewed: 2028-08-04
+      last_reviewed: 2029-07-26

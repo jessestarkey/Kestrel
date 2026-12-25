@@ -21,7 +21,7 @@ FILES = {
     'asp.md': read(os.path.join(ROOT, 'tools', 'github', 'wiki', 'Application-Security-Plan.md')),
     'sip.md': read(os.path.join(ROOT, 'docs', '04-sip', '05-application.md')),
 }
-G05 = ('    rank: 5\n    target: 2029-05-31\n')
+G02 = ('    rank: 4\n    target: 2030-06-30\n')
 # A shared outcome with an activity due by the assessment's phase that the board does not
 # show Done, found at run time so the case survives the board moving.
 DEPS = json.load(open(os.path.join(ROOT, 'docs', '04-sip', 'dependencies.json'), encoding='utf-8'))
@@ -36,15 +36,15 @@ CASES = {
     'an outcome assessed scheduled that is due': [('gaps.yaml', '    AP-3.5: absent\n', '    AP-3.5: scheduled\n')],
     'a shortfall with no gap': [('gaps.yaml', '    AP-4.4: { platform: operating, data: operating,', '    AP-4.4: { platform: operating, data: partial,')],
     'a gap that answers no shortfall': [('gaps.yaml', '    AP-1.4: { platform: operating, data: partial,', '    AP-1.4: { platform: operating, data: operating,')],
-    'a sweeping gap': [('gaps.yaml', '    gap: No penetration test has run against KESTREL. The provider is under contract C28, and the first full test, PT-2029-01, is scheduled for February 2029\n', '    gap: Application security testing is immature\n')],
+    'a sweeping gap': [('gaps.yaml', '    gap: No penetration test result is recorded against KESTREL. PT-2029-01 waits on the provider under contract C28\n', '    gap: Application security testing is immature\n')],
     'an impact other than the SADD\'s': [('gaps.yaml', '    impact: High\n', '    impact: Moderate\n')],
-    'a target inside the current phase': [('gaps.yaml', G05, '    rank: 5\n    target: 2028-12-01\n')],
-    'a broken run of ranks': [('gaps.yaml', G05, '    rank: 7\n    target: 2029-05-31\n')],
+    'a target inside the current phase': [('gaps.yaml', G02, '    rank: 4\n    target: 2029-06-01\n')],
+    'a broken run of ranks': [('gaps.yaml', G02, '    rank: 7\n    target: 2030-06-30\n')],
     'a lower impact ranked first': [('gaps.yaml', '    rank: 1\n', '    rank: 9\n'), ('gaps.yaml', '    rank: 2\n', '    rank: 1\n'), ('gaps.yaml', '    rank: 9\n', '    rank: 2\n')],
     'a gap with no tooling named': [('gaps.yaml', 'tooling: Existing GitLab DAST, ', '')],
-    'a budget that does not total the gaps': [('gaps.yaml', '  one_time_k: 278\n', '  one_time_k: 300\n')],
+    'a budget that does not total the gaps': [('gaps.yaml', '  one_time_k: 57\n', '  one_time_k: 300\n')],
     'a budget line folded into engineering': [('gaps.yaml', '  discrete: true\n', '  discrete: false\n')],
-    'a SIP record missing a gap': [('sip.md', '| 5 | G-05 |', '| 5 | G-5 |')],
+    'a SIP record missing a gap': [('sip.md', '| 4 | G-02 |', '| 4 | G-2 |')],
     'an ASP that does not point to the register': [('asp.md', '**Capability gaps.**', '**Gaps.**')],
 }
 if UNBUILT:

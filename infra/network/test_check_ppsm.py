@@ -20,7 +20,7 @@ CASES = {
     'a circuit that does not exist': ('    applications: [ike]\n    boundary: circuits\n    direction: both\n    circuits: [dc-a, dc-b, alt-a]\n',
                                       '    applications: [ike]\n    boundary: circuits\n    direction: both\n    circuits: [dc-a, dc-b, alt-a, alt-b]\n'),
     'a boundary flow with no cover': ('  - flow: F28\n', '  - flow: F27\n'),
-    'a pending registration overdue': ('    needed_by: 2029-09-30\n', '    needed_by: 2028-01-31\n'),
+    'a pending registration overdue': ('    needed_by: 2030-03-31\n', '    needed_by: 2028-01-31\n'),
     'an owner the SIP does not assign': ('which keeps it under the service agreement\n    owner: Security Team\n', 'which keeps it under the service agreement\n    owner: The CSSP\n'),
     'a banned service approved': ('    owner: Platform Team\n    cal: permitted\n  - id: PPS-09', '    owner: Platform Team\n    cal: banned\n  - id: PPS-09'),
     'a mitigation category with no mitigation': ('    mitigation: Only from the time segment to the two named DoD servers, never from any other host\n', ''),

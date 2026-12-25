@@ -15,6 +15,7 @@
 #   would release mission data or task an aircraft.
 # gateways: every API gateway, and how it logs each call.
 # serverless: how function apps log, ahead of the first one.
+# apm: the application performance telemetry each service sends to Application Insights.
 #
 # NOTIONAL: the library version is invented.
 
@@ -131,3 +132,39 @@ serverless:
   policy: kestrel-log-function-apps
   table: FunctionAppLogs
   from_phase: 3
+
+# DE-2.4.6. Request and dependency telemetry from every first-party service, so an
+# analyst can tell a failure under attack from a fault. Each service instruments with the
+# Azure Monitor OpenTelemetry Distro and W3C trace context, so a request's operation ID
+# is the trace ID the shared library's records carry, and a slow or failing request joins
+# its security events in Splunk. Each service's OpenTelemetry service name is its entry's
+# name below, which the library writes as app, so the two record sets name it alike. The services send to one workspace-based Application
+# Insights resource in the logging root, which takes Entra ID tokens only and nothing
+# from the internet. Data center services send over the circuits to the private link
+# scope. Splunk queries two summaries from the workspace, never the raw telemetry, into
+# the app index under the apm source.
+#
+# services: every application above, at the site it runs from, cloud or data-center.
+#   An application that sends nothing says why under excluded. Each service's publisher
+#   identity is in the logging root's apm_publishers, and holds only Monitoring Metrics
+#   Publisher on the resource.
+apm:
+  resource: appi-kestrel
+  root: infra/landing-zone/logging
+  instrumentation: Azure Monitor OpenTelemetry Distro
+  trace_context: w3c
+  inputs: [apm_requests, apm_dependencies]
+  source: apm
+  services:
+    analyst-portal: cloud
+    workbench: cloud
+    partner-api: cloud
+    analyst-assistant: cloud
+    cloud-detection: cloud
+    coding-agent: cloud
+    mission-planning-agent: cloud
+    feedback-endpoint: cloud
+    alert-triage: data-center
+    imagery-sanitizing: data-center
+  excluded:
+    onboard-detection: Runs on the aircraft with no network path to the cloud in flight. Its performance is recorded with the ground segment's logs under the Fleet focus area.

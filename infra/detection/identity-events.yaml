@@ -1,6 +1,6 @@
 # KESTREL's identity threat detection: the identity records detection depends on, every
 # path a credential can be used through, and the signals that mark a risky sign-in, a
-# compromised account, or a misused cloud identity. DE-1.8.1 to DE-1.8.6, under AMP
+# compromised account, or a misused cloud identity. DE-1.8.1 to DE-1.8.7, under AMP
 # Section 7.
 #
 # The Security Team owns this file. Collection stays with Infrastructure and Identity
@@ -141,3 +141,47 @@ cloud_identity:
   - { watch: Cross-tenant delegation and cross-tenant access settings, by: Cross-tenant delegation or access setting changed }
   - { watch: A service principal signing in from an address it has not used, by: Service principal signed in from a new address }
   - { watch: Microsoft's control-plane analytics, by: Defender for Resource Manager alert }
+
+# DE-1.8.7. The identity security posture score, built monthly from records Splunk already
+# holds. Each component is measured over the month, scored 0 to 100 between its worst
+# and target values, and weighted into one total. The report appends each month's rows to
+# the history lookup, so the dashboard shows the trend, not only the latest value. The
+# score reports and enforces nothing. Each component names the Identity outcome that
+# remediates it, and the Security Team raises a falling component with that owner at the
+# monthly ConMon review. The weights, targets, and worst values are Notional.
+posture_score:
+  report: Identity posture score
+  history: kestrel_identity_posture_score.csv
+  components_lookup: kestrel_identity_posture_components
+  cadence: Periodic (Monthly)
+  components:
+    - id: mfa-coverage
+      measure: Percent of successful interactive Entra ID sign-ins that satisfied multifactor authentication
+      owner: ID-2.1
+      weight: 30
+      target: 100
+      worst: 90
+    - id: privileged-accounts
+      measure: Distinct accounts that checked out a privileged credential or started a privileged session
+      owner: ID-4.1
+      weight: 20
+      target: 12
+      worst: 30
+    - id: stale-and-orphaned-accounts
+      measure: Accounts past the AMP's disable threshold since their last sign-in, which includes every orphaned account
+      owner: ID-1.8
+      weight: 20
+      target: 0
+      worst: 50
+    - id: legacy-authentication
+      measure: Successful sign-ins through a legacy authentication client
+      owner: ID-2.1
+      weight: 15
+      target: 0
+      worst: 100
+    - id: standing-entitlements
+      measure: Permanent Entra ID role assignments and Active Directory privileged group additions made outside just-in-time activation
+      owner: ID-4.3
+      weight: 15
+      target: 0
+      worst: 10

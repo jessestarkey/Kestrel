@@ -124,8 +124,8 @@ rules:
   revert: A revert merge request through the same pipeline
   # DE-1.3.3. The rules the program wrote for its own environment and threat model, with
   # the input that called for each. input is threat-model, gap, hunt, or emulation.
-  # Hunts and emulation start in Phase 4, so today's inputs are the threat models and
-  # the coverage gaps the quarterly review names.
+  # A rule from a hunt also names the hunt in infra/detection/hunts.yaml that found its
+  # signal. Emulation starts in Phase 4 as well.
   custom:
     - { rule: Findings from several security domains on one entity, input: gap, why: No single rule sees an intrusion that crosses identity and endpoint }
     - { rule: Defender XDR incident joining alerts from several products, input: gap, why: Low alerts Defender XDR joins into one incident raised no finding }
@@ -137,3 +137,44 @@ rules:
     - { rule: Credential added to an application or service principal, input: threat-model, techniques: [T1550.001] }
     - { rule: Federated credential added to a managed identity, input: threat-model, techniques: [T1078.004] }
     - { rule: Service principal signed in from a new address, input: threat-model, techniques: [T1078.004] }
+    # DE-1.3.7. The AI estate's rules, each with the ATLAS techniques it raises and its kind:
+    # content-pattern rules match known attack text, and behavioral rules read what an
+    # agent or caller did. ai_rules below holds the set.
+    - { rule: Agent tool call parameters carrying instruction text, input: threat-model, kind: content-pattern, techniques: [AML.T0051.001, AML.T0053] }
+    - { rule: Agent tool call outside its established pattern, input: threat-model, kind: behavioral, techniques: [AML.T0053] }
+    - { rule: Agent delegation chain wider than its session's person, input: threat-model, kind: behavioral, techniques: [AML.T0073] }
+    - { rule: Agent session read a secret and then reached outward, input: threat-model, kind: behavioral, techniques: [AML.T0037, AML.T0025] }
+    - { rule: Agent tool parameters carrying encoded or bulk data outward, input: threat-model, kind: content-pattern, techniques: [AML.T0025] }
+    - { rule: AI gateway withheld a response that repeated its system prompt, input: threat-model, kind: behavioral, techniques: [AML.T0056, AML.T0069] }
+    - { rule: AI gateway refused prompts hiding text from the model's readers, input: threat-model, kind: content-pattern, techniques: [AML.T0068] }
+    - { rule: AI gateway caller crafting prompts against the guards, input: threat-model, kind: behavioral, techniques: [AML.T0065, AML.T0062] }
+    # Rules built earlier for the AI estate, mapped to the techniques they also raise.
+    - { rule: Agent session escalating calls traced to untrusted content, input: threat-model, kind: behavioral, techniques: [AML.T0051.001, AML.T0051.002] }
+    - { rule: AI agent memory write attempted from processed content, input: threat-model, kind: behavioral, techniques: [AML.T0080] }
+    - { rule: Report held out of the retrieval index by the screen, input: threat-model, kind: content-pattern, techniques: [AML.T0070, AML.T0071, AML.T0066] }
+    - { rule: AI gateway refusing many malformed requests from one caller, input: threat-model, kind: behavioral, techniques: [AML.T0043, AML.T0015] }
+    - { rule: Kerberos service ticket issued with RC4 encryption, input: hunt, hunt: HUNT-005, why: No rule raised an RC4 ticket, which the AES-only directory should never issue }
+    - { rule: Password-protected archive created on a Windows server or workstation, input: hunt, hunt: HUNT-004, why: No rule raised staging in a password-protected archive, which has no routine use on these hosts }
+
+# DE-1.3.7. The AI estate's detection rules. Every rule in the files below has a custom
+# entry above naming its kind and at least one ATLAS technique, both kinds are present,
+# and the rules read the agent action records, the serving layer's findings, and the
+# gateway's logged prompt checks. Content patterns are seeded from the Agent Threat Rules
+# categories for instruction injection and tool-parameter exfiltration, at the release the
+# SIP pins. Each pattern rule is paired with a behavioral rule over the same records,
+# since a rephrased attack passes a pattern.
+ai_rules:
+  files: [ai-agent-threats.yaml]
+  also: [Agent session escalating calls traced to untrusted content, AI agent memory write attempted from processed content, Report held out of the retrieval index by the screen, AI gateway refusing many malformed requests from one caller]
+  records:
+    agent-actions: index=app sourcetype="kestrel:app" class=agent
+    serving-findings: index=edge Type=ApiManagementGatewayLogs ApiId="ai-*"
+    logged-prompts: The AI gateway's input refusal and output guard traces, which carry each request's checks and verdicts but never its text
+  seeded_from: Agent Threat Rules
+  # The techniques the threat model names for the AI estate, each with the rule that raises it.
+  design:
+    injected instructions reaching a tool call: Agent tool call parameters carrying instruction text
+    a tool call outside an agent's established pattern: Agent tool call outside its established pattern
+    delegation that widens scope: Agent delegation chain wider than its session's person
+    untrusted writes to agent memory: AI agent memory write attempted from processed content
+    data leaving through tool parameters: Agent tool parameters carrying encoded or bulk data outward

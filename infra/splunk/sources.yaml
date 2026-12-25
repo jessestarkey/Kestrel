@@ -225,7 +225,22 @@ sources:
     index: app
     parser: { kind: kestrel-app, sourcetype: "kestrel:app" }
     data_models: [Authentication, Data_Access]
-    gb_per_day: 29
+    gb_per_day: 28
+    status: configured
+
+  # Application performance summaries, DE-2.4.6. Splunk queries Application Insights'
+  # requests and dependencies from the security workspace, five minutes at a time, as a
+  # row per service, operation, and result. The raw telemetry stays in the workspace. The
+  # applications source gave up a gigabyte a day of its estimate to keep the license plan.
+  - id: apm
+    outcome: DE-2.4
+    what: Request and dependency summaries per service from Application Insights, with the trace IDs of failed requests
+    collected_at: cloud
+    transport: The apm_requests and apm_dependencies queries against the security workspace
+    index: app
+    parser: { kind: vendor-addon, product: Microsoft Azure and Entra ID }
+    no_cim: Performance summaries fit no CIM data model, so the APM detections search the index directly
+    gb_per_day: 1
     status: configured
 
   # Function app execution logs, which the kestrel-log-function-apps policy deploys on

@@ -1,0 +1,74 @@
+# KESTREL's incident response metrics. RS-2.5.4, under IRP Section 7.
+#
+# Each metric is measured between two moments the incident record holds, so the dashboard
+# shows what the program did with its incidents rather than the alert queue. metrics.py
+# builds one record per incident each night from the Security Incidents queue, the pages
+# Splunk SOAR sent, and the paging service's acknowledgments, and SOAR sends each record to
+# the app index through the HTTP Event Collector as event=incident_metrics. The response
+# metrics dashboard reads only those records. check_metrics.py holds this file to IRP
+# Section 7, the notification routes, the reporting obligations, and the dashboard.
+#
+# These are live response measures. Exercise measures stay with the exercise program
+# (RS-1.3), and an incident carrying the exercise label is left out, so a rehearsal never
+# moves a live average.
+#
+# NOTIONAL: the Jira Service Management field names are what the Security Incidents queue
+# would carry, and the acknowledgment times come from the paging service's incident API
+# (evidence/RS-2.5.4/delivery-paging-acknowledgments.md). Both are confirmed live.
+
+# The moments, each a field the record carries and where it is set.
+moments:
+  activity_started: { field: Earliest adversary activity, set_by: The incident lead, from the investigation's timeline, when the incident is contained }
+  discovered: { field: Discovered, set_by: The triage playbook, as the earliest source finding's time, when the record opens }
+  opened: { field: Created, set_by: Jira Service Management, when the record opens }
+  declared: { field: Declared, set_by: The on-call analyst, when the incident is confirmed }
+  acknowledged: { field: Acknowledged, set_by: metrics.py, from the paging service's first acknowledgment of the incident's page }
+  contained: { field: Contained, set_by: The incident lead, when containment is confirmed under IRP Section 5 }
+  recovered: { field: Recovered, set_by: The incident lead, when the affected systems return to service }
+  closed: { field: Resolved, set_by: Jira Service Management, when the record closes }
+
+# The metrics. name and measures match IRP Section 7's table word for word.
+metrics:
+  - id: mttd
+    name: Mean time to detect
+    measures: From the earliest evidence of adversary activity to the alert
+    from: activity_started
+    to: discovered
+  - id: mttt
+    name: Mean time to triage
+    measures: From the alert to declaration or closure
+    from: discovered
+    to: declared
+    or_to: closed
+  - id: mttc
+    name: Mean time to contain
+    measures: From declaration to containment, by severity
+    from: declared
+    to: contained
+  - id: mttr
+    name: Mean time to recover
+    measures: From containment to the system's return to service
+    from: contained
+    to: recovered
+  - id: open
+    name: Open incidents
+    measures: By severity, and by age
+    age_bands_hours: [4, 24, 72, 168]
+  - id: ack
+    name: Acknowledgment adherence
+    measures: The share of incidents acknowledged within Section 2's deadlines
+    from: declared
+    to: acknowledged
+    # Each severity's window, from notification.yaml's routes. A severity with no page has none.
+    windows_from: infra/response/notification.yaml routes ack_minutes
+  - id: reporting
+    name: Reporting adherence
+    measures: The share of reports made within Section 3's deadlines
+    # Each report's deadline, from reporting.py over the record, and its made time, from
+    # the record's report fields.
+    deadlines_from: infra/response/reporting.py
+    report_fields: { CSSP: Reported to CSSP, AO: Reported to AO, Partner nations: Reported to partner nations, DoD component privacy office: Reported to privacy officer, DC3: Reported to DC3 }
+
+# Records metrics.py leaves out, and why.
+left_out:
+  - { label: exercise, reason: An exercise is measured by the exercise program, under IRP Section 7 }

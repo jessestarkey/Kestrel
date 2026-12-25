@@ -17,8 +17,8 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.15 |
-| Date | 2029-06-22 |
+| Charter Version | 0.16 |
+| Date | 2029-10-22 |
 | Prepared By | PMO ISSE, with the chief engineer as board chair, the privacy officer, program legal counsel, the ML Team lead, and the intelligence mission leads |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 1.0 |
@@ -44,6 +44,7 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | 0.13 | 2028-12-13 | PMO ISSE | Recorded the prohibited use case register and its board approval in Section 4. Moved each use case's reassessment date in Section 1 after the 2028-12-08 reassessment, which kept every tier |
 | 0.14 | 2028-12-31 | PMO ISSE | Added AI supplier tiers, findings, and third-party model registration to Section 6 |
 | 0.15 | 2029-06-22 | PMO ISSE | Added the code security and adversarial analysis assistants and the compliance review tasks to Section 7, and widened the alert triage data boundary |
+| 0.16 | 2029-10-22 | PMO ISSE | Added the alert triage summary, the rule drafting task, and the incident timeline task to Section 7 |
 
 ---
 
@@ -88,13 +89,13 @@ The Azure check runs the Resource Graph query in `tools/ai/discovery.kql`. Each 
 <!-- ai-use-cases:start -->
 | Use case | Sponsor | Models | Can act | Tier | Status | Reassess by |
 |---|---|---|---|---|---|---|
-| AIUC-001: Onboard detection | Intelligence mission leads | Onboard EO/IR and RF detection models | No, it cues the operator in flight | High | Approved | 2029-12-07 |
-| AIUC-002: Cloud detection | Intelligence mission leads | Cloud EO/IR and RF detection models | No, analysts review every detection | Moderate | Approved | 2029-12-08 |
-| AIUC-003: Imagery sanitizing | Intelligence mission leads | Person-detection model | No, but its misses reach partner releases | High | Approved | 2029-12-07 |
-| AIUC-004: LLM analyst assistant with report search | Mission Team 1's mission lead | Foundation model deployment, embedding model | No | Moderate | Approved | 2029-12-08 |
-| AIUC-005: Mission-planning agent | Mission Team 2's mission lead | Foundation model deployment | Yes, it drafts flight plans an operator approves | High | Approved | 2029-12-07 |
-| AIUC-006: AI-assisted alert triage | ISSM | Foundation model deployment | No, it summarizes and takes no action | Low | Approved | 2029-12-08 |
-| AIUC-007: Coding agent | Engineering lead | Foundation model deployment | Yes, it opens merge requests a developer approves, and keeps notes per repository and developer | Moderate | Approved | 2029-12-08 |
+| AIUC-001: Onboard detection | Intelligence mission leads | Onboard EO/IR and RF detection models | No, it cues the operator in flight | High | Approved | 2030-06-04 |
+| AIUC-002: Cloud detection | Intelligence mission leads | Cloud EO/IR and RF detection models | No, analysts review every detection | Moderate | Approved | 2030-12-04 |
+| AIUC-003: Imagery sanitizing | Intelligence mission leads | Person-detection model | No, but its misses reach partner releases | High | Approved | 2030-06-04 |
+| AIUC-004: LLM analyst assistant with report search | Mission Team 1's mission lead | Foundation model deployment, embedding model | No | Moderate | Approved | 2030-12-04 |
+| AIUC-005: Mission-planning agent | Mission Team 2's mission lead | Foundation model deployment | Yes, it drafts flight plans an operator approves | High | Approved | 2030-06-04 |
+| AIUC-006: AI-assisted alert triage | ISSM | Foundation model deployment | No, it summarizes and takes no action | Low | Approved | 2030-12-04 |
+| AIUC-007: Coding agent | Engineering lead | Foundation model deployment | Yes, it opens merge requests a developer approves, and keeps notes per repository and developer | Moderate | Approved | 2030-12-04 |
 <!-- ai-use-cases:end -->
 
 **Platform models.** A model adopted before any use case is listed here with its sponsor, provisional tier, and removal review date. It is reached only from ML Dev/Test until a use case is certified on it. KESTREL has none today.
@@ -310,7 +311,7 @@ The table below is generated from [`vendor-risk.yaml`](https://github.com/jesses
 | AIVF-002: A provider retirement can force a model change on the provider's schedule | AIV-01 | Low | Compensating control | Ingrid Solberg | 2029-03-31 | Closed |
 | AIVF-003: The provider's abuse monitoring exemption is a grant Microsoft can withdraw, after which prompts and responses would be stored | AIV-01 | Very Low | Compensating control | Marcus Oyelaran | 2029-03-31 | Closed |
 | AIVF-004: Every LLM use case stops if access to the foundation model ends, since no fallback model is approved | AIV-01 | Very Low | Compensating control | Ingrid Solberg | 2029-03-31 | Closed |
-| AIVF-005: The vendors' reference signatures are trusted as delivered, so a mislabeled signature would train the detection models unseen | AIV-02 | Low | Supplier fix | Ingrid Solberg | 2029-06-30 | Open |
+| AIVF-005: The vendors' reference signatures are trusted as delivered, so a mislabeled signature would train the detection models unseen | AIV-02 | Low | Supplier fix | Ingrid Solberg | 2029-06-30 | Closed |
 | AIVF-006: The detection backbone was trained on public photographs, so its first layers carry features learned from data KESTREL cannot inspect | AIV-03 | Low | Compensating control | Ingrid Solberg | 2029-03-31 | Closed |
 <!-- ai-vendor-findings:end -->
 
@@ -320,7 +321,7 @@ The table below is generated from [`vendor-risk.yaml`](https://github.com/jesses
 
 ## 7. AI Assistance in Security Functions
 
-*Traces to GV-4.7.1, GV-4.7.2, GV-4.7.3, and GV-4.7.4.*
+*Traces to GV-4.7.1, GV-4.7.2, GV-4.7.3, GV-4.7.4, DE-1.3.8, and DE-3.1.6.*
 
 **NIST Control Mapping:** None. Its source outcome declines RA-3, AC-4, and SA-9, which other outcomes hold.
 
@@ -329,7 +330,7 @@ This section covers the AI KESTREL uses for its own security work, as distinct f
 <!-- ai-assistants:start -->
 | Assistant | Use case | May read | May produce | Never | Decisions a person keeps | Model and data boundary | Fallback |
 |---|---|---|---|---|---|---|---|
-| AI-assisted alert triage | AIUC-006, decided under AIRB-2027-001 | The fields of a Splunk Enterprise Security finding, the raw events SOAR attaches to it | A summary of the finding that cites the event behind each claim, a suggested next query for the analyst | Close a finding, suppress a finding, change a finding's severity, declare or close an incident, run or approve a SOAR action | Every disposition, every escalation and declaration, every containment request, by the analyst on duty | Azure OpenAI in Azure Government at IL5, which may receive CUI, receiving CCSD row 9, 11, 14 and never anything from the IL6 side, raw collection, or credentials and key material in an event | The analyst triages from the finding and its drilldown under IRP Section 2, as the queue ran before the assistant |
+| AI-assisted alert triage | AIUC-006, decided under AIRB-2027-001 | The fields of a Splunk Enterprise Security finding, the raw events SOAR attaches to it, the other findings the triage playbooks joined to the same record | A summary of the finding that cites the event behind each claim, a suggested next query for the analyst | Close a finding, suppress a finding, change a finding's severity, declare or close an incident, run or approve a SOAR action | Every disposition, every escalation and declaration, every containment request, by the analyst on duty | Azure OpenAI in Azure Government at IL5, which may receive CUI, receiving CCSD row 9, 11, 14 and never anything from the IL6 side, raw collection, or credentials and key material in an event | The analyst triages from the finding and its drilldown under IRP Section 2, as the queue ran before the assistant |
 | Code security assistant | AIUC-007, decided under AIRB-2027-004 | One SonarQube for IDE finding, the lines of the file around it | A candidate patch confined to those lines, a reason that cites the finding's rule | Write to the repository, commit or push, close or suppress a finding, approve a merge request, read a secret finding | Whether to apply the patch, every dismissal of the finding, by the developer | Azure OpenAI in Azure Government at IL5, which may receive CUI, receiving CCSD row 9 and never any IL6 data, a secret finding or the lines around it, credentials and key material | The developer fixes the finding from SonarQube for IDE's own rule description |
 | Adversarial analysis assistant | AIUC-007, decided under AIRB-2027-004 | The merge request's complete change set, the adversarial review criteria it matched | Numbered leads, AI-1 onward, each naming a changed line and the criterion it touches | Write to the repository, comment on or approve the merge request, close or suppress a lead, record the review | Every finding the review records, the review's outcome, by the adversarial reviewer | Azure OpenAI in Azure Government at IL5, which may receive CUI, receiving CCSD row 9 and never any IL6 data, credentials and key material | The reviewer works the change unaided under ASP Section 4 |
 <!-- ai-assistants:end -->
@@ -337,6 +338,8 @@ This section covers the AI KESTREL uses for its own security work, as distinct f
 **Which assistants are listed.** AI-assisted alert triage is listed, with two security tasks of the coding agent. The coding agent is a development use case that the engineering lead sponsors. When a developer uses it to propose a change, the developer owns the merge request and the pipeline's scans stay the authoritative check, so Section 1's terms govern it. Its code security assistant and adversarial analysis assistant serve security functions, so each carries its own scope here. Both run under the agent's existing gateway principal, and neither is in use until the board decides the wider scope of AIUC-007. The analyst assistant serves mission analysts, not a security function.
 
 **Decision rule.** An assistant's output informs a security decision but never makes or approves one. A named person owns each decision, and every claim in the output links to its source record. A claim with no source record is treated as unverified, however plausible it reads. The responsible AI policy in Section 3 carries this rule as a commitment, and each activity that uses an assistant names it rather than restating it. For alert triage, [`citations.py`](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/citations.py) runs on every summary before SOAR attaches it to the finding. It opens the summary with the decision rule and marks any claim that cites no event on the finding as unverified.
+
+**In the triage path.** *Traces to DE-3.1.6.* The urgent and standard triage playbooks call the alert triage service once a finding's triage request is open, under the [automation register](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/automation.yaml)'s `ai_triage` block. The service may do three things. It summarizes the finding and its attached events, correlates the other findings joined to the same record, and recommends one search the analyst could run next. [`triage.py`](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/triage.py) drops credential and key fields before sending, removes any line that recommends a decision the analyst keeps, and lists each cited event with its SOAR artifact. The analyst can therefore open the record behind a claim before acting on it. Low and informational findings get no summary, since they are reviewed in bulk. The step stays shut until the assistant is in use and holds a certified Certification to Field record, and until then the analyst triages unaided.
 
 **Data boundary.** An assistant receives only data its model is accredited to handle. Its scope names the CCSD rows it sends, and the vendor API register must permit each row for its use case. Alert triage sends alert fields, row 14, and never anything from the IL6 side. Its compliance review tasks add plan and narrative text, row 11, and configuration as code, row 9, and each task names the rows it reads.
 
@@ -354,11 +357,13 @@ This section covers the AI KESTREL uses for its own security work, as distinct f
 | The policy-to-control gap analysis at each document's yearly review, under Governance Program Charter Section 1 | GV-2.1.6, under AIUC-006 | Periodic (Annual) | The text of one policy or governing plan, the statement text of each tailored control in the families it carries out | A flag for each control part no statement addresses, quoting the control text | The document's owner | 11 | [`tools/policy/gap-analysis.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/policy/gap-analysis.yaml) | The owner reads the document against the SCTM's controls at its yearly review, as GV-2.1.2 runs |
 | The SSP narrative consistency check before each SSP version goes to the AO, under SSP Section 9 | GV-5.3.5, under AIUC-006 | Periodic (Event-Driven) | One capability narrative, the SADD intents of its outcomes, their SIP selections, the configuration files the narrative links | A flag for each narrative claim the sources do not support, quoting the claim and the source | The narrative's author | 9, 11 | [`tools/ssp/consistency.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/ssp/consistency.yaml) | The author reads each narrative against its sources at the SSP review, as GV-5.3.3 runs |
 | Cross-incident pattern analysis for the lessons-learned review, under IRP Section 7 | RS-3.7.3, under AIUC-006 | Periodic (Semi-Annual) | Closed incident records, exercise reports and their findings, the improvement register | A candidate recurring cause, quoting each incident or exercise record behind it | The lessons-learned review | 14 | [`infra/response/patterns.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/response/patterns.yaml) | The review reads the closed records side by side, as RS-3.7.1 runs |
+| Detection rule drafting from a threat intelligence report, under CMP Section 11 | DE-1.3.8, under AIUC-006 | Periodic (Event-Driven) | The paragraphs of one threat intelligence report, the indexes and sourcetypes Splunk collects, the existing rules for the techniques the report names | A draft rule with its search and the events it must fire and stay quiet on, quoting the report passage for the behavior it detects | A Security Team code owner for infra/splunk/, the ISSM or an ISSO | 9, 14 | [`infra/detection/drafts.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/detection/drafts.yaml) | The detection engineer writes the rule from the report by hand, as DE-1.3.3 runs |
+| A draft timeline of a declared incident from its preserved result sets, under IRP Section 2 | RS-2.2.4, under AIUC-006 | Periodic (Event-Driven) | The result sets preserved for one incident in the evidence store, the incident record's entities and discovered time | A draft timeline entry for each event, quoting the preserved row it came from | The incident lead | 14 | [`infra/response/timelines.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/response/timelines.yaml) | The analyst builds the timeline from the workbench's timeline panel and the preserved exports, as RS-2.2.3 runs |
 <!-- ai-assistant-tasks:end -->
 
 The tasks enter use with the service itself. Until then, each function runs on its fallback, and the review records stay empty. Once in use, each task's accuracy is sampled with the service's quarterly sample, and a periodic task without a run for a full period fails its check.
 
-**Further assistants.** The SADD schedules the other AI-assisted security activities for Phase 4, such as detection rule drafting. Each enters through AI use case intake, or as a task of an existing assistant within its scope, and gains its terms here before anyone relies on it.
+**Further assistants.** Detection rule drafting entered as a task of alert triage, within its scope, and is listed in the task table above. The SADD schedules the other AI-assisted security activities for Phase 4. Each enters through AI use case intake, or as a task of an existing assistant within its scope, and gains its terms here before anyone relies on it.
 
 ---
 
@@ -382,9 +387,9 @@ The measures come from six sources. First, use cases and tiers come from the inv
 | Threat model conditions | 0 open of 7 |
 | Escalations to the steering committee | 5 |
 | AI suppliers by tier | High 2, Moderate 2, Low 0 |
-| Open AI supplier findings | 1 open of 6, the earliest target 2029-06-30 |
+| Open AI supplier findings | 0 open of 6 |
 | Open regulatory gaps | 3, all permanent, in Section 5 |
-| AI threat classes rated High | prompt-injection, supply-chain, from the ranking of 2028-10-18 |
+| AI threat classes rated High | prompt-injection, supply-chain, from the ranking of 2029-10-15 |
 | Security assistant accuracy | AIUC-006 not yet sampled, not yet in use. AIUC-007 Code security assistant not yet sampled, not yet in use. AIUC-007 Adversarial analysis assistant not yet sampled, not yet in use |
 <!-- ai-posture-measures:end -->
 

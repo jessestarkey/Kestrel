@@ -101,6 +101,25 @@ deviations:
     scope: within-team
     reason: The Medium finding on the backup repository shared the patch window the Arizona backups needed, so the Platform Team took it ahead of two higher-ranked items
     approved_by: ISSM
+  # The forum's August and October reports (evidence/RK-3.1.2/2029-08.md and 2029-10.md).
+  - id: DEV-2029-002
+    date: 2029-08-14
+    item: VULN-1342
+    ranked: 6
+    worked_instead_of: VULN-1329
+    direction: down
+    scope: within-team
+    reason: The fix for the higher-ranked SIEM forwarder finding needed a vendor build that had not shipped, so IT Operations deferred it one week and took the next item
+    approved_by: ISSM
+  - id: DEV-2029-003
+    date: 2029-10-23
+    item: VULN-1418
+    ranked: 8
+    worked_instead_of: VULN-1406
+    direction: up
+    scope: within-team
+    reason: The Medium finding on a Confluence container shared the change window of POAM-2028-005's hardening fixes, so the Platform Team took it with them
+    approved_by: ISSM
 
 # RK-3.1.3. Recalibration, each quarter, and sooner when the deviations keep pointing one
 # way or Section 1's scales or Section 2's bands change. A recalibration record looks like:
@@ -125,4 +144,23 @@ recalibrations:
     deviations_read: 1
     exploited_read: []
     finding: The one deviation of the quarter moved a backup repository fix into a shared patch window and points at no weight. No flaw was exploited in the wild or against KESTREL, and the scales and bands did not change, so the model stays at version 1.
+    changes: []
+  # The 2029-Q2, 2029-Q3, and 2029-Q4 recalibrations (evidence/RK-3.1.3/).
+  - date: 2029-06-25
+    by: Jordan Ellery
+    deviations_read: 0
+    exploited_read: []
+    finding: The forum recorded no deviation in the quarter. The flaws added to the KEV catalog in the quarter touched no product KESTREL runs, and the scales and bands did not change, so the model stays at version 1.
+    changes: []
+  - date: 2029-09-24
+    by: Jordan Ellery
+    deviations_read: 1
+    exploited_read: []
+    finding: DEV-2029-002 deferred an item whose fix had not shipped, which points at the vendor's schedule rather than a weight. The KEV additions of the quarter touched no product KESTREL runs, so the model stays at version 1.
+    changes: []
+  - date: 2029-12-17
+    by: Jordan Ellery
+    deviations_read: 1
+    exploited_read: []
+    finding: DEV-2029-003 grouped a fix into a shared change window and points at no weight. One deviation each way in two quarters is below the early trigger, the KEV additions touched no product KESTREL runs, and the scales and bands did not change, so the model stays at version 1.
     changes: []

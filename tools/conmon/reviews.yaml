@@ -53,6 +53,23 @@ reviews:
         finding: The Source SCTM, SIP, and SADD versions in Document Control are those of 2027-11-27, and each has since been revised.
         proposal: Recheck the assessment tiers and the metrics against the current SCTM, SIP, and SADD, and record those versions with the full plan
         decision: proposed
+  - date: 2029-06-27
+    by: Marcus Oyelaran, ISSM
+    with: Jordan Ellery, PMO ISSE
+    plan_version: '1.4'
+    metrics_read: 36
+    result: Every metric marked Phase 1 or Phase 2 has a producing outcome built with evidence filed, and each one reports. The full plan still waits on the AO, so the interim plan stays in force, and the six 2028 changes stay proposed with the two below.
+    changes:
+      - id: CMR-2029-01
+        section: 1. Monitoring Strategy and Metrics
+        finding: Phase 3 adds AI serving, and no metric shows a model in production whose drift check has not run in its window.
+        proposal: Add an AI metric for production models with no drift check inside their window, owned by the ML Team, from Phase 3
+        decision: proposed
+      - id: CMR-2029-02
+        section: 2. Monitoring and Assessment Frequencies
+        finding: The quarterly assessment cycles assume the ATO decision of 2029-06-30, which did not come, so their start dates rest on a decision not yet made.
+        proposal: Restate the cycles' start against the authorization in force, and record the date once the AO decides IATT-2028-EXT
+        decision: proposed
 
 # Six-monthly analyses of the monitoring results as a whole. The first falls six months
 # after the full plan's approval, which the AO has not yet given.

@@ -39,13 +39,6 @@ def revision(**over):
     return r
 
 
-def move_cycle_into_past(d):
-    # Shift the whole schedule two years back so the first cycles fall before the clock.
-    c = d['reg']['cycles']
-    c['ato_assessment'].update(opens=ago(800), due=ago(700))
-    c.update(ato_decision=ago(690), first_cycle_starts=ago(689))
-
-
 CASES = {
     'a family with no yearly tier': (lambda d: tier(d, 'year-3').update(families=['CP', 'IR', 'AT', 'PL', 'PM']), '(1) CA-'),
     'a family in two yearly tiers': (lambda d: tier(d, 'year-2').update(families=['CM', 'SI', 'RA', 'SA', 'SR', 'MA', 'MP', 'CP']), 'sits in 2 yearly tiers'),
@@ -69,8 +62,8 @@ CASES = {
     'a record with an unknown status': (lambda d: rec(d, 'ato-2029').update(status='done'), '(6) record ato-2029 names'),
     'a delivered cycle with no determination': (lambda d: rec(d, 'ato-2029').update(status='delivered'), 'no determination date'),
     'an assignment after the clock': (lambda d: rec(d, 'ato-2029').update(assigned=datetime.date(2099, 1, 1)), 'assigned after the clock'),
-    'a slipped cycle not reported to the AO': (move_cycle_into_past, 'with no report to the AO'),
-    'an open cycle with no assessor': (move_cycle_into_past, 'with no assigned assessor'),
+    'a slipped cycle not reported to the AO': (lambda d: rec(d, 'ato-2029').pop('reported_to_ao'), 'with no report to the AO'),
+    'an open cycle with no assessor': (lambda d: d['reg']['records'].remove(rec(d, 'year-1-2029')), 'with no assigned assessor'),
     # RK-1.5.1 to RK-1.5.3, the Security Assessment Plan.
     'no plan at all': (lambda d: d['reg'].update(plans=[]), 'no Security Assessment Plan'),
     'a plan by an assessor not independent': (lambda d: plan(d).update(authored_by='isso'), 'independent assessor'),
@@ -89,7 +82,7 @@ CASES = {
     'a revision with no known trigger': (lambda d: plan(d)['revisions'].append(revision(trigger='whim')), 'names no known trigger'),
     'a material change outside the triggers': (lambda d: plan(d)['revisions'].append(revision(trigger='material-change', ref='new-paint')), 'no reauthorization trigger'),
     'a revision not approved by the AO': (lambda d: plan(d)['revisions'].append(revision(approved={'by': 'The SCA', 'date': ago(1)})), 'approved again by the AO'),
-    'a re-approval more than a year out': (lambda d: plan(d).update(reapproval_due=datetime.date(2030, 3, 1)), 'more than twelve months'),
+    'a re-approval more than a year out': (lambda d: plan(d).update(reapproval_due=datetime.date(2031, 3, 1)), 'more than twelve months'),
     'a re-approval date passed': (lambda d: plan(d).update(reapproval_due=ago(1)), 'passed its re-approval date'),
     'an SCTM scope changed since review': (lambda d: d['src']['sctm'].update({'AC-2(99)': 'System-Specific'}), "implemented scope changed"),
     'a scope recorded for another plan': (lambda d: d['src']['scope'].update({'for': 'SAP-2029-09'}), 'must record the scope reviewed'),

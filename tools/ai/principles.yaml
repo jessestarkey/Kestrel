@@ -17,8 +17,12 @@ policy:
   version: '1.0'
   drafted_by: Ruth Castellanos, chief engineer, with the intelligence mission leads, program legal counsel, and the privacy officer
   approved_by: Configuration Control Board
-  approved: 2028-10-18
-  review_due: 2029-10-18
+  # First approved 2028-10-18. Reviewed on 2029-10-16 by the chief engineer and the PMO
+  # ISSE, which found every commitment still mapped, and re-approved without change by the
+  # Configuration Control Board on 2029-10-22. GV-4.3.1.
+  reviewed: 2029-10-16
+  approved: 2029-10-22
+  review_due: 2030-10-22
   page: AI-ML-Governance-Charter
   section: 3. Responsible AI Policy and Principles
 
@@ -102,7 +106,9 @@ gaps: []
 # GV-4.3.2. The mapping as last run. The check fails when the policy version changes, or
 # when the SADD's AI and AI governance outcomes change, until the mapping is run again.
 mapping:
-  run: 2028-11-23
+  # First run 2028-11-23. Re-run by the PMO ISSE on 2029-10-22 after the re-approval, on
+  # the same policy version and outcomes digest.
+  run: 2029-10-22
   by: Jordan Ellery, PMO ISSE
   policy_version: '1.0'
   outcomes_digest: bf285c3bc7c13d45868bdf70bcd7902dda71549f827b856fcc473fd431f82ca6

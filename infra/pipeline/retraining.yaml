@@ -107,7 +107,10 @@ evaluation:
     cadence: Periodic (Quarterly)
     by: [ML Team lead, ISSO]
     record: infra/identity/recertification
-    attestations: []
+    attestations:
+      - { date: 2029-06-26, by: Ingrid Solberg, isso: Kendra Voss, result: ml-evaluation reads only the holdout and adversarial containers and writes only results }
+      - { date: 2029-09-25, by: Ingrid Solberg, isso: Kendra Voss, result: No change to either half of the separation }
+      - { date: 2029-12-17, by: Ingrid Solberg, isso: Kendra Voss, result: No change to either half of the separation }
 
 # AI-9.3.1 and AI-9.3.2. The fielded retraining pipeline's version of record, which the
 # integrity job compares with the workspace's live state. It resolves each binding to the

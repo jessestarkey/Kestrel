@@ -1,0 +1,6 @@
+component,owner,weight,target,worst
+mfa-coverage,ID-2.1,30,100,90
+privileged-accounts,ID-4.1,20,12,30
+stale-and-orphaned-accounts,ID-1.8,20,0,50
+legacy-authentication,ID-2.1,15,0,100
+standing-entitlements,ID-4.3,15,0,10

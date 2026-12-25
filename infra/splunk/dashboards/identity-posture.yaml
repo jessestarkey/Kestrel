@@ -1,5 +1,6 @@
 # The identity and access posture dashboard. ID-1.8.5, the Identity focus area's Visualize
-# instance, under AMP Sections 4 and 6.
+# instance, under AMP Sections 4 and 6. Its first row is the identity security posture
+# score's trend and its components, DE-1.8.7, under AMP Section 7.
 #
 # The PMO ISSE and the program office read it before each steering committee meeting, and
 # IT Operations works from it between the daily hygiene runs. It reports what other
@@ -17,9 +18,28 @@
 # Security Team's and the CSSP's readers, as the leadership view does.
 id: kestrel_identity_posture
 label: KESTREL Identity and Access Posture
-description: Dormant and orphaned accounts against the AMP's thresholds, entitlement sprawl, access review completion, and duplicate identity reconciliation. ID-1.8.5.
+description: The identity security posture score's trend, dormant and orphaned accounts against the AMP's thresholds, entitlement sprawl, access review completion, and duplicate identity reconciliation. ID-1.8.5 and DE-1.8.7.
 readers: [admin, user]
 rows:
+  - - title: Identity posture score by month
+      viz: chart
+      chart: line
+      search: |
+        | inputlookup kestrel_identity_posture_score.csv
+        | where component="total"
+        | sort 0 month
+        | table month score
+    - title: Each component's score this month and its change from last month
+      viz: table
+      search: |
+        | inputlookup kestrel_identity_posture_score.csv
+        | where component!="total"
+        | sort 0 component - month
+        | streamstats count AS n BY component
+        | where n <= 2
+        | stats first(month) AS month first(value) AS value first(score) AS score last(score) AS previous first(owner) AS owner BY component
+        | eval change=round(score - previous, 1)
+        | table component owner month value score change
   - - title: Accounts past the disable threshold
       viz: single
       search: |

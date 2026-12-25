@@ -142,4 +142,11 @@ reviews:
   cadence: Periodic (Annual)
   by: privacy officer
   covers: [The charter, The policy and procedures, The role and steward assignments, The inventory, The request log]
-  log: []
+  log:
+    - date: 2029-12-20
+      by: Mei Hartigan, privacy officer
+      covered: [The charter, The policy and procedures, The role and steward assignments, The inventory, The request log]
+      found: >-
+        The first annual review found the charter and policy current, with no change needed.
+        Every steward assignment still names a holder, and the inventory gained no system of record in the year.
+        The request log holds no request past its acknowledgment window. The live data approval LDA-2029-001 replaced LDA-2028-001, whose data was disposed of on 2029-10-31.

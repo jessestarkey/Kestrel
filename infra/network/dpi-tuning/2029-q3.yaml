@@ -1,0 +1,17 @@
+# The 2029-Q3 command inspection tuning review. NE-2.11.4, under CMP Section 11.
+#
+# NOTIONAL: KESTREL is fictional, so the session counts below are invented.
+quarter: 2029-Q3
+trigger: quarterly
+completed: 2029-09-26
+performed_by: [Fleet Operations, Security Team]
+sessions_reviewed: >-
+  The quarter's findings from infra/splunk/detections/ot-commands.yaml, by rule, station, and
+  command. The spare stations and the simulator sent 251 status reads and one refused command.
+  The refusal came from a spare station during operator training, with a command outside
+  the station role's allowed classes, so the block was correct and no tuning followed.
+# No command was under tuning, so none was decided.
+under_tuning: []
+false_positives: []
+pattern_fixes: []
+fallback_sessions: []

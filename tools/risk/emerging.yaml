@@ -72,9 +72,12 @@ watch:
   classes: [foundation models and agent frameworks, payload sensors, datalinks and satellite communications, compute and hosting platforms]
   sources: [program engineering roadmap, program prototypes, standards bodies, vendor roadmaps, research publications]
   not_listed: { technology: The post-quantum transition, owner: DA-3.2, why: A mandate with its own transition plan, not a technology KESTREL may decline }
-  # The first refresh, which built the list. The next falls due within six months.
-  refreshed: 2029-06-21
-  next_due: 2029-12-31
+  # The first refresh built the list on 2029-06-21. The second, on 2029-12-14, added
+  # ETW-009 and dropped ETW-006 (evidence/RK-1.9.1/2029-H2.md). The next falls due within
+  # six months.
+  refreshed: 2029-12-14
+  next_due: 2030-06-30
+  refreshes: [2029-06-21, 2029-12-14]
   # NOTIONAL: the entries are generic technologies, and the dates and sources invented.
   entries:
     - id: ETW-001
@@ -115,7 +118,8 @@ watch:
       class: payload sensors
       source: vendor roadmaps
       why: Two payload vendors list a hyperspectral sensor in the aircraft's weight class for the next refit
-      status: watching
+      status: dropped
+      reason: The Phase 4 refit closed its payload selection without a hyperspectral sensor, and neither vendor's sensor fits the aircraft's power budget within the horizon
     - id: ETW-007
       technology: A software-defined datalink radio that loads new waveforms in the field
       class: datalinks and satellite communications
@@ -127,6 +131,12 @@ watch:
       class: compute and hosting platforms
       source: vendor roadmaps
       why: The cloud provider plans confidential GPU hosts in the government regions, which could change how training data is protected in use
+      status: watching
+    - id: ETW-009
+      technology: Model fine-tuning offered as a managed service in the IL5 cloud
+      class: compute and hosting platforms
+      source: vendor roadmaps
+      why: The provider lists managed fine-tuning for the chat deployment's model family, which would move training data and tuned weights into a provider service
       status: watching
 
 assessments:

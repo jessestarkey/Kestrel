@@ -66,12 +66,16 @@ suppliers:
     # Reassessed 2028-09-19: the questionnaire answered again with no ownership change. The SOC 2 Type II
     # report and ISO/IEC 27001 certificate are still in force, the SPRS score is unchanged, and no
     # exclusion was found.
-    assessments: [2027-09-20, 2028-09-19]
+    # Reassessed 2029-09-18: the questionnaire answered again with no ownership change. A new
+    # SOC 2 Type II report with no exception replaced the 2028 one, the ISO/IEC 27001
+    # certificate is in force, the SPRS score is unchanged, and no exclusion was found.
+    assessments: [2027-09-20, 2028-09-19, 2029-09-18]
     rechecks:
       - {assessment: 2028-09-19, sprs: 104, sprs_checked: 2028-09-18, exclusions_checked: 2028-09-18}
+      - {assessment: 2029-09-18, sprs: 104, sprs_checked: 2029-09-17, exclusions_checked: 2029-09-17}
     decision: proceed
     awarded: 2027-10-25
-    next_reassessment: 2029-09-19
+    next_reassessment: 2030-09-18
     findings: []
 
   jfrog:
@@ -86,9 +90,14 @@ suppliers:
     # Reassessed 2028-09-21: the questionnaire answered again with no ownership change. The release
     # signing sites named under the 2027 condition are unchanged, the PSO keeps the FOCI referral open
     # with no new finding, the SPRS score is unchanged, and no exclusion was found.
-    assessments: [2027-09-22, 2028-09-21]
+    # Reassessed 2029-09-20: the questionnaire answered again with no ownership change. The
+    # release signing sites are unchanged, the PSO keeps the FOCI referral open with no new
+    # finding, the new SOC 2 Type II report has no exception, and the SPRS score rose to 101.
+    # No exclusion was found.
+    assessments: [2027-09-22, 2028-09-21, 2029-09-20]
     rechecks:
       - {assessment: 2028-09-21, sprs: 98, sprs_checked: 2028-09-20, exclusions_checked: 2028-09-20}
+      - {assessment: 2029-09-20, sprs: 101, sprs_checked: 2029-09-19, exclusions_checked: 2029-09-19}
     decision: conditions
     conditions:
       - what: Name the engineering sites that can push signed Artifactory and Xray releases
@@ -96,7 +105,7 @@ suppliers:
         due: 2027-12-15
         state: met
     awarded: 2027-10-25
-    next_reassessment: 2029-09-21
+    next_reassessment: 2030-09-20
     findings: []
 
   cyberark:
@@ -236,9 +245,13 @@ suppliers:
     checks: {sprs: 88, sprs_checked: 2027-08-13, exclusions_checked: 2027-08-13}
     # Reassessed 2028-08-15: the questionnaire answered again with no ownership change. Each release since
     # award came with its CycloneDX SBOM, and the SPRS score is unchanged. No exclusion was found.
-    assessments: [2027-08-16, 2028-08-15]
+    # Reassessed 2029-08-14: the questionnaire answered again with no ownership change. Each
+    # release in the year came with its CycloneDX SBOM, the SPRS score is unchanged, and no
+    # exclusion was found.
+    assessments: [2027-08-16, 2028-08-15, 2029-08-14]
     rechecks:
       - {assessment: 2028-08-15, sprs: 88, sprs_checked: 2028-08-14, exclusions_checked: 2028-08-14}
+      - {assessment: 2029-08-14, sprs: 88, sprs_checked: 2029-08-13, exclusions_checked: 2029-08-13}
     decision: conditions
     conditions:
       - what: Deliver a CycloneDX SBOM with each release, as the contract requires
@@ -246,7 +259,7 @@ suppliers:
         due: 2027-11-30
         state: met
     awarded: 2027-09-20
-    next_reassessment: 2029-08-15
+    next_reassessment: 2030-08-14
     findings: []
 
   contrast:
@@ -261,9 +274,13 @@ suppliers:
     # Reassessed 2028-12-04, before the contract is awarded, so the award rests on a current
     # assessment. The questionnaire was answered again with no ownership change, and the new
     # SOC 2 Type II report has no exception. The SPRS score is unchanged, and no exclusion was found.
-    assessments: [2027-12-06, 2028-12-04]
+    # Reassessed 2029-12-03: the questionnaire answered again with no ownership change, and
+    # the new SOC 2 Type II report has no exception. The SPRS score is unchanged, and no
+    # exclusion was found. Contrast has not sent the SBOM KC-10 asked for, which is SCRM-26.
+    assessments: [2027-12-06, 2028-12-04, 2029-12-03]
     rechecks:
       - {assessment: 2028-12-04, sprs: 101, sprs_checked: 2028-12-01, exclusions_checked: 2028-12-01}
+      - {assessment: 2029-12-03, sprs: 101, sprs_checked: 2029-12-01, exclusions_checked: 2029-12-01}
     decision: conditions
     conditions:
       # Met 2028-01-31: Contrast's on-premises guide points every agent at the TeamServer
@@ -275,8 +292,16 @@ suppliers:
         state: met
     # Contract C19, for the TeamServer and its agents (evidence/AP-5.9.1/delivery-contrast-award.md).
     awarded: 2029-06-08
-    next_reassessment: 2029-12-04
-    findings: []
+    next_reassessment: 2030-12-03
+    findings:
+      - id: SCRM-26
+        severity: Low
+        summary: Contrast sent no SBOM for the TeamServer, its agents, or the agent operator by the 2029-11-30 date KC-10 set, and says its 2030 release is the first to carry one.
+        owner: Supply chain lead
+        due: 2030-03-31
+        state: open
+        jira: SCRM-26
+        decision: The supply chain lead recorded the shortfall on 2029-12-01. Nothing from C19 is fielded yet, so the contracting officer asks for the SBOM before the agents enter the inventory, and the tightened monitoring in sboms.yaml applies until it arrives.
 
   yubico:
     name: Yubico
@@ -420,12 +445,16 @@ suppliers:
     # Reassessed 2028-10-03: the questionnaire answered again with no ownership change. The CMMC Level 2
     # certificate is still in force, the testers who hold mission data and keys during a campaign were
     # re-vetted by the PSO, the SPRS score is unchanged, and no exclusion was found.
-    assessments: [2027-10-04, 2028-10-03]
+    # Reassessed 2029-10-02: the questionnaire answered again with no ownership change. The CMMC Level 2
+    # certificate is still in force, the PSO re-vetted the testers named for the next campaign, the SPRS
+    # score is unchanged, and no exclusion was found.
+    assessments: [2027-10-04, 2028-10-03, 2029-10-02]
     rechecks:
       - {assessment: 2028-10-03, sprs: 110, sprs_checked: 2028-10-02, exclusions_checked: 2028-10-02}
+      - {assessment: 2029-10-02, sprs: 110, sprs_checked: 2029-10-01, exclusions_checked: 2029-10-01}
     decision: proceed
     awarded: 2027-11-08
-    next_reassessment: 2029-10-03
+    next_reassessment: 2030-10-02
     findings: []
 
   trellix:
@@ -434,7 +463,9 @@ suppliers:
     products: Trellix Application Control for the legacy payload processing workstation
     reach: [mission data]
     tier: 1
-    foci: Not yet asked
+    # The ownership answers arrived by 2029-03-22 with no foreign parent (SCRM-24, closed).
+    # The full assessment still waits for the option's exercise.
+    foci: None reported
     evidence: []
     checks: {}
     assessments: []
@@ -455,13 +486,17 @@ suppliers:
     checks: {sprs: 110, sprs_checked: 2026-10-01, exclusions_checked: 2026-10-01}
     # Reassessed 2028-10-04: the questionnaire answered again with no ownership change. The CMMC Level 2
     # certificate is still in force, the SPRS score is unchanged, and no exclusion was found.
-    assessments: [2026-10-05, 2027-10-04, 2028-10-04]
+    # Reassessed 2029-10-03: the questionnaire answered again with no ownership change. The
+    # performer recertified at CMMC Level 2 on 2029-08-28 with a new SPRS assessment, which
+    # scored 110 again, and no exclusion was found.
+    assessments: [2026-10-05, 2027-10-04, 2028-10-04, 2029-10-03]
     rechecks:
       - {assessment: 2027-10-04, sprs: 110, sprs_checked: 2027-10-01, exclusions_checked: 2027-10-01}
       - {assessment: 2028-10-04, sprs: 110, sprs_checked: 2028-10-02, exclusions_checked: 2028-10-02}
+      - {assessment: 2029-10-03, sprs: 110, sprs_checked: 2029-10-01, exclusions_checked: 2029-10-01}
     decision: proceed
     awarded: 2026-10-30
-    next_reassessment: 2029-10-04
+    next_reassessment: 2030-10-03
     findings: []
 
   atlassian:
@@ -611,17 +646,20 @@ suppliers:
   acalvio:
     name: Acalvio
     contracts: [C17]
-    products: ShadowPlus, on-premises
+    products: ShadowPlex, on-premises
     reach: [security configuration]
     tier: 2
-    foci: Not yet asked
-    evidence: []
-    checks: {}
-    assessments: []
-    decision: pending
-    awarded: null
-    owner: Supply chain lead
-    needed_by: Before award in Phase 2
+    # The ownership answers arrived by 2029-03-22 with no foreign parent (SCRM-24, closed).
+    foci: None reported
+    evidence: [SOC 2 Type II report]
+    # DE-1.5. Assessed before the award, since the decoys go into every data center segment.
+    # The questionnaire found no ownership change, and no exclusion was found (Notional).
+    checks: {sprs: 96, sprs_checked: 2029-07-09, exclusions_checked: 2029-07-09}
+    assessments: [2029-07-11]
+    decision: proceed
+    # Contract C17, for ShadowPlex on premises (evidence/DE-1.5.2/delivery-acalvio-award.md).
+    awarded: 2029-07-16
+    next_reassessment: 2032-06-30
     findings: []
 
   attackiq:
@@ -630,14 +668,17 @@ suppliers:
     products: AttackIQ Enterprise, on-premises
     reach: [security configuration]
     tier: 2
-    foci: Not yet asked
-    evidence: []
-    checks: {}
-    assessments: []
-    decision: pending
-    awarded: null
+    # The ownership answers came back with no foreign parent or influence, closing SCRM-24.
+    # Assessed before the award for Adversary Emulation and Detection Validation (DE-1.2.1).
+    foci: None reported
+    evidence: [SOC 2 Type II report]
+    checks: {sprs: 96, sprs_checked: 2029-11-26, exclusions_checked: 2029-11-26}
+    assessments: [2029-11-30]
+    decision: proceed
+    # Contract C18, for the on-premises platform and its test points (evidence/DE-1.2.1/delivery-attackiq-award.md).
+    awarded: 2029-12-03
+    next_reassessment: 2032-11-30
     owner: Supply chain lead
-    needed_by: Before award in Phase 2
     findings: []
 
   bastille:
@@ -660,8 +701,11 @@ suppliers:
         owner: Supply chain lead
         due: 2029-09-30
         state: open
+        # Escalated on 2029-10-01, when the due date passed with no SBOM. The steering
+        # committee decided it at SC-2029-11 under GOV-2029-030.
+        escalated: 2029-10-01
         jira: SCRM-25
-        decision: The supply chain lead recorded the shortfall on 2029-04-01. The sensors are passive and reach only telemetry, so the contracting officer asks for the SBOM with the next release, and the tightened monitoring in sboms.yaml applies until it arrives.
+        decision: The supply chain lead recorded the shortfall on 2029-04-01. The sensors are passive and reach only telemetry, so the contracting officer asks for the SBOM with the next release, and the tightened monitoring in sboms.yaml applies until it arrives. At SC-2029-11 the steering committee kept the sensors in use under that monitoring and asked the contracting officer to make the SBOM a condition of C23's next option.
 
   circuit-carriers:
     name: The circuit carriers

@@ -15,8 +15,8 @@ This plan sets who KESTREL buys from, what it requires of them, and how it check
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SCRM Version | 1.2 |
-| Date | 2028-12-31 |
+| SCRM Version | 1.3 |
+| Date | 2029-10-16 |
 | Prepared By | Supply chain lead, with the SCRM team |
 | Reviewed By | ISSM and PMO ISSE |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -36,6 +36,7 @@ This plan sets who KESTREL buys from, what it requires of them, and how it check
 | 1.0 | 2028-10-18 | Supply chain lead, with the PMO ISSE | Added the supply chain risk strategy as Section 7, marking and storage, and the periodic review, and approved by the board |
 | 1.1 | 2028-11-24 | Supply chain lead, with the PMO ISSE | Added vendor SBOM intake to Section 3 |
 | 1.2 | 2028-12-31 | Supply chain lead, with the PMO ISSE | Added the yearly supply chain risk assessment, the dependency map, and finding treatment to Sections 4 to 6 |
+| 1.3 | 2029-10-16 | Supply chain lead, with the PMO ISSE | First annual review. Section 3 sends an SBOM finding still open at its due date to the steering committee, and Section 4 counts ownership as answered only in writing. Approved by the board |
 
 ---
 
@@ -143,7 +144,7 @@ A supplier moves up a tier when what it can reach grows. The AI/ML Governance Ch
 
 **Compliance monitoring.** The supply chain lead reviews every executed contract each year, in one sweep, so no contract's anniversary falls between reviews. The review collects the SPRS and CMMC affirmations, the SBOMs and disclosure notices, and any compromise notices each contract requires. A supplier that does not perform is recorded as a finding against it in the [Supplier Register](Supplier-Register). A compromise notice is handled at once as an incident under the IRP, not held for the yearly review.
 
-**SBOM intake.** Each SBOM a supplier delivers is validated at intake rather than held for the yearly review. The [vendor SBOM register](https://github.com/jessestarkey/Kestrel/blob/main/tools/suppliers/sboms.yaml) (`tools/suppliers/sboms.yaml`) records each one against its product and version, under ASP Section 3. A requested SBOM that passes its due date becomes a finding in the Supplier Register.
+**SBOM intake.** Each SBOM a supplier delivers is validated at intake rather than held for the yearly review. The [vendor SBOM register](https://github.com/jessestarkey/Kestrel/blob/main/tools/suppliers/sboms.yaml) (`tools/suppliers/sboms.yaml`) records each one against its product and version, under ASP Section 3. A requested SBOM that passes its due date becomes a finding in the Supplier Register. A finding still open at its own due date goes to the steering committee, which decides whether the product stays in use under tightened monitoring.
 
 **CUI on supplier systems.** A supplier that holds KESTREL's CUI on its own systems must meet DFARS 252.204-7012 and NIST SP 800-171. KESTREL holds them to Revision 2, because DFARS Class Deviation 2024-O0013 directs the alternate clause that names it. The supply chain lead rechecks the deviation's status at each award and each yearly review, and Revision 3 is adopted only when the deviation is rescinded or the contracting officer authorizes it. Before any CUI is shared, the supply chain lead confirms the party's NIST SP 800-171 assessment in SPRS, no more than three years old, and its current CMMC Level 2 certificate. Today the performer, the aircraft manufacturer, both payload vendors, the penetration testing provider, and four of their subcontractors hold KESTREL's CUI.
 
@@ -160,7 +161,7 @@ A supplier moves up a tier when what it can reach grows. The AI/ML Governance Ch
 - Its development and delivery practice
 - Its support commitments, and how long they run
 
-Each finding is scored on the risk charter's scale, from likelihood and impact, and not on a separate scale. The assessment is also updated within 30 days of a material change. Examples are a supplier acquisition, a public compromise, or a new Tier 1 supplier.
+The ownership factor counts as answered only by the supplier's written answers, and a supplier yet to answer is itself a finding. Each finding is scored on the risk charter's scale, from likelihood and impact, and not on a separate scale. The assessment is also updated within 30 days of a material change. Examples are a supplier acquisition, a public compromise, or a new Tier 1 supplier.
 
 **The dependency map.** The map traces which suppliers and components each essential function rests on. It takes each function's criticality from the business impact analysis tags in Jira Service Management Assets, rather than rating it again.
 
@@ -283,11 +284,11 @@ Each item below is living data kept where the team works with it.
 
 **Reviewed By:** The ISSM and the PMO ISSE, against the SADD's supply chain outcomes, the Supplier Register, and the Contract Security Register.
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, in [CCB-2027-146](Configuration-Control-Board-Decision-Log).
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, in [CCB-2027-146](Configuration-Control-Board-Decision-Log). It approved version 1.3 at the first annual review, in [CCB-2027-195](Configuration-Control-Board-Decision-Log).
 
 **Circulated To:** the SCRM team, the Security Team, and the contracting officer receive the full plan. Procurement staff, the Platform Team's receiving staff, Fleet Operations' logistics and receiving staff, and the ML Team receive the procedural extract. It holds the sourcing rules, the inspection indicators, the suspect part steps, the disposal methods, and the clause sets a contract must carry, with no supplier findings or concentrations.
 
-**Approval Date:** 2028-10-18.
+**Approval Date:** 2028-10-18, and 2029-10-16 for version 1.3.
 
 ---
 

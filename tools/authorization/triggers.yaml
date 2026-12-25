@@ -188,6 +188,7 @@ criteria:
     source: The interim authorization to test, which ends at the ATO decision
     intake: false
     due: 2029-06-30
+    reached: The ATO submission planned for 2029-06-16 slipped, because the SCA had not delivered the SAR or the RAR. On 2029-06-18 the ISSM asked the government AO to extend the interim authorization to test to 2030-06-30, as IATT-2028-EXT, with its scope and conditions unchanged. The request is under review, and no decision is recorded.
 
   # Changes that need nothing beyond their own record.
   - id: application-release

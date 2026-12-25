@@ -239,5 +239,7 @@ pending:
     # Moved from 2028-12-31 on 2028-12-29, when the decision log review set CCB-2027-123's
     # condition at each site's fleet integration. Moved again from 2029-04-30 at the
     # decision log review on 2029-04-27, since the fleet work confirms each site's conduits
-    # at its fleet integration, no earlier than 2029-09-30.
-    needed_by: 2029-09-30
+    # at its fleet integration, no earlier than 2029-09-30. Moved again from 2029-09-30 on
+    # 2029-09-27, since no operating site has reached its fleet integration yet. The
+    # decision log review sets CCB-2027-123's condition to match.
+    needed_by: 2030-03-31

@@ -9,6 +9,7 @@
 | Requested | 2028-02-03, by Marcus Oyelaran, ISSM |
 | Granted | 2028-02-04 |
 | Ends | The ATO decision on 2029-06-30, or sooner if the AO gives notice that a condition has lapsed |
+| Extension | Requested 2029-06-18 by Marcus Oyelaran, ISSM, to 2030-06-30 with the scope and conditions unchanged, because the ATO submission slipped. Under review by the government AO, with no decision recorded |
 | Basis | CCSD 1.1, SADD 1.0, SSP 0.91, SCTM 0.81, the interim Continuous Monitoring Plan, the interim Incident Response Plan, and the POA&M |
 | Recorded by the board | [CCB-2027-089](Configuration-Control-Board-Decision-Log) |
 

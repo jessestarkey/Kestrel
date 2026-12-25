@@ -17,6 +17,9 @@ mock_provider "azurerm" {
   mock_resource "azurerm_log_analytics_workspace" {
     defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.OperationalInsights/workspaces/law-kestrel-security" }
   }
+  mock_resource "azurerm_application_insights" {
+    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.Insights/components/appi-kestrel" }
+  }
   mock_resource "azurerm_monitor_private_link_scope" {
     defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.Insights/privateLinkScopes/ampls-kestrel" }
   }
@@ -158,5 +161,22 @@ run "the_export_namespace_firewall_denies_by_default" {
   assert {
     condition     = azurerm_eventhub_namespace.export.network_rulesets[0].default_action == "Deny" && !azurerm_eventhub_namespace.export.network_rulesets[0].trusted_service_access_enabled && length(azurerm_eventhub_namespace.export.network_rulesets[0].ip_rule) == 0
     error_message = "The export namespace's firewall denies every source, with no trusted service exception (NE-2.3.1)."
+  }
+}
+
+run "application_performance_telemetry_is_private_and_keyless" {
+  command = plan
+
+  assert {
+    condition     = azurerm_application_insights.apm.workspace_id == azurerm_log_analytics_workspace.security.id && !azurerm_application_insights.apm.local_authentication_enabled && !azurerm_application_insights.apm.internet_ingestion_enabled && !azurerm_application_insights.apm.internet_query_enabled
+    error_message = "Application Insights sits on the security workspace and takes no shared keys and nothing from the internet."
+  }
+  assert {
+    condition     = azurerm_monitor_private_link_scoped_service.apm.linked_resource_id == azurerm_application_insights.apm.id
+    error_message = "Application Insights is reached through the private link scope."
+  }
+  assert {
+    condition     = alltrue([for k, r in azurerm_role_assignment.apm_publisher : r.role_definition_name == "Monitoring Metrics Publisher" && r.scope == azurerm_application_insights.apm.id]) && length(azurerm_role_assignment.apm_publisher) == length(var.apm_publishers)
+    error_message = "Each service publishes with its own identity, which holds only Monitoring Metrics Publisher on the resource."
   }
 }

@@ -42,6 +42,13 @@ examples:
     likelihood: 2
     impact: 3
     lesson: An end of life version raises no score by itself. Likelihood stays 2 until a vulnerability with a reachable path is published.
+  # Added for the 2029 session, as the first acceptance scored under the agents' capability
+  # composition review.
+  - ref: ACC-2029-002
+    what: Third-party text could steer the coding agent to push source code or a weakness out through a merge request
+    likelihood: 2
+    impact: 4
+    lesson: Each compensating measure narrows one leg of the composition, but none removes a leg, so likelihood stays 2. A planted weakness would reach every release, so impact is 4 although no aircraft is touched.
   - ref: EX-1
     source: The threat catalog's agent rules, ahead of the mission-planning agent's own threat model (TM-009)
     what: Prompt injection through a retrieved report steers the mission-planning agent
@@ -70,3 +77,21 @@ sessions:
       - { attendee: Mission Team 1's mission lead, example: EX-1, gave: [3, 3], note: Rated the plan's delay rather than a steered flight }
       - { attendee: IT Operations lead, example: ACC-2028-004, gave: [4, 3], note: Raised likelihood for end of life alone, with no published vulnerability }
       - { attendee: Platform Team lead, example: ACC-2028-003, gave: [2, 2], note: Rated exposure only, and missed the outage a quarantine causes }
+  # The second session, under the 2029 cycle (evidence/RK-1.1.2/2029.md).
+  - date: 2029-06-28
+    instructor: Jordan Ellery, PMO ISSE
+    attendees:
+      - Marcus Oyelaran
+      - Priya Raman
+      - Tomás Herrera
+      - Kendra Voss
+      - Platform Team lead
+      - IT Operations lead
+      - Fleet Operations' operations lead
+      - Data Team lead
+      - Ingrid Solberg, ML Team lead
+      - Mission Team 1's mission lead
+      - Mission Team 2's mission lead
+    misses:
+      - { attendee: Mission Team 2's mission lead, example: ACC-2029-002, gave: [1, 4], note: Lowered likelihood for the merge review, which narrows one leg but removes none }
+      - { attendee: Data Team lead, example: ACC-2029-002, gave: [2, 3], note: Rated the source code as CUI inside the boundary and missed a planted weakness reaching every release }

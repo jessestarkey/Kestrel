@@ -48,7 +48,7 @@ fleet:
   performer: Fleet Operations
   systems: [Ground segment configuration]
 
-# One year of quarters. Every quarter samples each objective. A quarter that opens after
+# The quarters, one year ahead of the last review. Every quarter samples each objective. A quarter that opens after
 # the demo clock may name a system still planned, and the quarter's cycle fails if it is
 # not in place by then. full marks the yearly full restores.
 # 2028-Q4 opened with no 7d system in place, since the dev/test spokes, the training zone,
@@ -83,19 +83,38 @@ quarters:
       - { system: Vulnerability monitor, kind: sample, procedure: Restoring Dependency-Track's database }
       - { system: Backup key manager, kind: sample, procedure: Restoring KeyControl from its sealed backup }
       - { system: Automation platform, kind: sample, procedure: Restoring the automation platform database from its dump }
+  # The strategy review on 2029-07-12 (RC-3.2.1) moved the seven systems still planned out
+  # of 2029-Q3, since a quarter that has opened restores only what is in place. Each now
+  # sits in a 2030 quarter, and the next review moves it again if it is still not built.
   - quarter: 2029-Q3
     opens: 2029-07-01
     samples:
-      - { system: Source repository and CI/CD pipeline, kind: sample, procedure: Restoring GitLab and its runners }
-      - { system: Service desk platform, kind: sample, procedure: Restoring Jira's database and shared home }
       - { system: Documentation platform shared home, kind: sample, procedure: Restoring the shared home from its locked versions }
       - { system: Backup repository, kind: sample, procedure: Restoring a hardened repository from the alternate site's copy }
-      - { system: Mission data lake, kind: sample, procedure: Restoring a data lake zone from its object-locked copy }
-      - { system: Dev/test spokes, kind: sample, procedure: Rebuilding a dev/test spoke and its snapshots }
       - { system: Ground segment configuration, kind: sample, procedure: Restoring a station's configuration to the spare, performer: Fleet Operations }
-      - { system: Training and experimentation, kind: sample, procedure: Restoring the training zone and a workspace }
+      - { system: Edge services, kind: sample, procedure: Rebuilding the DMZ edge from code }
+  - quarter: 2029-Q4
+    opens: 2029-10-01
+    samples:
+      - { system: Identity provider and directory, kind: full, procedure: Restoring the directory forest }
+      - { system: Firewall rule base, kind: sample, procedure: Restoring Panorama and the rule base }
+      - { system: Documentation platform, kind: sample, procedure: Restoring Confluence's database and shared home }
+      - { system: Data center fabric controller, kind: sample, procedure: Importing the fabric's configuration export }
+  - quarter: 2030-Q1
+    opens: 2030-01-01
+    samples:
+      - { system: PKI and HSMs, kind: sample, procedure: Restoring an issuing authority }
+      - { system: Source repository and CI/CD pipeline, kind: sample, procedure: Restoring GitLab and its runners }
+      - { system: Mission data lake, kind: sample, procedure: Restoring a data lake zone from its object-locked copy }
+      - { system: Configuration manager site, kind: sample, procedure: Recovering the Configuration Manager site from its backup }
+      - { system: Dev/test spokes, kind: sample, procedure: Rebuilding a dev/test spoke and its snapshots }
+  - quarter: 2030-Q2
+    opens: 2030-04-01
+    samples:
+      - { system: Service desk platform, kind: sample, procedure: Restoring Jira's database and shared home }
       - { system: Artifact and model registry, kind: full, procedure: Restoring Artifactory and verifying every signature }
       - { system: Mission team applications and databases, kind: full, procedure: Restoring Mission Team 1's prod spoke }
+      - { system: Training and experimentation, kind: sample, procedure: Restoring the training zone and a workspace }
       - { system: Vulnerability scanners, kind: sample, procedure: Restoring a Security Center host }
 
 # The yearly full restores, by kind: the identity provider, one mission team's prod spoke,

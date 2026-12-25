@@ -18,7 +18,10 @@ records:
   service_desk: KESTREL Service Desk
   request_type: Training Completion
   verified_by: IT Operations
-  fields: [DoD ID number, Course, Completed on, Certificate, Verified by]
+  # A role-based curriculum with DoDM 8140.03 qualification also records the person's
+  # DCWF work role code and the date the ISSM confirmed the qualification. Added at the
+  # procedures' 2029 annual review, version 1.3, which closed regulatory gap workforce-coding.
+  fields: [DoD ID number, Course, Completed on, Certificate, Verified by, DCWF work role, Qualified on]
   # AT-4. Completion records are kept with the access requests they gate, under the DMP.
   retention: { dmp_row: 18, what: Access requests and approvals }
 
@@ -84,7 +87,8 @@ courses:
 # The role-based curricula (GV-2.3.3). Each applies to entitlement bundles from
 # entitlements.yaml, to privileged tiers from roles.yaml, or to both. A curriculum is
 # ready by the phase its first role is filled, and dcwf marks the work roles that must
-# also meet DoDM 8140.03 qualification before the role is authorized.
+# also meet DoDM 8140.03 qualification before the role is authorized. work_roles names the
+# DCWF codes a curriculum's positions are coded to.
 curricula:
   - id: privileged-administration
     title: Privileged Administration at KESTREL
@@ -95,6 +99,7 @@ curricula:
     cycle_months: 12
     ready_by_phase: 1
     dcwf: true
+    work_roles: ['451 System Administrator', '441 Network Operations Specialist']
   - id: security-operations
     title: Security Roles at KESTREL
     owner: Security Team (ISSM)
@@ -104,6 +109,7 @@ curricula:
     cycle_months: 12
     ready_by_phase: 1
     dcwf: true
+    work_roles: ['511 Cyber Defense Analyst', '531 Cyber Defense Incident Responder']
   - id: secure-development
     title: Secure Development on the KESTREL Pipeline
     owner: Platform Team

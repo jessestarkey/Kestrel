@@ -3,8 +3,8 @@
     "uuid": "8c25d1b6-3ff4-5c2c-b74a-8b0689ca7ad8",
     "metadata": {
       "title": "KESTREL Plan of Action and Milestones",
-      "last-modified": "2029-06-22T00:00:00Z",
-      "version": "2029-06-22",
+      "last-modified": "2029-12-31T00:00:00Z",
+      "version": "2029-12-31",
       "oscal-version": "1.1.2",
       "remarks": "Notional. Built from tools/poam/poam.yaml by tools/poam/oscal.py."
     },
@@ -111,6 +111,30 @@
           "finding"
         ],
         "collected": "2028-12-29T00:00:00Z"
+      },
+      {
+        "uuid": "76c5dc12-d579-5e8b-ad7e-529d103f0c2b",
+        "title": "POAM-2029-001: how the weakness was found",
+        "description": "Found by review from Continuous monitoring, RK-1.4.3 2029-Q2 re-review, ACC-2028-001 expired 2029-06-30.",
+        "methods": [
+          "EXAMINE"
+        ],
+        "types": [
+          "finding"
+        ],
+        "collected": "2029-07-02T00:00:00Z"
+      },
+      {
+        "uuid": "d7496ded-44ea-5fa8-8c4a-81ef98c2d31d",
+        "title": "POAM-2029-002: how the weakness was found",
+        "description": "Found by review from Continuous monitoring, RK-1.4.3 2029-Q2 re-review, ACC-2028-002 expired 2029-06-30.",
+        "methods": [
+          "EXAMINE"
+        ],
+        "types": [
+          "finding"
+        ],
+        "collected": "2029-07-02T00:00:00Z"
       }
     ],
     "risks": [
@@ -259,7 +283,7 @@
         "description": "Ten products in the threat model register passed or will pass their model due dates unmodeled, so they run without a reviewed design gate",
         "statement": "Affects SA-15, RA-3. Severity Medium on the VPMP's scale. Owner: Security Team.",
         "status": "open",
-        "deadline": "2029-06-30T00:00:00Z",
+        "deadline": "2030-06-15T00:00:00Z",
         "remediations": [
           {
             "uuid": "fb297c54-2b4f-50f2-864e-213b149c2382",
@@ -273,7 +297,7 @@
                 "title": "Model the seven platform products due 2028-04-30 and review their gates",
                 "timing": {
                   "on-date": {
-                    "date": "2029-06-26T00:00:00Z"
+                    "date": "2030-03-29T00:00:00Z"
                   }
                 }
               },
@@ -283,7 +307,7 @@
                 "title": "Model GitLab",
                 "timing": {
                   "on-date": {
-                    "date": "2029-06-29T00:00:00Z"
+                    "date": "2030-05-31T00:00:00Z"
                   }
                 }
               }
@@ -302,7 +326,7 @@
         "description": "Eighteen accepted findings from the Confluence threat model passed their due dates with no recorded fix. PLAT-1201 to PLAT-1217 passed on 2028-03-31, and PLAT-1218 (Confluence's file logs need a log shipper) and PLAT-1220 (the first IRP tabletop with a Confluence scenario) on 2028-09-30",
         "statement": "Affects SA-15, RA-3. Severity Medium on the VPMP's scale. Owner: Platform Team.",
         "status": "open",
-        "deadline": "2029-06-30T00:00:00Z",
+        "deadline": "2030-03-31T00:00:00Z",
         "remediations": [
           {
             "uuid": "8e962e7c-c27c-5cf8-afd8-afc711fc4831",
@@ -327,6 +351,16 @@
                 "timing": {
                   "on-date": {
                     "date": "2029-06-12T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "ec03feb5-b4e8-5a40-ae06-24e48ac683fc",
+                "type": "milestone",
+                "title": "Fix the eleven findings still open, including the log shipper and the Confluence tabletop, re-run the model, and take any finding still open to the Risk Acceptance Process as its own entry",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-03-15T00:00:00Z"
                   }
                 }
               }
@@ -465,6 +499,92 @@
         "related-observations": [
           {
             "observation-uuid": "f902893d-6c65-505a-a60d-876b805db02f"
+          }
+        ]
+      },
+      {
+        "uuid": "6f55760b-a0b9-57af-bac4-346d65150ef9",
+        "title": "POAM-2029-001",
+        "description": "A Confluence finding lost its acceptance on 2029-06-30: the shared home's NFS share admits any host that reaches its private endpoint",
+        "statement": "Affects IA-3, AC-3. Severity Low on the VPMP's scale. Owner: Platform Team.",
+        "status": "open",
+        "deadline": "2030-05-31T00:00:00Z",
+        "remediations": [
+          {
+            "uuid": "e560cec2-392f-5298-a309-61482a04f3c2",
+            "lifecycle": "planned",
+            "title": "POAM-2029-001 remediation",
+            "description": "The Platform Team, to assess and move the shared home to a file service that authenticates each client, with the PMO ISSE for the design change",
+            "tasks": [
+              {
+                "uuid": "17d6dd62-b940-5b60-acdf-d76efc41fd67",
+                "type": "milestone",
+                "title": "Assess a shared home service that authenticates each client, and send the options to the government AO with the extension request",
+                "timing": {
+                  "on-date": {
+                    "date": "2029-09-28T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "09a04210-db74-5db0-aeca-e9c93ec2ee7a",
+                "type": "milestone",
+                "title": "Move the shared home to the chosen service, unless the government AO first extends the acceptance",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-04-30T00:00:00Z"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "76c5dc12-d579-5e8b-ad7e-529d103f0c2b"
+          }
+        ]
+      },
+      {
+        "uuid": "cbdfe4f6-76f3-5788-9a36-3ae8ef4c9c14",
+        "title": "POAM-2029-002",
+        "description": "A Confluence finding lost its acceptance on 2029-06-30: the session cookie is not bound to the device that signed in",
+        "statement": "Affects SC-23. Severity Low on the VPMP's scale. Owner: Platform Team.",
+        "status": "open",
+        "deadline": "2030-05-31T00:00:00Z",
+        "remediations": [
+          {
+            "uuid": "1de5cd05-96b3-57bc-ac63-4bbf43b5f646",
+            "lifecycle": "planned",
+            "title": "POAM-2029-002 remediation",
+            "description": "The Platform Team, to bind Confluence's session to the device or shorten it under the AMP, with the PMO ISSE for the design change",
+            "tasks": [
+              {
+                "uuid": "bfcbede0-7a7e-56e4-a22d-0a27c5c0a2d6",
+                "type": "milestone",
+                "title": "Assess a Confluence session the token binding can hold, and send the options to the government AO with the extension request",
+                "timing": {
+                  "on-date": {
+                    "date": "2029-09-28T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "680a22ac-5632-5366-b812-e28da0e82c79",
+                "type": "milestone",
+                "title": "Bind the session or shorten it under the AMP, unless the government AO first extends the acceptance",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-04-30T00:00:00Z"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "d7496ded-44ea-5fa8-8c4a-81ef98c2d31d"
           }
         ]
       }
@@ -660,6 +780,58 @@
         "related-risks": [
           {
             "risk-uuid": "4e50e37e-79bf-5351-b792-85756439f0e4"
+          }
+        ]
+      },
+      {
+        "uuid": "6a686b8e-d01e-5451-a382-00cb6e2ad68b",
+        "title": "POAM-2029-001",
+        "description": "A Confluence finding lost its acceptance on 2029-06-30: the shared home's NFS share admits any host that reaches its private endpoint",
+        "props": [
+          {
+            "name": "POAM-ID",
+            "value": "POAM-2029-001"
+          },
+          {
+            "name": "risk-register-entry",
+            "ns": "https://github.com/jessestarkey/Kestrel/ns/risk-register",
+            "value": "RISK-2028-005"
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "76c5dc12-d579-5e8b-ad7e-529d103f0c2b"
+          }
+        ],
+        "related-risks": [
+          {
+            "risk-uuid": "6f55760b-a0b9-57af-bac4-346d65150ef9"
+          }
+        ]
+      },
+      {
+        "uuid": "d72023d9-1fe2-5980-8568-a1d323a16447",
+        "title": "POAM-2029-002",
+        "description": "A Confluence finding lost its acceptance on 2029-06-30: the session cookie is not bound to the device that signed in",
+        "props": [
+          {
+            "name": "POAM-ID",
+            "value": "POAM-2029-002"
+          },
+          {
+            "name": "risk-register-entry",
+            "ns": "https://github.com/jessestarkey/Kestrel/ns/risk-register",
+            "value": "RISK-2028-006"
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "d7496ded-44ea-5fa8-8c4a-81ef98c2d31d"
+          }
+        ],
+        "related-risks": [
+          {
+            "risk-uuid": "cbdfe4f6-76f3-5788-9a36-3ae8ef4c9c14"
           }
         ]
       }

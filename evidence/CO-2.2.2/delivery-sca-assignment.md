@@ -12,7 +12,7 @@
 
 ## What Was Delivered
 
-The SCA accepted the assessment of every control KESTREL implements, to be delivered by 2029-05-31 ahead of the ATO decision. It named its team lead and confirmed that the team reports to the government AO, with no line to the program manager. It will co-author the Security Assessment Plan with the ISSM in January 2029.
+The SCA accepted the assessment of every control KESTREL implements, to be delivered by 2029-05-31 ahead of the ATO decision. It named its team lead and confirmed that the team reports to the government AO, with no line to the program manager. It carries out SAP-2029-01, the plan it wrote alone and the AO approved on 2028-12-18, with the ISSM arranging access and evidence.
 
 The SCA and the ISSM agreed how access and evidence reach the team. The team reads the evidence repository, and the ISSM arranges interviews and test windows through the Security Team. The fleet is reached only through the spares and the simulator.
 

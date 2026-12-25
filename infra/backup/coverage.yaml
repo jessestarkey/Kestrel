@@ -42,7 +42,10 @@ review:
   # Version 2.1 put the ground segment's configuration in place under the OT/legacy
   # workstream (RC-1.4). A revision is not a review, so the review date stands.
   revised: 2029-04-04
-  next_due: 2029-09-30
+  # The 2029 review, on 2029-09-18, found that no trigger had fired since version 2.1,
+  # so the version and the fingerprint stand. reviewed keeps the first review's date.
+  last_review: 2029-09-18
+  next_due: 2030-09-30
   triggers:
     - A system is added to or retired from the baseline
     - A system's recovery tier changes
@@ -87,7 +90,10 @@ strategy_gaps:
     # contract engineers spent February on the Arizona failover.
     # Moved from 2029-06-15 on 2029-06-05 at the May gap review (RC-1.7.2), since the
     # contract engineers' production changes waited on the backup bindings.
-    due: 2029-07-31
+    # Moved from 2029-07-31 on 2029-08-07 at the July gap review (RC-1.7.2). The
+    # configuration backup is a task in the veeam_jobs role, so it joins the role
+    # change that adds the Linux job path for BCG-001 and BCG-002.
+    due: 2030-02-28
   - id: SG-002
     asset: StorageGRID grid configuration and recovery package
     segment: dc-mt1-data-lake, dc-mt2-data-lake, dc-shared-reports
@@ -102,7 +108,10 @@ strategy_gaps:
     # contract engineers spent February on the Arizona failover.
     # Moved from 2029-06-15 on 2029-06-05 at the May gap review (RC-1.7.2), since the
     # contract engineers' production changes waited on the backup bindings.
-    due: 2029-07-31
+    # Moved from 2029-07-31 on 2029-08-07 at the July gap review (RC-1.7.2). The export
+    # uses the same scheduled job pattern as RG-001's database dumps, so it is built
+    # after them, by the same engineers.
+    due: 2030-03-31
   - id: SG-003
     asset: Entra ID directory objects
     segment: tenant
@@ -117,7 +126,10 @@ strategy_gaps:
     # contract engineers spent February on the Arizona failover.
     # Moved from 2029-06-15 on 2029-06-05 at the May gap review (RC-1.7.2), since the
     # contract engineers' production changes waited on the backup bindings.
-    due: 2029-07-31
+    # Moved from 2029-07-31 on 2029-08-07 at the July gap review (RC-1.7.2). The ISSM
+    # submitted the acceptance request on 2029-08-06, and this is the date by which the
+    # Risk Acceptance Process decides it.
+    due: 2030-01-31
 
 systems:
   # Four-hour objective. Losing these stops identity, signing, or release, or the
@@ -530,6 +542,8 @@ rebuilt_from_code:
 # archive, not this baseline.
 logs:
   - azurerm_log_analytics_workspace
+  # Its records sit in the security workspace and reach Splunk, as the workspace's do.
+  - azurerm_application_insights
   - azurerm_log_analytics_data_export_rule
   - azurerm_monitor_diagnostic_setting
   - azurerm_monitor_aad_diagnostic_setting

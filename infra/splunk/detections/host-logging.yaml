@@ -35,10 +35,11 @@ detections:
       search: index=os sourcetype="kestrel:mdatp:health" host="$host$" earliest=-7d
 
   - name: Host audit log cleared
-    description: A Windows host's Security log was cleared, or its audit policy changed, or a RHEL host's forwarder settings were written. Each removes evidence or narrows collection. RHEL audit rules are immutable once loaded, so changing them takes a reboot the patch cycle records. The analyst confirms an approved change record or opens an incident under the IRP. DE-2.5.2 and DE-2.5.3.
+    description: A Windows host's Security log was cleared or its audit policy changed. On RHEL, the forwarder settings were written, or a program other than rsyslog or logrotate opened the secure or messages log for writing. Each removes evidence or narrows collection. RHEL audit rules are immutable once loaded, so changing them takes a reboot the patch cycle records. The analyst confirms an approved change record or opens an incident under the IRP. DE-2.5.2, DE-2.5.3, and DE-1.2.4.
     search: >-
       (index=wineventlog EventCode IN (1102, 4719))
       OR (index=os sourcetype=linux_audit key="kestrel_forwarder_config")
+      OR (index=os sourcetype=linux_audit key="kestrel_log_tamper" NOT exe IN ("/usr/sbin/rsyslogd", "/usr/sbin/logrotate"))
       | eval host=coalesce(Computer, host)
       | stats count min(_time) AS first max(_time) AS last values(EventCode) AS events values(key) AS audit_keys BY host
     severity: high

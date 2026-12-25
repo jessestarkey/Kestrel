@@ -1,0 +1,50 @@
+# The second team member access review instance, opened 2029-07-04 and closed 2029-07-17. ID-1.9.4 and
+# ID-1.9.5, under AMP Section 6.
+#
+# NOTIONAL: KESTREL is fictional, so every account, decision, and ticket below is invented.
+campaign: team-members
+instance: 2029-H2
+opened: 2029-07-04
+closed: 2029-07-17
+decisions:
+  - subject: ingrid.solberg@kestrel.mil
+    entitlement: data-scientist
+    reviewer: ruth.castellanos@kestrel.mil
+    decision: keep
+    justification: "ML Team lead, training and evaluating the mission models"
+  - subject: nadia.brennan@kestrel.mil
+    entitlement: data-engineer
+    reviewer: ruth.castellanos@kestrel.mil
+    decision: keep
+    justification: "Data Team lead, building the mission data pipelines"
+  - subject: tomas.herrera@kestrel.mil
+    entitlement: security-analyst
+    reviewer: marcus.oyelaran@kestrel.mil
+    decision: keep
+    justification: "ISSO working the Security Team queue"
+  - subject: kendra.voss@kestrel.mil
+    entitlement: security-analyst
+    reviewer: marcus.oyelaran@kestrel.mil
+    decision: keep
+    justification: "ISSO working the Security Team queue"
+  - subject: jordan.ellery@kestrel.mil
+    entitlement: program-office
+    reviewer: dana.whitfield@kestrel.mil
+    decision: keep
+    justification: "PMO ISSE, maintaining the program security documents"
+  - subject: mei.hartigan@kestrel.mil
+    entitlement: program-office
+    reviewer: dana.whitfield@kestrel.mil
+    decision: keep
+    justification: "Privacy officer, maintaining the privacy records"
+  - subject: imagery.analyst04@kestrel.mil
+    entitlement: imagery-analyst
+    reviewer: ruth.castellanos@kestrel.mil
+    decision: revoke
+    justification: ""
+removals:
+  - subject: imagery.analyst04@kestrel.mil
+    entitlement: imagery-analyst
+    ticket: KSD-4702
+    applied: 2029-07-20
+    verified: true

@@ -48,6 +48,9 @@ def score(record, model):
             raise ValueError(f'unknown AI incident type {ai!r}')
         floors['ai_type'] = min([t['severity']] + [v for k, v in (t.get('raised_if') or {}).items() if record.get(k)])
     confidence = record.get('confidence', 'unconfirmed')
+    # DE-1.5.3. A deception trigger has no benign explanation, so it is never discounted.
+    if event in (model.get('confirmed_events') or []):
+        confidence = 'confirmed'
     if confidence not in model['confidence']:
         raise ValueError(f'unknown confidence {confidence!r}')
     computed = min(floors.values())

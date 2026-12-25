@@ -1,0 +1,254 @@
+# KESTREL's threat hunting program. DE-1.4.1 to DE-1.4.3 and DI-5.4.3, under CMP Section 11.
+#
+# The register holds three things. First, the hypothesis backlog (DE-1.4.1): each
+# hypothesis states what an adversary would have had to do in KESTREL's architecture, the
+# telemetry that would confirm or refute it, and the score that ranks it. Second, the hunt
+# records (DE-1.4.2 and, for the endpoint layer, DI-5.4.3): each names the queries run, the
+# sources searched, the window, and the result, whether or not the hunt found anything.
+# Third, each hunt's conversion (DE-1.4.3): a durable signal becomes a detection rule
+# through the detection pipeline, and anything else is recorded as not automatable with
+# its reason, so the backlog does not re-hunt the same ground.
+#
+# check_hunts.py holds this file to the coverage statement, the threat landscape register,
+# the Splunk sources and detections, and the advanced hunting tables Defender XDR offers.
+#
+# NOTIONAL: KESTREL is fictional. The hunts below are internal KESTREL work, and their
+# results are invented. No hunt found an incident.
+
+program:
+  owner: Security Team
+  # The CSSP supplies the threat intelligence behind hypotheses and joins endpoint hunts
+  # under its service agreement, reading Defender XDR through its host pool.
+  with: [CSSP]
+  cadence: monthly
+  # Each monthly cycle hunts at least the highest-ranked open hypothesis whose telemetry
+  # KESTREL collects. A hypothesis hunted ahead of a higher-ranked one says why.
+  per_cycle: 1
+  # The ISSM reviews every hunt's closure, and the Security Team lead approves each
+  # conversion's merge request as the detection code owner.
+  closure_review: ISSM
+  next_due: 2030-01-31
+  # Where hunts run. The enterprise layer is Splunk Enterprise Security over every source
+  # in infra/splunk/sources.yaml. The endpoint layer is Defender XDR advanced hunting,
+  # which keeps 30 days of raw endpoint data, so an endpoint hunt's window is at most 30
+  # days (Microsoft Learn, advanced hunting overview).
+  layers:
+    enterprise: { tool: Splunk Enterprise Security, queries: infra/detection/hunts, max_window_days: 365 }
+    endpoint: { tool: Defender XDR advanced hunting, queries: infra/endpoint/queries, max_window_days: 30 }
+  # Ground segment hunts read only the passive sources, so a hunt never queries or
+  # touches fleet equipment.
+  passive_only:
+    ground-segment: [ground-segment, ground-segment-hosts, station-link-health, ground-segment-firewalls]
+  # A confirmed finding is never closed here. It is handed to the IRP as an incident, and
+  # an endpoint finding also goes to Endpoint Response for containment.
+  handoff:
+    enterprise: [Incident Response Plan]
+    endpoint: [Endpoint Response, Incident Response Plan]
+
+# The scoring that ranks the backlog. consequence is the effect on KESTREL if the technique
+# succeeded, on the Risk Management Program Charter's 1 to 5 impact scale. miss is the
+# confidence that today's detections would miss it, which starts from the coverage
+# statement: an uncovered or unlisted technique scores 4 or 5, a partial one 3 or 4, and a
+# covered one 1 or 2. priority is their product.
+scoring:
+  consequence: [1, 5]
+  miss_from_coverage: { uncovered: [4, 5], not-listed: [4, 5], partial: [3, 4], covered: [1, 2] }
+
+# DE-1.4.1. The backlog, highest priority first. drawn_from names a threat landscape entry
+# (TA-), a coverage gap (GAP-), or a threat model. telemetry names the Splunk sources and
+# advanced hunting tables that would show the activity, and refuted_by what their silence
+# shows.
+hypotheses:
+  - id: HYP-002
+    statement: An adversary with code running in a cluster pod would read a node's managed identity token from the instance metadata endpoint
+    area: cloud
+    layer: enterprise
+    techniques: [T1552.005]
+    drawn_from: [GAP-01]
+    telemetry: { sources: [vnet-flows, clusters] }
+    refuted_by: No pod connection to 169.254.169.254 appears in the flow records or the cluster audit log in 30 days
+    consequence: 4
+    miss: 5
+    priority: 20
+    status: hunted
+  - id: HYP-003
+    statement: An adversary pivoting from the IT/OT DMZ would open a session to a ground control station on a conduit outside the site's learned baseline
+    area: ground-segment
+    layer: enterprise
+    techniques: [T0886]
+    drawn_from: [TA-02]
+    telemetry: { sources: [ground-segment, ground-segment-firewalls] }
+    refuted_by: Every station session in 30 days matches a learned Guardian link and a permitted conduit rule
+    consequence: 5
+    miss: 4
+    priority: 20
+    status: open
+    # The ground segment sources wait on the fleet's integration, so the hunt waits too.
+    waits: The ground-segment and ground-segment-firewalls sources, which wait on the fleet's integration
+  - id: HYP-001
+    statement: An adversary steering the mission-planning agent through planted report text would cause dispatched tool calls whose parameters name object identifiers that no earlier tool result in the session returned
+    area: cloud
+    layer: enterprise
+    techniques: [AML.T0051.001]
+    drawn_from: [TA-05]
+    telemetry: { sources: [applications] }
+    refuted_by: Every identifier a dispatched tool call named in 30 days appeared in an earlier tool result of its session or in the operator's own request
+    consequence: 4
+    miss: 4
+    priority: 16
+    status: hunted
+  - id: HYP-004
+    statement: An adversary holding a performer engineer's session would keep access through a user-consented application or an added application credential that survives a password reset
+    area: identity
+    layer: enterprise
+    techniques: [T1550.001]
+    drawn_from: [TA-01]
+    telemetry: { sources: [azure-control-plane, identity-risk] }
+    refuted_by: Every consent and application credential added in 90 days traces to a merged change in the Entra root or an administrator's approved consent request
+    consequence: 4
+    miss: 4
+    priority: 16
+    status: hunted
+  - id: HYP-005
+    statement: An adversary on a Windows server or privileged access workstation would stage design data for exfiltration in a password-protected archive written to a temporary or user directory
+    area: data-center
+    layer: endpoint
+    techniques: [T1005, T1083]
+    drawn_from: [TA-01, TA-06]
+    telemetry: { xdr_tables: [DeviceProcessEvents, DeviceFileEvents] }
+    refuted_by: No archive tool ran with a password switch on a server or workstation in 30 days, and no archive was written outside the backup path
+    consequence: 4
+    miss: 4
+    priority: 16
+    status: hunted
+  - id: HYP-006
+    statement: An adversary who stole a directory account would request service tickets for service accounts with RC4 encryption, to crack them offline
+    area: identity
+    layer: enterprise
+    techniques: [T1558.003]
+    drawn_from: [TA-01, TA-06]
+    telemetry: { sources: [directory] }
+    refuted_by: No service ticket in 90 days was issued with RC4, since every gMSA and service account takes AES-256 only
+    consequence: 4
+    miss: 4
+    priority: 16
+    status: hunted
+  - id: HYP-007
+    statement: An adversary persisting on a Windows server would add a Run or RunOnce registry value from a process other than the configuration management agent or a signed installer
+    area: data-center
+    layer: endpoint
+    techniques: [T1547.001]
+    drawn_from: [TA-06]
+    telemetry: { xdr_tables: [DeviceRegistryEvents] }
+    refuted_by: Every Run and RunOnce value written in 30 days was written by the configuration management agent, Windows Update, or a signed installer under a change record
+    consequence: 3
+    miss: 4
+    priority: 12
+    status: hunted
+  - id: HYP-008
+    statement: An adversary collecting design data would read large volumes from a data lake zone through an identity that has read the zone before, staying under the bulk read threshold each day
+    area: cloud
+    layer: enterprise
+    techniques: [T1530, T1213]
+    drawn_from: [TA-01]
+    telemetry: { sources: [cloud-data-services, object-store] }
+    refuted_by: No identity's reads of one zone over 30 days exceed three times its own 90-day daily median
+    consequence: 4
+    miss: 2
+    priority: 8
+    status: open
+
+# DE-1.4.2 and DI-5.4.3. One record per hunt. performed is the date the hunt finished.
+# searched lists the sources and tables the queries read, and not_searched any telemetry
+# the hypothesis names that the hunt could not read, with the reason. result is none,
+# finding (a confirmed adversary action, handed to the IRP as an incident), signal (no
+# adversary, but a durable and repeatable pattern a rule can raise), or blind-spot (the
+# telemetry cannot show the activity).
+hunts:
+  - id: HUNT-001
+    hypothesis: HYP-001
+    layer: enterprise
+    performed: 2029-12-03
+    by: Security Team, with the ML Team
+    window_days: 30
+    queries: [infra/detection/hunts/HUNT-001-agent-argument-provenance.spl]
+    searched: { sources: [applications] }
+    result: none
+    summary: Every identifier a dispatched call named traced to an earlier tool result or the operator's request. The only untraced identifiers were in calls the gateway had already escalated to the operator, who declined them.
+    conversion: { kind: none }
+    status: closed
+    closed: 2029-12-07
+  - id: HUNT-002
+    hypothesis: HYP-002
+    layer: enterprise
+    performed: 2029-12-06
+    by: Security Team, with the Platform Team
+    window_days: 30
+    queries: [infra/detection/hunts/HUNT-002-instance-metadata.spl]
+    searched: { sources: [vnet-flows, clusters] }
+    result: blind-spot
+    summary: Neither source can show the activity. A pod reaching the metadata endpoint never leaves its node, so traffic analytics records nothing, and the cluster audit log records API server calls only.
+    conversion:
+      kind: not-automatable
+      why: No source KESTREL collects today records the connection. GAP-01 adds the clusters' network policy logs and a rule over them, so this hunt hands the blind spot to that gap rather than writing a rule over records that do not exist.
+      held_by: GAP-01
+    status: closed
+    closed: 2029-12-10
+  - id: HUNT-003
+    hypothesis: HYP-004
+    layer: enterprise
+    performed: 2029-12-11
+    by: Security Team, with the Tier 0 administrators
+    window_days: 90
+    queries: [infra/detection/hunts/HUNT-003-consent-and-app-credentials.spl]
+    searched: { sources: [azure-control-plane, identity-risk] }
+    result: none
+    summary: Each of the consents and credentials added in the window traced to a merged Entra root change or an approved consent request, and no consenting user carried a risk detection.
+    conversion: { kind: none }
+    status: closed
+    closed: 2029-12-14
+  - id: HUNT-004
+    hypothesis: HYP-005
+    layer: endpoint
+    performed: 2029-12-14
+    by: Security Team, with the CSSP
+    window_days: 30
+    queries: [infra/endpoint/queries/hunt-004-archive-staging.kql]
+    searched: { xdr_tables: [DeviceProcessEvents, DeviceFileEvents] }
+    result: signal
+    summary: No archive tool ran with a password switch on any server or workstation. Archives were written only by the Veeam backup services. Because a password-protected archive has no routine use on these hosts, the pattern is a durable signal.
+    conversion:
+      kind: rule
+      rule: Password-protected archive created on a Windows server or workstation
+    status: closed
+    closed: 2029-12-18
+  - id: HUNT-005
+    hypothesis: HYP-006
+    layer: enterprise
+    performed: 2029-12-19
+    by: Security Team, with the Tier 0 administrators
+    window_days: 90
+    queries: [infra/detection/hunts/HUNT-005-rc4-service-tickets.spl]
+    searched: { sources: [directory] }
+    result: signal
+    summary: No domain controller issued a service ticket with RC4 in the window, at either site. Since the directory refuses RC4 for every service account, any RC4 ticket is a durable signal of a forced downgrade or a misconfigured account.
+    conversion:
+      kind: rule
+      rule: Kerberos service ticket issued with RC4 encryption
+    status: closed
+    closed: 2029-12-21
+  - id: HUNT-006
+    hypothesis: HYP-007
+    layer: endpoint
+    performed: 2029-12-31
+    by: Security Team, with the CSSP
+    window_days: 30
+    queries: [infra/endpoint/queries/hunt-006-run-key-persistence.kql]
+    searched: { xdr_tables: [DeviceRegistryEvents] }
+    result: none
+    summary: Every Run and RunOnce value written in the window came from the configuration management agent, Windows Update, or a signed installer under a change record.
+    conversion:
+      kind: not-automatable
+      why: Software installs write Run values often enough that a rule over every write would flood its queue, and an allow-list of installers would need weekly upkeep. The hypothesis is not re-hunted unless the threat landscape register reports a new Run key technique.
+    status: closed
+    closed: 2029-12-31

@@ -49,6 +49,10 @@
 # Names are invented. KESTREL is a notional system.
 
 acceptances:
+  # ACC-2028-001 and ACC-2028-002 ended on 2029-06-30 after one extension each. The ISSM
+  # asked the government AO for the second extension of each on 2029-06-25, since the
+  # process gives it only to the AO, and the AO has not decided either. Each expired on its
+  # date, and its finding is tracked as POAM-2029-001 or POAM-2029-002 until the AO decides.
   - id: ACC-2028-001
     request: RACC-1
     source:
@@ -74,7 +78,7 @@ acceptances:
     granted_by: PMO ISSE
     decided: 2028-03-27
     expires: 2029-02-28
-    status: granted
+    status: expired
     reviews:
       - { date: 2028-06-27, by: PMO ISSE, decision: continue, note: Re-scored at the same Low. Azure Files NFS still supports no client or user authentication, so nothing retires it }
       - { date: 2028-09-26, by: PMO ISSE, decision: continue, note: Re-scored at the same Low. Azure Files NFS still supports no client or user authentication }
@@ -84,7 +88,7 @@ acceptances:
       - { date: 2029-06-12, by: PMO ISSE, decision: continue, note: "Re-scored at the same Low at the 2029-Q2 re-review. Azure Files NFS still supports no client or user authentication, and the four compensating measures still hold. The acceptance ends on 2029-06-30, and a second extension is the AO's, so the ISSM takes the request to the government AO before then" }
     extensions:
       - { date: 2029-02-26, by: PMO ISSE, expires: 2029-06-30, reason: "Azure Files NFS still offers no client authentication, so the acceptance runs to the ATO decision. A second extension would go to the AO, as the process requires" }
-    reopened: null
+    reopened: POAM-2029-001
 
   - id: ACC-2028-002
     request: RACC-2
@@ -109,7 +113,7 @@ acceptances:
     granted_by: PMO ISSE
     decided: 2028-03-27
     expires: 2028-12-31
-    status: granted
+    status: expired
     reviews:
       - { date: 2028-06-27, by: PMO ISSE, decision: continue, note: Re-scored 2 x 3 Low against the bands in force. The session limits and the CAC at every sign-in still hold, and ID-2.6.6 is still scheduled for Phase 2 }
       - { date: 2028-09-26, by: PMO ISSE, decision: continue, note: Re-scored 2 x 3 Low. The session limits and the CAC at every sign-in still hold, and ID-2.6.6 remains in Phase 2 ahead of the 2028-12-31 expiry }
@@ -118,7 +122,7 @@ acceptances:
       - { date: 2029-06-12, by: PMO ISSE, decision: continue, note: "Re-scored 2 x 3 Low at the 2029-Q2 re-review. No Confluence release binds its session to the device, and both measures still hold. The acceptance ends on 2029-06-30, and a second extension is the AO's, so the ISSM takes the request to the government AO before then" }
     extensions:
       - { date: 2028-12-22, by: PMO ISSE, expires: 2029-06-30, reason: "No planned change binds Confluence's session, so the acceptance runs to the ATO decision. A second extension would go to the AO, as the process requires" }
-    reopened: null
+    reopened: POAM-2029-002
 
   - id: ACC-2028-003
     request: RACC-3
@@ -249,7 +253,10 @@ acceptances:
     status: granted
     reviews:
       - { date: 2029-06-12, by: PMO ISSE, decision: continue, note: "Re-scored 2 x 3 Low at the 2029-Q2 re-review. The provider still attests nothing about either corpus, and the three compensating measures still hold" }
-    extensions: []
+      - { date: 2029-09-19, by: PMO ISSE, decision: extend, note: "Re-scored 2 x 3 Low at the 2029-Q3 re-review, eleven days before expiry. The provider still attests nothing about either corpus, and no other model in the IL5 region has an attested corpus, so the ML Team lead asked for an extension on the same three measures" }
+      - { date: 2029-12-19, by: PMO ISSE, decision: continue, note: "Re-scored 2 x 3 Low at the 2029-Q4 re-review. The provider still attests nothing, and the three compensating measures still hold. A second extension would go to the AO, so the ML Team lead brings the provider's answer to the 2030-Q1 re-review" }
+    extensions:
+      - { date: 2029-09-19, by: PMO ISSE, expires: 2030-03-31, reason: "The provider has given no date for a corpus attestation, and no attested model can replace it in the region. A second extension would go to the AO, as the process requires" }
     reopened: null
 
   # ID-3.3.9. The two agents whose scopes hold untrusted input, sensitive data, and
@@ -337,6 +344,40 @@ acceptances:
       - Confluence is reached only through the DMZ gateway and Entra ID with a CAC, under ACC-2028-002's session limits
     ends_when: Each finding is split into its own entry, which the PMO ISSE then decides, or it is fixed first.
     requested: 2029-06-08
+    granted_by: PMO ISSE
+    # Refused as one request on 2029-06-26, since each finding must cite its own tracking
+    # entry. The Platform Team lead chose to fix the findings under POAM-2028-005's third
+    # milestone instead of filing eleven requests.
+    decided: 2029-06-26
+    expires: null
+    status: refused
+    reviews: []
+    extensions: []
+    reopened: null
+
+  # Backup coverage strategy gap SG-003. The ISSM filed the request on 2029-08-06, after
+  # the July gap review, and the coverage baseline moved the gap's due date to 2030-01-31
+  # for the decision.
+  - id: ACC-2029-004
+    request: RACC-10
+    source:
+      kind: Other
+      ref: Backup coverage strategy gap SG-003, Entra ID directory objects
+      finding: SG-003
+      file: infra/backup/coverage.yaml
+    risk: Deleted or corrupted Entra ID user objects and their authentication methods cannot be restored after the 30-day deleted-items window, so affected users wait to be re-created from the personnel feeds and re-enroll.
+    owner: Security Team
+    blocks: Platform Team
+    ccsd_rows: [11]
+    likelihood: 2
+    impact: 3
+    rating: Low
+    scored_by: Marcus Oyelaran
+    compensating:
+      - Conditional access, groups, and roles are code in infra/identity/entra and are re-applied from the repository
+      - The personnel feeds re-create every user, and the 30-day deleted-items window restores any object deleted by mistake within it
+    ends_when: Microsoft offers a supported backup of directory objects that a workstream can enroll.
+    requested: 2029-08-06
     granted_by: PMO ISSE
     decided: null
     expires: null

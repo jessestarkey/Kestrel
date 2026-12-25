@@ -11,9 +11,9 @@ This page sets out how KESTREL submits its ATO package and tracks the government
 | Decision sought | Authorization to operate |
 | Authorizing official | The government AO |
 | ATO assessment | 2029-01-02 to 2029-05-31, by the SCA |
-| Planned submission | 2029-06-16, through eMASS, by Marcus Oyelaran, ISSM |
-| Decision expected | 2029-06-30, when the interim authorization to test ends |
-| Status | The package is planned. Nothing is packaged or submitted until the assessment ends |
+| Planned submission | 2029-06-16, through eMASS, by Marcus Oyelaran, ISSM. The date passed without a submission, since the SCA has not delivered the SAR or the RAR |
+| Decision expected | Not set. The ISSM sets new dates once the SAR and the RAR arrive, and has asked the government AO to extend the interim authorization to test |
+| Status | The package is planned. Nothing is packaged or submitted until the SCA delivers its reports |
 
 ---
 
@@ -28,7 +28,7 @@ This page sets out how KESTREL submits its ATO package and tracks the government
 **Nothing superseded.** Before submission, the ISSM records each artifact as packaged, with the SHA-256 digest of each source file at that moment. The check then fails any artifact whose source changed afterwards, since the package would carry a superseded version. The ISSM either repackages the artifact or records why the change does not bear on the decision. The submission waits until every artifact is packaged and the PMO ISSE has signed the Package Accuracy Attestation.
 
 <!-- package:start -->
-**Submission:** through eMASS by Marcus Oyelaran, ISSM, planned for 2029-06-16, for the decision on 2029-06-30. Status: planned.
+**Submission:** through eMASS by Marcus Oyelaran, ISSM, planned for 2029-06-16, for the decision on 2029-06-30. Status: planned. The planned date passed without a submission, recorded on 2029-06-17: the SCA has not delivered the Security Assessment Report or the Risk Assessment Report. The ISSM sets a new date once RK-1.6 and RK-1.7 deliver, and request IATT-2028-EXT asks the government AO to extend the interim authorization to test meanwhile.
 
 | Artifact | Answers | Produced by | Ready by | Packaged |
 |---|---|---|---|---|
@@ -85,5 +85,6 @@ This page sets out how KESTREL submits its ATO package and tracks the government
 | Decision | Type | Status | Submitted | Determined or expected | Ends | RFIs, open of total |
 |---|---|---|---|---|---|---|
 | IATT-2028 | Interim authorization to test | Determined | 2028-02-03 | 2028-02-04 | 2029-06-30 | 0 of 0 |
+| IATT-2028-EXT | Extension of the interim authorization to test | Under review | 2029-06-18 | Not set | Set by the decision | 0 of 0 |
 | ATO-2029 | Authorization to operate | Not submitted | Not yet | 2029-06-30 | Set by the decision | 0 of 0 |
 <!-- adjudication:end -->

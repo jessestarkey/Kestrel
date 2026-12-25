@@ -11,8 +11,8 @@
 #
 # The interim authorization to test is already determined. Its terms live in iatt.yaml,
 # so this log points there rather than copying them, and check_adjudication.py holds the
-# two in step. The ATO package is not yet submitted, since the ATO assessment runs until
-# 2029-05-31. Its entry carries the decision date the package plan serves.
+# two in step. The ATO package is not yet submitted, since the SCA's assessment reports are
+# late. Its entry carries the decision date the package plan first served.
 #
 # An RFI looks like this:
 #   - id: RFI-2029-001
@@ -41,6 +41,18 @@ decisions:
     # Control Assessment Scheduling's leveraged list.
     inherited_accepted: []
     residual_risk: []
+    rfis: []
+  # The ISSM's request to extend the interim authorization to test, sent once the ATO
+  # submission slipped. It asks that the scope and conditions carry forward unchanged until
+  # the ATO decision. The government AO has it under review, and no decision is recorded.
+  - id: IATT-2028-EXT
+    type: Extension of the interim authorization to test
+    record: tools/authorization/iatt.yaml
+    status: under review
+    submitted: 2029-06-18
+    requested_by: Marcus Oyelaran, ISSM
+    requested_end: 2030-06-30
+    reason: The ATO submission planned for 2029-06-16 slipped, because the SCA has not delivered the SAR or the RAR
     rfis: []
   - id: ATO-2029
     type: Authorization to operate

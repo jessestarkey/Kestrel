@@ -22,7 +22,8 @@ The rules:
   (6) CUI on external systems. Every contract with CUI kind has at least one CUI holder.
       Each holder was assessed against the revision the library names, within three years,
       holds a current CMMC Level 2 certificate affirmed within the year, and was verified
-      before any CUI was shared.
+      before any CUI was shared. A holder that recertified held its first certificate,
+      first_certified, before the first share.
 
 Run from the repository root: python tools/contracts/check.py [contracts.yaml] [clauses.yaml]
 """
@@ -196,7 +197,7 @@ for h in rec.get('cui_holders', []):
         errors.append(f'{who}: needs a CMMC affirmation within the year')
     if not h.get('verified') or not h.get('shared') or day(h['verified']) > day(h['shared']):
         errors.append(f'{who}: must be verified before any CUI is shared')
-    elif cm.get('certified') and day(cm['certified']) > day(h['shared']):
+    elif (cm.get('first_certified') or cm.get('certified')) and day(cm.get('first_certified') or cm['certified']) > day(h['shared']):
         errors.append(f'{who}: CUI was shared before its CMMC certificate')
     for k in ('verified', 'shared'):
         if h.get(k) and day(h[k]) > clock:

@@ -3,12 +3,16 @@
 Each case writes an edited copy of mapping.yaml beside it and expects the check to fail.
 Run from the repository root: python infra/policy/asd-stig/test_check.py
 """
-import os, subprocess, sys, tempfile
+import os, re, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ORIG = open(os.path.join(HERE, 'mapping.yaml'), encoding='utf-8').read()
 SQLI = '  APSC-DV-002540: { status: met, by: [APR-011, CS-R02], check: automated, sources: { cwe: [89] } }\n'
 TRAINING = '  APSC-DV-003400: { status: met, by: [training], check: manual }\n'
+# The last deviation's decision, approval, and expiry, found at run time so the cases
+# survive the board's decision replacing a placeholder.
+LAST = re.search(r'    decision: \S+\n    approved: \S+\n    expires: \S+\n  # CAT II: The application must not be hosted', ORIG).group(0)
+HOSTED = '\n  # CAT II: The application must not be hosted'
 CASES = {
     'a rule DISA publishes left unmapped': (SQLI, ''),
     'a rule DISA never published': (SQLI, SQLI + '  APSC-DV-009990: { status: met, by: [APR-011], check: manual }\n'),
@@ -25,10 +29,9 @@ CASES = {
                                                 "    rationale: ''\n  # CAT I: Validity"),
     'a deviation with no compensating control': ("    compensating_control: 'The firewalls inspect IPv6 and every allow rule names an IPv4 address, so no IPv6 traffic reaches an application. A move to dual-stack goes through the CMP with its tests.'\n",
                                                  "    compensating_control: ''\n"),
-    'a deviation already expired': ('    expires: 2029-06-30\n  # CAT II: The application must not be hosted', '    expires: 2028-01-01\n  # CAT II: The application must not be hosted'),
-    'a deviation running more than a year': ('    expires: 2029-06-30\n  # CAT II: The application must not be hosted', '    expires: 2031-06-30\n  # CAT II: The application must not be hosted'),
-    'a deviation on a decision the board never made': ('    decision: CCB-2027-121\n    approved: 2028-07-18\n    expires: 2029-06-30\n  # CAT II: The application must not be hosted',
-                                                      '    decision: CCB-2027-999\n    approved: 2027-12-01\n    expires: 2028-11-30\n  # CAT II: The application must not be hosted'),
+    'a deviation already expired': (LAST, re.sub(r'expires: \S+', 'expires: 2028-01-01', LAST)),
+    'a deviation running more than a year': (LAST, re.sub(r'expires: \S+', 'expires: 2031-06-30', LAST)),
+    'a deviation on a decision the board never made': (LAST, '    decision: CCB-2027-999\n    approved: 2027-12-01\n    expires: 2028-11-30' + HOSTED),
     'an implementation whose file is gone': ('ref: infra/identity/training.yaml }', 'ref: infra/identity/training-old.yaml }'),
     'an implementation no rule names': (TRAINING, '  APSC-DV-003400: { status: met, by: [cmp], check: manual }\n'),
     'a CAT II that would not block': ('severity: { CAT I: Critical, CAT II: High, CAT III: Low }', 'severity: { CAT I: Critical, CAT II: Medium, CAT III: Low }'),

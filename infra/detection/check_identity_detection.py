@@ -1,4 +1,4 @@
-"""Check KESTREL's identity threat detection. DE-1.8.1 to DE-1.8.6.
+"""Check KESTREL's identity threat detection. DE-1.8.1 to DE-1.8.7.
 
 The rules:
   (1) Records. Every identity event class names configured sources in the source
@@ -17,6 +17,10 @@ The rules:
   (6) Cloud identities. Every watched item has a detection, and the pipeline identity those
       rules exempt is the landing zone runner's principal.
   (7) AMP Section 7 links this register.
+  (8) Posture score. The components cover the five measures the design names, each owned
+      by an Identity outcome in the SADD, with a weight, and a target apart from its worst
+      value. The weights sum to 100, the cadence is monthly, the report exists and appends
+      to the history it names, and the identity posture dashboard reads that history.
 
 Run from the repository root:
     python infra/detection/check_identity_detection.py [identity-events] [detections-dir]
@@ -141,8 +145,37 @@ s7 = amp[amp.find('## 7.'):amp.find('## 8.')]
 if 'infra/detection/identity-events.yaml' not in s7:
     errors.append('AMP Section 7 does not link the identity threat detection register')
 
+# (8)
+ps = R.get('posture_score') or {}
+comps = ps.get('components') or []
+ids = {c.get('id') for c in comps}
+for want in ('mfa-coverage', 'privileged-accounts', 'stale-and-orphaned-accounts', 'legacy-authentication', 'standing-entitlements'):
+    if want not in ids:
+        errors.append(f'posture score: no {want} component, which the design names')
+sadd = text('docs', '03-sadd', '02-identity.md')
+outcomes = set(re.findall(r'^### (ID-\d+\.\d+):', sadd, re.M))
+for c in comps:
+    if c.get('owner') not in outcomes:
+        errors.append(f"posture score: {c.get('id')} is owned by {c.get('owner')}, which is not an Identity outcome")
+    if not isinstance(c.get('weight'), (int, float)) or c['weight'] <= 0:
+        errors.append(f"posture score: {c.get('id')} has no weight")
+    if c.get('target') == c.get('worst'):
+        errors.append(f"posture score: {c.get('id')} scores nothing, since its target is its worst value")
+if sum(c.get('weight') or 0 for c in comps) != 100:
+    errors.append('posture score: the weights must sum to 100')
+if ps.get('cadence') != 'Periodic (Monthly)':
+    errors.append('posture score: the score is built monthly, Periodic (Monthly)')
+rep = {r['name']: r for p in glob.glob(os.path.join(ROOT, 'infra', 'splunk', 'reports', '*.yaml')) for r in yaml.safe_load(open(p, encoding='utf-8'))['reports']}.get(ps.get('report'))
+hist = ps.get('history') or ''
+if not rep:
+    errors.append(f"posture score: the report {ps.get('report')} does not exist")
+elif f'inputlookup append=true {hist}' not in rep['search'] or f'outputlookup {hist}' not in rep['search'] or ps.get('components_lookup', '') not in rep['search']:
+    errors.append('posture score: the report must score against the components lookup and append to the history')
+if hist not in text('infra', 'splunk', 'dashboards', 'identity-posture.yaml'):
+    errors.append('posture score: the identity posture dashboard does not read the history')
+
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
 print(f"{len(classes)} identity event classes watched, {len(R['paths'])} authentication paths, {len(R['risky_sign_ins'])} risky sign-in patterns, "
-      f"{len(R['compromise_signals'])} compromise signals, and {len(R['cloud_identity'])} cloud identity watches")
+      f"{len(R['compromise_signals'])} compromise signals, {len(R['cloud_identity'])} cloud identity watches, and a posture score of {len(comps)} components")

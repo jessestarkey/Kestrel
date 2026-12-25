@@ -1,0 +1,47 @@
+# Application performance telemetry read beside security events. DE-2.4.6, under ASP
+# Section 3 and infra/logging/coverage.yaml apm.
+#
+# Application Insights' summaries arrive in the app index from the apm_requests and
+# apm_dependencies queries, one row per service, operation, and result every five
+# minutes, with the trace IDs of up to 50 failed requests. A failing request whose trace
+# ID also carries a security event in the shared library's records is a failure under
+# attack, or a control that refused the request and broke the caller. Either way it is
+# the analyst's to decide, so the rule raises the pair rather than either half alone.
+detections:
+  - name: Service failures sharing trace IDs with security events
+    description: A service's failed requests in the last fifteen minutes share trace IDs with security events, such as authorization denials, input rejections, or policy refusals, in the shared library's records. A failure that starts where a control refused a call is either an attack the control stopped or a control that broke a legitimate caller, so the owning team and the Security Team read the traces together. DE-2.4.6.
+    search: >-
+      index=app sourcetype="mscs:kql" AppRoleName=* failed_traces=* earliest=-15m
+      | eval trace_id=lower('failed_traces{}')
+      | mvexpand trace_id
+      | stats sum(failures) AS failures values(Name) AS operations values(ResultCode) AS codes BY AppRoleName trace_id
+      | join type=inner trace_id
+          [ search index=app sourcetype="kestrel:app" class=security earliest=-30m
+          | stats values(action) AS security_actions values(user) AS users values(src) AS srcs BY trace_id ]
+      | stats dc(trace_id) AS traces sum(failures) AS failures values(operations) AS operations values(codes) AS codes values(security_actions) AS security_actions values(users) AS users values(srcs) AS srcs BY AppRoleName
+      | where traces >= 3
+      | eval pattern="failures under security events"
+    severity: medium
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -30m
+    suppress_fields: [AppRoleName]
+    drilldown:
+      name: The service's performance summaries and security events over the last day
+      search: (index=app sourcetype="mscs:kql" AppRoleName="$AppRoleName$") OR (index=app sourcetype="kestrel:app" class=security app="$AppRoleName$") earliest=-24h
+
+  - name: Service stopped sending performance telemetry
+    description: A service in the APM register sent request summaries in the previous day but none in the last hour. A service that falls silent has stopped, lost its publisher identity, or had its instrumentation removed, and any of the three hides its failures from the analyst, so the owning team confirms which. DE-2.4.6.
+    search: >-
+      index=app sourcetype="mscs:kql" AppRoleName=* earliest=-24h
+      | stats latest(_time) AS last BY AppRoleName
+      | where last < relative_time(now(), "-1h")
+      | eval silent_min=round((now() - last) / 60)
+    severity: low
+    security_domain: threat
+    schedule: "0 * * * *"
+    earliest: -24h
+    suppress_fields: [AppRoleName]
+    drilldown:
+      name: The service's performance summaries over the last day
+      search: index=app sourcetype="mscs:kql" AppRoleName="$AppRoleName$" earliest=-24h

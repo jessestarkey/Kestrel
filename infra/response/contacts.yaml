@@ -114,4 +114,42 @@ reviews:
         kestrel-security-team@kestrel.mil: Kendra Voss, 2029-06-15
       cssp-contact:
         kestrel-security-team@kestrel.mil: Kendra Voss, 2029-06-15
-next_due: 2029-09-14
+  # RS-1.4.2, the 2029-Q3 review (evidence/RS-1.4.2/2029-Q3.md). The Splunk advisory
+  # portal had dropped the role address in a portal migration, and the ISSM restored it
+  # the same day before the test message went out.
+  - date: 2029-09-12
+    by: Marcus Oyelaran
+    answered:
+      defender-subscriptions:
+        kestrel-security-team@kestrel.mil: Tomás Herrera, 2029-09-12
+        cssp-operations-center@cssp.kestrel.mil: The CSSP watch officer, 2029-09-12
+      entra-tenant:
+        kestrel-security-team@kestrel.mil: Tomás Herrera, 2029-09-12
+      azure-support:
+        kestrel-security-team@kestrel.mil: Tomás Herrera, 2029-09-12
+        cssp-operations-center@cssp.kestrel.mil: The CSSP watch officer, 2029-09-12
+      splunk-advisories:
+        kestrel-security-team@kestrel.mil: Tomás Herrera, 2029-09-12
+      palo-alto-advisories:
+        kestrel-security-team@kestrel.mil: Tomás Herrera, 2029-09-12
+      cssp-contact:
+        kestrel-security-team@kestrel.mil: Tomás Herrera, 2029-09-12
+  # RS-1.4.2, the 2029-Q4 review (evidence/RS-1.4.2/2029-Q4.md).
+  - date: 2029-12-10
+    by: Marcus Oyelaran
+    answered:
+      defender-subscriptions:
+        kestrel-security-team@kestrel.mil: Priya Raman, 2029-12-10
+        cssp-operations-center@cssp.kestrel.mil: The CSSP watch officer, 2029-12-10
+      entra-tenant:
+        kestrel-security-team@kestrel.mil: Priya Raman, 2029-12-10
+      azure-support:
+        kestrel-security-team@kestrel.mil: Priya Raman, 2029-12-10
+        cssp-operations-center@cssp.kestrel.mil: The CSSP watch officer, 2029-12-10
+      splunk-advisories:
+        kestrel-security-team@kestrel.mil: Priya Raman, 2029-12-10
+      palo-alto-advisories:
+        kestrel-security-team@kestrel.mil: Priya Raman, 2029-12-10
+      cssp-contact:
+        kestrel-security-team@kestrel.mil: Priya Raman, 2029-12-10
+next_due: 2030-03-12

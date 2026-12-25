@@ -49,6 +49,10 @@ before_analyst:
   notify:
     does: Page the on-call analyst through Jira Service Management and post the finding to the CSSP's operations center channel
     irp_row: Enrich an alert, open a ticket, or send a notification
+  # DE-3.1.6. The AI summary is enrichment: it adds a note and a tag, and changes nothing.
+  summarize:
+    does: Attach the alert triage assistant's cited summary of the finding to its container and triage request, and tag it ai-summarized or ai-unverified, under ai_triage below
+    irp_row: Enrich an alert, open a ticket, or send a notification
 
 # The actions that never run before an analyst reads the finding, and the outcome that
 # owns each. A playbook naming one of these fails the check.
@@ -64,11 +68,11 @@ playbooks:
   kestrel_triage_urgent:
     severities: [critical, high]
     soar_severity: high
-    actions: [enrich, tag, suppress, declare, ticket, notify]
+    actions: [enrich, tag, suppress, declare, ticket, notify, summarize]
   kestrel_triage_standard:
     severities: [medium]
     soar_severity: medium
-    actions: [enrich, tag, suppress, declare, ticket]
+    actions: [enrich, tag, suppress, declare, ticket, summarize]
   kestrel_triage_review:
     severities: [low, informational]
     soar_severity: low
@@ -81,6 +85,37 @@ human_only:
   reason: Fleet and ground segment systems are safety-critical, so every finding about them is worked by an analyst with Fleet Operations, under IRP Section 5's fleet table
   indexes: [ot]
   files: [ot-authentication.yaml, ot-conduits.yaml, ot-device-identity.yaml, ot-commands.yaml, datalink-links.yaml, ot-admission.yaml]
+
+# AI-powered analysis in the triage path. DE-3.1.6, under the AI/ML Governance Charter's
+# Section 7.
+#
+# The summarize action calls the alert triage service, which runs infra/splunk/triage.py
+# on the finding's container after its triage request is open, so the note lands on the
+# request the analyst works. The low and informational playbook takes no summary, since
+# those findings are reviewed in bulk and the model is priced per call. Human-only
+# findings never reach SOAR, so no fleet or ground segment finding is summarized.
+#
+# The assistant runs only once its scope in tools/ai/use-cases.yaml sets in_use and a
+# certified use-case record in tools/ai/certification.yaml names AIUC-006, which needs AI
+# Cyber T&E and Certification to Field first. Until then the step returns not-in-use and
+# the analyst triages from the finding under IRP Section 2. check_automation.py rule (7)
+# holds this block to the use case, the prompt, and the playbooks.
+ai_triage:
+  use_case: AIUC-006
+  prompt: PRM-001
+  prompt_file: alert-triage.md
+  service: infra/splunk/triage.py
+  after: ticket
+  # Below the chat API's max_output_tokens of 4096 in infra/network/ai-gateway.yaml. A
+  # summary of one finding needs a fraction of that, and the cap bounds each call's cost.
+  max_tokens: 1024
+  scope:
+    summarize: The finding's fields and the events SOAR attached to it, each cited as [evt:ID]
+    correlate: The other findings the triage playbooks joined to the same record, by incidents.grouping
+    recommend: One search the analyst could run next, marked as a suggested query
+  # What the service drops before the analyst reads the note, beyond the gateway's guards.
+  drops: [credential and key fields and values before sending, lines recommending a decision the analyst keeps, uncited claims marked unverified]
+  live_when: The AIUC-006 scope sets in_use and a certified use-case record names AIUC-006
 
 # Incident records. RS-2.1.1 to RS-2.1.3, and the grouping RS-2.2.1 sets, under IRP Section 2.
 #
@@ -96,6 +131,9 @@ incidents:
     - The finding names a technique in a CSSP advisory issued in the last 30 days
     - A Defender for Cloud finding selects a runbook under threat-protection.yaml
     - A network or OT anomaly meets an IRP Section 2 adjudication rule, which the adjudicator records on its triage request
+    # DE-1.5.3. A deception finding has no benign explanation, so it opens the record at
+    # once with confirmed confidence and the deception floor, and never waits on triage.
+    - The finding comes from a deception detection, in detections/deception.yaml
   # The fields every record carries from the moment it opens. discovered is the earliest
   # source finding's time, kept apart from opened, so time to detect and time to respond
   # are measured from the right moments.

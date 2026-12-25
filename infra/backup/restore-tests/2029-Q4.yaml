@@ -1,0 +1,52 @@
+# The 2029-Q4 restore test. RC-3.2.2, under the Contingency Plan's Section 5. Each restore
+# ran in the isolated recovery environment, and each is a measurement in
+# objective-validation.yaml.
+# The directory restore is the year's full restore of the identity provider.
+#
+# NOTIONAL: KESTREL is fictional, so the times below are invented.
+quarter: 2029-Q4
+restores:
+  - system: Identity provider and directory
+    procedure: "Restoring the directory forest"
+    procedure_author: Lena Marsh
+    performer: Owen Pritchard
+    environment: isolated
+    date: 2029-12-03
+    elapsed: 195
+    data_lost: 10
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2029-Q4-1
+  - system: Firewall rule base
+    procedure: "Restoring Panorama and the rule base"
+    procedure_author: Owen Pritchard
+    performer: Lena Marsh
+    environment: isolated
+    date: 2029-12-04
+    elapsed: 90
+    data_lost: 5
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2029-Q4-2
+  - system: Documentation platform
+    procedure: "Restoring Confluence's database and shared home"
+    procedure_author: Lena Marsh
+    performer: Owen Pritchard
+    environment: isolated
+    date: 2029-12-05
+    elapsed: 160
+    data_lost: 10
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2029-Q4-3
+  - system: Data center fabric controller
+    procedure: "Importing the fabric's configuration export"
+    procedure_author: Owen Pritchard
+    performer: Lena Marsh
+    environment: isolated
+    date: 2029-12-07
+    elapsed: 150
+    data_lost: 420
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2029-Q4-4

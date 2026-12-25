@@ -1,4 +1,4 @@
-# Detections for endpoint response. DI-5.5.3 to DI-5.5.5, under infra/endpoint/response.yaml
+# Detections for endpoint response. DI-5.5.3 to DI-5.5.6, under infra/endpoint/response.yaml
 # and IRP Section 5.
 #
 # The hourly endpoint response job on the key import host exports Defender for Endpoint's
@@ -14,6 +14,20 @@ detections:
     severity: critical
     security_domain: access
     schedule: "10 * * * *"
+    earliest: -2h
+    suppress_fields: [host]
+    drilldown:
+      name: The host's response actions over the last week
+      search: index=os sourcetype="kestrel:endpoint:response" kind=action host="$host$" earliest=-7d | dedup id
+
+  - name: Live response session with no incident record
+    description: A live response session opened through the Defender for Endpoint API named no incident record in its comment. Every session serves an incident under IRP Section 5, and the responder's PIM activation carries the same record as its ticket. The ISSO on duty asks the requestor for the record and checks the session's command log against it. DI-5.5.6.
+    search: >-
+      index=os sourcetype="kestrel:endpoint:response" kind=finding finding="live-response-uncited"
+      | stats min(_time) AS first max(_time) AS last values(requestor) AS requestors values(device_group) AS device_group BY host
+    severity: high
+    security_domain: access
+    schedule: "25 * * * *"
     earliest: -2h
     suppress_fields: [host]
     drilldown:

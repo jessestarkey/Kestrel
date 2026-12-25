@@ -32,9 +32,9 @@ def one(rel, edits):
 
 
 CASES = {
-    'a year with no AI tabletop': one('exercises.yaml', [('    packet: SP-AI-01\n', '    packet: SP-GS-01\n')]),
-    'a year without the PSO': one('exercises.yaml', [("Fleet Operations operations lead, The government AO's representative, PSO]", "Fleet Operations operations lead, The government AO's representative]")]),
-    'a tabletop without the CSSP': one('exercises.yaml', [('    roles: [Incident lead, On-call security analyst, CSSP operations center, Owning team lead, ML lead', '    roles: [Incident lead, On-call security analyst, Owning team lead, ML lead')]),
+    'a year with no AI tabletop': one('exercises.yaml', [('    packet: SP-AI-01\n    opens: 2029-06-01\n', '    packet: SP-GS-01\n    opens: 2029-06-01\n')]),
+    'a year without the PSO': one('exercises.yaml', [("Fleet Operations operations lead, The government AO's representative, PSO]\n    held: 2029-03-19", "Fleet Operations operations lead, The government AO's representative]\n    held: 2029-03-19")]),
+    'a tabletop without the CSSP': one('exercises.yaml', [('    roles: [Incident lead, On-call security analyst, CSSP operations center, Owning team lead, ML lead, Use case owner, Program counsel]\n    held: 2029-09-17', '    roles: [Incident lead, On-call security analyst, Owning team lead, ML lead, Use case owner, Program counsel]\n    held: 2029-09-17')]),
     'a cycle due before it opens': one('exercises.yaml', [('    opens: 2029-06-01\n', '    opens: 2029-10-01\n')]),
     'a packet for an incident type the IRP lacks': one('exercises.yaml', [('    incident_type: AI agent misuse\n', '    incident_type: Agent gone rogue\n')]),
     'an AI packet with one incident type': one('exercises.yaml', [('    also_types: [Prompt injection]\n', '')]),
@@ -44,7 +44,7 @@ CASES = {
     'a functional exercise outside the exercise environment': one('exercises.yaml', [('  environment: The exercise environment\n', '  environment: ML Prod\n')]),
     'a functional exercise operating a tool the catalog lacks': one('exercises.yaml', [('  tools: [splunkes, soar, jsm, paging, mdxdr, veeam]\n', '  tools: [splunkes, soar, jsm, paging, mdxdr, veeam, pagerduty]\n')]),
     'a related plan owner the roster lacks': one('exercises.yaml', [('role: Restore team,', 'role: Restore crew,')]),
-    'a functional cycle without the recovery coordinator': one('exercises.yaml', [('Owning team lead, Recovery coordinator, Restore team,', 'Owning team lead, Restore team,')]),
+    'a functional cycle without the recovery coordinator': one('exercises.yaml', [('Owning team lead, Recovery coordinator, Restore team, Authority to declare fallback and activate the alternate site, Fleet operations authority]\n    held: 2029-04-04', 'Owning team lead, Restore team, Authority to declare fallback and activate the alternate site, Fleet operations authority]\n    held: 2029-04-04')]),
     'the fleet joining the functional exercise live': one('exercises.yaml', [('  fleet_participation: simulator\n', '  fleet_participation: live\n')]),
     'no handoff into the Contingency Plan': one('exercises.yaml', [('to: CP Section 3,', 'to: IRP Section 5,'), ('to: CP Section 5,', 'to: IRP Section 5,')]),
     'a handoff into a section the plan lacks': one('exercises.yaml', [('to: CP Section 3,', 'to: CP Section 30,')]),

@@ -47,7 +47,9 @@ mechanisms:
     # No cloud virtual machine holds state today. The firewalls and the pooled desktops are
     # rebuilt from code, so the vault is built with the first stateful machine. Moved from
     # 2028-12-31 at the December coverage gap review, since none has been planned yet.
-    due: 2029-06-30
+    # Moved from 2029-06-30 at the June gap review on 2029-07-06, since no stateful
+    # machine is planned yet. The December gap review rechecks it each year.
+    due: 2030-06-30
   rebuilt-from-code:
     how: Configuration only, rebuilt from the source repository, which the 4h policy protects
     status: enforced
@@ -108,6 +110,7 @@ datacenter:
   - { group: privileged_access_workstations, rebuilt: "Each workstation is rebuilt from its hardened image and keeps no data" }
   - { group: kvm_hosts, rebuilt: "The hypervisors are rebuilt from their image, and each guest has its own job" }
   - { group: image_builders, rebuilt: "The image builder is rebuilt from code, and its images are rebuilt by the pipeline" }
+  - { group: emulation_test_points, rebuilt: "The test point is rebuilt from the RHEL image, and its assessments live on the platform" }
   - { group: bmcs, rebuilt: "Each management controller's settings are reapplied by the bmc_hardening role" }
   - { group: datacenter, rebuilt: "The RHEL resolvers hold no zone data, and Ansible rebuilds them" }
   - { group: alternate_site, rebuilt: "The standby resolvers replicate from the data center's, and Ansible rebuilds them" }

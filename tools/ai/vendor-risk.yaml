@@ -133,7 +133,10 @@ findings:
     control: Each vendor states, with its next signed delivery manifest, how each signature was measured and checked, and the Data Team samples each delivery against it
     owner: Ingrid Solberg
     target: 2029-06-30
-    state: open
+    # Closed by the owner on 2029-09-14. Both vendors' August manifests state each
+    # signature's measurement and check, and the Data Team's sample of each matched. AI-8.3.3.
+    state: closed
+    closed: 2029-09-14
   - id: AIVF-006
     supplier: AIV-03
     source: { kind: model-selection, ref: "tools/ai/selections.yaml, person-detection residual risk" }
@@ -186,3 +189,27 @@ posture:
       incident_notification: The commitment in the provider's data protection terms, which the ISSM confirms in writing with the abuse monitoring exemption each year. NOTIONAL. No security incident affecting KESTREL's deployments was notified or observed in the period.
       lapses: []
       next_due: 2029-12-31
+    - supplier: AIV-01
+      api: azure-openai
+      date: 2029-12-07
+      by: Marcus Oyelaran
+      attestations:
+        - name: FedRAMP High provisional authorization, Azure Government
+          covers_product: true
+          checked: Azure OpenAI is still listed in the Azure Government FedRAMP High audit scope
+          source: https://learn.microsoft.com/en-us/azure/azure-government/compliance/azure-services-in-fedramp-auditscope
+        - name: DoD IL5 provisional authorization, Azure Government
+          covers_product: true
+          checked: Azure OpenAI is still listed in the IL5 audit scope, with the same customer-managed key condition
+          source: https://learn.microsoft.com/en-us/azure/azure-government/documentation-government-impact-level-5
+        - name: SOC 2 Type 2, Microsoft Azure
+          covers_product: true
+          checked: NOTIONAL. The provider's in-scope service list for the newer report period still names Azure OpenAI, as the 2029-02-16 delivery did
+          delivery: evidence/AI-8.3.3/delivery-soc2-scope.md
+      exceptions: NOTIONAL. The newer report's auditor opinion carries no exception that names Azure OpenAI.
+      subprocessors: NOTIONAL. The provider's published subprocessor list showed no change in the period that touched the Azure Government model-serving service.
+      architecture: No retirement notice named a pinned version in the period. The Azure Government retirement page still gives at least 60 days' notice before a generally available model retires.
+      retirement_source: https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements-gov
+      incident_notification: The ISSM confirmed the commitment in writing with the abuse monitoring exemption. NOTIONAL. No security incident affecting KESTREL's deployments was notified or observed in the period.
+      lapses: []
+      next_due: 2030-12-07

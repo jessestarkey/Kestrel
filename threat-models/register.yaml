@@ -22,9 +22,9 @@ models:
     model: models/modular-apps-repo/confluence
     gate:
       reviewer: Jordan Ellery
-      date: 2029-03-14
+      date: 2029-07-02
       snapshot: gate/TM-001-confluence.json
-      decision: cleared
+      decision: returned
       note: >
         Reviewed again the same day after two design changes. Attachment malware scanning and
         the Entra ID log export now mitigate two of the four High findings. Reviewed a third
@@ -59,8 +59,11 @@ models:
         building may start. Reviewed again on 2029-03-14 for POAM-2028-005, against the controls
         built since March 2028. Confluence's design and the model are unchanged, so the
         findings stand, and the eighteen past-due backlog items go to that item's second
-        milestone to be fixed or taken to the Risk Acceptance Process.
-      open: []
+        milestone to be fixed or taken to the Risk Acceptance Process. Returned on 2029-07-02,
+        after ACC-2028-001 and ACC-2028-002 expired on 2029-06-30 with their second extensions
+        still before the AO. The two findings are open again and tracked as POAM-2029-001 and
+        POAM-2029-002. Confluence keeps running under the IATT while they are fixed.
+      open: [missing-authentication@pe-stkestrelconfhomeva>file-share@pe-stkestrelconfhomeva@stkestrelconfhomeva, missing-token-binding@entra-id]
 
   - id: TM-002
     application: GitLab
@@ -73,7 +76,9 @@ models:
     # rebaseline, after the seven platform models, and to 2029-06-12 at its 2029-03-14
     # rebaseline, behind them still. Re-dated to 2029-06-26 at its 2029-05-14 rebaseline,
     # and to 2029-06-29 at its 2029-06-11 rebaseline.
-    due: 2029-06-29
+    # Re-dated to 2030-05-31 at its 2029-06-25 rebaseline, its eighth, behind the seven
+    # platform models still.
+    due: 2030-05-31
 
   - id: TM-003
     application: Artifactory
@@ -86,7 +91,9 @@ models:
     # rebaseline, after the seven platform models, and to 2029-06-12 at its 2029-03-14
     # rebaseline, behind them still. Re-dated to 2029-06-26 at its 2029-05-14 rebaseline,
     # and to 2029-06-29 at its 2029-06-11 rebaseline.
-    due: 2029-06-29
+    # Re-dated to 2030-05-31 at its 2029-06-25 rebaseline, its eighth, behind the seven
+    # platform models still.
+    due: 2030-05-31
 
   - id: TM-004
     application: Dependency-Track
@@ -99,7 +106,9 @@ models:
     # rebaseline, after the seven platform models, and to 2029-06-12 at its 2029-03-14
     # rebaseline, behind them still. Re-dated to 2029-06-26 at its 2029-05-14 rebaseline,
     # and to 2029-06-29 at its 2029-06-11 rebaseline.
-    due: 2029-06-29
+    # Re-dated to 2030-05-31 at its 2029-06-25 rebaseline, its eighth, behind the seven
+    # platform models still.
+    due: 2030-05-31
 
   - id: TM-005
     application: Onboard detection
@@ -109,7 +118,7 @@ models:
     model: models/modular-apps-repo/onboard-detection
     gate:
       reviewer: Jordan Ellery
-      date: 2028-07-31
+      date: 2029-07-26
       snapshot: gate/TM-005-onboard-detection.json
       decision: returned
       note: >
@@ -124,6 +133,10 @@ models:
         board required are not done, so nothing yet shows the cues cannot reach the flight
         controls (PLAT-1302). The gate is returned until both close, which the board's
         conditions also require before fielding.
+        Reviewed again on 2029-07-26, a year after the gate of 2028-07-31. The staleness diff
+        from that gate's commit finds no change to its facts. The PMO ISSE read the model
+        against today's sources, and the run's findings and dispositions stand. The same three
+        findings stay open, so the gate stays returned.
       open:
         - ai-inference-data-reconstruction@onboard-detection-model
         - ai-model-exfiltration@onboard-detection-model
@@ -137,7 +150,7 @@ models:
     model: models/modular-apps-repo/cloud-detection
     gate:
       reviewer: Jordan Ellery
-      date: 2028-07-31
+      date: 2029-07-26
       snapshot: gate/TM-006-cloud-detection.json
       decision: cleared
       note: >
@@ -148,6 +161,10 @@ models:
         testing before certification, and analyst confirmation of each detection. Elevated
         and Medium findings are tracked to the Platform, Security, Data, and ML Teams.
         Building may start.
+        Reviewed again on 2029-07-26, a year after the gate of 2028-07-31. The staleness diff
+        from that gate's commit finds one change to its facts, merged with its model
+        updated. The PMO ISSE read the model against today's sources, and the run's findings and
+        dispositions stand. The gate stays cleared.
       open: []
 
   - id: TM-007
@@ -158,7 +175,7 @@ models:
     model: models/modular-apps-repo/imagery-sanitizing
     gate:
       reviewer: Jordan Ellery
-      date: 2028-07-31
+      date: 2029-07-26
       snapshot: gate/TM-007-imagery-sanitizing.json
       decision: returned
       note: >
@@ -171,6 +188,10 @@ models:
         person could reach a partner (PLAT-1321). The foreign disclosure officer's sample
         approval and release review method are not recorded (PLAT-1322). The gate is
         returned until both close. Until then a Data Team reviewer blurs each frame by hand.
+        Reviewed again on 2029-07-26, a year after the gate of 2028-07-31. The staleness diff
+        from that gate's commit finds no change to its facts. The PMO ISSE read the model
+        against today's sources, and the run's findings and dispositions stand. The same three
+        findings stay open, so the gate stays returned.
       open:
         - ai-adversarial-evasion@sanitizing-pipeline
         - ai-overreliance-trust-exploitation@sanitizing-pipeline
@@ -184,7 +205,7 @@ models:
     model: models/modular-apps-repo/analyst-assistant
     gate:
       reviewer: Jordan Ellery
-      date: 2028-07-31
+      date: 2029-07-26
       snapshot: gate/TM-008-analyst-assistant.json
       decision: cleared
       note: >
@@ -195,6 +216,10 @@ models:
         entitlement-filtered retrieval, LLM Guard screening of questions and excerpts, and
         plain-text answers with citations. The model corrects the intake record's host,
         since the assistant runs in Mission Team 1 Prod. Building may start.
+        Reviewed again on 2029-07-26, a year after the gate of 2028-07-31. The staleness diff
+        from that gate's commit finds four changes to its facts, each merged with its model
+        updated. The PMO ISSE read the model against today's sources, and the run's findings and
+        dispositions stand. The gate stays cleared.
       open: []
 
   - id: TM-009
@@ -205,7 +230,7 @@ models:
     model: models/modular-apps-repo/mission-planning-agent
     gate:
       reviewer: Jordan Ellery
-      date: 2028-07-31
+      date: 2029-07-26
       snapshot: gate/TM-009-mission-planning-agent.json
       decision: returned
       note: >
@@ -218,6 +243,10 @@ models:
         only path to a station, so approval could become a rubber stamp (PLAT-1342). The
         gate is returned until both close, which the board's conditions also require before
         fielding.
+        Reviewed again on 2029-07-26, a year after the gate of 2028-07-31. The staleness diff
+        from that gate's commit finds three changes to its facts, each merged with its model
+        updated. The PMO ISSE read the model against today's sources, and the run's findings and
+        dispositions stand. The same three findings stay open, so the gate stays returned.
       open:
         - ai-ot-actuation-boundary-gap@operator-approval-queue
         - ai-ot-actuation-boundary-gap@planning-agent-mt2-prod
@@ -231,7 +260,7 @@ models:
     model: models/modular-apps-repo/alert-triage
     gate:
       reviewer: Jordan Ellery
-      date: 2028-07-31
+      date: 2029-07-26
       snapshot: gate/TM-010-alert-triage.json
       decision: cleared
       note: >
@@ -240,6 +269,10 @@ models:
         12 High. Every one is mitigated in the design. The service holds no Splunk role or
         SOAR action, marks alert content as untrusted data, and returns only a labeled
         summary, so an injection can mislead an analyst but cannot act. Building may start.
+        Reviewed again on 2029-07-26, a year after the gate of 2028-07-31. The staleness diff
+        from that gate's commit finds one change to its facts, merged with its model
+        updated. The PMO ISSE read the model against today's sources, and the run's findings and
+        dispositions stand. The gate stays cleared.
       open: []
 
   - id: TM-011
@@ -250,7 +283,7 @@ models:
     model: models/modular-apps-repo/coding-agent
     gate:
       reviewer: Jordan Ellery
-      date: 2028-07-31
+      date: 2029-07-26
       snapshot: gate/TM-011-coding-agent.json
       decision: cleared
       note: >
@@ -262,6 +295,11 @@ models:
         every merge. The model records that developers reach the agent's interface, which
         the intake record answered as no interface. Building may start, and memory stays off
         until the board's condition on note writes is met.
+        Reviewed again on 2029-07-26, a year after the gate of 2028-07-31. The staleness diff
+        from that gate's commit finds two changes to its facts, each merged with its model
+        updated. The PMO ISSE read the model against today's sources, and the run's findings and
+        dispositions stand. The gate stays cleared. The board's condition to update the model
+        once AIUC-007's wider scope is decided stays open.
       open: []
 
   - id: TM-012
@@ -275,7 +313,9 @@ models:
     # and to 2029-05-15 at its 2029-03-14 rebaseline, since no draft cleared its gate.
     # Re-dated to 2029-06-12 at its 2029-05-14 rebaseline, behind the assessment fieldwork,
     # and to 2029-06-26 at its 2029-06-11 rebaseline.
-    due: 2029-06-26
+    # Re-dated to 2030-03-29 at its 2029-06-25 rebaseline, its eighth, since no draft cleared
+    # its gate before the interim authorization to test reached its end date.
+    due: 2030-03-29
 
   - id: TM-013
     application: Splunk Enterprise, Enterprise Security, and SOAR
@@ -288,7 +328,9 @@ models:
     # and to 2029-05-15 at its 2029-03-14 rebaseline, since no draft cleared its gate.
     # Re-dated to 2029-06-12 at its 2029-05-14 rebaseline, behind the assessment fieldwork,
     # and to 2029-06-26 at its 2029-06-11 rebaseline.
-    due: 2029-06-26
+    # Re-dated to 2030-03-29 at its 2029-06-25 rebaseline, its eighth, since no draft cleared
+    # its gate before the interim authorization to test reached its end date.
+    due: 2030-03-29
 
   - id: TM-014
     application: Privileged Access Manager
@@ -301,7 +343,9 @@ models:
     # and to 2029-05-15 at its 2029-03-14 rebaseline, since no draft cleared its gate.
     # Re-dated to 2029-06-12 at its 2029-05-14 rebaseline, behind the assessment fieldwork,
     # and to 2029-06-26 at its 2029-06-11 rebaseline.
-    due: 2029-06-26
+    # Re-dated to 2030-03-29 at its 2029-06-25 rebaseline, its eighth, since no draft cleared
+    # its gate before the interim authorization to test reached its end date.
+    due: 2030-03-29
 
   - id: TM-015
     application: Keyfactor Command
@@ -314,7 +358,9 @@ models:
     # and to 2029-05-15 at its 2029-03-14 rebaseline, since no draft cleared its gate.
     # Re-dated to 2029-06-12 at its 2029-05-14 rebaseline, behind the assessment fieldwork,
     # and to 2029-06-26 at its 2029-06-11 rebaseline.
-    due: 2029-06-26
+    # Re-dated to 2030-03-29 at its 2029-06-25 rebaseline, its eighth, since no draft cleared
+    # its gate before the interim authorization to test reached its end date.
+    due: 2030-03-29
 
   - id: TM-016
     application: Panorama
@@ -327,7 +373,9 @@ models:
     # and to 2029-05-15 at its 2029-03-14 rebaseline, since no draft cleared its gate.
     # Re-dated to 2029-06-12 at its 2029-05-14 rebaseline, behind the assessment fieldwork,
     # and to 2029-06-26 at its 2029-06-11 rebaseline.
-    due: 2029-06-26
+    # Re-dated to 2030-03-29 at its 2029-06-25 rebaseline, its eighth, since no draft cleared
+    # its gate before the interim authorization to test reached its end date.
+    due: 2030-03-29
 
   - id: TM-017
     application: Pomerium Enterprise
@@ -340,7 +388,9 @@ models:
     # and to 2029-05-15 at its 2029-03-14 rebaseline, since no draft cleared its gate.
     # Re-dated to 2029-06-12 at its 2029-05-14 rebaseline, behind the assessment fieldwork,
     # and to 2029-06-26 at its 2029-06-11 rebaseline.
-    due: 2029-06-26
+    # Re-dated to 2030-03-29 at its 2029-06-25 rebaseline, its eighth, since no draft cleared
+    # its gate before the interim authorization to test reached its end date.
+    due: 2030-03-29
 
   - id: TM-018
     application: Ansible Automation Platform
@@ -353,4 +403,6 @@ models:
     # and to 2029-05-15 at its 2029-03-14 rebaseline, since no draft cleared its gate.
     # Re-dated to 2029-06-12 at its 2029-05-14 rebaseline, behind the assessment fieldwork,
     # and to 2029-06-26 at its 2029-06-11 rebaseline.
-    due: 2029-06-26
+    # Re-dated to 2030-03-29 at its 2029-06-25 rebaseline, its eighth, since no draft cleared
+    # its gate before the interim authorization to test reached its end date.
+    due: 2030-03-29

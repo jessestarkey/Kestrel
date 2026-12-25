@@ -58,6 +58,16 @@ CASES = {
     'a Splunk source that does not exist': (lambda r: r['xdr']['sources'][0].update(splunk_source='mde-alerts'), None, None, 'names no Splunk source'),
     'the network missing from the XDR view': (lambda r: r['xdr'].update(sources=[s for s in r['xdr']['sources'] if s['source'] != 'network']), None, None, 'XDR view must cover'),
     'the playbook identity able to quarantine files': (lambda r: r['playbook_identity']['permissions'].append('Machine.StopAndQuarantine'), None, None, 'only Machine.Read.All and Machine.Isolate'),
+    'automated response approved by no known group': (lambda r: r['automated_response']['approvals'].update(by='KESTREL Approvers'), None, None, 'approved in the Action center'),
+    'a queue read after the pending timeout': (lambda r: r['automated_response']['approvals'].update(review_every_days=8), None, None, 'pending timeout'),
+    'attack disruption reaching Tier 0': (lambda r: r['automated_response']['attack_disruption'].update(excluded_groups=['Ungrouped devices (default)']), None, None, 'must exclude every group'),
+    'attack disruption containing production': (lambda r: r['automated_response']['attack_disruption'].update(policy_applications=[]), None, None, 'turns off every device action'),
+    'attack disruption able to disable break-glass': (lambda r: r['automated_response']['attack_disruption']['user_exclusions'].remove('kbg-directory'), None, None, 'break-glass account'),
+    'live response under a role not named': (lambda r: r['live_response'].update(roles=['KESTREL Endpoint Responder']), None, None, 'only the roles named'),
+    'live response activated without PIM': (lambda r: r['live_response'].update(activation='standing'), None, None, 'PIM for Groups'),
+    'an incident pattern that drifted': (lambda r: r['live_response'].update(incident_pattern='^INC-\\d+$'), None, None, 'incident pattern'),
+    'sessions kept out of the Action center': (lambda r: r['live_response'].update(recorded_in=['The command log only']), None, None, 'recorded in its command log and the Action center'),
+    'sessions reconciled monthly': (lambda r: r['live_response'].update(reconcile_every_days=30), None, None, 'reconciled at least weekly'),
     'the IRP without the baseline': (None, ('[endpoint response baseline](https://github.com/jessestarkey/Kestrel/blob/main/infra/endpoint/response.yaml) (`infra/endpoint/response.yaml`)', 'endpoint response baseline'), None, 'IRP Section 5 must link'),
 }
 

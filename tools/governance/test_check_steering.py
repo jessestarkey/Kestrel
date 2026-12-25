@@ -50,9 +50,9 @@ CASES = {
     'an acceptance the register lacks': (lambda s: item(s, 'GOV-2028-007').update(acceptance='ACC-1999-001'), 'acceptance register lacks'),
     'a meeting after the clock': (lambda s: s['meetings'][0].update(date=d(3)), 'after the demo clock'),
     'a meeting without quorum': (lambda s: s['meetings'][0].update(present=['program manager', 'ISSM', 'Platform Team']), 'quorum'),
-    'an open item dropped from the next meeting': (lambda s: second_meeting(s, ['GOV-2028-002', 'GOV-2028-003']), 'did not carry forward open item GOV-2028-004'),
+    'an open item dropped from the next meeting': (lambda s: second_meeting(s, ['GOV-2028-002', 'GOV-2028-003']), 'did not carry forward open item GOV-2028-008'),
     'a closed item carried': (lambda s: second_meeting(s, ['GOV-2028-001', 'GOV-2028-002', 'GOV-2028-003', 'GOV-2028-004', 'GOV-2028-007']), 'not open when it met'),
-    'an open item past due': (lambda s: item(s, 'GOV-2028-004').update(due='2000-01-31'), 'open past its due date'),
+    'an open item past due': (lambda s: item(s, 'GOV-2028-008').update(due='2000-01-31'), 'open past its due date'),
     'a supplier escalation with no item': (lambda s: item(s, 'GOV-2028-004')['source'].update(ref='SCRM-99'), 'SCRM-16: escalated'),
 }
 

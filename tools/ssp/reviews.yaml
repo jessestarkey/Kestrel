@@ -67,10 +67,37 @@ reviews:
         finding: The narrative said all seven AI use cases stay proposed until the review board decides them. The board approved all seven.
         proposal: State that the board approved all seven. Drafted in the narrative file for the next SSP version
         file: tools/ssp/narrative/GV-4.md
-        status: proposed
+        status: made
+        made_in: '0.97'
       - id: SSPR-2028-09
         where: Section 6, Risk narrative RK-1
         finding: The narrative said the methodology's worked examples still come from the threat model. Scored findings now exist in the risk acceptance register.
         proposal: State that the examples are now scored findings, and describe the training on them. Drafted in the narrative file for the next SSP version
         file: tools/ssp/narrative/RK-1.md
+        status: made
+        made_in: '0.97'
+  - date: 2029-06-26
+    by: Marcus Oyelaran, ISSM
+    with: [Jordan Ellery, PMO ISSE, each capability's team lead]
+    ssp_version: '0.110'
+    scope: Every section and capability narrative, read against the registers, checks, and evidence Phases 2 and 3 built, and the seven changes the 2028 review left proposed
+    result: The SSP describes Phases 2 and 3 as built, apart from the changes below and the seven 2028 changes still proposed. None changes a control's implementation status or the boundary. SSPR-2028-08 and SSPR-2028-09 were made in version 0.97.
+    changes:
+      - id: SSPR-2029-01
+        where: Section 6, Governance narrative GV-5
+        finding: The narrative still says the partner memoranda of agreement are needed by 2028-06-10. The interconnection register now needs them by 2030-06-30, the end of the extension IATT-2028-EXT requests.
+        proposal: Fold SSPR-2028-05 into this change, and generate the date from the interconnection register so it cannot drift again
+        file: tools/ssp/narrative/GV-5.md
+        status: proposed
+      - id: SSPR-2029-02
+        where: Section 8, Approval
+        finding: The section says the ISSM submits the full SSP with the authorization package. The package was not submitted on 2029-06-16, and the ISSM asked the AO on 2029-06-18 to extend the interim authorization.
+        proposal: State that the package awaits resubmission and that the extension request is with the AO, without stating any decision
+        file: tools/ssp/index.src.md
+        status: proposed
+      - id: SSPR-2029-03
+        where: Section 6, Governance narrative GV-3
+        finding: The narrative names the SCRM plan's approval but not the yearly supply chain risk assessment or the dependency map's refresh cadence, which Phase 2 built.
+        proposal: Add one sentence naming the yearly assessment and the map refresh, citing the finding register
+        file: tools/ssp/narrative/GV-3.md
         status: proposed

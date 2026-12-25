@@ -211,3 +211,67 @@ sharing:
       networks: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
       domains: [kestrel.mil]
     queue: The Indicator Release queue in Jira Service Management, where the ISSM records each determination
+
+# The function's maturity review. RK-2.1.3, under the charter's Section 3.
+# Each year the ISSM assesses the function against the Cyber Threat Intelligence Capability
+# Maturity Model (CTI-CMM), version 1.3, which mirrors DOE's C2M2 and scores practices from
+# CTI0 to CTI3 (cti-cmm.org). The four dimensions are the ones the SADD names, each read
+# through the CTI-CMM domain closest to it. A dimension scored below the target is a
+# shortfall, recorded as an improvement item. A shortfall that leaves KESTREL exposed also
+# names the open risk register entry that holds the exposure. Volume is never a score:
+# decisions-changed counts only products that changed a detection, a remediation order, or
+# a risk score, and names each one.
+maturity:
+  model: CTI-CMM
+  version: "1.3"
+  levels: { CTI0: Pre-Foundational, CTI1: Foundational, CTI2: Advanced, CTI3: Leading }
+  # CTI3 would need a dedicated team, which a half position cannot staff, so the program
+  # aims at Advanced in every dimension.
+  target: CTI2
+  cadence: annual
+  by: Security Team (ISSM)
+  dimensions:
+    requirements-coverage: { domain: PROGRAM, measures: Whether every requirement has sources that answer it in time to change its decision }
+    source-utility: { domain: SITUATION, measures: Whether each source produced something used in the year, rather than how much it sent }
+    analyst-throughput: { domain: WORKFORCE, measures: Whether the analyst kept the vetting queue, the monthly brief, and the hunt hypotheses current }
+    decisions-changed: { domain: RISK, measures: Which detections, remediation orders, and risk scores changed because of what the function produced }
+  # NOTIONAL: the scores and their evidence are invented, like the program they describe.
+  assessments:
+    - id: TIA-2029-01
+      date: 2029-12-31
+      assessor: Marcus Oyelaran
+      covers: The function's first full year, from the start of indicator vetting in Phase 2
+      scores:
+        requirements-coverage:
+          level: CTI1
+          evidence: Every requirement has at least two sources. Requirement 3 rests on open-source reporting and occasional sanitized releases, so AI and agent techniques reach the analyst only after public disclosure.
+        source-utility:
+          level: CTI1
+          evidence: The CSSP, the KEV catalog, and MITRE fed the landscape register, the ranking model, and the coverage review. Vendor advisories repeated what the KEV catalog already carried, and no DC3 indicator reached detection, since they cover only the performer's network.
+        analyst-throughput:
+          level: CTI2
+          evidence: The vetting queue was worked each business day, a brief went out every month, and the landscape register supplied the first hunt cycle's hypotheses.
+        decisions-changed:
+          level: CTI2
+          evidence: Three products changed a decision, listed below.
+      decisions:
+        - { product: TTP-2029-001, changed: "The injection risk kept its likelihood at 3 and the technique went to Addressing Detection Gaps", refs: [RISK-2028-010, GAP-02] }
+        - { product: TA-01, changed: "A hunt drawn from the tracked actor ended in a detection rule for RC4 service tickets", refs: [HUNT-005, Kerberos service ticket issued with RC4 encryption] }
+        - { product: TA-06, changed: "A hunt drawn from the ransomware affiliates' staging ended in a detection rule for password-protected archives", refs: [HUNT-004, Password-protected archive created on a Windows server or workstation] }
+      shortfalls:
+        - id: TIA-2029-01-S1
+          dimension: requirements-coverage
+          what: Requirement 3 has no timely government source for attacks on AI models and agents
+          action: The ISSM asks the cleared point of contact for sanitized reporting on AI and agent attacks, and the analyst reviews the answer at the next source review
+          item: An improvement item in the Security Team's Jira backlog
+          # The late warning bears on the injection risk, whose likelihood rests on how soon
+          # a new technique is known.
+          register: RISK-2028-010
+        - id: TIA-2029-01-S2
+          dimension: source-utility
+          what: Vendor advisories duplicated the KEV catalog, and DC3's indicators never reached detection
+          action: The yearly source review decides whether to drop vendor advisories under the two-quarter rule, and keeps DC3 only for the performer's own systems
+          item: An improvement item in the Security Team's Jira backlog
+          exposure: none
+          why: Both sources duplicate or fall outside what KESTREL detects, so the decision changes cost and effort rather than what KESTREL sees
+      next_due: 2030-12-31

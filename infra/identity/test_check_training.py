@@ -24,8 +24,8 @@ CASES = {
     'a curriculum for a bundle that does not exist': ('applies_to: { bundles: [security-analyst] }', 'applies_to: { bundles: [security-analyst, auditor] }'),
     'Tier 1 left out': ('applies_to: { privileged_tiers: [tier0, tier1] }', 'applies_to: { privileged_tiers: [tier0] }'),
     # (3)
-    'privileged roles without qualification': ('    ready_by_phase: 1\n    dcwf: true\n  - id: security-operations', '    ready_by_phase: 1\n    dcwf: false\n  - id: security-operations'),
-    'security roles without qualification': ('    ready_by_phase: 1\n    dcwf: true\n  - id: secure-development', '    ready_by_phase: 1\n    dcwf: false\n  - id: secure-development'),
+    'privileged roles without qualification': ("    dcwf: true\n    work_roles: ['451", "    dcwf: false\n    work_roles: ['451"),
+    'security roles without qualification': ("    dcwf: true\n    work_roles: ['511", "    dcwf: false\n    work_roles: ['511"),
     # (4)
     'a curriculum due after the role starts': ('    before: role\n    cycle_months: 12\n    ready_by_phase: 1\n    dcwf: false\n  - id: model-and-data',
                                                '    before: account-review\n    cycle_months: 12\n    ready_by_phase: 1\n    dcwf: false\n  - id: model-and-data'),

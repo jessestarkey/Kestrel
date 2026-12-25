@@ -39,7 +39,7 @@ CASES = {
     'a console area the detection does not compare': ('areas: [dc-tier0], detection:', 'areas: [dc-floor], detection:'),
     'an uncorrelated site with no reason': ('  not_correlated:\n    - { site: alternate-site, reason:', '  not_correlated:\n    - { site: alternate-site, why:'),
     'a reconciliation finding kind the script never raises': ('    extra-area: The badge holds', '    stale-area: The badge holds'),
-    'a reconciliation finding left open past its limit': ('reconciliations: []', 'reconciliations:\n  - { id: PR-2001-1, date: 2001-01-02, sites: [os1], findings: [{ dod_id: "1000000009", kind: no-identity, request: KSD-1 }] }'),
+    'a reconciliation finding left open past its limit': ('reconciliations:\n', 'reconciliations:\n  - { id: PR-2001-1, date: 2001-01-02, sites: [os1], findings: [{ dod_id: "1000000009", kind: no-identity, request: KSD-1 }] }\n'),
 }
 with tempfile.TemporaryDirectory() as tmp:
     path = os.path.join(tmp, 'pacs.yaml')

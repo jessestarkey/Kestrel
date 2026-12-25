@@ -42,7 +42,7 @@ expect('and the ledger then replays', not ae.problems(reg, EVENTS + new))
 
 reg = copy.deepcopy(REG)
 e = entry(reg, 'ACC-2028-006')
-e['extensions'] = [{'date': f'2099-0{m}-01', 'by': 'AO', 'expires': f'2099-0{m + 1}-01', 'reason': 'Notional'} for m in (1, 2, 3)]
+e['extensions'] = (e.get('extensions') or []) + [{'date': f'2099-0{m}-01', 'by': 'AO', 'expires': f'2099-0{m + 1}-01', 'reason': 'Notional'} for m in (1, 2, 3)]
 new = ae.pending(reg, EVENTS, '2099-03-01')
 expect('three extensions are three events', [x['action'] for x in new] == ['extended'] * 3)
 expect('the replayed expiry is the last extension', ae.replay(EVENTS + new)['ACC-2028-006']['expires'] == '2099-04-01')

@@ -82,4 +82,18 @@ reassessments:
     proposed:
       - Revise the CCSD's Section 1 under GV-5.4.3 to list the DNS threat feed and the paging service, with no change to Section 4
       - Recheck the availability adjustment once the first restore test results are recorded under RC-3.1.2
+  - date: 2029-06-27
+    by: Jordan Ellery, PMO ISSE
+    ccsd_version: '1.1'
+    rows: 18
+    result: Unchanged. Confidentiality and integrity stay High and availability Moderate, with no adjustment reopened.
+    interconnections_weighed: [cssp, cds, partner-a, partner-b, performer, parent-org, dod-pki, dns-feed, paging]
+    findings:
+      - No interconnection was signed, revised, or retired since the 2028 review. The two partner memoranda are still drafts, and F7 stays shut until each is signed, so neither brings partner users or a new information type yet.
+      - The CCSD's Section 1 still lists ten interconnections and names neither the DNS threat feed nor the paging service. The 2028 review's proposed revision under GV-5.4.3 is still open, and neither omission moves a level.
+      - The restore tests of 2028-Q4 and 2029-Q1 each finished inside their four-hour objectives, so the assumption behind the availability adjustment now holds on measured results.
+      - Phase 3 added AI serving, agent identities, and OT monitoring inside the boundary. None adds an information type or a value above the system's, since each handles rows the CCSD already lists.
+      - No mission, payload, or user population was added. The slipped ATO decision changes no information type, so the levels stand for the extension the ISSM requested in IATT-2028-EXT.
+    proposed:
+      - Carry the 2028 proposal to revise the CCSD's Section 1 under GV-5.4.3, with no change to Section 4
 

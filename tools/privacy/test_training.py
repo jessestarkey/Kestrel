@@ -56,7 +56,7 @@ CASES = {
     'a bundle the catalog lacks': (lambda d: d['tr']['raw_access'].update(requires_bundle='raw-viewer'), '(5)'),
     'an annual re-attestation': (lambda d: d['tr']['raw_access']['attestation'].update(cadence='Periodic (Annual)'), '(5)'),
     'an attestation after the clock': (lambda d: d['tr']['raw_access']['attestation']['records'].append({'date': (CLOCK + datetime.timedelta(days=2)).isoformat(), 'by': 'Data Team lead'}), 'after the clock'),
-    'a re-attestation overdue': (lambda d: d['tr']['raw_access']['attestation']['records'].append({'date': (CLOCK - datetime.timedelta(days=120)).isoformat(), 'by': 'Data Team lead'}), 'last quarter'),
+    'a re-attestation overdue': (lambda d: d['tr']['raw_access']['attestation'].update(records=[{'date': (CLOCK - datetime.timedelta(days=120)).isoformat(), 'by': 'Data Team lead'}]), 'last quarter'),
 }
 for label, (change, want) in CASES.items():
     d = copy.deepcopy(REAL)

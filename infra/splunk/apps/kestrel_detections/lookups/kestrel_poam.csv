@@ -2,8 +2,10 @@ id,severity,status,owner,scheduled_completion,rebaselines,source,next_milestone,
 POAM-2028-001,Medium,Completed,Platform Team,2028-06-30,2,Requirement gap,,2028-06-30
 POAM-2028-002,High,Completed,Platform Team,2029-02-28,13,Requirement gap,,2029-02-28
 POAM-2028-003,Medium,Completed,Security Team,2029-02-28,8,Inspection,,2029-02-28
-POAM-2028-004,Medium,Delayed,Security Team,2029-06-30,18,Continuous monitoring,Model the seven platform products due 2028-04-30 and review their gates,2029-06-26
-POAM-2028-005,Medium,Delayed,Platform Team,2029-06-30,9,Continuous monitoring,,2029-06-30
+POAM-2028-004,Medium,Delayed,Security Team,2030-06-15,21,Continuous monitoring,Model the seven platform products due 2028-04-30 and review their gates,2030-03-29
+POAM-2028-005,Medium,Delayed,Platform Team,2030-03-31,10,Continuous monitoring,"Fix the eleven findings still open, including the log shipper and the Confluence tabletop, re-run the model, and take any finding still open to the Risk Acceptance Process as its own entry",2030-03-15
 POAM-2028-006,Medium,Completed,ML Team,2029-03-31,0,Requirement gap,,2029-03-31
 POAM-2028-007,Low,Completed,IT Operations,2029-03-31,0,Continuous monitoring,,2029-03-31
 POAM-2028-008,Low,Completed,Data Team,2029-03-31,2,Continuous monitoring,,2029-03-31
+POAM-2029-001,Low,Ongoing,Platform Team,2030-05-31,0,Continuous monitoring,"Move the shared home to the chosen service, unless the government AO first extends the acceptance",2030-04-30
+POAM-2029-002,Low,Ongoing,Platform Team,2030-05-31,0,Continuous monitoring,"Bind the session or shorten it under the AMP, unless the government AO first extends the acceptance",2030-04-30

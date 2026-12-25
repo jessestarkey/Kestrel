@@ -29,5 +29,10 @@ linux_audit_rules_kestrel:
   - { path: /etc/chrony.conf, perms: wa, key: kestrel_time_config }
   - { path: /etc/crypto-policies, perms: wa, key: kestrel_crypto_policy }
   - { path: /etc/ssh/sshd_config.d, perms: wa, key: kestrel_ssh_config }
+  # A log truncated or rewritten in place. rsyslog keeps each log open, so only an open for
+  # writing is recorded, such as rsyslog reopening after rotation. A breach and attack
+  # simulation run found the gap (DE-1.2.4, DEF-0001).
+  - { path: /var/log/secure, perms: wa, key: kestrel_log_tamper }
+  - { path: /var/log/messages, perms: wa, key: kestrel_log_tamper }
 
 linux_audit_rules_file: /etc/audit/rules.d/90-kestrel.rules

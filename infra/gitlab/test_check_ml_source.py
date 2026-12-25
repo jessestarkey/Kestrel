@@ -21,7 +21,7 @@ CASES = {
     'a copy with no encryption named': [('    encrypted_by: { key: ml-devtest/aks-disks }\n', '    encrypted_by: {}\n')],
     'a workspace resting on the performer': [('    encrypted_by: { key: ml-devtest/aks-disks }\n', '    encrypted_by: { performer: The performer }\n')],
     'a review that is not semi-annual': [('  cadence: Periodic (Semi-Annual)\n', '  cadence: Periodic (Annual)\n')],
-    'a review overdue': [('  reviews:\n    - date: 2029-03-23\n', '  reviews:\n    - date: 2000-01-01\n')],
+    'a review overdue': [('  reviews:\n    - date: 2029-03-23\n', '  reviews:\n    - date: 2000-01-01\n'), ('    - date: 2029-09-21\n', '    - date: 2000-01-02\n')],
     'a detection that does not exist': [('    - ML source repository opened beyond its group\n', '    - ML source repository renamed\n')],
 }
 RULES = {

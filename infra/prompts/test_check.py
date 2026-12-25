@@ -111,7 +111,7 @@ for name, (edit, rule) in PARSED.items():
     r = run([], parsed=edit)
     if r.returncode == 0 or rule not in r.stdout:
         failures.append(f'{name}: expected a {rule} failure, got {r.returncode}: {r.stdout}{r.stderr}')
-r = run([], parsed=lambda r: r['audit'].update(audits=[{'date': datetime.date(2028, 12, 1), 'by': 'Priya Raman', 'prompts': [p['id'] for p in r['prompts']]}]))
+r = run([], parsed=lambda r: r['audit'].update(audits=[{'date': r['audit']['next_due'] - datetime.timedelta(days=365), 'by': 'Priya Raman', 'prompts': [p['id'] for p in r['prompts']]}]))
 if r.returncode:
     failures.append(f'an audit covering every prompt: expected a pass, got {r.stdout}')
 r = run([], stray=True)

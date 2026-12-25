@@ -83,4 +83,7 @@ raw_access:
     by: [Data Team lead, Privacy officer]
     # Each re-attestation, once one is made. An entry names the date, who attested, the
     # members confirmed, and the members removed.
-    records: []
+    records:
+      - { date: 2029-06-27, by: Data Team lead, with: Privacy officer, confirmed: [Elena Vasquez, Marco Lindqvist], removed: [] }
+      - { date: 2029-09-20, by: Data Team lead, with: Privacy officer, confirmed: [Elena Vasquez, Marco Lindqvist], removed: [] }
+      - { date: 2029-12-14, by: Data Team lead, with: Privacy officer, confirmed: [Elena Vasquez, Marco Lindqvist], removed: [] }

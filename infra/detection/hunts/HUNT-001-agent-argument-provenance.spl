@@ -1,0 +1,13 @@
+``` HUNT-001, for HYP-001. DE-1.4.2, under CMP Section 11.
+    Lists every identifier a dispatched mission-planning agent tool call named that no earlier
+    tool result in the same session returned. tool_result carries only status and object
+    identifiers, so the comparison is between identifiers, never content. Run over 30 days. ```
+index=app sourcetype="kestrel:app" class=agent action=tool-call app="mission-planning-agent"
+| sort 0 agent_session _time
+| rex field=parameters max_match=0 "(?<named_id>[A-Z]{2,5}-\d{3,8})"
+| rex field=tool_result max_match=0 "(?<returned_id>[A-Z]{2,5}-\d{3,8})"
+| streamstats current=f values(returned_id) AS seen_ids BY agent_session
+| where disposition="dispatched" AND isnotnull(named_id)
+| mvexpand named_id
+| where isnull(mvfind(seen_ids, "^" . named_id . "$"))
+| stats count values(tool) AS tools values(plan_step) AS steps values(user) AS users BY agent_session named_id

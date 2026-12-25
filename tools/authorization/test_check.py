@@ -17,10 +17,12 @@ CASES = {
     'an owner the SIP does not assign': ('    poam: POAM-2028-003\n', '    poam: POAM-2028-003\n    owner: Contractor X\n'),
     'a POA&M item that does not exist': ('    poam: POAM-2028-001\n', '    poam: POAM-2028-009\n'),
     'a POA&M item finishing after its condition': ('    due: 2028-06-30\n    poam: POAM-2028-001\n', '    due: 2028-05-31\n    poam: POAM-2028-001\n'),
-    # C2 and C3 closed on 2029-02-28, so the case moves open condition C4's date back.
-    'an open condition past due': ("    due: 2029-06-30\n    poam: null\n    status: Open\n  - id: C5", "    due: 2028-01-31\n    poam: null\n    status: Open\n  - id: C5"),
-    'a closed condition with no closing date': ('    poam: null\n    status: Open\n  - id: C5', '    poam: null\n    status: Closed\n  - id: C5'),
-    'a condition due after the authorization ends': ("    due: 2029-06-30\n    poam: null\n    status: Open\n  - id: C5", "    due: 2029-09-30\n    poam: null\n    status: Open\n  - id: C5"),
+    # C4 is open past its due date, which only its extension request allows.
+    'an open condition past due': ("    carried_by: IATT-2028-EXT\n    status: Open\n  - id: C5", "    status: Open\n  - id: C5"),
+    'a condition carried by a request not in the log': ("    carried_by: IATT-2028-EXT\n    status: Open\n  - id: C5", "    carried_by: IATT-2099-EXT\n    status: Open\n  - id: C5"),
+    'a carried condition due before the authorization ends': ("  - id: C4\n    condition: Close each of the board's open conditions to confirm a design on a live system before that component carries test traffic\n    owner: Security Team\n    due: 2029-06-30\n", "  - id: C4\n    condition: Close each of the board's open conditions to confirm a design on a live system before that component carries test traffic\n    owner: Security Team\n    due: 2029-05-31\n"),
+    'a closed condition with no closing date': ("    carried_by: IATT-2028-EXT\n    status: Open\n  - id: C5", "    carried_by: IATT-2028-EXT\n    status: Closed\n  - id: C5"),
+    'a condition due after the authorization ends': ("  - id: C4\n    condition: Close each of the board's open conditions to confirm a design on a live system before that component carries test traffic\n    owner: Security Team\n    due: 2029-06-30\n", "  - id: C4\n    condition: Close each of the board's open conditions to confirm a design on a live system before that component carries test traffic\n    owner: Security Team\n    due: 2029-09-30\n"),
 }
 
 failed = []

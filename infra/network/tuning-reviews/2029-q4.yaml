@@ -1,0 +1,14 @@
+# The 2029-Q4 signature tuning review. NE-3.2.5, under CMP Section 11.
+#
+# NOTIONAL: KESTREL is fictional, so the alert counts below are invented.
+quarter: 2029-Q4
+completed: 2029-12-18
+performed_by: Kendra Voss, ISSO, for the Security Team
+alerts_reviewed: >-
+  The quarter's threat logs from both hub pairs and the Corelight notices, by signature and
+  path. The inbound, circuit, and outbound paths blocked 39 critical, high, and medium
+  matches, each from outside KESTREL. The east-west paths logged no match.
+# No narrowing existed before this review, so none was decided.
+narrowings: []
+# No signature fired on known-good traffic, so the tuning baseline stays empty.
+new_narrowings: []

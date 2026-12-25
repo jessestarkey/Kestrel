@@ -1,0 +1,12 @@
+// HUNT-006, for HYP-007. DI-5.4.3, under CMP Section 11.
+// Every Run and RunOnce value written on a Windows server or workstation over the 30 days
+// advanced hunting keeps, grouped by the process that wrote it. The analyst matches each
+// writer other than the configuration management agent and Windows Update to a change record.
+DeviceRegistryEvents
+| where Timestamp > ago(30d)
+| where ActionType in ("RegistryValueSet", "RegistryKeyCreated")
+| where RegistryKey has_any (@"\CurrentVersion\Run", @"\CurrentVersion\RunOnce")
+| where InitiatingProcessFileName !in~ ("ccmexec.exe", "trustedinstaller.exe", "tiworker.exe")
+| summarize Count = count(), Devices = dcount(DeviceName), Values = make_set(RegistryValueName, 20), First = min(Timestamp), Last = max(Timestamp)
+    by InitiatingProcessFileName, InitiatingProcessAccountName, RegistryKey
+| order by Devices desc

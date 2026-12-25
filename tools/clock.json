@@ -1,9 +1,9 @@
 {
- "as_of": "2029-06-22",
+ "as_of": "2029-12-31",
  "note": "The notional date evidence and approvals carry. Advance it only to the date tools/github/pace.py next N gives for a batch of N activities.",
  "baseline": {
-  "date": "2029-06-22",
-  "done": 152,
-  "per_activity": 0.19
+  "date": "2029-12-31",
+  "done": 36,
+  "per_activity": 0
  }
 }

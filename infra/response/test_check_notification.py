@@ -54,7 +54,7 @@ CASES = {
     'a paging leg with no failure path': ('reg', '    on_failure: "Log the failure for the paging detection, and the CSSP\'s watch officer calls the on-call analyst on the secure phone"\n', ''),
     'a detection that does not exist': ('reg', '  - Pages not reaching the paging service\n', '  - Pages lost\n'),
     'a team with no lead to page': ('reg', '    Data Team: The Data Team lead\n', ''),
-    'an IRP route the register does not match': ('irp', '| 2 | Confirmed compromise of a mission-essential asset. Confirmed exposure of CUI inside the boundary. An AI agent acting outside its approved scope. | 30 minutes |', '| 2 | Confirmed compromise of a mission-essential asset. Confirmed exposure of CUI inside the boundary. An AI agent acting outside its approved scope. | 20 minutes |'),
+    'an IRP route the register does not match': ('irp', '| 2 | Confirmed compromise of a mission-essential asset. Confirmed exposure of CUI inside the boundary. An AI agent acting outside its approved scope. A touch of any decoy or canary credential. | 30 minutes |', '| 2 | Confirmed compromise of a mission-essential asset. Confirmed exposure of CUI inside the boundary. An AI agent acting outside its approved scope. A touch of any decoy or canary credential. | 20 minutes |'),
 }
 tmp = tempfile.mkdtemp()
 try:

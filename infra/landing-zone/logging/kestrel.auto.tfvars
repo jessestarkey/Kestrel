@@ -67,3 +67,18 @@ break_glass_alert_recipients = {
   security-team-on-call = "kestrel-soc-oncall@parent.mil"
   cssp                  = "kestrel-cssp-watch@cssp.mil"
 }
+
+# Each service's Entra ID identity that sends application performance telemetry. DE-2.4.6.
+# check.py holds the keys to infra/logging/coverage.yaml apm services.
+apm_publishers = {
+  "analyst-portal"         = "00000000-0000-0000-0000-000000000601"
+  "workbench"              = "00000000-0000-0000-0000-000000000602"
+  "partner-api"            = "00000000-0000-0000-0000-000000000603"
+  "analyst-assistant"      = "00000000-0000-0000-0000-000000000604"
+  "cloud-detection"        = "00000000-0000-0000-0000-000000000605"
+  "coding-agent"           = "00000000-0000-0000-0000-000000000606"
+  "mission-planning-agent" = "00000000-0000-0000-0000-000000000607"
+  "feedback-endpoint"      = "00000000-0000-0000-0000-000000000608"
+  "alert-triage"           = "00000000-0000-0000-0000-000000000609"
+  "imagery-sanitizing"     = "00000000-0000-0000-0000-000000000610"
+}

@@ -14,20 +14,14 @@ STRAT = open(os.path.join(HERE, 'restore-testing.yaml'), encoding='utf-8').read(
 script = os.path.join(HERE, 'check_restore_tests.py')
 STRATEGY_CASES = {
     'a sample the baseline lacks': ('{ system: Evidence store, kind', '{ system: Evidence archive, kind', 'not a protected system'),
-    # 2029-Q3 holds every 7d sample, so the case drops all three of them.
-    'a quarter with no 7d sample': ("      - { system: Dev/test spokes, kind: sample, procedure: Rebuilding a dev/test spoke and its snapshots }\n"
-                                    "      - { system: Ground segment configuration, kind: sample, procedure: Restoring a station's configuration to the spare, performer: Fleet Operations }\n"
-                                    "      - { system: Training and experimentation, kind: sample, procedure: Restoring the training zone and a workspace }\n"
-                                    "      - { system: Artifact and model registry, kind: full, procedure: Restoring Artifactory and verifying every signature }\n"
-                                    "      - { system: Mission team applications and databases, kind: full, procedure: Restoring Mission Team 1's prod spoke }\n"
-                                    "      - { system: Vulnerability scanners, kind: sample, procedure: Restoring a Security Center host }\n",
-                                    "      - { system: Ground segment configuration, kind: sample, procedure: Restoring a station's configuration to the spare, performer: Fleet Operations }\n"
-                                    "      - { system: Artifact and model registry, kind: full, procedure: Restoring Artifactory and verifying every signature }\n"
-                                    "      - { system: Mission team applications and databases, kind: full, procedure: Restoring Mission Team 1's prod spoke }\n",
+    # 2030-Q1 has not opened and holds one 7d sample, so the case drops it.
+    'a quarter with no 7d sample': ("      - { system: Configuration manager site, kind: sample, procedure: Recovering the Configuration Manager site from its backup }\n"
+                                    "      - { system: Dev/test spokes, kind: sample, procedure: Rebuilding a dev/test spoke and its snapshots }\n",
+                                    "      - { system: Configuration manager site, kind: sample, procedure: Recovering the Configuration Manager site from its backup }\n",
                                     'nothing at the 7d objective'),
     'a 4h system never restored': ('      - { system: Spoke Key Vaults, kind: sample, procedure: Recovering a deleted key and secret }\n', '', 'Spoke Key Vaults: is at the 4h objective'),
     'an export never restored': ('      - { system: Automation platform, kind: sample, procedure: Restoring the automation platform database from its dump }\n', '', 'aap-database export is never restored'),
-    'a yearly full restore dropped': ('{ system: Identity provider and directory, kind: full,', '{ system: Identity provider and directory, kind: sample,', 'yearly full restore'),
+    'a yearly full restore dropped': ('{ system: Artifact and model registry, kind: full,', '{ system: Artifact and model registry, kind: sample,', 'yearly full restore'),
     'a fleet capture without Fleet Operations': ("to the spare, performer: Fleet Operations }", "to the spare }", 'only from 2029-01-01'),
     'a skipped quarter': ('    opens: 2029-07-01\n', '    opens: 2029-10-01\n', 'does not follow'),
     'a sample with no procedure': ('procedure: Restoring an evidence container version }', 'procedure: "" }', 'no written procedure'),

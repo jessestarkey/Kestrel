@@ -63,7 +63,7 @@ linux:
   snapshot: The month's frozen copy of the Red Hat repositories in Artifactory, so every ring installs the same packages
   # Ring 2 runs one host at a time, so no two nodes of a pair are down together.
   rings:
-    1: [alt-dns-01, alt-kvm-01, alt-kvm-02, alt-vhr-01, alt-rfs-01, alt-splunk-hf-01, alt-splunk-hf-02, dc-imagebuild-01]
+    1: [alt-dns-01, alt-kvm-01, alt-kvm-02, alt-vhr-01, alt-rfs-01, alt-splunk-hf-01, alt-splunk-hf-02, dc-imagebuild-01, dc-emu-01]
     2: [dc-dns-01, dc-dns-02, dc-kvm-01, dc-kvm-02, dc-kvm-03, dc-kvm-04, dc-app-01, dc-app-02, dc-vhr-01, dc-rfs-01,
         dc-splunk-sh-01, dc-splunk-es-01, dc-splunk-cm-01, dc-splunk-idx-01, dc-splunk-idx-02, dc-splunk-idx-03,
         dc-splunk-ds-01, dc-splunk-hf-01, dc-splunk-hf-02, dc-aapdb-01]

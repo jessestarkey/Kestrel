@@ -83,11 +83,13 @@ try:
 
     # The incident ID check reads a tree, so each case copies the files it reads into one.
     ids = ['infra/response/evidence-store.yaml', 'infra/response/notification.yaml', 'infra/jira/change.yaml',
-           'infra/network/remote-access.yaml', 'infra/response/eradication.yaml', 'infra/splunk/detections/change-control.yaml']
+           'infra/network/remote-access.yaml', 'infra/response/eradication.yaml', 'infra/splunk/detections/change-control.yaml',
+           'infra/endpoint/response.yaml']
     id_cases = {
         'an evidence store that takes any number': ('infra/response/evidence-store.yaml', 'incident_pattern: "^INC-[0-9]{4}-[0-9]{4}$"', 'incident_pattern: "^INC-[0-9]+$"'),
         'a change record citing the old IR form': ('infra/jira/change.yaml', "incident_record_id: 'INC-\\d{4}-\\d{4}'", "incident_record_id: 'IR-\\d{4}-\\d{4}'"),
         'a PIM detection that misses INC keys': ('infra/splunk/detections/change-control.yaml', '^(CHG|INC)-', '^(CHG|IR)-'),
+        'live response that takes any number': ('infra/endpoint/response.yaml', "incident_pattern: '^INC-\\d{4}-\\d{4}$'", "incident_pattern: '^INC-\\d+$'"),
         'a register with no pattern at all': ('infra/response/eradication.yaml', "incident_pattern: 'INC-\\d{4}-\\d{4}'", "incident_format: 'INC-\\d{4}-\\d{4}'"),
     }
     tree = os.path.join(tmp, 'tree')

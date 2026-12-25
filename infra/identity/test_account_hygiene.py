@@ -52,6 +52,8 @@ CASES = [
     ('a new account counts from its creation', lambda: not run(crowd + [person('a', '1000000001', 1, created=ago(3), last_sign_in=None)])['disable']),
     ('a break-glass account is never decided on',
      lambda: not any(r['sam'].lower() in bg for k in ('disable', 'remove') for r in run(crowd + [person(sorted(bg)[0], None, 400)])[k])),
+    ('a canary account is never decided on, though it has no owner and never signs in',
+     lambda: not any(r['sam'] in h.canary_names() for k in ('disable', 'remove') for r in run(crowd + [person(n, None, 400, kind='service') for n in sorted(h.canary_names())])[k])),
     ('an account no extract holds is disabled as orphaned',
      lambda: 'orphaned' in run(crowd + [person('a', '1000000099')], ids=[c['dod_id'] for c in crowd])['disable'][0]['reason']),
     ('an account with no DoD ID number is disabled as orphaned', lambda: 'no DoD ID' in run(crowd + [person('a', None)])['disable'][0]['reason']),

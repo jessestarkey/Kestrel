@@ -1,0 +1,9 @@
+---
+# Creates the canary directory accounts. DE-1.5.1, under infra/deception/deception.yaml.
+# A Tier 0 administrator runs it, since only Tier 0 writes to the directory.
+# Run from infra/ansible: ansible-playbook configure-deception-accounts.yml
+- name: Create the canary directory accounts
+  hosts: domain_controllers
+  gather_facts: false
+  roles:
+    - deception_accounts

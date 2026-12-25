@@ -88,6 +88,11 @@ case('an RFI open past the response time',
 case('an interim authorization to test that differs from its record', lambda s: dec(s, 'IATT-2028').update(ends='2099-12-31'), '(7)')
 case('an ATO entry under review while the package is not submitted', lambda s: dec(s, 'ATO-2029').update(status='under review', submitted=past), '(7)')
 case('an ATO entry expecting another decision date', lambda s: dec(s, 'ATO-2029').update(expected='2099-06-30'), '(7)')
+case('a passed planned date with no slipped record', lambda s: s['package']['submission'].pop('slipped'), '(10)')
+case('a slipped record with no reason', lambda s: s['package']['submission']['slipped'].update(reason=None), '(10)')
+case('a slip recorded after the clock', lambda s: s['package']['submission']['slipped'].update(recorded=ahead), '(10)')
+case('a slip waiting on an outcome not in the SIP', lambda s: s['package']['submission']['slipped'].update(waiting_on=['ZZ-9.9']), '(10)')
+case('a slip naming an extension request not in the log', lambda s: s['package']['submission']['slipped'].update(extension_request='IATT-2099-EXT'), '(10)')
 case('an inherited acceptance of a provider the calendar does not leverage', lambda s: dec(s, 'IATT-2028')['inherited_accepted'].append('nobody'), '(8)')
 case('a residual risk that is not a granted acceptance', lambda s: dec(s, 'IATT-2028')['residual_risk'].append('ACC-2099-999'), '(8)')
 

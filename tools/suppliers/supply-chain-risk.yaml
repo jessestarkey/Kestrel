@@ -247,6 +247,223 @@ assessments:
         rating: Very Low
         findings: []
     updates: []
+  # The second annual assessment. Every source was scored again from the 2029 supplier
+  # reassessments. Two ratings moved. Trellix answered the ownership questions, closing
+  # SCRM-24, and Contrast rose to Low because its SBOM is overdue (SCRM-26). The others
+  # are unchanged.
+  - id: SCRA-2029
+    date: 2029-12-14
+    by: Nadia Okafor, supply chain lead
+    reviewed_by: [ISSM, PMO ISSE]
+    sources:
+      microsoft:
+        origin: United States. Azure Government runs in US Gov Virginia and US Gov Arizona.
+        ownership: Publicly held, with no foreign control reported.
+        practice: Security Development Lifecycle, with the FedRAMP High package KESTREL inherits.
+        support: Product lifecycle policy, with published retirement dates for each model version.
+        likelihood: 1
+        impact: 4
+        rating: Low
+        findings: [SCRM-18]
+      gitlab:
+        origin: United States, with a distributed engineering workforce.
+        ownership: Publicly held, with no foreign control reported.
+        practice: SOC 2 Type II and ISO/IEC 27001, with signed releases.
+        support: Monthly releases, with security fixes backported to the last three minor versions.
+        likelihood: 2
+        impact: 2
+        rating: Low
+        findings: []
+      jfrog:
+        origin: United States headquarters, with main engineering in Israel, referred to the PSO.
+        ownership: Publicly held, with no foreign control reported beyond the referral.
+        practice: SOC 2 Type II, with the release signing sites named under its 2027 condition.
+        support: Long-term support releases for the self-hosted product.
+        likelihood: 2
+        impact: 2
+        rating: Low
+        findings: []
+      cyberark:
+        origin: United States and Israel, under its parent.
+        ownership: Owned by Palo Alto Networks since February 2026.
+        practice: SOC 2 Type II.
+        support: Its roadmap keeps the self-hosted product supported through 2030.
+        likelihood: 2
+        impact: 3
+        rating: Low
+        findings: [SCRM-16]
+      palo-alto:
+        origin: United States, with hardware made by contract manufacturers.
+        ownership: Publicly held, and now the parent of CyberArk.
+        practice: SOC 2 Type II, with signed PAN-OS images.
+        support: Published end-of-life dates for each PAN-OS release and hardware model.
+        likelihood: 2
+        impact: 3
+        rating: Low
+        findings: [SCRM-16]
+      entrust:
+        origin: nShield HSMs are made in the United Kingdom.
+        ownership: Privately held, with no foreign control reported.
+        practice: FIPS 140-3 validated modules, with signed firmware.
+        support: Next business day replacement, and a published end-of-sale notice period.
+        likelihood: 1
+        impact: 4
+        rating: Low
+        findings: [SCRM-22]
+      keyfactor:
+        origin: United States.
+        ownership: Privately held, with no foreign control reported.
+        practice: SOC 2 Type II, with signed releases.
+        support: Supported releases for the self-hosted product.
+        likelihood: 1
+        impact: 3
+        rating: Very Low
+        findings: []
+      red-hat:
+        origin: United States.
+        ownership: Owned by IBM, with no foreign control reported.
+        practice: Signed packages and a published product security process.
+        support: Ten-year lifecycle for each RHEL major release.
+        likelihood: 1
+        impact: 3
+        rating: Very Low
+        findings: [SCRM-19]
+      pomerium:
+        origin: United States.
+        ownership: Privately held, with no foreign control reported.
+        practice: SOC 2 Type II, with signed container images.
+        support: Supported releases for the enterprise edition.
+        likelihood: 2
+        impact: 2
+        rating: Low
+        findings: []
+      contrast:
+        origin: United States.
+        ownership: Privately held, with no foreign control reported.
+        practice: SOC 2 Type II, with no SBOM yet for the TeamServer or its agents.
+        support: Supported releases for the on-premises edition.
+        likelihood: 2
+        impact: 2
+        rating: Low
+        findings: [SCRM-26]
+      yubico:
+        origin: Sweden, with keys made in Sweden and the United States.
+        ownership: Publicly held in Sweden, referred to the PSO.
+        practice: FIPS 140-3 validated keys, with firmware that cannot be changed in the field.
+        support: Replacement of failed keys under warranty.
+        likelihood: 1
+        impact: 3
+        rating: Very Low
+        findings: []
+      aircraft-manufacturer:
+        origin: United States, with avionics and datalink modules from named subtier suppliers.
+        ownership: No foreign control reported.
+        practice: Signed firmware and a component bill of materials for each production block.
+        support: The depot exchange for spares and repairs, for the life of the contract.
+        likelihood: 1
+        impact: 4
+        rating: Low
+        findings: [SCRM-21]
+      payload-vendor-a:
+        origin: United States.
+        ownership: No foreign control reported.
+        practice: Signed sensor firmware and a component bill of materials.
+        support: Repair and calibration under its contract.
+        likelihood: 2
+        impact: 2
+        rating: Low
+        findings: [SCRM-23]
+      payload-vendor-b:
+        origin: United States, with sensor firmware from a named subtier firmware house.
+        ownership: No foreign control reported.
+        practice: Signed sensor firmware and a component bill of materials.
+        support: Repair and calibration under its contract.
+        likelihood: 2
+        impact: 2
+        rating: Low
+        findings: [SCRM-23]
+      pentest:
+        origin: United States.
+        ownership: No foreign control reported.
+        practice: CMMC Level 2, with testers re-vetted by the PSO.
+        support: Engagements under contract C28.
+        likelihood: 1
+        impact: 3
+        rating: Very Low
+        findings: []
+      trellix:
+        origin: United States.
+        ownership: No foreign control reported, in the written answers of 2029-03-22.
+        practice: Supported releases for the legacy operating system under contract C32.
+        support: Support ends with the legacy workstation.
+        likelihood: 2
+        impact: 2
+        rating: Low
+        findings: []
+      performer:
+        origin: United States.
+        ownership: No foreign control reported.
+        practice: CMMC Level 2, under the prime contract.
+        support: Engineering and operations for the life of the prime contract.
+        likelihood: 1
+        impact: 3
+        rating: Very Low
+        findings: []
+      atlassian:
+        origin: United States headquarters since 2022, with engineering in Australia, referred to the PSO.
+        ownership: Publicly held, with no foreign control reported beyond the referral.
+        practice: SOC 2 Type II, with signed Data Center releases.
+        support: Long-term support releases for Data Center.
+        likelihood: 1
+        impact: 2
+        rating: Very Low
+        findings: []
+      splunk:
+        origin: United States.
+        ownership: Owned by Cisco since March 2024.
+        practice: SOC 2 Type II, with signed releases.
+        support: Published end-of-support dates for each release.
+        likelihood: 1
+        impact: 3
+        rating: Very Low
+        findings: []
+      corelight:
+        origin: United States.
+        ownership: Privately held, with no foreign control reported.
+        practice: SOC 2 Type II.
+        support: Supported sensor releases.
+        likelihood: 1
+        impact: 2
+        rating: Very Low
+        findings: []
+      nozomi:
+        origin: United States and Switzerland, under its parent.
+        ownership: Owned by Mitsubishi Electric of Japan since January 2026, under PSO review.
+        practice: Signed sensor releases, taken only through Artifactory.
+        support: Supported releases for Guardian and the console.
+        likelihood: 2
+        impact: 2
+        rating: Low
+        findings: [SCRM-15]
+      netapp:
+        origin: United States, with hardware made by contract manufacturers.
+        ownership: Publicly held, with no foreign control reported.
+        practice: Signed StorageGRID releases.
+        support: Four-hour parts replacement.
+        likelihood: 1
+        impact: 3
+        rating: Very Low
+        findings: []
+      cisco:
+        origin: United States, with hardware made by contract manufacturers.
+        ownership: Publicly held, and the parent of Splunk.
+        practice: Signed images and a published product security incident response process.
+        support: Four-hour onsite hardware replacement.
+        likelihood: 1
+        impact: 3
+        rating: Very Low
+        findings: []
+    updates: []
 
 # GV-3.3.2. The map. Each dependency the business impact analysis names takes the
 # suppliers behind it and what sits one tier below them, so a shared manufacturer,
@@ -254,7 +471,10 @@ assessments:
 # source names none as its alternative. A subtier the program cannot see is itself a
 # finding, named under visibility. No dependency carries a criticality here.
 dependency_map:
-  date: 2028-12-30
+  # Refreshed on 2029-12-14 with SCRA-2029. No dependency, subtier, or alternative changed,
+  # so the concentrations stand. The treatment of the Palo Alto Networks concentration
+  # (SCRM-16) is notice of any change to the self-hosted product at the C07 renewal.
+  date: 2029-12-14
   by: Nadia Okafor, supply chain lead
   # SCRM plan Section 4's concentration criteria. check_supply_chain_risk.py derives each
   # concentration from the map and requires a finding for every one it finds.
@@ -416,7 +636,10 @@ findings:
     rating: Low
     owner: Supply chain lead
     treatment: Hold a spare station at each operating site, and at the next modification of contract C26 add escrow of the station software and its build environment, so a lapse in the manufacturer's support cannot ground the fleet.
-    target: 2029-09-30
+    # The spare stations are held. C26 had no modification by 2029-09-30, so the escrow
+    # clause waits for the next one, which the contracting officer plans with the 2030
+    # production block. Re-targeted from 2029-09-30 on 2029-09-28 by the supply chain lead.
+    target: 2030-06-30
     state: open
   - id: SCRM-22
     source: { kind: dependency-map, ref: single-source PKI and HSMs }

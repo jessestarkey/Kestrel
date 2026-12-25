@@ -124,7 +124,9 @@ offline_packages:
   # rotation and re-pinning dates set at import. The checker fails a pin due within 60
   # days of the clock with no re-pin scheduled, so expiry never causes an outage.
   pins:
-    - { destination: spare-station, key: devtest-signing, imported: 2028-09-28, import_record: filed at import, rotate_by: 2029-09-30, approved_by: ISSO }
+    # Re-pinned on 2029-09-18 through the approved key import, since the key itself was not
+    # rotated. The next re-pin falls a year out.
+    - { destination: spare-station, key: devtest-signing, imported: 2028-09-28, repinned: 2029-09-18, import_record: filed at re-pin, rotate_by: 2030-09-30, approved_by: ISSO }
     - { destination: spare-station, key: fleet-signing, imported: 2028-09-28, import_record: filed at import, rotate_by: 2030-06-30, approved_by: ISSO }
     - { destination: spare-aircraft, key: fleet-signing, imported: 2028-09-28, import_record: filed at import, rotate_by: 2030-06-30, approved_by: ISSO }
   # The Phase 2 spares package is a test model that passed Certification to Field's gate.

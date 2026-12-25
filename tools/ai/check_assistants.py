@@ -205,7 +205,8 @@ def check_tasks(current):
                 errors.append(f"(6) {tid}: names review record {t.get('register')}, which does not exist")
             if not t.get('fallback'):
                 errors.append(f'(6) {tid}: names a manual fallback')
-            if not any(p.get('use_case') == uid and t.get('id') in (p.get('tasks') or []) for p in prompts):
+            # A prompt names its tasks as tasks, or a single one as task.
+            if not any(p.get('use_case') == uid and t.get('id') in ((p.get('tasks') or []) + [p.get('task')]) for p in prompts):
                 errors.append(f'(6) {tid}: no prompt in the prompt inventory serves it')
     return errors
 

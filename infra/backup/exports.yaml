@@ -118,7 +118,10 @@ exports:
     # coverage gap review, with the Platform Team's contract engineers on the Arizona work.
     # Moved from 2029-04-30 at the March review on 2029-04-06, since the same engineers
     # bind BCG-001 to BCG-004 first, by 2029-05-31.
-    due: 2029-06-30
+    # Moved from 2029-06-30 at the June gap review on 2029-07-06. The database joins
+    # the databases root after RG-001's dump job, so Jira's copy follows the same
+    # pattern from the start.
+    due: 2030-06-30
     credential: { workload_identity: jira-shared-home-backup }
     verify: { format: azcopy-summary, min_bytes: 1 }
     signal: { sourcetype: "kestrel:backup:run", index: backup, job: jira-shared-home }

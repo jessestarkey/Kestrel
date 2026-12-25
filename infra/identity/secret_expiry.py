@@ -27,6 +27,14 @@ from datetime import datetime, timedelta, timezone
 import yaml
 
 REGISTER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'secrets.yaml')
+DECEPTION = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'deception', 'deception.yaml')
+
+
+def canaries(path=DECEPTION):
+    """Each canary vault secret, as (vault, name). DE-1.5.1. The job sees a canary only by
+    listing, which never reads its value, and skips it so no finding names it."""
+    reg = yaml.safe_load(open(path, encoding='utf-8'))
+    return {(h['spoke'], h['reference']) for h in reg['honeytokens'] if h['kind'] == 'vault-secret'}
 
 
 def status(entry, expires, now, defaults):
@@ -43,8 +51,9 @@ def status(entry, expires, now, defaults):
     return 'due' if left < timedelta(days=defaults['alert_days']) else 'ok'
 
 
-def findings(reg, listed, now):
-    """listed maps each vault to {secret name: expiry datetime or None}."""
+def findings(reg, listed, now, skip=frozenset()):
+    """listed maps each vault to {secret name: expiry datetime or None}. skip holds the
+    canary (vault, name) pairs, which raise no finding."""
     out = []
     by_vault = {}
     for s in reg['secrets']:
@@ -58,7 +67,7 @@ def findings(reg, listed, now):
             exp = have[name]
             out.append({'vault': vault, 'secret': name, 'status': status(s, exp, now, reg['defaults']), 'owner': s['owner'],
                         'rotation': s['rotation'], 'expires': exp.strftime('%Y-%m-%dT%H:%M:%SZ') if exp else None})
-        for name in sorted(set(have) - set(entries)):
+        for name in sorted(set(have) - set(entries) - {n for v, n in skip if v == vault}):
             out.append({'vault': vault, 'secret': name, 'status': 'unregistered', 'owner': 'Platform Team', 'expires': None})
     return out
 
@@ -78,7 +87,7 @@ def main():
     now = datetime.now(timezone.utc)
     vaults = sorted({s['vault'] for s in reg['secrets']})
     listed = {v: list_vault(v) for v in vaults}
-    results = findings(reg, listed, now)
+    results = findings(reg, listed, now, canaries())
     stamp = now.strftime('%Y-%m-%dT%H:%M:%SZ')
     with open(sys.argv[1], 'a', encoding='utf-8') as out:
         for f in results:

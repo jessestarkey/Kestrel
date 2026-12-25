@@ -24,7 +24,7 @@ CASES = {
     'evidence after the clock': ('  manufacturer-provenance: 2028-05-12\n', '  manufacturer-provenance: 2099-05-12\n'),
     'a supported class with no source': ('    classes: [identity-servers, backup-repositories]\n', '    classes: [identity-servers]\n'),
     'a class in two sources': ('    classes: [rf-sensors]\n', '    classes: [rf-sensors, hsm]\n'),
-    'a gap past due': ('    due: 2029-06-30\n', '    due: 2028-01-31\n'),
+    'a gap past due': ('    due: 2030-03-31\n', '    due: 2028-01-31\n'),
     'a gap with no Jira key': ('    jira: SCRM-17\n', ''),
     'an exception without heightened inspection': ('exceptions: []\n', EXC),
     'an inspection by an untrained team': ('{id: INSP-2028-003, class: fabric, event: baseline, by: Platform Team,', '{id: INSP-2028-003, class: fabric, event: baseline, by: Fleet Operations,'),

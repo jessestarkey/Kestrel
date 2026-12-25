@@ -93,7 +93,9 @@ FILES = ['infra/logging/check.py', 'infra/logging/schema.yaml', 'infra/logging/c
          'infra/landing-zone/edge/policies/global.xml.tftpl', 'infra/network/api-protection.yaml',
          'infra/policy/azure/initiatives/kestrel-resource-logging.json', 'infra/policy/azure/definitions/kestrel-log-function-apps.json',
          'infra/policy/azure/log-tables.yaml', 'tools/github/wiki/Application-Security-Plan.md', 'infra/network/ai-gateway.yaml',
-         'infra/landing-zone/ai-gateway/main.tf', 'infra/landing-zone/ai-gateway/policies/global.xml.tftpl', 'tools/ai/use-cases.yaml']
+         'infra/landing-zone/ai-gateway/main.tf', 'infra/landing-zone/ai-gateway/policies/global.xml.tftpl', 'tools/ai/use-cases.yaml',
+         'infra/landing-zone/logging/main.tf', 'infra/landing-zone/logging/kestrel.auto.tfvars', 'infra/splunk/platform.yaml']
+LZ = 'infra/landing-zone/logging/'
 COV, SCH = 'infra/logging/coverage.yaml', 'infra/logging/schema.yaml'
 
 
@@ -137,6 +139,15 @@ CASES = {
     'an agent that writes no agent records': [(COV, '    classes: [web, security, workflow, agent]', '    classes: [web, security, workflow]')],
     'the AI gateway left out of the gateway list': [(COV, '  apim-kestrel-ai:\n', '  apim-kestrel-other:\n')],
     'no caller trace in the AI gateway policy': [('infra/landing-zone/ai-gateway/policies/global.xml.tftpl', 'name="caller"', 'name="who"')],
+    # DE-2.4.6.
+    'an application with no telemetry and no reason': [(COV, '    workbench: cloud\n', '')],
+    'a service at no known site': [(COV, '    alert-triage: data-center\n', '    alert-triage: aircraft\n')],
+    'trace context other than W3C': [(COV, '  trace_context: w3c', '  trace_context: b3')],
+    'Application Insights taking shared keys': [(LZ + 'main.tf', 'internet_query_enabled       = false\n  tags                         = var.tags\n}\n\nresource "azurerm_monitor_private_link_scoped_service" "apm"', 'internet_query_enabled       = false\n  local_authentication_enabled = true\n  tags                         = var.tags\n}\n\nresource "azurerm_monitor_private_link_scoped_service" "apm"'), (LZ + 'main.tf', '  application_type             = "other"\n  retention_in_days            = 90\n  local_authentication_enabled = false\n', '  application_type             = "other"\n  retention_in_days            = 90\n')],
+    'Application Insights outside the private link scope': [(LZ + 'main.tf', 'linked_resource_id  = azurerm_application_insights.apm.id', 'linked_resource_id  = azurerm_log_analytics_workspace.security.id')],
+    'a service with no publisher': [(LZ + 'kestrel.auto.tfvars', '  "imagery-sanitizing"     = "00000000-0000-0000-0000-000000000610"\n', '')],
+    'a Splunk query that drops the operation ID': [('infra/splunk/platform.yaml', 'failed_traces=make_set_if(OperationId, Success == false, 50) by AppRoleName, Name,', 'by AppRoleName, Name,')],
+    'no apm source in Splunk': [('infra/splunk/sources.yaml', '  - id: apm\n', '  - id: performance\n')],
     'the ASP not naming the schema': [('tools/github/wiki/Application-Security-Plan.md', 'infra/logging/schema.yaml', 'the schema')],
 }
 for name, edits in CASES.items():

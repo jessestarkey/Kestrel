@@ -26,6 +26,9 @@ The adjudication rules, for adjudication.yaml:
   (8) An inherited acceptance names a provider on the assessment calendar's leveraged
       list, and a residual risk acceptance names a granted entry in acceptances.yaml.
   (9) The tables on the Authorization to Operate page are the ones this file writes.
+  (10) A planned submission whose date the clock has passed, while the package is still
+      planned, carries a slipped record: when it was recorded, the reason, the outcomes
+      it waits on, and an extension request that is in the adjudication log.
 
 Run from the repository root:
     python tools/authorization/package.py            # write the page's tables
@@ -160,6 +163,22 @@ def check(s):
                 errors.append(f"(8) {d['id']} carries {acc}, which is not a granted acceptance")
     # (7)
     byid = {d['id']: d for d in adj['decisions']}
+    # (10)
+    slip = sub.get('slipped')
+    if sub['status'] == 'planned' and planned < s['clock']:
+        if not slip:
+            errors.append(f'(10) the planned submission on {planned} has passed without a submission or a slipped record')
+        else:
+            for k in ('recorded', 'reason', 'waiting_on', 'extension_request'):
+                if not slip.get(k):
+                    errors.append(f'(10) the slipped record names no {k}')
+            if day(slip.get('recorded')) and not planned <= day(slip['recorded']) <= s['clock']:
+                errors.append(f"(10) the slip is recorded on {slip['recorded']}, not between the planned date and the clock")
+            for o in slip.get('waiting_on') or []:
+                if o not in s['outcomes']:
+                    errors.append(f'(10) the slip waits on {o}, which is not an outcome in the SIP')
+            if slip.get('extension_request') and slip['extension_request'] not in byid:
+                errors.append(f"(10) the slip names {slip['extension_request']}, which is not in the adjudication log")
     i, iatt = byid.get('IATT-2028'), s['iatt']['decision']
     if not i:
         errors.append('(7) the interim authorization to test is missing from the log')
@@ -180,7 +199,11 @@ def check(s):
 def tables(s):
     p, sub = s['package'], s['package']['submission']
     reqs = {r['id']: r['text'] for r in p['requirements']['items']}
-    L = [f"**Submission:** through {sub['path']} by {sub['by']}, planned for {sub['planned']}, for the decision on {sub['decision']}. Status: {sub['status']}.", '',
+    slip = sub.get('slipped')
+    missed = (f" The planned date passed without a submission, recorded on {slip['recorded']}: {slip['reason'][0].lower() + slip['reason'][1:]}. "
+              f"The ISSM sets a new date once {' and '.join(slip['waiting_on'])} deliver, and request {slip['extension_request']} asks the "
+              'government AO to extend the interim authorization to test meanwhile.') if slip else ''
+    L = [f"**Submission:** through {sub['path']} by {sub['by']}, planned for {sub['planned']}, for the decision on {sub['decision']}. Status: {sub['status']}.{missed}", '',
          '| Artifact | Answers | Produced by | Ready by | Packaged |', '|---|---|---|---|---|']
     for a in p['artifacts']:
         pk = a.get('packaged')

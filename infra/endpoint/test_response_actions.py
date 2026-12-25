@@ -20,8 +20,9 @@ MACHINES = [
 ]
 
 
-def act(mid, host, kind, at, who='analyst@kestrel.mil', status='Succeeded'):
-    return {'machineId': mid, 'computerDnsName': host, 'type': kind, 'creationDateTimeUtc': at, 'requestor': who, 'status': status}
+def act(mid, host, kind, at, who='analyst@kestrel.mil', status='Succeeded', comment=None):
+    return {'machineId': mid, 'computerDnsName': host, 'type': kind, 'creationDateTimeUtc': at, 'requestor': who, 'status': status,
+            'requestorComment': comment}
 
 
 def kinds(actions, machines=MACHINES):
@@ -36,6 +37,9 @@ CASES = [
     ('an isolation released since', [act('m-idx', 'dc-splunk-idx-01', 'Isolate', '2099-03-01T09:00:00Z'),
                                      act('m-idx', 'dc-splunk-idx-01', 'Unisolate', '2099-03-05T09:00:00Z')], MACHINES, []),
     ('a fresh isolation', [act('m-app', 'dc-app-01', 'Isolate', '2099-03-09T09:00:00Z')], MACHINES, []),
+    ('a live response session naming its incident', [act('m-app', 'dc-app-01', 'LiveResponse', '2099-03-10T09:00:00Z', comment='Collect volatile data for INC-2099-0042')], MACHINES, []),
+    ('a live response session naming none', [act('m-app', 'dc-app-01', 'LiveResponse', '2099-03-10T09:00:00Z', comment='Quick look')], MACHINES, ['live-response-uncited']),
+    ('a live response session naming a malformed key', [act('m-app', 'dc-app-01', 'LiveResponse', '2099-03-10T09:00:00Z', comment='INC-2099-42')], MACHINES, ['live-response-uncited']),
     ('a host left untagged', [], MACHINES + [{'id': 'm-new', 'computerDnsName': 'dc-new-01', 'rbacGroupName': 'Ungrouped devices (default)'}], ['ungrouped']),
     ('a host in a group KESTREL does not have', [], MACHINES + [{'id': 'm-x', 'computerDnsName': 'dc-x-01', 'rbacGroupName': 'Servers'}], ['unknown-group']),
 ]

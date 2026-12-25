@@ -26,9 +26,11 @@ teams:
 # AP-1.1.1. The assessment, repeated each year and whenever the ASP's Certification to
 # Field thresholds are reviewed.
 assessment:
+  # The 2029 assessment, held on 2029-09-26, replaces the first one of 2028-12-12 at
+  # Phase 2. It reads every activity due by Phase 3 on the board.
   by: Program Office (PMO ISSE)
-  date: 2028-12-12
-  phase: 2
+  date: 2029-09-26
+  phase: 3
   outcomes:
     AP-1.2: operating
     AP-1.3: operating
@@ -63,13 +65,13 @@ assessment:
     AP-3.3: { ml: operating, mt1: operating, mt2: operating }
     AP-3.4: { ml: operating, mt1: operating, mt2: operating }
     AP-3.5: absent
-    AP-3.6: { ml: scheduled, mt1: scheduled, mt2: scheduled }
+    AP-3.6: { ml: operating, mt1: operating, mt2: operating }
     AP-4.1: operating
     AP-4.2: operating
     AP-4.3: operating
     AP-4.4: { platform: operating, data: operating, ml: operating, mt1: operating, mt2: operating }
     AP-4.5: operating
-    AP-4.6: { ml: operating, mt1: operating, mt2: partial }
+    AP-4.6: { ml: operating, mt1: operating, mt2: operating }
     AP-4.7: operating
     AP-5.1: operating
     AP-5.2: operating
@@ -92,6 +94,8 @@ assessment:
 # AP-1.1.4. resourcing gives each gap's staffing, tooling, and licensing, with one-time and
 # recurring costs in thousands of dollars.
 gaps:
+  # G-01 reopened. Mission Team 2 named an alert owner in March 2029, who moved to the
+  # fleet integration work in August with no backup named.
   - id: G-01
     outcome: AP-5.12
     team: mt2
@@ -99,55 +103,53 @@ gaps:
     impact: High
     owner: Mission Team 2
     rank: 1
-    target: 2029-03-31
+    target: 2030-01-31
     resourcing: { staff: A named alert owner and a backup within the team, staff_fte: 0.1, tooling: Existing Dependency-Track alerts, licensing: None, one_time_k: 0, recurring_k: 18 }
-  - id: G-02
-    outcome: AP-3.5
-    team: program
-    gap: No penetration test has run against KESTREL. The provider is under contract C28, and the first full test, PT-2029-01, is scheduled for February 2029
-    impact: Moderate
-    owner: Security Team (ISSM)
-    rank: 2
-    target: 2029-03-31
-    resourcing: { staff: The ISSM for scoping and each owning team for remediation and retests, staff_fte: 0.2, tooling: None, licensing: None, one_time_k: 185, recurring_k: 150 }
   - id: G-03
     outcome: AP-3.2
     team: ml
     gap: The ML Team's model serving endpoints have no DAST scan profile, so only the mission teams' front ends are scanned
     impact: Moderate
     owner: ML Team
-    rank: 3
-    target: 2029-04-30
+    rank: 2
+    target: 2030-03-31
     resourcing: { staff: One ML engineer to write the scan profiles and test accounts, staff_fte: 0.25, tooling: Existing GitLab DAST, licensing: None, one_time_k: 45, recurring_k: 10 }
+  # The champion finished the workshop but has co-facilitated no model, since no
+  # platform model has cleared its gate.
   - id: G-04
     outcome: AP-1.4
     team: data
     gap: The Data Team has no trained threat modeling champion, so its ingest pipeline models wait on the PMO ISSE
     impact: Moderate
     owner: Data Team
-    rank: 4
-    target: 2029-04-30
+    rank: 3
+    target: 2030-04-30
     resourcing: { staff: One data engineer as champion, staff_fte: 0.1, tooling: Existing Threagile image, licensing: None, one_time_k: 12, recurring_k: 18 }
-  - id: G-05
-    outcome: AP-4.6
-    team: mt2
-    gap: Mission Team 2 releases the signals workbench to every user at once, with no progressive delivery stage
+  # The contract was awarded with the FY30 funds, so only the recurring cost remains.
+  - id: G-02
+    outcome: AP-3.5
+    team: program
+    gap: No penetration test result is recorded against KESTREL. PT-2029-01 waits on the provider under contract C28
     impact: Moderate
-    owner: Mission Team 2
-    rank: 5
-    target: 2029-05-31
-    resourcing: { staff: One mission engineer to add the rollout stage, staff_fte: 0.2, tooling: Existing GitLab feature flags, licensing: None, one_time_k: 36, recurring_k: 0 }
+    owner: Security Team (ISSM)
+    rank: 4
+    target: 2030-06-30
+    resourcing: { staff: The ISSM for scoping and each owning team for remediation and retests, staff_fte: 0.2, tooling: None, licensing: None, one_time_k: 0, recurring_k: 150 }
+  # G-05 closed on 2029-07-20, when the signals workbench first released through the
+  # progressive delivery stage in infra/pipeline/progressive.yaml.
 
 # AP-1.1.4. The discrete application security line item. Its totals are the gaps' sums,
 # so the line funds exactly the roadmap.
 budget:
   line: Application security
   discrete: true
-  submission: FY30 budget request, RDT&E and O&M
+  submission: FY31 budget request, RDT&E and O&M
   owner: Program Office (program managers)
-  one_time_k: 278
+  one_time_k: 57
   recurring_k: 196
-  submitted: 2028-12-12
+  # The FY30 line of 278 thousand one-time and 196 thousand a year was submitted on
+  # 2028-12-12.
+  submitted: 2029-09-26
 
 review:
   cadence: annual

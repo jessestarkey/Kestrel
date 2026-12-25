@@ -96,10 +96,18 @@ conditions:
     owner: Security Team
     due: 2029-06-30
     poam: null
+    # The authorization reached its end date with the ATO submission slipped. The ISSM's
+    # extension request asks that this condition carry forward unchanged, and the
+    # government AO has not decided it, so the condition stays open under the request.
+    carried_by: IATT-2028-EXT
     status: Open
   - id: C5
     condition: Send the AO the monthly continuous monitoring report, with the POA&M and these conditions, while the authorization stands
     owner: Security Team
     due: 2029-06-30
     poam: null
+    # The authorization reached its end date with the ATO submission slipped. The ISSM's
+    # extension request asks that this condition carry forward unchanged, and the
+    # government AO has not decided it, so the condition stays open under the request.
+    carried_by: IATT-2028-EXT
     status: Open

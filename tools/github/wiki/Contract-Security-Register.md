@@ -109,8 +109,8 @@ A clause marked for flow-down goes into every subcontract that touches KESTREL c
 | C14 | Corelight | base, software |  | 2027-08-16 | 2027-08-16 |  | 2029-05-10, met | 2030-05-10 |
 | C15 | Veeam | base, software |  | Not yet | Before award |  |  |  |
 | C16 | NetApp | base, hardware, software |  | Not yet | Before award |  |  |  |
-| C17 | Acalvio | base, software |  | Not yet | Before award |  |  |  |
-| C18 | AttackIQ | base, software |  | Not yet | Before award |  |  |  |
+| C17 | Acalvio | base, software |  | 2029-07-16 | 2029-07-23 |  | 2029-07-23, met | 2030-05-10 |
+| C18 | AttackIQ | base, software |  | 2029-12-03 | 2029-12-17 |  | 2029-12-17, met | 2030-12-15 |
 | C19 | Contrast Security | base, software |  | 2029-06-08 | 2029-06-12 |  | 2029-06-12, met | 2030-05-10 |
 | C20 | Microchip Technology | base, hardware |  | 2027-06-21 | 2027-06-21 |  | 2029-05-10, met | 2030-05-10 |
 | C21 | Red Hat | base, software |  | 2027-04-12 | 2027-04-12 |  | 2029-05-10, met | 2030-05-10 |
@@ -142,12 +142,12 @@ Each party below holds KESTREL's CUI on its own systems. Before any CUI was shar
 
 | Party | Contract | What it holds | SPRS assessment | CMMC Level 2 | Last affirmed | Verified | CUI first shared |
 |---|---|---|---|---|---|---|---|
-| The performer | Prime contract | Source code on the performer laptops, design documents, and the authorization package drafts | 2026-09-15 | 2026-09-15 to 2029-09-15 | 2029-04-18 | 2026-10-05 | 2026-10-30 |
+| The performer | Prime contract | Source code on the performer laptops, design documents, and the authorization package drafts | 2029-08-28 | 2029-08-28 to 2032-08-28 | 2029-04-18 | 2026-10-05 | 2026-10-30 |
 | The performer's test and evaluation subcontractor | Prime contract | Test plans and results for KESTREL releases | 2027-11-02 | 2027-11-02 to 2030-11-02 | 2029-04-18 | 2028-05-12 | 2028-05-12 |
-| The aircraft, ground control station, and launch equipment manufacturer | C26 | Interface control documents, the onboard model packaging format, and KESTREL's datalink key loading procedures | 2026-12-01 | 2026-12-01 to 2029-12-01 | 2029-01-11 | 2027-01-18 | 2027-02-22 |
+| The aircraft, ground control station, and launch equipment manufacturer | C26 | Interface control documents, the onboard model packaging format, and KESTREL's datalink key loading procedures | 2029-11-08 | 2029-11-08 to 2032-11-08 | 2029-01-11 | 2027-01-18 | 2027-02-22 |
 | The flight control firmware house | C26 | The flight control interface control documents | 2027-05-20 | 2027-05-20 to 2030-05-20 | 2029-02-27 | 2028-05-12 | 2028-05-12 |
 | The datalink firmware house | C26 | The datalink interface control documents | 2027-04-11 | 2027-04-11 to 2030-04-11 | 2029-02-27 | 2028-05-12 | 2028-05-12 |
-| Payload Vendor A | C27 | Payload interface control documents and the processing pipeline's integration specifications | 2026-11-20 | 2026-11-20 to 2029-11-20 | 2029-01-22 | 2027-02-03 | 2027-03-08 |
+| Payload Vendor A | C27 | Payload interface control documents and the processing pipeline's integration specifications | 2029-10-30 | 2029-10-30 to 2032-10-30 | 2029-01-22 | 2027-02-03 | 2027-03-08 |
 | Payload Vendor B | C27 | Payload interface control documents and the processing pipeline's integration specifications | 2027-12-08 | 2027-12-08 to 2030-12-08 | 2029-01-22 | 2027-12-09 | 2027-12-10 |
 | Payload Vendor B's sensor firmware house | C27 | The sensor interface control documents | 2027-08-30 | 2027-08-30 to 2030-08-30 | 2029-02-08 | 2028-05-12 | 2028-05-12 |
 | The penetration testing provider | C28 | Test findings, rules of engagement, and the architecture extracts each test needs | 2027-06-20 | 2027-06-20 to 2030-06-20 | 2029-04-09 | 2027-10-04 | 2027-11-08 |

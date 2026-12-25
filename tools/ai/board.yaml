@@ -196,6 +196,13 @@ assessment_decisions:
     present: [chair, pmo-isse, privacy, counsel, ml-lead]
     outcome: approved
     assessment: threat-models/ai-assessment.yaml
+  # The yearly re-assessment, which kept every score and the one estate-wide weakness.
+  - id: AIRB-2029-002
+    received: 2029-10-15
+    date: 2029-10-17
+    present: [chair, pmo-isse, privacy, counsel, ml-lead]
+    outcome: approved
+    assessment: threat-models/ai-assessment.yaml
 
 # The board's decisions on standing policy it enforces at intake. AI-1.8.1. Each names the
 # register it approved. Quorum is the catalog decisions' quorum, and check_ot.py holds the
@@ -206,6 +213,14 @@ policy_decisions:
   - id: AIRB-2028-004
     received: 2028-12-12
     date: 2028-12-12
+    present: [chair, pmo-isse, privacy, counsel, ml-lead]
+    outcome: approved
+    policy: tools/ai/ot-governance.yaml
+  # The list's first yearly review, which found no live use case matching it and kept it
+  # unchanged. AI-1.8.1.
+  - id: AIRB-2029-003
+    received: 2029-12-05
+    date: 2029-12-05
     present: [chair, pmo-isse, privacy, counsel, ml-lead]
     outcome: approved
     policy: tools/ai/ot-governance.yaml

@@ -41,3 +41,29 @@ reviews:
       - { record: evidence/AP-2.16.2/2029-Q1.md, result: shows }
       - { record: evidence/AI-1.2.1/README.md, result: shows }
       - { record: evidence/AI-4.1.1/README.md, result: shows }
+  # CO-1.3.3@2029-Q4. The three quarterly cycles opening on 2029-10-01. The first annual
+  # cycle's four collection gaps are outside these cycles and stay with their activities.
+  - cycles: [quarterly-keys-2029-Q4, quarterly-privileged-2029-Q4, quarterly-change-2029-Q4]
+    date: 2029-08-29
+    reviewer: Kendra Voss
+    missing: 0
+    stale: 0
+    samples:
+      - { record: evidence/DA-2.2.2/README.md, result: shows }
+      - { record: evidence/DA-3.5.1/README.md, result: shows }
+      - { record: evidence/ID-4.1.1/README.md, result: shows }
+      - { record: evidence/DI-3.2.1/README.md, result: shows }
+      - { record: evidence/AP-3.3.1/README.md, result: shows }
+  # CO-1.3.3@2030-Q1. The three quarterly cycles opening on 2030-01-01, with no record
+  # sampled in an earlier review.
+  - cycles: [quarterly-keys-2030-Q1, quarterly-privileged-2030-Q1, quarterly-change-2030-Q1]
+    date: 2029-11-28
+    reviewer: Priya Raman
+    missing: 0
+    stale: 0
+    samples:
+      - { record: evidence/DA-3.9.1/README.md, result: shows }
+      - { record: evidence/NE-2.8.1/README.md, result: shows }
+      - { record: evidence/ID-2.1.2/README.md, result: shows }
+      - { record: evidence/DI-2.2.3/README.md, result: shows }
+      - { record: evidence/DI-4.7.1/README.md, result: shows }

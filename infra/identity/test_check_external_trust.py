@@ -10,15 +10,15 @@ CHECK = os.path.join(HERE, 'check_external_trust.py')
 ORIG = open(os.path.join(HERE, 'external-trust.yaml'), encoding='utf-8').read()
 CASES = {
     # (1)
-    'an ECA authority open to every user': ('subject: ECA Root CA 4, ski: NOTIONAL-ECA-ROOT-4, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/ECAROOTCA4.crl, expires: 2029-12-30, scope: vendor_users', 'subject: ECA Root CA 4, ski: NOTIONAL-ECA-ROOT-4, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/ECAROOTCA4.crl, expires: 2029-12-30, scope: all'),
-    'an authority with no CRL': ('crl: http://crl.disa.mil/crl/DODIDCA_72.crl', 'crl: none'),
+    'an ECA authority open to every user': ('subject: ECA Root CA 5, ski: NOTIONAL-ECA-ROOT-5, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/ECAROOTCA5.crl, expires: 2041-12-30, scope: vendor_users', 'subject: ECA Root CA 5, ski: NOTIONAL-ECA-ROOT-5, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/ECAROOTCA5.crl, expires: 2041-12-30, scope: all'),
+    'an authority with no CRL': ('crl: http://crl.disa.mil/crl/DODIDCA_74.crl', 'crl: none'),
     'an expired authority': ('expires: 2034-01-15', 'expires: 2027-03-02'),
     'an authority with no key identifier': ('ski: NOTIONAL-DOD-ROOT-6, ', ''),
     'a partner authority before Phase 3': ('partners: { phase: 3, scope: partner_users, anchors: [] }', 'partners: { phase: 3, scope: partner_users, anchors: [nation-b-root] }'),
     'a root the program PKI trusts left out': ('  dod-root-ca-6: { pki: DoD PKI, role: root, subject: DoD Root CA 6,', '  dod-root-ca-6: { pki: DoD PKI, role: root, subject: DoD Root CA Six,'),
     # (2)
     'revocation not required': ('require_crl: true', 'require_crl: false'),
-    'an online authority exempt from revocation': ('exempt: [kestrel-breakglass-ca]', 'exempt: [dod-id-ca-72]'),
+    'an online authority exempt from revocation': ('exempt: [kestrel-breakglass-ca]', 'exempt: [dod-id-ca-74]'),
     'a break-glass CRL the PKI does not publish': ('crl: http://pki.kestrel.mil/crl/kestrel-breakglass-ca.crl', 'crl: http://pki.kestrel.mil/crl/breakglass.crl'),
     # (3)
     'the break-glass authority open to everyone': ('expires: 2031-10-01, scope: break_glass', 'expires: 2031-10-01, scope: all'),

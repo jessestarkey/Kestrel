@@ -75,6 +75,20 @@ cycles:
     opens: 2029-06-01
     due: 2029-09-30
     roles: [Incident lead, On-call security analyst, CSSP operations center, Owning team lead, ML lead, Use case owner, Program counsel]
+    held: 2029-09-17
+  - id: TTX-2030-1
+    kind: tabletop
+    packet: SP-GS-01
+    opens: 2029-12-01
+    due: 2030-03-31
+    roles: [Incident lead, On-call security analyst, CSSP operations center, Owning team lead, Fleet Operations operations lead, The government AO's representative, PSO]
+    held: DATE-PENDING
+  - id: TTX-2030-2
+    kind: tabletop
+    packet: SP-AI-01
+    opens: 2030-06-01
+    due: 2030-09-30
+    roles: [Incident lead, On-call security analyst, CSSP operations center, Owning team lead, ML lead, Use case owner, Program counsel]
     held: DATE-PENDING
 
 # RS-1.3.2. The yearly functional exercise. Responders operate the real tools against a
@@ -141,3 +155,10 @@ functional_cycles:
     roles: [Incident lead, On-call security analyst, CSSP operations center, Owning team lead, Recovery coordinator, Restore team, Authority to declare fallback and activate the alternate site, Fleet operations authority]
     held: 2029-04-04
     performed: true
+  # Scheduled with the 2030 tabletops, so every year with a tabletop has a functional cycle.
+  - id: FX-2030-1
+    packet: SP-FX-01
+    opens: 2030-01-04
+    due: 2030-12-31
+    roles: [Incident lead, On-call security analyst, CSSP operations center, Owning team lead, Recovery coordinator, Restore team, Authority to declare fallback and activate the alternate site, Fleet operations authority]
+    held: DATE-PENDING

@@ -45,7 +45,9 @@ environments:
   ml-devtest:
     team: ML Team
     source: live
-    approval: LDA-2028-001
+    # LDA-2028-001 expired on 2029-10-31 and its data was disposed of. LDA-2029-001 holds
+    # the environment's live data from 2029-11-01.
+    approval: LDA-2029-001
     controls: [customer-managed keys, private endpoints only, no route to a prod spoke, workload identity, Defender for Storage, per-researcher workspace isolation, the training access list, 120-day workspace end]
 
 # Each sanitized set. zone is where it is built, flow how it reaches the spoke, and fields

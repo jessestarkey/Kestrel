@@ -76,3 +76,14 @@ variances:
     status: closed
     remediation: The Entra root was applied again from the pipeline, which restored the quarterly review, and an assignment policy export taken after the apply matched the repository
     closed: 2028-11-01
+  # A notional sample from the 2029-08 monthly run against the live exports.
+  - id: AMPV-2029-006
+    determination: AMP-R-10
+    found: 2029-08-29
+    run: monthly
+    kind: drift
+    finding: The KESTREL-Logging safe let a member retrieve its credential with no approver, since the setting was left off after a Tier 0 administrator repaired the safe's membership on 2029-08-14
+    owner: Lena Marsh
+    status: closed
+    remediation: The Tier 0 administrators restored the safe's approval requirement under a change record, and a safe export taken after the change matched the AMP
+    closed: 2029-08-30

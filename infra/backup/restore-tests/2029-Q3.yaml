@@ -1,0 +1,54 @@
+# The 2029-Q3 restore test. RC-3.2.2, under the Contingency Plan's Section 5. Each restore
+# ran in the isolated recovery environment, and each is a measurement in
+# objective-validation.yaml.
+# The ground segment sample ran on the spare station in a maintenance window, with Fleet
+# Operations performing it under the restoration agreement in ot-captures.yaml.
+#
+# NOTIONAL: KESTREL is fictional, so the times below are invented.
+quarter: 2029-Q3
+restores:
+  - system: Documentation platform shared home
+    procedure: "Restoring the shared home from its locked versions"
+    procedure_author: Owen Pritchard
+    performer: Lena Marsh
+    environment: isolated
+    date: 2029-09-10
+    elapsed: 140
+    data_lost: 15
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2029-Q3-1
+  - system: Backup repository
+    procedure: "Restoring a hardened repository from the alternate site's copy"
+    procedure_author: Lena Marsh
+    performer: Owen Pritchard
+    environment: isolated
+    date: 2029-09-11
+    elapsed: 210
+    data_lost: 0
+    checks_passed: true
+    improvised_steps:
+      - { step: "Rescanned the restored repository in the Veeam console before importing its backups", defect: "RC-PROC-2029-01, raised on 2029-09-11 against the procedure, which now names the rescan as its step 6" }
+    measurement: M-2029-Q3-2
+  - system: Ground segment configuration
+    procedure: "Restoring a station's configuration to the spare"
+    procedure_author: Platform Team lead
+    performer: Fleet Operations' operations lead
+    environment: isolated
+    date: 2029-09-12
+    elapsed: 180
+    data_lost: 0
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2029-Q3-3
+  - system: Edge services
+    procedure: "Rebuilding the DMZ edge from code"
+    procedure_author: Owen Pritchard
+    performer: Lena Marsh
+    environment: isolated
+    date: 2029-09-14
+    elapsed: 290
+    data_lost: 0
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2029-Q3-4

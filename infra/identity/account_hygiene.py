@@ -13,7 +13,7 @@ cloud-only members as Microsoft Graph returns them. The decisions are:
   halt        why the run stopped instead, when the lookup is stale or the disables
               would pass the guard
 
-Break-glass accounts are never decided on. A halted run still reports duplicates, since
+Break-glass accounts and canary accounts are never decided on. A halted run still reports duplicates, since
 those change nothing.
 
 Usage: python account_hygiene.py input.json   (prints the decisions as JSON)
@@ -24,6 +24,12 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 REG = yaml.safe_load(open(os.path.join(HERE, 'hygiene.yaml'), encoding='utf-8'))
 BREAK_GLASS = yaml.safe_load(open(os.path.join(HERE, 'break-glass.yaml'), encoding='utf-8'))
+DECEPTION = yaml.safe_load(open(os.path.join(HERE, '..', 'deception', 'deception.yaml'), encoding='utf-8'))
+
+
+def canary_names():
+    """Each canary directory account, which no one signs in with by design. DE-1.5.1."""
+    return {str(h['reference']).lower() for h in DECEPTION['honeytokens'] if h['kind'] == 'directory-account'}
 
 
 def break_glass_names():
@@ -58,7 +64,7 @@ def decide(data):
     d = REG['dormancy']
     now = when(data['now'])
     out = {'disable': [], 'remove': [], 'tier0': [], 'duplicates': [], 'halt': []}
-    skip = break_glass_names()
+    skip = break_glass_names() | canary_names()
     extract = {str(i) for i in data.get('extract_ids') or []}
     services = {str(s).lower() for s in data.get('service_accounts') or []}
     seen_at, built = from_lookup(data)

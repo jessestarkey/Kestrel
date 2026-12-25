@@ -14,7 +14,7 @@
     depart: "{{ (sync_tasks | selectattr('name', 'search', 'Deprovision') | first) }}"
     tier0_task: "{{ (sync_tasks | selectattr('name', 'search', 'Tier 0 task') | first) }}"
     badge_task: "{{ (sync_tasks | selectattr('name', 'search', 'physical access removal') | first) }}"
-    pacs: "{{ lookup('ansible.builtin.file', '../../identity/pacs.yaml') | from_yaml }}"
+    pacs_lifecycle: "{{ (lookup('ansible.builtin.file', '../../identity/pacs.yaml') | from_yaml).lifecycle }}"
     stage: "{{ (sync_tasks | selectattr('name', 'search', '^Stage') | first)['ansible.windows.win_powershell'] }}"
     enable_block: "{{ (enroll[0].tasks | selectattr('name', 'search', '^Enable') | first).block }}"
     stage_block: "{{ (enroll[0].tasks | selectattr('name', 'search', '^Stage') | first).block }}"
@@ -37,7 +37,7 @@
           - badge_task.loop is not search('tier0')
           - badge_task['ansible.builtin.uri'].body.fields.summary is search('lifecycle.removal_request')
           - badge_task.no_log
-          - pacs.lifecycle.removal_within_hours <= enrollment.sync.disable_within_hours
+          - pacs_lifecycle.removal_within_hours <= enrollment.sync.disable_within_hours
 
     - name: A staged account is disabled, needs a smart card, and carries its anchor and every mark
       ansible.builtin.assert:

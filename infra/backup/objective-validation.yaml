@@ -31,6 +31,26 @@ measurements:
   - { id: M-2029-Q1-3, system: Data center DNS, objective: 4h, source: restore test, date: 2029-03-21, elapsed: 110, data_lost: 15 }
   - { id: M-2029-Q1-4, system: Evidence store, objective: 4h, source: restore test, date: 2029-03-22, elapsed: 60, data_lost: 0 }
   - { id: M-2029-Q1-5, system: Configuration manager site, objective: 24h, source: restore test, date: 2029-03-26, elapsed: 420, data_lost: 240 }
+# The first full-scale failover exercise, FS-2029, added the seven M-2029-FS measurements.
+  - { id: M-2029-FS-1, system: Identity provider and directory, objective: 4h, source: failover exercise, date: 2029-05-14, elapsed: 150, data_lost: 5 }
+  - { id: M-2029-FS-2, system: Data center DNS, objective: 4h, source: failover exercise, date: 2029-05-14, elapsed: 40, data_lost: 0 }
+  - { id: M-2029-FS-3, system: PKI and HSMs, objective: 4h, source: failover exercise, date: 2029-05-14, elapsed: 190, data_lost: 0 }
+  - { id: M-2029-FS-4, system: Backup key manager, objective: 4h, source: failover exercise, date: 2029-05-14, elapsed: 30, data_lost: 0 }
+  - { id: M-2029-FS-5, system: Privileged access platform, objective: 4h, source: failover exercise, date: 2029-05-14, elapsed: 120, data_lost: 5 }
+  - { id: M-2029-FS-6, system: Firewall rule base, objective: 4h, source: failover exercise, date: 2029-05-14, elapsed: 85, data_lost: 0 }
+  - { id: M-2029-FS-7, system: Backup repository, objective: 4h, source: failover exercise, date: 2029-05-15, elapsed: 70, data_lost: 0 }
+  - { id: M-2029-Q2-1, system: Spoke Key Vaults, objective: 4h, source: restore test, date: 2029-06-11, elapsed: 45, data_lost: 0 }
+  - { id: M-2029-Q2-2, system: Vulnerability monitor, objective: 4h, source: restore test, date: 2029-06-12, elapsed: 130, data_lost: 5 }
+  - { id: M-2029-Q2-3, system: Backup key manager, objective: 4h, source: restore test, date: 2029-06-13, elapsed: 95, data_lost: 0 }
+  - { id: M-2029-Q2-4, system: Automation platform, objective: 24h, source: restore test, date: 2029-06-14, elapsed: 260, data_lost: 600 }
+  - { id: M-2029-Q3-1, system: Documentation platform shared home, objective: 4h, source: restore test, date: 2029-09-10, elapsed: 140, data_lost: 15 }
+  - { id: M-2029-Q3-2, system: Backup repository, objective: 4h, source: restore test, date: 2029-09-11, elapsed: 210, data_lost: 0 }
+  - { id: M-2029-Q3-3, system: Ground segment configuration, objective: 4h, source: restore test, date: 2029-09-12, elapsed: 180, data_lost: 0 }
+  - { id: M-2029-Q3-4, system: Edge services, objective: 24h, source: restore test, date: 2029-09-14, elapsed: 290, data_lost: 0 }
+  - { id: M-2029-Q4-1, system: Identity provider and directory, objective: 4h, source: restore test, date: 2029-12-03, elapsed: 195, data_lost: 10 }
+  - { id: M-2029-Q4-2, system: Firewall rule base, objective: 4h, source: restore test, date: 2029-12-04, elapsed: 90, data_lost: 5 }
+  - { id: M-2029-Q4-3, system: Documentation platform, objective: 4h, source: restore test, date: 2029-12-05, elapsed: 160, data_lost: 10 }
+  - { id: M-2029-Q4-4, system: Data center fabric controller, objective: 24h, source: restore test, date: 2029-12-07, elapsed: 150, data_lost: 420 }
 
 # One entry per measurement that missed its objective.
 gaps: []
@@ -51,3 +71,16 @@ reviews:
       - The first quarterly restore test round under Section 5 measures one system at each objective, and its results are reviewed here when it closes
       - The first yearly full restore of the identity provider is measured against the 4-hour recovery time, which is the objective most at risk
       - The first alternate site failover exercise is measured against every objective it covers
+  - date: 2029-06-28
+    by: Dana Whitfield, program manager
+    measurements_reviewed: 21
+    gaps_open: 0
+    finding: >-
+      Twenty-one measurements since the first review, from three quarterly restore tests
+      and the full-scale failover exercise, all fall inside their objectives. The tightest
+      was the issuing authority's failover at 190 minutes against the 4-hour recovery
+      time. The objectives stand as approved, and none needs an engineering change or a
+      revision.
+    actions:
+      - The 2029-Q4 restore test repeats the yearly full restore of the identity provider, the objective with the least margin
+      - The next review counts the 2029-Q3 and 2029-Q4 restores and the 2030 failover exercise

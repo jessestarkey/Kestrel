@@ -132,12 +132,30 @@ pending_records:
     monitoring: The sensors stay passive with no outbound connection, each release is installed only after its hash matches Bastille's signed release notes, and the supply chain lead reviews each Bastille advisory by hand.
   # AP-3.2.2 and AP-5.9.1. Asked under KC-10 at award. The agents and operator enter the
   # inventory when they are fielded in Phase 4.
+  # DE-1.5.1 to DE-1.5.3. Asked under KC-10 at award. The Deception Center and its projection
+  # appliances enter the inventory when they are installed in Phase 4.
+  acalvio:
+    supplier: acalvio
+    contract: C17
+    product: The ShadowPlex Deception Center and its projection appliances
+    status: requested
+    due: 2030-05-31
   contrast:
     supplier: contrast
     contract: C19
     product: Contrast TeamServer, its Java, Python, and Node.js agents, and the agent operator
+    # The SBOM did not arrive by 2029-11-30, so it is supplier register finding SCRM-26.
+    status: gap
+    finding: SCRM-26
+    monitoring: Nothing from C19 is fielded yet. Until the SBOM arrives, each Contrast release enters Artifactory only after its hash matches the signed release notes, and the supply chain lead reviews each Contrast advisory by hand.
+  # DE-1.2.1. Asked under KC-10 at award. The platform and its test point agent enter the
+  # inventory when they are fielded in Phase 4.
+  attackiq:
+    supplier: attackiq
+    contract: C18
+    product: AttackIQ Enterprise, on premises, and its test point agent
     status: requested
-    due: 2029-11-30
+    due: 2030-06-30
   blancco:
     supplier: blancco
     contract: C30

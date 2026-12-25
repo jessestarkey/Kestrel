@@ -19,6 +19,12 @@ The rules:
       and an empty owner opens an inventory defect. Jira Service Management is the sync
       master, every platform closes with the record, Defender for Cloud follows
       threat-protection.yaml's state_sync, and grouping uses routing.yaml's windows.
+  (7) The AI summary. DE-3.1.6. ai_triage names an approved use case with an assistant
+      scope, a prompt the prompt inventory holds for that use case, the prompt file, and
+      the service, which exists. Every playbook that summarizes does so after it opens the
+      triage request, and the low playbook does not summarize. The scope covers only
+      summarizing, correlating, and recommending. A scope in use needs a certified
+      use-case record that names the use case.
 
 Run from the repository root:
     python infra/splunk/check_automation.py [automation] [routing] [detections-dir] [savedsearches] [irp]
@@ -34,7 +40,7 @@ R = yaml.safe_load(open(args[1] or os.path.join(HERE, 'routing.yaml'), encoding=
 DET = args[2] or os.path.join(HERE, 'detections')
 CONF = open(args[3] or os.path.join(HERE, 'apps', 'kestrel_detections', 'default', 'savedsearches.conf'), encoding='utf-8').read()
 IRP = open(args[4] or os.path.join(ROOT, 'tools', 'github', 'wiki', 'Incident-Response-Plan.md'), encoding='utf-8').read()
-ALLOWED = {'enrich', 'ticket', 'declare', 'tag', 'suppress', 'notify'}
+ALLOWED = {'enrich', 'ticket', 'declare', 'tag', 'suppress', 'notify', 'summarize'}
 errors = []
 
 # The IRP Section 5 table: action, disruption, how it runs.
@@ -46,7 +52,7 @@ rows = {m.group(1).strip(): (m.group(2).strip(), m.group(3).strip())
 before = A.get('before_analyst') or {}
 for name, act in before.items():
     if name not in ALLOWED:
-        errors.append(f'{name}: only enrichment, ticketing, declaration, tagging, suppression, and notification may run before an analyst')
+        errors.append(f'{name}: only enrichment, ticketing, declaration, tagging, suppression, notification, and the AI summary may run before an analyst')
     row = rows.get(act.get('irp_row', ''))
     if not row:
         errors.append(f"{name}: names no IRP Section 5 row, or one the IRP does not list: {act.get('irp_row')!r}")
@@ -145,6 +151,33 @@ if 'threat-protection.yaml' not in str((sync.get('platforms') or {}).get('defend
 grp = inc.get('grouping') or {}
 if not grp.get('entity_keys') or 'routing.yaml' not in str(grp.get('window')) or not all(R['severities'][s].get('suppress') for s in R['severities']):
     errors.append("incidents: grouping needs entity keys and routing.yaml's window for every severity")
+
+# (7) The AI summary in the triage path.
+ai = A.get('ai_triage') or {}
+uc = next((u for u in yaml.safe_load(open(os.path.join(ROOT, 'tools', 'ai', 'use-cases.yaml'), encoding='utf-8'))['use_cases']
+           if u['id'] == ai.get('use_case')), None)
+if not uc or uc.get('status') != 'approved' or not uc.get('assistant'):
+    errors.append(f"ai_triage: {ai.get('use_case')} is not an approved use case with an assistant scope")
+prompts = yaml.safe_load(open(os.path.join(ROOT, 'infra', 'prompts', 'register.yaml'), encoding='utf-8'))['prompts']
+if not any(p['id'] == ai.get('prompt') and p['use_case'] == ai.get('use_case') and p.get('file') == ai.get('prompt_file') for p in prompts):
+    errors.append(f"ai_triage: prompt {ai.get('prompt')} is not in the prompt inventory for {ai.get('use_case')} with file {ai.get('prompt_file')}")
+if not ai.get('service') or not os.path.exists(os.path.join(ROOT, ai['service'])):
+    errors.append('ai_triage: names no service, or one that does not exist')
+if set(ai.get('scope') or {}) != {'summarize', 'correlate', 'recommend'}:
+    errors.append('ai_triage: the scope covers summarizing, correlating, and recommending, and nothing else')
+for label, pb in pbs.items():
+    acts = pb.get('actions') or []
+    if 'summarize' not in acts:
+        continue
+    after = ai.get('after', 'ticket')
+    if after not in acts or acts.index(after) > acts.index('summarize'):
+        errors.append(f'{label}: summarizes before it opens the triage request, so the note has nowhere to land')
+    if 'low' in (pb.get('severities') or []):
+        errors.append(f'{label}: summarizes low findings, which are reviewed in bulk')
+if uc and (uc.get('assistant') or {}).get('in_use'):
+    cert = yaml.safe_load(open(os.path.join(ROOT, 'tools', 'ai', 'certification.yaml'), encoding='utf-8'))
+    if not any(uc['id'] in ((c.get('candidate') or {}).get('use_cases') or []) and c.get('status') == 'certified' for c in cert.get('candidates') or []):
+        errors.append(f"ai_triage: {uc['id']} is in use with no certified use-case record")
 
 if errors:
     print('\n'.join(errors))

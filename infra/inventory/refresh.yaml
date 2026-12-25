@@ -45,18 +45,22 @@ platforms:
     lead_days: 180
     refresh: null
 
-  # Replaced PostgreSQL 15 when IT Operations upgraded Ansible Automation Platform on
-  # 2029-03-13 under POAM-2028-007, which closed ACC-2028-004 on 2029-03-16. PostgreSQL 17
-  # reaches its final release in November 2029, so the next move is already planned.
-  - platform: PostgreSQL 17
+  # PostgreSQL 15 was replaced by PostgreSQL 17 when IT Operations upgraded Ansible
+  # Automation Platform on 2029-03-13 under POAM-2028-007, which closed ACC-2028-004 on
+  # 2029-03-16.
+  # Replaced PostgreSQL 17 when IT Operations upgraded Ansible Automation Platform's
+  # database on 2029-10-23, a change under CMP Section 2 that met the plan's 2029-10-31
+  # completion before PostgreSQL 17's final release on 2029-11-08. PostgreSQL 18 reaches
+  # its final release in November 2030, so the next move is already planned.
+  - platform: PostgreSQL 18
     assets: Ansible Automation Platform's database, dc-aapdb-01
-    end_of_support: 2029-11-08
+    end_of_support: 2030-11-14
     source: The PostgreSQL Global Development Group's versioning policy, final release
     lead_days: 180
     refresh:
       to: The next PostgreSQL release Red Hat supports for the controller version, moved with that upgrade
-      starts: 2029-05-01
-      completes: 2029-10-31
+      starts: 2030-05-01
+      completes: 2030-10-31
       owner: IT Operations
       record: A change under CMP Section 2
 

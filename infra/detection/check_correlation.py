@@ -14,6 +14,9 @@ The rules:
       and promotes from it on the protected release runner, the Security Team owns the
       store under CODEOWNERS, the deployer role searches every index the rules may read,
       the backtest budget covers every severity, and every custom rule exists.
+      The AI estate's rules each name an ATLAS technique and their kind, content-pattern
+      rules are paired with behavioral ones, and each agent behavior the design names has
+      its rule. DE-1.3.7.
   (5) Indicator feed. The lowest tier starts at the vetting register's admit_at, the
       hand-off keeps what vetting says it carries, the SIEM takes every observable
       vetting admits, the firewall list is the one both deny rules read, ahead of every
@@ -131,6 +134,33 @@ for c in r.get('custom') or []:
     for t in c.get('techniques') or []:
         if t not in coverage:
             errors.append(f"rules: custom rule {c['rule']} names {t}, which the coverage statement does not list")
+
+# (4b) The AI estate's rules. DE-1.3.7.
+ai = C.get('ai_rules') or {}
+custom = {c['rule']: c for c in r.get('custom') or []}
+ai_names = set(ai.get('also') or [])
+for f in ai.get('files') or []:
+    path = os.path.join(DET_DIR, f)
+    if not os.path.exists(path):
+        errors.append(f'ai_rules: {f} is not a detection file')
+        continue
+    ai_names |= {d['name'] for d in yaml.safe_load(open(path, encoding='utf-8'))['detections']}
+kinds = set()
+for n in sorted(ai_names):
+    c = custom.get(n)
+    if not c or c.get('input') != 'threat-model' or not any(str(t).startswith('AML.') for t in c.get('techniques') or []):
+        errors.append(f'ai_rules: {n} has no custom entry naming the threat model and an ATLAS technique')
+    elif c.get('kind') not in ('content-pattern', 'behavioral'):
+        errors.append(f'ai_rules: {n} is neither a content-pattern nor a behavioral rule')
+    else:
+        kinds.add(c['kind'])
+if kinds != {'content-pattern', 'behavioral'}:
+    errors.append('ai_rules: the AI rules pair content-pattern rules with behavioral ones')
+for behavior, n in (ai.get('design') or {}).items():
+    if n not in ai_names:
+        errors.append(f'ai_rules: the design names {behavior}, raised by {n}, which is not an AI rule')
+if len(ai.get('design') or {}) < 5:
+    errors.append('ai_rules: the design lists the five agent behaviors the SADD names')
 
 # (5)
 ti = y('tools', 'risk', 'threat-intel.yaml')

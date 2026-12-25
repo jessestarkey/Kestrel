@@ -54,7 +54,7 @@
 
 **Contracting / Procurement Reference:** [C18](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references), [C28](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -84,7 +84,7 @@
 
 **Contracting / Procurement Reference:** [C06](index.md#6-contracting-and-procurement-cross-references), [C02](index.md#6-contracting-and-procurement-cross-references), [C04](index.md#6-contracting-and-procurement-cross-references), [C08](index.md#6-contracting-and-procurement-cross-references), [C12](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
-**Status:** Blocked
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -119,7 +119,7 @@
 
 **Contracting / Procurement Reference:** [C06](index.md#6-contracting-and-procurement-cross-references), [C02](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -131,7 +131,7 @@
 
 ### DE-1.5: Deception Technology
 
-**Selected Tool / Product / Service:** Acalvio ShadowPlus
+**Selected Tool / Product / Service:** Acalvio ShadowPlex
 
 **Environment-Specific Tailoring:** The Security Team designs the decoys in Acalvio and receives their alerts. The Platform Team and the Tier 0 administrators place the canary credentials in every spoke's Key Vault and in the directory. Decoy hosts sit in each data center segment, and a decoy dataset sits in each lake zone. Backup jobs and Data Team pipelines are excluded from touching them.
 
@@ -147,7 +147,7 @@
 
 **Contracting / Procurement Reference:** [C17](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -233,7 +233,7 @@
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C02](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references), [C29](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Blocked
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -349,9 +349,9 @@
 
 ### DE-2.4: Application/API Logging
 
-**Selected Tool / Product / Service:** Splunk Enterprise, Azure API Management, Semantic Kernel, OpenHands
+**Selected Tool / Product / Service:** Splunk Enterprise, Azure API Management, Semantic Kernel, OpenHands, Azure Monitor and VNet flow logs
 
-**Environment-Specific Tailoring:** A shared logging library in each team's code sends authorization, data access, and release events to Splunk. API Management logs every request, and each model endpoint logs its callers and quota decisions. The feedback endpoints log every message they accept. Semantic Kernel agents log each tool call with its parameters and approval from Phase 3, when they arrive. The OpenHands event stream goes to Splunk from the same phase. COTS output is normalized at ingest.
+**Environment-Specific Tailoring:** A shared logging library in each team's code sends authorization, data access, and release events to Splunk. API Management logs every request, and each model endpoint logs its callers and quota decisions. The feedback endpoints log every message they accept. Semantic Kernel agents log each tool call with its parameters and approval from Phase 3, when they arrive. The OpenHands event stream goes to Splunk from the same phase. Application Insights takes each service's request and dependency telemetry through the Azure Monitor OpenTelemetry Distro from Phase 4, and Splunk joins its failures to the library's records on the W3C trace ID. COTS output is normalized at ingest.
 
 **Accountable Team:** Mission teams and ML Team, with the Platform Team
 
@@ -365,7 +365,7 @@
 
 **Contracting / Procurement Reference:** [C06](index.md#6-contracting-and-procurement-cross-references), [C01](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
-**Status:** In Progress
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -517,7 +517,7 @@
 
 **Contracting / Procurement Reference:** [C06](index.md#6-contracting-and-procurement-cross-references), [C01](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** In Progress
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 

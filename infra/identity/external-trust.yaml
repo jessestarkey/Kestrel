@@ -40,11 +40,15 @@ bindings:
 # expires with it, so no vendor lost a valid credential. An IdenTrust successor is added
 # through the change process when a vendor first presents one, from the ECA bundle.
 anchors:
-  dod-root-ca-3: { pki: DoD PKI, role: root, subject: DoD Root CA 3, ski: NOTIONAL-DOD-ROOT-3, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/DODROOTCA3.crl, expires: 2029-12-30, scope: all, phase: 1 }
   dod-root-ca-6: { pki: DoD PKI, role: root, subject: DoD Root CA 6, ski: NOTIONAL-DOD-ROOT-6, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/DODROOTCA6.crl, expires: 2047-01-24, scope: all, phase: 1 }
-  dod-id-ca-72: { pki: DoD PKI, role: intermediate, subject: DOD ID CA-72, ski: NOTIONAL-DOD-ID-72, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/DODIDCA_72.crl, expires: 2029-08-19, scope: all, phase: 1 }
-  dod-id-ca-73: { pki: DoD PKI, role: intermediate, subject: DOD ID CA-73, ski: NOTIONAL-DOD-ID-73, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/DODIDCA_73.crl, expires: 2029-08-19, scope: all, phase: 1 }
-  eca-root-ca-4: { pki: ECA, role: root, subject: ECA Root CA 4, ski: NOTIONAL-ECA-ROOT-4, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/ECAROOTCA4.crl, expires: 2029-12-30, scope: vendor_users, phase: 1 }
+  # DoD Root CA 3 and ECA Root CA 4 expired on 2029-12-30, and DOD ID CA-72 and CA-73 on
+  # 2029-08-19. The Tier 0 administrators added the three successors below on 2029-07-26,
+  # removed CA-72 and CA-73 on 2029-08-17, and removed both roots on 2029-12-28. Every CAC
+  # those authorities issued expired with them, so no holder lost a valid card. The
+  # successor names and expiries are Notional until loaded from the DISA and ECA bundles.
+  dod-id-ca-74: { pki: DoD PKI, role: intermediate, subject: DOD ID CA-74, ski: NOTIONAL-DOD-ID-74, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/DODIDCA_74.crl, expires: 2035-08-20, scope: all, phase: 1 }
+  dod-id-ca-75: { pki: DoD PKI, role: intermediate, subject: DOD ID CA-75, ski: NOTIONAL-DOD-ID-75, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/DODIDCA_75.crl, expires: 2035-08-20, scope: all, phase: 1 }
+  eca-root-ca-5: { pki: ECA, role: root, subject: ECA Root CA 5, ski: NOTIONAL-ECA-ROOT-5, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/ECAROOTCA5.crl, expires: 2041-12-30, scope: vendor_users, phase: 1 }
   # ECA 8's successor, added under CCB-2027-171 before ECA 8 expired on 2029-03-02. The
   # Tier 0 administrators removed ECA 8 on 2029-03-01, the day before it lapsed.
   widepoint-orc-eca-9: { pki: ECA, role: intermediate, subject: WidePoint ORC ECA 9, ski: NOTIONAL-ORC-ECA-9, sha256: NOTIONAL, crl: http://crl.orc.com/CRLs/ORCECA9.crl, expires: 2034-01-15, scope: vendor_users, phase: 1 }

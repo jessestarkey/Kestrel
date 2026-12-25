@@ -13,7 +13,8 @@ This page sets out how the SCA's Security Assessment Plan is written, reviewed, 
 | Scope reviewed | 2028-12-17, by Marcus Oyelaran, ISSM, and Jordan Ellery, PMO ISSE |
 | Approved | 2028-12-18, by the government AO on the SCA's recommendation |
 | Governs | The ATO assessment from 2029-01-02 to 2029-05-31, and every calendar cycle that opens before its re-approval |
-| Re-approval due | 2029-12-18 |
+| Latest revision | SAP-2029-01-R1, the annual revision, delivered 2029-12-21 and approved with four conditions by the government AO on 2029-12-23 |
+| Re-approval due | 2030-12-23 |
 
 ---
 
@@ -46,7 +47,7 @@ This page sets out how the SCA's Security Assessment Plan is written, reviewed, 
 <!-- assessment-plan:start -->
 | Plan | Author | Delivered | Reviewed | Approved by the AO | Re-approval due | Governs |
 |---|---|---|---|---|---|---|
-| SAP-2029-01 | The Security Control Assessor (SCA) | 2028-12-15 | 2028-12-17 | 2028-12-18 | 2029-12-18 | ato-2029, and 8 calendar cycles opening before re-approval |
+| SAP-2029-01 | The Security Control Assessor (SCA) | 2028-12-15 | 2028-12-17 | 2028-12-18 | 2030-12-23 | ato-2029, and 21 calendar cycles opening before re-approval |
 
 | Phase | Opens | Ends |
 |---|---|---|

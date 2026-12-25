@@ -11,16 +11,16 @@ ORIG = open(os.path.join(HERE, 'credentials.yaml'), encoding='utf-8').read()
 CASES = {
     # (1)
     'KESTREL issuing cards': ('issued_by_kestrel: false', 'issued_by_kestrel: true'),
-    'an ECA issuer for CACs': ('issuing: [dod-id-ca-72, dod-id-ca-73]', 'issuing: [dod-id-ca-72, widepoint-orc-eca-9]'),
-    'an intermediate as an anchor': ('anchors: [dod-root-ca-3, dod-root-ca-6]', 'anchors: [dod-root-ca-3, dod-id-ca-72]'),
+    'an ECA issuer for CACs': ('issuing: [dod-id-ca-74, dod-id-ca-75]', 'issuing: [dod-id-ca-74, widepoint-orc-eca-9]'),
+    'an intermediate as an anchor': ('anchors: [dod-root-ca-6]', 'anchors: [dod-root-ca-6, dod-id-ca-74]'),
     'a strength with no policy OIDs': ('strength: dod-hardware', 'strength: partner-hardware'),
     # (2)
     'a weak directory mapping': ('directory: X509IssuerSerialNumber', 'directory: X509IssuerSubject'),
     'an Entra binding unlike the trust store': ('entra: PrincipalName', 'entra: RFC822Name'),
     'two cards per account': ('cards_per_account: 1', 'cards_per_account: 2'),
     # (3)
-    'a program authority in NTAuth': ('ntauth: [dod-id-ca-72, dod-id-ca-73]', 'ntauth: [dod-id-ca-72, kestrel-breakglass-ca]'),
-    'a root in NTAuth': ('ntauth: [dod-id-ca-72, dod-id-ca-73]', 'ntauth: [dod-id-ca-72, dod-root-ca-3]'),
+    'a program authority in NTAuth': ('ntauth: [dod-id-ca-74, dod-id-ca-75]', 'ntauth: [dod-id-ca-74, kestrel-breakglass-ca]'),
+    'a root in NTAuth': ('ntauth: [dod-id-ca-74, dod-id-ca-75]', 'ntauth: [dod-id-ca-74, dod-root-ca-6]'),
     # (4)
     'a slow departure': ('case: departure, unbind_within_hours: 24', 'case: departure, unbind_within_hours: 72'),
     'a slow lost card': ('case: lost or stolen card, unbind_within_hours: 1', 'case: lost or stolen card, unbind_within_hours: 24'),

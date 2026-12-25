@@ -1,5 +1,5 @@
 """Record every endpoint response action, and the ones that break the response baseline.
-DI-5.5.3 to DI-5.5.5, under infra/endpoint/response.yaml and IRP Section 5.
+DI-5.5.3 to DI-5.5.6, under infra/endpoint/response.yaml and IRP Section 5.
 
 Each hour watch-endpoint-response.yml exports Defender for Endpoint's machine actions and
 machines from its API, and runs this. It writes one JSON line per action for Splunk, timed at the action, so
@@ -11,11 +11,14 @@ searchable beside the incident, and one line per finding:
                     on its own at auto_release_days, so the incident lead renews or releases it
   ungrouped         an onboarded host in Ungrouped devices, whose tag is missing
   unknown-group     a host in a device group the baseline does not have
+  live-response-uncited
+                    a live response session opened through the API whose comment names
+                    no incident record, since every session serves one (DI-5.5.6)
 The detections in infra/splunk/detections/endpoint-response.yaml raise each finding.
 
 Run: python infra/endpoint/response_actions.py OUT --actions F --machines F [--now ISO]
 """
-import argparse, datetime as dt, json, os, sys
+import argparse, datetime as dt, json, os, re, sys
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -37,6 +40,8 @@ def findings(actions, machines, response, prefix, now):
     groups = {g['name']: g for g in response['device_groups']}
     tier0 = {g['name'] for g in groups.values() if g.get('rank') == 1 or g['name'].startswith('Ungrouped')}
     iso = response['actions']['isolate']
+    # The pattern is anchored for a bare ID, so the comment is searched for the ID alone.
+    incident = re.compile(r'\b' + response['live_response']['incident_pattern'].strip('^$') + r'\b')
     by_id = {m.get('id'): m for m in machines}
     out = []
     for a in actions:
@@ -46,6 +51,9 @@ def findings(actions, machines, response, prefix, now):
         if group in tier0 and a.get('status') != 'Failed' and not who.lower().startswith(prefix):
             out.append({'finding': 'tier0-action', 'host': a.get('computerDnsName'), 'device_group': group,
                         'type': a.get('type'), 'requestor': who, 'at': a.get('creationDateTimeUtc')})
+        if a.get('type') == 'LiveResponse' and a.get('status') != 'Failed' and not incident.search(str(a.get('requestorComment') or '')):
+            out.append({'finding': 'live-response-uncited', 'host': a.get('computerDnsName'), 'device_group': group,
+                        'requestor': who, 'at': a.get('creationDateTimeUtc')})
     # The latest isolate or release decides whether a host is isolated now.
     last = {}
     for a in sorted(actions, key=lambda a: str(a.get('creationDateTimeUtc'))):

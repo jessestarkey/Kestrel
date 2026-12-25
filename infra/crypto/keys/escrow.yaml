@@ -28,7 +28,9 @@ rehearsal:
   first_due: 2028-10-16
   site: alternate site
   # The first rehearsal recovered one key of each class on 2028-10-12, evidence/DA-3.5.4/2028.md.
-  last: 2028-10-12
+  # The second, on 2029-10-11, did the same and also restored KeyControl's sealed backup
+  # onto a fresh node, evidence/DA-3.5.4/2029.md.
+  last: 2029-10-11
 
 escrowed:
   - id: backup-job-keys

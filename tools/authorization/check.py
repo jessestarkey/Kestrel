@@ -12,7 +12,10 @@ The rules:
   (5) A condition that rests on a POA&M item names one that exists, and that item is
       scheduled to finish by the condition's due date.
   (6) No open condition is past its due date on the demo clock, and a closed condition
-      has its closing date and, where it rests on one, a completed POA&M item.
+      has its closing date and, where it rests on one, a completed POA&M item. The one
+      exception is a condition due when the authorization ends that an extension request
+      carries: the request is in the adjudication log, under review, and was sent on or
+      before the end date. It stays open until the AO decides.
 
 Run from the repository root: python tools/authorization/check.py [path-to-record]
 """
@@ -22,6 +25,7 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 rec = yaml.safe_load(open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'iatt.yaml'), encoding='utf-8'))
+adjudication = {x['id']: x for x in yaml.safe_load(open(os.path.join(HERE, 'adjudication.yaml'), encoding='utf-8'))['decisions']}
 poam = {i['id']: i for i in (yaml.safe_load(open(os.path.join(ROOT, 'tools', 'poam', 'poam.yaml'), encoding='utf-8')).get('items') or [])}
 clock = dt.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
 table = open(os.path.join(ROOT, 'docs', '01-system-description.md'), encoding='utf-8').read()
@@ -76,7 +80,16 @@ for c in rec['conditions']:
         errors.append(f"{cid}: {c['poam']} is not in the POA&M")
     if item and day(item['scheduled_completion']) > day(c['due']):
         errors.append(f"{cid}: {c['poam']} is scheduled to finish after the condition is due")
-    if c['status'] == 'Open' and day(c['due']) < clock:
+    carried = adjudication.get(c.get('carried_by')) if c.get('carried_by') else None
+    if c.get('carried_by'):
+        if not carried:
+            errors.append(f"{cid}: carried by {c['carried_by']}, which is not in the adjudication log")
+        elif carried.get('status') != 'under review' or not carried.get('submitted') or day(carried['submitted']) > day(d['ends']):
+            errors.append(f"{cid}: {c['carried_by']} is not an extension request under review, sent by the end date")
+        elif day(c['due']) != day(d['ends']):
+            errors.append(f'{cid}: only a condition due when the authorization ends can be carried')
+    if c['status'] == 'Open' and day(c['due']) < clock and not (carried and carried.get('status') == 'under review'
+                                                                  and day(c['due']) == day(d['ends'])):
         errors.append(f'{cid}: past due with no closure')
     if c['status'] == 'Closed' and (not c.get('closed') or (item and item['status'] != 'Completed')):
         errors.append(f'{cid}: a closed condition needs its closing date and a completed POA&M item')
@@ -87,4 +100,6 @@ if errors:
 open_ = sum(c['status'] == 'Open' for c in rec['conditions'])
 print(f"Interim authorization to test: granted {d['granted']}, ends {d['ends']}, {len(connected)} connections and "
       f"{len(excluded)} exclusions, {len(limited)} aircraft flows limited to the test assets, "
-      f"{open_} of {len(rec['conditions'])} conditions open, none past due")
+      f"{open_} of {len(rec['conditions'])} conditions open, none past due"
+      + (f", {sum(bool(c.get('carried_by')) for c in rec['conditions'])} carried by an extension request under review"
+         if any(c.get('carried_by') for c in rec['conditions']) else ''))

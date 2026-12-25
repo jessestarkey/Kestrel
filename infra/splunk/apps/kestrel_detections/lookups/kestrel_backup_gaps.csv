@@ -1,10 +1,10 @@
 id,kind,objective,asset,disposition,owner,due
-BCG-001,coverage,24h,Security monitoring platform,bind,Platform Team,2029-07-31
-BCG-002,coverage,24h,Data center application hosts,bind,Platform Team,2029-07-31
-BCG-003,retention,4h,Documentation platform,bind,Platform Team,2029-07-31
-BCG-004,retention,4h,Vulnerability monitor,bind,Platform Team,2029-07-31
-SG-001,strategy,4h,Veeam backup server configuration database,protect,Platform Team,2029-07-31
-SG-002,strategy,24h,StorageGRID grid configuration and recovery package,protect,Platform Team,2029-07-31
-SG-003,strategy,4h,Entra ID directory objects,accept,Security Team (ISSM),2029-07-31
-RG-001,redundancy,4h,Documentation platform,protect,Platform Team,2029-07-31
-RG-001,redundancy,4h,Vulnerability monitor,protect,Platform Team,2029-07-31
+BCG-001,coverage,24h,Security monitoring platform,bind,Platform Team,2030-02-28
+BCG-002,coverage,24h,Data center application hosts,bind,Platform Team,2030-02-28
+BCG-003,retention,4h,Documentation platform,bind,Platform Team,2030-03-31
+BCG-004,retention,4h,Vulnerability monitor,bind,Platform Team,2030-03-31
+SG-001,strategy,4h,Veeam backup server configuration database,protect,Platform Team,2030-02-28
+SG-002,strategy,24h,StorageGRID grid configuration and recovery package,protect,Platform Team,2030-03-31
+SG-003,strategy,4h,Entra ID directory objects,accept,Security Team (ISSM),2030-01-31
+RG-001,redundancy,4h,Documentation platform,protect,Platform Team,2030-03-31
+RG-001,redundancy,4h,Vulnerability monitor,protect,Platform Team,2030-03-31

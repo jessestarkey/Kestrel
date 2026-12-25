@@ -1,0 +1,15 @@
+---
+# KESTREL's canary directory accounts. DE-1.5.1, under infra/deception/deception.yaml,
+# which check.py keeps in step with this list.
+#
+# No process uses these accounts, so any authentication, ticket request, or lockout on one
+# is an intruder's. Ansible creates each with a random password it never keeps, so no one
+# can sign in with it, and the account looks like an ordinary one that still works.
+deception_accounts_entries:
+  - sam: svc-sqlbackup
+    path: OU=Service Accounts,OU=Platform Team,OU=Teams,OU=KESTREL,DC=kestrel,DC=mil
+    description: SQL Server backup service account
+    spn: MSSQLSvc/dc-sql-legacy.kestrel.mil:1433
+  - sam: adm-legacy-ops
+    path: OU=Users,OU=IT Operations,OU=Teams,OU=KESTREL,DC=kestrel,DC=mil
+    description: IT Operations administrative account

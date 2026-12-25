@@ -30,6 +30,10 @@ apis:
       - { row: 14, what: Evidence records, POA&M items, and incident and exercise records the compliance review tasks read, use_cases: [AIUC-006] }
       - { row: 11, what: Governing plan text, SSP narratives, and SADD and SIP text the compliance review tasks read, use_cases: [AIUC-006] }
       - { row: 9, what: Configuration held as code that the SSP consistency check compares narratives with, use_cases: [AIUC-006] }
+      # DE-1.3.8. The rule drafting task reads a threat intelligence report, row 14, and the
+      # detection rules held as code it is compared with, row 9.
+      - { row: 14, what: Threat intelligence reports the rule drafting task reads, use_cases: [AIUC-006] }
+      - { row: 9, what: Detection rules held as code that the rule drafting task compares a report with, use_cases: [AIUC-006] }
     # Rows that may never be sent, whatever a use case asks for. Raw collection carries
     # the only incidental imagery of people and the payload vendors' raw data.
     prohibited: [1, 6, 12, 13, 15]

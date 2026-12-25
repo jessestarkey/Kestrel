@@ -16,7 +16,9 @@
 # The criteria are revisited each year, and whenever a threat model adds a trust
 # boundary, by the PMO ISSE with the Security Team lead.
 reviewed: 2028-09-28
-next_review: 2029-08-31
+# The first annual review (AP-2.10.2), on 2029-08-28, kept all six criteria unchanged.
+annual_review: 2029-08-28
+next_review: 2030-08-31
 
 criteria:
   - id: AR-1
@@ -91,7 +93,8 @@ reviewers:
     - name: Kendra Voss
       gitlab: kvoss
       team: security
-      shadow_reviews: []
+      # Two of the three shadow reviews, both alongside Priya Raman.
+      shadow_reviews: [kestrel/mt1/analyst-portal!212, kestrel/mt2/planning-agent!58]
 
 # What the reviewer attempts. The review note names at least one attempt for each
 # criterion the change meets, and settles each attempt as sound or as a finding.

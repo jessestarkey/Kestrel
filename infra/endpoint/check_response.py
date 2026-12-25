@@ -1,4 +1,4 @@
-"""Check KESTREL's endpoint response baseline. DI-5.5.1 and DI-5.5.3 to DI-5.5.5.
+"""Check KESTREL's endpoint response baseline. DI-5.5.1 to DI-5.5.6.
 
 The rules:
   (1) Device groups have unique tags and ranks running from 1, with Ungrouped devices
@@ -25,6 +25,16 @@ The rules:
       correlate says why, and the Defender XDR incident joins the record in automation.yaml.
   (7) The playbook identity holds only read and isolate, and its guard exists.
   (8) CMP Section 7 and IRP Section 5 link this register, and the IRP lists each row.
+  (9) Automated response names its remediation actions, is approved by a responder group
+      reading the queue before Microsoft's timeout, and needs approval for a wide
+      expansion. Attack disruption excludes every group a playbook may not isolate, a
+      policy application keeps device containment off production, and the break-glass
+      accounts are never disabled automatically. CMP Section 7 states the boundaries.
+  (10) Live response runs only under the roles named, which are the only roles granting
+      it, each held by a group activated through PIM for Groups with a ticket. The
+      incident pattern takes an incident record ID, every session is recorded in its
+      command log and the Action center, an API session names its incident, sessions are
+      reconciled weekly by a standing group, and CMP Section 7 states the procedure.
 
 Run from the repository root: python infra/endpoint/check_response.py [response.yaml] [irp-page]
 """
@@ -39,6 +49,8 @@ IRP = open(args[1] or os.path.join(ROOT, 'tools', 'github', 'wiki', 'Incident-Re
 CMP = open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'Configuration-Management-Plan.md'), encoding='utf-8').read()
 cov = yaml.safe_load(open(os.path.join(HERE, 'coverage.yaml'), encoding='utf-8'))
 idr = yaml.safe_load(open(os.path.join(ROOT, 'infra', 'identity', 'roles.yaml'), encoding='utf-8'))
+priv = yaml.safe_load(open(os.path.join(ROOT, 'infra', 'identity', 'privileged.yaml'), encoding='utf-8'))
+bg = yaml.safe_load(open(os.path.join(ROOT, 'infra', 'identity', 'break-glass.yaml'), encoding='utf-8'))
 src = yaml.safe_load(open(os.path.join(ROOT, 'infra', 'splunk', 'sources.yaml'), encoding='utf-8'))
 auto = open(os.path.join(ROOT, 'infra', 'splunk', 'automation.yaml'), encoding='utf-8').read()
 # The test points RESPONSE_DEFENDER at an edited copy of the sensor role's defaults.
@@ -191,6 +203,69 @@ if 'infra/endpoint/response.yaml' not in CMP.split('## 7. Endpoint Security Cont
     errors.append('CMP Section 7 must link the endpoint response baseline')
 if 'infra/endpoint/response.yaml' not in sec5:
     errors.append('IRP Section 5 must link the endpoint response baseline')
+
+# (9) Automated response. DI-5.5.2.
+sec7 = CMP.replace('\r\n', '\n').split('## 7. Endpoint Security Controls', 1)[-1].split('\n## ', 1)[0]
+ar = reg.get('automated_response') or {}
+ap = ar.get('approvals') or {}
+if not ar.get('remediation_actions'):
+    errors.append('automated response: names the remediation actions it may take')
+if ap.get('by') not in id_groups or 'Action center' not in str(ap.get('where')):
+    errors.append('automated response: pending actions are approved in the Action center by a group in the identity baseline')
+if not 0 < (ap.get('review_every_days') or 0) < (ap.get('pending_timeout_days') or 0):
+    errors.append("automated response: the queue is read before Microsoft's pending timeout")
+if not ap.get('expansion_approval_devices'):
+    errors.append('automated response: a wide expansion needs approval')
+ad = ar.get('attack_disruption') or {}
+prohibited = {g.get('name') for g in groups if g.get('playbook') == 'prohibited'}
+if prohibited - set(ad.get('excluded_groups') or []):
+    errors.append(f'attack disruption: must exclude every group no playbook isolates, {sorted(prohibited)}')
+for n in ad.get('excluded_groups') or []:
+    g = next((x for x in groups if x.get('name') == n), {})
+    if g.get('automation') != 'No automated response':
+        errors.append(f'attack disruption: {n} is excluded only at No automated response')
+prod = [g for g in groups if g.get('playbook') == 'approval']
+pa = {p.get('tag'): set(p.get('disables') or []) for p in ad.get('policy_applications') or []}
+for g in prod:
+    if not set(ad.get('device_actions') or ['?']) <= pa.get(g.get('tag'), set()):
+        errors.append(f"attack disruption: {g.get('name')} needs approval to isolate, so a policy application on {g.get('tag')} turns off every device action")
+need = {a.get('upn') for s in bg.get('sets') or [] for a in s.get('accounts') or [] if a.get('upn')} \
+    | {a.get('sam') for s in bg.get('sets') or [] if s.get('name') == 'Directory' for a in s.get('accounts') or []
+       if a.get('sam') and not str(a.get('id', '')).endswith('-local')}
+if need - set(ad.get('user_exclusions') or []):
+    errors.append(f"attack disruption: never disables a break-glass account, {sorted(need - set(ad.get('user_exclusions') or []))}")
+if '**Automated investigation.**' not in sec7 or 'attack disruption' not in sec7:
+    errors.append('CMP Section 7 must state the automated response scope and approval boundaries')
+
+# (10) Live response. DI-5.5.6.
+lr = reg.get('live_response') or {}
+LR = {'Basic live response (Manage)', 'Advanced live response (Manage)'}
+granting = {r.get('role') for r in (idr.get('custom_roles') or {}).get('defender') or [] if LR & set(r.get('permissions') or [])}
+granting |= {n for n, r in roles.items() if LR & set(r.get('permissions') or [])}
+if set(lr.get('roles') or []) != granting or not granting:
+    errors.append(f'live response: only the roles named may grant it, and the roles granting it are {sorted(granting)}')
+pim = {g.get('group') for g in priv.get('entra_groups') or []}
+for n in lr.get('roles') or []:
+    held = (roles.get(n) or {}).get('group')
+    if held not in pim or (id_groups.get(held) or {}).get('jit') != lr.get('activation', '-'):
+        errors.append(f'live response: {n} must be held by a group activated through PIM for Groups')
+if not (priv.get('activation') or {}).get('require_ticket_info') or lr.get('activation') != 'pim-group':
+    errors.append('live response: every activation must carry its incident record as the ticket')
+try:
+    pat = re.compile(str(lr.get('incident_pattern')))
+    if not pat.match('INC-2099-0042') or pat.match('INC-2099-42') or pat.match('IR-2099-0042'):
+        raise ValueError
+except (re.error, ValueError):
+    errors.append('live response: the incident pattern takes an incident record ID, INC-YYYY-NNNN, and nothing else')
+rec = ' '.join(lr.get('recorded_in') or [])
+if 'command log' not in rec or 'Action center' not in rec or lr.get('api_comment_names_incident') is not True:
+    errors.append('live response: every session is recorded in its command log and the Action center, and an API session names its incident')
+if not 0 < (lr.get('reconcile_every_days') or 0) <= 7 or lr.get('reconciled_by') not in id_groups:
+    errors.append('live response: sessions are reconciled at least weekly by a group in the identity baseline')
+if (reg.get('settings') or {}).get('live_response') is not True:
+    errors.append('live response: must be on in the tenant settings')
+if '**Live response.**' not in sec7:
+    errors.append('CMP Section 7 must state the live response procedure')
 
 if errors:
     print('\n'.join(errors))

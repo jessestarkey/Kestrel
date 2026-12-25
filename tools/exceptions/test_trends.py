@@ -41,7 +41,7 @@ def case(name, change, rule):
 
 
 past = clock - dt.timedelta(days=400)
-case('a first report past its due date', lambda r: r['trend_reporting'].update(first_due=past), '(1)')
+case('a first report past its due date', lambda r: (r['trend_reporting'].update(first_due=past), r.update(trend_reports=[])), '(1)')
 case('a quarter skipped after the last report', lambda r: r.update(trend_reports=[report(past)]), '(1)')
 case('a report the steering committee never received', lambda r: r.update(trend_reports=[report(clock, delivered_to=['ISSM'])]), '(2)')
 case('a report dated after the clock', lambda r: r.update(trend_reports=[report(clock + dt.timedelta(days=30))]), '(2)')

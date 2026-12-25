@@ -29,3 +29,24 @@ decisions:
     retention: Snapshots follow the DMP's row 7 schedule, and a workspace's copies end with the workspace, at most 120 days after it opens
     disposal: The ML Team deletes the snapshots, checkpoints, and notebook copies drawn from released data, and the ISSO confirms the deletion from the storage inventory and the workspace register
     derived_copies: Checkpoints and notebook outputs are derived copies, deleted with the data unless a signed model release keeps them
+    # Closed at expiry. The ML Team deleted the snapshots, checkpoints, and notebook copies on
+    # 2029-10-31, and the ISSO confirmed the deletion from the storage inventory and the
+    # workspace register. No signed model release kept a derived copy.
+    disposed: 2029-10-31
+    disposal_verified_by: ISSO Kendra Voss
+  # The second year's approval, requested on 2029-10-15 before the first one expired. It
+  # covers training data released under F18 from 2029-11-01, and the environment still
+  # enforces every control the first approval relied on.
+  - id: LDA-2029-001
+    request: ML Dev/Test holds training data released under F18, which is live mission data, for training runs and experimentation in its second year
+    requested_by: ML lead Ingrid Solberg
+    decision: approved
+    deciders: [Privacy officer, Intelligence mission leads for both zones]
+    decided: 2029-10-24
+    environment: ml-devtest
+    rows: [7]
+    relies_on: [customer-managed keys, private endpoints only, no route to a prod spoke, per-researcher workspace isolation, the training access list, 120-day workspace end]
+    expires: 2030-10-24
+    retention: Snapshots follow the DMP's row 7 schedule, and a workspace's copies end with the workspace, at most 120 days after it opens
+    disposal: The ML Team deletes the snapshots, checkpoints, and notebook copies drawn from released data, and the ISSO confirms the deletion from the storage inventory and the workspace register
+    derived_copies: Checkpoints and notebook outputs are derived copies, deleted with the data unless a signed model release keeps them

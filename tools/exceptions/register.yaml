@@ -48,7 +48,32 @@ trend_reporting:
   feeds: Security Program Metrics/Posture Dashboard for Leadership Reporting
   signal: 3
 # Each report: quarter, date, delivered_to, feeds, counts { recorded, active }, and signals.
-trend_reports: []
+# The ISSM drafts each from trends.py and files it once the committee has read it.
+trend_reports:
+  - quarter: 2029-Q2
+    date: 2029-06-26
+    delivered_to: [Steering committee]
+    feeds: Security Program Metrics/Posture Dashboard for Leadership Reporting
+    counts: { recorded: 2, active: 1 }
+    # HW-001 was the only active exception, under AP-2.16 and the CM family, with no renewal.
+    signals: []
+  - quarter: 2029-Q3
+    date: 2029-09-25
+    delivered_to: [Steering committee]
+    feeds: Security Program Metrics/Posture Dashboard for Leadership Reporting
+    counts: { recorded: 2, active: 1 }
+    # HW-001 was due to end on 2029-09-30, and the report flagged it as ending within 30 days.
+    signals: []
+  # Sent to the committee between meetings on 2029-12-20, inside three months of the Q3
+  # report, and read at SC-2029-13 on 2029-12-27.
+  - quarter: 2029-Q4
+    date: 2029-12-20
+    delivered_to: [Steering committee]
+    feeds: Security Program Metrics/Posture Dashboard for Leadership Reporting
+    counts: { recorded: 2, active: 0 }
+    # HW-001 had lapsed on 2029-09-30, so no exception was active. The report sent the lapse
+    # to the board, which decided the waiver again on 2029-12-31 under CCB-2027-194.
+    signals: []
 
 # The tool registers. fields maps the common names to the register's own: id, reason,
 # compensating, approver, approved, ends, owner, and renewals. A value starting with "="

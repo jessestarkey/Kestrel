@@ -23,7 +23,7 @@ CASES = {
     'a weakness on an asset no other use case shares': ('assessment', 'assets: [foundation-model, mission-data-lake]', 'assets: [aircraft]', '(5)'),
     'a weakness never entered in the register': ('assessment', '    risk: RISK-2028-010', '    risk: RISK-2099-999', '(5)'),
     'a review by someone not appointed ISSO': ('assessment', '  isso: Priya Raman', '  isso: Jordan Ellery', '(6)'),
-    'a board decision that does not exist': ('assessment', '  board: AIRB-2028-003', '  board: AIRB-2099-001', '(6)'),
+    'a board decision that does not exist': ('assessment', '  board: AIRB-2029-002', '  board: AIRB-2099-001', '(6)'),
     'an ISSO review before the ranking': ('assessment', '  isso_date: ', '  isso_date: 2000-01-01\n  old_isso_date: ', '(6)'),
 }
 

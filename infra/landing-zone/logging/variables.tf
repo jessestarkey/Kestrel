@@ -82,3 +82,8 @@ variable "break_glass_alert_recipients" {
     error_message = "The break-glass alert must reach both the Security Team on-call and the CSSP."
   }
 }
+
+variable "apm_publishers" {
+  description = "Each first-party service's publisher identity, by service name, from infra/logging/coverage.yaml apm. DE-2.4.6."
+  type        = map(string)
+}

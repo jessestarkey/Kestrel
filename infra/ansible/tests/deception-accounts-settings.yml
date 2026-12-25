@@ -1,0 +1,33 @@
+---
+# Checks the canary account settings without reaching a host. DE-1.5.1.
+# Run from infra/ansible: ansible-playbook tests/deception-accounts-settings.yml
+- name: Check the canary directory account settings
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/deception_accounts/defaults/main.yml
+  vars:
+    deception_register: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../../deception/deception.yaml') | from_yaml }}"
+    listed: "{{ deception_register.honeytokens | selectattr('kind', 'equalto', 'directory-account') | map(attribute='reference') | list }}"
+  tasks:
+    - name: The role creates exactly the accounts the register lists
+      ansible.builtin.assert:
+        that: (deception_accounts_entries | map(attribute='sam') | sort) == (listed | sort)
+        fail_msg: The role and infra/deception/deception.yaml must name the same canary accounts
+
+    - name: No canary account sits in Tier 0 or carries a word that marks it as a decoy
+      ansible.builtin.assert:
+        that:
+          - "'OU=Tier 0' not in item.path"
+          - "(item.sam ~ ' ' ~ item.description) is not search('(?i)canary|decoy|honey')"
+        fail_msg: "{{ item.sam }} must sit outside Tier 0 and read like an ordinary account"
+      loop: "{{ deception_accounts_entries }}"
+      loop_control:
+        label: "{{ item.sam }}"
+
+    - name: The role's task never keeps a password
+      ansible.builtin.assert:
+        that:
+          - "'/dev/null' in lookup('ansible.builtin.file', playbook_dir ~ '/../roles/deception_accounts/tasks/main.yml')"
+          - "'no_log: true' in lookup('ansible.builtin.file', playbook_dir ~ '/../roles/deception_accounts/tasks/main.yml')"

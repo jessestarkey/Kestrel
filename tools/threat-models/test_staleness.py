@@ -5,7 +5,7 @@ head folder, edits the head, and runs the check. The register and the models are
 written by the check, which each case confirms by hashing them before and after.
 Run from the repository root: python tools/threat-models/test_staleness.py
 """
-import hashlib, json, os, shutil, subprocess, sys, tempfile
+import datetime, hashlib, json, os, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -59,6 +59,9 @@ def pending_coding_agent(root):
 
 
 CLOCK_LINE = '"as_of": "' + json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'] + '"'
+# TM-011's last gate review, read from the register so the case survives each re-review.
+_TM011 = open(os.path.join(ROOT, 'threat-models', 'register.yaml'), encoding='utf-8').read().split('  - id: TM-011', 1)[1]
+TM011_REVIEWED = datetime.date.fromisoformat(_TM011.split('      date: ', 1)[1][:10])
 AGREEMENT = ('agreements:\n', 'agreements:\n  wiki-mirror:\n    party: A partner wiki host\n    flows: []\n    rules: []\n'
              '    information: A mirror of the Documentation platform for partner readers\n    interfaces: TLS from Confluence\n    status: draft\n')
 CONFLUENCE_EGRESS = ('          - { to: recovery-keys, ports: [ssl] }\n', '          - { to: recovery-keys, ports: [ssl] }\n          - { to: mt1-prod, ports: [app] }\n')
@@ -77,8 +80,8 @@ DIFF_CASES = {
 }
 # name: (edits to the one tree, expect exit 1, text expected)
 CHECK_CASES = {
-    'a model past its interval': ([('tools/clock.json', CLOCK_LINE, '"as_of": "2030-03-20"')], True, 'RE-REVIEW TM-001 Confluence, owned by Platform Team: last reviewed at its design gate on 2029-03-14'),
-    "Lane E's shape, reviewed recently": (['coding-agent'], False, 'TM-011 Coding agent: reviewed 2028-07-31, next review due 2029-07-31'),
+    'a model past its interval': ([('tools/clock.json', CLOCK_LINE, '"as_of": "2030-07-20"')], True, 'RE-REVIEW TM-001 Confluence, owned by Platform Team: last reviewed at its design gate on 2029-07-02'),
+    "Lane E's shape, reviewed recently": (['coding-agent'], False, f'TM-011 Coding agent: reviewed {TM011_REVIEWED}, next review due {TM011_REVIEWED + datetime.timedelta(days=365)}'),
     'a register application not configured': ([('tools/threat-models/staleness.yaml', '  Pomerium Enterprise:\n    terms: [Identity-aware access proxy]\n', '')], True, 'staleness.yaml does not say how to find its changes'),
     'a term that matches nothing': ([('tools/threat-models/staleness.yaml', 'terms: [Coding agent]', 'terms: [Code assistant]')], True, "its term 'Code assistant' matches nothing"),
     'a path that matches nothing': ([('tools/threat-models/staleness.yaml', 'paths: [infra/network/panorama/**]', 'paths: [infra/network/panoramas/**]')], True, 'matches no file'),

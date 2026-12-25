@@ -1,0 +1,25 @@
+# The third privileged vault access review instance, opened 2029-07-04 and closed 2029-07-17. ID-1.9.4 and
+# ID-1.9.5, under AMP Section 6.
+#
+# NOTIONAL: KESTREL is fictional, so every account, decision, and ticket below is invented.
+campaign: privileged-vault
+instance: 2029-Q3
+opened: 2029-07-04
+closed: 2029-07-17
+decisions:
+  - subject: owen.pritchard@kestrel.mil
+    entitlement: T0-Directory safe
+    reviewer: marcus.oyelaran@kestrel.mil
+    decision: keep
+    justification: "Tier 0 administrator, and a break-glass custodian under break-glass.yaml"
+  - subject: lena.marsh@kestrel.mil
+    entitlement: T0-Directory safe
+    reviewer: marcus.oyelaran@kestrel.mil
+    decision: keep
+    justification: "Tier 0 administrator, and a break-glass custodian under break-glass.yaml"
+  - subject: lena.marsh@kestrel.mil
+    entitlement: Backup-Console safe
+    reviewer: owen.pritchard@kestrel.mil
+    decision: keep
+    justification: "Holds the backup console role under the backup security register"
+removals: []

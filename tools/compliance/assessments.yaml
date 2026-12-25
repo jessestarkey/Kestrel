@@ -123,11 +123,77 @@ slip_report_days: 30
 # delivered cycle names its determination date, and one more than slip_report_days late
 # names when it was reported to the AO.
 records:
+  # The SCA's fieldwork ran from 2029-01-02 to the end of May, and its report has not been
+  # delivered. The ISSM reported the slip to the government AO on 2029-06-18, in the
+  # request for IATT-2028-EXT, so the cycle stays in progress with no result recorded.
   - cycle: ato-2029
-    status: assigned
+    status: in-progress
     assigned: 2028-12-30
     assessor: sca
     coordination: evidence/CO-2.2.2/delivery-sca-assignment.md
+    reported_to_ao: 2029-06-18
+  # The first three-year cycle opened on 2029-07-01 as the calendar sets it. The ISSM asked
+  # the SCA on 2029-06-28, at the 2029 assessment schedule review, to take each SCA cycle
+  # on the calendar. The SCA named an assessor for each on 2029-12-27, and none yet
+  # records a result. The 2029-Q3 SCA cycles passed their due date by more than 30 days,
+  # so the ISSM reported them in the 2029-Q4 authorization status report on 2029-12-18.
+  - cycle: quarterly-keys-2029-Q3
+    status: assigned
+    assigned: 2029-06-28
+    assessor: sca
+    coordination: Imogen Thrale, the SCA's data center and fleet assessor, named on 2029-12-27 in evidence/CO-2.2.2/delivery-sca-assessors-2030.md
+    reported_to_ao: 2029-12-18
+  - cycle: quarterly-privileged-2029-Q3
+    status: assigned
+    assigned: 2029-06-28
+    assessor: sca
+    coordination: Anselm Varga, the SCA's cloud and identity assessor, named on 2029-12-27 in evidence/CO-2.2.2/delivery-sca-assessors-2030.md
+    reported_to_ao: 2029-12-18
+  - cycle: quarterly-keys-2029-Q4
+    status: assigned
+    assigned: 2029-06-28
+    assessor: sca
+    coordination: Imogen Thrale, the SCA's data center and fleet assessor, named on 2029-12-27 in evidence/CO-2.2.2/delivery-sca-assessors-2030.md
+  - cycle: quarterly-privileged-2029-Q4
+    status: assigned
+    assigned: 2029-06-28
+    assessor: sca
+    coordination: Anselm Varga, the SCA's cloud and identity assessor, named on 2029-12-27 in evidence/CO-2.2.2/delivery-sca-assessors-2030.md
+  - cycle: year-1-2029
+    status: assigned
+    assigned: 2029-06-28
+    assessor: sca
+    coordination: Anselm Varga, the SCA's cloud and identity assessor, named on 2029-12-27 in evidence/CO-2.2.2/delivery-sca-assessors-2030.md
+  - cycle: year-1-sc-2029
+    status: assigned
+    assigned: 2029-06-28
+    assessor: sca
+    coordination: Imogen Thrale, the SCA's data center and fleet assessor, named on 2029-12-27 in evidence/CO-2.2.2/delivery-sca-assessors-2030.md
+  # The SCA named an assessor for each of its 2030-Q1 cycles on 2029-12-27, under condition 1
+  # of the AO's decision on SAP-2029-01-R1. Fieldwork opens on 2030-01-02.
+  - cycle: quarterly-keys-2030-Q1
+    status: assigned
+    assigned: 2029-12-27
+    assessor: sca
+    coordination: Imogen Thrale, the SCA's data center and fleet assessor, named in evidence/CO-2.2.2/delivery-sca-assessors-2030.md
+  - cycle: quarterly-privileged-2030-Q1
+    status: assigned
+    assigned: 2029-12-27
+    assessor: sca
+    coordination: Anselm Varga, the SCA's cloud and identity assessor, named in evidence/CO-2.2.2/delivery-sca-assessors-2030.md
+  # The ISSOs' own quarterly self-assessment of the change tier. Its results inform the
+  # SCA's year 2 assessment and are filed in the ISSOs' assessment workbook (Notional).
+  - cycle: quarterly-change-2029-Q3
+    status: delivered
+    assigned: 2029-06-28
+    assessor: isso
+    coordination: Priya Raman, Tomás Herrera, and Kendra Voss, under the ISSM
+    determination: 2029-10-12
+  - cycle: quarterly-change-2029-Q4
+    status: in-progress
+    assigned: 2029-06-28
+    assessor: isso
+    coordination: Priya Raman, Tomás Herrera, and Kendra Voss, under the ISSM
 
 # RK-1.5.1 to RK-1.5.3. Each Security Assessment Plan the SCA writes, under the Security
 # Assessment Plan page. The plan itself lives in eMASS. This record holds what KESTREL
@@ -174,8 +240,36 @@ plans:
     review: { by: ["Marcus Oyelaran, ISSM", "Jordan Ellery, PMO ISSE"], date: 2028-12-17, against: The SCTM, as sap-scope.yaml records it }
     approval: { by: The government AO, recommended_by: sca, date: 2028-12-18 }
     # RK-1.5.3. Re-approved within a year, and revised sooner on any trigger below.
-    reapproval_due: 2029-12-18
-    revisions: []
+    reapproval_due: 2030-12-23
+    revisions:
+      # The annual revision, three days late. The SCA withdrew its own term that held back
+      # named assessors until the ATO decision, which itself waited on the SCA's report.
+      - id: SAP-2029-01-R1
+        date: 2029-12-21
+        trigger: annual
+        ref: evidence/RK-1.5.3/2029.md
+        delivery: evidence/RK-1.5.3/delivery-sca-annual-revision.md
+        summary: The annual revision for the cycles that open in 2030. It names the team for each cycle now, closes the missed quarterly cycles from records, and completes the ATO assessment's AI testing.
+        changes:
+          - Withdraw the term that waited on the ATO decision before naming assessors for post-ATO cycles
+          - Close the 2029-Q3 and 2029-Q4 key and privileged access cycles by examining their records in the 2030-Q1 pass
+          - Complete the ATO assessment's AI testing in ML Dev/Test from 2030-01-07 to 2030-01-25
+          - Examine the production AI agent identities for IA-4, IA-5, and AC-6, with no testing in production
+          - Book test windows near deception assets through the ISSM with the Security Team
+          - Report any phase, role, or delivery that falls short by ten working days to the AO and the ISSM
+        # Not a plan phase. The approved phases stay the record of the 2029 window.
+        ato_completion:
+          ai_testing: { opens: 2030-01-07, ends: 2030-01-25 }
+          sar_expected: 2030-02-15
+          rar_expected: 2030-03-08
+        review: { by: ["Marcus Oyelaran, ISSM", "Jordan Ellery, PMO ISSE"], date: 2029-12-21, against: The SCTM, as sap-scope.yaml records it }
+        approved: { by: The government AO, recommended_by: sca, date: 2029-12-23, decision: evidence/RK-1.5.3/decision-sap-2029-01-r1.md }
+        # The AO's conditions. The ISSM reports any missed one in the next monthly summary.
+        conditions:
+          - { id: 1, owner: sca, due: 2029-12-31, met: 2029-12-27, action: Name the assessor for each SCA cycle that opens in 2030-Q1 and record each assignment before fieldwork opens }
+          - { id: 2, owner: sca, due: 2030-01-15, action: List the controls whose implementation changed after 2029-05-31 with the method that confirms each non-AI determination against the current build }
+          - { id: 3, owner: sca, due: 2030-03-31, action: Deliver the 2030-Q1 key and privileged access determinations, with the 2029-Q3 and 2029-Q4 ones marked late and examination-only }
+          - { id: 4, owner: issm, due: 2029-12-31, met: 2029-12-23, action: Record the approval, the 2029-12-21 scope review, and the new re-approval date in this plan record }
 
 # RK-1.5.3. What makes the SCA revise a plan before its re-approval date. A revision
 # names its trigger and the record behind it, is approved again by the AO, and records

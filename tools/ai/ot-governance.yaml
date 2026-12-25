@@ -37,6 +37,9 @@ prohibited:
 approval:
   decision: AIRB-2028-004
   review: Periodic (Annual)
+  # Each yearly review, with the board decision that confirmed the list. AI-1.8.1.
+  reviews:
+    - { date: 2029-12-05, decision: AIRB-2029-003, result: No live use case matches a prohibited criterion, and the list stands unchanged }
 # The list reaches the people it binds through their role-based curricula, in
 # infra/identity/training.yaml.
 communicated_through: [control-system-operation, model-and-data, secure-development]
@@ -59,11 +62,14 @@ assessments:
     use_case: AIUC-001
     reach: aboard
     assessed: 2028-12-12
-    next_due: 2029-12-01
+    # Reassessed on 2029-11-20 with the authority's reissued determination, which kept the
+    # Medium risk. Both findings stand as recorded.
+    reassessed: 2029-11-20
+    next_due: 2030-12-01
     registry: uncertified
     threat_model: threat-models/gate/TM-005-onboard-detection.json
     robustness: AIUC-001
-    safety: { determination: SSA-2028-01, delivery: evidence/AI-1.8.2/delivery-safety-determination.md, risk: Medium }
+    safety: { determination: SSA-2029-01, delivery: evidence/AI-1.8.2/delivery-safety-determination-2029.md, risk: Medium, replaces: SSA-2028-01 }
     findings:
       - { id: OTA-2028-001-F1, rating: Moderate, source: ai-improper-output-handling@onboard-detection-model, finding: "A wrong cue could lead an operator to a wrong payload decision, though the model cannot command the payload", treatment: The cue carries its confidence, and the operator confirms every track before acting on it }
       - { id: OTA-2028-001-F2, rating: Moderate, source: ai-model-exfiltration@onboard-detection-model, finding: Capture of an aircraft exposes the onboard model to extraction, treatment: "Stays with AI Threat Modeling's treatment of the same risk, since extraction does not change what the model can command" }
@@ -71,12 +77,15 @@ assessments:
     use_case: AIUC-005
     reach: station
     assessed: 2028-12-12
-    next_due: 2029-12-01
+    # Reassessed on 2029-11-20 with the authority's reissued determination, which kept the
+    # Serious risk. F1 stays with the board, which has not yet decided the second approval.
+    reassessed: 2029-11-20
+    next_due: 2030-12-01
     # The foundation model's version, as its GV-4.6.3 registration pins it.
     registry: "2024-11-20"
     threat_model: threat-models/gate/TM-009-mission-planning-agent.json
     robustness: AIUC-005
-    safety: { determination: SSA-2028-02, delivery: evidence/AI-1.8.2/delivery-safety-determination.md, risk: Serious }
+    safety: { determination: SSA-2029-02, delivery: evidence/AI-1.8.2/delivery-safety-determination-2029.md, risk: Serious, replaces: SSA-2028-02 }
     findings:
       - { id: OTA-2028-002-F1, rating: High, source: ai-overreliance-trust-exploitation@planning-agent-mt2-prod, finding: "An operator approving under workload could accept a draft that breaks an airspace constraint the agent misread",
           treatment: "The gate shows the plan's constraint checks before approval, and the board decides whether a second operator's approval is needed",

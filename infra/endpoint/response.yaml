@@ -1,8 +1,8 @@
-# KESTREL's endpoint response baseline. DI-5.5.1 and DI-5.5.3 to DI-5.5.5, under CMP
-# Section 7 and IRP Section 5.
+# KESTREL's endpoint response baseline. DI-5.5.1 to DI-5.5.6, under CMP Section 7 and
+# IRP Section 5.
 #
 # The Security Team takes response actions on hosts in Defender XDR, in the Microsoft 365
-# DoD tenant the sensors onboard to (coverage.yaml). This file holds five things:
+# DoD tenant the sensors onboard to (coverage.yaml). This file holds seven things:
 #   xdr            which detection sources Defender XDR correlates into one incident, and
 #                  how the rest join the same incident record
 #   device_groups  the Defender device groups, ranked, each with its tag, its automation
@@ -10,6 +10,8 @@
 #   roles          the Defender unified RBAC custom roles that carry the response actions
 #   actions        each response action, the operating systems it works on, and its rules
 #   library        the approved live response scripts, held in response-scripts/
+#   automated_response  what automated investigation and attack disruption may do alone
+#   live_response  how a responder opens an interactive session, and where it is recorded
 # The tenant holds the device groups, roles, and settings, so the quarterly configuration
 # review confirms each against this file. check_response.py holds the file to the
 # coverage baseline, the defender_endpoint role, the identity baseline, the containment
@@ -70,7 +72,7 @@ device_groups:
   - name: KESTREL Non-Production
     rank: 3
     tag: KESTREL-NONPROD
-    holds: Any onboarded host whose kestrel_environment is not prod. None is onboarded today, since every dev/test workload runs on AKS
+    holds: Any onboarded host whose kestrel_environment is not prod. Today that is the breach and attack simulation test point, since every dev/test workload runs on AKS
     automation: Full - remediate threats automatically
     role: KESTREL Endpoint Responder
     playbook: automatic
@@ -170,6 +172,65 @@ library:
   - name: kestrel-collect-volatile.sh
     os: rhel
     does: Records processes, sockets, neighbors, routes, sessions, modules, units, timers, and deleted open files to one file, changes nothing, and prints its SHA-384
+
+# DI-5.5.2. Automated investigation and response, under CMP Section 7. Microsoft retired
+# the separate automated investigation experience in September 2026 and folded it into
+# Defender Antivirus's default protection. The device group automation levels above still
+# decide whether a remediation runs at once or waits in the Action center for approval.
+# Automatic attack disruption acts on its own as well, so its reach is bounded here too.
+automated_response:
+  remediation_actions: [Quarantine a file, Remove a registry key, Kill a process, Stop a service, Disable a driver, Remove a scheduled task]
+  approvals:
+    where: The Action center's Pending tab
+    by: KESTREL EDR Responders
+    # Microsoft lets a pending action time out after seven days, so the on-call analyst
+    # reads the queue each business day and approves or rejects each one against its alert.
+    pending_timeout_days: 7
+    review_every_days: 1
+    # An investigation that expands to 10 or more devices from one entity needs approval
+    # in every device group, as Microsoft sets, so a bad expansion cannot remediate widely.
+    expansion_approval_devices: 10
+  attack_disruption:
+    device_actions: [Contain device, Isolate device]
+    user_actions: [Disable user, Contain user, Revoke user session, Suspend user]
+    # A device group at No automated response is also excluded from attack disruption, as
+    # Microsoft documents, which covers Tier 0 and Ungrouped devices.
+    excluded_groups: [KESTREL Tier 0, Ungrouped devices (default)]
+    # Production must not be contained without a person, so a policy application on its
+    # tag turns off the device controls there. Microsoft marks policy applications as a
+    # preview, so the quarterly configuration review confirms it in the DoD tenant.
+    policy_applications:
+      - { tag: KESTREL-PROD, disables: [Contain device, Isolate device] }
+    # The break-glass accounts are never disabled automatically, since recovery would
+    # depend on them (infra/identity/break-glass.yaml).
+    user_exclusions: [bg-fido2@kestrel.onmicrosoft.us, bg-cert@kestrel.onmicrosoft.us, kbg-directory]
+  # Automated response never reaches fleet equipment, which runs no sensor.
+  never: [Fleet equipment, Any host in KESTREL Tier 0, Any untagged host]
+
+# DI-5.5.6. Live response, under CMP Section 7 and IRP Section 5. A responder opens an
+# interactive session only through the privileged access path: a PIM for Groups activation
+# of the group holding a responder role, with a justification and the incident record as
+# its ticket (infra/identity/privileged.yaml). Tier 0 hosts take sessions only from the
+# Tier 0 administrators on a privileged access workstation.
+live_response:
+  roles: [KESTREL Endpoint Responder, KESTREL Tier 0 Endpoint Responder]
+  activation: pim-group
+  incident_pattern: '^INC-\d{4}-\d{4}$'
+  # Microsoft's session limits, which KESTREL does not change.
+  limits: { inactive_timeout_minutes: 30, sessions_per_user: 5, sessions_per_device: 1, command_minutes: 10 }
+  # Where each session is recorded. Microsoft keeps portal sessions out of the machine
+  # actions API, so the Action center history is the only system record of them.
+  recorded_in:
+    - The session's command log, which the responder saves to the incident record before closing the session
+    - The Action center history, which lists every command and remediation run in a live response session
+    - The machine actions API, for sessions a playbook opens, which the hourly response job records
+  # An API session must name its incident record in its comment, and the hourly job
+  # raises one that does not.
+  api_comment_names_incident: true
+  # Each week an ISSO compares the Action center history's live response entries with the
+  # incident records, and raises any session that no incident record holds.
+  reconcile_every_days: 7
+  reconciled_by: KESTREL ISSOs
 
 # DI-5.5.4 and DI-5.5.5. The tenant's advanced features, confirmed each quarter.
 settings:

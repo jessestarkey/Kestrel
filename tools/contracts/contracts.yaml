@@ -143,16 +143,24 @@ contracts:
     kinds: [hardware, software]
     carries: [base, hardware, software]
     executed: null
+  # Awarded for deception technology (DE-1.5), with the award's verification standing as
+  # its first compliance review until the next sweep.
   C17:
     supplier: acalvio
     kinds: [software]
     carries: [base, software]
-    executed: null
+    executed: 2029-07-16
+    verified: 2029-07-23
+    review: {held: 2029-07-23, next: 2030-05-10, result: met}
+  # Awarded for breach and attack simulation (DE-1.2.1), with the award's verification
+  # standing as its first compliance review until the next sweep.
   C18:
     supplier: attackiq
     kinds: [software]
     carries: [base, software]
-    executed: null
+    executed: 2029-12-03
+    verified: 2029-12-17
+    review: {held: 2029-12-17, next: 2030-12-15, result: met}
   # Awarded for interactive testing and runtime protection (AP-3.2.2 and AP-5.9), with the
   # award's verification standing as its first compliance review until the next sweep.
   C19:
@@ -284,14 +292,18 @@ contracts:
 # GV-3.2.4: every party holding KESTREL's CUI on its own systems. Each was verified, its
 # SPRS assessment and CMMC Level 2 certificate both current, before any CUI was shared.
 # A subcontractor that will hold CUI is verified the same way before its prime shares it.
+# A holder that recertifies keeps its first certificate's date in first_certified, which
+# is the date that had to come before the first share.
 cui_holders:
   - party: The performer
     contract: prime
     holds: Source code on the performer laptops, design documents, and the authorization package drafts
     assessed_against: 2
-    sprs_assessment: 2026-09-15
+    # Recertified on 2029-08-28 at Level 2 by a C3PAO, with a new SPRS assessment the same
+    # day (Notional). The first certificate, of 2026-09-15, stays in first_certified.
+    sprs_assessment: 2029-08-28
     # Affirmed again on 2029-04-18, a year after the 2028-04-20 affirmation.
-    cmmc: {level: 2, certified: 2026-09-15, expires: 2029-09-15, affirmed: 2029-04-18}
+    cmmc: {level: 2, certified: 2029-08-28, expires: 2032-08-28, affirmed: 2029-04-18, first_certified: 2026-09-15}
     verified: 2026-10-05
     shared: 2026-10-30
   - party: "The performer's test and evaluation subcontractor"
@@ -307,8 +319,10 @@ cui_holders:
     contract: C26
     holds: Interface control documents, the onboard model packaging format, and KESTREL's datalink key loading procedures
     assessed_against: 2
-    sprs_assessment: 2026-12-01
-    cmmc: {level: 2, certified: 2026-12-01, expires: 2029-12-01, affirmed: 2029-01-11}
+    # Recertified on 2029-11-08 at Level 2, with a new SPRS assessment the same day
+    # (Notional). The first certificate, of 2026-12-01, stays in first_certified.
+    sprs_assessment: 2029-11-08
+    cmmc: {level: 2, certified: 2029-11-08, expires: 2032-11-08, affirmed: 2029-01-11, first_certified: 2026-12-01}
     verified: 2027-01-18
     shared: 2027-02-22
   - party: The flight control firmware house
@@ -331,8 +345,10 @@ cui_holders:
     contract: C27
     holds: Payload interface control documents and the processing pipeline's integration specifications
     assessed_against: 2
-    sprs_assessment: 2026-11-20
-    cmmc: {level: 2, certified: 2026-11-20, expires: 2029-11-20, affirmed: 2029-01-22}
+    # Recertified on 2029-10-30 at Level 2, with a new SPRS assessment the same day
+    # (Notional). The first certificate, of 2026-11-20, stays in first_certified.
+    sprs_assessment: 2029-10-30
+    cmmc: {level: 2, certified: 2029-10-30, expires: 2032-10-30, affirmed: 2029-01-22, first_certified: 2026-11-20}
     verified: 2027-02-03
     shared: 2027-03-08
   # No KESTREL CUI went to Payload Vendor B until its certificate was on file. Its

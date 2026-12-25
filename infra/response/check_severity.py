@@ -58,6 +58,7 @@ STATEMENTS = {
     'An AI agent acting outside its approved scope': {'event': 'blocked', 'ai_type': 'AI agent misuse'},
     'Confirmed compromise confined to mission-support or administrative assets': {'event': 'compromise', 'mission_criticality': 'mission-support'},
     'A malicious event blocked before it took effect': {'event': 'blocked'},
+    'A touch of any decoy or canary credential': {'event': 'deception-trigger'},
     'A policy violation with no compromise': {'event': 'policy-violation'},
 }
 rows = re.findall(r'^\| ([1-4]) \| ([^|]+?) \|', sec2, re.M)

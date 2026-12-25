@@ -58,7 +58,8 @@ CASES = {
     'a correction that skipped a system': (lambda d: req(d, 'PRR-2028-001')['propagated_to'].remove('cyberark'), "never reached ['cyberark']"),
     'a redirection with no reason': (lambda d: req(d, 'PRR-2028-002').pop('reason'), 'gives no reason'),
     'a dispute decided by the steward': (lambda d: req(d, 'PRR-2028-002').update(disposition='disputed', adjudicated_by='IT Operations lead'), 'not adjudicated by the privacy officer'),
-    'a program not reviewed within the year': (lambda d: d['rec']['charter'].update(approved=ago(400)), '(6) the program has not been reviewed'),
+    'a program not reviewed within the year': (lambda d: (d['rec']['charter'].update(approved=ago(800)), [x.update(date=ago(400)) for x in d['rec']['reviews']['log']]),
+                                               '(6) the program has not been reviewed'),
     'a review that skipped the inventory': (lambda d: d['rec']['reviews']['log'].append({'date': ago(5), 'covered': ['The charter']}), 'skipped part of the program'),
 }
 

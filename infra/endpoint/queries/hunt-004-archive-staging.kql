@@ -1,0 +1,22 @@
+// HUNT-004, for HYP-005. DI-5.4.3, under CMP Section 11.
+// Archive tools run with a password switch, and archives written outside the backup path,
+// on every Windows server and workstation over the 30 days advanced hunting
+// keeps. Archives the Veeam services write are left out by their install path, since
+// backups are expected.
+let window = 30d;
+let archivers = dynamic(["7z.exe", "7za.exe", "7zr.exe", "rar.exe", "winrar.exe", "zip.exe"]);
+let passworded = DeviceProcessEvents
+    | where Timestamp > ago(window)
+    | where FileName in~ (archivers)
+    | where ProcessCommandLine matches regex @"\s-(p|hp)\S*"
+    | where not(InitiatingProcessFolderPath has @"\Veeam\")
+    | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, Kind = "password switch";
+let written = DeviceFileEvents
+    | where Timestamp > ago(window)
+    | where ActionType == "FileCreated"
+    | where FileName matches regex @"\.(7z|rar|zip)$"
+    | where FolderPath has_any (@"\Temp\", @"\Users\", @"\ProgramData\")
+    | where not(InitiatingProcessFolderPath has @"\Veeam\")
+    | project Timestamp, DeviceName, AccountName = InitiatingProcessAccountName, FileName, ProcessCommandLine = InitiatingProcessCommandLine, Kind = "archive written";
+union passworded, written
+| summarize Count = count(), First = min(Timestamp), Last = max(Timestamp), Files = make_set(FileName, 20) by DeviceName, AccountName, Kind

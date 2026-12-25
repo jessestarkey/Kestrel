@@ -644,6 +644,7 @@ jobs:
         run: |
           python3 infra/splunk/check_automation.py
           python3 infra/splunk/test_check_automation.py
+          python3 infra/splunk/test_triage.py
           python3 infra/splunk/check_playbooks.py
           python3 infra/splunk/test_check_playbooks.py
           python3 infra/splunk/check_timestamps.py
@@ -1166,6 +1167,9 @@ jobs:
           python3 tools/compliance/test_check_assessments.py
           python3 tools/pentest/check_red_team.py
           python3 tools/pentest/test_check_red_team.py
+          python3 tools/pentest/check_emulation.py
+          python3 tools/pentest/test_check_emulation.py
+          python3 tools/pentest/test_score.py
           python3 tools/privacy/check_program.py
           python3 tools/privacy/test_check_program.py
           python3 tools/governance/check_zero_trust.py
@@ -1181,6 +1185,12 @@ jobs:
           python3 infra/detection/test_check_correlation.py
           python3 infra/splunk/test_backtest.py
           python3 infra/splunk/test_deploy_detections.py
+          python3 infra/detection/drafting.py --check
+          python3 infra/detection/test_drafting.py
+      - name: Threat hunting program
+        run: |
+          python3 infra/detection/check_hunts.py
+          python3 infra/detection/test_check_hunts.py
       - name: Check application capability gaps
         run: |
           python3 tools/sip/check_gaps.py
@@ -1215,6 +1225,14 @@ jobs:
           python3 infra/response/test_check_evidence.py
           python3 infra/response/test_evidence.py
           python3 infra/response/evidence.py render --check
+      - name: Check deception and the response metrics and timeline
+        run: |
+          python3 infra/deception/check.py
+          python3 infra/deception/test_check.py
+          python3 infra/response/check_metrics.py
+          python3 infra/response/test_metrics.py
+          python3 infra/response/timeline.py --check
+          python3 infra/response/test_timeline.py
       - name: Check application logging
         run: |
           python3 infra/logging/check.py
@@ -1540,6 +1558,9 @@ jobs:
         working-directory: infra/ansible
       - name: Test the account containment playbook
         run: ansible-playbook tests/contain-account.yml
+        working-directory: infra/ansible
+      - name: Test the deception account playbook
+        run: ansible-playbook tests/deception-accounts-settings.yml
         working-directory: infra/ansible
 
   packer:

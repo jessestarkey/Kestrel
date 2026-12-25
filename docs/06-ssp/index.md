@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.110 |
-| Date | 2029-06-22 |
+| SSP Version | 0.111 |
+| Date | 2029-12-31 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
@@ -137,6 +137,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.108 | 2029-04-05 | KESTREL ISSM | Recorded the second Phase 3 batch, covering assessment planning and threat intelligence, detection and insider threat, response and fleet recovery, model serving, and AI testing and monitoring |
 | 0.109 | 2029-05-22 | KESTREL ISSM | Recorded the third Phase 3 batch, covering AI certification and injection testing, output validation and serving monitoring, retraining integrity and agent identities, OT drift and maintenance windows, and OT passive monitoring and PNT integrity |
 | 0.110 | 2029-06-22 | KESTREL ISSM | Recorded the fourth Phase 3 batch, covering AI release scoring and retesting, agent memory and poisoning sweeps, application security assistants with IAST and RASP, and the AI-assisted compliance reviews, with the first Phase 4 activities |
+| 0.111 | 2029-12-31 | KESTREL ISSM | Recorded the first Phase 4 batch, covering AI-assisted detection and triage, deception, detection validation and emulation, threat hunting, and response bounds. Recorded the slipped assessment reports and ATO submission, the Security Assessment Plan's annual revision, and the AO's conditions on it |
 
 ---
 
@@ -146,7 +147,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 365 in-scope outcomes: 10 planned, 9 partially does, 346 currently does. The board snapshot was taken on 2026-12-22.
+**Status today.** 365 in-scope outcomes: 7 planned, 358 currently does. The board snapshot was taken on 2026-12-22.
 
 ---
 
@@ -630,18 +631,18 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | Focus Area | Outcomes | Planned | Partially Does | Currently Does | Does Not |
 |---|---|---|---|---|---|
 | [ID: Identity](02-identity.md) | 32 | 0 | 0 | 32 | 0 |
-| [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 0 | 2 | 27 | 0 |
+| [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 0 | 0 | 29 | 0 |
 | [NE: Network and Environment](04-network-and-environment.md) | 28 | 0 | 0 | 28 | 0 |
 | [AP: Application](05-application.md) | 55 | 0 | 0 | 55 | 0 |
 | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 1 | 0 | 79 | 0 |
 | [DA: Data](07-data.md) | 27 | 0 | 0 | 27 | 0 |
-| [DE: Detection](08-detection.md) | 20 | 3 | 4 | 13 | 0 |
-| [RS: Response](09-response.md) | 20 | 0 | 2 | 18 | 0 |
+| [DE: Detection](08-detection.md) | 20 | 0 | 0 | 20 | 0 |
+| [RS: Response](09-response.md) | 20 | 0 | 0 | 20 | 0 |
 | [RC: Recovery](10-recovery.md) | 16 | 0 | 0 | 16 | 0 |
 | [GV: Governance](11-governance.md) | 34 | 1 | 0 | 33 | 0 |
-| [RK: Risk](12-risk.md) | 14 | 2 | 1 | 11 | 0 |
+| [RK: Risk](12-risk.md) | 14 | 2 | 0 | 12 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 3 | 0 | 7 | 0 |
-| **Total** | **365** | **10** | **9** | **346** | **0** |
+| **Total** | **365** | **7** | **0** | **358** | **0** |
 
 ---
 

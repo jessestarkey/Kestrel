@@ -17,8 +17,8 @@ These procedures set the training every KESTREL user completes, the role-based c
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Procedure Version | 1.2 |
-| Date | 2028-11-06 |
+| Procedure Version | 1.3 |
+| Date | 2029-06-27 |
 | Prepared By | Security Team (ISSM), with IT Operations for tracking and enforcement |
 | Approved By | ISSM Marcus Oyelaran |
 | Source SADD Version | 1.0 |
@@ -32,6 +32,7 @@ These procedures set the training every KESTREL user completes, the role-based c
 | 1.0 | 2028-06-30 | Security Team (ISSM) | Initial procedures, recorded in decision [CCB-2027-119](Configuration-Control-Board-Decision-Log). Sets the baseline courses, the role-based curricula, and completion tracking and enforcement (GV-2.3.1, GV-2.3.3, and GV-2.3.4) |
 | 1.1 | 2028-09-11 | Security Team (ISSM) | Added the simulated social engineering exercise as Section 4 |
 | 1.2 | 2028-11-06 | Security Team (ISSM) | Added the responsible AI policy to the role-based curricula and the reporting briefing |
+| 1.3 | 2029-06-27 | Security Team (ISSM) | Annual review. Coded each qualified curriculum's positions to their DCWF work roles, and added the work role and qualification date to the completion record |
 
 ---
 
@@ -78,7 +79,7 @@ Each higher-consequence role completes a curriculum before the role is provision
 | Counterfeit and Tamper Recognition at Receipt | Program Office (supply chain lead) | Platform administrators, OT maintainers and vendor support | Phase 1 |
 | Operating and Maintaining KESTREL's Aircraft and Stations | Fleet Operations | UAS operators, OT maintainers and vendor support | Phase 1 |
 
-**Qualification.** Privileged administrators and Security Team members also meet DoDM 8140.03 qualification for their work roles before the role is authorized. The ISSM confirms each person's qualification in the Access Request. A person who is not yet qualified is not given the role.
+**Qualification.** Privileged administrators and Security Team members also meet DoDM 8140.03 qualification for their work roles before the role is authorized. The ISSM confirms each person's qualification in the Access Request. A person who is not yet qualified is not given the role. Privileged administrator positions are coded to DCWF work roles 451 and 441, and Security Team positions to 511 and 531. Each completion record for those curricula carries the person's work role code and the date the ISSM confirmed the qualification.
 
 **Roles with no curriculum.** Program Office staff hold no technical access beyond shared reports and the service desk, so the baseline suffices. Partners, CSSP analysts, and penetration testers are trained by their own organizations, as the Purpose and Scope section states.
 

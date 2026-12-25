@@ -89,8 +89,9 @@ profiles:
         ticket: PLAT-1327
         # Moved from 2029-03-31 on 2029-03-26 by the ML Team lead with the PMO ISSE. The training
         # workspace and registry path it models are not yet designed under CCB-2027-132's
-        # condition, which GOV-2029-027 moved to 2029-06-15.
-        due: 2029-07-31
+        # condition, which GOV-2029-027 moved to 2029-06-15. Moved again on 2029-07-27 by
+        # the ML Team lead with the PMO ISSE, since the workspace is still not built.
+        due: 2030-03-31
       extraction:
         why: >
           The model registry and the training cluster that hold the person-detection weights are not in the model, so
@@ -98,8 +99,8 @@ profiles:
         severity: high
         owner: ML Team
         ticket: PLAT-1327
-        # Moved with the poisoning gap, for the same reason.
-        due: 2029-07-31
+        # Moved with the poisoning gap, both times, for the same reason.
+        due: 2030-03-31
     basis: { datasets: [kestrel-collection], bases: [artifactory-model-registry, torchvision-detection-checkpoint], reach: [internal], acts: none }
 
   - register: TM-008

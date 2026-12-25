@@ -53,9 +53,9 @@ use_cases:
     criteria: { affects_flight: true, acts: none, output: mission, reviewed: true, data: [vendor], reach: [internal] }
     can_act: No, it cues the operator in flight
     tier: High
-    # Reassessed at the 2029-Q2 sweep, six months after its 2028-12-08 assessment, with no
-    # change to its purpose, data, autonomy, or users. GV-4.1.3.
-    assessed: 2029-06-08
+    # Reassessed at the 2029-Q2 sweep on 2029-06-08 and again at the 2029-Q4 sweep, each with
+    # no change to its purpose, data, autonomy, or users. GV-4.1.3.
+    assessed: 2029-12-04
     status: approved
     decision: AIRB-2027-006
     intake: ai-onboard-detection
@@ -68,7 +68,9 @@ use_cases:
     criteria: { affects_flight: false, acts: none, output: mission, reviewed: true, data: [vendor], reach: [internal] }
     can_act: No, analysts review every detection
     tier: Moderate
-    assessed: 2028-12-08
+    # Reassessed at the 2029-Q4 sweep, a year after its 2028-12-08 assessment, with no
+    # change to its purpose, data, autonomy, or users. GV-4.1.3.
+    assessed: 2029-12-04
     status: approved
     decision: AIRB-2027-002
     intake: ai-cloud-detection
@@ -82,9 +84,9 @@ use_cases:
     can_act: No, but its misses reach partner releases
     partner_release: true
     tier: High
-    # Reassessed at the 2029-Q2 sweep, six months after its 2028-12-08 assessment, with no
-    # change to its purpose, data, autonomy, or users. GV-4.1.3.
-    assessed: 2029-06-08
+    # Reassessed at the 2029-Q2 sweep on 2029-06-08 and again at the 2029-Q4 sweep, each with
+    # no change to its purpose, data, autonomy, or users. GV-4.1.3.
+    assessed: 2029-12-04
     status: approved
     decision: AIRB-2027-005
     intake: ai-imagery-sanitizing
@@ -97,7 +99,9 @@ use_cases:
     criteria: { affects_flight: false, acts: none, output: mission, reviewed: true, data: [], reach: [internal] }
     can_act: 'No'
     tier: Moderate
-    assessed: 2028-12-08
+    # Reassessed at the 2029-Q4 sweep, a year after its 2028-12-08 assessment, with no
+    # change to its purpose, data, autonomy, or users. GV-4.1.3.
+    assessed: 2029-12-04
     status: approved
     decision: AIRB-2027-003
     intake: ai-analyst-assistant
@@ -110,9 +114,9 @@ use_cases:
     criteria: { affects_flight: true, acts: proposes, output: mission, reviewed: true, data: [], reach: [internal] }
     can_act: Yes, it drafts flight plans an operator approves
     tier: High
-    # Reassessed at the 2029-Q2 sweep, six months after its 2028-12-08 assessment, with no
-    # change to its purpose, data, autonomy, or users. GV-4.1.3.
-    assessed: 2029-06-08
+    # Reassessed at the 2029-Q2 sweep on 2029-06-08 and again at the 2029-Q4 sweep, each with
+    # no change to its purpose, data, autonomy, or users. GV-4.1.3.
+    assessed: 2029-12-04
     status: approved
     decision: AIRB-2027-007
     intake: ai-mission-planning-agent
@@ -125,7 +129,9 @@ use_cases:
     criteria: { affects_flight: false, acts: none, output: support, reviewed: true, data: [], reach: [internal] }
     can_act: No, it summarizes and takes no action
     tier: Low
-    assessed: 2028-12-08
+    # Reassessed at the 2029-Q4 sweep, a year after its 2028-12-08 assessment, with no
+    # change to its purpose, data, autonomy, or users. GV-4.1.3.
+    assessed: 2029-12-04
     status: approved
     decision: AIRB-2027-001
     intake: ai-alert-triage
@@ -134,7 +140,7 @@ use_cases:
     assistant:
       function: Alert triage in the Security Team's Security Triage queue, under IRP Section 2
       in_use: false
-      reads: [the fields of a Splunk Enterprise Security finding, the raw events SOAR attaches to it]
+      reads: [the fields of a Splunk Enterprise Security finding, the raw events SOAR attaches to it, the other findings the triage playbooks joined to the same record]
       produces: [a summary of the finding that cites the event behind each claim, a suggested next query for the analyst]
       may_not: [close a finding, suppress a finding, change a finding's severity, declare or close an incident, run or approve a SOAR action]
       decisions: { owner: the analyst on duty, kept: [every disposition, every escalation and declaration, every containment request] }
@@ -224,6 +230,34 @@ use_cases:
           decide_within_days: 60
           register: infra/response/patterns.yaml
           fallback: The review reads the closed records side by side, as RS-3.7.1 runs
+        # DE-1.3.8. Rule drafting from a threat intelligence report, under the rule drafting
+        # prompt. A report is a security record of row 14, and the rules it is compared with
+        # are detection content held as code, row 9.
+        - id: rule-drafting
+          activity: DE-1.3.8
+          function: Detection rule drafting from a threat intelligence report, under CMP Section 11
+          reads: [the paragraphs of one threat intelligence report, the indexes and sourcetypes Splunk collects, the existing rules for the techniques the report names]
+          produces: [a draft rule with its search and the events it must fire and stay quiet on, quoting the report passage for the behavior it detects]
+          may_not: [merge or deploy a rule, approve a draft, close a finding, suppress a finding or a rule]
+          decisions: { owner: 'a Security Team code owner for infra/splunk/, the ISSM or an ISSO', kept: [every rule that enters the pipeline, every draft set aside] }
+          ccsd_rows: [9, 14]
+          cadence: Periodic (Event-Driven)
+          decide_within_days: 14
+          register: infra/detection/drafts.yaml
+          fallback: The detection engineer writes the rule from the report by hand, as DE-1.3.3 runs
+        # RS-2.2.4. Runs under its own prompt, PRM-009, through infra/response/timeline.py.
+        - id: incident-timeline
+          activity: RS-2.2.4
+          function: A draft timeline of a declared incident from its preserved result sets, under IRP Section 2
+          reads: [the result sets preserved for one incident in the evidence store, the incident record's entities and discovered time]
+          produces: [a draft timeline entry for each event, quoting the preserved row it came from]
+          may_not: [enter an event on the record, close an incident, change a severity, approve a timeline, suppress an event]
+          decisions: { owner: the incident lead, kept: [every event entered on the incident's timeline, every entry set aside or corrected] }
+          ccsd_rows: [14]
+          cadence: Periodic (Event-Driven)
+          decide_within_days: 7
+          register: infra/response/timelines.yaml
+          fallback: The analyst builds the timeline from the workbench's timeline panel and the preserved exports, as RS-2.2.3 runs
   - id: AIUC-007
     name: Coding agent
     sponsor: Engineering lead
@@ -233,7 +267,9 @@ use_cases:
     criteria: { affects_flight: false, acts: proposes, output: code, reviewed: true, data: [], reach: [internal] }
     can_act: Yes, it opens merge requests a developer approves, and keeps notes per repository and developer
     tier: Moderate
-    assessed: 2028-12-08
+    # Reassessed at the 2029-Q4 sweep, a year after its 2028-12-08 assessment, with no
+    # change to its purpose, data, autonomy, or users. GV-4.1.3.
+    assessed: 2029-12-04
     status: approved
     decision: AIRB-2027-004
     intake: ai-coding-agent

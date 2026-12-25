@@ -1,0 +1,32 @@
+# The incident timeline drafts and the incident lead's decisions. RS-2.2.4, under IRP
+# Section 2.
+#
+# Each run is one pass of timeline.py's incident-timeline task over the result sets
+# preserved for one declared incident. The assistant drafts one entry per event, and
+# timeline.py marks an entry verified only when its quote and its time are both in the row
+# it cites. The incident lead decides each entry within 7 days. An accepted entry is
+# entered on the incident record's timeline, which change names. An entry set aside gives
+# its reason, and an unverified entry can only be set aside or checked by hand. timeline.py
+# --check holds this file to these rules.
+#
+# A run looks like this:
+#   - date: 2030-01-15
+#     task: incident-timeline
+#     incident: INC-2030-0001
+#     prompt: PRM-009
+#     prompt_version: 1
+#     model_version: '2024-11-20'
+#     items:
+#       - id: TL-2030-01-15-001
+#         subject: 2030-01-14T03:12:44.120Z
+#         claim: A sign-in by the account from an address outside the managed egress
+#         cites: [{ record: signins-INC-2030-0001:4, quote: ... }]
+#         verified: true
+#         disposition: accepted          # pending, accepted, or rejected
+#         decided_by: The incident lead, by name
+#         decided: 2030-01-15
+#         change: Entered on INC-2030-0001's timeline
+#
+# The assistant is not yet in use, since the triage service it runs on is still being
+# built. No incident has been declared, so no run is recorded.
+runs: []

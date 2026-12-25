@@ -25,6 +25,7 @@ ip,mac,nt_host,dns,owner,priority,lat,long,city,country,bunit,category,pci_domai
 ,,dc-cm-01,dc-cm-01.kestrel.mil,,critical,,,,,data_center,tier0,,true,true,true,true
 ,,dc-dns-01,dc-dns-01.kestrel.mil,,high,,,,,data_center,server,,true,true,true,true
 ,,dc-dns-02,dc-dns-02.kestrel.mil,,high,,,,,data_center,server,,true,true,true,true
+,,dc-emu-01,dc-emu-01.kestrel.mil,,high,,,,,data_center,server,,true,true,true,true
 ,,dc-imagebuild-01,dc-imagebuild-01.kestrel.mil,,high,,,,,data_center,server,,true,true,true,true
 ,,dc-kc-01,dc-kc-01.kestrel.mil,,high,,,,,data_center,server,,true,true,true,true
 ,,dc-kvm-01-bmc,dc-kvm-01-bmc.kestrel.mil,,high,,,,,data_center,server,,true,true,true,true

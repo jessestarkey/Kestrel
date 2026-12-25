@@ -22,7 +22,7 @@ CASES = {
     'trusted services let through without an exception': (EVIDENCE, 'bypass         = ["None"]', 'bypass         = ["AzureServices"]'),
     'a namespace trusting Azure services': (LOGGING, 'trusted_service_access_enabled = false', 'trusted_service_access_enabled = true'),
     'a public database server': (DATABASES, 'public_network_access_enabled = false', 'public_network_access_enabled = true'),
-    'a workspace queried from the internet': (LOGGING, 'internet_query_enabled       = false', 'internet_query_enabled       = true'),
+    'a workspace queried from the internet': (LOGGING, 'internet_query_enabled       = false\n  tags                         = var.tags\n}\n\n# Premium', 'internet_query_enabled       = true\n  tags                         = var.tags\n}\n\n# Premium'),
     'a firewall rule resource': (DATABASES, 'resource "azurerm_postgresql_flexible_server_database" "this" {',
                                  'resource "azurerm_postgresql_flexible_server_firewall_rule" "office" {\n  name = "office"\n}\n\nresource "azurerm_postgresql_flexible_server_database" "this" {'),
     'a service with no entry': (REG, '  - id: evidence-repository\n    integration: evidence-repository\n    resource: { root: infra/landing-zone/evidence, type: azurerm_storage_account, name: evidence }\n',

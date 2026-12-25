@@ -14,8 +14,8 @@ CASES = {
     'a platform inside its lead time with no plan': ('    lead_days: 540\n    refresh: null\n\n  - platform: Windows Server 2022',
                                                      '    lead_days: 2000\n    refresh: null\n\n  - platform: Windows Server 2022'),
     # ACC-2028-004 and ACC-2028-005 closed with their platforms, so these cases use
-    # PostgreSQL 17's plan and the payload workstation's authority.
-    'a refresh finishing after support ends': ('      starts: 2029-05-01\n      completes: 2029-10-31\n', '      starts: 2029-05-01\n      completes: 2029-12-31\n'),
+    # PostgreSQL 18's plan and the payload workstation's authority.
+    'a refresh finishing after support ends': ('      starts: 2030-05-01\n      completes: 2030-10-31\n', '      starts: 2030-05-01\n      completes: 2030-12-31\n'),
     'a platform past support with nothing authorizing it': ('    kept_past_support:\n      by: CCSD tailoring action 3\n      offsetting: [Its own OT zone segment, Threat Prevention at its single conduit, Trellix Application Control, Tighter Guardian and Splunk thresholds]\n      until: 2028-12-31\n', ''),
     'an authority that is no acceptance in force': ('      by: CCSD tailoring action 3\n', '      by: ACC-2028-777\n'),
     'staying past support with no offsetting controls': ('      offsetting: [Its own OT zone segment, Threat Prevention at its single conduit, Trellix Application Control, Tighter Guardian and Splunk thresholds]\n', ''),

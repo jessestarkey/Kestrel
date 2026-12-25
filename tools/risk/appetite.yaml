@@ -15,9 +15,11 @@ statement:
   reviewed_with: the steering committee
   # Each review joins Section 1's annual review of the method, since the bands are
   # written in its units and move with them. RK-1.2.3. The first, with the steering
-  # committee on 2028-11-14 as GOV-2028-014, kept every tier and band.
+  # committee on 2028-11-14 as GOV-2028-014, kept every tier and band. The second, on
+  # 2029-11-13, kept them again (evidence/RK-1.2.3/2029.md).
   reviewed: 2028-11-14
-  next_review: 2029-11-18
+  last_reviewed: 2029-11-13
+  next_review: 2030-11-18
 
 # The tiers, from lowest appetite to highest. A tier keyed by CCSD rows covers a risk to
 # any of those information types. The tier with no rows covers environments instead.

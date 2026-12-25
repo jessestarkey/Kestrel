@@ -28,11 +28,12 @@ agreements:
     notification: Each side tells the other of a compromise affecting the exchange within one hour.
     signatories: [Dana Whitfield, Col. Adrienne Kovac (Notional), CSSP director]
     status: signed
-    # Renewed at the 2028 annual review with no change to the terms, after the counterpart
-    # revalidated its side and its onward exchanges.
+    # Renewed at the 2028 and 2029 annual reviews with no change to the terms, after the
+    # counterpart revalidated its side and its onward exchanges. The 2028 renewal was on
+    # 2028-12-28, and renewed holds the latest.
     signed: 2027-12-30
-    renewed: 2028-12-28
-    review_due: 2029-12-28
+    renewed: 2029-12-28
+    review_due: 2030-12-28
 
   cds:
     party: The enterprise cross domain service provider, with the IL6 enclave's AO
@@ -50,11 +51,12 @@ agreements:
     notification: Each party tells the others of a compromise or a filter failure within one hour, and transfers stop until the AOs agree to resume.
     signatories: [Dana Whitfield, Harlan Voss (Notional), cross domain service manager, the IL6 enclave's AO]
     status: signed
-    # Renewed at the 2028 annual review with no change to the terms, after the counterpart
-    # revalidated its side and its onward exchanges.
+    # Renewed at the 2028 and 2029 annual reviews with no change to the terms, after the
+    # counterpart revalidated its side and its onward exchanges. The 2028 renewal was on
+    # 2028-12-28, and renewed holds the latest.
     signed: 2027-12-30
-    renewed: 2028-12-28
-    review_due: 2029-12-28
+    renewed: 2029-12-28
+    review_due: 2030-12-28
 
   partner-a:
     party: Partner Nation A (Notional)
@@ -77,8 +79,12 @@ agreements:
     # (Notional). Dana Whitfield raised it with the partner's designated official, and the gate
     # below keeps every partner user out meanwhile. Moved from 2028-12-31 on 2028-12-28 at the
     # annual review to the ATO decision, since the interim authorization excludes partner
-    # sessions (F7) until then, so the agreement is not needed sooner.
-    needed_by: 2029-06-30
+    # sessions (F7) until then, so the agreement is not needed sooner. The ATO decision did
+    # not come by 2029-06-30, and the ISSM's request IATT-2028-EXT asks the government AO to
+    # extend the interim authorization to 2030-06-30 with its scope unchanged. Moved again
+    # from 2029-06-30 on 2029-06-28 by the Program Office to that date, and
+    # confirmed at the 2029 annual review on 2029-12-28, since F7 stays shut until then.
+    needed_by: 2030-06-30
     owner: Program Office, with the foreign disclosure officer
     gate: The partner's root certificate stays out of the edge's trust store, so no one from Partner Nation A can sign in, until the MOA is signed.
 
@@ -103,8 +109,12 @@ agreements:
     # (Notional). Dana Whitfield raised it with the partner's designated official, and the gate
     # below keeps every partner user out meanwhile. Moved from 2028-12-31 on 2028-12-28 at the
     # annual review to the ATO decision, since the interim authorization excludes partner
-    # sessions (F7) until then, so the agreement is not needed sooner.
-    needed_by: 2029-06-30
+    # sessions (F7) until then, so the agreement is not needed sooner. The ATO decision did
+    # not come by 2029-06-30, and the ISSM's request IATT-2028-EXT asks the government AO to
+    # extend the interim authorization to 2030-06-30 with its scope unchanged. Moved again
+    # from 2029-06-30 on 2029-06-28 by the Program Office to that date, and
+    # confirmed at the 2029 annual review on 2029-12-28, since F7 stays shut until then.
+    needed_by: 2030-06-30
     owner: Program Office, with the foreign disclosure officer
     gate: The partner's root certificate stays out of the edge's trust store, so no one from Partner Nation B can sign in, until the MOA is signed.
 
@@ -124,11 +134,12 @@ agreements:
     notification: The performer reports a lost laptop or a compromise within one hour, and KESTREL revokes the device at once.
     signatories: [Dana Whitfield, Elaine Brandt (Notional), performer program manager]
     status: signed
-    # Renewed at the 2028 annual review with no change to the terms, after the counterpart
-    # revalidated its side and its onward exchanges.
+    # Renewed at the 2028 and 2029 annual reviews with no change to the terms, after the
+    # counterpart revalidated its side and its onward exchanges. The 2028 renewal was on
+    # 2028-12-28, and renewed holds the latest.
     signed: 2027-12-30
-    renewed: 2028-12-28
-    review_due: 2029-12-28
+    renewed: 2029-12-28
+    review_due: 2030-12-28
 
   parent-org:
     party: The parent organization's enterprise network and managed devices
@@ -146,11 +157,12 @@ agreements:
     notification: Each side tells the other of a compromise affecting the devices or the proxy within one hour.
     signatories: [Dana Whitfield, Graham Osei (Notional), parent organization CIO]
     status: signed
-    # Renewed at the 2028 annual review with no change to the terms, after the counterpart
-    # revalidated its side and its onward exchanges.
+    # Renewed at the 2028 and 2029 annual reviews with no change to the terms, after the
+    # counterpart revalidated its side and its onward exchanges. The 2028 renewal was on
+    # 2028-12-28, and renewed holds the latest.
     signed: 2027-12-30
-    renewed: 2028-12-28
-    review_due: 2029-12-28
+    renewed: 2029-12-28
+    review_due: 2030-12-28
 
   dod-pki:
     party: DoD PKI and the External Certificate Authorities
@@ -168,11 +180,12 @@ agreements:
     notification: DoD PKI announces a compromised authority through its normal notices, and KESTREL removes the anchor the same day.
     signatories: [Dana Whitfield, DoD PKI program office (Notional)]
     status: signed
-    # Renewed at the 2028 annual review with no change to the terms, after the counterpart
-    # revalidated its side and its onward exchanges.
+    # Renewed at the 2028 and 2029 annual reviews with no change to the terms, after the
+    # counterpart revalidated its side and its onward exchanges. The 2028 renewal was on
+    # 2028-12-28, and renewed holds the latest.
     signed: 2027-12-30
-    renewed: 2028-12-28
-    review_due: 2029-12-28
+    renewed: 2029-12-28
+    review_due: 2030-12-28
 
   dns-feed:
     party: The DNS threat feed vendor
@@ -190,11 +203,12 @@ agreements:
     notification: The vendor tells KESTREL of a compromised or bad feed within four hours.
     signatories: [Dana Whitfield, the vendor's contracts officer (Notional)]
     status: signed
-    # Renewed at the 2028 annual review with no change to the terms, after the counterpart
-    # revalidated its side and its onward exchanges.
+    # Renewed at the 2028 and 2029 annual reviews with no change to the terms, after the
+    # counterpart revalidated its side and its onward exchanges. The 2028 renewal was on
+    # 2028-12-28, and renewed holds the latest.
     signed: 2027-12-30
-    renewed: 2028-12-28
-    review_due: 2029-12-28
+    renewed: 2029-12-28
+    review_due: 2030-12-28
 
   paging:
     party: The paging service
@@ -212,11 +226,12 @@ agreements:
     notification: The service tells KESTREL of a compromise or an outage within four hours.
     signatories: [Dana Whitfield, the service's account manager (Notional)]
     status: signed
-    # Renewed at the 2028 annual review with no change to the terms, after the counterpart
-    # revalidated its side and its onward exchanges.
+    # Renewed at the 2028 and 2029 annual reviews with no change to the terms, after the
+    # counterpart revalidated its side and its onward exchanges. The 2028 renewal was on
+    # 2028-12-28, and renewed holds the latest.
     signed: 2027-12-30
-    renewed: 2028-12-28
-    review_due: 2029-12-28
+    renewed: 2029-12-28
+    review_due: 2030-12-28
 
 # Parties that exchange with KESTREL under something other than an interconnection
 # agreement, and why. GV-5.6.1.

@@ -62,6 +62,22 @@ CASES = {
     'no own domains named': ('threat-intel.yaml', '      domains: [kestrel.mil]\n', '      domains: []\n'),
     'a declined program with no reason': ('threat-intel.yaml', '      why: KESTREL is a government program', '      note: KESTREL is a government program'),
     'a charter without the sharing rules': ('charter.md', '**Sharing participation.**', '**Sharing.**'),
+    # RK-2.1.3, the maturity assessment.
+    'a maturity model other than CTI-CMM': ('threat-intel.yaml', '  model: CTI-CMM\n', '  model: CMMI\n'),
+    'a target that is no CTI-CMM level': ('threat-intel.yaml', '  target: CTI2\n', '  target: CTI4\n'),
+    'a maturity review every two years': ('threat-intel.yaml', '  cadence: annual\n  by: Security Team (ISSM)\n  dimensions:', '  cadence: biennial\n  by: Security Team (ISSM)\n  dimensions:'),
+    'a dimension the SADD does not name': ('threat-intel.yaml', '    analyst-throughput: { domain: WORKFORCE,', '    feed-volume: { domain: WORKFORCE,'),
+    'a dimension left unscored': ('threat-intel.yaml', '        analyst-throughput:\n          level: CTI2\n', '        analyst-hours:\n          level: CTI2\n'),
+    'a score with no evidence': ('threat-intel.yaml', '          evidence: Three products changed a decision, listed below.\n', ''),
+    'a low score with no shortfall': ('threat-intel.yaml', '          dimension: source-utility\n', '          dimension: analyst-throughput\n'),
+    'a decision citing a record that does not exist': ('threat-intel.yaml', 'refs: [RISK-2028-010, GAP-02]', 'refs: [RISK-2028-099, GAP-02]'),
+    'no decision named': ('threat-intel.yaml', '      decisions:\n', '      decisions_old:\n'),
+    'a shortfall with no improvement item': ('threat-intel.yaml', "          action: The ISSM asks the cleared point of contact for sanitized reporting on AI and agent attacks, and the analyst reviews the answer at the next source review\n          item: An improvement item in the Security Team's Jira backlog\n",
+                                             "          action: The ISSM asks the cleared point of contact for sanitized reporting on AI and agent attacks, and the analyst reviews the answer at the next source review\n"),
+    'a shortfall on a closed risk': ('threat-intel.yaml', '          register: RISK-2028-010\n', '          register: RISK-2028-001\n'),
+    'a shortfall with neither a risk nor a reason': ('threat-intel.yaml', '          why: Both sources duplicate', '          note: Both sources duplicate'),
+    'no next assessment date': ('threat-intel.yaml', '      next_due: 2030-12-31\n', ''),
+    'a charter without the maturity target': ('charter.md', 'aims at CTI2 (Advanced)', 'aims at the advanced level'),
 }
 
 failed = []

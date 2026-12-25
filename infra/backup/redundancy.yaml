@@ -79,7 +79,10 @@ gaps:
     # waits on the Arizona backup store's new container, built with the failover exercise.
     # Moved from 2029-06-15 on 2029-06-05 at the May gap review (RC-1.7.2), since the
     # contract engineers' production changes waited on the backup bindings.
-    due: 2029-07-31
+    # Moved from 2029-07-31 on 2029-08-07 at the July gap review (RC-1.7.2). The dump
+    # job runs in the platform cluster, whose change slots went to the SIEM's Phase 4
+    # build through December. The same dumps now also close BCG-003 and BCG-004.
+    due: 2030-03-31
 
 # KESTREL runs no air-gapped enclave inside its boundary. The IL6 enclave is a separate
 # system reached only through the cross domain solution. If one is added, offline media

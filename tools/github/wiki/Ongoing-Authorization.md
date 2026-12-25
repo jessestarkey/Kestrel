@@ -134,13 +134,13 @@ The report leads with exceptions. A condition off track, a trigger met, or a con
 | C4 | Security Team | 2029-06-30 | None | None | Not applicable | Not applicable | On track |
 | C5 | Security Team | 2029-06-30 | None | None | Not applicable | Not applicable | On track |
 
-**Controls touching the basis** (19 of the 368 controls KESTREL implements):
+**Controls touching the basis** (21 of the 368 controls KESTREL implements):
 
 | Control | SCTM | Open POA&M items | Open risks | What touches it |
 |---|---|---|---|---|
 | AC-17(4) | System-Specific, implemented | None | None | no evidence record |
 | AC-18(1) | System-Specific, implemented | None | None | no evidence record |
-| AC-3 | System-Specific, implemented | None | RISK-2028-005 RISK-2029-101 | risk above tolerance |
+| AC-3 | System-Specific, implemented | POAM-2029-001 | RISK-2028-005 RISK-2029-101 | open POA&M item, risk above tolerance |
 | AC-6 | System-Specific, implemented | None | RISK-2029-101 RISK-2029-103 | risk above tolerance |
 | CA-2(2) | System-Specific, planned | None | None | no evidence record |
 | CA-7 | System-Specific, implemented | None | RISK-2028-011 | risk above tolerance |
@@ -148,6 +148,7 @@ The report leads with exceptions. A condition off track, a trigger met, or a con
 | CM-3 | System-Specific, implemented | None | RISK-2028-011 | risk above tolerance |
 | CM-7 | System-Specific, implemented | None | RISK-2029-102 | risk above tolerance |
 | CP-10 | System-Specific, implemented | None | None | no evidence record |
+| IA-3 | System-Specific, implemented | POAM-2029-001 | RISK-2028-005 | open POA&M item |
 | IA-5 | System-Specific, implemented | None | RISK-2029-103 | risk above tolerance |
 | IA-8 | System-Specific, implemented | None | None | no evidence record |
 | IA-8(1) | System-Specific, implemented | None | None | no evidence record |
@@ -155,6 +156,7 @@ The report leads with exceptions. A condition off track, a trigger met, or a con
 | RA-3 | System-Specific, partially implemented | POAM-2028-004 POAM-2028-005 | RISK-2028-003 RISK-2028-004 RISK-2028-010 | open POA&M item, risk above tolerance |
 | SA-11 | System-Specific, implemented | None | RISK-2028-010 | risk above tolerance |
 | SA-15 | System-Specific, implemented | POAM-2028-004 POAM-2028-005 | RISK-2028-003 RISK-2028-004 | open POA&M item, risk above tolerance |
+| SC-23 | System-Specific, implemented | POAM-2029-002 | RISK-2028-006 | open POA&M item |
 | SI-10 | System-Specific, implemented | None | RISK-2029-102 | risk above tolerance |
 | SI-4(20) | System-Specific, implemented | None | None | no evidence record |
 <!-- posture:end -->

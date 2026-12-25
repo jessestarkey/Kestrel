@@ -34,7 +34,12 @@ gaps:
     # tested in stage in April missed the 2029-05-26 patch window, whose change slots went
     # to the month's security patches. The May gap review (RC-1.7.2) confirmed the new date
     # on 2029-06-05.
-    due: 2029-07-31
+    # Moved from 2029-07-31 on 2029-08-07 at the July gap review (RC-1.7.2). The July
+    # stage run found the veeam_jobs role builds only Windows agent jobs, while these
+    # hosts run RHEL, so the binding needs a Linux job path in the role first. The
+    # Platform Team's change slots through December went to the SIEM's Phase 4 build
+    # (DE-3.1), so the role change and the binding follow in February.
+    due: 2030-02-28
 
   - id: BCG-002
     kind: coverage
@@ -53,7 +58,12 @@ gaps:
     # tested in stage in April missed the 2029-05-26 patch window, whose change slots went
     # to the month's security patches. The May gap review (RC-1.7.2) confirmed the new date
     # on 2029-06-05.
-    due: 2029-07-31
+    # Moved from 2029-07-31 on 2029-08-07 at the July gap review (RC-1.7.2). The July
+    # stage run found the veeam_jobs role builds only Windows agent jobs, while these
+    # hosts run RHEL, so the binding needs a Linux job path in the role first. The
+    # Platform Team's change slots through December went to the SIEM's Phase 4 build
+    # (DE-3.1), so the role change and the binding follow in February.
+    due: 2030-02-28
 
   # Point-in-time restore keeps at most 35 days, so a database on it alone cannot hold
   # the 4h policy's 12 monthly copies. Azure Backup's vaulted long-term retention for
@@ -76,7 +86,11 @@ gaps:
     # tested in stage in April missed the 2029-05-26 patch window, whose change slots went
     # to the month's security patches. The May gap review (RC-1.7.2) confirmed the new date
     # on 2029-06-05.
-    due: 2029-07-31
+    # Re-decided on 2029-08-07 at the July gap review (RC-1.7.2). Vaulted long-term
+    # retention is still unconfirmed in US Gov Virginia, so the nightly dump that
+    # closes RG-001 closes this gap too, since it keeps a monthly copy for a year. It
+    # shares RG-001's date.
+    due: 2030-03-31
 
   - id: BCG-004
     kind: retention
@@ -93,4 +107,8 @@ gaps:
     # tested in stage in April missed the 2029-05-26 patch window, whose change slots went
     # to the month's security patches. The May gap review (RC-1.7.2) confirmed the new date
     # on 2029-06-05.
-    due: 2029-07-31
+    # Re-decided on 2029-08-07 at the July gap review (RC-1.7.2). Vaulted long-term
+    # retention is still unconfirmed in US Gov Virginia, so the nightly dump that
+    # closes RG-001 closes this gap too, since it keeps a monthly copy for a year. It
+    # shares RG-001's date.
+    due: 2030-03-31

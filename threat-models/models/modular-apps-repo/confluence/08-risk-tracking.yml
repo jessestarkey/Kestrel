@@ -149,16 +149,16 @@ risk_tracking:
     checked_by: Jordan Ellery
 
   missing-authentication@pe-stkestrelconfhomeva>file-share@pe-stkestrelconfhomeva@stkestrelconfhomeva:
-    status: accepted
+    status: in-progress
     justification: >
-      Accepted by the PMO ISSE under the AO's delegation, as ACC-2028-001 in the risk
-      acceptance register, rated Low (2 x 3). NFS on Azure Files authenticates no client, so
-      any host that reaches the share's private endpoint can mount it. The storage network
-      rules, the namespace egress policy, encryption in transit, and the storage logs are the
-      compensating measures. The PMO ISSE extended the acceptance on 2029-02-26.
-      Expiration: 2029-06-30.
-    ticket: ACC-2028-001
-    date: 2028-03-27
+      Owner: Platform Team. Due: 2030-04-30. Move the shared home to a file service that
+      authenticates each client, under POAM-2029-001. ACC-2028-001 accepted the finding until
+      it expired on 2029-06-30, and the ISSM's request for its second extension waits on the
+      government AO. The storage network rules, the namespace egress policy, encryption in
+      transit, and the storage logs still apply. The PMO ISSE set the due date at the
+      2029-Q4 acceptance re-review.
+    ticket: POAM-2029-001
+    date: 2029-12-20
     checked_by: Jordan Ellery
 
   unencrypted-communication@confluence-plat-prod>shared-home@confluence-plat-prod@pe-stkestrelconfhomeva:
@@ -442,17 +442,15 @@ risk_tracking:
     checked_by: Jordan Ellery
 
   missing-token-binding@entra-id:
-    status: accepted
+    status: in-progress
     justification: >
-      Accepted by the PMO ISSE under the AO's delegation, as ACC-2028-002 in the risk
-      acceptance register, rated Low (2 x 3). Confluence's session cookie is not bound to the
-      device that signed in, so a stolen cookie works from another host until the session
-      ends. The AMP's 15-minute idle limit and CAC sign-in are the compensating measures.
-      ID-2.6.6's token binding cannot bind Confluence's bearer cookie, so the PMO ISSE extended
-      the acceptance on 2028-12-22. A Confluence release whose session the binding can hold
-      ends the acceptance. Expiration: 2029-06-30.
-    ticket: ACC-2028-002
-    date: 2028-03-27
+      Owner: Platform Team. Due: 2030-04-30. Bind Confluence's session to the device or
+      shorten it under the AMP, under POAM-2029-002. ACC-2028-002 accepted the finding until
+      it expired on 2029-06-30, and the ISSM's request for its second extension waits on the
+      government AO. The AMP's 15-minute idle limit and CAC sign-in still apply. The PMO
+      ISSE set the due date at the 2029-Q4 acceptance re-review.
+    ticket: POAM-2029-002
+    date: 2029-12-20
     checked_by: Jordan Ellery
 
   search-index-abuse@confluence-plat-prod:
