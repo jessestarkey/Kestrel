@@ -21,6 +21,18 @@
 #     extension: { by: the directive authority, until: date, poam: POAM-... }   # for extended
 #     reported: [2028-03-02]         # each report through the CSSP's channel
 #
+# The reconciliation of 2030-06-26 entered every notice from April 2028 to June 2030. The
+# inspection team retired CRI-2030-014-F03 on 2030-06-30 with three notes, which the
+# program answers in evidence/CO-3.2.3/response-followup-cri-2030-014.md:
+#   (1) The ticket keys SEC-3001 to SEC-3067 were entered at the reconciliation. The
+#       repository holds no Service Desk export to show when each ticket opened, so the
+#       rule of one ticket opened on arrival is shown only from 2030-06-26.
+#   (2) Each compliance date before June 2030 rests on patch records and weekly scans the
+#       reconciliation did not cite, and those scan results are Notional.
+#   (3) The register holds 70 entries. The reconciliation's tally counted the 67 it added
+#       and left out the three original entries, one compliant IAVA, one compliant IAVB,
+#       and one IAVT that applies to nothing KESTREL runs.
+#
 # NOTIONAL: KESTREL is fictional, so these notice numbers, titles, and dates are invented.
 directives:
   - id: 2028-A-0011
@@ -56,3 +68,734 @@ directives:
     status: not applicable
     reported: [2028-03-10]
     # ACAS and the inventory found no instance of the product.
+  - id: 2028-A-0012
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the April 2028 Windows cumulative update
+    received: 2028-04-12
+    ticket: SEC-3001
+    cves: [CVE-2028-49003, CVE-2028-49004]
+    compliance_date: 2028-05-16
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2028-04-24
+    reported: [2028-04-13, 2028-04-24]
+  - id: 2028-B-0005
+    kind: IAVB
+    title: Privilege escalation or remote access flaw in the RHEL 9 the kernel package
+    received: 2028-04-18
+    ticket: SEC-3002
+    cves: [CVE-2028-49006]
+    compliance_date: 2028-05-30
+    assets: [dc-dns-01, dc-dns-02, alt-dns-01, dc-app-01, dc-app-02, dc-kvm-01, dc-kvm-02, dc-kvm-03, dc-kvm-04, alt-kvm-01, alt-kvm-02, dc-vhr-01, alt-vhr-01, dc-acas-01, dc-acas-t0-01, dmz-stage-01, dmz-stage-02, dc-imagebuild-01, dc-emu-01, dc-rfs-01, alt-rfs-01, dc-aapdb-01, dc-splunk-sh-01, dc-splunk-es-01, dc-splunk-cm-01, dc-splunk-idx-01, dc-splunk-idx-02, dc-splunk-idx-03, dc-splunk-ds-01, dc-splunk-hf-01, dc-splunk-hf-02, alt-splunk-hf-01, alt-splunk-hf-02]
+    status: compliant
+    compliant_on: 2028-05-04
+    reported: [2028-04-19, 2028-05-04]
+  - id: 2028-A-0013
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the May 2028 Windows cumulative update
+    received: 2028-05-10
+    ticket: SEC-3003
+    cves: [CVE-2028-49009, CVE-2028-49010]
+    compliance_date: 2028-06-13
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2028-05-22
+    reported: [2028-05-11, 2028-05-22]
+  - id: 2028-T-0003
+    kind: IAVT
+    title: Weakness in a web content management system, which KESTREL does not run
+    received: 2028-05-21
+    ticket: SEC-3004
+    cves: [CVE-2028-49012]
+    compliance_date: 2028-07-05
+    assets: []
+    status: not applicable
+    reported: [2028-05-22]
+    # ACAS and the inventory found no instance of the product.
+  - id: 2028-A-0015
+    kind: IAVA
+    title: PAN-OS management interface flaw, fixed in the next maintenance release
+    received: 2028-06-07
+    ticket: SEC-3007
+    cves: [CVE-2028-49021]
+    compliance_date: 2028-07-07
+    assets: []
+    status: not applicable
+    reported: [2028-06-08]
+    # KESTREL runs the fixed release line already, and the management interfaces sit on the out-of-band network, so ACAS found no affected device.
+  - id: 2028-A-0014
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the June 2028 Windows cumulative update
+    received: 2028-06-14
+    ticket: SEC-3005
+    cves: [CVE-2028-49015, CVE-2028-49016]
+    compliance_date: 2028-07-18
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2028-06-26
+    reported: [2028-06-15, 2028-06-26]
+  - id: 2028-B-0006
+    kind: IAVB
+    title: Privilege escalation or remote access flaw in the RHEL 9 OpenSSH package
+    received: 2028-06-18
+    ticket: SEC-3006
+    cves: [CVE-2028-49018]
+    compliance_date: 2028-07-30
+    assets: [dc-dns-01, dc-dns-02, alt-dns-01, dc-app-01, dc-app-02, dc-kvm-01, dc-kvm-02, dc-kvm-03, dc-kvm-04, alt-kvm-01, alt-kvm-02, dc-vhr-01, alt-vhr-01, dc-acas-01, dc-acas-t0-01, dmz-stage-01, dmz-stage-02, dc-imagebuild-01, dc-emu-01, dc-rfs-01, alt-rfs-01, dc-aapdb-01, dc-splunk-sh-01, dc-splunk-es-01, dc-splunk-cm-01, dc-splunk-idx-01, dc-splunk-idx-02, dc-splunk-idx-03, dc-splunk-ds-01, dc-splunk-hf-01, dc-splunk-hf-02, alt-splunk-hf-01, alt-splunk-hf-02]
+    status: compliant
+    compliant_on: 2028-07-04
+    reported: [2028-06-19, 2028-07-04]
+  - id: 2028-A-0016
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the July 2028 Windows cumulative update
+    received: 2028-07-12
+    ticket: SEC-3008
+    cves: [CVE-2028-49024, CVE-2028-49025]
+    compliance_date: 2028-08-15
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2028-07-24
+    reported: [2028-07-13, 2028-07-24]
+  - id: 2028-T-0004
+    kind: IAVT
+    title: Weakness in a hypervisor KESTREL does not use, which KESTREL does not run
+    received: 2028-07-21
+    ticket: SEC-3009
+    cves: [CVE-2028-49027]
+    compliance_date: 2028-09-04
+    assets: []
+    status: not applicable
+    reported: [2028-07-22]
+    # ACAS and the inventory found no instance of the product.
+  - id: 2028-A-0017
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the August 2028 Windows cumulative update
+    received: 2028-08-09
+    ticket: SEC-3010
+    cves: [CVE-2028-49030, CVE-2028-49031]
+    compliance_date: 2028-09-12
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2028-08-21
+    reported: [2028-08-10, 2028-08-21]
+  - id: 2028-B-0007
+    kind: IAVB
+    title: Privilege escalation or remote access flaw in the RHEL 9 glibc package
+    received: 2028-08-18
+    ticket: SEC-3011
+    cves: [CVE-2028-49033]
+    compliance_date: 2028-09-29
+    assets: [dc-dns-01, dc-dns-02, alt-dns-01, dc-app-01, dc-app-02, dc-kvm-01, dc-kvm-02, dc-kvm-03, dc-kvm-04, alt-kvm-01, alt-kvm-02, dc-vhr-01, alt-vhr-01, dc-acas-01, dc-acas-t0-01, dmz-stage-01, dmz-stage-02, dc-imagebuild-01, dc-emu-01, dc-rfs-01, alt-rfs-01, dc-aapdb-01, dc-splunk-sh-01, dc-splunk-es-01, dc-splunk-cm-01, dc-splunk-idx-01, dc-splunk-idx-02, dc-splunk-idx-03, dc-splunk-ds-01, dc-splunk-hf-01, dc-splunk-hf-02, alt-splunk-hf-01, alt-splunk-hf-02]
+    status: compliant
+    compliant_on: 2028-09-03
+    reported: [2028-08-19, 2028-09-03]
+  - id: 2028-B-0008
+    kind: IAVB
+    title: Firmware flaw in the baseboard management controllers of the KVM hosts
+    received: 2028-09-10
+    ticket: SEC-3014
+    cves: [CVE-2028-49042]
+    compliance_date: 2028-11-09
+    assets: [dc-kvm-01-bmc, dc-kvm-02-bmc, dc-kvm-03-bmc, dc-kvm-04-bmc, alt-kvm-01-bmc, alt-kvm-02-bmc]
+    status: compliant
+    compliant_on: 2028-10-07
+    reported: [2028-09-11, 2028-10-07]
+  - id: TO-2028-001
+    kind: Tasking order
+    title: Report every internet-facing instance of a named remote access product
+    received: 2028-09-12
+    ticket: SEC-3064
+    compliance_date: 2028-09-26
+    assets: []
+    status: not applicable
+    reported: [2028-09-13]
+    # KESTREL runs no instance of the product, and the CSSP was told so.
+  - id: 2028-A-0018
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the September 2028 Windows cumulative update
+    received: 2028-09-13
+    ticket: SEC-3012
+    cves: [CVE-2028-49036, CVE-2028-49037]
+    compliance_date: 2028-10-17
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2028-09-25
+    reported: [2028-09-14, 2028-09-25]
+  - id: 2028-T-0005
+    kind: IAVT
+    title: Weakness in a database engine KESTREL does not run, which KESTREL does not run
+    received: 2028-09-21
+    ticket: SEC-3013
+    cves: [CVE-2028-49039]
+    compliance_date: 2028-11-05
+    assets: []
+    status: not applicable
+    reported: [2028-09-22]
+    # ACAS and the inventory found no instance of the product.
+  - id: 2028-A-0019
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the October 2028 Windows cumulative update
+    received: 2028-10-11
+    ticket: SEC-3015
+    cves: [CVE-2028-49045, CVE-2028-49046]
+    compliance_date: 2028-11-14
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2028-10-23
+    reported: [2028-10-12, 2028-10-23]
+  - id: 2028-B-0009
+    kind: IAVB
+    title: Privilege escalation or remote access flaw in the RHEL 9 sudo package
+    received: 2028-10-18
+    ticket: SEC-3016
+    cves: [CVE-2028-49048]
+    compliance_date: 2028-11-29
+    assets: [dc-dns-01, dc-dns-02, alt-dns-01, dc-app-01, dc-app-02, dc-kvm-01, dc-kvm-02, dc-kvm-03, dc-kvm-04, alt-kvm-01, alt-kvm-02, dc-vhr-01, alt-vhr-01, dc-acas-01, dc-acas-t0-01, dmz-stage-01, dmz-stage-02, dc-imagebuild-01, dc-emu-01, dc-rfs-01, alt-rfs-01, dc-aapdb-01, dc-splunk-sh-01, dc-splunk-es-01, dc-splunk-cm-01, dc-splunk-idx-01, dc-splunk-idx-02, dc-splunk-idx-03, dc-splunk-ds-01, dc-splunk-hf-01, dc-splunk-hf-02, alt-splunk-hf-01, alt-splunk-hf-02]
+    status: compliant
+    compliant_on: 2028-11-03
+    reported: [2028-10-19, 2028-11-03]
+  - id: 2028-A-0020
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the November 2028 Windows cumulative update
+    received: 2028-11-15
+    ticket: SEC-3017
+    cves: [CVE-2028-49051, CVE-2028-49052]
+    compliance_date: 2028-12-19
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2028-11-27
+    reported: [2028-11-16, 2028-11-27]
+  - id: 2028-T-0006
+    kind: IAVT
+    title: Weakness in a printer firmware family, which KESTREL does not run
+    received: 2028-11-21
+    ticket: SEC-3018
+    cves: [CVE-2028-49054]
+    compliance_date: 2029-01-05
+    assets: []
+    status: not applicable
+    reported: [2028-11-22]
+    # ACAS and the inventory found no instance of the product.
+  - id: 2028-A-0022
+    kind: IAVA
+    title: PAN-OS management interface flaw, fixed in the next maintenance release
+    received: 2028-12-07
+    ticket: SEC-3021
+    cves: [CVE-2028-49063]
+    compliance_date: 2029-01-06
+    assets: []
+    status: not applicable
+    reported: [2028-12-08]
+    # KESTREL runs the fixed release line already, and the management interfaces sit on the out-of-band network, so ACAS found no affected device.
+  - id: 2028-A-0021
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the December 2028 Windows cumulative update
+    received: 2028-12-13
+    ticket: SEC-3019
+    cves: [CVE-2028-49057, CVE-2028-49058]
+    compliance_date: 2029-01-16
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2028-12-25
+    reported: [2028-12-14, 2028-12-25]
+  - id: 2028-B-0010
+    kind: IAVB
+    title: Privilege escalation or remote access flaw in the RHEL 9 OpenSSL package
+    received: 2028-12-18
+    ticket: SEC-3020
+    cves: [CVE-2028-49060]
+    compliance_date: 2029-01-29
+    assets: [dc-dns-01, dc-dns-02, alt-dns-01, dc-app-01, dc-app-02, dc-kvm-01, dc-kvm-02, dc-kvm-03, dc-kvm-04, alt-kvm-01, alt-kvm-02, dc-vhr-01, alt-vhr-01, dc-acas-01, dc-acas-t0-01, dmz-stage-01, dmz-stage-02, dc-imagebuild-01, dc-emu-01, dc-rfs-01, alt-rfs-01, dc-aapdb-01, dc-splunk-sh-01, dc-splunk-es-01, dc-splunk-cm-01, dc-splunk-idx-01, dc-splunk-idx-02, dc-splunk-idx-03, dc-splunk-ds-01, dc-splunk-hf-01, dc-splunk-hf-02, alt-splunk-hf-01, alt-splunk-hf-02]
+    status: compliant
+    compliant_on: 2029-01-03
+    reported: [2028-12-19, 2029-01-03]
+  - id: 2029-A-0001
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the January 2029 Windows cumulative update
+    received: 2029-01-10
+    ticket: SEC-3022
+    cves: [CVE-2029-49066, CVE-2029-49067]
+    compliance_date: 2029-02-13
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2029-01-22
+    reported: [2029-01-11, 2029-01-22]
+  - id: 2029-T-0001
+    kind: IAVT
+    title: Weakness in a file transfer appliance, which KESTREL does not run
+    received: 2029-01-21
+    ticket: SEC-3023
+    cves: [CVE-2029-49069]
+    compliance_date: 2029-03-07
+    assets: []
+    status: not applicable
+    reported: [2029-01-22]
+    # ACAS and the inventory found no instance of the product.
+  - id: TO-2029-001
+    kind: Tasking order
+    title: Confirm multifactor authentication on every privileged account and report the count
+    received: 2029-02-06
+    ticket: SEC-3065
+    compliance_date: 2029-02-27
+    assets: [dc-pvwa-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2029-02-14
+    reported: [2029-02-07, 2029-02-14]
+  - id: 2029-A-0002
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the February 2029 Windows cumulative update
+    received: 2029-02-14
+    ticket: SEC-3024
+    cves: [CVE-2029-49072, CVE-2029-49073]
+    compliance_date: 2029-03-20
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2029-02-26
+    reported: [2029-02-15, 2029-02-26]
+  - id: 2029-B-0001
+    kind: IAVB
+    title: Privilege escalation or remote access flaw in the RHEL 9 systemd package
+    received: 2029-02-18
+    ticket: SEC-3025
+    cves: [CVE-2029-49075]
+    compliance_date: 2029-04-01
+    assets: [dc-dns-01, dc-dns-02, alt-dns-01, dc-app-01, dc-app-02, dc-kvm-01, dc-kvm-02, dc-kvm-03, dc-kvm-04, alt-kvm-01, alt-kvm-02, dc-vhr-01, alt-vhr-01, dc-acas-01, dc-acas-t0-01, dmz-stage-01, dmz-stage-02, dc-imagebuild-01, dc-emu-01, dc-rfs-01, alt-rfs-01, dc-aapdb-01, dc-splunk-sh-01, dc-splunk-es-01, dc-splunk-cm-01, dc-splunk-idx-01, dc-splunk-idx-02, dc-splunk-idx-03, dc-splunk-ds-01, dc-splunk-hf-01, dc-splunk-hf-02, alt-splunk-hf-01, alt-splunk-hf-02]
+    status: compliant
+    compliant_on: 2029-03-06
+    reported: [2029-02-19, 2029-03-06]
+  - id: 2029-B-0002
+    kind: IAVB
+    title: Firmware flaw in the baseboard management controllers of the KVM hosts
+    received: 2029-03-10
+    ticket: SEC-3028
+    cves: [CVE-2029-49084]
+    compliance_date: 2029-05-09
+    assets: [dc-kvm-01-bmc, dc-kvm-02-bmc, dc-kvm-03-bmc, dc-kvm-04-bmc, alt-kvm-01-bmc, alt-kvm-02-bmc]
+    status: compliant
+    compliant_on: 2029-04-06
+    reported: [2029-03-11, 2029-04-06]
+  - id: 2029-A-0003
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the March 2029 Windows cumulative update
+    received: 2029-03-14
+    ticket: SEC-3026
+    cves: [CVE-2029-49078, CVE-2029-49079]
+    compliance_date: 2029-04-17
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2029-03-26
+    reported: [2029-03-15, 2029-03-26]
+  - id: 2029-T-0002
+    kind: IAVT
+    title: Weakness in a building management controller, which KESTREL does not run
+    received: 2029-03-21
+    ticket: SEC-3027
+    cves: [CVE-2029-49081]
+    compliance_date: 2029-05-05
+    assets: []
+    status: not applicable
+    reported: [2029-03-22]
+    # ACAS and the inventory found no instance of the product.
+  - id: 2029-A-0004
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the April 2029 Windows cumulative update
+    received: 2029-04-11
+    ticket: SEC-3029
+    cves: [CVE-2029-49087, CVE-2029-49088]
+    compliance_date: 2029-05-15
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2029-04-23
+    reported: [2029-04-12, 2029-04-23]
+  - id: 2029-B-0003
+    kind: IAVB
+    title: Privilege escalation or remote access flaw in the RHEL 9 the kernel package
+    received: 2029-04-18
+    ticket: SEC-3030
+    cves: [CVE-2029-49090]
+    compliance_date: 2029-05-30
+    assets: [dc-dns-01, dc-dns-02, alt-dns-01, dc-app-01, dc-app-02, dc-kvm-01, dc-kvm-02, dc-kvm-03, dc-kvm-04, alt-kvm-01, alt-kvm-02, dc-vhr-01, alt-vhr-01, dc-acas-01, dc-acas-t0-01, dmz-stage-01, dmz-stage-02, dc-imagebuild-01, dc-emu-01, dc-rfs-01, alt-rfs-01, dc-aapdb-01, dc-splunk-sh-01, dc-splunk-es-01, dc-splunk-cm-01, dc-splunk-idx-01, dc-splunk-idx-02, dc-splunk-idx-03, dc-splunk-ds-01, dc-splunk-hf-01, dc-splunk-hf-02, alt-splunk-hf-01, alt-splunk-hf-02]
+    status: compliant
+    compliant_on: 2029-05-04
+    reported: [2029-04-19, 2029-05-04]
+  - id: 2029-A-0005
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the May 2029 Windows cumulative update
+    received: 2029-05-09
+    ticket: SEC-3031
+    cves: [CVE-2029-49093, CVE-2029-49094]
+    compliance_date: 2029-06-12
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2029-05-21
+    reported: [2029-05-10, 2029-05-21]
+  - id: 2029-T-0003
+    kind: IAVT
+    title: Weakness in an email security gateway, which KESTREL does not run
+    received: 2029-05-21
+    ticket: SEC-3032
+    cves: [CVE-2029-49096]
+    compliance_date: 2029-07-05
+    assets: []
+    status: not applicable
+    reported: [2029-05-22]
+    # ACAS and the inventory found no instance of the product.
+  - id: 2029-A-0007
+    kind: IAVA
+    title: PAN-OS management interface flaw, fixed in the next maintenance release
+    received: 2029-06-07
+    ticket: SEC-3035
+    cves: [CVE-2029-49105]
+    compliance_date: 2029-07-07
+    assets: []
+    status: not applicable
+    reported: [2029-06-08]
+    # KESTREL runs the fixed release line already, and the management interfaces sit on the out-of-band network, so ACAS found no affected device.
+  - id: 2029-A-0006
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the June 2029 Windows cumulative update
+    received: 2029-06-13
+    ticket: SEC-3033
+    cves: [CVE-2029-49099, CVE-2029-49100]
+    compliance_date: 2029-07-17
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2029-06-25
+    reported: [2029-06-14, 2029-06-25]
+  - id: 2029-B-0004
+    kind: IAVB
+    title: Privilege escalation or remote access flaw in the RHEL 9 OpenSSH package
+    received: 2029-06-18
+    ticket: SEC-3034
+    cves: [CVE-2029-49102]
+    compliance_date: 2029-07-30
+    assets: [dc-dns-01, dc-dns-02, alt-dns-01, dc-app-01, dc-app-02, dc-kvm-01, dc-kvm-02, dc-kvm-03, dc-kvm-04, alt-kvm-01, alt-kvm-02, dc-vhr-01, alt-vhr-01, dc-acas-01, dc-acas-t0-01, dmz-stage-01, dmz-stage-02, dc-imagebuild-01, dc-emu-01, dc-rfs-01, alt-rfs-01, dc-aapdb-01, dc-splunk-sh-01, dc-splunk-es-01, dc-splunk-cm-01, dc-splunk-idx-01, dc-splunk-idx-02, dc-splunk-idx-03, dc-splunk-ds-01, dc-splunk-hf-01, dc-splunk-hf-02, alt-splunk-hf-01, alt-splunk-hf-02]
+    status: compliant
+    compliant_on: 2029-07-04
+    reported: [2029-06-19, 2029-07-04]
+  - id: 2029-A-0008
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the July 2029 Windows cumulative update
+    received: 2029-07-11
+    ticket: SEC-3036
+    cves: [CVE-2029-49108, CVE-2029-49109]
+    compliance_date: 2029-08-14
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2029-07-23
+    reported: [2029-07-12, 2029-07-23]
+  - id: 2029-T-0004
+    kind: IAVT
+    title: Weakness in a web content management system, which KESTREL does not run
+    received: 2029-07-21
+    ticket: SEC-3037
+    cves: [CVE-2029-49111]
+    compliance_date: 2029-09-04
+    assets: []
+    status: not applicable
+    reported: [2029-07-22]
+    # ACAS and the inventory found no instance of the product.
+  - id: 2029-A-0009
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the August 2029 Windows cumulative update
+    received: 2029-08-15
+    ticket: SEC-3038
+    cves: [CVE-2029-49114, CVE-2029-49115]
+    compliance_date: 2029-09-18
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2029-08-27
+    reported: [2029-08-16, 2029-08-27]
+  - id: 2029-B-0005
+    kind: IAVB
+    title: Privilege escalation or remote access flaw in the RHEL 9 glibc package
+    received: 2029-08-18
+    ticket: SEC-3039
+    cves: [CVE-2029-49117]
+    compliance_date: 2029-09-29
+    assets: [dc-dns-01, dc-dns-02, alt-dns-01, dc-app-01, dc-app-02, dc-kvm-01, dc-kvm-02, dc-kvm-03, dc-kvm-04, alt-kvm-01, alt-kvm-02, dc-vhr-01, alt-vhr-01, dc-acas-01, dc-acas-t0-01, dmz-stage-01, dmz-stage-02, dc-imagebuild-01, dc-emu-01, dc-rfs-01, alt-rfs-01, dc-aapdb-01, dc-splunk-sh-01, dc-splunk-es-01, dc-splunk-cm-01, dc-splunk-idx-01, dc-splunk-idx-02, dc-splunk-idx-03, dc-splunk-ds-01, dc-splunk-hf-01, dc-splunk-hf-02, alt-splunk-hf-01, alt-splunk-hf-02]
+    status: compliant
+    compliant_on: 2029-09-03
+    reported: [2029-08-19, 2029-09-03]
+  - id: TO-2029-002
+    kind: Tasking order
+    title: Disable a named legacy protocol on every domain controller and report completion
+    received: 2029-08-20
+    ticket: SEC-3066
+    compliance_date: 2029-09-19
+    assets: [dc-adds-01, dc-adds-02, alt-adds-01]
+    status: compliant
+    compliant_on: 2029-08-31
+    reported: [2029-08-21, 2029-08-31]
+  - id: 2029-B-0006
+    kind: IAVB
+    title: Firmware flaw in the baseboard management controllers of the KVM hosts
+    received: 2029-09-10
+    ticket: SEC-3042
+    cves: [CVE-2029-49126]
+    compliance_date: 2029-11-09
+    assets: [dc-kvm-01-bmc, dc-kvm-02-bmc, dc-kvm-03-bmc, dc-kvm-04-bmc, alt-kvm-01-bmc, alt-kvm-02-bmc]
+    status: compliant
+    compliant_on: 2029-10-07
+    reported: [2029-09-11, 2029-10-07]
+  - id: 2029-A-0010
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the September 2029 Windows cumulative update
+    received: 2029-09-12
+    ticket: SEC-3040
+    cves: [CVE-2029-49120, CVE-2029-49121]
+    compliance_date: 2029-10-16
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2029-09-24
+    reported: [2029-09-13, 2029-09-24]
+  - id: 2029-T-0005
+    kind: IAVT
+    title: Weakness in a hypervisor KESTREL does not use, which KESTREL does not run
+    received: 2029-09-21
+    ticket: SEC-3041
+    cves: [CVE-2029-49123]
+    compliance_date: 2029-11-05
+    assets: []
+    status: not applicable
+    reported: [2029-09-22]
+    # ACAS and the inventory found no instance of the product.
+  - id: 2029-A-0011
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the October 2029 Windows cumulative update
+    received: 2029-10-10
+    ticket: SEC-3043
+    cves: [CVE-2029-49129, CVE-2029-49130]
+    compliance_date: 2029-11-13
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2029-10-22
+    reported: [2029-10-11, 2029-10-22]
+  - id: 2029-B-0007
+    kind: IAVB
+    title: Privilege escalation or remote access flaw in the RHEL 9 sudo package
+    received: 2029-10-18
+    ticket: SEC-3044
+    cves: [CVE-2029-49132]
+    compliance_date: 2029-11-29
+    assets: [dc-dns-01, dc-dns-02, alt-dns-01, dc-app-01, dc-app-02, dc-kvm-01, dc-kvm-02, dc-kvm-03, dc-kvm-04, alt-kvm-01, alt-kvm-02, dc-vhr-01, alt-vhr-01, dc-acas-01, dc-acas-t0-01, dmz-stage-01, dmz-stage-02, dc-imagebuild-01, dc-emu-01, dc-rfs-01, alt-rfs-01, dc-aapdb-01, dc-splunk-sh-01, dc-splunk-es-01, dc-splunk-cm-01, dc-splunk-idx-01, dc-splunk-idx-02, dc-splunk-idx-03, dc-splunk-ds-01, dc-splunk-hf-01, dc-splunk-hf-02, alt-splunk-hf-01, alt-splunk-hf-02]
+    status: compliant
+    compliant_on: 2029-11-03
+    reported: [2029-10-19, 2029-11-03]
+  - id: 2029-A-0012
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the November 2029 Windows cumulative update
+    received: 2029-11-14
+    ticket: SEC-3045
+    cves: [CVE-2029-49135, CVE-2029-49136]
+    compliance_date: 2029-12-18
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2029-11-26
+    reported: [2029-11-15, 2029-11-26]
+  - id: 2029-T-0006
+    kind: IAVT
+    title: Weakness in a database engine KESTREL does not run, which KESTREL does not run
+    received: 2029-11-21
+    ticket: SEC-3046
+    cves: [CVE-2029-49138]
+    compliance_date: 2030-01-05
+    assets: []
+    status: not applicable
+    reported: [2029-11-22]
+    # ACAS and the inventory found no instance of the product.
+  - id: 2029-A-0014
+    kind: IAVA
+    title: PAN-OS management interface flaw, fixed in the next maintenance release
+    received: 2029-12-07
+    ticket: SEC-3049
+    cves: [CVE-2029-49147]
+    compliance_date: 2030-01-06
+    assets: []
+    status: not applicable
+    reported: [2029-12-08]
+    # KESTREL runs the fixed release line already, and the management interfaces sit on the out-of-band network, so ACAS found no affected device.
+  - id: 2029-A-0013
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the December 2029 Windows cumulative update
+    received: 2029-12-12
+    ticket: SEC-3047
+    cves: [CVE-2029-49141, CVE-2029-49142]
+    compliance_date: 2030-01-15
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2029-12-24
+    reported: [2029-12-13, 2029-12-24]
+  - id: 2029-B-0008
+    kind: IAVB
+    title: Privilege escalation or remote access flaw in the RHEL 9 OpenSSL package
+    received: 2029-12-18
+    ticket: SEC-3048
+    cves: [CVE-2029-49144]
+    compliance_date: 2030-01-29
+    assets: [dc-dns-01, dc-dns-02, alt-dns-01, dc-app-01, dc-app-02, dc-kvm-01, dc-kvm-02, dc-kvm-03, dc-kvm-04, alt-kvm-01, alt-kvm-02, dc-vhr-01, alt-vhr-01, dc-acas-01, dc-acas-t0-01, dmz-stage-01, dmz-stage-02, dc-imagebuild-01, dc-emu-01, dc-rfs-01, alt-rfs-01, dc-aapdb-01, dc-splunk-sh-01, dc-splunk-es-01, dc-splunk-cm-01, dc-splunk-idx-01, dc-splunk-idx-02, dc-splunk-idx-03, dc-splunk-ds-01, dc-splunk-hf-01, dc-splunk-hf-02, alt-splunk-hf-01, alt-splunk-hf-02]
+    status: compliant
+    compliant_on: 2030-01-03
+    reported: [2029-12-19, 2030-01-03]
+  - id: 2030-A-0001
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the January 2030 Windows cumulative update
+    received: 2030-01-09
+    ticket: SEC-3050
+    cves: [CVE-2030-49150, CVE-2030-49151]
+    compliance_date: 2030-02-12
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2030-01-21
+    reported: [2030-01-10, 2030-01-21]
+  - id: 2030-T-0001
+    kind: IAVT
+    title: Weakness in a printer firmware family, which KESTREL does not run
+    received: 2030-01-21
+    ticket: SEC-3051
+    cves: [CVE-2030-49153]
+    compliance_date: 2030-03-07
+    assets: []
+    status: not applicable
+    reported: [2030-01-22]
+    # ACAS and the inventory found no instance of the product.
+  - id: 2030-A-0002
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the February 2030 Windows cumulative update
+    received: 2030-02-13
+    ticket: SEC-3052
+    cves: [CVE-2030-49156, CVE-2030-49157]
+    compliance_date: 2030-03-19
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2030-02-25
+    reported: [2030-02-14, 2030-02-25]
+  - id: 2030-B-0001
+    kind: IAVB
+    title: Privilege escalation or remote access flaw in the RHEL 9 systemd package
+    received: 2030-02-18
+    ticket: SEC-3053
+    cves: [CVE-2030-49159]
+    compliance_date: 2030-04-01
+    assets: [dc-dns-01, dc-dns-02, alt-dns-01, dc-app-01, dc-app-02, dc-kvm-01, dc-kvm-02, dc-kvm-03, dc-kvm-04, alt-kvm-01, alt-kvm-02, dc-vhr-01, alt-vhr-01, dc-acas-01, dc-acas-t0-01, dmz-stage-01, dmz-stage-02, dc-imagebuild-01, dc-emu-01, dc-rfs-01, alt-rfs-01, dc-aapdb-01, dc-splunk-sh-01, dc-splunk-es-01, dc-splunk-cm-01, dc-splunk-idx-01, dc-splunk-idx-02, dc-splunk-idx-03, dc-splunk-ds-01, dc-splunk-hf-01, dc-splunk-hf-02, alt-splunk-hf-01, alt-splunk-hf-02]
+    status: compliant
+    compliant_on: 2030-03-06
+    reported: [2030-02-19, 2030-03-06]
+  - id: TO-2030-001
+    kind: Tasking order
+    title: Report the version of every Infoblox NIOS appliance for a vendor advisory review
+    received: 2030-03-04
+    ticket: SEC-3067
+    compliance_date: 2030-03-14
+    assets: [dc-nios-gm-01]
+    status: compliant
+    compliant_on: 2030-03-07
+    reported: [2030-03-05, 2030-03-07]
+  - id: 2030-B-0002
+    kind: IAVB
+    title: Firmware flaw in the baseboard management controllers of the KVM hosts
+    received: 2030-03-10
+    ticket: SEC-3056
+    cves: [CVE-2030-49168]
+    compliance_date: 2030-05-09
+    assets: [dc-kvm-01-bmc, dc-kvm-02-bmc, dc-kvm-03-bmc, dc-kvm-04-bmc, alt-kvm-01-bmc, alt-kvm-02-bmc]
+    status: compliant
+    compliant_on: 2030-04-06
+    reported: [2030-03-11, 2030-04-06]
+  - id: 2030-A-0003
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the March 2030 Windows cumulative update
+    received: 2030-03-13
+    ticket: SEC-3054
+    cves: [CVE-2030-49162, CVE-2030-49163]
+    compliance_date: 2030-04-16
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2030-03-25
+    reported: [2030-03-14, 2030-03-25]
+  - id: 2030-T-0002
+    kind: IAVT
+    title: Weakness in a file transfer appliance, which KESTREL does not run
+    received: 2030-03-21
+    ticket: SEC-3055
+    cves: [CVE-2030-49165]
+    compliance_date: 2030-05-05
+    assets: []
+    status: not applicable
+    reported: [2030-03-22]
+    # ACAS and the inventory found no instance of the product.
+  - id: 2030-A-0004
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the April 2030 Windows cumulative update
+    received: 2030-04-10
+    ticket: SEC-3057
+    cves: [CVE-2030-49171, CVE-2030-49172]
+    compliance_date: 2030-05-14
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2030-04-22
+    reported: [2030-04-11, 2030-04-22]
+  - id: 2030-B-0003
+    kind: IAVB
+    title: Privilege escalation or remote access flaw in the RHEL 9 the kernel package
+    received: 2030-04-18
+    ticket: SEC-3058
+    cves: [CVE-2030-49174]
+    compliance_date: 2030-05-30
+    assets: [dc-dns-01, dc-dns-02, alt-dns-01, dc-app-01, dc-app-02, dc-kvm-01, dc-kvm-02, dc-kvm-03, dc-kvm-04, alt-kvm-01, alt-kvm-02, dc-vhr-01, alt-vhr-01, dc-acas-01, dc-acas-t0-01, dmz-stage-01, dmz-stage-02, dc-imagebuild-01, dc-emu-01, dc-rfs-01, alt-rfs-01, dc-aapdb-01, dc-splunk-sh-01, dc-splunk-es-01, dc-splunk-cm-01, dc-splunk-idx-01, dc-splunk-idx-02, dc-splunk-idx-03, dc-splunk-ds-01, dc-splunk-hf-01, dc-splunk-hf-02, alt-splunk-hf-01, alt-splunk-hf-02]
+    status: compliant
+    compliant_on: 2030-05-04
+    reported: [2030-04-19, 2030-05-04]
+  - id: 2030-A-0005
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the May 2030 Windows cumulative update
+    received: 2030-05-15
+    ticket: SEC-3059
+    cves: [CVE-2030-49177, CVE-2030-49178]
+    compliance_date: 2030-06-18
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2030-05-27
+    reported: [2030-05-16, 2030-05-27]
+  - id: 2030-T-0003
+    kind: IAVT
+    title: Weakness in a building management controller, which KESTREL does not run
+    received: 2030-05-21
+    ticket: SEC-3060
+    cves: [CVE-2030-49180]
+    compliance_date: 2030-07-05
+    assets: []
+    status: not applicable
+    reported: [2030-05-22]
+    # ACAS and the inventory found no instance of the product.
+  - id: 2030-A-0007
+    kind: IAVA
+    title: PAN-OS management interface flaw, fixed in the next maintenance release
+    received: 2030-06-07
+    ticket: SEC-3063
+    cves: [CVE-2030-49189]
+    compliance_date: 2030-07-07
+    assets: []
+    status: not applicable
+    reported: [2030-06-08]
+    # KESTREL runs the fixed release line already, and the management interfaces sit on the out-of-band network, so ACAS found no affected device.
+  - id: 2030-A-0006
+    kind: IAVA
+    title: Remote code execution and privilege escalation fixed in the June 2030 Windows cumulative update
+    received: 2030-06-12
+    ticket: SEC-3061
+    cves: [CVE-2030-49183, CVE-2030-49184]
+    compliance_date: 2030-07-16
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: open
+    reported: [2030-06-13]
+  - id: 2030-B-0004
+    kind: IAVB
+    title: Privilege escalation or remote access flaw in the RHEL 9 OpenSSH package
+    received: 2030-06-18
+    ticket: SEC-3062
+    cves: [CVE-2030-49186]
+    compliance_date: 2030-07-30
+    assets: [dc-dns-01, dc-dns-02, alt-dns-01, dc-app-01, dc-app-02, dc-kvm-01, dc-kvm-02, dc-kvm-03, dc-kvm-04, alt-kvm-01, alt-kvm-02, dc-vhr-01, alt-vhr-01, dc-acas-01, dc-acas-t0-01, dmz-stage-01, dmz-stage-02, dc-imagebuild-01, dc-emu-01, dc-rfs-01, alt-rfs-01, dc-aapdb-01, dc-splunk-sh-01, dc-splunk-es-01, dc-splunk-cm-01, dc-splunk-idx-01, dc-splunk-idx-02, dc-splunk-idx-03, dc-splunk-ds-01, dc-splunk-hf-01, dc-splunk-hf-02, alt-splunk-hf-01, alt-splunk-hf-02]
+    status: open
+    reported: [2030-06-19]

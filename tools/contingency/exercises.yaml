@@ -77,7 +77,7 @@ tabletop:
   cadence: Periodic (Semi-Annual)
   facilitator: The ISSM, who holds no contingency role, so the facilitator is never also deciding
   tests: [activation authority, recovery order, handoffs]
-  next_due: [2030-06-30, 2030-12-31]
+  next_due: [2030-12-31, 2031-06-30]
   records:
     - id: TT-2028-H2
       held: 2028-12-30
@@ -131,6 +131,23 @@ tabletop:
         - The ISSO restored the 370 users still in the window first, in restoration order by mission role
         - The program manager kept the sortie, flown by the station crews whose sign-in does not depend on Entra ID
       findings: [F-2029-H2-01]
+    - id: TT-2030-H1
+      held: 2030-06-13
+      facilitator: Marcus Oyelaran
+      participants: [Dana Whitfield, program manager, Ruth Castellanos, chief engineer, Owen Pritchard, Tier 0 recovery, Lena Marsh, Tier 0 recovery, The Platform Team lead, recovery coordinator, The IT Operations lead, Priya Raman, ISSO for the IRP handoff, The CSSP's operations lead, Fleet Operations' operations lead]
+      scenario: >-
+        Notional. During the hands-on penetration test window, the data center's primary
+        CyberArk vault stops answering after a storage fault. Every privileged session and
+        every scan credential checkout fails, while the standby vault at the alternate site
+        is healthy. The testers hold accounts the vault brokers.
+      injects:
+        - The testers report the outage as a possible effect of their own work and ask whether to continue
+        - The ACAS scans due that night cannot check out their credentials
+        - A Tier 0 change in flight needs a session within the hour
+      decisions_reached:
+        - The recovery coordinator failed over to the standby vault at the second hour, after the IRP's incident lead ruled out the test as the cause
+        - The ISSM paused the test through the SCA until the failover finished, and the scans ran the next night
+      findings: [F-2030-H1-01]
 
 # RC-3.3.3. Every defect either exercise exposed. target says what it is logged against:
 #   cp-section  a CP section, fixed by revising the plan
@@ -215,3 +232,10 @@ findings:
     # Closed on 2030-03-26 by the ISSM, after the timed run.
     status: closed
     closed_by: "The procedure now starts an on-demand run of each personnel feed and re-creates users in restoration order by mission role. A timed run on 2030-03-24 re-created 30 test users, with their authenticators re-enrolled, in 85 minutes"
+  - id: F-2030-H1-01
+    exercise: TT-2030-H1
+    finding: "No procedure says who may pause an outside party's test before a restore starts, or how the pause reaches the testers"
+    target: { kind: procedure, ref: Pausing an outside test before a restore }
+    owner: Security Team (ISSM)
+    due: 2030-12-31
+    status: open

@@ -2,6 +2,8 @@
 
 Each case edits a copy of audits.yaml, finding each entry by its ID, and runs the check on
 the copy. The unchanged copy must pass. The copies are written under a temporary folder.
+A case in POAM_CASES edits a copy of the POA&M instead, and must fail on its own rule alone,
+so a case cannot pass because the copy also breaks a second rule.
 Run from the repository root: python tools/compliance/test_check_audits.py
 """
 import copy, os, shutil, subprocess, sys, tempfile
@@ -12,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CHECK = os.path.join(HERE, 'check_audits.py')
 ORIG = yaml.safe_load(open(os.path.join(HERE, 'audits.yaml'), encoding='utf-8'))
+POAM = yaml.safe_load(open(os.path.join(ROOT, 'tools', 'poam', 'poam.yaml'), encoding='utf-8'))
 
 
 def by_id(items, key, field='id'):
@@ -50,11 +53,10 @@ CASES = {
     'a disposition for a finding the report does not hold': lambda r: asr(r)['findings'].append({'id': 'ASR-2030-01-F99', 'route': 'new', 'poam': ['POAM-2030-026']}),
     "a new item whose source does not name the finding": lambda r: asr_finding(r, 'ASR-2030-01-F02').update(poam=['POAM-2030-027']),
     'an existing route to a Completed item': lambda r: asr_finding(r, 'ASR-2030-01-F05').update(poam=['POAM-2030-012']),
-    'a new route to an item closed before the finding was reported': lambda r: asr_finding(r, 'ASR-2030-01-F15').update(poam=['POAM-2030-011']),
     'a route to an item that does not exist': lambda r: asr_finding(r, 'ASR-2030-01-F10').update(poam=['POAM-2099-999']),
-    'a reopened item with no reopening recorded': lambda r: asr_finding(r, 'ASR-2030-01-F06').update(poam=['POAM-2030-019']),
-    'a finding contested on a record not on file': lambda r: asr_finding(r, 'ASR-2030-01-F13').update(shown_by=['evidence/NONE/record.md']),
-    'a finding contested with no dispute date': lambda r: asr_finding(r, 'ASR-2030-01-F13').pop('dispute_by'),
+    'a reopened item with no reopening recorded': lambda r: asr_finding(r, 'ASR-2030-01-F06').update(poam=['POAM-2030-020']),
+    'a finding contested on a record not on file': lambda r: asr_finding(r, 'ASR-2030-01-F13').update(route='contested', shown_by=['evidence/NONE/record.md'], dispute_by='2030-06-14'),
+    'a finding contested with no dispute date': lambda r: asr_finding(r, 'ASR-2030-01-F13').update(route='contested', shown_by=['infra/policy/hardening/waivers.yaml']),
     'a route the register does not define': lambda r: asr_finding(r, 'ASR-2030-01-F01').update(route='ignored'),
     'an approval given after fieldwork opened': lambda r: step(r, 1).update(given='2030-04-02', requested_by='2030-04-10'),
     'an approval by someone the scope does not name': lambda r: step(r, 2).update(by='Owen Pritchard'),
@@ -83,15 +85,35 @@ CASES = {
     'an external finding with no disposition': lambda r: cri(r).update(findings=[f for f in cri(r)['findings'] if f['id'] != 'CRI-2030-014-F03']),
 }
 
+
+
+def item(p, iid):
+    return by_id(p['items'], iid)
+
+
+# Each POA&M case: the edit, and the text every error it raises must carry. F15's item names
+# the finding in its source, so moving its closure before the report breaks only the rule
+# that a Completed item counts when verified after the finding was first reported.
+POAM_CASES = {
+    'a new route to an item closed before the finding was reported':
+        (lambda p: item(p, 'POAM-2030-031')['closure'].update(date='2030-05-28'), 'ASR-2030-01-F15: a new route names a Completed item'),
+}
+
 failed = []
 tmp = tempfile.mkdtemp()
 path = os.path.join(tmp, 'audits.yaml')
+poam_path = os.path.join(tmp, 'poam.yaml')
 
 
-def run(reg):
+def run(reg, poam=None):
     with open(path, 'w', encoding='utf-8') as f:
         yaml.safe_dump(reg, f, sort_keys=False, allow_unicode=True)
-    return subprocess.run([sys.executable, CHECK, path], capture_output=True, text=True, cwd=ROOT)
+    env = dict(os.environ)
+    if poam is not None:
+        with open(poam_path, 'w', encoding='utf-8') as f:
+            yaml.safe_dump(poam, f, sort_keys=False, allow_unicode=True)
+        env['AUDITS_POAM'] = poam_path
+    return subprocess.run([sys.executable, CHECK, path], capture_output=True, text=True, cwd=ROOT, env=env)
 
 
 try:
@@ -106,8 +128,16 @@ try:
         print(f"{'rejected' if r.returncode else 'ACCEPTED'}: {name}")
         if r.returncode == 0:
             failed.append(name)
+    for name, (fn, rule) in POAM_CASES.items():
+        p = copy.deepcopy(POAM)
+        fn(p)
+        r = run(copy.deepcopy(ORIG), p)
+        alone = r.returncode and all(rule in line for line in r.stdout.strip().splitlines())
+        print(f"{'rejected' if alone else 'WRONG'}: {name}")
+        if not alone:
+            failed.append(f'{name}: {r.stdout.strip() or "accepted"}')
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 if failed:
     sys.exit(f'{len(failed)} cases went wrong: {"; ".join(failed)}')
-print(f'{len(CASES)} broken registers rejected, and the unchanged copy passes')
+print(f'{len(CASES)} broken registers and {len(POAM_CASES)} broken POA&M copy rejected, each POA&M case on its own rule, and the unchanged copy passes')

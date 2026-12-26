@@ -221,13 +221,17 @@ suppliers:
     # Reassessed 2029-06-01: the questionnaire answered again with no ownership change. The
     # SOC 2 Type II report was renewed in April, the SPRS score is unchanged, and no exclusion
     # was found.
-    assessments: [2027-06-03, 2028-06-02, 2029-06-01]
+    # Reassessed 2030-05-30 by Nadia Okafor, supply chain lead: the questionnaire answered again
+    # with no ownership change, the SOC 2 Type II report renewed in April with no exception,
+    # the SPRS score unchanged, and no exclusion found (Notional).
+    assessments: [2027-06-03, 2028-06-02, 2029-06-01, 2030-05-30]
     rechecks:
       - {assessment: 2028-06-02, sprs: 97, sprs_checked: 2028-05-31, exclusions_checked: 2028-05-31}
       - {assessment: 2029-06-01, sprs: 97, sprs_checked: 2029-05-30, exclusions_checked: 2029-05-30}
+      - {assessment: 2030-05-30, sprs: 97, sprs_checked: 2030-05-28, exclusions_checked: 2030-05-28}
     decision: proceed
     awarded: 2027-07-12
-    next_reassessment: 2030-06-01
+    next_reassessment: 2031-05-30
     findings: []
 
   red-hat:
@@ -494,7 +498,23 @@ suppliers:
     decision: proceed
     awarded: 2027-11-08
     next_reassessment: 2030-10-02
-    findings: []
+    findings:
+      - id: SCRM-28
+        severity: Moderate
+        summary: The provider's SPRS assessment and CMMC Level 2 certificate both ended on 2030-06-20 with no renewal on record, so the ISSM stopped new CUI to it under contract C28 from that date. The provider holds the EMU-2030-01 log and report, due 2030-06-05 and still outstanding.
+        owner: Supply chain lead
+        due: 2030-07-31
+        state: open
+        jira: SCRM-28
+        # The provider answered on 2030-06-26, late on every count (evidence/DE-1.2.2/delivery-provider-2030-06.md).
+        # It holds a Conditional Level 2 (C3PAO) status posted in SPRS on 2030-06-24, scored 107 of 110,
+        # with its closeout due 2030-12-21. It held KESTREL CUI with no valid status from 2030-06-20 to
+        # 2030-06-24. The EMU-2030-01 log came 21 days late, and the report is promised by 2030-07-10.
+        # The finding stays open to its due date for the report, the CUI certifications the ISSM asked
+        # for on 2030-06-28, and the answers on PT-2029-01.
+        progress:
+          - { date: 2030-06-26, by: The provider, note: "Conditional CMMC Level 2 status and SPRS posting of 2030-06-24, and the EMU-2030-01 execution log. No final certificate, report, CUI certification, or PT-2029-01 answer" }
+          - { date: 2030-06-28, by: Marcus Oyelaran, note: "The ISSM judged the Conditional status to meet DFARS 252.204-7021 until 2030-12-21, kept the stop on new CUI, and asked for the CUI certifications by 2030-07-15 and 2030-07-24" }
 
   trellix:
     name: Trellix
@@ -604,10 +624,16 @@ suppliers:
     foci: None reported
     evidence: [SOC 2 Type II report]
     checks: {sprs: 99, sprs_checked: 2027-06-11, exclusions_checked: 2027-06-11}
-    assessments: [2027-06-14]
+    # Reassessed 2030-06-12 by Nadia Okafor, supply chain lead, at the Tier 2 cadence: the
+    # questionnaire answered again with no ownership change, the SOC 2 Type II report current
+    # with no exception, the SPRS score unchanged, and no exclusion found. NIOS SBOMs now carry
+    # component hashes, so SCRM-11 stays closed (Notional).
+    assessments: [2027-06-14, 2030-06-12]
+    rechecks:
+      - {assessment: 2030-06-12, sprs: 99, sprs_checked: 2030-06-10, exclusions_checked: 2030-06-10}
     decision: proceed
     awarded: 2027-07-19
-    next_reassessment: 2030-06-13
+    next_reassessment: 2033-06-11
     findings:
       - id: SCRM-11
         severity: Moderate
@@ -710,7 +736,15 @@ suppliers:
     # Contract C17, for ShadowPlex on premises (evidence/DE-1.5.2/delivery-acalvio-award.md).
     awarded: 2029-07-16
     next_reassessment: 2032-06-30
-    findings: []
+    findings:
+      - id: SCRM-27
+        severity: Low
+        summary: Acalvio sent no SBOM for the ShadowPlex Deception Center or its projection appliances by the 2030-05-31 date KC-10 set.
+        owner: Supply chain lead
+        due: 2030-09-30
+        state: open
+        jira: SCRM-27
+        decision: The supply chain lead recorded the shortfall on 2030-06-01 and asked the contracting officer to request the SBOM under C17. Nothing from C17 is fielded yet, so the tightened monitoring in sboms.yaml applies until it arrives, and an SBOM still missing on 2030-09-30 goes to the steering committee.
 
   attackiq:
     name: AttackIQ

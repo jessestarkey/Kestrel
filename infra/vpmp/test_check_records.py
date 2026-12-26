@@ -60,6 +60,8 @@ DIR_CASES = {
     'a directive on an asset the inventory lacks': ('dc-pvwa-01]', 'dc-pvwa-09]'),
     'an affected directive marked not applicable': ('    status: compliant\n    compliant_on: 2028-03-21\n', '    status: not applicable\n'),
     'a directive never reported': ('    reported: [2028-03-10]\n', '    reported: []\n'),
+    # The February entry moved to January leaves February 2028 with no directive.
+    'a calendar month with no directive': ('    received: 2028-02-16\n', '    received: 2028-01-16\n'),
     'an extension with no POA&M item': ('    status: compliant\n    compliant_on: 2028-03-21\n',
                                         '    status: extended\n    extension: { by: the directive authority, until: 2028-05-30 }\n'),
 }

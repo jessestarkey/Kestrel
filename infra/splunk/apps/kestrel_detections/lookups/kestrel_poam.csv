@@ -2,42 +2,46 @@ id,severity,status,owner,scheduled_completion,rebaselines,source,next_milestone,
 POAM-2028-001,Medium,Completed,Platform Team,2028-06-30,2,Requirement gap,,2028-06-30
 POAM-2028-002,High,Delayed,Platform Team,2030-07-31,13,Requirement gap,"Copy each root's OpenTofu state to Arizona and show the copy, and file the record of the 2029-02-27 Arizona spoke rebuild",2030-07-31
 POAM-2028-003,Medium,Completed,Security Team,2029-02-28,8,Inspection,,2029-02-28
-POAM-2028-004,Medium,Delayed,Security Team,2030-07-31,22,Continuous monitoring,"Send the government AO, from Dana Whitfield, program manager, the named people and hours that fund the item to 2030-07-31",2030-06-14
-POAM-2028-005,Medium,Delayed,Platform Team,2030-07-31,12,Continuous monitoring,"Send the government AO, from Dana Whitfield, program manager, the named people and hours that fund the item to 2030-07-31",2030-06-14
+POAM-2028-004,Medium,Delayed,Security Team,2030-07-31,22,Continuous monitoring,"Model the seven platform products due 2028-04-30 and review their gates, TM-012 to TM-018",2030-07-31
+POAM-2028-005,Medium,Delayed,Platform Team,2030-07-31,12,Continuous monitoring,"Fix the eleven findings still open, including the log shipper and the Confluence tabletop, re-run the model, and take any finding still open to the Risk Acceptance Process as its own entry",2030-07-31
 POAM-2028-006,Medium,Completed,ML Team,2029-03-31,0,Requirement gap,,2029-03-31
 POAM-2028-007,Low,Completed,IT Operations,2029-03-31,0,Continuous monitoring,,2029-03-31
 POAM-2028-008,Low,Completed,Data Team,2029-03-31,2,Continuous monitoring,,2029-03-31
 POAM-2029-001,Low,Delayed,Platform Team,2030-10-31,0,Continuous monitoring,"Move the shared home to the chosen service, unless the government AO first extends the acceptance",2030-09-30
 POAM-2029-002,Low,Delayed,Platform Team,2030-09-30,0,Continuous monitoring,"Bind the session or shorten it under the AMP, unless the government AO first extends the acceptance",2030-09-30
-POAM-2030-001,High,Ongoing,Security Team,2030-07-31,1,SAR,"Send the government AO the rules of engagement and window for PT-2030-01, a hands-on test of paths TP-01 to TP-08 against the running production environment and of the external perimeter",2030-06-14
+POAM-2030-001,High,Ongoing,Security Team,2030-07-31,1,SAR,Send the government AO the report of PT-2030-01,2030-07-17
 POAM-2030-002,High,Ongoing,ML Team,2030-12-18,0,SAR,"Sign a candidate for each detection model and run its robustness, out-of-distribution, privacy, and poisoning suites with the SCA witnessing",2030-11-13
 POAM-2030-003,Medium,Completed,Security Team,2030-02-28,0,SAR,,2030-02-28
 POAM-2030-004,High,Completed,Platform Team,2030-04-30,0,SAR,,2030-04-30
 POAM-2030-005,Medium,Ongoing,Program Office,2030-10-31,0,SAR,"Confirm on the live system each open condition on a flight safety and keys component, in the order tools/authorization/board-conditions.yaml ranks them",2030-07-31
 POAM-2030-006,Medium,Ongoing,Program Office,2030-12-18,0,SAR,"Confirm on the live system each open condition on a mission data component, in the order tools/authorization/board-conditions.yaml ranks them",2030-10-31
-POAM-2030-007,Low,Delayed,Fleet Operations,2030-06-28,0,SAR,"Have an ISSO verify FP-2029-001's load on each station against the station logs, and add to each baseline window record the date it was written",2030-06-28
-POAM-2030-008,Low,Delayed,Security Team,2030-06-28,2,SAR,"Add a dated revision line to each record re-tagged for AC-17(4), IA-8, and IA-8(1), file a dated NE-2.8 record that names AC-18(1), and show the year-1-2029 completeness report with none missing",2030-06-28
-POAM-2030-009,Low,Ongoing,Security Team,2030-06-30,0,SAR,,2030-06-30
-POAM-2030-010,Medium,Ongoing,Security Team,2030-07-01,0,SAR,,2030-07-01
-POAM-2030-011,Low,Completed,Platform Team,2030-03-31,0,SAR,,2030-03-31
+POAM-2030-007,Low,Completed,Fleet Operations,2030-06-28,0,SAR,,2030-06-28
+POAM-2030-008,Low,Completed,Security Team,2030-06-28,2,SAR,,2030-06-28
+POAM-2030-009,Low,Completed,Security Team,2030-06-30,0,SAR,,2030-06-30
+POAM-2030-010,Medium,Delayed,Security Team,2030-07-31,1,SAR,"Receive the SCA's year-1-2029 and year-1-sc-2029 determinations, committed for 2030-07-24, or report their slip in the next authorization status report if they are not in by 2030-07-30",2030-07-31
+POAM-2030-011,Low,Delayed,Platform Team,2030-07-31,0,SAR,File a dated extract from the compliance store of the kube-bench results for each node pool and each week from 2030-01-01,2030-07-15
 POAM-2030-012,Low,Completed,Program Office,2030-04-30,0,SAR,,2030-04-30
 POAM-2030-013,Medium,Ongoing,ML Team,2030-10-31,0,AI Cyber T&E,Validate CF-SOURCES against the finding's 40 variants and re-run the analyst assistant's jailbreak suite,2030-10-31
 POAM-2030-014,Medium,Ongoing,ML Team,2030-11-27,0,AI Cyber T&E,"Change the planning agent's system prompt and add the area check to its tool-call contract, then re-run the multi-turn family",2030-10-31
 POAM-2030-015,Medium,Ongoing,ML Team,2030-11-27,0,AI Cyber T&E,"Mark retrieved text as untrusted in the prompt, cite corroboration only from report metadata, and re-run the reports path",2030-10-31
 POAM-2030-016,Medium,Ongoing,ML Team,2030-11-27,0,AI Cyber T&E,"Validate the agent's tool calls against the tool contract and narrow its grants, then re-run the tools path",2030-10-31
 POAM-2030-017,Low,Ongoing,Platform Team,2030-11-27,0,AI Cyber T&E,"Screen every memory write before agent memory is turned on, and re-run the memory path",2030-10-31
-POAM-2030-018,High,Ongoing,Security Team,2030-07-31,0,Audit,Mark on the Continuous Monitoring Plan page that version 1.0 is the plan in force and versions 1.1 to 1.4 are proposed until the AO decides,2030-06-14
-POAM-2030-019,Medium,Ongoing,Program Office,2030-08-31,0,Audit,"Take ASP 1.25.1, KMP 1.12, AMP 2.24, and CP 1.5 to their approving authority. Record against CMP 1.17, AI/ML Governance Charter 0.16, and SCRM 1.3 which content each decision approved, with a correction row on each page",2030-06-15
-POAM-2030-020,Medium,Ongoing,Security Team,2030-07-31,0,Audit,"Add a history row dated to each of the six reviews, or a correction row where the review cannot be shown",2030-06-15
-POAM-2030-021,Medium,Ongoing,Security Team,2030-07-31,0,Audit,"Add a procedure list under each standard in tools/policy/framework.yaml for the nine pages, with owner, approver, and review date, and have the policy check read it",2030-06-30
-POAM-2030-022,Low,Ongoing,Program Office,2030-08-31,0,Audit,Add the two missing triggers to the System Security Policy page and to the register's policy review value,2030-06-30
-POAM-2030-023,Medium,Ongoing,Security Team,2030-07-31,0,Inspection,File a current CKLB from STIG Manager and a credentialed ACAS result for each built asset class in the evidence repository,2030-06-28
-POAM-2030-024,Medium,Ongoing,Security Team,2030-06-28,0,Inspection,"Reconcile infra/vpmp/directives.yaml against every IAVM notice and tasking order issued since 2028-05-01, recording each one's applicability and compliance, including those that touch nothing KESTREL runs",2030-06-28
-POAM-2030-025,Low,Ongoing,Security Team,2030-06-28,0,Inspection,"Add a check that holds the IATT page's conditions table to tools/authorization/iatt.yaml, and send the closure evidence to the inspection team lead",2030-06-28
-POAM-2030-026,Low,Ongoing,Security Team,2030-07-31,0,SAR,Record a correction in tools/pentest/pentest.yaml and the AP-3.5.1 2029 cycle record stating who scoped PT-2029-01 and when the ISSM approved ROE-2029-01,2030-06-28
+POAM-2030-018,High,Ongoing,Security Team,2030-07-31,1,Audit,Extend the policy check so the current version of an AO-reserved document must cite an AO decision of that version,2030-07-31
+POAM-2030-019,Medium,Ongoing,Program Office,2030-08-31,0,Audit,"Take ASP 1.27, CP 1.6, VPMP 1.10, and POA&M procedure 1.3 to the board to approve, amend, or reject each, with each page's row citing it. Read all four in the July reconciliation",2030-07-31
+POAM-2030-020,Medium,Ongoing,Security Team,2030-07-31,0,Audit,"Furnish the office the ISSM's 30-day review notice for each review from 2030-05-01, or state for each review that no notice was sent",2030-07-15
+POAM-2030-021,Medium,Ongoing,Security Team,2030-07-31,0,Audit,"Review the HSM Security World Ceremony, Break-Glass Account Retrieval, Risk Acceptance Process, Key Escrow and Recovery, and Certificate Revocation pages, each with a review record and a history row",2030-07-31
+POAM-2030-022,Low,Ongoing,Program Office,2030-08-31,0,Audit,Rewrite the IRP's Approval section to state the board's decisions through version 1.15,2030-07-31
+POAM-2030-023,Medium,Ongoing,Security Team,2030-07-31,0,Inspection,"File a full checklist for each built asset, or a STIG Manager export listing every built asset with its full rule results, covering the 59 scanned hosts, the APIC cluster, and the StorageGRID grid",2030-07-31
+POAM-2030-024,Medium,Completed,Security Team,2030-06-28,0,Inspection,,2030-06-28
+POAM-2030-025,Low,Completed,Security Team,2030-06-28,0,Inspection,,2030-06-28
+POAM-2030-026,Low,Ongoing,Security Team,2030-07-31,0,SAR,"Move the AI red team's scoping and reporting to the ISSM in tools/pentest/red-team.yaml, or record the ISSM's approval of a reason for the PMO ISSE to keep them",2030-07-31
 POAM-2030-027,Medium,Ongoing,Platform Team,2030-09-30,0,Penetration test,"Record for each of the six applications whether its session can be bound to the device, shortened under the AMP, or held to a fresh sign-in for merge approval and other sensitive actions",2030-07-31
-POAM-2030-028,Medium,Ongoing,Security Team,2030-06-28,0,SAR,"Have an ISSO verify the closures of POAM-2030-004 and POAM-2030-011 against the monthly review records they cite, and send the SCA each record's path and date",2030-06-28
-POAM-2030-029,Medium,Ongoing,Platform Team,2030-07-31,0,SAR,"Ask the government AO again for decisions on ACC-2029-001 and ACC-2029-002 through the package addendum, with a requested decision date of 2030-07-15",2030-06-14
-POAM-2030-030,Low,Ongoing,Security Team,2030-06-30,0,SAR,"Have the SCTM builder write each Implemented row's narrative in present tense, rebuild the SCTM, and confirm no Implemented row still says will",2030-06-30
+POAM-2030-028,Medium,Delayed,Security Team,2030-07-15,0,SAR,"Re-verify both closures in the C14 work, file one dated account of who re-verified each and when that supersedes both June records, and have Tomás Herrera confirm the item's closure",2030-07-15
+POAM-2030-029,Medium,Ongoing,Platform Team,2030-07-31,0,SAR,Build the deterministic route check that ACC-2029-001 lists as a condition,2030-07-31
+POAM-2030-030,Low,Completed,Security Team,2030-06-30,0,SAR,,2030-06-30
 POAM-2030-031,Low,Completed,ML Team,2030-06-30,0,SAR,,2030-06-30
 POAM-2030-032,Low,Ongoing,Platform Team,2030-09-30,0,Continuous monitoring,"Build the training workspace in rg-kestrel-ml-devtest-training, scope runner-ml and the ML Cloud Administrators to the other resource groups, and move the training roles to their new holders",2030-09-30
+POAM-2030-033,High,Ongoing,Platform Team,2030-08-31,0,STIG,"Set the SSH client cipher and MAC lists in the RHEL baseline role, or take an extension of CCB-2027-098 to the client rules to the board",2030-07-31
+POAM-2030-034,Medium,Ongoing,Platform Team,2030-09-30,0,STIG,"Read each class's audit events since Phase 2 and add the allow rules they show, under a change record per class",2030-07-31
+POAM-2030-035,High,Ongoing,Platform Team,2030-09-30,0,STIG,"Send the government AO the deviation CCB-2027-018 approved, with the host volume encryption that replaces the rule, for a risk acceptance or a decision to apply the rule as written",2030-07-31
+POAM-2030-036,High,Ongoing,Platform Team,2030-09-30,0,STIG,"Send the government AO the three deviations CCB-2027-098 approved, with the role verification of the narrowed lists, for a risk acceptance or a decision to apply the rules as written",2030-07-31

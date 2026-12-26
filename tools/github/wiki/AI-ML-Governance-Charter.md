@@ -17,8 +17,8 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.16 |
-| Date | 2029-10-22 |
+| Charter Version | 0.16.1 |
+| Date | 2030-06-11 |
 | Prepared By | PMO ISSE, with the chief engineer as board chair, the privacy officer, program legal counsel, the ML Team lead, and the intelligence mission leads |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 1.0 |
@@ -45,6 +45,7 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | 0.14 | 2028-12-31 | PMO ISSE | Added AI supplier tiers, findings, and third-party model registration to Section 6 |
 | 0.15 | 2029-06-22 | PMO ISSE | Added the code security and adversarial analysis assistants and the compliance review tasks to Section 7, and widened the alert triage data boundary |
 | 0.16 | 2029-10-22 | PMO ISSE | Added the alert triage summary, the rule drafting task, and the incident timeline task to Section 7 |
+| 0.16.1 | 2030-06-11 | PMO ISSE | Correction under CCB-2027-204. Version 0.16 holds two decisions. CCB-2027-189 of 2029-09-24 approved the alert triage summary and the rule drafting task, and CCB-2027-190 of 2029-10-22 the incident timeline task |
 
 ---
 
@@ -89,11 +90,11 @@ The Azure check runs the Resource Graph query in `tools/ai/discovery.kql`. Each 
 <!-- ai-use-cases:start -->
 | Use case | Sponsor | Models | Can act | Tier | Status | Reassess by |
 |---|---|---|---|---|---|---|
-| AIUC-001: Onboard detection | Intelligence mission leads | Onboard EO/IR and RF detection models | No, it cues the operator in flight | High | Approved | 2030-06-04 |
+| AIUC-001: Onboard detection | Intelligence mission leads | Onboard EO/IR and RF detection models | No, it cues the operator in flight | High | Approved | 2030-12-02 |
 | AIUC-002: Cloud detection | Intelligence mission leads | Cloud EO/IR and RF detection models | No, analysts review every detection | Moderate | Approved | 2030-12-04 |
-| AIUC-003: Imagery sanitizing | Intelligence mission leads | Person-detection model | No, but its misses reach partner releases | High | Approved | 2030-06-04 |
+| AIUC-003: Imagery sanitizing | Intelligence mission leads | Person-detection model | No, but its misses reach partner releases | High | Approved | 2030-12-02 |
 | AIUC-004: LLM analyst assistant with report search | Mission Team 1's mission lead | Foundation model deployment, embedding model | No | Moderate | Approved | 2030-12-04 |
-| AIUC-005: Mission-planning agent | Mission Team 2's mission lead | Foundation model deployment | Yes, it drafts flight plans an operator approves | High | Approved | 2030-06-04 |
+| AIUC-005: Mission-planning agent | Mission Team 2's mission lead | Foundation model deployment | Yes, it drafts flight plans an operator approves | High | Approved | 2030-12-02 |
 | AIUC-006: AI-assisted alert triage | ISSM | Foundation model deployment | No, it summarizes and takes no action | Low | Approved | 2030-12-04 |
 | AIUC-007: Coding agent | Engineering lead | Foundation model deployment | Yes, it opens merge requests a developer approves, and keeps notes per repository and developer | Moderate | Approved | 2030-12-04 |
 <!-- ai-use-cases:end -->

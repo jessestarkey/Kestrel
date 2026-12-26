@@ -59,6 +59,8 @@ patches:
     # bench matches the fleet (SAR-2030-006).
     spare: loaded
     checks: { station-baseline: passed, datalink-test: passed, guardian-profile: passed }
+    # POAM-2030-007. Tomas Herrera, ISSO, verified the load on every station against the
+    # station logs on 2030-06-11 (evidence/DI-4.8.5/verification-2030-06.md).
 
 # Each semiannual baseline window, with the fixes it loaded and the post-window checks
 # Fleet Operations confirmed before it closed. A window with no fix still runs every check,
@@ -72,3 +74,7 @@ baseline_windows:
     fixes: []
     checks: { station-baseline: passed, datalink-test: passed, launch-self-test: passed, guardian-profile: passed }
     record: evidence/DI-4.8.5/window-2029-12-04.md
+  - date: 2030-06-04
+    fixes: []
+    checks: { station-baseline: passed, datalink-test: passed, launch-self-test: passed, guardian-profile: passed }
+    record: evidence/DI-4.8.5/window-2030-06-04.md

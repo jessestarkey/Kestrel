@@ -17,7 +17,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Date | 2030-05-31 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
-| Source CCSD Version | 1.1 |
+| Source CCSD Version | 1.2 |
 | Source SADD Version | 1.0 |
 | Source SIP Version | 1.0 |
 | Board Status Snapshot | 2026-12-22, from the project board |

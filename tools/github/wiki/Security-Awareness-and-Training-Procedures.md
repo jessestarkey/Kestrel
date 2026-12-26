@@ -17,8 +17,8 @@ These procedures set the training every KESTREL user completes, the role-based c
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Procedure Version | 1.3 |
-| Date | 2029-06-27 |
+| Procedure Version | 1.3.1 |
+| Date | 2030-06-24 |
 | Prepared By | Security Team (ISSM), with IT Operations for tracking and enforcement |
 | Approved By | ISSM Marcus Oyelaran |
 | Source SADD Version | 1.0 |
@@ -33,6 +33,7 @@ These procedures set the training every KESTREL user completes, the role-based c
 | 1.1 | 2028-09-11 | Security Team (ISSM) | Added the simulated social engineering exercise as Section 4 |
 | 1.2 | 2028-11-06 | Security Team (ISSM) | Added the responsible AI policy to the role-based curricula and the reporting briefing |
 | 1.3 | 2029-06-27 | Security Team (ISSM) | Annual review. Coded each qualified curriculum's positions to their DCWF work roles, and added the work role and qualification date to the completion record |
+| 1.3.1 | 2030-06-24 | Security Team (ISSM) | The annual review of the baseline courses and the role-based curricula, with no change needed. Approved by the ISSM |
 
 ---
 

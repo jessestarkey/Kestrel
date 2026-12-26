@@ -13,7 +13,7 @@ These rules state what every person with a KESTREL account agrees to do and not 
 | Field | Value |
 |---|---|
 | Rules Version | 1.0 |
-| Date | 2028-06-30 |
+| Date | 2030-06-24 |
 | Effective | 2028-06-30 |
 | Prepared By | KESTREL ISSM |
 | Approved By | The AO, under CCB-2027-118 |
@@ -24,6 +24,8 @@ These rules state what every person with a KESTREL account agrees to do and not 
 | Version | Date | Author | Description of Changes |
 |---|---|---|---|
 | 1.0 | 2028-06-30 | KESTREL ISSM | First issue, drawn from the charter's Section 7 and approved by the government AO |
+| 1.0 | 2030-06-11 | KESTREL ISSM | Correction under CCB-2027-204. The no-change review of 2029-06-27 has no record made at the time, so it is not counted as a review |
+| 1.0 | 2030-06-24 | KESTREL ISSM | The annual review, redone with its own record. No rule changed, so the version and every signature stand |
 
 **How it is kept.** This page is generated from [`rules-of-behavior.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/policy/rules-of-behavior.yaml). A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/policy/check_rules.py) in the Validate infrastructure workflow confirms the rules cover every topic PL-4 and PL-4(1) name, and that every population has a way to sign.
 

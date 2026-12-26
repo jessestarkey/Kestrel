@@ -60,6 +60,8 @@ CASES = {
     'three legs approved without the AO': (lambda r, c: comp(r, 'coding-agent').update(decision='approved'), "AO's acceptance"),
     'an acceptance the register lacks': (lambda r, c: comp(r, 'planning-agent').update(acceptance='ACC-2099-999'), "AO's acceptance"),
     'a refused acceptance with the agent not held from production': (lambda r, c: comp(r, 'planning-agent').pop('held_from_production'), 'held out of production'),
+    'a granted development and test acceptance with the agent running in production': (lambda r, c: comp(r, 'coding-agent').pop('held_from_production'), 'zero replicas'),
+    'a refused acceptance held from production with replicas still running': (lambda r, c: comp(r, 'planning-agent')['held_from_production'].update(replicas=2), 'zero replicas'),
     'an acceptance granted below the AO': (lambda r, c: next(e for e in c['acceptances'] if e['id'] == 'ACC-2029-002').update(granted_by='PMO ISSE'), "AO's acceptance"),
     'a missing composition review': (lambda r, c: r.update(composition=[x for x in r['composition'] if x['agent'] != 'alert-triage']), 'no composition review'),
     'an AMP that drops the register': (lambda r, c: c.update(amp=c['amp'].replace('infra/identity/agents.yaml', 'x')), 'link the agent register'),

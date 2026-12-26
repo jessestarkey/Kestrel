@@ -24,7 +24,7 @@ CASES = {
     'a tabletop that skips recovery order': ('reg', '  tests: [activation authority, recovery order, handoffs]', '  tests: [activation authority, handoffs]'),
     'a facilitator who also decides': ('reg', '  facilitator: The ISSM, who holds', '  facilitator: The recovery coordinator, who holds'),
     'a tabletop naming an unlogged finding': ('reg', '      findings: [F-2028-H2-01,', '      findings: [F-2028-H2-09, F-2028-H2-01,'),
-    'a finding due after the next cycle': ('reg', '    owner: Platform Team lead, with the ISSM\n    due: 2029-05-31', '    owner: Platform Team lead, with the ISSM\n    due: 2030-09-30'),
+    'a finding due after the next cycle': ('reg', '    owner: Platform Team lead, with the ISSM\n    due: 2029-05-31', '    owner: Platform Team lead, with the ISSM\n    due: 2099-09-30'),
     'a finding with no owner': ('reg', '    owner: Program manager\n', '    owner: ""\n'),
     'a closed CP finding the CP does not show': ('reg', '    marker: "or the chief engineer if the program manager cannot be reached"', '    marker: "the deputy program manager"'),
     'a finding against a section the CP lacks': ('reg', 'ref: "7. Coordination with Related Plans and Information Sharing" }', 'ref: "9. Lessons" }'),

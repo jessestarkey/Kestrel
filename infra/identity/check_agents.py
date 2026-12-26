@@ -28,7 +28,10 @@ The rules:
       acceptance requested or granted in the risk acceptance register, with enforcement
       outside the model, and one that does not is approved. An agent whose acceptance the
       AO refused is held out of production, citing the refusal's date and a record that
-      exists. ID-3.3.9.
+      exists. One whose base identity sits in a production cluster runs there only on a
+      granted acceptance whose scope names production. Otherwise its review holds it out
+      of production at zero replicas, with a record that exists (ASR-2030-01-F09,
+      POAM-2030-029). ID-3.3.9.
   (10) The rightsizing script exists, and the AMP carries the register. ID-3.3.4.
 
 Run from the repository root: python infra/identity/check_agents.py [register]
@@ -257,6 +260,14 @@ def check(reg, c=None):
                 errors.append(f"(9) {a['id']}: holds all three legs, so it needs the AO's acceptance, requested or granted in the register")
             if not any(os.path.isfile(os.path.join(ROOT, m['file'])) for m in x.get('enforcement') or []):
                 errors.append(f"(9) {a['id']}: an accepted combination needs enforcement outside the model")
+            # A requested acceptance, or one granted for development and test, never covers
+            # production, so the production workload stays at zero replicas.
+            w = wl.get(a['identity'].get('workload')) or {}
+            covered = e and e.get('status') == 'granted' and 'production' in (e.get('scope') or [])
+            if w.get('cluster') == 'prod' and not covered and (
+                    held.get('replicas') != 0 or not as_date(held.get('since'))
+                    or not held.get('record') or not os.path.isfile(os.path.join(ROOT, held['record']))):
+                errors.append(f"(9) {a['id']}: holds all three legs in a production namespace with no granted acceptance that covers production, so its review holds it at zero replicas there, with the date and the record")
         elif x.get('decision') != 'approved':
             errors.append(f"(9) {a['id']}: holds fewer than three legs, so its review approves it")
         for m in x.get('enforcement') or []:

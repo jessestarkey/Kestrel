@@ -44,6 +44,8 @@ jobs:
         run: |
           python3 tools/authorization/check.py
           python3 tools/authorization/test_check.py
+          python3 tools/authorization/check_page.py
+          python3 tools/authorization/test_check_page.py
       - name: Check the open board conditions list and the monthly AO summaries
         run: |
           python3 tools/authorization/board_conditions.py --check

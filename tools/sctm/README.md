@@ -5,7 +5,7 @@ KESTREL's Security Controls Traceability Matrix in [`docs/05-sctm/`](../../docs/
 - **`build.py`** writes the matrix page. The [SSP build](../ssp/README.md) imports it and carries the same rows into KESTREL's one OSCAL system security plan, `docs/06-ssp/kestrel-ssp.oscal.json`.
 - **`dispositions.py`** holds the choices only a person can make. These are the providers KESTREL inherits from and what each covers, the selected controls that do not apply, and the unclaimed controls an outcome already holds.
 - **`operating.py`** holds the operating record rule. A control whose outcomes are Done reads Implemented only when three things hold. An evidence record supports it, and each periodic activity behind that evidence has completed a cycle. Any record the control itself needs also exists, such as a reported penetration test or restore-tested backups (SAR-2030-007).
-- **`check_status.py`** reads the built matrix and fails on any Implemented row that outruns its operating record, or a held control that does not name its owner. `test_check_status.py` proves it rejects broken copies.
+- **`check_status.py`** reads the built matrix and fails on any Implemented row that outruns its operating record or speaks in future tense, or a held control that does not name its owner. `test_check_status.py` proves it rejects broken copies.
 - **`data/`** holds NIST's OSCAL High and privacy baseline profiles. They stand in for the CNSSI 1253 selection the CCSD names, which this notional example does not reproduce.
 
 ## Running it

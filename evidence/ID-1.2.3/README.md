@@ -11,6 +11,7 @@
 | Performed by | IT Operations, with the Security Team |
 | Approved by | Configuration Control Board, [CCB-2027-166](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | IA-8 (full), IA-8(2) (partial), IA-8(4) (full) |
+| Revised | 2030-06-10, by Kendra Voss, ISSO. IA-8 (full) was added to Controls supported on 2030-04-24 under POAM-2030-008, since partner federation identifies and authenticates people outside the organization. The work and its date above are unchanged |
 
 ## What Was Done
 

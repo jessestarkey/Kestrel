@@ -7,7 +7,14 @@
 | Executes | ID-4.6: Emergency Access, under the [Account Management Plan](Account-Management-Plan) |
 | Owner | Platform Team (Tier 0 administrators) |
 | Reviewed by | ISSM |
-| Version | 1.0, approved by the ISSM 2028-01-21 |
+| Version | 1.0.1, reviewed with no change on 2030-06-26, from 1.0 approved by the ISSM on 2028-01-21 |
+
+### Version History
+
+| Version | Date | Author | Description of Changes |
+|---|---|---|---|
+| 1.0 | 2028-01-21 | Platform Team (Tier 0 administrators) | First issue, approved by the ISSM |
+| 1.0.1 | 2030-06-26 | Platform Team (Tier 0 administrators), with the ISSM | The first review, read against break-glass.yaml and the quarterly retrieval tests, with no step needing change. Approved by the ISSM |
 
 ## Purpose
 

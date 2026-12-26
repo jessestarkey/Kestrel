@@ -138,8 +138,10 @@ pending_records:
     supplier: acalvio
     contract: C17
     product: The ShadowPlex Deception Center and its projection appliances
-    status: requested
-    due: 2030-05-31
+    # The SBOM did not arrive by 2030-05-31, so it is supplier register finding SCRM-27.
+    status: gap
+    finding: SCRM-27
+    monitoring: Nothing from C17 is fielded yet. Until the SBOM arrives, each ShadowPlex release enters Artifactory only after its hash matches the signed release notes, and the supply chain lead reviews each Acalvio advisory by hand.
   contrast:
     supplier: contrast
     contract: C19

@@ -10,7 +10,7 @@
         {
           "name": "source-ccsd",
           "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
-          "value": "1.1"
+          "value": "1.2"
         },
         {
           "name": "source-sadd",

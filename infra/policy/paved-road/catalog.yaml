@@ -18,6 +18,7 @@ owner: Platform Team
 review_cycle: Periodic (Quarterly)
 reviews:
   - { date: 2028-08-04, by: Platform Team, result: First catalog, with the Python service template }
+  - { date: 2030-06-18, by: Platform Team, result: "2030-Q2 review. No advisory touched a pin, and the three planned templates moved to 2030-12-31, since no native project or front end has started" }
 
 # Pinned to one version. license is the SPDX identifier the dependency criteria judge.
 vetted:
@@ -78,13 +79,14 @@ templates:
     # Moved from 2028-12-31 at the 2028-Q4 catalog review (AP-2.2.2), since no native
     # project has started and the toolchain image follows the first one. Moved again from
     # 2029-06-30 at the 2029-Q2 review, since still no native project has started.
-    due: 2030-06-30
+    # Moved again from 2030-06-30 at the 2030-Q2 review, for the same reason.
+    due: 2030-12-31
     reason: Waits on the Go toolchain image, which pins the compiler the coding standard names
   - id: rust-service
     language: Rust
     status: planned
-    # Moved with go-service, for the same reason, at both reviews.
-    due: 2030-06-30
+    # Moved with go-service, for the same reason, at each of its reviews.
+    due: 2030-12-31
     reason: Waits on the Rust toolchain image, which pins the compiler the coding standard names
   - id: typescript-web
     language: TypeScript
@@ -92,5 +94,6 @@ templates:
     # Moved from 2028-12-31 at the 2028-Q4 catalog review, since no mission team has
     # started a web front end, and its sign-in pattern comes with the first one. Moved
     # again from 2029-06-30 at the 2029-Q2 review, since no front end has started.
-    due: 2030-06-30
+    # Moved again from 2030-06-30 at the 2030-Q2 review, for the same reason.
+    due: 2030-12-31
     reason: Waits on the web front end's Entra ID sign-in pattern, which the identity team settles with the first front end

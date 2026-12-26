@@ -30,8 +30,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dispositions import PROVIDERS, INHERITED, NOT_APPLICABLE, MET_UNCLAIMED, NARROW, HELD_BY  # noqa: E402
 import operating  # noqa: E402
 
-VERSION, DATE = '0.102', '2030-05-31'
-SOURCES = {'CCSD': '1.1', 'SADD': '1.0', 'SIP': '1.0'}
+VERSION, DATE = '0.103', '2030-06-29'
+SOURCES = {'CCSD': '1.2', 'SADD': '1.0', 'SIP': '1.0'}
 DATA = os.path.join(ROOT, 'tools', 'sctm', 'data')
 OUT = os.path.join(ROOT, 'docs', '05-sctm')
 BASE_URL = 'https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/'
@@ -451,7 +451,8 @@ def main():
           '| 0.99 | 2029-05-22 | KESTREL ISSM | Recorded the third Phase 3 batch, sixteen outcomes |',
           '| 0.100 | 2029-06-22 | KESTREL ISSM | Recorded the fourth Phase 3 batch, twenty-one outcomes |',
           '| 0.101 | 2029-12-31 | KESTREL ISSM | Recorded the first Phase 4 batch, twelve outcomes |',
-          f'| 0.102 | {DATE} | KESTREL ISSM | Recorded the last Phase 3 batch, seven outcomes |', '',
+          '| 0.102 | 2030-05-31 | KESTREL ISSM | Recorded the last Phase 3 batch, seven outcomes |',
+          f'| 0.103 | {DATE} | KESTREL ISSM | Rebased on CCSD 1.2, wrote every narrative in present tense, and made the status check fail an Implemented row in future tense (ASR-2030-01-F10, POAM-2030-030) |', '',
           '---', '', '## Control Set', '',
           f'The CCSD selects KESTREL\'s controls from the CNSSI 1253 columns for High confidentiality, High integrity, and Moderate availability. '
           f'This notional example does not reproduce those columns. It uses NIST\'s OSCAL [High baseline]({BASE_URL}{HIGH}) and [privacy baseline]({BASE_URL}{PRIVACY}) as a stand-in. '

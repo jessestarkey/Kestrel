@@ -3,7 +3,9 @@
 The rules:
   (1) Approval. The rules name a version and a version history ending in it, the AO
       approved them under a board decision, and they took effect on or after approval
-      and not after the clock.
+      and not after the clock. The current version's first history row carries the
+      approval date. A later row of the same version is a review, dated after the
+      approval and not after the clock, and the page's date is the last row's.
   (2) Content. Every rule has a unique RB-nn ID and topics, and together they cover every
       topic PL-4 and PL-4(1) name: usage, security, and privacy responsibilities, and
       social media, external sites, public posting, and the reuse of KESTREL identifiers
@@ -60,8 +62,14 @@ if not re.fullmatch(r'CCB-(\d{4}-\d{3}|PENDING)', str(rob.get('decision', ''))):
 approved, effective = day(rob.get('approved')), day(rob.get('effective'))
 if not approved or not effective or effective < approved or effective > clock:
     errors.append('the rules take effect on or after their approval, and not after the clock')
-if hist and day(hist[-1].get('date')) != approved:
-    errors.append('the last history row carries the approval date')
+first = next((h for h in hist if str(h.get('version')) == version), None)
+if first and day(first.get('date')) != approved:
+    errors.append('the current version\'s first history row carries the approval date')
+for h in hist[hist.index(first) + 1:] if first else []:
+    if not approved or not day(h.get('date')) or day(h['date']) <= approved or day(h['date']) > clock:
+        errors.append(f"the review row of {h.get('date')} must fall after the approval and not after the clock")
+if hist and len(hist) > 1 and str(hist[-1].get('version')) == version and hist[-1] is not first and day(rob.get('reviewed')) != day(hist[-1].get('date')):
+    errors.append('the reviewed date is the last review row\'s date')
 
 # (2) Content.
 rules = rob.get('rules') or []

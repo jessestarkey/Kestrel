@@ -11,6 +11,7 @@
 | Performed by | Platform Team (Tier 0 administrators) |
 | Approved by | Configuration Control Board |
 | Controls supported | AU-14 (partial), AU-14(3) (partial), SI-4(20) (partial), AC-17(4) (partial) |
+| Revised | 2030-06-10, by Kendra Voss, ISSO. SI-4(20) (partial) and AC-17(4) (partial) were added to Controls supported on 2030-04-24 under POAM-2030-008, since recorded sessions are how remote privileged commands are monitored. The work and its date above are unchanged |
 
 ## What Was Done
 

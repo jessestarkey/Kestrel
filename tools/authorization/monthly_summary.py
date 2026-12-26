@@ -205,8 +205,12 @@ def summary(cycle):
     if granted:
         L += ['| Acceptance | Rating | Granted by | Ends |', '|---|---|---|---|']
         for a in granted:
-            ends = ((a.get('extensions') or [{}])[-1]).get('expires') or a.get('expires')
-            L.append(f"| {a['id']} | {a.get('rating')} | {a.get('granted_by')} | {ends} |")
+            # An extension is a fresh grant by its own authority, so the last one names who
+            # holds the acceptance open and to when.
+            last_ext = (a.get('extensions') or [{}])[-1]
+            ends = last_ext.get('expires') or a.get('expires')
+            by = last_ext.get('by') or a.get('granted_by')
+            L.append(f"| {a['id']} | {a.get('rating')} | {by} | {ends} |")
     else:
         L.append('No risk acceptance is granted.')
     # (5)

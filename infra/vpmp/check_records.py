@@ -15,6 +15,9 @@ The rules, from the DI-4.8 design and VPMP Sections 5 and 6:
       names the authority, its new date, and a POA&M item. An open one is not past its
       compliance date on the clock's date.
   (5) Every directive was reported through the CSSP's channel on or after its receipt.
+  (6) Every calendar month from the first directive's month to the month before the
+      clock's has at least one directive received in it. IAVM notices issue every month,
+      so a month with no entry means the register missed one. POAM-2030-024.
 
 Run from the repository root:
   python infra/vpmp/check_records.py [--exceptions F] [--directives F] [--acceptances F] [--as-of YYYY-MM-DD]
@@ -115,6 +118,16 @@ for d in dirs:
     reported = [A.day(r) for r in d.get('reported') or []]
     if not reported or min(reported) < A.day(d['received']):
         errors.append(f'{where}: must be reported through the CSSP channel after it is received')
+
+# (6) No calendar month without a directive. POAM-2030-024.
+received = sorted(A.day(d['received']) for d in dirs if d.get('received'))
+if received:
+    seen = {(r.year, r.month) for r in received}
+    y, m = received[0].year, received[0].month
+    while (y, m) < (on.year, on.month):
+        if (y, m) not in seen:
+            errors.append(f'{y}-{m:02d}: no directive was received in the month, so the register missed one')
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
 
 if errors:
     print('\n'.join(errors))

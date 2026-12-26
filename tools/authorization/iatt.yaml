@@ -135,8 +135,8 @@ conditions:
     status: Open
     reopened: { from: 2030-04-15, decided: 2030-05-31, by: ATO-2029, closure_withdrawn: 2029-02-28, due_was: 2029-02-28, record: evidence/GV-5.7.2/decision-ato-pkg-2030-01.md }
     plan:
-      - { action: "File how the 2029 closure was verified against a backup baseline that contradicted it", owner: Security Team, due: 2030-06-14, status: open }
-      - { action: "If 2030-07-31 cannot be met, send the AO the reason and a date", owner: Security Team, due: 2030-06-14, status: open }
+      - { action: "File how the 2029 closure was verified against a backup baseline that contradicted it", owner: Security Team, due: 2030-06-14, status: done, done: 2030-06-12, record: evidence/GV-5.7.3/c2-closure-verification.md }
+      - { action: "If 2030-07-31 cannot be met, send the AO the reason and a date", owner: Security Team, due: 2030-06-14, status: done, done: 2030-06-12, record: evidence/GV-5.7.3/c2-closure-verification.md, note: The Platform Team lead confirmed on 2030-06-12 that 2030-07-31 holds, so no request was needed }
       - { action: "Copy each root's OpenTofu state to US Gov Arizona and file the record of a spoke rebuild there, POAM-2028-002 milestone 4", owner: Platform Team, due: 2030-07-31, status: open }
   - id: C3
     condition: Name a validated module for every use in the cryptographic inventory before the ATO package is submitted
@@ -186,6 +186,7 @@ conditions:
     # and a correction that is not dated after the summary it corrects.
     plan:
       - { action: "File the monthly summary for each of February to May 2030 beside that month's POA&M review, on or before the month's last day", owner: Security Team, due: 2030-05-31, status: done, done: 2030-05-31, record: evidence/RK-1.8.2/summary-2030-05.md }
+      - { action: "From the July 2030 summary, state in each row of a condition whose work is under way where that work stands, answering the AO's comment CM-2030-06-03", owner: Security Team, due: 2030-07-31, status: open }
       - { action: "File the monthly summary for each of June to August 2030 on or before the month's last day, and any correction beside the summary it corrects", owner: Security Team, due: 2030-08-31, status: open }
   - id: C6
     condition: Deliver a list of every open board condition at 2030-01-31, with the component each names and whether it carries test traffic. Any component carrying test traffic with an open confirmation stops that traffic the day it is found and is reported to the AO that day
@@ -271,7 +272,8 @@ conditions:
     plan:
       - { action: "Ask the AO in writing to confirm that POAM-2028-004 may keep its 2030-06-15 completion, or pull the completion in to 2030-05-31", owner: Security Team, due: 2030-02-14, status: done, done: 2030-02-12, record: evidence/GV-5.7.3/c8-slip-reports.md, note: The AO confirmed 2030-06-15 on 2030-05-06 and superseded it on 2030-05-31 }
       - { action: "Ask the AO to choose between a funded date and a risk acceptance for both items", owner: Security Team, due: 2030-06-14, status: done, done: 2030-05-31, record: evidence/GV-5.7.3/c8-slip-reports.md, note: The AO chose the funded date of 2030-07-31 the same day }
-      - { action: "Send the AO the named people and hours that fund each item to 2030-07-31, from Dana Whitfield, program manager", owner: Program Office, due: 2030-06-14, status: open }
+      - { action: "Send the AO the named people and hours that fund each item to 2030-07-31, from Dana Whitfield, program manager", owner: Program Office, due: 2030-06-14, status: done, done: 2030-06-12, record: evidence/GV-5.7.3/c8-funding-record.md }
+      - { action: "Send the AO the contract threat modeler's name and the contract action funding 240 hours to 2030-07-31, or the people who will do the work with their hours, answering CM-2030-06-02", owner: Program Office, due: 2030-07-03, status: open }
       - { action: "Model and gate the ten products of POAM-2028-004, TM-002 to TM-004 and TM-012 to TM-018", owner: Security Team, due: 2030-07-31, status: open }
       - { action: "Fix the eleven findings of POAM-2028-005, or take each still open to the Risk Acceptance Process as its own entry", owner: Platform Team, due: 2030-07-31, status: open }
   - id: C9
@@ -317,10 +319,13 @@ conditions:
     amended_by: [{ by: ATO-2029 }]
     status: Open
     plan:
-      - { action: "Item 7: send the full Continuous Monitoring Plan for the AO's decision under C12", owner: Security Team, due: 2030-06-14, status: open }
-      - { action: "Item 5: re-verify the restore tests of the source repository, the artifact registry, and the mission data lake under POAM-2030-028", owner: Security Team, due: 2030-06-28, status: open }
-      - { action: "Item 4: correct the SCTM under POAM-2030-008 and POAM-2030-030, with every Implemented row resting on a filed record", owner: Security Team, due: 2030-06-30, status: open }
-      - { action: "Enter CCSD revision 1.2, which the AO approved on 2030-05-06, in the CCSD with a categorization reassessment, and rebase the SCTM on it", owner: Program Office, due: 2030-06-30, status: open }
+      - { action: "Item 7: send the full Continuous Monitoring Plan for the AO's decision under C12", owner: Security Team, due: 2030-06-14, status: done, done: 2030-06-12, record: evidence/GV-5.7.3/c12-conmon-plan-package.md, note: "The AO approved version 2.0 on 2030-06-26, and the addendum carries that decision as item 7 with K3's metric standing" }
+      # The SCA found the two records of this step disagree on its date, 2030-06-24 or 2030-06-26
+      # (ASR-2030-02-F01). POAM-2030-028 carries the fresh re-verification, due 2030-07-15
+      # (evidence/CO-2.2.3/poam-2030-028-verification-correction.md).
+      - { action: "Item 5: re-verify the restore tests of the source repository, the artifact registry, and the mission data lake under POAM-2030-028", owner: Security Team, due: 2030-06-28, status: done, done: 2030-06-24, record: evidence/GV-5.7.3/c11-item-5-restore-reverification.md }
+      - { action: "Item 4: correct the SCTM under POAM-2030-008 and POAM-2030-030, with every Implemented row resting on a filed record", owner: Security Team, due: 2030-06-30, status: done, done: 2030-06-27, record: evidence/GV-5.9.2/sctm-corrections-2030-06.md }
+      - { action: "Enter CCSD revision 1.2, which the AO approved on 2030-05-06, in the CCSD with a categorization reassessment, and rebase the SCTM on it", owner: Program Office, due: 2030-06-30, status: done, done: 2030-06-29, record: evidence/GV-5.5.3/2030.md }
       - { action: "Item 9: report the re-verification of every POA&M closure since 2028-01-01 under C14", owner: Security Team, due: 2030-07-15, status: open }
       - { action: "Item 1: receive the report of the hands-on penetration test of production under C16", owner: Security Team, due: 2030-07-17, status: open }
       - { action: "Item 2: receive RAR-2029-01 reissued on that test and on the live confirmations, showing AGG-1 below High", owner: SCA, due: 2030-07-24, status: open }
@@ -339,10 +344,17 @@ conditions:
     poam: null
     set_by: IATT-2028-EXT2
     answers: IA-2030-01-01
-    status: Open
+    # Both steps were done by 2030-06-12. The AO decided the full plan on 2030-06-26, the
+    # ninth working day after receipt, approving version 2.0 from 2030-07-01 with changes and
+    # conditions K1 to K3. The decision found the program met both steps on time and records
+    # no breach, since the open item was the AO's own decision. It reached the ISSM through
+    # eMASS on 2030-06-30.
+    status: Closed
+    closed: 2030-06-26
+    evidence: evidence/GV-5.7.3/decision-c12-conmon-plan.md
     plan:
-      - { action: "State on the Continuous Monitoring Plan page that version 1.0 is the plan in force until the AO decides", owner: Security Team, due: 2030-06-14, status: open }
-      - { action: "Send the AO the full plan, versions 1.1 to 1.4 and the eight proposed changes, for decision", owner: Security Team, due: 2030-06-14, status: open }
+      - { action: "State on the Continuous Monitoring Plan page that version 1.0 is the plan in force until the AO decides", owner: Security Team, due: 2030-06-14, status: done, done: 2030-06-10, record: tools/github/wiki/Continuous-Monitoring-Plan.md }
+      - { action: "Send the AO the full plan, versions 1.1 to 1.4 and the eight proposed changes, for decision", owner: Security Team, due: 2030-06-14, status: done, done: 2030-06-12, record: evidence/GV-5.7.3/c12-conmon-plan-package.md }
   - id: C13
     condition: If the addendum cannot reach the AO by 2030-07-31, send a request that names the cause and the party responsible
     owner: Security Team
@@ -354,6 +366,7 @@ conditions:
     set_by: IATT-2028-EXT2
     status: Open
     plan:
+      - { action: "Send the AO the request to move the PT-2030-01 report to 2030-07-19, naming Tern Point's amended window as the cause", owner: Security Team, due: 2030-07-17, status: done, done: 2030-06-27, record: evidence/AP-3.5.1/c13-request-pt-2030-01.md }
       - { action: "If the addendum or the hands-on test report cannot reach the AO on its date, send a request naming the cause and the party responsible", owner: Security Team, due: 2030-07-17, status: open }
   - id: C14
     condition: Have an ISSO outside the work re-verify every POA&M closure since 2028-01-01 against its milestones and source records, and report each mismatch to the AO
@@ -364,7 +377,7 @@ conditions:
     set_by: ATO-2029
     status: Open
     plan:
-      - { action: "Name the ISSO for each closure, from outside the team that did the work and the ISSO who first verified it", owner: Security Team, due: 2030-06-14, status: open }
+      - { action: "Name the ISSO for each closure, from outside the team that did the work and the ISSO who first verified it", owner: Security Team, due: 2030-06-14, status: done, done: 2030-06-12, record: evidence/GV-5.7.3/c14-reverifier-assignments.md }
       - { action: "Re-verify each closure since 2028-01-01 against its milestones and source records", owner: Security Team, due: 2030-07-10, status: open }
       - { action: "Report each mismatch to the AO in writing", owner: Security Team, due: 2030-07-15, status: open }
   - id: C15
@@ -426,7 +439,8 @@ conditions:
     set_by: ATO-2029
     status: Open
     plan:
-      - { action: "Send the AO the rules of engagement and window for PT-2030-01", owner: Security Team, due: 2030-06-14, status: open }
+      - { action: "Send the AO the rules of engagement and window for PT-2030-01", owner: Security Team, due: 2030-06-14, status: done, done: 2030-06-12, record: evidence/GV-5.7.3/c16-rules-of-engagement-to-ao.md }
+      - { action: "Send the AO amendment 1 to ROE-2030-01, with the window of 2030-07-01 to 2030-07-11 that Tern Point set in signing", owner: Security Team, due: 2030-06-28, status: done, done: 2030-06-27, record: evidence/AP-3.5.1/roe-2030-01-amendment-1.md }
       - { action: "Send the AO the report of PT-2030-01", owner: Security Team, due: 2030-07-17, status: open }
   - id: C17
     condition: Restore the March and April 2030 summaries as sent, and file each correction beside them with its own date
@@ -447,6 +461,56 @@ conditions:
     due: 2030-06-07
     poam: null
     set_by: ATO-2029
+    status: Closed
+    # The ISSM sent the notice on 2030-06-05 to the program manager and the seven team leads
+    # the scoring training lists, and each acknowledged it in writing by 2030-06-07.
+    closed: 2030-06-07
+    evidence: evidence/GV-5.7.3/c18-second-breach-notice.md
+    plan:
+      - { action: "Send Dana Whitfield and each team lead the term in writing, and file the notice", owner: Security Team, due: 2030-06-07, status: done, done: 2030-06-05, record: evidence/GV-5.7.3/c18-second-breach-notice.md }
+  # K1 to K3 are the conditions of the AO's decision of 2030-06-26 on the full Continuous
+  # Monitoring Plan, which closed C12. They sit here with the other conditions so the
+  # monthly summary and the page report them, and each falls due within the authorization.
+  - id: K1
+    condition: Publish version 2.0 on the plan page, holding the accepted changes and amendments A1 to A4 and CMR-2030-05. Update Document Control, the Approval section, and the opening note to this decision
+    owner: Security Team
+    named: Marcus Oyelaran, ISSM
+    # Version 1.0 stays in force through 2030-06-30 and version 2.0 takes effect on
+    # 2030-07-01. The decision governs until the page carries version 2.0.
+    due: 2030-07-10
+    poam: null
+    set_by: C12
+    decided: 2030-06-26
+    record: evidence/GV-5.7.3/decision-c12-conmon-plan.md
     status: Open
     plan:
-      - { action: "Send Dana Whitfield and each team lead the term in writing, and file the notice", owner: Security Team, due: 2030-06-07, status: open }
+      - { action: "Write version 2.0 from version 1.4 with the twelve accepted changes, A1 to A4, and CMR-2030-05, and publish it with Document Control, Approval, and the opening note citing the decision", owner: Security Team, due: 2030-07-10, status: open }
+  - id: K2
+    condition: Record each decision in tools/conmon/reviews.yaml with its date. Correct the 2030 review's result, which says two changes follow when four are listed
+    owner: Security Team
+    named: Marcus Oyelaran, ISSM
+    due: 2030-07-10
+    poam: null
+    set_by: C12
+    decided: 2030-06-26
+    record: evidence/GV-5.7.3/decision-c12-conmon-plan.md
+    status: Closed
+    # The ISSM recorded all thirteen decisions with their amendments and the corrected
+    # count on 2030-06-30, the day the decision reached the program.
+    closed: 2030-06-30
+    evidence: evidence/GV-5.7.3/c12-decision-recorded.md
+    plan:
+      - { action: "Record each change's decision, amendment, and date in reviews.yaml, with CMR-2030-05 as the AO added it, and correct the 2030 review's count", owner: Security Team, due: 2030-07-10, status: done, done: 2030-06-30, record: evidence/GV-5.7.3/c12-decision-recorded.md }
+  - id: K3
+    condition: Send, with the addendum as item 7, each version 2.0 metric's standing. Name each metric whose producing tool has filed no live result, with the date it will report, tied to POAM-2030-023 where it applies
+    owner: Security Team
+    named: Marcus Oyelaran, ISSM, with Jordan Ellery, PMO ISSE
+    due: 2030-07-31
+    poam: null
+    set_by: C12
+    decided: 2030-06-26
+    record: evidence/GV-5.7.3/decision-c12-conmon-plan.md
+    status: Open
+    plan:
+      - { action: "Read each version 2.0 metric against its producing tool's filed results, and list each with no live result and the date it will report", owner: Security Team, due: 2030-07-24, status: open }
+      - { action: "Send the metric standing with the addendum as item 7", owner: Security Team, due: 2030-07-31, status: open }

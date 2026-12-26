@@ -8,6 +8,8 @@ This plan sets what KESTREL monitors, how often each control is checked and asse
 
 > **Interim plan in Phase 1.** The interim authorization to test runs from the first build, so this plan takes effect in two steps. The AO approves it as the interim ConMon plan in Phase 1, covering the metrics marked Phase 1 below. The AO approves the full plan in Phase 2, when the remaining metrics and the trend analysis begin. A metric marked Phase 2 or Phase 3 starts when its producing outcome is built.
 
+> **The plan in force.** Version 1.0, which the AO approved as the interim plan on 2027-11-27, is the plan in force until the AO decides the full plan. Versions 1.1 to 1.4, the 2030 paragraph in Section 3, and the twelve changes in [`reviews.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/conmon/reviews.yaml) are proposed, not approved. The ISSM sent them to the AO as one decision on 2030-06-12, under condition C12 of the decision on IATT-2028-EXT2.
+
 ---
 
 ## Document Control
@@ -15,8 +17,8 @@ This plan sets what KESTREL monitors, how often each control is checked and asse
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ConMon Version | 1.4 |
-| Date | 2029-06-22 |
+| ConMon Version | 1.4.1 |
+| Date | 2030-06-10 |
 | Prepared By | KESTREL ISSM, with the Platform Team and the Security Team as owners of the monitoring tools |
 | Approved By | The AO, as the interim plan, on 2027-11-27 |
 | Source SADD Version | 1.0 |
@@ -34,6 +36,7 @@ This plan sets what KESTREL monitors, how often each control is checked and asse
 | 1.2 | 2028-09-29 | KESTREL ISSM | Added the compliance status store and the tracking of each compliance finding to Section 4 |
 | 1.3 | 2029-02-17 | KESTREL ISSM | Added the evidence completeness and quality review to Section 4 |
 | 1.4 | 2029-06-22 | KESTREL ISSM | Added the review of proposed evidence-to-control mappings to Section 4 |
+| 1.4.1 | 2030-06-10 | KESTREL ISSM | The 2030 annual review, with no change to the text. Version 1.0 stays the plan in force until the AO decides the full plan under C12. The review proposed CMR-2030-01 to CMR-2030-04, which went to the AO with the full plan on 2030-06-12 |
 
 ---
 

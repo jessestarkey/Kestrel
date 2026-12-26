@@ -15,8 +15,8 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| KMP Version | 1.12 |
-| Date | 2029-10-31 |
+| KMP Version | 1.12.1 |
+| Date | 2030-06-11 |
 | Prepared By | The Platform Team's Tier 0 administrators, with Fleet Operations for the datalink key procedures, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -54,6 +54,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | 1.10 | 2028-12-13 | KESTREL Tier 0 administrators, with the PMO ISSE | Added the onboard model keys to Section 3. Recorded in Section 1 that five uses still name no module and are replaced or reconfigured by 2028-12-22, with POAM-2028-003, after Splunk and Entrust named theirs |
 | 1.11 | 2028-12-31 | KESTREL Tier 0 administrators, with the PMO ISSE | Re-dated the replacement of the five uses with no named module in Section 1 to 2029-02-15, with POAM-2028-003's rebaseline under GOV-2028-018 |
 | 1.12 | 2029-10-31 | KESTREL Tier 0 administrators, with the PMO ISSE | Updated the CNSA 2.0 transition milestones in Section 1 |
+| 1.12.1 | 2030-06-11 | KESTREL Tier 0 administrators, with the PMO ISSE | Correction under CCB-2027-204. The board approved version 1.12 of 2029-10-31 after the fact, with its CNSA 2.0 transition milestones and no change to the text |
 
 ---
 

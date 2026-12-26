@@ -7,6 +7,8 @@ progress.json, and the recurring cycles on the board, and reports:
 
   - the phase's activities remaining and the days left in its window, or once the phase
     is Done, the earlier activities carried past their phases and the days to CARRIED_TO,
+  - once no activity is open anywhere, the operations stops in issues.py's OPERATIONS,
+    with next N giving the next stop whatever N is,
   - the date to set the clock to after a batch of N activities, at the pace that would
     finish the phase on its last day,
   - whether the clock has kept to the pace set at the last re-baseline, and
@@ -55,6 +57,14 @@ if not remaining and carried:
     remaining = len(carried)
     start, end = day(I.PHASES[phase][1]) + dt.timedelta(days=1), day(I.CARRIED_TO)
     window = 'the carried work'
+
+# Once no activity is open anywhere, the clock moves between the operations stops in
+# issues.py, each the date its closing work is due. No activity pace applies.
+stops = [day(d) for d, _ in getattr(I, 'OPERATIONS', [])]
+operating = not remaining and not carried and bool(stops)
+if operating:
+    window = 'operations'
+    start, end = day(I.CARRIED_TO) + dt.timedelta(days=1), stops[-1]
 days_left = (end - clock).days
 per_activity = days_left / remaining if remaining else 0
 
@@ -71,6 +81,11 @@ for ck, c in cycles.items():
 
 
 def after(n):
+    if operating:
+        ahead = [s for s in stops if s > clock]
+        if not ahead:
+            sys.exit(f'the clock stands at the last operations stop, {stops[-1]}')
+        return ahead[0]
     return clock + dt.timedelta(days=max(1, round(n * per_activity)))
 
 
@@ -85,16 +100,23 @@ if len(sys.argv) > 2 and sys.argv[1] == 'next':
     sys.exit(0)
 
 print(f'{window[0].upper()}{window[1:]}, {start} to {end}. Clock {clock}.')
-print(f'{len(done)} of {len(planned)} activities Done, {remaining} remaining in {days_left} days: '
-      f'{per_activity:.2f} days per activity.')
-print(f'At the baseline pace, the clock should stand at {on_pace} for the work Done.' if base else 'No baseline recorded.')
+if operating:
+    print(f'Every activity is Done. Operations stops: ' + ', '.join(f'{d} ({w})' for d, w in I.OPERATIONS) + '.')
+else:
+    print(f'{len(done)} of {len(planned)} activities Done, {remaining} remaining in {days_left} days: '
+          f'{per_activity:.2f} days per activity.')
+    print(f'At the baseline pace, the clock should stand at {on_pace} for the work Done.' if base else 'No baseline recorded.')
 print('Cycles past due without a record: ' + (', '.join(overdue) if overdue else 'none'))
 
 if '--check' in sys.argv:
     problems = []
     if remaining and clock > end:
         problems.append(f'the clock is past {window} with {remaining} activities remaining')
-    if (clock - on_pace).days > 7:
+    if operating and clock not in stops and clock != day(I.CARRIED_TO):
+        problems.append(f'the clock stands at {clock}, which is not an operations stop')
+    if operating and clock > stops[-1]:
+        problems.append(f'the clock is past the last operations stop, {stops[-1]}')
+    if not operating and (clock - on_pace).days > 7:
         problems.append(f'the clock is {(clock - on_pace).days} days ahead of the baseline pace for the work Done')
     if overdue:
         problems.append('cycles past due without their records')

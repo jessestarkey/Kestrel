@@ -15,8 +15,8 @@ This charter establishes KESTREL's privacy program and states its privacy policy
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 1.0 |
-| Date | 2028-12-31 |
+| Charter Version | 1.0.1 |
+| Date | 2029-09-25 |
 | Prepared By | Privacy officer, with program legal counsel and the intelligence mission leads |
 | Approved By | Configuration Control Board, chaired by the chief engineer, with the program manager as the official accountable for KESTREL's privacy risk |
 | Source SADD Version | 0.9 |
@@ -29,7 +29,9 @@ This charter establishes KESTREL's privacy program and states its privacy policy
 |---|---|---|---|
 | 0.1 | 2026-11-26 | Privacy officer | Initial draft for review |
 | 0.2 | 2026-11-26 | Privacy officer | Added access requests to Section 3, and the four controls the charter now holds |
+| 0.2.1 | 2028-09-27 | Privacy officer | The first annual review, with no change needed. Row added on 2030-06-11 under CCB-2027-204, from the review's GV-2.1.2 2028 record |
 | 1.0 | 2028-12-31 | Privacy officer | Approved by the Configuration Control Board with the PII inventory, roles, and the correction request process |
+| 1.0.1 | 2029-09-25 | Privacy officer | The second annual review, with no change needed. Row added on 2030-06-11 under CCB-2027-204, from the review's CO-4.1.4 2029 record |
 
 ---
 

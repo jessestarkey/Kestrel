@@ -10,12 +10,21 @@ This policy is the top tier of KESTREL's security documentation. It states what 
 
 | Field | Value |
 |---|---|
-| Version | 1.0 |
+| Version | 1.0.3, signed 2030-06-23 |
 | Issued | 2028-05-12 |
 | Signed by | Program manager, Dana Whitfield |
 | Sits beneath | The parent organization's enterprise cybersecurity policy, notional, and DoD issuances |
-| Review | Each year, and on a boundary change, a re-categorization, the AO's retailoring of the control set, or a serious incident |
+| Review | Each year, and on a boundary change, a re-categorization, the AO's retailoring of the control set, a serious incident, an assessment finding against the policy, or a significant change |
 | Classification / Handling | CUI |
+
+### Version History
+
+| Version | Date | Author | Description of Changes |
+|---|---|---|---|
+| 1.0 | 2028-05-12 | Program manager | First issue, signed by the program manager |
+| 1.0.1 | 2029-05-08 | ISSM | The first annual review, with no change needed. Row added on 2030-06-11 under CCB-2027-204 |
+| 1.0.2 | 2030-05-06 | ISSM | The second annual review, with no change needed. Row added on 2030-06-11 under CCB-2027-204 |
+| 1.0.3 | 2030-06-23 | ISSM, with the PMO ISSE | Added the two review triggers the charter already applies, an assessment finding against the policy and a significant change, answering IA-2030-01-05. Signed by the program manager |
 
 **How it is kept.** This page is generated from [`framework.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/policy/framework.yaml). A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/policy/check.py) in the Validate infrastructure workflow traces every statement to the policy and procedures row for its family in the [SCTM](https://github.com/jessestarkey/Kestrel/blob/main/docs/05-sctm/index.md). It fails when a family in the SCTM has no statement, or when the SCTM and this policy name different documents for a family. A retailoring of the control set therefore shows which statements must change.
 
@@ -76,7 +85,7 @@ Each statement covers one control family. The documents named beside it hold the
 |---|---|---|
 | AC: Access control | Access to KESTREL is granted by role, for the least privilege the role needs, to identities that are proofed, sponsored, and reviewed on a fixed cadence. | [Account Management Plan (AMP)](Account-Management-Plan) |
 | AT: Awareness and training | Every user is trained before receiving access and each year after, and every person in a security role completes the training that role requires. | [Security Awareness and Training Procedures](Security-Awareness-and-Training-Procedures) |
-| AU: Audit and accountability | KESTREL records security-relevant events from every component, protects the records from change, and keeps them for the periods the standards set. | The Security Team's logging procedures |
+| AU: Audit and accountability | KESTREL records security-relevant events from every component, protects the records from change, and keeps them for the periods the standards set. | [Audit and Accountability Procedures, CMP Section 15](Configuration-Management-Plan) |
 | CA: Assessment, authorization, and monitoring | KESTREL's controls are assessed before authorization and monitored continuously after it, on the cadence the AO approves. | [Continuous Monitoring Plan (ConMon)](Continuous-Monitoring-Plan) |
 | CM: Configuration management | Every component is built from an approved baseline and changed only through controlled change, with security impact weighed before approval. | [Configuration Management Plan (CMP)](Configuration-Management-Plan) |
 | CP: Contingency planning | KESTREL plans, tests, and keeps the means to restore its mission functions within the recovery objectives the business impact analysis sets. | [Contingency Plan (CP)](Contingency-Plan) |
@@ -120,13 +129,27 @@ Every document in the framework, with its tier, owner, and scope.
 | [AI/ML Governance Charter, including the responsible AI policy](AI-ML-Governance-Charter) | Standard | Chief engineer | The IL5 cloud's hub, The mission data center, The IT/OT DMZ between the data center and the ground segment, The UAS fleet | Government staff with a KESTREL account, Performer and subcontractor staff, Vendor support staff |
 | [Media Protection Procedures](Media-Protection-Procedures) | Standard | Fleet Operations and IT Operations | All | Government staff with a KESTREL account, Performer and subcontractor staff, Vendor support staff |
 | [Security Awareness and Training Procedures](Security-Awareness-and-Training-Procedures) | Procedure | ISSM | All | All |
-| The Security Team's logging procedures | Procedure | Security Team | All | Government staff with a KESTREL account, Performer and subcontractor staff, CSSP analysts |
+| [Audit and Accountability Procedures, CMP Section 15](Configuration-Management-Plan) | Procedure | Security Team | All | Government staff with a KESTREL account, Performer and subcontractor staff, CSSP analysts |
 | [KESTREL Rules of Behavior](Rules-of-Behavior) | Standard | ISSM | All | All |
+
+Each standard also lists the runbooks and procedures beneath it that carry their own page, with the owner, the approver, and the date the next review is due.
+
+| Procedure | Under | Owner | Approver | Review due |
+|---|---|---|---|---|
+| [Break-Glass Account Retrieval](Break-Glass-Account-Retrieval) | [Account Management Plan (AMP)](Account-Management-Plan) | Platform Team (Tier 0 administrators) | The ISSM | 2031-06-26 |
+| [Risk Acceptance Process](Risk-Acceptance-Process) | [Risk Management Program Charter](Risk-Management-Program-Charter) | PMO ISSE, with the ISSM | The Configuration Control Board | 2030-07-31 |
+| [Risk Register procedure](Risk-Register) | [Risk Management Program Charter](Risk-Management-Program-Charter) | ISSM | The Configuration Control Board | 2030-07-31 |
+| [POA&M procedure](Plan-of-Action-and-Milestones) | [Risk Management Program Charter](Risk-Management-Program-Charter) | ISSM | The Configuration Control Board | 2031-05-12 |
+| [HSM Security World Ceremony](HSM-Security-World-Ceremony) | [Key Management Plan (KMP)](Key-Management-Plan) | Platform Team (Tier 0 administrators) | The ISSM | 2031-06-26 |
+| [Key Escrow and Recovery](Key-Escrow-and-Recovery) | [Key Management Plan (KMP)](Key-Management-Plan) | Platform Team (Tier 0 administrators) | The Configuration Control Board | 2030-07-31 |
+| [Certificate Revocation](Certificate-Revocation) | [Key Management Plan (KMP)](Key-Management-Plan) | Platform Team (Tier 0 administrators) | The Configuration Control Board, with the KMP | 2030-07-31 |
+| [Ongoing Authorization](Ongoing-Authorization) | [Continuous Monitoring Plan (ConMon)](Continuous-Monitoring-Plan) | ISSM | The ISSM, as agreed with the AO | 2030-07-31 |
+| [Compliance Program Plan](Compliance-Program-Plan) | [Continuous Monitoring Plan (ConMon)](Continuous-Monitoring-Plan) | PMO ISSE, with the ISSM | Each section's own authority | 2030-07-31 |
 
 ---
 
 ## Approval
 
-Signed by Program manager, Dana Whitfield, 2028-05-12.
+Signed by Program manager, Dana Whitfield, 2028-05-12. Version 1.0.3 signed 2030-06-23.
 
 **Circulated To:** the steering committee, the Configuration Control Board, every document owner, and every team lead.

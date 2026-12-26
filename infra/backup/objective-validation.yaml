@@ -115,3 +115,17 @@ reviews:
     actions:
       - The 2029-Q4 restore test repeats the yearly full restore of the identity provider, the objective with the least margin
       - The next review counts the 2029-Q3 and 2029-Q4 restores and the 2030 failover exercise
+  - date: 2030-06-20
+    by: Dana Whitfield, program manager
+    measurements_reviewed: 23
+    gaps_open: 0
+    finding: >-
+      Twenty-three measurements since the 2029 review, from the 2029-Q3 to 2030-Q2 restore
+      tests, include the first restores of the source repository, the artifact registry,
+      and the mission data lake. One missed its objective. The registry's first 2030-Q2
+      restore took 265 minutes against the 4-hour recovery time, and the funded change
+      brought the re-test to 205 minutes, which closed OVG-2030-001. Every other restore
+      fell inside its objective, so no objective needs a revision.
+    actions:
+      - The 2030-Q3 restore test repeats the registry restore, the objective with the least margin since the change
+      - The 2030 full-scale failover exercise in November is measured against every objective it covers, and the next review counts it

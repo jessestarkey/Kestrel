@@ -15,7 +15,7 @@ method:
   adjustments: Aggregation and named separations are weighed under NIST SP 800-60 Vol. 1, Section 4.4.2. A level is never moved to change which controls apply, since CNSSI 1253 leaves that to tailoring.
 
 evaluated:
-  ccsd_version: '1.1'
+  ccsd_version: '1.2'
   rows: 18
   by: Jordan Ellery, PMO ISSE
 
@@ -53,6 +53,12 @@ concurrence:
     rows: 18
     by: the government AO
     instrument: AO approval of CCSD 1.1, whose Section 4 carried the categorization over the new row 18 unchanged
+  # CCSD 1.2 changed Section 1 only, and the AO approved it with its levels unchanged.
+  - date: 2030-05-06
+    ccsd_version: '1.2'
+    rows: 18
+    by: the government AO
+    instrument: AO approval of CCSD 1.2 in the decision on IATT-2028-EXT2, which added two interconnections to Section 1 and moved no level
 
 baseline_selected: 2026-10-02
 
@@ -97,3 +103,17 @@ reassessments:
     proposed:
       - Carry the 2028 proposal to revise the CCSD's Section 1 under GV-5.4.3, with no change to Section 4
 
+  - date: 2030-06-04
+    by: Jordan Ellery, PMO ISSE
+    ccsd_version: '1.2'
+    rows: 18
+    result: Unchanged. Confidentiality and integrity stay High and availability Moderate, with no adjustment reopened.
+    interconnections_weighed: [cssp, cds, partner-a, partner-b, performer, parent-org, dod-pki, dns-feed, paging]
+    findings:
+      - CCSD 1.2 now lists all twelve interconnections, which closes the proposal the 2028 and 2029 reviews carried. It adds no information type, so no level moves.
+      - The AO added flows F29 and F30 to the connections on 2030-05-06, limited to the allow-listed classes the SADD names. Each class runs under an agreement weighed here and carries rows the CCSD already lists.
+      - No interconnection was signed, revised, or retired since the 2029 review. The two partner memoranda are still drafts, and F7 stays shut until each is signed.
+      - The package carried no restore result for the source repository, the artifact registry, or the mission data lake (GAP-2030-04). The availability adjustment still holds on the measured restores, and it is rechecked once those three are re-verified.
+      - No mission, payload, or user population was added. The AO deferred the ATO on 2030-05-31, and every AI use case stays out of operational use, so neither changes an information type.
+    proposed:
+      - Recheck the availability adjustment once the restore tests of the source repository, the artifact registry, and the mission data lake are re-verified under POAM-2030-028

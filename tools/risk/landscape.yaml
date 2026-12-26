@@ -214,3 +214,4 @@ briefs:
   - { month: 2030-03, issued: 2030-03-27, quarterly: true, techniques: [TTP-2029-001, TTP-2029-002, TTP-2029-003, TTP-2029-004] }
   - { month: 2030-04, issued: 2030-04-29, techniques: [TTP-2029-001] }
   - { month: 2030-05, issued: 2030-05-30, techniques: [] }
+  - { month: 2030-06, issued: 2030-06-27, quarterly: true, techniques: [TTP-2029-001, TTP-2029-002, TTP-2029-003, TTP-2029-004] }

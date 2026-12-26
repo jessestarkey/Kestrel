@@ -30,7 +30,7 @@ CASES = {
     'an uncovered technique with no expectation': (('  AML.T0077: { status: uncovered, by: [], basis: asserted, until: The GAP-11 rule over the output guard rendering redactions }', '  AML.T0077: { status: uncovered, by: [], basis: asserted }'), False),
     'an unknown status': (('  T1083: { status: partial', '  T1083: { status: likely'), False),
     'a demonstrated technique with no record': (('  T1040: { status: partial, by: [defender-endpoint], basis: asserted }', '  T1040: { status: partial, by: [defender-endpoint], basis: demonstrated }'), False),
-    'review counts that do not match the list': ((REVIEW + 'covered: 15, partial: 44', REVIEW + 'covered: 16, partial: 43'), False),
+    'review counts that do not match the list': ((REVIEW + 'covered: 15, partial: 45', REVIEW + 'covered: 16, partial: 44'), False),
     'a review dated ahead of the clock': ((REVIEW, dated(5)), False),
     'a review more than a quarter old': ((REVIEW, dated(-120)), False),
     'a review dated last month': ((REVIEW, dated(-30)), True),

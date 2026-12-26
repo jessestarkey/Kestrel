@@ -1,0 +1,66 @@
+# Notional. Structured facts of the follow-up decision on cyber readiness inspection
+# CRI-2030-014, for the program to record through CO-3.2.3.
+inspection_id: CRI-2030-014
+record: cri-2030-014-followup.md
+followup_date: 2030-06-30
+team_lead: Lt Col Adaeze Brennan, inspection team lead (notional)
+to: Dana Whitfield, program manager
+copy: [Marcus Oyelaran, ISSM, the government AO]
+overall_result: Marginal
+overall_result_changed: false
+findings:
+  - id: CRI-2030-014-F01
+    severity: CAT II
+    status: closed
+    date: 2030-05-24
+    reason: Closed on the results report on the C10 and C6 records and the C4 report. No change.
+  - id: CRI-2030-014-F02
+    severity: CAT II
+    status: open
+    date: 2030-06-30
+    due: 2030-07-31
+    poam: [POAM-2030-023, POAM-2030-033, POAM-2030-034]
+    reason: The filing covers one checklist per asset class, not each built asset. Nine of ten checklists are partial. APIC and StorageGRID have no credentialed result. Four open CAT I rules rest on board deviations with no POA&M item or AO acceptance.
+    program_reading_corrected: true
+    closure_requires:
+      - A full checklist for each built asset, or a STIG Manager export listing every built asset with full rule results
+      - A credentialed ACAS result for the APIC cluster and StorageGRID, or a dated alternative the ISSM accepts in writing
+      - RHEL-09-231190, RHEL-09-255065, RHEL-09-255075, and RHEL-09-215105 entered on the POA&M, or the government AO's acceptance of each
+      - Each further CAT I or CAT II result the full checklists reveal entered on the POA&M
+    accepted_toward_closure: [POAM-2030-033, POAM-2030-034]
+  - id: CRI-2030-014-F03
+    severity: CAT II
+    status: retired with a note
+    date: 2030-06-30
+    poam: [POAM-2030-024]
+    reason: The register holds 70 entries with every month from 2028-02 to 2030-06 covered, none met late, and check rule 6 fails an empty month.
+    notes:
+      - Ticket numbers SEC-3001 to SEC-3063 do not fit tickets opened on arrival. The register should state whether they were assigned at reconciliation.
+      - Historical compliance rests on patch records and scans the reconciliation does not cite, and pre-June 2030 scans are Notional.
+      - The reconciliation tally table sums to 67 and leaves out the three original entries without saying so.
+  - id: CRI-2030-014-F04
+    severity: CAT III
+    status: retired with a note
+    date: 2030-06-30
+    poam: [POAM-2030-008]
+    related_poam: [POAM-2030-030]
+    reason: Each re-tagged record for AC-17(4), IA-8, and IA-8(1) carries a revision line dated 2030-06-10, and NE-2.8.1 and NE-2.8.2 name AC-18(1) with the same dated revision.
+    notes:
+      - The team could not rerun the year-1-2029 completeness report, because the evidence check fails on 73 June cycle records marked ISSUE-PENDING. The program sends the report output once those issues close.
+      - The SADD still claims AC-18(1) under NE-1.8 while the SCTM holds it at NE-2.8. The evidence check now accepts SCTM-held controls not claimed in the SADD, for the SCA to judge.
+    followup_requested:
+      item: year-1-2029 completeness report output
+      due: 2030-07-31
+  - id: CRI-2030-014-F05
+    severity: CAT III
+    status: retired
+    date: 2030-06-30
+    poam: [POAM-2030-025]
+    reason: CMP Section 3 agrees with the risk acceptance register, and check_page.py holds the IATT page tables to iatt.yaml and runs in validate.yml.
+    notes:
+      - The CMP revision history dates the correction 2030-05-28, while the response and POAM-2030-025 date it 2030-05-30.
+checks_run_by_team:
+  - { check: infra/vpmp/check_records.py, result: "passed, 70 directives tracked to their own dates" }
+  - { check: tools/authorization/check_page.py, result: "passed, 18 conditions and 35 planned steps as the record states" }
+  - { check: "tools/evidence/completeness.py year-1-2029", result: "did not run, the evidence check fails on 73 cycle records with ISSUE-PENDING" }
+next_evidence_due: 2030-07-31

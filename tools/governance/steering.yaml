@@ -212,6 +212,11 @@ meetings:
     present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Fleet Operations, Data Team, ML Team, Security Team]
     carried: [GOV-2028-008, GOV-2029-024, GOV-2029-025, GOV-2029-026]
     dashboard: Read the leadership posture dashboard, the remediation forum's May report, which recorded no deviation, and the May vulnerability posture report
+  - id: SC-2030-06
+    date: 2030-06-25
+    present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Fleet Operations, Data Team, ML Team, Security Team]
+    carried: [GOV-2028-008, GOV-2029-024, GOV-2029-025, GOV-2029-026]
+    dashboard: Read the leadership posture dashboard, the remediation forum's June report, the June vulnerability posture report, the 2030-Q2 exception trend report, and the AO's decision of 2030-05-31 deferring the ATO
 
 items:
   # Four supplier findings the SCRM team escalated before the committee was chartered. The
@@ -483,9 +488,9 @@ items:
     opened: SC-2029-04
     owner: Ingrid Solberg
     owner_role: ML Team lead, with the foreign disclosure officer
-    due: 2030-06-30
+    due: 2030-10-31
     status: open
-    outcome: Both conditions gate the first partner release, which the authorization to test excludes. The committee kept the use case from any partner release until both are met, and re-dated them to 2029-09-30, after the ATO decision. The ATO decision did not come by 2029-06-30, and the ISSM's request IATT-2028-EXT asks the AO to extend the interim authorization to 2030-06-30 with its scope unchanged. At SC-2029-10 the committee re-dated the conditions to 2030-06-30, with the same hold in place. The AO granted the extension only to 2030-05-31, and IATT-2028-EXT2 of 2030-04-15 asks for 2030-08-31. The date still falls after the expected ATO decision, so the hold and the date stand until the committee meets on the AO's answer.
+    outcome: Both conditions gate the first partner release, which the authorization to test excludes. The committee kept the use case from any partner release until both are met, and re-dated them to 2029-09-30, after the ATO decision. The ATO decision did not come by 2029-06-30, and the ISSM's request IATT-2028-EXT asks the AO to extend the interim authorization to 2030-06-30 with its scope unchanged. At SC-2029-10 the committee re-dated the conditions to 2030-06-30, with the same hold in place. The AO granted the extension only to 2030-05-31, and IATT-2028-EXT2 of 2030-04-15 asks for 2030-08-31. The date still falls after the expected ATO decision, so the hold and the date stand until the committee meets on the AO's answer. At SC-2030-06 the AO had deferred the ATO on 2030-05-31, to be decided by 2030-08-30 on a complete addendum, and any ATO granted on it keeps every AI use case out of operational use until it holds a Certification to Field record. The committee re-dated the conditions to 2030-10-31, after that decision, with the same hold in place.
   - id: GOV-2029-025
     kind: action
     title: The onboard detection use case's two fielding conditions, the OT-adjacent risk assessment and the signed boundary diagram, could not be met by their 2029-03-31 date
@@ -493,9 +498,9 @@ items:
     opened: SC-2029-04
     owner: Ingrid Solberg
     owner_role: ML Team lead, with the fleet ISSO
-    due: 2030-06-30
+    due: 2030-10-31
     status: open
-    outcome: Both conditions gate fielding, which the authorization to test excludes. The committee kept the model off fielded aircraft until both are met, and re-dated them to 2029-09-30, after the ATO decision. The ATO decision did not come by 2029-06-30, and the ISSM's request IATT-2028-EXT asks the AO to extend the interim authorization to 2030-06-30 with its scope unchanged. At SC-2029-10 the committee re-dated the conditions to 2030-06-30, with the same hold in place. The AO granted the extension only to 2030-05-31, and IATT-2028-EXT2 of 2030-04-15 asks for 2030-08-31. The date still falls after the expected ATO decision, so the hold and the date stand until the committee meets on the AO's answer.
+    outcome: Both conditions gate fielding, which the authorization to test excludes. The committee kept the model off fielded aircraft until both are met, and re-dated them to 2029-09-30, after the ATO decision. The ATO decision did not come by 2029-06-30, and the ISSM's request IATT-2028-EXT asks the AO to extend the interim authorization to 2030-06-30 with its scope unchanged. At SC-2029-10 the committee re-dated the conditions to 2030-06-30, with the same hold in place. The AO granted the extension only to 2030-05-31, and IATT-2028-EXT2 of 2030-04-15 asks for 2030-08-31. The date still falls after the expected ATO decision, so the hold and the date stand until the committee meets on the AO's answer. At SC-2030-06 the AO had deferred the ATO on 2030-05-31, to be decided by 2030-08-30 on a complete addendum, and any ATO granted on it keeps every AI use case out of operational use until it holds a Certification to Field record. The committee re-dated the conditions to 2030-10-31, after that decision, with the same hold in place.
   - id: GOV-2029-026
     kind: action
     title: The mission-planning agent's three fielding conditions could not be met by their 2029-03-31 date
@@ -503,9 +508,9 @@ items:
     opened: SC-2029-04
     owner: Ingrid Solberg
     owner_role: ML Team lead, with Mission Team 2's mission lead and the fleet ISSO
-    due: 2030-06-30
+    due: 2030-10-31
     status: open
-    outcome: The approval queue, the OT-adjacent risk assessment, and the signed boundary diagram each gate fielding, which the authorization to test excludes. The committee kept the agent from any station until all three are met, and re-dated them to 2029-09-30, after the ATO decision. The ATO decision did not come by 2029-06-30, and the ISSM's request IATT-2028-EXT asks the AO to extend the interim authorization to 2030-06-30 with its scope unchanged. At SC-2029-10 the committee re-dated the conditions to 2030-06-30, with the same hold in place. The AO granted the extension only to 2030-05-31, and IATT-2028-EXT2 of 2030-04-15 asks for 2030-08-31. The date still falls after the expected ATO decision, so the hold and the date stand until the committee meets on the AO's answer.
+    outcome: The approval queue, the OT-adjacent risk assessment, and the signed boundary diagram each gate fielding, which the authorization to test excludes. The committee kept the agent from any station until all three are met, and re-dated them to 2029-09-30, after the ATO decision. The ATO decision did not come by 2029-06-30, and the ISSM's request IATT-2028-EXT asks the AO to extend the interim authorization to 2030-06-30 with its scope unchanged. At SC-2029-10 the committee re-dated the conditions to 2030-06-30, with the same hold in place. The AO granted the extension only to 2030-05-31, and IATT-2028-EXT2 of 2030-04-15 asks for 2030-08-31. The date still falls after the expected ATO decision, so the hold and the date stand until the committee meets on the AO's answer. At SC-2030-06 the AO had deferred the ATO on 2030-05-31, to be decided by 2030-08-30 on a complete addendum, and any ATO granted on it keeps every AI use case out of operational use until it holds a Certification to Field record. The committee re-dated the conditions to 2030-10-31, after that decision, with the same hold in place.
   - id: GOV-2029-027
     kind: decision
     title: The 2029-03 decision log review found 116 board conditions due by 2029-03-31 still open, most of them Platform Team live confirmations

@@ -22,7 +22,7 @@ This register records every commercial supplier, the tier its reach puts it in, 
 | Entrust | C10 | Keys | 1 | Proceed | 2027-07-12 | 2031-05-28 |
 | GitLab | C04 | Builds | 1 | Proceed | 2027-10-25 | 2030-09-18 |
 | JFrog | C05 | Builds | 1 | Proceed with conditions | 2027-10-25 | 2030-09-20 |
-| Keyfactor | C11 | Keys | 1 | Proceed | 2027-07-12 | 2030-06-01 |
+| Keyfactor | C11 | Keys | 1 | Proceed | 2027-07-12 | 2031-05-30 |
 | Microsoft | C02 | Mission data, builds | 1 | Proceed | 2027-03-15 | 2031-02-06 |
 | Palo Alto Networks | C08 | Mission data, security configuration | 1 | Proceed | 2027-05-24 | 2031-04-16 |
 | Payload Vendor A | C27 | Fleet, mission data | 1 | Proceed | 2027-03-08 | 2031-01-22 |
@@ -40,7 +40,7 @@ This register records every commercial supplier, the tier its reach puts it in, 
 | The circuit carriers | C25 | Encrypted traffic | 2 | Proceed | 2027-04-26 | 2033-03-19 |
 | Cisco | C09 | Security configuration | 2 | Proceed | 2027-05-10 | 2033-04-03 |
 | Corelight | C14 | Telemetry | 2 | Proceed | 2027-08-16 | 2030-07-07 |
-| Infoblox | C12 | Security configuration, telemetry | 2 | Proceed | 2027-07-19 | 2030-06-13 |
+| Infoblox | C12 | Security configuration, telemetry | 2 | Proceed | 2027-07-19 | 2033-06-11 |
 | NetApp | C16 | Backups | 2 | Proceed | Not yet | 2030-11-02 |
 | Nozomi Networks (Mitsubishi Electric, since January 2026) | C13 | Telemetry | 2 | Proceed | 2027-08-16 | 2030-07-05 |
 | Splunk (Cisco, since March 2024) | C06 | Telemetry | 2 | Proceed | 2027-05-10 | 2033-04-02 |
@@ -77,8 +77,10 @@ The register records what each supplier reports about its ownership as a tiering
 | The aircraft, ground control station, and launch equipment manufacturer | SCRM-4 (High): The manufacturer would not deliver an SBOM for the flight control firmware before the 2028 production block. Escalated 2027-08-19: The steering committee kept the award and required each firmware image's hash to be checked against the manufacturer's signed release list at receipt, until the SBOM arrives with the 2028 block. | Supply chain lead | 2027-09-30 | Closed, compensating control |
 | Payload Vendor B | Condition: Complete the subtier supplier list, which omitted the sensor firmware house | Supply chain lead | 2027-09-30 | Met |
 | Payload Vendor B | SCRM-7 (High): The subtier supplier list omitted the company that writes the sensor firmware. | Supply chain lead | 2027-09-30 | Closed, vendor fix |
+| The penetration testing provider | SCRM-28 (Moderate): The provider's SPRS assessment and CMMC Level 2 certificate both ended on 2030-06-20 with no renewal on record, so the ISSM stopped new CUI to it under contract C28 from that date. The provider holds the EMU-2030-01 log and report, due 2030-06-05 and still outstanding. | Supply chain lead | 2030-07-31 | Open |
 | Infoblox | SCRM-11 (Moderate): The NIOS SBOM arrived as SPDX 2.2 with no component hashes, so Dependency-Track cannot match it to what was installed. Escalated 2028-03-31: The steering committee kept the award while Infoblox's answer on a hashed SBOM is outstanding. The answer passed its 2028-06-30 date, and the committee's first meeting re-dated it to 2029-02-28 under GOV-2028-003. Until then, each NIOS release is installed only after its image hash matches Infoblox's signed release list, and the supply chain lead matches its SBOM to the installed packages by hand. | Supply chain lead | 2028-03-31 | Closed, vendor fix |
 | Nozomi Networks | SCRM-15 (Moderate): The foreign parent has not yet been reviewed by the PSO, and the sensors see OT traffic at the launch and recovery sites. Escalated 2028-02-29: The steering committee kept the award while the PSO finishes the review with DCSA. The review passed its 2028-05-31 date, and the committee's first meeting re-dated it to 2029-03-31 under GOV-2028-002. Until then the sensors stay passive, with no outbound connection, and take updates only through Artifactory. | PSO | 2028-02-29 | Closed, compensating control |
+| Acalvio | SCRM-27 (Low): Acalvio sent no SBOM for the ShadowPlex Deception Center or its projection appliances by the 2030-05-31 date KC-10 set. The supply chain lead recorded the shortfall on 2030-06-01 and asked the contracting officer to request the SBOM under C17. Nothing from C17 is fielded yet, so the tightened monitoring in sboms.yaml applies until it arrives, and an SBOM still missing on 2030-09-30 goes to the steering committee. | Supply chain lead | 2030-09-30 | Open |
 | Bastille | SCRM-25 (Low): Bastille sent no SBOM for its sensor software by the 2029-03-31 date KC-10 set, and says its next major release is the first to carry one. Escalated 2029-10-01: The supply chain lead recorded the shortfall on 2029-04-01. The sensors are passive and reach only telemetry, so the contracting officer asks for the SBOM with the next release, and the tightened monitoring in sboms.yaml applies until it arrives. At SC-2029-11 the steering committee kept the sensors in use under that monitoring and asked the contracting officer to make the SBOM a condition of C23's next option. | Supply chain lead | 2029-09-30 | Open |
 
 ## Third-Party Applications

@@ -1,0 +1,52 @@
+# IA-2030-02 engagement notice. NOTIONAL: KESTREL is fictional, and the internal review
+# office and its people are invented.
+record: ia-2030-02-notice.md
+activity: CO-3.1.2
+engagement: IA-2030-02
+area: Exception, waiver, and risk acceptance handling
+plan: evidence/CO-3.1.2/delivery-audit-plan-2030-2031.md
+issued_by: Margit Szalai, chief of the internal review office and lead auditor (notional)
+sent_to: Dana Whitfield, program manager
+copies: [Marcus Oyelaran, Jordan Ellery, Ruth Castellanos, Platform Team lead, "Harriet Ndiaye, head of internal review (notional)"]
+notice:
+  planned: 2030-06-15
+  sent: 2030-06-18
+  late: true
+  late_reason: The office's own delay. Staff time went to the IA-2030-01 follow-up sampling. No act of the program caused it
+  program_request: { date: 2030-06-17, by: Marcus Oyelaran, record: evidence/CO-3.1.2/poam-2030-009-closure.md }
+fieldwork:
+  planned: 2030-07-01 to 2030-08-14
+  revised: 2030-07-08 to 2030-08-14
+  reason: The charter requires the notice at least 10 business days before fieldwork
+draft_report_due: 2030-08-21
+report_due: 2030-08-31
+period_examined: 2029-01-01 to 2030-06-30
+scope_documents:
+  - Governance Program Charter Section 5, Policy Exception Authority
+  - Policy Exception Register and every tool register it indexes
+  - Risk Acceptance Process
+  - ASP 1.27 waiver review rule
+out_of_scope:
+  - Control implementation and effectiveness, which belong to the SCA
+  - The Risk Acceptance Process page's own review, tracked under IA-2030-01-04 and POAM-2030-021
+criteria: [C1 request fields, C2 scoring and approver, C3 term limit, C4 30-day notice, C5 committee before second renewal, C6 every register indexed, C7 quarterly trend report, C8 risk acceptance process, C9 waiver review lead time]
+samples:
+  - { id: S1, population: Every exception in every indexed register in the period, rule: All }
+  - { id: S2, population: "Every HW-001 term, under CCB-2027-130, CCB-2027-178, CCB-2027-194, and CCB-2027-199", rule: All }
+  - { id: S3, population: The ten acceptances in tools/risk/acceptances.yaml, rule: All }
+  - { id: S4, population: Dated departures from a rule held outside the index, rule: All found by search }
+  - { id: S5, population: Quarterly trend reports 2029-Q2 to 2030-Q2, rule: All }
+evidence_requested_by: 2030-07-03
+point_of_contact_due: 2030-07-01
+walkthroughs: { week_of: 2030-07-08, with: [ISSM, PMO ISSE, Platform Team lead] }
+evidence_requested:
+  - { id: E1, record: Every Policy Exception request in the Service Desk for the period, including refusals, holder: ISSM }
+  - { id: E2, record: The ISSM's risk score for each exception, holder: ISSM }
+  - { id: E3, record: Each 30-day expiry notice sent in the period, holder: ISSM }
+  - { id: E4, record: Steering committee minutes for each renewal and each trend report, holder: Chief engineer }
+  - { id: E5, record: Quarterly hardening waiver register reviews, holder: Security Team lead }
+  - { id: E6, record: "Board papers for CCB-2027-130, CCB-2027-178, CCB-2027-194, CCB-2027-199, and CCB-2027-205", holder: Chief engineer }
+  - { id: E7, record: Each acceptance's record, approval, and closure or expiry evidence, holder: PMO ISSE }
+  - { id: E8, record: Every register holding a dated departure from a rule, with the reason any is outside the index, holder: PMO ISSE }
+access_requested: Read access to the Service Desk Policy Exception queue for the fieldwork period
+findings: none, this is a notice

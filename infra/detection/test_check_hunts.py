@@ -27,7 +27,7 @@ CASES = {
     'an endpoint window past what advanced hunting keeps': (H, 'queries: infra/endpoint/queries, max_window_days: 30 }', 'queries: infra/endpoint/queries, max_window_days: 90 }'),
     'a query folder that does not exist': (H, 'queries: infra/detection/hunts, max_window_days', 'queries: infra/detection/hunt-queries, max_window_days'),
     'an endpoint finding kept from Endpoint Response': (H, '    endpoint: [Endpoint Response, Incident Response Plan]\n', '    endpoint: [Incident Response Plan]\n'),
-    'a next hunt with no date': (H, '  next_due: 2030-06-29\n', '  next_due: DATE-PENDING-X\n'),
+    'a next hunt with no date': (H, '  next_due: 2030-07-27\n', '  next_due: DATE-PENDING-X\n'),
     # (2) Hypotheses.
     'a hypothesis nothing would refute': (H, "    refuted_by: Every station session in 30 days matches a learned Guardian link and a permitted conduit rule\n", ''),
     'a hypothesis drawn from an untracked actor': (H, '    drawn_from: [TA-02]\n', '    drawn_from: [TA-99]\n'),
@@ -48,7 +48,7 @@ CASES = {
     'a query that does not exist': (H, 'HUNT-003-consent-and-app-credentials.spl', 'HUNT-003-consents.spl'),
     'a query reading an index the hunt did not search': (H, '    searched: { sources: [vnet-flows, clusters] }\n', '    searched: { sources: [vnet-flows] }\n    not_searched: [{ what: clusters, why: test }]\n'),
     'a query reading a table the hunt did not search': (H, '    searched: { xdr_tables: [DeviceProcessEvents, DeviceFileEvents] }\n', '    searched: { xdr_tables: [DeviceProcessEvents] }\n    not_searched: [{ what: DeviceFileEvents, why: test }]\n'),
-    'telemetry skipped with no reason': (H, '    searched: { sources: [azure-control-plane, identity-risk] }\n', '    searched: { sources: [azure-control-plane] }\n'),
+    'telemetry skipped with no reason': (H, 'HUNT-003-consent-and-app-credentials.spl]\n    searched: { sources: [azure-control-plane, identity-risk] }\n', 'HUNT-003-consent-and-app-credentials.spl]\n    searched: { sources: [azure-control-plane] }\n'),
     'a hunt that searched a source not yet configured': (H, '    searched: { sources: [applications] }\n', '    searched: { sources: [applications, object-store] }\n'),
     'an unknown result': (H, '    result: blind-spot\n', '    result: inconclusive\n'),
     'a hunted hypothesis with no hunt': (H, '  - id: HUNT-001\n    hypothesis: HYP-001\n', '  - id: HUNT-001\n    hypothesis: HYP-004\n'),

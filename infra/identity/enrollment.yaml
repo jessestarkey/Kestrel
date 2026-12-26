@@ -60,12 +60,15 @@ proofing:
     # The nomination IA-12(1) requires. Government staff are sponsored by their own
     # component, performers by the program office's Trusted Agents in DMDC's Trusted
     # Associate Sponsorship System, and the CSSP and penetration testers by their own
-    # organization under the service agreement or the engagement's contract.
+    # organization under the service agreement or the agreement the engagement names. A
+    # tester's sponsor is the provider under the contract or subcontract its engagement
+    # names in tools/pentest/pentest.yaml, so Tern Point's testers come under the SCA's
+    # subcontract and not C28 (ROE-2030-01, Amendment 1).
     sponsor:
       government: The person's own DoD component, through their CAC
       performer: The program office's Trusted Agents, in DMDC's Trusted Associate Sponsorship System
       cssp: The CSSP, under its service agreement
-      penetration-tester: The penetration testing provider, under the engagement's contract
+      penetration-tester: The penetration testing provider, under the contract or subcontract the engagement's entry in tools/pentest/pentest.yaml names
     # IA-12(2) and IA-12(3). The evidence KESTREL collects and how it validates it.
     evidence:
       - { item: The CAC's identity certificate, validated_by: "bind-cac.yml: chain to a DoD identity authority, DoD hardware policy, online revocation check" }

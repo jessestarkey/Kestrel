@@ -30,6 +30,9 @@ review:
     - { date: 2029-09-24, covered: 15, partial: 44, uncovered: 11 }
     - { date: 2029-12-14, covered: 15, partial: 44, uncovered: 11 }
     - { date: 2030-03-13, covered: 15, partial: 44, uncovered: 11 }
+    - { date: 2030-06-12, covered: 15, partial: 44, uncovered: 11 }
+    # Out of cycle, for T1566.001, which EMU-2030-01's scoring showed missing from the list.
+    - { date: 2030-06-30, covered: 15, partial: 45, uncovered: 11 }
 
 techniques:
   # MITRE ATT&CK
@@ -59,6 +62,10 @@ techniques:
   T1555: { status: covered, by: [defender-key-vault, Many secrets read by one identity, Secret read by an identity with no grant], basis: asserted }
   T1557: { status: partial, by: [defender-identity, Datalink frame failed authentication or was refused as a replay, TLS session below the CNSA baseline], basis: asserted }
   T1562: { status: covered, by: [Endpoint agent tampering attempt, Threat logs stopped from a firewall, Log source gone silent, Threat Defense feeds stopped updating], basis: asserted }
+  # No threat model names the lure. TA-01 in the threat landscape does, and EMU-2030-01 ran
+  # it. No mail record reaches Splunk, so only the link a lure carries can raise an alert,
+  # and only when web protection or DNS filtering already knows its site.
+  T1566.001: { status: partial, by: [Network or web protection blocked a connection, Host resolved a blocked domain], basis: asserted, named_by: "tools/risk/landscape.yaml, TA-01" }
   T1595.002: { status: covered, by: [Automation tool reached a KESTREL application, Serious intrusion signature at a KESTREL firewall], basis: asserted }
   T1609: { status: partial, by: [defender-containers], basis: asserted }
   T1610: { status: covered, by: [Workload deployed with an image outside Artifactory, Workload running an image from an untrusted registry, Running image from the platform repository with no push record], basis: asserted }
@@ -154,7 +161,8 @@ gaps:
     opened: 2029-04-04
     # Moved from 2029-12-31 at the coverage review on 2029-12-14, since the inherited
     # control check that gates Defender for AI Services still waits on Microsoft.
-    due: 2030-06-30
+    # Moved again from 2030-06-30 at the coverage review on 2030-06-12, for the same reason.
+    due: 2030-08-31
     status: open
   - id: GAP-04
     techniques: [AML.T0037, AML.T0051.002, AML.T0053, AML.T0066, AML.T0073, AML.T0080]
@@ -209,7 +217,9 @@ gaps:
     closure: custom-rule
     plan: A rule pairing a retrieved or tool-returned document with the guard hits that follow it in the same session, once the analyst assistant logs which documents each answer read.
     opened: 2029-09-24
-    due: 2030-06-30
+    # Moved from 2030-06-30 at the coverage review on 2030-06-12. The rules need session
+    # records from a fielded assistant or agent, and no AI use case is in operational use.
+    due: 2030-08-31
     status: open
   - id: GAP-10
     techniques: [AML.T0067, AML.T0074, AML.T0092, AML.T0094, AML.T0126]
@@ -217,7 +227,9 @@ gaps:
     closure: custom-rule
     plan: Rules over the agent records for a tool call that fires long after the content that caused it, a principal named as another, and a session that edits its own history. Each waits on a session record field the logging library adds under DE-2.4.8.
     opened: 2029-09-24
-    due: 2030-06-30
+    # Moved from 2030-06-30 at the coverage review on 2030-06-12. The rules need session
+    # records from a fielded assistant or agent, and no AI use case is in operational use.
+    due: 2030-08-31
     status: open
   - id: GAP-11
     techniques: [AML.T0077]
@@ -225,5 +237,7 @@ gaps:
     closure: custom-rule
     plan: A rule over the output guard's redactions of links, images, and markup in a response, once the guard traces a rendering family of its own.
     opened: 2029-09-24
-    due: 2030-06-30
+    # Moved from 2030-06-30 at the coverage review on 2030-06-12. The rules need session
+    # records from a fielded assistant or agent, and no AI use case is in operational use.
+    due: 2030-08-31
     status: open

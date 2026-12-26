@@ -11,6 +11,7 @@
 | Performed by | IT Operations, with the Tier 0 administrators |
 | Approved by | Configuration Control Board, through AMP version 2.1 and CCB-2027-083 |
 | Controls supported | IA-8 (full), IA-8(1) (partial), IA-8(2) (partial), IA-8(5) (full) |
+| Revised | 2030-06-10, by Kendra Voss, ISSO. IA-8 (full) and IA-8(1) (partial) were added to Controls supported on 2030-04-24 under POAM-2030-008, since this trust chain work is what identifies and authenticates people outside the organization. The work and its date above are unchanged |
 
 ## What Was Done
 

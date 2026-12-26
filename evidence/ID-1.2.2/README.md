@@ -11,6 +11,7 @@
 | Performed by | IT Operations |
 | Approved by | Configuration Control Board, through AMP version 2.1 and CCB-2027-083 |
 | Controls supported | IA-8(1) (partial), IA-8(5) (full) |
+| Revised | 2030-06-10, by Kendra Voss, ISSO. IA-8(1) (partial) was added to Controls supported on 2030-04-24 under POAM-2030-008, since validating PIV credentials from other agencies is what that enhancement asks. The work and its date above are unchanged |
 
 ## What Was Done
 

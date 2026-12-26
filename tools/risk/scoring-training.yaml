@@ -95,3 +95,21 @@ sessions:
     misses:
       - { attendee: Mission Team 2's mission lead, example: ACC-2029-002, gave: [1, 4], note: Lowered likelihood for the merge review, which narrows one leg but removes none }
       - { attendee: Data Team lead, example: ACC-2029-002, gave: [2, 3], note: Rated the source code as CUI inside the boundary and missed a planted weakness reaching every release }
+  # The third session, under the 2030 cycle (evidence/RK-1.1.2/2030.md).
+  - date: 2030-06-27
+    instructor: Jordan Ellery, PMO ISSE
+    attendees:
+      - Marcus Oyelaran
+      - Priya Raman
+      - Tomás Herrera
+      - Kendra Voss
+      - Platform Team lead
+      - IT Operations lead
+      - Fleet Operations' operations lead
+      - Data Team lead
+      - Ingrid Solberg, ML Team lead
+      - Mission Team 1's mission lead
+      - Mission Team 2's mission lead
+    misses:
+      - { attendee: Fleet Operations' operations lead, example: ACC-2028-003, gave: [2, 2], note: Rated the gateway's exposure and missed that a quarantine stops every mission application behind it }
+      - { attendee: Mission Team 1's mission lead, example: ACC-2029-002, gave: [2, 3], note: Treated the merge review as lowering impact, although a planted weakness that passes it still reaches every release }

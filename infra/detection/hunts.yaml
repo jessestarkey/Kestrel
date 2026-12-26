@@ -27,7 +27,7 @@ program:
   # The ISSM reviews every hunt's closure, and the Security Team lead approves each
   # conversion's merge request as the detection code owner.
   closure_review: ISSM
-  next_due: 2030-06-29
+  next_due: 2030-07-27
   # Where hunts run. The enterprise layer is Splunk Enterprise Security over every source
   # in infra/splunk/sources.yaml. The endpoint layer is Defender XDR advanced hunting,
   # which keeps 30 days of raw endpoint data, so an endpoint hunt's window is at most 30
@@ -189,6 +189,20 @@ hypotheses:
     drawn_from: [TA-02, TA-01]
     telemetry: { sources: [network-sensors, firewalls] }
     refuted_by: Every TLS session between KESTREL segments in 30 days negotiated KMP Section 1's suites and presented a certificate a KESTREL issuing authority signed
+    consequence: 4
+    miss: 3
+    priority: 12
+    status: hunted
+  # Drawn at the June 2030 cycle, when the backlog held no open hypothesis whose
+  # telemetry KESTREL collects.
+  - id: HYP-013
+    statement: An adversary holding a performer engineer's stolen refresh token would replay it from an address outside KESTREL's networks, in a non-interactive sign-in the engineer's own device never made
+    area: identity
+    layer: enterprise
+    techniques: [T1550.001]
+    drawn_from: [TA-01]
+    telemetry: { sources: [azure-control-plane, identity-risk] }
+    refuted_by: Every non-interactive sign-in in 30 days came from an address its user also signed in from interactively, or traces to a KESTREL egress address
     consequence: 4
     miss: 3
     priority: 12
@@ -372,3 +386,16 @@ hunts:
     conversion: { kind: none }
     status: closed
     closed: 2030-05-31
+  - id: HUNT-012
+    hypothesis: HYP-013
+    layer: enterprise
+    performed: 2030-06-26
+    by: Security Team, with the Tier 0 administrators
+    window_days: 30
+    queries: [infra/detection/hunts/HUNT-012-token-replay.spl]
+    searched: { sources: [azure-control-plane, identity-risk] }
+    result: none
+    summary: Every non-interactive sign-in from a new address traced to a KESTREL egress address or to the engineer's own device, and no such user carried a risk detection.
+    conversion: { kind: none }
+    status: closed
+    closed: 2030-06-28

@@ -2,19 +2,19 @@
 
 ## SA-1
 
-The program manager has issued the acquisition policy as part of KESTREL's system security policy, version 1.0. The Supply Chain Risk Management Plan will hold the acquisition procedures, including the contract security requirements. The Configuration Control Board approves the procedures, and the policy and the procedures are each reviewed at least once a year.
+The program manager has issued the acquisition policy as part of KESTREL's system security policy, version 1.0. The Supply Chain Risk Management Plan holds the acquisition procedures, including the contract security requirements. The Configuration Control Board approves the procedures, and the policy and the procedures are each reviewed at least once a year.
 
 ## SA-2
 
-Security will be planned and funded as part of each capability. The PMO ISSE turns the CCSD's controls into requirements that enter each team's backlog. The program managers hold a dedicated application security budget line, which funds closing the gaps the PMO ISSE finds.
+Security is planned and funded as part of each capability. The PMO ISSE turns the CCSD's controls into requirements that enter each team's backlog. The program managers hold a dedicated application security budget line, which funds closing the gaps the PMO ISSE finds.
 
 ## SA-3
 
-KESTREL will manage development through one lifecycle with security built into each stage. Every application, AI use case, and COTS product enters through intake, is threat-modeled before it is built, and is tested and certified before it is fielded. Roles for each stage are set in the ASP and the AISP.
+KESTREL manages development through one lifecycle with security built into each stage. Every application, AI use case, and COTS product enters through intake, is threat-modeled before it is built, and is tested and certified before it is fielded. Roles for each stage are set in the ASP and the AISP.
 
 ## SA-4
 
-Each acquisition will state the security functions the product must provide, the evidence the supplier must deliver, and the supplier's configuration and supply chain duties. The PMO ISSE writes these requirements from the SADD, and the supply chain lead draws the contract terms from the clause library the SCRM plan sets out. Model selection records the security criteria each model and publisher was assessed against.
+Each acquisition states the security functions the product must provide, the evidence the supplier must deliver, and the supplier's configuration and supply chain duties. The PMO ISSE writes these requirements from the SADD, and the supply chain lead draws the contract terms from the clause library the SCRM plan sets out. Model selection records the security criteria each model and publisher was assessed against.
 
 ## SA-4(1)
 
@@ -38,7 +38,7 @@ Contracts for any credential, token, or PIV product require products from the FI
 
 ## SA-5
 
-Documentation for each certified model will be generated from its validation results. The pipeline produces a model card stating the model's intended use, tested limits, known failure modes, and retraining envelope. The PMO ISSE checks it against its evidence before certification. Administrator and user documentation for other components comes from their suppliers under their contracts.
+Documentation for each certified model is generated from its validation results. The pipeline produces a model card stating the model's intended use, tested limits, known failure modes, and retraining envelope. The PMO ISSE checks it against its evidence before certification. Administrator and user documentation for other components comes from their suppliers under their contracts.
 
 ## SA-8
 
@@ -50,7 +50,7 @@ KESTREL collects and keeps only the personal information its mission needs. Inci
 
 ## SA-9
 
-External services will be held to security requirements through their contracts and authorizations. Azure Government is relied on through its IL5 authorization, which the inherited control check confirms each year. The foundation model runs as a deployment inside KESTREL's own tenant, reached only by private endpoint. Applications call no external service outside the boundary except Purview Information Protection in the Microsoft 365 DoD tenant.
+External services are held to security requirements through their contracts and authorizations. Azure Government is relied on through its IL5 authorization, which the inherited control check confirms each year. The foundation model runs as a deployment inside KESTREL's own tenant, reached only by private endpoint. Applications call no external service outside the boundary except Purview Information Protection in the Microsoft 365 DoD tenant.
 
 ## SA-9(2)
 
@@ -58,19 +58,19 @@ Each contract for a service run on the provider's own systems requires the provi
 
 ## SA-9(5)
 
-Processing and storage will stay in United States regions inside the cloud provider's IL5 authorization. CCSD tailoring action 5 records that location as a parameter, covering the foundation model service and KESTREL's Microsoft 365 DoD tenant.
+Processing and storage stay in United States regions inside the cloud provider's IL5 authorization. CCSD tailoring action 5 records that location as a parameter, covering the foundation model service and KESTREL's Microsoft 365 DoD tenant.
 
 ## SA-10
 
-Changes to the pipeline itself will be controlled. Every team's pipeline extends the Platform Team's templates, and an unapproved change to a pipeline definition stops the run and alerts the Platform Team and the Security Team. Each templates release is signed at a key ceremony with an HSM key no runner can reach, and the pipeline verifies it before any job runs. Training code and its configuration are versioned and reviewed the same way.
+Changes to the pipeline itself are controlled. Every team's pipeline extends the Platform Team's templates, and an unapproved change to a pipeline definition stops the run and alerts the Platform Team and the Security Team. Each templates release is signed at a key ceremony with an HSM key no runner can reach, and the pipeline verifies it before any job runs. Training code and its configuration are versioned and reviewed the same way.
 
 ## SA-11
 
-Every application and model will be tested before it is fielded. GitLab DAST scans each candidate application build in stage with a test account for each role. Models are tested for jailbreaks, prompt injection, adversarial evasion, data poisoning, and out-of-distribution inputs, against thresholds the AISP sets for each assurance level.
+Every application and model is tested before it is fielded. GitLab DAST scans each candidate application build in stage with a test account for each role. Models are tested for jailbreaks, prompt injection, adversarial evasion, data poisoning, and out-of-distribution inputs, against thresholds the AISP sets for each assurance level.
 
 ## SA-15
 
-KESTREL will set its development processes, standards, and tools in the ASP and the AISP. These cover the threat modeling method, the secure coding standard, the policy-as-code gates, the approved component catalogs, and the model optimization techniques. Both plans are reviewed as a whole each year.
+KESTREL sets its development processes, standards, and tools in the ASP and the AISP. These cover the threat modeling method, the secure coding standard, the policy-as-code gates, the approved component catalogs, and the model optimization techniques. Both plans are reviewed as a whole each year.
 
 ## SA-15(3)
 
@@ -82,7 +82,7 @@ Contracts with developers and integrators require the supplier to train KESTREL'
 
 ## SA-17
 
-Each application's security architecture will follow the SADD's design, and its threat model will document how the application meets it. The PMO ISSE checks both at the design gate before building starts.
+Each application's security architecture follows the SADD's design, and its threat model documents how the application meets it. The PMO ISSE checks both at the design gate before building starts.
 
 ## SA-21
 
@@ -90,4 +90,4 @@ Contracts whose staff work on KESTREL's components require the supplier to scree
 
 ## SA-22
 
-Each asset's end of support will be forecast at least 12 months ahead, so it can be replaced in time. An asset kept past its end of support needs an exception, with its compensating controls and a replacement date. The payload processing workstation is the known case, replaced by 2028-12-31, and it connects only if the AO re-dates CCSD tailoring action 3.
+Each asset's end of support is forecast at least 12 months ahead, so it can be replaced in time. An asset kept past its end of support needs an exception, with its compensating controls and a replacement date. The payload processing workstation is the known case, replaced by 2028-12-31, and it connects only if the AO re-dates CCSD tailoring action 3.

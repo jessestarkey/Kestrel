@@ -78,6 +78,39 @@ deliveries:
     files:
       - { path: evidence/CO-3.2.3/delivery-results-cri-2030-014.md, sha256: 4a39eb2bd3bff744e591dafa9647c2308e44dd635e08cdde63cb53c36874a3de }
       - { path: evidence/CO-3.2.3/delivery-results-cri-2030-014.yaml, sha256: 7433973db999c05324b0221a7c20096cb00f7d5654c361bc5c08410b35ec3f21 }
+  # The office dated its notice 2030-06-18 and sent it to the program manager. It reached
+  # the evidence repository on 2030-06-30 (evidence/CO-3.1.2/ia-2030-02-notice-response.md).
+  - id: IA-2030-02-NOTICE
+    activity: CO-3.1.2
+    party: Internal review office
+    delivered: 2030-06-18
+    filed: 2030-06-30
+    files:
+      - { path: evidence/CO-3.1.2/delivery-ia-2030-02-notice.md, sha256: 1bdbf25290c6ea15a0bf8b9b71cba6fc92c0d59e859a03be9abbf381e906b238 }
+      - { path: evidence/CO-3.1.2/delivery-ia-2030-02-notice.yaml, sha256: 9a52d778be5202ff5734fec92de17857a7c71a8c751adbafe156cbaf803d2e71 }
+  - id: IA-2030-01-FOLLOWUP
+    activity: CO-3.1.3
+    party: Internal review office
+    delivered: 2030-06-30
+    files:
+      - { path: evidence/CO-3.1.3/delivery-ia-2030-01-followup.md, sha256: bbd0b794541ed26377660d57ee756373b0b8f29c0461567a4070daa6c29a0fc8 }
+      - { path: evidence/CO-3.1.3/delivery-ia-2030-01-followup.yaml, sha256: 3842f52c7a3f24183c44ae72b29661fd95066eb6f15a9c63e90a76a4294e9826 }
+  # The SCA answered the program's June requests on 2030-06-30: the closure acceptances, the
+  # 2030-Q2 determinations, and the forward schedule (evidence/CO-3.2.3 is the inspection's).
+  - id: SCA-2030-06
+    activity: CO-2.3.2
+    party: The SCA
+    delivered: 2030-06-30
+    files:
+      - { path: evidence/CO-2.3.2/delivery-sca-2030-06.md, sha256: 61b9b9e19612faf1a38a75a03f23d4026ecde9c69fcdbf6d9995a87297ed3bfe }
+      - { path: evidence/CO-2.3.2/delivery-sca-2030-06.yaml, sha256: e5d8e0101c7c86496788ec8dc8c055e8b0a3f0f9206b2706a7b39025c85a19af }
+  - id: CRI-2030-014-FOLLOWUP
+    activity: CO-3.2.3
+    party: Cyber readiness inspection team, under JFHQ-DODIN direction
+    delivered: 2030-06-30
+    files:
+      - { path: evidence/CO-3.2.3/delivery-followup-cri-2030-014.md, sha256: b0e9cb726b0b1213eed779a9f6bc9ef7d2aeffa6f9b23e07c0a2fa39a5188c02 }
+      - { path: evidence/CO-3.2.3/delivery-followup-cri-2030-014.yaml, sha256: dd6195ca7fec4cb9aed1b5815e043421e6df086a3e183d6d4b8b5f98fb3de40e }
 
 # Paths a delivery cites that the program answers rather than files itself. Each names
 # the response that answers it and what the record shows.
@@ -124,7 +157,10 @@ annual_reviews:
       - { id: ASR-2030-01-F10, route: new, poam: [POAM-2030-030] }
       - { id: ASR-2030-01-F11, route: existing, poam: [POAM-2028-002] }
       - { id: ASR-2030-01-F12, route: existing, poam: [POAM-2030-002, POAM-2030-013, POAM-2030-014, POAM-2030-015, POAM-2030-016] }
-      - { id: ASR-2030-01-F13, route: contested, shown_by: [infra/policy/hardening/waivers.yaml, evidence/RK-1.8.2/2030-03.md], dispute_by: 2030-06-14 }
+      # The SCA answered the dispute on 2030-06-30 (SCA-2030-06). It revised F13 rather than withdrew it,
+      # keeping the benchmark part, so POAM-2030-011 reopened. Its new finding ASR-2030-02-F01, on the
+      # conflicting POAM-2030-028 verification records, is tracked under POAM-2030-028, due 2030-07-15.
+      - { id: ASR-2030-01-F13, route: reopened, poam: [POAM-2030-011] }
       - { id: ASR-2030-01-F14, route: reopened, poam: [POAM-2030-007] }
       - { id: ASR-2030-01-F15, route: new, poam: [POAM-2030-031] }
 
@@ -158,7 +194,21 @@ internal_audit:
     rob: IA-2032-01
   engagements:
     - { id: IA-2030-01, report_due: 2030-04-30 }
-    - { id: IA-2030-02, report_due: 2030-08-31 }
+    # The plan set IA-2030-02's notice for 2030-06-15. The office sent it on 2030-06-18, late
+    # by its own account, and moved fieldwork to open on 2030-07-08 so the charter's 10
+    # business days hold. The report date stands. The program manager named the point of
+    # contact on 2030-06-30, and the evidence the notice asks for is due 2030-07-03.
+    - id: IA-2030-02
+      report_due: 2030-08-31
+      notice: { delivery: IA-2030-02-NOTICE, planned: 2030-06-15, sent: 2030-06-18, late: true, late_reason: "The office's own delay, as its notice states" }
+      fieldwork: { opens: 2030-07-08, closes: 2030-08-14, planned_opening: 2030-07-01 }
+      draft_report_due: 2030-08-21
+      point_of_contact: { due: 2030-07-01, sent: 2030-06-30, named: Tomás Herrera, role: ISSO, named_by: Dana Whitfield, record: evidence/CO-3.1.2/ia-2030-02-notice-response.md }
+      evidence_requested: { due: 2030-07-03, items: [E1, E2, E3, E4, E5, E6, E7, E8], status: planned }
+      walkthroughs: { week_of: 2030-07-08, with: [ISSM, PMO ISSE, Platform Team lead] }
+      questions:
+        - { id: HW-001 renewals, answered: 2030-06-30, record: evidence/CO-3.1.2/ia-2030-02-notice-response.md }
+        - { id: ASD STIG deviations outside the index, answered: 2030-06-30, record: evidence/CO-3.1.2/ia-2030-02-notice-response.md }
     - { id: IA-2030-03, report_due: 2030-11-30 }
     - { id: IA-2031-01, report_due: 2031-03-13 }
     - { id: IA-2031-02, report_due: 2031-05-30 }
@@ -179,6 +229,24 @@ internal_audit:
         - { id: IA-2030-01-03, rating: Moderate, jira: AUD-103, due: 2030-06-15, poam: POAM-2030-020 }
         - { id: IA-2030-01-04, rating: Moderate, jira: AUD-104, due: 2030-07-31, poam: POAM-2030-021 }
         - { id: IA-2030-01-05, rating: Low, jira: AUD-105, due: 2030-08-31, poam: POAM-2030-022 }
+      # The office verified the first three findings on 2030-06-30, at their due dates. None
+      # closes there, since the program reported none closed. The result is the office's.
+      followup:
+        delivery: IA-2030-01-FOLLOWUP
+        verified: 2030-06-30
+        results:
+          - { id: IA-2030-01-01, result: open, poam: POAM-2030-018 }
+          - { id: IA-2030-01-02, result: partly resolved, poam: POAM-2030-019 }
+          - { id: IA-2030-01-03, result: partly resolved, poam: POAM-2030-020 }
+        # The office read the records through 2030-06-30 and could not see the AO's decision
+        # of 2030-06-26 on the full plan, which reached the program that day.
+        sent_to_office: { what: "The AO's decision of 2030-06-26 on the full Continuous Monitoring Plan", sent: 2030-06-30, record: evidence/CO-3.1.3/followup-response-ia-2030-01.md }
+        requests:
+          - { id: R1, due: 2030-07-31, status: open }
+          - { id: R2, due: 2030-07-31, status: open }
+          - { id: R3, due: 2030-07-31, status: open, poam: POAM-2030-019 }
+          - { id: R4, due: 2030-07-31, status: open, poam: POAM-2030-019 }
+          - { id: R5, due: 2030-07-15, status: open, poam: POAM-2030-020 }
 
 # CO-3.2. External audits and inspections: intake, evidence, and findings.
 external_audits:
@@ -219,9 +287,13 @@ external_audits:
       - { id: E-11, tranche: 2, furnished: full }
       - { id: E-12, tranche: 2, furnished: statement }
     response: { id: CRI-2030-014-RESPONSE, dispute_by: 2030-06-14, sent: 2030-05-30, record: evidence/CO-3.2.3/response-cri-2030-014.md }
+    # The team lead's follow-up of 2030-06-30 retired F03 to F05 with notes and kept F02 open
+    # to 2030-07-31, with the overall result still Marginal. Each route stays as the results
+    # report set it, and retired records the team's later decision.
+    followup: { delivery: CRI-2030-014-FOLLOWUP, date: 2030-06-30, overall_result: Marginal, next_evidence_due: 2030-07-31, response: evidence/CO-3.2.3/response-followup-cri-2030-014.md }
     findings:
       - { id: CRI-2030-014-F01, route: closed, closed: 2030-05-24 }
-      - { id: CRI-2030-014-F02, route: new, poam: [POAM-2030-023] }
-      - { id: CRI-2030-014-F03, route: new, poam: [POAM-2030-024] }
-      - { id: CRI-2030-014-F04, route: reopened, poam: [POAM-2030-008] }
-      - { id: CRI-2030-014-F05, route: new, poam: [POAM-2030-025] }
+      - { id: CRI-2030-014-F02, route: new, poam: [POAM-2030-023, POAM-2030-033, POAM-2030-034, POAM-2030-035, POAM-2030-036], open_to: 2030-07-31 }
+      - { id: CRI-2030-014-F03, route: new, poam: [POAM-2030-024], retired: { date: 2030-06-30, status: retired with a note } }
+      - { id: CRI-2030-014-F04, route: reopened, poam: [POAM-2030-008], retired: { date: 2030-06-30, status: retired with a note }, followup_requested: { item: year-1-2029 completeness report output, due: 2030-07-31 } }
+      - { id: CRI-2030-014-F05, route: new, poam: [POAM-2030-025], retired: { date: 2030-06-30, status: retired } }

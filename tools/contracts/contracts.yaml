@@ -384,9 +384,39 @@ cui_holders:
     contract: C28
     holds: Test findings, rules of engagement, and the architecture extracts each test needs
     assessed_against: 2
-    sprs_assessment: 2027-06-20
-    # Affirmed again on 2029-04-09 and on 2030-04-08, each within a year of the last. The
-    # certificate ends 2030-06-20, and the provider's C3PAO assessment is booked for 2030-06-10.
-    cmmc: {level: 2, certified: 2027-06-20, expires: 2030-06-20, affirmed: 2030-04-08}
+    # The C3PAO result of 2030-06-24 stands in SPRS for Level 2, so it is the SPRS
+    # assessment of record. The self-assessment of 2027-06-20 ended on 2030-06-20.
+    sprs_assessment: 2030-06-24
+    # A Conditional Level 2 (C3PAO) status, scored 107 of 110, with NIST SP 800-171
+    # requirements 3.1.10, 3.3.4, and 3.8.9 on the provider's POA&M. For this status,
+    # certified holds the status date and expires the 180-day closeout date. No final
+    # certificate is issued until the C3PAO verifies the closeout. Affirmed again on
+    # 2029-04-09 and on 2030-04-08, each within a year of the last.
+    cmmc: {level: 2, status: conditional, certified: 2030-06-24, expires: 2030-12-21, affirmed: 2030-04-08, first_certified: 2027-06-20, score: 107}
     verified: 2027-10-04
     shared: 2027-11-08
+    # The certificate of 2027-06-20 ended on 2030-06-20, and the Conditional status was
+    # posted on 2030-06-24. The provider held KESTREL CUI with no valid assessment or status
+    # through those four days, and states it received no new CUI after the stop of
+    # 2030-06-20 (evidence/DE-1.2.2/delivery-provider-2030-06.md).
+    status_gap: { start: 2030-06-20, end: 2030-06-24, cui_held: true, new_cui_received: false }
+    # DECISION of 2030-06-28, by Marcus Oyelaran, ISSM, with the supply chain lead. KC-84
+    # and KC-85 set the rules of engagement and the AI red team scope, and neither carries a
+    # CMMC term, so the status neither meets nor breaks them. The CMMC term in C28 is DFARS
+    # 252.204-7021 in the CUI set. A Conditional Level 2 (C3PAO) status meets it until
+    # 2030-12-21, and lapses then unless the C3PAO verifies the closeout. The stop on new CUI
+    # stays, since the provider has missed every C28 date since 2029 and PT-2030-01 needs
+    # none of its systems. The stop lifts only with a final certificate, the EMU-2030-01
+    # report, and answers on PT-2029-01.
+    conditional_judgement: { date: 2030-06-28, by: Marcus Oyelaran, meets: DFARS 252.204-7021, until: 2030-12-21, kc_84_kc_85: not affected, cui_stop: stays, record: evidence/DE-1.2.2/c28-provider-answer-2030-06.md }
+    requests:
+      - { date: 2030-06-08, by: Marcus Oyelaran, to: "The provider, through the C28 contracting officer", asked: "The new SPRS assessment and CMMC Level 2 certificate before the 2030-06-20 end, or the C3PAO assessment's result" }
+      - { date: 2030-06-22, by: Marcus Oyelaran, to: "The provider, through the C28 contracting officer", asked: "The new assessment and certificate, or else the return or destruction of KESTREL's CUI under C28, certified in writing" }
+      - { date: 2030-06-28, by: Marcus Oyelaran, to: "The provider, through the C28 contracting officer", asked: "Return or destroy the PT-2029-01 and ROE-EMU-2030-01 holdings and certify it in writing by 2030-07-15, then the EMU-2030-01 holdings within ten business days of the report, and by 2030-07-24 at the latest" }
+    answers:
+      - { date: 2030-06-26, record: evidence/DE-1.2.2/delivery-provider-2030-06.md, gave: "The Conditional Level 2 status and its SPRS posting of 2030-06-24, and the EMU-2030-01 execution log", withheld: "The final certificate, the campaign report, the CUI certification, and any answer on PT-2029-01" }
+    # Each certification of return or destruction the provider owes, by holding.
+    certification_due:
+      - { holdings: "ROE-2029-01, the PT-2029-01 architecture extracts, ROE-EMU-2030-01, and the TA-01 emulation plan", due: 2030-07-15 }
+      - { holdings: "The EMU-2030-01 execution log, operator notes, and captured artifacts", due: 2030-07-24 }
+    cui_stopped: 2030-06-20

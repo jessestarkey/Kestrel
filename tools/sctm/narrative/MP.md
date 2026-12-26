@@ -2,7 +2,7 @@
 
 ## MP-1
 
-The program manager has issued the media protection policy as part of KESTREL's system security policy, version 1.0. The media protection procedures, which Fleet Operations and IT Operations write, will carry it out. The Configuration Control Board approves the procedures, and the policy and the procedures are each reviewed at least once a year.
+The program manager has issued the media protection policy as part of KESTREL's system security policy, version 1.0. The media protection procedures, which Fleet Operations and IT Operations write, carry it out. The Configuration Control Board approves the procedures, and the policy and the procedures are each reviewed at least once a year.
 
 ## MP-2
 
@@ -34,4 +34,4 @@ The erasure stations and the on-site shredders are tested each year. A seeded dr
 
 ## MP-7
 
-Removable storage will be blocked on every workstation, desktop, and server by device control policy. The one exception is the media intake station, which reads only encrypted government media. Mission storage modules are used only in aircraft and ground control stations.
+Removable storage is blocked on every workstation, desktop, and server by device control policy. The one exception is the media intake station, which reads only encrypted government media. Mission storage modules are used only in aircraft and ground control stations.

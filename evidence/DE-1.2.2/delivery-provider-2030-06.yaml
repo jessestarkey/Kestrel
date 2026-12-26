@@ -1,0 +1,83 @@
+# Notional. KESTREL is fictional, and so is the provider and everyone it names.
+# Structured facts from provider-2030-06.md for the program to record.
+provider:
+  name: Greywater Range Security Testing (Notional)
+  account_lead: Odile Brannock (notional)
+  supplier: pentest
+  contract: C28
+delivered: 2030-06-26
+received_by: Marcus Oyelaran, ISSM, through the C28 contracting officer
+answers_requests: [2030-06-05, 2030-06-08, 2030-06-22]
+
+assessment:
+  asked: 2030-06-08
+  asked_by: 2030-06-20
+  answered: 2030-06-26
+  on_time: false
+  result: partial
+  c3pao_assessment: { held_start: 2030-06-10, held_end: 2030-06-13, assessor: "An authorized C3PAO (notional)" }
+  cmmc_status: Conditional Level 2 (C3PAO)
+  score: 107
+  max_score: 110
+  status_date: 2030-06-24
+  visible_in_sprs: 2030-06-24
+  new_sprs_self_assessment: not submitted
+  final_certificate: not issued
+  poam_requirements: ["3.1.10", "3.3.4", "3.8.9"]
+  poam_closeout_due: 2030-12-21
+  closeout_result_promised: Within five business days of the C3PAO's verification
+  no_status_gap: { start: 2030-06-20, end: 2030-06-24, cui_held_during_gap: true }
+  new_cui_received_after_stop: false
+  meets_c28: Program decision under KC-84 and KC-85
+
+cui_return_or_destruction:
+  asked: 2030-06-22
+  certification: not delivered
+  reason: The provider holds a Conditional status and still needs the EMU-2030-01 records for the report
+  promised: Within ten business days of the program's request or of contract end
+  holdings:
+    - { item: "ROE-2029-01 and the PT-2029-01 architecture extracts", since: 2028-12-30 }
+    - { item: "ROE-EMU-2030-01 and the TA-01 emulation plan", since: 2029-12-21 }
+    - { item: "EMU-2030-01 execution log, operator notes, and captured artifacts", since: 2030-05-04 }
+
+pt_2029_01:
+  answered: false
+  note: The letter does not answer the ISSM's questions on PT-2029-01
+
+emu_2030_01:
+  window: { start: 2030-05-04, end: 2030-05-22 }
+  access_ended: 2030-05-22T17:00Z
+  stop_condition_reached: false
+  execution_log:
+    due: 2030-06-05
+    delivered: 2030-06-26
+    days_late: 21
+  report:
+    due: 2030-06-05
+    delivered: not delivered
+    promised: 2030-07-10
+  techniques:
+    - technique: T1566.001
+      start: 2030-05-05T09:12Z
+      host: The consenting test engineer's VDI session
+      account: The consenting test engineer's account
+      believed_seen: false
+    - technique: T1078
+      start: 2030-05-07T14:36Z
+      host: The provider's operator host outside the boundary, signing in to Entra ID
+      account: The consenting test engineer's account
+      believed_seen: partial
+      basis: The harvested password stopped working at 2030-05-08T08:05Z, cause unknown to the provider
+    - technique: T1550.001
+      start: 2030-05-07T14:52Z
+      last_used: 2030-05-21
+      host: The provider's operator host, through Entra ID
+      account: The consenting test engineer's account
+      believed_seen: false
+      basis: Tokens kept working after the password reset, and the consent was never revoked in the window
+  observations:
+    - T1566.001 is in TA-01's techniques in tools/risk/landscape.yaml but has no entry in infra/detection/coverage.yaml
+    - The earliest action is 52 days old at delivery, so telemetry retention may limit scoring
+
+related_findings:
+  - { id: SCRM-28, severity: Moderate, owner: Supply chain lead, due: 2030-07-31, state: open }

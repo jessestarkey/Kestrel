@@ -11,6 +11,8 @@ the matrix page itself, so a row edited by hand is caught as well as a build tha
   (3) A row the program holds through an outcome its SADD mapping does not yet list
       (HELD_BY in dispositions.py) names that outcome, and the gap register lists it for
       the next SADD revision.
+  (4) An Implemented row describes what the system does, so its narrative carries no
+      future tense (ASR-2030-01-F10).
 
 Run from the repository root: python tools/sctm/check_status.py [sctm.md]
 """
@@ -26,6 +28,7 @@ path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'docs', '05-sctm
 text = open(path, encoding='utf-8').read()
 record = operating.Record()
 errors, implemented = [], 0
+FUTURE = re.compile(r'\b(?:will|shall)\b', re.I)
 
 rows = {}
 for line in text.splitlines():
@@ -45,6 +48,9 @@ for cid, r in rows.items():
         # (2) The operating record.
         for gap in record.gaps(cid, [a for _, a in links]):
             errors.append(f'{cid}: reads Implemented, but {gap}')
+        # (4) Present tense.
+        if FUTURE.search(r['narrative']):
+            errors.append(f"{cid}: reads Implemented, but its narrative says {FUTURE.search(r['narrative']).group(0)!r}, so write it in present tense")
     # (3) Owners named outside the SADD.
     if cid in HELD_BY and f"(`{HELD_BY[cid][0]}`) as the outcome that holds it" not in r['narrative']:
         errors.append(f'{cid}: must name {HELD_BY[cid][0]}, the outcome the program holds it through')
@@ -59,5 +65,5 @@ if not rows:
 if errors:
     print('\n'.join(errors[:40]))
     sys.exit(1)
-print(f'{implemented} Implemented controls each link evidence and show their operating record, '
+print(f'{implemented} Implemented controls each link evidence, show their operating record, and read in present tense, '
       f'and {len(HELD_BY)} owners named outside the SADD are listed for its next revision')

@@ -371,6 +371,15 @@ CURRENT_PHASE = 4
 # must fall by 2030-05-31, the end the government AO granted IATT-2028-EXT on 2030-01-08.
 CARRIED_TO = '2030-05-31'
 
+# Operations after every SIP activity is Done. The government AO deferred ATO-2029 on
+# 2030-05-31 and set its conditions' dates under IATT-2028-EXT2, which ends 2030-08-31.
+# The closing work runs to those dates in two stops, and the clock moves only to the
+# next stop once the work due by the current one is recorded.
+OPERATIONS = [
+    ('2030-06-30', 'the conditions, POA&M milestones, and cycles due by the end of June'),
+    ('2030-08-31', 'the penetration test, the addendum, the ATO decision, and the end of the IATT'),
+]
+
 
 def met(ref, phase, by_key, kids, done):
     """Whether a dependency's work up to a phase is Done.

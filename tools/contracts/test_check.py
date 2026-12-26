@@ -29,7 +29,7 @@ CASES = {
     'a finding the register does not hold': ('result: finding, findings: [SCRM-25]}', 'result: finding, findings: [SCRM-99]}'),
     'a CUI holder assessed against the wrong revision': ('    contract: C28\n    holds: Test findings, rules of engagement, and the architecture extracts each test needs\n    assessed_against: 2\n',
                                                         '    contract: C28\n    holds: Test findings, rules of engagement, and the architecture extracts each test needs\n    assessed_against: 3\n'),
-    'an expired CMMC certificate': ('cmmc: {level: 2, certified: 2027-06-20, expires: 2030-06-20, affirmed: 2030-04-08}', 'cmmc: {level: 2, certified: 2025-04-20, expires: 2028-04-20, affirmed: 2030-04-08}'),
+    'an expired CMMC certificate': ('cmmc: {level: 2, status: conditional, certified: 2030-06-24, expires: 2030-12-21,', 'cmmc: {level: 2, status: conditional, certified: 2025-04-20, expires: 2028-04-20,'),
     'a CMMC Level 1 holder': ('cmmc: {level: 2, certified: 2029-10-30,', 'cmmc: {level: 1, certified: 2029-10-30,'),
     'a lapsed affirmation': ('expires: 2032-08-28, affirmed: 2030-04-16,', 'expires: 2032-08-28, affirmed: 2027-04-20,'),
     'CUI shared before verification': ('    verified: 2027-12-09\n    shared: 2027-12-10\n', '    verified: 2027-12-11\n    shared: 2027-12-10\n'),

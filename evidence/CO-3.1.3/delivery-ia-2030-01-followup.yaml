@@ -1,0 +1,75 @@
+# IA-2030-01 follow-up verification under CO-3.1.3. NOTIONAL: KESTREL is fictional, and
+# the internal review office and its people are invented.
+record: ia-2030-01-followup.md
+activity: CO-3.1.3
+engagement: IA-2030-01
+report: evidence/CO-3.1.2/delivery-ia-2030-01-report.md
+verification_date: 2030-06-30
+records_read_through: 2030-06-30
+verified_by: Margit Szalai, chief of the internal review office and lead auditor (notional)
+sent_to: ["Dana Whitfield, program manager", "Harriet Ndiaye, head of internal review (notional)"]
+basis: Measured at each due date. The program has reported no finding closed, so no finding closes here
+late_verification: { findings: [IA-2030-01-02, IA-2030-01-03], due: 2030-06-15, verified: 2030-06-30 }
+ao_receipt_confirmed:
+  finding: IA-2030-01-01
+  sent: 2030-05-02
+  confirmed: 2030-06-30
+  shown_by: [evidence/GV-5.7.2/decision-ato-pkg-2030-01.md, evidence/GV-5.7.4/decision-iatt-2028-ext2.md]
+results:
+  - id: IA-2030-01-01
+    rating: High
+    rating_changed: false
+    due: 2030-06-30
+    result: open
+    poam: POAM-2030-018
+    done:
+      - Plan page marked with version 1.0 in force, 2030-06-10
+      - Full plan sent to the AO under C12, 2030-06-12
+    remaining:
+      - No AO decision on any version after 1.0
+      - Policy check change moved from 2030-06-30 to 2030-07-31 on 2030-06-27
+    record_conflict: The ConMon 1.4.1 row dated 2030-06-10 cites the 2030-06-12 sending, and the C12 record says the version history was left unchanged
+    reverify: Within 30 days of the program reporting closure
+  - id: IA-2030-01-02
+    rating: Moderate
+    rating_changed: false
+    due: 2030-06-15
+    result: partly resolved
+    poam: POAM-2030-019
+    done:
+      - "ASP 1.25.1, KMP 1.12, AMP 2.24, and CP 1.5 approved after the fact under CCB-2027-204, 2030-06-11"
+      - "CMP 1.17, AI/ML Governance Charter 0.16, and SCRM 1.3 correction rows under CCB-2027-204"
+      - First monthly reconciliation, 2030-06-15
+    remaining:
+      - "ASP 1.27, CP 1.6, VPMP 1.10, and POA&M procedure 1.3 cite CCB-2027-202, whose decision is Recorded, not Approved"
+      - CP 1.5 moved gap dates rest on CP 1.6 and so have no approval
+      - The 2030-06-15 reconciliation did not read the four 2030 changes but states every page is approved
+      - Policy check comparison with the decision log, due 2030-08-31
+    reverify: Within 30 days of the program reporting closure
+  - id: IA-2030-01-03
+    rating: Moderate
+    rating_changed: false
+    due: 2030-06-15
+    result: partly resolved
+    poam: POAM-2030-020
+    done:
+      - Six history rows added under CCB-2027-204, 2030-06-11
+      - Rules of Behavior review redone with a record, 2030-06-24
+      - Each review from 2030-06-10 to 2030-06-30 shows a same-day row and a record
+    remaining:
+      - Media Protection Procedures and DMP reviews still owed, due 2030-07-31
+      - Policy check still accepts review_due without a history row, due 2030-07-31
+      - System Security Policy review of 2030-05-06 took its row only on 2030-06-11
+      - No 30-day review notices on file
+      - Closure test window runs to 2030-07-31
+    observation: Rules of Behavior history holds three rows numbered 1.0
+    reverify: Within 30 days of the program reporting closure, and not before 2030-07-31
+requests:
+  - { id: R1, request: Report the AO decision on the full ConMon plan and move the page to the approved version, owner: Marcus Oyelaran, due: 2030-07-31, finding: IA-2030-01-01 }
+  - { id: R2, request: State when the ConMon 1.4.1 row was written and correct the wrong record, owner: Marcus Oyelaran, due: 2030-07-31, finding: IA-2030-01-01 }
+  - { id: R3, request: Take the four 2030 changes under CCB-2027-202 to the board for a decision with rows citing it, owner: Ruth Castellanos, due: 2030-07-31, finding: IA-2030-01-02 }
+  - { id: R4, request: Include the four 2030 changes in the July reconciliation, owner: Marcus Oyelaran, due: 2030-07-31, finding: IA-2030-01-02 }
+  - { id: R5, request: Furnish the 30-day review notices for each review from 2030-05-01, owner: Marcus Oyelaran, due: 2030-07-15, finding: IA-2030-01-03 }
+not_verified:
+  - { id: IA-2030-01-04, due: 2030-07-31 }
+  - { id: IA-2030-01-05, due: 2030-08-31, note: "System Security Policy row 1.0.3 and its review record name different added triggers" }

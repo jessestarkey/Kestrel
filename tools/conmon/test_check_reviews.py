@@ -32,12 +32,12 @@ CASES = [
     ('a review by someone else fails', "must be the ISSM's", lambda r: r['reviews'][-1].update(by='Jordan Ellery, PMO ISSE')),
     ('a change to a section the plan lacks fails', 'needs a section', lambda r: ch(r).update(section='9. Nowhere')),
     ('an unknown decision fails', 'decision must be', lambda r: ch(r).update(decision='maybe')),
-    ('an approval with no AO decision fails', 'approved without', lambda r: ch(r).update(decision='approved')),
+    ('an approval with no AO decision fails', 'approved without', lambda r: (ch(r).update(decision='approved'), ch(r).pop('ao_decision', None))),
     ('two changes sharing an id fail', 'share the id', lambda r: ch(r, 1).update(id=ch(r)['id'])),
     ('no analysis six months after the full plan fails', 'no trend analysis', analyses()),
     ('a gap between analyses fails', 'without an analysis', analyses(290, 20)),
     ('an analysis with no results fails', 'must record the results', lambda r: (analyses(20)(r), r['analyses'][0].pop('results'))),
-    ('an analysis before the full plan is approved fails', 'approval date is not', lambda r: r.update(analyses=[dict(ANALYSIS, date=ago(10))])),
+    ('an analysis before the full plan is approved fails', 'approval date is not', lambda r: (r.pop('full_plan_approved', None), r.update(analyses=[dict(ANALYSIS, date=ago(10))]))),
 ]
 failed = 0
 for name, expect, edit in CASES:

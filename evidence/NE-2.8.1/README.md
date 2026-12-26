@@ -10,7 +10,8 @@
 | Issue | [#414](https://github.com/jessestarkey/Kestrel/issues/414) |
 | Performed by | Fleet Operations, with the Security Team |
 | Approved by | Configuration Control Board, [CCB-2027-154](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
-| Controls supported | IA-3(1) (partial), SC-8 (partial), SC-8(1) (partial), SC-40 (partial) |
+| Controls supported | IA-3(1) (partial), SC-8 (partial), SC-8(1) (partial), SC-40 (partial), AC-18(1) (partial) |
+| Revised | 2030-06-10, by Kendra Voss, ISSO. AC-18(1) (partial) was added to Controls supported under POAM-2030-008, since the SCTM names this outcome as the holder of that control and the uplink is authenticated and encrypted wireless. The work and its date above are unchanged |
 
 ## What Was Done
 

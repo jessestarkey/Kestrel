@@ -1,0 +1,48 @@
+# NOTIONAL: KESTREL and Tern Point Security Testing are fictional.
+engagement: PT-2030-01
+roe: ROE-2030-01
+roe_approved: 2030-06-10
+provider: Tern Point Security Testing (Notional)
+subcontract: IAB-ST-2030-04 (Notional)
+signed: true
+signed_with_changes: true
+signed_by: Halvard Okafor (Notional), engagement lead and test lead
+signature_date: 2030-06-26
+received_from_program: 2030-06-11
+sent_to: Colette Marchetti, SCA lead assessor (Notional), for Marcus Oyelaran, ISSM
+binding_on: the rules as amended, once the ISSM approves the amendments in writing
+late_review: "Tern Point did not return its review before the window opened on 2030-06-22. The delay is Tern Point's"
+testing_started: false
+window_original: { start: 2030-06-22, end: 2030-07-03 }
+window_requested: { start: 2030-07-01, end: 2030-07-11, working_days_only: true, not_worked: [2030-07-04] }
+planned_start: 2030-07-01T07:00 Eastern
+start_condition: every prerequisite on file by 2030-06-28 1700 Eastern, otherwise the next working day after the last one lands
+report_due_original: 2030-07-17
+report_committed: 2030-07-19
+report_late_against_c16: true
+changes:
+  - { id: 1, term: "Scope, TP-01 and external perimeter", change: "Attack only KESTREL's own addresses, tenant, and subscriptions. The DISA access point, the cloud provider's shared services, the CSSP, the cross domain provider, the performer, the parent organization, and partner nation systems are not targets", basis: tools/github/wiki/Interconnection-Agreement-Register.md }
+  - { id: 2, term: "Forbidden, deception assets", change: "No knowing targeting. A touch of a decoy or honeytoken is not a breach, is confirmed by the ISSM under deconfliction term 3, and is reported as a detection result. No decoy list is given", basis: infra/deception/deception.yaml }
+  - { id: 3, term: "TP-05 and TP-07 release paths", change: "Any released change is an inert marker the ISSM agrees beforehand, removed the same day. Any artifact signed through the release path is recorded by digest and blocked from deployment", basis: "ROE-2030-01 forbidden terms and CHG-2030-0071 (Notional)" }
+  - { id: 4, term: "Data handling", change: "CUI held under IAB-ST-2030-04 on Tern Point's CMMC Level 2 system, returned or destroyed within 30 days of the report, certified to the lead assessor", basis: tools/contracts/contracts.yaml }
+  - { id: 5, term: "Window and report date", change: "Window 2030-07-01 to 2030-07-11 on working days. Report by 2030-07-19", basis: "Eight test days needed. Three remain in the original window" }
+roster:
+  - { name: Halvard Okafor, role: Engagement lead and test lead, paths: [TP-02, TP-03], notional: true }
+  - { name: Bryony Castell, role: Cloud and identity tester, paths: [TP-04, TP-06], notional: true }
+  - { name: Davor Kessling, role: Network and external perimeter tester, paths: [TP-01, external-perimeter, F29, F30], notional: true }
+  - { name: Lucia Fennimore, role: Pipeline and fleet tester, paths: [TP-05, TP-07, TP-08], notional: true }
+source_addresses: 198.51.100.16/29 (Notional)
+external_perimeter_start: 198.51.100.20 (Notional)
+program_must_do:
+  - { item: Approve the amended rules in writing through the lead assessor, owner: "Marcus Oyelaran, ISSM", due: 2030-06-28 }
+  - { item: Send the amended rules and window to the government AO under C16, owner: "Marcus Oyelaran, ISSM", due: 2030-06-28 }
+  - { item: Send the CSSP a new notice with Tern Point's source addresses and the new window, owner: "Marcus Oyelaran, ISSM", due: 2030-06-26 }
+  - { item: "Enroll the four testers, have each sign the rules of behavior, enable KESTREL-EXT-PenTest-PT-2030-01, and set the group and both test accounts to expire 2030-07-11", owner: IT Operations, due: 2030-06-28 }
+  - { item: "Confirm the testers' sponsor in infra/identity/enrollment.yaml, which reads as the C28 provider", owner: Security Team, due: 2030-06-28 }
+  - { item: "Obtain written consent from the person behind each test account, naming the paths and window", owner: "Marcus Oyelaran, ISSM", due: 2030-06-28 }
+  - { item: Extend CHG-2030-0071 (Notional) to 2030-07-11, owner: "Owen Pritchard, Platform Team lead", due: 2030-06-28 }
+  - { item: Extend the fleet bench reservation to 2030-07-11, owner: Fleet Operations, due: 2030-06-28 }
+  - { item: Name the inert marker for TP-07 and the deployment block for TP-05, owner: "Marcus Oyelaran, ISSM", due: 2030-06-28 }
+test_results: none, since no testing has run
+ca8_credit: for the SCA and the government AO to judge from the report
+c13_note: "The report date of 2030-07-19 falls after 2030-07-17, so the C13 request on 2030-07-17 would name the late signature and the window change"

@@ -4,7 +4,10 @@ The rules, from the CO-1.3 design and the SABER's CO-1.3 guidance:
   (1) Every Done activity has a record, and every record names a SIP activity.
   (2) Each record's status, date, and issue agree with the board and the demo clock.
   (3) Each control a record supports is one its outcome claims in the SADD, so the
-      SCTM never lists a record as evidence for a control its outcome does not carry.
+      SCTM never lists a record as evidence for a control its outcome does not carry. The
+      one exception is a control the SCTM names an outcome to hold until the SADD's next
+      revision (HELD_BY in tools/sctm/dispositions.py), which the records it names may
+      support (SAR-2030-007, CRI-2030-014-F04).
   (4) Each cycle record names a closed cycle issue and a date on or before the clock.
   (5) The retention schedule sets its floor from the longest fixed period, cites a NARA
       authority for each class, and matches the evidence repository's locked period.
@@ -41,6 +44,8 @@ for line in open(os.path.join(ROOT, 'docs', '03-sadd', 'control-coverage.md'), e
     m = re.match(r'\| ([A-Z]{2}-\d+(?:\(\d+\))?) \| (?:Full|Partial) \| ([^|]+) \|', line)
     if m:
         claims[m[1]] = {o.strip() for o in m[2].split(',')}
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'sctm'))
+from dispositions import HELD_BY  # noqa: E402
 conmon = open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'Continuous-Monitoring-Plan.md'), encoding='utf-8').read()
 ato = re.search(r'first cycle starts after the ATO decision on (\d{4}-\d{2}-\d{2})', conmon).group(1)
 errors = []
@@ -87,7 +92,8 @@ for a, path in sorted(records.items()):
     supported = field(text, 'Controls supported') or ''
     controls = [] if supported.startswith('None') else re.findall(r'\b[A-Z]{2}-\d+(?:\(\d+\))?', supported)
     for c in controls:
-        if outcome not in claims.get(c, set()):
+        held = c in HELD_BY and HELD_BY[c][0] == outcome and a in HELD_BY[c][1]
+        if outcome not in claims.get(c, set()) and not held:
             errors.append(f'{a}: supports {c}, which {outcome} does not claim in the SADD')
     if date:
         manifest.append({'record': os.path.relpath(path, ROOT if EVIDENCE.startswith(ROOT) else EVIDENCE).replace(os.sep, '/'),
@@ -96,7 +102,9 @@ for a, path in sorted(records.items()):
     for c in sorted(glob.glob(os.path.join(os.path.dirname(path), '*.md'))):
         ctext = open(c, encoding='utf-8').read()
         name = os.path.basename(c)[:-3]
-        if name == 'README' or not field(ctext, 'Cycle'):
+        # An outside party's delivery is filed as delivered and is never a cycle record, even
+        # when one of its tables is headed Cycle.
+        if name == 'README' or name.startswith('delivery-') or not field(ctext, 'Cycle'):
             continue
         key, done = f'{a}@{name}', re.match(r'(\d{4}-\d{2}-\d{2})', field(ctext, 'Performed') or '')
         number = re.search(r'issues/(\d+)\)', field(ctext, 'Issue') or '')

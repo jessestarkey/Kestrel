@@ -69,13 +69,16 @@ The AO added a standing delegation of risk acceptance to this decision on 2028-0
 | C9 | Report a SAR slip past 2030-02-15 or a RAR slip past 2030-03-08 within five working days, and send any further extension request by 2030-04-16 | Marcus Oyelaran, ISSM | 2030-04-16 | None | Closed on 2030-04-15, with request IATT-2028-EXT2 |
 | C10 | Record the 2029-06-30 end and the ratified period in the authorization record, and stop the check treating a pending request as carrying a condition past its due date | Marcus Oyelaran, ISSM | 2030-01-18 | None | Closed on 2030-01-15 |
 | C11 | Send the AO a package addendum that closes each completeness shortfall and holds the ten items the decision on ATO-2029 lists, with a reissued RAR and a reissued Package Accuracy Attestation | Marcus Oyelaran, ISSM, with Jordan Ellery, PMO ISSE | 2030-07-31 | None | Open |
-| C12 | Send the AO the full Continuous Monitoring Plan, versions 1.1 to 1.4 and the eight proposed changes, for decision. Until the AO decides, version 1.0 is the plan in force, and the plan page says so | Marcus Oyelaran, ISSM | 2030-06-14 | None | Open |
+| C12 | Send the AO the full Continuous Monitoring Plan, versions 1.1 to 1.4 and the eight proposed changes, for decision | Marcus Oyelaran, ISSM | 2030-06-14 | None | Closed on 2030-06-26, with [the AO's decision](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.7.3/decision-c12-conmon-plan.md) approving version 2.0 from 2030-07-01 |
 | C13 | If the addendum cannot reach the AO by 2030-07-31, send a request that names the cause and the party responsible | Marcus Oyelaran, ISSM | 2030-07-17 | None | Open |
 | C14 | Have an ISSO outside the work re-verify every POA&M closure since 2028-01-01 against its milestones and source records, and report each mismatch to the AO | Marcus Oyelaran, ISSM | 2030-07-15 | None | Open |
 | C15 | Report any slip of the 13 items in ruling 8 in writing before the milestone's date. No date moves without the AO's written decision | Each item's owner, through Marcus Oyelaran, ISSM | 2030-08-31 | Watches the 13 items | Open |
 | C16 | Send the AO the rules of engagement and window for the hands-on penetration test, then its report | Marcus Oyelaran, ISSM, with the SCA, Colette Marchetti | 2030-06-14 for the rules, 2030-07-17 for the report | None | Open |
 | C17 | Restore the March and April 2030 summaries as sent, and file each correction beside them with its own date | Marcus Oyelaran, ISSM | 2030-06-14 | None | Closed on 2030-05-31, with the corrections in [RK-1.8.2](https://github.com/jessestarkey/Kestrel/tree/main/evidence/RK-1.8.2) |
-| C18 | Tell the program manager and each team lead in writing that a second reporting breach ends the interim authorization to test | Marcus Oyelaran, ISSM | 2030-06-07 | None | Open |
+| C18 | Tell the program manager and each team lead in writing that a second reporting breach ends the interim authorization to test | Marcus Oyelaran, ISSM | 2030-06-07 | None | Closed on 2030-06-07, with [the notice](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.7.3/c18-second-breach-notice.md) |
+| K1 | Publish version 2.0 on the plan page, holding the accepted changes and amendments A1 to A4 and CMR-2030-05. Update Document Control, the Approval section, and the opening note to this decision | Marcus Oyelaran, ISSM | 2030-07-10 | None | Open |
+| K2 | Record each decision in tools/conmon/reviews.yaml with its date, and correct the 2030 review's count | Marcus Oyelaran, ISSM | 2030-07-10 | None | Closed on 2030-06-30, with [the record](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.7.3/c12-decision-recorded.md) |
+| K3 | Send, with the addendum as item 7, each version 2.0 metric's standing. Name each metric whose producing tool has filed no live result, with the date it will report, tied to POAM-2030-023 where it applies | Marcus Oyelaran, ISSM, with Jordan Ellery, PMO ISSE | 2030-07-31 | None | Open |
 
 **Tracking.** The monthly POA&M review checks every condition. An item whose slip would reach its condition's due date goes to the AO before the date, since a lapsed condition ends the authorization. The check fails any open condition past its due date on the demo clock. A request the AO has not decided carries no condition past its date.
 
@@ -83,23 +86,25 @@ The AO added a standing delegation of risk acceptance to this decision on 2028-0
 
 | Condition | Step | Owner | Due | Done |
 |---|---|---|---|---|
-| C2 | File how the 2029 closure was verified against a backup baseline that contradicted it | Security Team | 2030-06-14 | Open |
-| C2 | If 2030-07-31 cannot be met, send the AO the reason and a date | Security Team | 2030-06-14 | Open |
+| C2 | File how the 2029 closure was verified against a backup baseline that contradicted it | Security Team | 2030-06-14 | 2030-06-12, [the record](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.7.3/c2-closure-verification.md) |
+| C2 | If 2030-07-31 cannot be met, send the AO the reason and a date | Security Team | 2030-06-14 | 2030-06-12, [the record](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.7.3/c2-closure-verification.md) |
 | C2 | Copy each root's OpenTofu state to US Gov Arizona and file the record of a spoke rebuild there, POAM-2028-002 milestone 4 | Platform Team | 2030-07-31 | Open |
 | C4 | Establish the test traffic standing of each condition the open board conditions list shows as not shown, with each owning team | Security Team | 2030-03-15 | 2030-03-14, [the record](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.7.3/c4-test-traffic-data-call.md) |
 | C4 | Send the AO every board condition still open on 2030-03-31, with its component and test traffic standing, from the open board conditions list | Security Team | 2030-04-07 | 2030-04-07, [the record](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.7.3/c4-open-conditions-report.md) |
 | C4 | Report each open board condition's standing from the register in each monthly summary, June to August 2030 | Security Team | 2030-08-31 | Open |
 | C5 | File the monthly summary for each of February to May 2030 beside that month's POA&M review, on or before the month's last day | Security Team | 2030-05-31 | 2030-05-31, [the record](https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-1.8.2/summary-2030-05.md) |
+| C5 | From the July 2030 summary, state in each row of a condition whose work is under way where that work stands, answering the AO's comment CM-2030-06-03 | Security Team | 2030-07-31 | Open |
 | C5 | File the monthly summary for each of June to August 2030 on or before the month's last day, and any correction beside the summary it corrects | Security Team | 2030-08-31 | Open |
 | C8 | Ask the AO in writing to confirm that POAM-2028-004 may keep its 2030-06-15 completion, or pull the completion in to 2030-05-31 | Security Team | 2030-02-14 | 2030-02-12, [the record](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.7.3/c8-slip-reports.md) |
 | C8 | Ask the AO to choose between a funded date and a risk acceptance for both items | Security Team | 2030-06-14 | 2030-05-31, [the record](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.7.3/c8-slip-reports.md) |
-| C8 | Send the AO the named people and hours that fund each item to 2030-07-31, from Dana Whitfield, program manager | Program Office | 2030-06-14 | Open |
+| C8 | Send the AO the named people and hours that fund each item to 2030-07-31, from Dana Whitfield, program manager | Program Office | 2030-06-14 | 2030-06-12, [the record](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.7.3/c8-funding-record.md) |
+| C8 | Send the AO the contract threat modeler's name and the contract action funding 240 hours to 2030-07-31, or the people who will do the work with their hours, answering CM-2030-06-02 | Program Office | 2030-07-03 | Open |
 | C8 | Model and gate the ten products of POAM-2028-004, TM-002 to TM-004 and TM-012 to TM-018 | Security Team | 2030-07-31 | Open |
 | C8 | Fix the eleven findings of POAM-2028-005, or take each still open to the Risk Acceptance Process as its own entry | Platform Team | 2030-07-31 | Open |
-| C11 | Item 7: send the full Continuous Monitoring Plan for the AO's decision under C12 | Security Team | 2030-06-14 | Open |
-| C11 | Item 5: re-verify the restore tests of the source repository, the artifact registry, and the mission data lake under POAM-2030-028 | Security Team | 2030-06-28 | Open |
-| C11 | Item 4: correct the SCTM under POAM-2030-008 and POAM-2030-030, with every Implemented row resting on a filed record | Security Team | 2030-06-30 | Open |
-| C11 | Enter CCSD revision 1.2, which the AO approved on 2030-05-06, in the CCSD with a categorization reassessment, and rebase the SCTM on it | Program Office | 2030-06-30 | Open |
+| C11 | Item 7: send the full Continuous Monitoring Plan for the AO's decision under C12 | Security Team | 2030-06-14 | 2030-06-12, [the record](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.7.3/c12-conmon-plan-package.md) |
+| C11 | Item 5: re-verify the restore tests of the source repository, the artifact registry, and the mission data lake under POAM-2030-028 | Security Team | 2030-06-28 | 2030-06-24, [the record](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.7.3/c11-item-5-restore-reverification.md) |
+| C11 | Item 4: correct the SCTM under POAM-2030-008 and POAM-2030-030, with every Implemented row resting on a filed record | Security Team | 2030-06-30 | 2030-06-27, [the record](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.9.2/sctm-corrections-2030-06.md) |
+| C11 | Enter CCSD revision 1.2, which the AO approved on 2030-05-06, in the CCSD with a categorization reassessment, and rebase the SCTM on it | Program Office | 2030-06-30 | 2030-06-29, [the record](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.5.3/2030.md) |
 | C11 | Item 9: report the re-verification of every POA&M closure since 2028-01-01 under C14 | Security Team | 2030-07-15 | Open |
 | C11 | Item 1: receive the report of the hands-on penetration test of production under C16 | Security Team | 2030-07-17 | Open |
 | C11 | Item 2: receive RAR-2029-01 reissued on that test and on the live confirmations, showing AGG-1 below High | SCA | 2030-07-24 | Open |
@@ -109,16 +114,18 @@ The AO added a standing delegation of risk acceptance to this decision on 2028-0
 | C11 | Item 1: close each Critical or High finding of the hands-on test, or take it to the AO | Security Team | 2030-07-31 | Open |
 | C11 | Item 10: sign the reissued Package Accuracy Attestation after the last addendum artifact is packaged | Program Office | 2030-07-31 | Open |
 | C11 | Send the addendum to the AO through eMASS | Security Team | 2030-07-31 | Open |
-| C12 | State on the Continuous Monitoring Plan page that version 1.0 is the plan in force until the AO decides | Security Team | 2030-06-14 | Open |
-| C12 | Send the AO the full plan, versions 1.1 to 1.4 and the eight proposed changes, for decision | Security Team | 2030-06-14 | Open |
+| C13 | Send the AO the request to move the PT-2030-01 report to 2030-07-19, naming Tern Point's amended window as the cause | Security Team | 2030-07-17 | 2030-06-27, [the record](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-3.5.1/c13-request-pt-2030-01.md) |
 | C13 | If the addendum or the hands-on test report cannot reach the AO on its date, send a request naming the cause and the party responsible | Security Team | 2030-07-17 | Open |
-| C14 | Name the ISSO for each closure, from outside the team that did the work and the ISSO who first verified it | Security Team | 2030-06-14 | Open |
+| C14 | Name the ISSO for each closure, from outside the team that did the work and the ISSO who first verified it | Security Team | 2030-06-14 | 2030-06-12, [the record](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.7.3/c14-reverifier-assignments.md) |
 | C14 | Re-verify each closure since 2028-01-01 against its milestones and source records | Security Team | 2030-07-10 | Open |
 | C14 | Report each mismatch to the AO in writing | Security Team | 2030-07-15 | Open |
 | C15 | Report any slip of the 13 items to the AO in writing before the milestone's date | Security Team | 2030-08-31 | Open |
-| C16 | Send the AO the rules of engagement and window for PT-2030-01 | Security Team | 2030-06-14 | Open |
+| C16 | Send the AO the rules of engagement and window for PT-2030-01 | Security Team | 2030-06-14 | 2030-06-12, [the record](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.7.3/c16-rules-of-engagement-to-ao.md) |
+| C16 | Send the AO amendment 1 to ROE-2030-01, with the window of 2030-07-01 to 2030-07-11 that Tern Point set in signing | Security Team | 2030-06-28 | 2030-06-27, [the record](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-3.5.1/roe-2030-01-amendment-1.md) |
 | C16 | Send the AO the report of PT-2030-01 | Security Team | 2030-07-17 | Open |
-| C18 | Send Dana Whitfield and each team lead the term in writing, and file the notice | Security Team | 2030-06-07 | Open |
+| K1 | Write version 2.0 from version 1.4 with the twelve accepted changes, A1 to A4, and CMR-2030-05, and publish it with Document Control, Approval, and the opening note citing the decision | Security Team | 2030-07-10 | Open |
+| K3 | Read each version 2.0 metric against its producing tool's filed results, and list each with no live result and the date it will report | Security Team | 2030-07-24 | Open |
+| K3 | Send the metric standing with the addendum as item 7 | Security Team | 2030-07-31 | Open |
 
 **Amendment.** On 2028-12-11 the AO moved condition C2 to 2029-02-28, accepting the steering committee's recommendation GOV-2028-015. POAM-2028-002's failover exercise had slipped to 2029-02-09, after the original date. The AO will grant no further move, and each monthly report shows the item's milestones against the new date until the exercise is done.
 
@@ -135,3 +142,7 @@ The same decision found the package incomplete on four shortfalls, ten working d
 **The deferred ATO decision.** On 2030-05-31 the AO deferred the ATO on PKG-2030-01, since AGG-1 of RAR-2029-01 stays High in the flight safety and keys tier. The interim authorization to test runs meanwhile. The AO recorded a breach of C8, since both 2030-05-15 milestones were reported late and the report of 2030-03-26 was wrong. It chose a funded date of 2030-07-31 for both items rather than a risk acceptance, which supersedes the confirmation of 2030-06-15.
 
 The AO ruled that PT-ASR-2030-01 does not count toward CA-8, since no tester touched a live system. It reopened C2 from 2030-04-15, due 2030-07-31, and moved POAM-2028-002's fourth milestone to that date. It carried the 13 items completing after 2030-08-31 under C15, and set C14 to C18. The check holds each AO decision on a watched item to the date it allows, and fails a second breach while the authorization stands.
+
+**June 2030.** The ISSM told the program manager and each team lead of the second-breach term on 2030-06-05, and C18 closed on 2030-06-07. The program manager's funding record for C8 and the full Continuous Monitoring Plan for C12 went to the AO on 2030-06-12, and the rules of engagement for PT-2030-01 the same day. A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/authorization/check_page.py) in the Validate infrastructure workflow now holds this page's tables to the authorization record, under POAM-2030-025.
+
+**The Continuous Monitoring Plan.** The AO decided the full plan on 2030-06-26, the ninth working day after receipt, and the decision reached the ISSM on 2030-06-30. It approves version 2.0, built from version 1.4 with all twelve proposed changes, amendments A1 to A4, and the AO's own Recovery metric, CMR-2030-05. Version 1.0 stays in force through 2030-06-30, and version 2.0 governs from 2030-07-01. The AO found both of C12's steps met on time, recorded no breach, and closed C12 on the decision date. It set conditions K1 to K3, and the ISSM recorded each decision in the review register on 2030-06-30, closing K2. K1 publishes version 2.0 on the plan page by 2030-07-10, and K3 sends each metric's standing with the addendum. The June summary was filed before the decision arrived, so [a correction](https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-1.8.2/summary-2030-06-correction.md) sits beside it.

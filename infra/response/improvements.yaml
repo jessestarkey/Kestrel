@@ -97,6 +97,7 @@ items:
     # again from 2030-02-28 on 2030-02-26, at FX-2030-1. The draft step put the simulator's
     # station-only decision on the incident record in six minutes (Notional), but the step
     # is not yet in CP Section 5, so the item stays open until that page change lands.
+    # The 2030-H1 pattern review found the same cause behind IMP-005 and kept it here.
     due: 2030-07-31
     status: open
   - id: IMP-004

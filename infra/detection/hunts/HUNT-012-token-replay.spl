@@ -1,0 +1,10 @@
+``` HUNT-012, for HYP-013. DE-1.4.2, under CMP Section 11.
+    Lists every non-interactive sign-in from an address the same user never signed in from
+    interactively in the window, with the user's interactive devices and any risk detection
+    the user carried. The analyst traces each row to a KESTREL egress address or a known
+    device. Run over 30 days. ```
+index=azure Type=AADNonInteractiveUserSignInLogs ResultType=0 earliest=-30d
+| join type=left UserPrincipalName [search index=azure Type=SigninLogs ResultType=0 earliest=-30d | stats values(IPAddress) AS interactive_addresses values(DeviceDetail.deviceId) AS interactive_devices BY UserPrincipalName]
+| where isnull(mvfind(interactive_addresses, "^" . IPAddress . "$"))
+| join type=left UserPrincipalName [search index=azure Type=AADUserRiskEvents earliest=-37d | stats values(RiskEventType) AS risk BY UserPrincipalName]
+| stats count values(IPAddress) AS addresses values(AppDisplayName) AS apps values(interactive_devices) AS devices values(risk) AS risk BY UserPrincipalName

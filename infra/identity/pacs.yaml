@@ -127,3 +127,5 @@ reconciliations:
   # The one 2030-Q1 finding was an extra area: an ISSO's badge at the data center still held
   # the Tier 0 room after the escort duty for the SCA's on-site week ended.
   - { id: PR-2030-1, date: 2030-01-14, sites: [datacenter, alternate-site, os1, os2], findings: [{ dod_id: "1000000233", kind: extra-area, request: KSD-5104, closed: 2030-01-17 }] }
+  # The 2030-Q2 run found nothing. Escort duty now ends with a same-day removal request.
+  - { id: PR-2030-2, date: 2030-06-17, sites: [datacenter, alternate-site, os1, os2], findings: [] }

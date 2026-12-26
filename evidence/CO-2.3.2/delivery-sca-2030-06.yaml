@@ -1,0 +1,136 @@
+# SCA-2030-06. Notional: KESTREL is fictional, and so is the assessor organization.
+record: SCA-2030-06
+notional: true
+party: The Independent Assessment Branch (notional), the SCA
+lead_assessor: Colette Marchetti
+date: '2030-06-30'
+delivered_to:
+  - The government AO
+  - Marcus Oyelaran, ISSM
+
+closure_acceptances:
+  - item: POAM-2030-004
+    result: accepted
+    date: '2030-06-30'
+    reason: Both milestones rest on dated restore tests before the 2030-04-30 closure, in infra/backup/restore-tests/2030-Q1.yaml and 2030-Q2.yaml
+  - item: POAM-2030-011
+    result: not accepted
+    date: '2030-06-30'
+    reason: CCB-2027-199 is shown, but no filed record shows the weekly kube-bench runs from 2030-01-01 beyond the reconstructed March review
+    route: reopen under ASR-2030-01-F13 revision 1
+  - item: POAM-2030-008
+    findings: [SAR-2030-007, ASR-2030-01-F06]
+    result: accepted
+    date: '2030-06-30'
+    reason: Six records carry dated revision lines of 2030-06-10, and SCTM 0.103 links evidence for AC-17(4), AC-18(1), IA-8, and IA-8(1)
+    controls_now_satisfied: [AC-17(4), AC-18(1), IA-8, IA-8(1)]
+  - item: POAM-2030-030
+    findings: [ASR-2030-01-F10]
+    result: accepted
+    date: '2030-06-30'
+    reason: SCTM 0.103 has 352 Implemented rows and none says will or shall
+    sctm_version_read: '0.103'
+  - item: POAM-2030-026
+    part: milestone 1, first part of ASR-2030-01-F02
+    result: accepted
+    date: '2030-06-30'
+    reason: evidence/AP-3.5.1/2029-correction.md states the ISSM scoped PT-2029-01 and approved ROE-2029-01 on 2028-12-30, and the register points to it
+    still_open: milestone 2, AI red team scoping, due 2030-07-31
+
+finding_readings:
+  - finding: ASR-2030-01-F07
+    result: partly accepted
+    answered_for: [POAM-2030-004, split source references]
+    open_for: [POAM-2030-011]
+  - finding: ASR-2030-01-F13
+    result: partly accepted
+    action: revised, not withdrawn
+    withdrawn_part: The renewal of HW-001 is recorded under CCB-2027-199
+    kept_part: No filed record shows the weekly node benchmark running from 2030-01-01
+    revision: 1
+    controls: [CM-6]
+    severity: Low
+    owner: Platform Team
+    route: reopen POAM-2030-011
+    due: '2030-07-31'
+    contest_answer_due: '2030-06-14'
+    contest_answered: '2030-06-30'
+
+new_findings:
+  - id: ASR-2030-02-F01
+    title: The two re-verification records for POAM-2030-028 disagree
+    controls: [CA-5]
+    severity: Low
+    owner: Security Team (ISSM)
+    route: correct POAM-2030-028 and its two records
+    due: '2030-07-15'
+    records:
+      - evidence/GV-5.7.3/c11-item-5-restore-reverification.md
+      - evidence/CO-2.2.3/poam-2030-028-verification.md
+    points:
+      - The records disagree on who re-verified POAM-2030-004 and on the dates of 2030-06-24 and 2030-06-26
+      - Kendra Voss confirmed the closure of POAM-2030-028 after first verifying POAM-2030-011
+      - The item's weakness omits the unsupported closures part of ASR-2030-01-F07
+
+determinations_2030_q2_meet: POAM-2030-010 milestone 3
+determinations_2030_q2:
+  - cycle: quarterly-keys-2030-Q2
+    assessor: Imogen Thrale
+    due: '2030-06-30'
+    requested_by: '2030-06-28'
+    determined: '2030-06-30'
+    late: false
+    method: examine
+    satisfied: [SC-8, SC-8(1), SC-12, SC-12(1), SC-13, SC-17]
+    other_than_satisfied:
+      - { control: SC-23, poam: [POAM-2029-002, POAM-2030-027] }
+    new_findings: []
+  - cycle: quarterly-privileged-2030-Q2
+    assessor: Anselm Varga
+    due: '2030-06-30'
+    requested_by: '2030-06-28'
+    determined: '2030-06-30'
+    late: false
+    method: examine
+    satisfied: [AC-6(1), AC-6(2), AC-6(5), AC-6(9), AC-6(10), IA-2(1)]
+    other_than_satisfied: []
+    new_findings: []
+
+forward_schedule:
+  - cycle: quarterly-keys-2030-Q3
+    result: accepted
+    assessor: Imogen Thrale
+    opens: '2030-07-01'
+    due: '2030-09-30'
+  - cycle: quarterly-privileged-2030-Q3
+    result: accepted
+    assessor: Anselm Varga
+    opens: '2030-07-01'
+    due: '2030-09-30'
+  - cycle: year-2-2030
+    result: accepted
+    assessor: Rafaela Duquesne (notional)
+    assessor_role: Configuration and supply chain assessor
+    families: [CM, SI, RA, SA, SR, MA, MP]
+    opens: '2030-07-01'
+    due: '2031-06-30'
+    governed_by: SAP-2029-01-R1
+    plan_reapproval_due: '2030-12-23'
+
+cycles_due_2030_06_30:
+  - { cycle: quarterly-keys-2030-Q2, assessor: Imogen Thrale, delivery: '2030-06-30', status: delivered }
+  - { cycle: quarterly-privileged-2030-Q2, assessor: Anselm Varga, delivery: '2030-06-30', status: delivered }
+  - { cycle: year-1-2029, assessor: Anselm Varga, delivery_committed: '2030-07-24', days_late: 24, reported_to_ao: '2030-06-30' }
+  - { cycle: year-1-sc-2029, assessor: Imogen Thrale, delivery_committed: '2030-07-24', days_late: 24, reported_to_ao: '2030-06-30' }
+  - { cycle: quarterly-change-2030-Q2, assessor: isso, delivery: "not set by the SCA" }
+slip_report_if_not_delivered_by: '2030-07-30'
+
+sca_own_misses:
+  - The F13 contest answer was due 2030-06-14 and came on 2030-06-30
+  - The 2030-Q1 confirmation promised by 2030-04-30 was not filed, and the 2030-Q1 determinations stand without reissue
+  - No notice was sent by 2030-06-20, and the Q2 determinations came two days after the requested 2030-06-28
+
+observations:
+  - { id: O-1, text: "No record shows the completeness check failing a control missing past one cycle, as ASR-2030-01-F06 recommended" }
+  - { id: O-2, text: The POAM-2030-030 closure of 2030-06-27 inspected a matrix issued as SCTM 0.103 on 2030-06-29 }
+  - { id: O-3, text: No 2030 record shows the CNSA 2.0 signing key wave under way }

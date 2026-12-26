@@ -1,0 +1,70 @@
+# The government AO's decision on the full Continuous Monitoring Plan under C12. Notional. KESTREL is fictional.
+decision:
+  matter: Condition C12 of IATT-2028-EXT2, and item 7 of the addendum under C11
+  decided_by: The government AO
+  prepared_by: Renata Okafor, the AO's action officer (notional)
+  received: 2030-06-12
+  date: 2030-06-26
+  working_days_after_receipt: 9
+  result: Approved with changes and conditions
+  version_approved: '2.0'
+  built_from: '1.4'
+  effective: 2030-07-01
+  plan_in_force_until_effective: '1.0'
+  record: decision-c12-conmon-plan.md
+
+c12:
+  due: 2030-06-14
+  program_steps_met: 2030-06-12
+  late: false
+  breach: false
+  closed: 2030-06-26
+  note: The due date governed the program's sending. The decision was the AO's to give within 15 working days of receipt
+
+versions:
+  - { part: '1.1', decision: accepted }
+  - { part: '1.2', decision: accepted, note: Approval covers the procedure and does not find that the store holds live results }
+  - { part: '1.3', decision: accepted }
+  - { part: '1.4', decision: accepted_with_amendment, amendment: A1 }
+  - { part: 2030 Section 3 paragraph, decision: accepted_as_restated, by: CMR-2030-03 }
+
+accepted_changes: [CMR-2028-01, CMR-2028-02, CMR-2028-03, CMR-2028-04, CMR-2028-05, CMR-2029-01, CMR-2030-02, CMR-2030-03, CMR-2030-04]
+accepted_with_amendment:
+  - { id: CMR-2028-06, amendment: A2 }
+  - { id: CMR-2029-02, amendment: A3 }
+  - { id: CMR-2030-01, amendment: A4 }
+declined_changes: []
+declined_parts:
+  - { id: CMR-2029-02, part: Record the cycle start date once the AO decides IATT-2028-EXT, reason: That decision is superseded }
+added_by_ao:
+  - id: CMR-2030-05
+    section: 1. Monitoring Strategy and Metrics
+    focus_area: Recovery
+    metric: Tier 1 systems in the backup coverage baseline with no matching job, or with no restore test inside its window
+    threshold: Any
+    owner: Platform Team
+    from: 2030-07-01
+    basis: evidence/GV-5.7.3/c2-closure-verification.md
+
+amendments:
+  A1: Section 4 states the ISSOs tag evidence by hand until AIUC-006 enters use with a Certification to Field record, and the assistant procedure applies only from that day
+  A2: Document Control records SADD 1.0, SIP 1.4, and SCTM 0.103 on CCSD 1.2, rechecks the tiers against SCTM 0.103, and confirms rows 6, 8, 10, and 13 against CCSD 1.2
+  A3: Section 2 records 2029-07-01 as the first cycle's start, as the assessment calendar holds it, with no restart on a later ATO decision
+  A4: The first six-monthly trend analysis is due 2030-12-31, six months from the effective date
+
+not_found:
+  - The AO does not accept the 2030 review's statement that every metric reports, since CRI-2030-014-F02 found the ACAS, patch, and compliance status store results marked Notional
+
+conditions:
+  - { id: K1, condition: "Publish version 2.0 on the plan page with the accepted changes, amendments A1 to A4, and CMR-2030-05, and update Document Control, Approval, and the opening note", owner: Security Team, named: "Marcus Oyelaran, ISSM", due: 2030-07-10 }
+  - { id: K2, condition: "Record each decision in tools/conmon/reviews.yaml with its date, and correct the 2030 review's result, which says two changes follow when four are listed", owner: Security Team, named: "Marcus Oyelaran, ISSM", due: 2030-07-10 }
+  - { id: K3, condition: "Send with the addendum, as item 7, each version 2.0 metric's standing, naming each metric with no live result filed and the date it will report, tied to POAM-2030-023 where it applies", owner: Security Team, named: "Marcus Oyelaran, ISSM, with Jordan Ellery, PMO ISSE", due: 2030-07-31 }
+
+inaccurate_report: false
+inaccurate_report_note: The 2030 review's miscount is clerical. The package counts the twelve changes correctly and no decision rests on the miscount
+
+next:
+  first_trend_analysis_due: 2030-12-31
+  next_yearly_review_due: 2031-06-10
+  first_summary_under_2_0: 2030-07
+  later_changes_decided_within_working_days: 15

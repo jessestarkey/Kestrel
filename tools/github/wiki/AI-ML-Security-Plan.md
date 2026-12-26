@@ -15,8 +15,8 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AISP Version | 1.13 |
-| Date | 2029-06-22 |
+| AISP Version | 1.13.1 |
+| Date | 2029-12-11 |
 | Prepared By | ML Team lead, with the mission teams for their use cases and the PMO ISSE for Section 3 |
 | Reviewed By | Marcus Oyelaran, ISSM, and the AI/ML Governance Review Board |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -45,6 +45,7 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | 1.11 | 2029-04-05 | ML Team lead, with the PMO ISSE | Added input validation, extraction, retrieval, and agent tool controls to Section 2, red teaming and jailbreak testing to Section 3, feedback to Section 6, and kill switches, canaries, and artifact encryption to Section 7 |
 | 1.12 | 2029-05-22 | ML Team lead, with the PMO ISSE | Added inference privacy to Section 1, injection testing to Section 3, and retraining integrity to Section 6. Added certification, output checks, marking, drift, and abuse monitoring to Section 7, and rewrote disposal in Section 8 |
 | 1.13 | 2029-06-22 | ML Team lead, with the PMO ISSE | Added the release risk score, the referral limit, and retest triggers to Section 3, and data poisoning sweeps and training reproduction to Section 6. Added model optimization review, watermarking, and embedding inversion testing to Section 7, agent memory scopes to Section 9, and corrected the pruning toolkit in the appendix |
+| 1.13.1 | 2029-12-11 | ML Team lead, with the PMO ISSE | The annual review AISP-R-2029-2, with no change needed. Row added on 2030-06-11 under CCB-2027-204 |
 
 ---
 

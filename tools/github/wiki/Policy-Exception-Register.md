@@ -54,6 +54,7 @@ The ISSM reports the exception population to the steering committee every 3 mont
 | 2029-Q3 | 2029-09-25 | Steering committee | 1 | 2 | None |
 | 2029-Q4 | 2029-12-20 | Steering committee | 0 | 2 | None |
 | 2030-Q1 | 2030-03-18 | Steering committee | 1 | 2 | None |
+| 2030-Q2 | 2030-06-16 | Steering committee | 1 | 2 | None |
 
 ---
 

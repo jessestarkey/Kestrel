@@ -44,6 +44,7 @@ CASES = {
     'an Implemented row that links no evidence': PAGE.replace(row(IMPL), re.sub(r' Evidence: \[.*?\.( \||$)', r'\1', row(IMPL))),
     'an Implemented row that links a missing record': PAGE.replace(row(IMPL), re.sub(r'/evidence/([A-Z]{2}-[\d.]+)/README', r'/evidence/\1.9/README', row(IMPL), count=1)),
     'a held control that does not name its owner': PAGE.replace(row('AC-18(1)'), row('AC-18(1)').replace('(`NE-2.8`) as the outcome that holds it', '(NE-2.8)')),
+    'an Implemented row written in future tense': PAGE.replace(row(IMPL), row(IMPL).replace(' | Implemented | ', ' | Implemented | KESTREL will do this. ', 1)),
     'a gap register that drops a named owner': PAGE.replace('| SA-5 | AI-5.8, AI-6.2 (Partial) | DI-6.1 |', '| SA-5 | AI-5.8, AI-6.2 (Partial) | None |'),
 }
 

@@ -30,6 +30,9 @@ CASES = {
     'a history that ends in another version': lambda d: d['history'][-1].update(version='0.9'),
     'taking effect after the clock': lambda d: d.update(effective='2099-01-01'),
     'taking effect before approval': lambda d: d.update(approved='2028-01-02', effective='2028-01-01'),
+    'a review row dated before the approval': lambda d: d['history'][-1].update(date='2028-01-01'),
+    'a review row after the clock': lambda d: d['history'][-1].update(date='2099-01-01'),
+    'a reviewed date that is not the last review row': lambda d: d.update(reviewed='2099-01-01'),
 }
 
 failed = []

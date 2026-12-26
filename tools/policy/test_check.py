@@ -41,11 +41,16 @@ CASES = {
     'a retired document still in the working space': ('retired: []\n', 'retired:\n  - { id: cp-old, page: Contingency-Plan, tier: standard, last_version: "0.9", retired: 2028-01-02, superseded_by: cp, approved_by: "The Configuration Control Board, or the AO where the AO reserves approval" }\n'),
     'a retired document with no successor or reason': ('retired: []\n', 'retired:\n  - { id: old-runbook, tier: procedure, last_version: "1.0", retired: 2028-01-02, approved_by: The ISSM }\n'),
     'a retirement the wrong authority approved': ('retired: []\n', 'retired:\n  - { id: old-runbook, tier: procedure, last_version: "1.0", retired: 2028-01-02, reason: Folded into the IRP, approved_by: The program manager }\n'),
+    'a listed procedure past its review date': ("version: '1.2', review_due: 2030-07-31 }", "version: '1.2', review_due: 2029-07-31 }"),
+    'a listed procedure with no approver': ('title: Break-Glass Account Retrieval, owner: Platform Team (Tier 0 administrators), approver: The ISSM,', 'title: Break-Glass Account Retrieval, owner: Platform Team (Tier 0 administrators),'),
+    'a listed procedure whose page does not exist': ('page: Key-Escrow-and-Recovery,', 'page: Key-Escrow-and-Recovery-v2,'),
+    'a listed procedure reviewed after the clock': ('reviewed: 2030-06-26, review_due: 2031-06-26 }\n      - { page: Key-Escrow', 'reviewed: 2099-06-26, review_due: 2031-06-26 }\n      - { page: Key-Escrow'),
+    'a listed procedure in two lists': ('page: Certificate-Revocation,', 'page: Break-Glass-Account-Retrieval,'),
     'the AO-approved rules registered as board-approved': ('    owner: ISSM\n    approved_by_ao: true\n    locations: all\n    populations: all\n', '    owner: ISSM\n    locations: all\n    populations: all\n'),
 }
 SCTM_CASES = {
     'a retailoring that adds a family': ('### SR: Supply Chain Risk Management', '### ZZ: New Family\n\n### SR: Supply Chain Risk Management'),
-    'an SCTM row that stops naming the plan': ('The Supply Chain Risk Management Plan will hold the procedures.', 'Program office procedures will carry it out.'),
+    'an SCTM row that stops naming the plan': ('The Supply Chain Risk Management Plan holds the procedures.', 'Program office procedures carry it out.'),
 }
 
 failed = []

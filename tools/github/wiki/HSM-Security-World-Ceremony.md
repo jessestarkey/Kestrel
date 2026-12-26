@@ -7,7 +7,14 @@
 | Executes | DA-3.4: HSM and Hardware Root-of-Trust Management, under the [Key Management Plan](Key-Management-Plan) |
 | Owner | Platform Team (Tier 0 administrators) |
 | Reviewed by | ISSM |
-| Version | 1.0, approved by the ISSM on 2027-05-05 |
+| Version | 1.0.1, reviewed with no change on 2030-06-26, from 1.0 approved by the ISSM on 2027-05-05 |
+
+### Version History
+
+| Version | Date | Author | Description of Changes |
+|---|---|---|---|
+| 1.0 | 2027-05-05 | Platform Team (Tier 0 administrators) | First issue, approved by the ISSM |
+| 1.0.1 | 2030-06-26 | Platform Team (Tier 0 administrators), with the ISSM | The first review, read against security-world.yaml and the ceremonies held under it, with no step needing change. Approved by the ISSM |
 
 ## Purpose
 

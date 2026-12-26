@@ -13,8 +13,8 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.10 |
-| Date | 2029-06-22 |
+| Charter Version | 0.10.1 |
+| Date | 2030-06-17 |
 | Prepared By | PMO ISSE, with the ISSM, the program manager, and the chief engineer |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
@@ -35,6 +35,7 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 | 0.8 | 2028-12-31 | PMO ISSE | Added the privacy officer appointment to Section 2, the zero trust assessment and roadmap to Section 6, and steering committee meeting SC-2028-05 with decisions GOV-2028-017 and GOV-2028-018 to Section 3 |
 | 0.9 | 2029-02-17 | PMO ISSE | Added the policy as code index to Section 1 and exception trend reporting to Section 5 |
 | 0.10 | 2029-06-22 | PMO ISSE | Added the policy-to-control gap analysis to Section 1 |
+| 0.10.1 | 2030-06-17 | PMO ISSE | The annual review, held with the program manager and the ISSM, with no change needed to any section |
 
 ---
 
@@ -81,7 +82,7 @@ This charter is the single reference for KESTREL's governance leadership. It bin
 | [AI/ML Governance Charter, including the responsible AI policy](AI-ML-Governance-Charter) | Standard | No 800-53 family. It sets the AI/ML Governance Review Board's criteria. |
 | [Media Protection Procedures](Media-Protection-Procedures) | Standard | MP |
 | [Security Awareness and Training Procedures](Security-Awareness-and-Training-Procedures) | Procedure | AT |
-| The Security Team's logging procedures | Procedure | AU |
+| [Audit and Accountability Procedures, CMP Section 15](Configuration-Management-Plan) | Procedure | AU |
 | [KESTREL Rules of Behavior](Rules-of-Behavior) | Standard | PL (supporting) |
 <!-- policy-map:end -->
 
@@ -354,16 +355,16 @@ The assessment of 2029-12-31 rated 45 capabilities across the seven pillars. 45 
 | GOV-2029-021 | Decision | The zero trust roadmap, all of whose entries finish after the department's target date | Governance Program Charter Section 6 and tools/governance/zero-trust.yaml | Jordan Ellery, PMO ISSE | 2029-01-29 | Closed at SC-2029-01 |
 | GOV-2029-022 | Decision | Whether the Phase 4 refit adds a commercial low earth orbit satellite terminal for beyond line of sight command and control | RISK-2029-105 | Ruth Castellanos, chief engineer | 2029-02-16 | Closed at SC-2029-02 |
 | GOV-2029-023 | Decision | The seven platform threat models missed 2029-03-15, their fifth slip, and POAM-2028-004's completion moved to 2029-06-30 | RISK-2028-003 | Dana Whitfield, program manager | 2029-03-27 | Closed at SC-2029-04 |
-| GOV-2029-024 | Action | The imagery sanitizing use case's two board conditions, the person-detection recall and the foreign disclosure officer's sample, could not be met by their 2029-03-31 date | AIRB-2027-005 | Ingrid Solberg, ML Team lead, with the foreign disclosure officer | 2030-06-30 | Open |
-| GOV-2029-025 | Action | The onboard detection use case's two fielding conditions, the OT-adjacent risk assessment and the signed boundary diagram, could not be met by their 2029-03-31 date | AIRB-2027-006 | Ingrid Solberg, ML Team lead, with the fleet ISSO | 2030-06-30 | Open |
-| GOV-2029-026 | Action | The mission-planning agent's three fielding conditions could not be met by their 2029-03-31 date | AIRB-2027-007 | Ingrid Solberg, ML Team lead, with Mission Team 2's mission lead and the fleet ISSO | 2030-06-30 | Open |
+| GOV-2029-024 | Action | The imagery sanitizing use case's two board conditions, the person-detection recall and the foreign disclosure officer's sample, could not be met by their 2029-03-31 date | AIRB-2027-005 | Ingrid Solberg, ML Team lead, with the foreign disclosure officer | 2030-10-31 | Open |
+| GOV-2029-025 | Action | The onboard detection use case's two fielding conditions, the OT-adjacent risk assessment and the signed boundary diagram, could not be met by their 2029-03-31 date | AIRB-2027-006 | Ingrid Solberg, ML Team lead, with the fleet ISSO | 2030-10-31 | Open |
+| GOV-2029-026 | Action | The mission-planning agent's three fielding conditions could not be met by their 2029-03-31 date | AIRB-2027-007 | Ingrid Solberg, ML Team lead, with Mission Team 2's mission lead and the fleet ISSO | 2030-10-31 | Open |
 | GOV-2029-027 | Decision | The 2029-03 decision log review found 116 board conditions due by 2029-03-31 still open, most of them Platform Team live confirmations | The 2029-03 decision log review | Dana Whitfield, program manager | 2029-03-27 | Closed at SC-2029-04 |
 | GOV-2029-028 | Decision | Eleven of POAM-2028-005's eighteen Confluence findings missed 2029-04-13, and its completion moved to 2029-06-30 | RISK-2028-004 | Dana Whitfield, program manager | 2029-04-26 | Closed at SC-2029-05 |
 | GOV-2029-029 | Decision | The 135 board conditions due by 2029-06-30 are still open, and the package they were to join as open items was not submitted on 2029-06-16 | The chief engineer | Dana Whitfield, program manager | 2029-06-26 | Closed at SC-2029-07 |
 | GOV-2029-030 | Decision | Bastille has still sent no SBOM for its sensor software, so SCRM-25 passed its 2029-09-30 date | SCRM-25 | Dana Whitfield, program manager | 2029-10-30 | Closed at SC-2029-11 |
 | GOV-2030-031 | Decision | Contrast has still sent no SBOM for the TeamServer, its agents, or the agent operator, so SCRM-26 passed its 2030-03-31 date | SCRM-26 | Dana Whitfield, program manager | 2030-04-28 | Closed at SC-2030-04 |
 
-Meetings held: SC-2028-01 (2028-10-06), SC-2028-02 (2028-10-30), SC-2028-03 (2028-11-14), SC-2028-04 (2028-11-29), SC-2028-05 (2028-12-14), SC-2029-01 (2029-01-29), SC-2029-02 (2029-02-16), SC-2029-03 (2029-02-26), SC-2029-04 (2029-03-27), SC-2029-05 (2029-04-26), SC-2029-06 (2029-05-29), SC-2029-07 (2029-06-26), SC-2029-08 (2029-07-30), SC-2029-09 (2029-08-28), SC-2029-10 (2029-09-25), SC-2029-11 (2029-10-30), SC-2029-12 (2029-11-27), SC-2029-13 (2029-12-27), SC-2030-01 (2030-01-28), SC-2030-02 (2030-02-25), SC-2030-03 (2030-03-26), SC-2030-04 (2030-04-28), SC-2030-05 (2030-05-27).
+Meetings held: SC-2028-01 (2028-10-06), SC-2028-02 (2028-10-30), SC-2028-03 (2028-11-14), SC-2028-04 (2028-11-29), SC-2028-05 (2028-12-14), SC-2029-01 (2029-01-29), SC-2029-02 (2029-02-16), SC-2029-03 (2029-02-26), SC-2029-04 (2029-03-27), SC-2029-05 (2029-04-26), SC-2029-06 (2029-05-29), SC-2029-07 (2029-06-26), SC-2029-08 (2029-07-30), SC-2029-09 (2029-08-28), SC-2029-10 (2029-09-25), SC-2029-11 (2029-10-30), SC-2029-12 (2029-11-27), SC-2029-13 (2029-12-27), SC-2030-01 (2030-01-28), SC-2030-02 (2030-02-25), SC-2030-03 (2030-03-26), SC-2030-04 (2030-04-28), SC-2030-05 (2030-05-27), SC-2030-06 (2030-06-25).
 <!-- steering-items:end -->
 
 **Security Program Metrics/Posture Dashboard** *(GV-1.4.4)*: The [leadership posture dashboard](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/dashboards/leadership-posture.yaml) in Splunk. It reads the risk register, the POA&M, the compliance status store, the AI/ML Governance Posture Report's measures, the detection queue, and this log, and recomputes none of them.

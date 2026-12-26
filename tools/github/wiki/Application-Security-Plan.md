@@ -15,8 +15,8 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 1.27 |
-| Date | 2030-05-12 |
+| ASP Version | 1.27.1 |
+| Date | 2030-06-11 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -58,6 +58,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 1.25.1 | 2029-07-12 | PMO ISSE | The second annual review. Revised Section 7's schedule sentence and the Periodic Review and Revision section, with no new requirement |
 | 1.26 | 2029-09-24 | PMO ISSE, with the Platform Team | Added application performance telemetry to Section 3 |
 | 1.27 | 2030-05-12 | PMO ISSE, with the Platform Team | Added the waiver review rule, which holds each waiver's next review 30 days before it expires, answering SAR-2030-010, under CCB-2027-202 |
+| 1.27.1 | 2030-06-11 | PMO ISSE | Correction under CCB-2027-204. The board approved version 1.25.1 of 2029-07-12 after the fact, with no change to the text |
 
 ---
 

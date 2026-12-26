@@ -27,32 +27,46 @@ reviews:
         section: 1. Monitoring Strategy and Metrics
         finding: The restore test metric names IT Operations as its owner, but the Contingency Plan's Section 5 has the Platform Team run every restore test.
         proposal: Make the Platform Team the owner of the restore test metric
-        decision: proposed
+        decision: approved
+        ao_decision: evidence/GV-5.7.3/decision-c12-conmon-plan.md
+        decided: 2030-06-26
       - id: CMR-2028-02
         section: 1. Monitoring Strategy and Metrics
         finding: The backup job metric names IT Operations as its owner, but Phase 1 routes each failed job to its own system's owner and escalates to the Platform Team lead.
         proposal: Name each backup job's owning team, with the Platform Team lead as the escalation owner
-        decision: proposed
+        decision: approved
+        ao_decision: evidence/GV-5.7.3/decision-c12-conmon-plan.md
+        decided: 2030-06-26
       - id: CMR-2028-03
         section: 1. Monitoring Strategy and Metrics
         finding: Phase 2 adds recorded validation of the recovery objectives, and no metric shows a restore result that missed its objective and has no decision.
         proposal: Add a Recovery metric for restore results outside their objective with no disposition after 30 days, owned by the program manager, from Phase 2
-        decision: proposed
+        decision: approved
+        ao_decision: evidence/GV-5.7.3/decision-c12-conmon-plan.md
+        decided: 2030-06-26
       - id: CMR-2028-04
         section: 1. Monitoring Strategy and Metrics
         finding: Phase 2 adds the IT/OT DMZ and the ground segment conduit model, and no metric covers a session outside the conduits.
         proposal: Add a Network and Environment metric for sessions outside the conduit model, owned by the Security Team, from Phase 2 at the DMZ and Phase 3 at the sites
-        decision: proposed
+        decision: approved
+        ao_decision: evidence/GV-5.7.3/decision-c12-conmon-plan.md
+        decided: 2030-06-26
       - id: CMR-2028-05
         section: 1. Monitoring Strategy and Metrics
         finding: Phase 2 adds daily proposals to remove unused access, and no metric shows proposals that pass their 14 days without removal.
         proposal: Add an Identity metric for unused grants still in place 14 days after their proposal, owned by IT Operations, from Phase 2
-        decision: proposed
+        decision: approved
+        ao_decision: evidence/GV-5.7.3/decision-c12-conmon-plan.md
+        decided: 2030-06-26
       - id: CMR-2028-06
         section: 2. Monitoring and Assessment Frequencies
         finding: The Source SCTM, SIP, and SADD versions in Document Control are those of 2027-11-27, and each has since been revised.
         proposal: Recheck the assessment tiers and the metrics against the current SCTM, SIP, and SADD, and record those versions with the full plan
-        decision: proposed
+        decision: approved
+        ao_decision: evidence/GV-5.7.3/decision-c12-conmon-plan.md
+        decided: 2030-06-26
+        amendment: A2
+        amended_to: Document Control records SADD 1.0, SIP 1.4, and SCTM 0.103 on CCSD 1.2, rechecks the tiers against SCTM 0.103, and confirms rows 6, 8, 10, and 13 against CCSD 1.2
   - date: 2029-06-27
     by: Marcus Oyelaran, ISSM
     with: Jordan Ellery, PMO ISSE
@@ -64,17 +78,84 @@ reviews:
         section: 1. Monitoring Strategy and Metrics
         finding: Phase 3 adds AI serving, and no metric shows a model in production whose drift check has not run in its window.
         proposal: Add an AI metric for production models with no drift check inside their window, owned by the ML Team, from Phase 3
-        decision: proposed
-      # The AO decided IATT-2028-EXT on 2030-01-08, with the ATO decision now expected by
-      # 2030-05-31 and IATT-2028-EXT2 asking for 2030-08-31. The plan's Section 2 and the
-      # assessment calendar keep 2029-06-30 until the AO approves this change, which went to
-      # the AO with the Continuous Monitoring Plan in package PKG-2030-01 on 2030-04-15.
+        decision: approved
+        ao_decision: evidence/GV-5.7.3/decision-c12-conmon-plan.md
+        decided: 2030-06-26
+      # The AO approved this change on 2030-06-26 with amendment A3. Version 2.0 records the
+      # first cycle's start as 2029-07-01, as the assessment calendar holds it, and declines
+      # the part that waited on a decision on IATT-2028-EXT, which is superseded.
       - id: CMR-2029-02
         section: 2. Monitoring and Assessment Frequencies
         finding: The quarterly assessment cycles assume the ATO decision of 2029-06-30, which did not come, so their start dates rest on a decision not yet made.
         proposal: Restate the cycles' start against the authorization in force, and record the date once the AO decides IATT-2028-EXT
-        decision: proposed
+        decision: approved
+        ao_decision: evidence/GV-5.7.3/decision-c12-conmon-plan.md
+        decided: 2030-06-26
+        amendment: A3
+        amended_to: Section 2 records 2029-07-01 as the first cycle start, as the assessment calendar holds it, with no restart on a later ATO decision
+        declined_part: Recording the date once the AO decides IATT-2028-EXT, since that decision is superseded
+  # The 2030 review, read before the full plan went to the AO under condition C12 of the
+  # decision on IATT-2028-EXT2 (evidence/GV-5.7.3/c12-conmon-plan-package.md).
+  # Condition K2 of the AO's decision of 2030-06-26 corrected the result's count of the
+  # changes below from two to four on 2030-06-30. The same decision, Section 5, approves the
+  # plan's design but does not accept the result's statement that each metric reports,
+  # since CRI-2030-014-F02 found the scan, patch, and status store results Notional. K3
+  # sends each metric's standing with the addendum.
+  - date: 2030-06-10
+    by: Marcus Oyelaran, ISSM
+    with: Jordan Ellery, PMO ISSE
+    plan_version: '1.4'
+    metrics_read: 36
+    result: Every metric marked Phase 1 to Phase 3 has a producing outcome built with evidence filed, and each one reports. Version 1.0 stays the plan in force, as the plan page now states. The full plan goes to the AO with the eight earlier changes still proposed and the four below, which correct the plan's own account of its approval and reviews.
+    changes:
+      - id: CMR-2030-01
+        section: 5. Trend Analysis and Cadence Adjustment
+        finding: The plan says in three places that the AO approves the full plan in Phase 2, in its opening note, in Section 5, and in its Approval section. Phase 2 closed on 2028-12-31 without that approval, which condition C12 now asks the AO to give.
+        proposal: State that the full plan takes effect on the AO's decision under C12, and date the first trend analysis six months from that decision
+        decision: approved
+        ao_decision: evidence/GV-5.7.3/decision-c12-conmon-plan.md
+        decided: 2030-06-26
+        amendment: A4
+        amended_to: The first six-monthly trend analysis is due 2030-12-31, six months from the effective date of 2030-07-01
+      - id: CMR-2030-02
+        section: 5. Trend Analysis and Cadence Adjustment
+        finding: The yearly review paragraph describes only the first review of 2028-07-17. The reviews of 2029-06-27 and 2030-06-10 are recorded in reviews.yaml but not on the page.
+        proposal: Point the paragraph to reviews.yaml for each review's result, and state the latest review's date
+        decision: approved
+        ao_decision: evidence/GV-5.7.3/decision-c12-conmon-plan.md
+        decided: 2030-06-26
+      - id: CMR-2030-03
+        section: 3. Security Status Reporting
+        finding: Condition C5 now files a correction to a sent monthly summary as its own dated record and keeps the summary as sent, but the Section 3 paragraph on filing the summary predates that term.
+        proposal: Restate the filing paragraph in Section 3 to keep each summary as sent and file each correction beside it with its own date, as C5 of IATT-2028-EXT2 reads
+        decision: approved
+        ao_decision: evidence/GV-5.7.3/decision-c12-conmon-plan.md
+        decided: 2030-06-26
+      - id: CMR-2030-04
+        section: 3. Security Status Reporting
+        finding: Condition C4 now has each monthly summary report the standing from the open board conditions register, and Section 3 names which components carry test traffic but not that register.
+        proposal: Add the open board conditions register's standing to the contents of each monthly summary in Section 3, as C4 of IATT-2028-EXT2 reads
+        decision: approved
+        ao_decision: evidence/GV-5.7.3/decision-c12-conmon-plan.md
+        decided: 2030-06-26
+      # Added by the AO in the decision of 2030-06-26, not proposed by the 2030 review. The
+      # review stands as the ISSM wrote it, and this entry records the AO's own change.
+      - id: CMR-2030-05
+        section: 1. Monitoring Strategy and Metrics
+        added_by: The government AO
+        finding: The source repository and artifact registry had no backup job for a year, and the Phase 1 metric for missed or failed backup jobs could not see it, since a job that does not exist never fails. Neither the 2029 nor the 2030 review proposed a metric for it.
+        proposal: Add a Recovery metric, owned by the Platform Team from 2030-07-01, counting each Tier 1 system in the backup coverage baseline with no matching job or no restore test inside its window, with a threshold of any
+        basis: evidence/GV-5.7.3/c2-closure-verification.md
+        decision: approved
+        ao_decision: evidence/GV-5.7.3/decision-c12-conmon-plan.md
+        decided: 2030-06-26
 
-# Six-monthly analyses of the monitoring results as a whole. The first falls six months
-# after the full plan's approval, which the AO has not yet given.
+# The AO approved the full plan as version 2.0 on 2030-06-26, effective 2030-07-01. Under
+# amendment A4 the first six-monthly analysis is due 2030-12-31, six months from the
+# effective date rather than the decision date.
+full_plan_approved: 2030-06-26
+full_plan_effective: 2030-07-01
+first_analysis_due: 2030-12-31
+
+# Six-monthly analyses of the monitoring results as a whole.
 analyses: []

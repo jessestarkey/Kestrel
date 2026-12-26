@@ -11,8 +11,8 @@ This document is KESTREL's RMF Step 2 (Select), built from the SABER's CCSD temp
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CCSD Version | 1.1, approved by the AO on 2027-10-16 |
-| Date | 2026-11-11 |
+| CCSD Version | 1.2, approved by the AO on 2030-05-06 |
+| Date | 2030-03-27 |
 | Prepared By | KESTREL PMO ISSE |
 | Reviewed By | Security Control Assessor (SCA) |
 | Approved By | KESTREL Authorizing Official (AO) |
@@ -32,6 +32,8 @@ This document is KESTREL's RMF Step 2 (Select), built from the SABER's CCSD temp
 | 1.1.2 | 2027-09-30 | KESTREL PMO ISSE | Recorded the AO's re-dating of tailoring action 3 to 2028-12-31, under the schedule re-baseline |
 | 1.1.3 | 2027-10-16 | KESTREL PMO ISSE | Recorded the SCA's review of version 1.1 and the AO's approval of it, about eleven months after submission |
 | 1.1.4 | 2028-12-22 | KESTREL PMO ISSE | Recorded the replacement payload processing workstation's acceptance on 2028-12-19 and the AO's closure of tailoring action 3 on 2028-12-22, with no change to the approved control set |
+| 1.2 | 2030-03-27 | KESTREL PMO ISSE | Added the DNS threat feed vendor and the paging service to Section 1's interconnections, which now number twelve. Changes no level and no control selection. Sent to the AO for approval and to the SCA for review |
+| 1.2.1 | 2030-06-04 | KESTREL PMO ISSE | Recorded the AO's approval of version 1.2 on 2030-05-06 in the decision on IATT-2028-EXT2, with no SCA objection by 2030-05-20, and the categorization reassessment of 2030-06-04 |
 
 ---
 
@@ -45,7 +47,7 @@ This CCSD lists the information types KESTREL processes, stores, and transmits, 
 
 KESTREL is an ISR analytics platform. Twelve unmanned aircraft collect sensor data and run onboard detection models. An IL5 cloud and on-premises backend retrains those models and serves the results to about 300 analysts, the UAS operators, and coalition partners from five nations. The full description, including components, data flows, and users, is in the [system description](01-system-description.md), which serves as the draft of SSP Section 2.
 
-Information enters or leaves the boundary through ten interconnections that carry its information types, each a likely source of an information type:
+Information enters or leaves the boundary through twelve interconnections that carry its information types, each a likely source of an information type:
 
 - **The UAS fleet's RF datalinks** bring in sensor recordings, telemetry, and federated model updates, and carry flight commands out.
 - **The partner API** releases detections and reports to coalition partner systems.
@@ -57,6 +59,8 @@ Information enters or leaves the boundary through ten interconnections that carr
 - **Vendor engineers' devices** carry brokered maintenance sessions into the vendor VDI pool.
 - **The parent organization's managed devices** carry program office approvals, including partner release approvals, through the identity-aware access proxy.
 - **The Microsoft 365 DoD tenant** wraps reports released to partners and receives endpoint telemetry.
+- **The DNS threat feed vendor** delivers lists of malicious domains to the DNS resolvers on both sides by scheduled transfer.
+- **The paging service** carries on-call pages out of the boundary, each holding only an incident ID and a severity.
 
 ---
 
@@ -199,6 +203,8 @@ This notional example does not reproduce the per-family control counts a real CC
 **AO Approval:** KESTREL Authorizing Official, 2026-10-02, approved version 1.0
 
 **Version 1.1:** drafted 2026-11-11 for the alternate site, service desk records, and the new performer, Microsoft 365, vendor, and parent organization device interconnections. It also retires the foundation model vendor interconnection. Each is a revision trigger under Periodic Review and Revision. It also proposes tailoring action 6 and recasting action 3 as contingent. It changes no impact value and no control selection. The SCA reviewed it on 2027-10-15 and concurred with every change, and the AO approved it on 2027-10-16. The approval came about eleven months after submission, so the SADD's approval waited with it.
+
+**Version 1.2:** drafted 2030-03-27 to add the DNS threat feed vendor and the paging service to Section 1. Both were signed as interconnections on 2027-12-30, after version 1.1, which is a revision trigger under Periodic Review and Revision. It changes no impact value and no control selection, so the SADD needs no revision against it. The AO approved it on 2030-05-06 in the decision on IATT-2028-EXT2, unless the SCA objected by 2030-05-20. No objection reached the AO, and the SCA's own review is not recorded. The PMO ISSE entered it here on 2030-06-04, with the categorization reassessed the same day.
 
 ---
 

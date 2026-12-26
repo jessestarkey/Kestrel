@@ -20,16 +20,27 @@ parent:
 policy:
   name: KESTREL System Security Policy
   page: System-Security-Policy
-  version: '1.0'
+  version: '1.0.3'
   issued: 2028-05-12
   signed_by: Program manager, Dana Whitfield
+  # The program manager signed version 1.0.3 on 2030-06-23 under POAM-2030-022, adding the
+  # two review triggers the charter already applies to the policy (IA-2030-01-05).
+  signed: 2030-06-23
   # The ISSM and the program manager held the first yearly review on 2029-05-08 under the
   # GV-2.1.2 2029 cycle and found no change needed, so version 1.0 stands and the next
   # review falls a year after this one. They held the second review on 2030-05-06 under
   # the 2030 cycle, again with no change needed.
   reviewed: 2030-05-06
   review_due: 2031-05-06
-  review: Each year, and on a boundary change, a re-categorization, the AO's retailoring of the control set, or a serious incident
+  review: Each year, and on a boundary change, a re-categorization, the AO's retailoring of the control set, a serious incident, an assessment finding against the policy, or a significant change
+  # The page's version history, written by wiki.py. A review that changes nothing still
+  # adds a row. The two review rows were added on 2030-06-11 under CCB-2027-204, from the
+  # GV-2.1.2 2029 and 2030 records, answering IA-2030-01-03.
+  history:
+    - { version: '1.0', date: 2028-05-12, author: Program manager, change: "First issue, signed by the program manager" }
+    - { version: '1.0.1', date: 2029-05-08, author: ISSM, change: "The first annual review, with no change needed. Row added on 2030-06-11 under CCB-2027-204" }
+    - { version: '1.0.2', date: 2030-05-06, author: ISSM, change: "The second annual review, with no change needed. Row added on 2030-06-11 under CCB-2027-204" }
+    - { version: '1.0.3', date: 2030-06-23, author: "ISSM, with the PMO ISSE", change: "Added the two review triggers the charter already applies, an assessment finding against the policy and a significant change, answering IA-2030-01-05. Signed by the program manager" }
 
 # GV-1.1.1: what each tier is, who approves it, and what it cites. A document cites the
 # tier directly above it by name and version.
@@ -103,6 +114,9 @@ documents:
     owner: IT Operations
     locations: all
     populations: all
+    # POAM-2030-021. The runbook beneath the AMP.
+    procedure_list:
+      - { page: Break-Glass-Account-Retrieval, title: Break-Glass Account Retrieval, owner: Platform Team (Tier 0 administrators), approver: The ISSM, version: '1.0.1', reviewed: 2030-06-26, review_due: 2031-06-26 }
   cmp:
     title: Configuration Management Plan (CMP)
     tier: standard
@@ -132,6 +146,13 @@ documents:
     owner: ISSM
     locations: all
     populations: [government, performer]
+    # POAM-2030-021. The procedures beneath the charter. The risk register procedure's
+    # version 1.2 passed a year on 2030-02-17 with no review, so its first review is
+    # scheduled with the others by 2030-07-31.
+    procedure_list:
+      - { page: Risk-Acceptance-Process, title: Risk Acceptance Process, owner: "PMO ISSE, with the ISSM", approver: The Configuration Control Board, version: '1.0', review_due: 2030-07-31 }
+      - { page: Risk-Register, title: Risk Register procedure, owner: ISSM, approver: The Configuration Control Board, version: '1.2', review_due: 2030-07-31 }
+      - { page: Plan-of-Action-and-Milestones, title: POA&M procedure, owner: ISSM, approver: The Configuration Control Board, version: '1.3', review_due: 2031-05-12 }
   asp:
     title: Application Security Plan (ASP)
     tier: standard
@@ -159,10 +180,10 @@ documents:
     owner: Data Team
     locations: all
     populations: all
-    # The Data Team lead held the yearly review on 2029-11-20 under GV-2.1.2 and found no
-    # change needed, so version 1.9 stands and the next review falls a year later.
-    reviewed: 2029-11-20
-    review_due: 2030-11-20
+    # The Data Team lead reported a yearly review on 2029-11-20, but no record made at the
+    # time shows it. CCB-2027-204 does not count it, and under POAM-2030-020 the lead redoes
+    # the review by 2030-07-31.
+    review_due: 2030-07-31
   kmp:
     title: Key Management Plan (KMP)
     tier: standard
@@ -171,6 +192,12 @@ documents:
     owner: Platform Team (Tier 0 administrators)
     locations: all
     populations: [government, performer]
+    # POAM-2030-021. The runbooks beneath the KMP, each with its owner, its approver, and
+    # its review date. A runbook with no review yet has its first one scheduled.
+    procedure_list:
+      - { page: HSM-Security-World-Ceremony, title: HSM Security World Ceremony, owner: Platform Team (Tier 0 administrators), approver: The ISSM, version: '1.0.1', reviewed: 2030-06-26, review_due: 2031-06-26 }
+      - { page: Key-Escrow-and-Recovery, title: Key Escrow and Recovery, owner: Platform Team (Tier 0 administrators), approver: The Configuration Control Board, version: '1.0', review_due: 2030-07-31 }
+      - { page: Certificate-Revocation, title: Certificate Revocation, owner: Platform Team (Tier 0 administrators), approver: "The Configuration Control Board, with the KMP", version: '1.0', review_due: 2030-07-31 }
   irp:
     title: Incident Response Plan (IRP)
     tier: standard
@@ -204,6 +231,11 @@ documents:
     approved_by_ao: true
     locations: all
     populations: [government, performer, cssp]
+    # POAM-2030-021. The pages beneath the plan. Both passed a year with no review before
+    # the list read them, so each first review is scheduled by 2030-07-31.
+    procedure_list:
+      - { page: Ongoing-Authorization, title: Ongoing Authorization, owner: ISSM, approver: "The ISSM, as agreed with the AO", version: '1.1', review_due: 2030-07-31 }
+      - { page: Compliance-Program-Plan, title: Compliance Program Plan, owner: "PMO ISSE, with the ISSM", approver: Each section's own authority, version: '0.2', review_due: 2030-07-31 }
   privacy:
     title: Privacy Program Charter and Policy
     tier: standard
@@ -237,10 +269,10 @@ documents:
     owner: Fleet Operations and IT Operations
     locations: all
     populations: [government, performer, vendor]
-    # Fleet Operations and IT Operations held the yearly review on 2029-07-16 under GV-2.1.2
-    # and found no change needed, so version 1.1 stands and the next review falls a year later.
-    reviewed: 2029-07-16
-    review_due: 2030-07-16
+    # Fleet Operations and IT Operations reported a yearly review on 2029-07-16, but no record
+    # made at the time shows it. CCB-2027-204 does not count it, and under POAM-2030-020 the
+    # owners redo the review by 2030-07-31.
+    review_due: 2030-07-31
   training:
     title: Security Awareness and Training Procedures
     tier: procedure
@@ -250,12 +282,17 @@ documents:
     under: charter
     locations: all
     populations: all
+  # The logging procedures are the CMP's Section 15, Audit and Accountability Procedures,
+  # which the board approved in CCB-2027-068 (evidence/DE-2.1.6/README.md).
   logging:
-    title: The Security Team's logging procedures
+    title: Audit and Accountability Procedures, CMP Section 15
     tier: procedure
+    page: Configuration-Management-Plan
+    section: '15'
+    approved_in: CCB-2027-068
     names: [logging procedures]
     owner: Security Team
-    under: conmon
+    under: cmp
     locations: all
     populations: [government, performer, cssp]
   rob:
@@ -268,10 +305,11 @@ documents:
     approved_by_ao: true
     locations: all
     populations: all
-    # The ISSM held the yearly review on 2029-06-27 under GV-2.1.2 and found no change
-    # needed, so the AO-approved version stands and the next review falls a year later.
-    reviewed: 2029-06-27
-    review_due: 2030-06-27
+    # The 2029-06-27 review had no record of its own, so CCB-2027-204 does not count it. The
+    # ISSM redid the review on 2030-06-24 with its own record and found no rule to change, so
+    # the AO-approved version and every signature stand.
+    reviewed: 2030-06-24
+    review_due: 2031-06-24
 
 # GV-2.1.1, GV-2.1.2, and GV-2.1.4: how a document is drafted, reviewed, approved, and
 # published. check.py holds every page in the register to these values, and the

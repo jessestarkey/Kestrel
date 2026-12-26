@@ -65,7 +65,9 @@ def on_file(path):
 
 reg = yaml.safe_load(open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'audits.yaml'), encoding='utf-8'))
 clock = dt.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
-poam = {i['id']: i for i in load('tools', 'poam', 'poam.yaml')['items']}
+# The test points the check at an edited POA&M copy through the environment.
+POAM = os.environ.get('AUDITS_POAM') or os.path.join(ROOT, 'tools', 'poam', 'poam.yaml')
+poam = {i['id']: i for i in yaml.safe_load(open(POAM, encoding='utf-8'))['items']}
 errors = []
 
 

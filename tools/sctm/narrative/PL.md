@@ -6,7 +6,7 @@ The program manager has issued the planning policy as part of KESTREL's system s
 
 ## PL-2
 
-The ISSM will keep KESTREL's System Security Plan in OSCAL from its first version and publish it to eMASS. It describes the boundary, the components, the information types and categorization, and how each SADD outcome is implemented. The AO approves an initial SSP before the interim authorization to test, and the full SSP with the authorization package. It is reviewed each year and with each continuous monitoring cycle.
+The ISSM keeps KESTREL's System Security Plan in OSCAL from its first version and publishes it to eMASS. It describes the boundary, the components, the information types and categorization, and how each SADD outcome is implemented. The AO approves an initial SSP before the interim authorization to test, and the full SSP with the authorization package. It is reviewed each year and with each continuous monitoring cycle.
 
 ## PL-4
 
@@ -18,11 +18,11 @@ The rules of behavior forbid posting about KESTREL on social media or any public
 
 ## PL-8
 
-KESTREL's security architecture will be the SADD, built from the CCSD and the SABER. The AO approves it as the design basis, and it is rebuilt whenever the CCSD, the system description, or the SABER version changes.
+KESTREL's security architecture is the SADD, built from the CCSD and the SABER. The AO approves it as the design basis, and it is rebuilt whenever the CCSD, the system description, or the SABER version changes.
 
 ## PL-9
 
-Security controls that apply everywhere will be managed centrally. Policy as code is defined once, in GitLab, and deployed to every location by the pipeline.
+Security controls that apply everywhere are managed centrally. Policy as code is defined once, in GitLab, and deployed to every location by the pipeline.
 
 ## PL-10
 
@@ -30,4 +30,4 @@ KESTREL's baseline is selected from the CNSSI 1253 columns for its categorizatio
 
 ## PL-11
 
-The baseline will be tailored in the CCSD, through tailoring actions the PMO ISSE drafts, the SCA reviews, and the AO approves. Each action records its rationale and the AO's decision.
+The baseline is tailored in the CCSD, through tailoring actions the PMO ISSE drafts, the SCA reviews, and the AO approves. Each action records its rationale and the AO's decision.

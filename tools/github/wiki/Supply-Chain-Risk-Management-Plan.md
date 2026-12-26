@@ -15,8 +15,8 @@ This plan sets who KESTREL buys from, what it requires of them, and how it check
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SCRM Version | 1.3 |
-| Date | 2029-10-16 |
+| SCRM Version | 1.3.1 |
+| Date | 2030-06-11 |
 | Prepared By | Supply chain lead, with the SCRM team |
 | Reviewed By | ISSM and PMO ISSE |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -37,6 +37,7 @@ This plan sets who KESTREL buys from, what it requires of them, and how it check
 | 1.1 | 2028-11-24 | Supply chain lead, with the PMO ISSE | Added vendor SBOM intake to Section 3 |
 | 1.2 | 2028-12-31 | Supply chain lead, with the PMO ISSE | Added the yearly supply chain risk assessment, the dependency map, and finding treatment to Sections 4 to 6 |
 | 1.3 | 2029-10-16 | Supply chain lead, with the PMO ISSE | First annual review. Section 3 sends an SBOM finding still open at its due date to the steering committee, and Section 4 counts ownership as answered only in writing. Approved by the board |
+| 1.3.1 | 2030-06-11 | Supply chain lead, with the PMO ISSE | Correction under CCB-2027-204. The board decided version 1.3 on 2029-10-16, and CCB-2027-195 recorded that decision after the fact on 2029-12-31 |
 
 ---
 

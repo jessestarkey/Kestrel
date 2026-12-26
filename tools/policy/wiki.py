@@ -46,9 +46,14 @@ L = ['> **Notional system.** KESTREL is fictional. This page stands in for the s
      '**NIST Control Mapping:** PM-1 (partial), and the policy half of AC-1, AT-1, AU-1, CA-1, CM-1, CP-1, IA-1, IR-1, MA-1, MP-1, PL-1, RA-1, SA-1, SC-1, SI-1, and SR-1, held through GV-1.1.', '',
      '*Traces to GV-1.1.1, GV-1.1.2, and GV-1.1.3.*', '',
      '| Field | Value |', '|---|---|',
-     f"| Version | {pol['version']} |", f"| Issued | {pol['issued']} |", f"| Signed by | {pol['signed_by']} |",
+     f"| Version | {pol['version']}, signed {pol.get('signed', pol['issued'])} |", f"| Issued | {pol['issued']} |", f"| Signed by | {pol['signed_by']} |",
      f"| Sits beneath | {fw['parent']['name']}, and DoD issuances |",
-     f"| Review | {pol['review']} |", '| Classification / Handling | CUI |', '',
+     f"| Review | {pol['review']} |", '| Classification / Handling | CUI |', '']
+if pol.get('history'):
+    L += ['### Version History', '', '| Version | Date | Author | Description of Changes |', '|---|---|---|---|']
+    L += [f"| {h['version']} | {h['date']} | {h['author']} | {h['change']} |" for h in pol['history']]
+    L += ['']
+L += [
      f"**How it is kept.** This page is generated from [`framework.yaml`]({SRC}/framework.yaml). A [check]({SRC}/check.py) in the Validate infrastructure workflow traces every statement to the policy and procedures row for its family in the [SCTM](https://github.com/jessestarkey/Kestrel/blob/main/docs/05-sctm/index.md). It fails when a family in the SCTM has no statement, or when the SCTM and this policy name different documents for a family. A retailoring of the control set therefore shows which statements must change.", '',
      '---', '', '## 1. Tiers', '',
      'KESTREL\'s documents sit in three tiers. Each document cites the tier directly above it by name and version.', '',
@@ -81,8 +86,13 @@ for k, d in docs.items():
     if k == 'policy':
         continue
     L.append(f"| {link(k)} | {d['tier'].capitalize()} | {d.get('owner', '')} | {bound(d, 'locations')} | {bound(d, 'populations')} |")
+listed = [(k, p) for k, d in docs.items() for p in d.get('procedure_list') or []]
+if listed:
+    L += ['', 'Each standard also lists the runbooks and procedures beneath it that carry their own page, with the owner, the approver, and the date the next review is due.', '',
+          '| Procedure | Under | Owner | Approver | Review due |', '|---|---|---|---|---|']
+    L += [f"| [{p['title']}]({p['page']}) | {link(k)} | {p['owner']} | {p['approver']} | {p['review_due']} |" for k, p in listed]
 L += ['', '---', '', '## Approval', '',
-      f"Signed by {pol['signed_by']}, {pol['issued']}.", '',
+      f"Signed by {pol['signed_by']}, {pol['issued']}." + (f" Version {pol['version']} signed {pol['signed']}." if pol.get('signed') else ''), '',
       '**Circulated To:** the steering committee, the Configuration Control Board, every document owner, and every team lead.', '']
 page = '\n'.join(L)
 
@@ -111,7 +121,7 @@ R = ['> **Notional system.** KESTREL is fictional. This page stands in for the r
      '*Traces to GV-2.4.1.*', '',
      '## Document Control', '',
      '| Field | Value |', '|---|---|',
-     f"| Rules Version | {rob['version']} |", f"| Date | {rob['approved']} |", f"| Effective | {rob['effective']} |",
+     f"| Rules Version | {rob['version']} |", f"| Date | {rob.get('reviewed', rob['approved'])} |", f"| Effective | {rob['effective']} |",
      f"| Prepared By | KESTREL {rob['owner']} |", f"| Approved By | The AO, under {rob['decision']} |",
      '| Classification / Handling | CUI |', '',
      '### Version History', '',

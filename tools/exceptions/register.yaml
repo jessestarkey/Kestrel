@@ -85,6 +85,16 @@ trend_reports:
     # renewed it early on 2030-03-05 under CCB-2027-199, to 2031-02-28, so no exception
     # ended within 30 days and no requirement or family reached the signal count.
     signals: []
+  # Sent to the committee between meetings on 2030-06-16, inside three months of the Q1
+  # report, and read at SC-2030-06 on 2030-06-25.
+  - quarter: 2030-Q2
+    date: 2030-06-16
+    delivered_to: [Steering committee]
+    feeds: Security Program Metrics/Posture Dashboard for Leadership Reporting
+    counts: { recorded: 2, active: 1 }
+    # HW-001 was still the only active exception, aged 90 to 179 days with no renewal since
+    # CCB-2027-199, so no requirement or family reached the signal count.
+    signals: []
 
 # The tool registers. fields maps the common names to the register's own: id, reason,
 # compensating, approver, approved, ends, owner, and renewals. A value starting with "="

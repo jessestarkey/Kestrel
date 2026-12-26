@@ -31,6 +31,12 @@ The rules:
       register and the working space, names its last version and a retirement date no
       later than the clock, and names a registered successor or the reason it is no
       longer needed, with its approver.
+  (9) Procedure lists (POAM-2030-021). A standard may list the runbooks and procedures
+      beneath it that carry their own page. Each names its page, which exists, is listed
+      once, and shows the version named, and its title, owner, approver, and review due
+      date. A review recorded is no later than the clock, and the next falls within a
+      year of it. A review due date before the clock fails, and one within the notice
+      period is reported.
 
 Run from the repository root: python tools/policy/check.py [framework.yaml] [sctm.md]
 """
@@ -203,6 +209,38 @@ for k, d in docs.items():
     if d['tier'] == 'standard' and not any(w in a for w in want):
         errors.append(f'{k}: is approved by "{a}", not the authority its tier names')
     review(k, day(when), d.get('review_due'))
+
+# (9) Procedure lists.
+listed = {d.get('page') for d in docs.values() if d.get('page')}
+for k, d in docs.items():
+    for p in d.get('procedure_list') or []:
+        name = p.get('title') or p.get('page') or '?'
+        if d.get('tier') != 'standard':
+            errors.append(f'{k}: only a standard lists the procedures beneath it')
+        for f in ('page', 'title', 'owner', 'approver', 'version', 'review_due'):
+            if not p.get(f):
+                errors.append(f'{k}, {name}: a listed procedure needs its {f}')
+        pg = p.get('page')
+        if pg:
+            if pg in listed:
+                errors.append(f'{k}, {name}: page {pg} is already in the register or another list')
+            listed.add(pg)
+            path = os.path.join(WIKI, pg + '.md')
+            if not os.path.exists(path):
+                errors.append(f'{k}, {name}: names wiki page {pg}, which does not exist')
+            elif p.get('version') and str(p['version']) not in open(path, encoding='utf-8').read():
+                errors.append(f"{k}, {name}: its page does not show version {p['version']}")
+        if p.get('reviewed'):
+            if day(p['reviewed']) > clock:
+                errors.append(f'{k}, {name}: its review is dated after the clock')
+            if p.get('review_due') and day(p['review_due']) > day(p['reviewed']) + dt.timedelta(days=every):
+                errors.append(f'{k}, {name}: its next review falls more than a year after its last')
+        if p.get('review_due'):
+            due = day(p['review_due'])
+            if due < clock:
+                errors.append(f'{k}, {name}: its review was due {due}')
+            elif (due - clock).days <= notice:
+                notices.append(f'{k}, {name}: review due {due}')
 
 # (8) Retirement.
 ret = lc.get('retirement') or {}

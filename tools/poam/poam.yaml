@@ -140,7 +140,7 @@ items:
     opened: 2028-04-28
     milestones:
       - { due: 2030-06-14, action: "Ask the government AO, through the package addendum, to choose between a funded date and a risk acceptance for the products still unmodeled", done: 2030-05-31 }
-      - { due: 2030-06-14, action: "Send the government AO, from Dana Whitfield, program manager, the named people and hours that fund the item to 2030-07-31" }
+      - { due: 2030-06-14, action: "Send the government AO, from Dana Whitfield, program manager, the named people and hours that fund the item to 2030-07-31", done: 2030-06-12 }
       - { due: 2030-07-31, action: "Model the seven platform products due 2028-04-30 and review their gates, TM-012 to TM-018" }
       - { due: 2030-07-31, action: "Model GitLab, Artifactory, and Dependency-Track and review their gates, TM-002 to TM-004" }
     scheduled_completion: 2030-07-31
@@ -192,7 +192,7 @@ items:
       - { due: 2029-03-15, action: Re-run the Confluence model against the controls built since March and mark each finding mitigated or still open, done: 2029-03-14 }
       - { due: 2029-06-12, action: "Fix each finding still open, including the log shipper and the tabletop, or take it to the Risk Acceptance Process", done: 2029-06-08 }
       - { due: 2030-06-14, action: "Ask the government AO, through the package addendum, to choose between a funded date and a risk acceptance for the findings still open", done: 2030-05-31 }
-      - { due: 2030-06-14, action: "Send the government AO, from Dana Whitfield, program manager, the named people and hours that fund the item to 2030-07-31" }
+      - { due: 2030-06-14, action: "Send the government AO, from Dana Whitfield, program manager, the named people and hours that fund the item to 2030-07-31", done: 2030-06-12 }
       - { due: 2030-07-31, action: "Fix the eleven findings still open, including the log shipper and the Confluence tabletop, re-run the model, and take any finding still open to the Risk Acceptance Process as its own entry" }
     scheduled_completion: 2030-07-31
     # The completion date moved at the rebaselines of 2028-11-06, 2029-01-08, 2029-04-10,
@@ -302,6 +302,8 @@ items:
       - { date: 2030-05-31, field: milestone 2, from: "due 2030-04-30", to: "due 2030-09-30", reason: "The shared home did not move. The Platform Team spent March and April on the twelve backups of SAR-2030-004, and nobody recorded the slip before the date passed. The ISSM reported the missed milestone to the government AO in the response to ASR-2030-01 on 2030-05-31." }
       - { date: 2030-05-31, field: scheduled_completion, from: 2030-05-31, to: 2030-10-31, reason: "The completion follows milestone 2, so the item is Delayed." }
       - { date: 2030-05-31, field: source, from: "RK-1.4.3 2029-Q2 re-review, ACC-2028-001 expired 2029-06-30", to: "the same, confirmed by TPF-2030-002", reason: "Tern Point's test PT-ASR-2030-01 mounted the share without a credential, the condition this item tracks, so the finding joins this item rather than opening a second." }
+  # The SCA found SC-23 Other Than Satisfied in quarterly-keys-2030-Q2 on 2030-06-30, against this
+  # item and POAM-2030-027 (SCA-2030-06).
   - id: POAM-2029-002
     weakness: "A Confluence finding lost its acceptance on 2029-06-30: the session cookie is not bound to the device that signed in"
     source: { kind: Continuous monitoring, ref: "RK-1.4.3 2029-Q2 re-review, ACC-2028-002 expired 2029-06-30" }
@@ -338,7 +340,7 @@ items:
       - { due: 2030-03-06, action: "Ask contract C28's provider a third time for the PT-2029-01 report, and re-procure the full test of production if it does not answer by this date", done: 2030-03-06 }
       - { due: 2030-05-29, action: "Receive the report of a full penetration test of production", done: 2030-05-29 }
       - { due: 2030-05-31, action: "Make the pentest check fail an engagement whose report date has passed with no delivery and no POA&M item naming it", done: 2030-05-31 }
-      - { due: 2030-06-14, action: "Send the government AO the rules of engagement and window for PT-2030-01, a hands-on test of paths TP-01 to TP-08 against the running production environment and of the external perimeter" }
+      - { due: 2030-06-14, action: "Send the government AO the rules of engagement and window for PT-2030-01, a hands-on test of paths TP-01 to TP-08 against the running production environment and of the external perimeter", done: 2030-06-12 }
       - { due: 2030-07-17, action: "Send the government AO the report of PT-2030-01" }
       - { due: 2030-07-31, action: "Close each Critical or High finding PT-2030-01 reports, or have the government AO accept it" }
     scheduled_completion: 2030-07-31
@@ -346,6 +348,10 @@ items:
     # The SCA's annual review carries the test, with fieldwork from 2030-04-01 to
     # 2030-05-15, so the report cannot reach the package. The ISSM reported that slip to
     # the government AO on 2030-03-13 (evidence/GV-5.7.3/c9-penetration-test-slip.md).
+    # Tern Point signed ROE-2030-01 on 2030-06-26 with a window of 2030-07-01 to 2030-07-11
+    # and its report by 2030-07-19, two days after milestone 5. The government AO keeps
+    # 2030-07-17, so the milestone stays as set. The ISSM sent the C13 request naming the
+    # cause and Tern Point as the party on 2030-06-27 (evidence/AP-3.5.1/c13-request-pt-2030-01.md).
     status: Ongoing
     rebaselines:
       - { date: 2030-03-13, field: milestone 2, from: 2030-04-15, to: 2030-05-29, reason: "Contract C28's provider gave no answer by 2030-03-06, so the ISSM took the full test into the SCA's annual security review. Its tester, Tern Point (Notional), works within the review's fieldwork of 2030-04-01 to 2030-05-15, so no report can reach the package on 2030-04-15. The ISSM reported the slip to the government AO on 2030-03-13 under the reporting term of condition C9." }
@@ -400,7 +406,9 @@ items:
       - { due: 2030-04-30, action: "Put the other nine planned systems under backup, restore-test each, and reconcile POAM-2028-002 with the coverage baseline", done: 2030-04-28 }
     scheduled_completion: 2030-04-30
     # The backup work and its results live under infra/backup/, and the reconciliation
-    # in infra/backup/poam-2028-002-reconciliation.md.
+    # in infra/backup/poam-2028-002-reconciliation.md. The SCA accepted the closure on
+    # 2030-06-30 on the restore records themselves, not on the April review it cites
+    # (evidence/CO-2.3.2/delivery-sca-2030-06.md, Section 2.1).
     status: Completed
     rebaselines: []
     closure: { date: 2030-04-30, verified_by: Tomás Herrera, verifier_team: Security Team, method: review, evidence: evidence/RK-1.8.2/2030-04.md }
@@ -445,17 +453,21 @@ items:
     opened: 2030-02-20
     milestones:
       - { due: 2030-02-28, action: "Record whether FP-2029-001 was loaded on the spare station, and record each later baseline window with its post-window checks", done: 2030-02-20 }
-      - { due: 2030-06-28, action: "Have an ISSO verify FP-2029-001's load on each station against the station logs, and add to each baseline window record the date it was written" }
+      - { due: 2030-06-28, action: "Have an ISSO verify FP-2029-001's load on each station against the station logs, and add to each baseline window record the date it was written", done: 2030-06-11 }
     scheduled_completion: 2030-06-28
     # The 2030-02-27 closure, verified by Priya Raman against evidence/RK-1.8.2/2030-02.md,
     # is withdrawn. Both window records say they were recorded on 2030-01-21, before the
     # SAR that prompted them, so the record cannot show when the fix was confirmed.
-    status: Delayed
+    # Tomas Herrera, ISSO, verified the load against the station logs on 2030-06-11, and each
+    # window record now carries the date it was written (evidence/DI-4.8.5/verification-2030-06.md).
+    status: Completed
     rebaselines: []
+    closure: { date: 2030-06-12, verified_by: Tomás Herrera, verifier_team: Security Team, method: review, evidence: evidence/DI-4.8.5/verification-2030-06.md }
     corrections:
       - { date: 2030-05-31, field: status, from: "Completed, closed 2030-02-27", to: "Delayed, reopened", reason: "ASR-2030-01-F14 found that the window records of 2029-06-05 and 2029-12-04 give 2030-01-21 as their recorded date, although each says it answers SAR-2030-006, which the SCA delivered on 2030-02-13. The program accepts the finding and reopens the item until an ISSO verifies the load against the station logs." }
       - { date: 2030-05-31, field: milestones, from: one milestone, to: two milestones, reason: "The second milestone carries the ISSO's verification and the correction of each window record's date, as the SCA recommends." }
       - { date: 2030-05-31, field: scheduled_completion, from: 2030-02-28, to: 2030-06-28, reason: "The item reopened, so it takes milestone 2's date." }
+  # The SCA accepted this closure on 2030-06-30 (SCA-2030-06, Section 2.3).
   - id: POAM-2030-008
     weakness: The SCTM marks a control Implemented once its outcomes reach Done on the board, even where the records show it has not run, and seven Implemented rows link no evidence record
     source: { kind: SAR, ref: "SAR-2029-01 finding SAR-2030-007, with ASR-2030-01-F06 and CRI-2030-014-F04" }
@@ -467,12 +479,15 @@ items:
     opened: 2030-02-20
     milestones:
       - { due: 2030-04-30, action: "Set SCTM status from the operating record as well as the board, correct the rows the SAR names, and link evidence for every Implemented row before the package is compiled", done: 2030-04-24 }
-      - { due: 2030-06-28, action: "Add a dated revision line to each record re-tagged for AC-17(4), IA-8, and IA-8(1), file a dated NE-2.8 record that names AC-18(1), and show the year-1-2029 completeness report with none missing" }
+      - { due: 2030-06-28, action: "Add a dated revision line to each record re-tagged for AC-17(4), IA-8, and IA-8(1), file a dated NE-2.8 record that names AC-18(1), and show the year-1-2029 completeness report with none missing", done: 2030-06-26 }
     scheduled_completion: 2030-06-28
     # The 2030-04-30 closure, verified by Priya Raman against evidence/RK-1.8.2/2030-04.md,
     # is withdrawn. The re-tags behind it carry no date, so no record shows when the four
     # controls gained their evidence (ASR-2030-01-F06, CRI-2030-014-F04).
-    status: Delayed
+    # Milestone 2 closed on 2030-06-26: the six records carry dated revision lines, and the
+    # year-1-2029 completeness report lists no control missing. Tomás Herrera, outside the
+    # SCTM work, verified it on 2030-06-27.
+    status: Completed
     rebaselines:
       - { date: 2030-03-26, field: milestone 1, from: 2030-03-31, to: 2030-04-30, reason: "The status rule has to read restore tests and pen test engagements, which the backup work and the Tern Point test will not record before the package. The SCTM goes into the package as it stands, disclosed as known gap GAP-2030-03." }
       - { date: 2030-03-26, field: scheduled_completion, from: 2030-03-31, to: 2030-04-30, reason: "The completion follows milestone 1, so the item is now Delayed." }
@@ -481,6 +496,7 @@ items:
       - { date: 2030-05-30, field: milestones, from: one milestone, to: two milestones, reason: "The second milestone carries the dated revisions and the completeness report both bodies ask for, by the inspection's due date of 2030-06-28." }
       - { date: 2030-05-30, field: scheduled_completion, from: 2030-04-30, to: 2030-06-28, reason: "The item reopened, so it takes milestone 2's date." }
       - { date: 2030-05-31, field: source, from: "SAR-2029-01 finding SAR-2030-007", to: "the same, with ASR-2030-01-F06 and CRI-2030-014-F04", reason: "Both later findings restate this gap, so they join this item rather than opening a second." }
+    closure: { date: 2030-06-27, verified_by: Tomás Herrera, verifier_team: Security Team (ISSM), method: review, evidence: evidence/GV-5.9.2/sctm-corrections-2030-06.md }
   - id: POAM-2030-009
     weakness: The internal audit program is not built, and no audit of a governing plan has run
     source: { kind: SAR, ref: "SAR-2029-01 finding SAR-2030-008" }
@@ -494,8 +510,12 @@ items:
       - { due: 2030-06-14, action: "Agree the first audit schedule with the parent organization's internal review office", done: 2030-02-26 }
       - { due: 2030-06-30, action: "Run the first audit of a governing plan", done: 2030-04-28 }
     scheduled_completion: 2030-06-30
-    status: Ongoing
+    # The office's plan of 2030-02-26 sets the schedule, and its IA-2030-01 report of
+    # 2030-04-28 audits the governing documents, the Continuous Monitoring Plan among them.
+    # Tomás Herrera verified both against the filed deliveries on 2030-06-27.
+    status: Completed
     rebaselines: []
+    closure: { date: 2030-06-27, verified_by: Tomás Herrera, verifier_team: Security Team (ISSM), method: review, evidence: evidence/CO-3.1.2/poam-2030-009-closure.md }
   - id: POAM-2030-010
     weakness: The ATO assessment slipped more than eight months, every SCA calendar cycle since 2029-07-01 went unassessed until 2030-Q1, and Annual Security Review is not built
     source: { kind: SAR, ref: "SAR-2029-01 finding SAR-2030-009" }
@@ -508,12 +528,21 @@ items:
     milestones:
       - { due: 2030-03-31, action: "Receive the SCA's 2030-Q1 key and privileged access determinations under condition 3 of the SAP-2029-01-R1 decision", done: 2030-03-27 }
       - { due: 2030-07-01, action: "Build Annual Security Review with the SCA before the year 2 cycle opens", done: 2030-05-31 }
-    scheduled_completion: 2030-07-01
-    status: Ongoing
-    rebaselines: []
+      - { due: 2030-07-01, action: "Receive the SCA's 2030-Q2 key and privileged access determinations, or report the cycles' slip to the AO, so the calendar holds before the item closes", done: 2030-06-30 }
+      - { due: 2030-07-31, action: "Receive the SCA's year-1-2029 and year-1-sc-2029 determinations, committed for 2030-07-24, or report their slip in the next authorization status report if they are not in by 2030-07-30" }
+    scheduled_completion: 2030-07-31
+    # The SCA delivered both 2030-Q2 determinations on 2030-06-30, their due date, in
+    # evidence/CO-2.3.2/delivery-sca-2030-06.md. The same record commits the two year 1
+    # family cycles 24 days late, so the calendar has not yet held and the item stays open.
+    status: Delayed
+    rebaselines:
+      - { date: 2030-06-30, field: scheduled_completion, from: 2030-07-01, to: 2030-07-31, reason: "The SCA committed the year-1-2029 and year-1-sc-2029 determinations for 2030-07-24, 24 days after their due date, and reported both to the government AO on 2030-06-30. The item closes only once the calendar holds, so it takes milestone 4's date and is Delayed." }
+    corrections:
+      - { date: 2030-06-13, field: milestones, from: two milestones, both done, to: "three milestones, with the 2030-Q2 determinations due 2030-07-01", reason: "The weakness is an SCA calendar that slipped. The 2030-Q2 key and privileged access cycles show no determination on 2030-06-13, so the item cannot close on its two milestones alone. The ISSM asked the SCA in writing that day for both determinations by 2030-06-28, in evidence/RK-1.8.2/poam-2030-010-sca-calendar.md." }
+      - { date: 2030-06-30, field: milestones, from: three milestones, to: "four milestones, with the year 1 family determinations due 2030-07-31", reason: "Milestone 3 was met on 2030-06-30. The year 1 family cycles were also due on 2030-06-30 and are the last SCA cycles of the first cycle year, so the item tracks them before it closes." }
   - id: POAM-2030-011
     weakness: Waiver HW-001 lapsed from 2029-09-30 to 2029-12-31, its second lapse, so the weekly node benchmark stayed suspended for that quarter
-    source: { kind: SAR, ref: "SAR-2029-01 finding SAR-2030-010" }
+    source: { kind: SAR, ref: "SAR-2029-01 finding SAR-2030-010, with ASR-2030-01-F13 Revision 1" }
     method: review
     controls: [CM-6]
     severity: Low
@@ -522,10 +551,21 @@ items:
     opened: 2030-02-20
     milestones:
       - { due: 2030-03-31, action: "Review each hardening waiver before it expires, and keep the node benchmark running under the compensating controls while a renewal is decided", done: 2030-03-05 }
-    scheduled_completion: 2030-03-31
-    status: Completed
+      - { due: 2030-07-15, action: "File a dated extract from the compliance store of the kube-bench results for each node pool and each week from 2030-01-01" }
+      - { due: 2030-07-31, action: "Have Tomás Herrera, an ISSO outside the Platform Team who has not verified this item, verify it against the extract, and send the SCA the record" }
+    scheduled_completion: 2030-07-31
+    # The 2030-03-10 closure, verified by Kendra Voss against evidence/RK-1.8.2/2030-03.md,
+    # is withdrawn. The SCA did not accept it on 2030-06-30, since no filed record shows the
+    # weekly node benchmark running from 2030-01-01 apart from that reconstructed review
+    # (evidence/CO-2.3.2/delivery-sca-2030-06.md, Section 2.2). Milestone 1's waiver review
+    # stands, since the SCA accepts CCB-2027-199.
+    status: Delayed
     rebaselines: []
-    closure: { date: 2030-03-10, verified_by: Kendra Voss, verifier_team: Security Team, method: review, evidence: evidence/RK-1.8.2/2030-03.md }
+    corrections:
+      - { date: 2030-06-30, field: status, from: "Completed, closed 2030-03-10", to: "Delayed, reopened", reason: "The SCA revised ASR-2030-01-F13 rather than withdrawing it. It withdrew the part that found the renewal of HW-001 unrecorded and kept the part that found the fix not verified. The revision routes the finding here, so the program reopens the item." }
+      - { date: 2030-06-30, field: milestones, from: one milestone, to: three milestones, reason: "The second and third milestones carry the dated benchmark extract and the ISSO's verification against it, as Revision 1 of F13 recommends, by its due date of 2030-07-31." }
+      - { date: 2030-06-30, field: scheduled_completion, from: 2030-03-31, to: 2030-07-31, reason: "The item reopened, so it takes milestone 3's date." }
+      - { date: 2030-06-30, field: source, from: "SAR-2029-01 finding SAR-2030-010", to: "the same, with ASR-2030-01-F13 Revision 1", reason: "The revised finding restates the unverified part of this weakness, so it joins this item rather than opening a second." }
   - id: POAM-2030-012
     weakness: No system-wide owner responds to unauthorized setting changes or holds system documentation, and no model card version is published
     source: { kind: SAR, ref: "SAR-2029-01 finding SAR-2030-011" }
@@ -622,6 +662,9 @@ items:
   # date, since the office re-examines records made after each fix, so each takes an item
   # now rather than at its due date. The Jira record per finding stays the audit's own
   # tracking, and these items are the only plan of action (tools/compliance/audits.yaml).
+  # The government AO approved the full Continuous Monitoring Plan on 2030-06-26
+  # (evidence/GV-5.7.3/decision-c12-conmon-plan.md). The internal review office still found
+  # IA-2030-01-01 open on 2030-06-30, so milestone 4 stays open to the first trend analysis.
   - id: POAM-2030-018
     weakness: "The AO has approved only version 1.0 of the Continuous Monitoring Plan, as the interim plan. Versions 1.1 to 1.4 and a 2030 Section 3 paragraph are in use, and eight proposed changes wait on the AO"
     source: { kind: Audit, ref: "IA-2030-01-01, internal audit IA-2030-01, with ASR-2030-01-F03" }
@@ -632,13 +675,14 @@ items:
     resources: "Marcus Oyelaran, ISSM, with the government AO for the decision and Jordan Ellery, PMO ISSE, for the policy check"
     opened: 2030-05-14
     milestones:
-      - { due: 2030-06-14, action: "Mark on the Continuous Monitoring Plan page that version 1.0 is the plan in force and versions 1.1 to 1.4 are proposed until the AO decides" }
-      - { due: 2030-06-14, action: "Send the government AO the full plan with versions 1.1 to 1.4, the 2030 Section 3 paragraph, and the eight proposed changes, asking for a decision by 2030-07-31" }
-      - { due: 2030-06-30, action: "Extend the policy check so the current version of an AO-reserved document must cite an AO decision of that version" }
+      - { due: 2030-06-14, action: "Mark on the Continuous Monitoring Plan page that version 1.0 is the plan in force and versions 1.1 to 1.4 are proposed until the AO decides", done: 2030-06-10 }
+      - { due: 2030-06-14, action: "Send the government AO the full plan with versions 1.1 to 1.4, the 2030 Section 3 paragraph, and the eight proposed changes, asking for a decision by 2030-07-31", done: 2030-06-12 }
+      - { due: 2030-07-31, action: "Extend the policy check so the current version of an AO-reserved document must cite an AO decision of that version" }
       - { due: 2030-07-31, action: "Record the AO's decision on the full plan, start the six-monthly trend analysis on the plan in force, and report the plan's status in each monthly summary until it is approved" }
     scheduled_completion: 2030-07-31
     status: Ongoing
-    rebaselines: []
+    rebaselines:
+      - { date: 2030-06-27, field: milestone 3, from: 2030-06-30, to: 2030-07-31, reason: "The extended check would fail the Continuous Monitoring Plan page on the day it lands, since version 1.4 cites no AO decision and the AO has not yet decided the full plan sent on 2030-06-12. The check is built with the AO's decision so it reads a real decision rather than an exemption. The completion date holds." }
     corrections:
       - { date: 2030-05-31, field: source, from: "IA-2030-01-01, internal audit IA-2030-01", to: "the same, with ASR-2030-01-F03", reason: "The annual security review found the same unapproved plan as ASR-2030-01-F03, so the finding joins this item rather than opening a second." }
   - id: POAM-2030-019
@@ -652,12 +696,19 @@ items:
     opened: 2030-05-14
     milestones:
       - { due: 2030-05-14, action: "Take the four 2030 page changes to the board and write a version row for each citing the decision", done: 2030-05-12 }
-      - { due: 2030-06-15, action: "Take ASP 1.25.1, KMP 1.12, AMP 2.24, and CP 1.5 to their approving authority. Record against CMP 1.17, AI/ML Governance Charter 0.16, and SCRM 1.3 which content each decision approved, with a correction row on each page" }
-      - { due: 2030-06-15, action: "Start the ISSM's monthly reconciliation of page versions with the decision log, from the 2030-06 cycle, until a check does it" }
+      - { due: 2030-06-15, action: "Take ASP 1.25.1, KMP 1.12, AMP 2.24, and CP 1.5 to their approving authority. Record against CMP 1.17, AI/ML Governance Charter 0.16, and SCRM 1.3 which content each decision approved, with a correction row on each page", done: 2030-06-11 }
+      - { due: 2030-06-15, action: "Start the ISSM's monthly reconciliation of page versions with the decision log, from the 2030-06 cycle, until a check does it", done: 2030-06-15 }
+      - { due: 2030-07-31, action: "Take ASP 1.27, CP 1.6, VPMP 1.10, and POA&M procedure 1.3 to the board to approve, amend, or reject each, with each page's row citing it. Read all four in the July reconciliation" }
       - { due: 2030-08-31, action: "Extend the policy check to compare each page's version rows with the decision log" }
     scheduled_completion: 2030-08-31
+    # The internal review office verified the finding on 2030-06-30 as partly resolved
+    # (evidence/CO-3.1.3/delivery-ia-2030-01-followup.md). CCB-2027-202 records the four
+    # 2030 changes without approving them, so milestone 1 stands as done but its approval is
+    # owed under the milestone of 2030-07-31, which answers the office's R3 and R4.
     status: Ongoing
     rebaselines: []
+    corrections:
+      - { date: 2030-06-30, field: milestone 1, from: "Met on 2030-05-12 under CCB-2027-202", to: "Met as a record of the four changes, with their approval owed by 2030-07-31", reason: "The office found on 2030-06-30 that CCB-2027-202's decision reads Recorded, not Approved, so criterion C3 is not met for the four documents. The added milestone takes them to the board." }
   - id: POAM-2030-020
     weakness: "Six no-change annual reviews left no version history row, three of them have no review record, and the policy check accepts a review_due entry in place of a row"
     source: { kind: Audit, ref: "IA-2030-01-03, internal audit IA-2030-01" }
@@ -668,9 +719,14 @@ items:
     resources: "Marcus Oyelaran, ISSM, with each document's owner"
     opened: 2030-05-14
     milestones:
-      - { due: 2030-06-15, action: "Add a history row dated to each of the six reviews, or a correction row where the review cannot be shown" }
+      - { due: 2030-06-15, action: "Add a history row dated to each of the six reviews, or a correction row where the review cannot be shown", done: 2030-06-11 }
+      - { due: 2030-07-15, action: "Furnish the office the ISSM's 30-day review notice for each review from 2030-05-01, or state for each review that no notice was sent" }
       - { due: 2030-07-31, action: "Redo the Rules of Behavior, Media Protection Procedures, and DMP reviews with a review record each, and make the policy check require a history row for each review_due entry" }
     scheduled_completion: 2030-07-31
+    # The office verified the finding on 2030-06-30 as partly resolved. The Rules of
+    # Behavior review is redone, and each review from 2030-06-10 shows a same-day row and a
+    # record. The Media Protection Procedures and DMP reviews, the check, and the notices
+    # the office asked for as R5 remain.
     status: Ongoing
     rebaselines: []
   - id: POAM-2030-021
@@ -683,9 +739,10 @@ items:
     resources: "Marcus Oyelaran, ISSM, as approver of procedures, with Jordan Ellery, PMO ISSE, for the register and the SCTM wording"
     opened: 2030-05-14
     milestones:
-      - { due: 2030-06-30, action: "Add a procedure list under each standard in tools/policy/framework.yaml for the nine pages, with owner, approver, and review date, and have the policy check read it" }
-      - { due: 2030-06-30, action: "Point the logging procedures entry to CMP Section 15 and its approval, and correct the SCTM's AU-1 wording" }
+      - { due: 2030-06-30, action: "Add a procedure list under each standard in tools/policy/framework.yaml for the nine pages, with owner, approver, and review date, and have the policy check read it", done: 2030-06-26 }
+      - { due: 2030-06-30, action: "Point the logging procedures entry to CMP Section 15 and its approval, and correct the SCTM's AU-1 wording", done: 2030-06-29 }
       - { due: 2030-07-31, action: "Review the HSM Security World Ceremony, Break-Glass Account Retrieval, Risk Acceptance Process, Key Escrow and Recovery, and Certificate Revocation pages, each with a review record and a history row" }
+      - { due: 2030-07-31, action: "Review the Risk Register procedure, Ongoing Authorization, and Compliance Program Plan pages, whose first reviews lapsed before the procedure list read them, each with a review record and a history row" }
     scheduled_completion: 2030-07-31
     status: Ongoing
     rebaselines: []
@@ -699,7 +756,7 @@ items:
     resources: "Jordan Ellery, PMO ISSE, with Marcus Oyelaran, ISSM"
     opened: 2030-05-14
     milestones:
-      - { due: 2030-06-30, action: "Add the two missing triggers to the System Security Policy page and to the register's policy review value" }
+      - { due: 2030-06-30, action: "Add the two missing triggers to the System Security Policy page and to the register's policy review value", done: 2030-06-23 }
       - { due: 2030-07-31, action: "Rewrite the IRP's Approval section to state the board's decisions through version 1.15" }
       - { due: 2030-08-31, action: "Record each Compliance Program Plan section's approval as its authority gives it, starting with Section 4" }
     scheduled_completion: 2030-08-31
@@ -715,14 +772,22 @@ items:
     controls: [CM-6, RA-5]
     severity: Medium
     owner: Security Team
-    resources: "The ISSOs, with the Platform Team for each asset class's export from STIG Manager and ACAS"
+    resources: "The ISSOs, with the Platform Team for each built asset's export from STIG Manager and ACAS"
     opened: 2030-05-30
     milestones:
-      - { due: 2030-06-28, action: "File a current CKLB from STIG Manager and a credentialed ACAS result for each built asset class in the evidence repository" }
-      - { due: 2030-07-31, action: "Enter each open CAT I or CAT II result on the POA&M, and send the closure evidence to the inspection team lead" }
+      - { due: 2030-06-28, action: "File a current CKLB from STIG Manager and a credentialed ACAS result for one asset standing for each built asset class, as the first step toward each built asset", done: 2030-06-27 }
+      - { due: 2030-07-31, action: "File a full checklist for each built asset, or a STIG Manager export listing every built asset with its full rule results, covering the 59 scanned hosts, the APIC cluster, and the StorageGRID grid" }
+      - { due: 2030-07-31, action: "File a credentialed ACAS result for the APIC cluster and the StorageGRID grid, or a dated alternative the ISSM accepts in writing" }
+      - { due: 2030-07-31, action: "Enter each open CAT I or CAT II result the full checklists show on the POA&M, and send the closure evidence to the inspection team lead" }
     scheduled_completion: 2030-07-31
+    # The inspection team lead kept CRI-2030-014-F02 open on 2030-06-30 and corrected the
+    # program's reading of it (evidence/CO-3.2.3/delivery-followup-cri-2030-014.md). The four
+    # deviation CAT I rules on dc-rfs-01 are now POAM-2030-035 and POAM-2030-036, and with
+    # POAM-2030-033 and POAM-2030-034 they count toward the last milestone.
     status: Ongoing
     rebaselines: []
+    corrections:
+      - { date: 2030-06-30, field: milestones, from: "One checklist and one scan result for each built asset class", to: "A full checklist and a credentialed result for each built asset, with the class filing of 2030-06-27 as the first step", reason: "The corrective action of CRI-2030-014-F02 asks for each built asset. The program narrowed it to each class when it opened this item, and the inspection team lead never agreed to that change." }
   - id: POAM-2030-024
     weakness: "The IAVM and tasking order register records nothing after April 2028, so it cannot show directive compliance for the inspection period"
     source: { kind: Inspection, ref: "CRI-2030-014-F03, cyber readiness inspection CRI-2030-014" }
@@ -733,11 +798,12 @@ items:
     resources: "The Security Team, with each owning team for applicability"
     opened: 2030-05-30
     milestones:
-      - { due: 2030-06-28, action: "Reconcile infra/vpmp/directives.yaml against every IAVM notice and tasking order issued since 2028-05-01, recording each one's applicability and compliance, including those that touch nothing KESTREL runs" }
-      - { due: 2030-06-28, action: "Make the directive register's check fail a calendar month with no entry, and send the closure evidence to the inspection team lead" }
+      - { due: 2030-06-28, action: "Reconcile infra/vpmp/directives.yaml against every IAVM notice and tasking order issued since 2028-05-01, recording each one's applicability and compliance, including those that touch nothing KESTREL runs", done: 2030-06-26 }
+      - { due: 2030-06-28, action: "Make the directive register's check fail a calendar month with no entry, and send the closure evidence to the inspection team lead", done: 2030-06-27 }
     scheduled_completion: 2030-06-28
-    status: Ongoing
+    status: Completed
     rebaselines: []
+    closure: { date: 2030-06-28, verified_by: Priya Raman, verifier_team: Security Team (ISSM), method: inspection, evidence: evidence/DI-4.8.8/reconciliation-2030-06.md }
   - id: POAM-2030-025
     weakness: "No check holds the Interim Authorization to Test page to tools/authorization/iatt.yaml, so the page the AO and inspectors read first can drift from its record, as its conditions table did"
     source: { kind: Inspection, ref: "CRI-2030-014-F05, cyber readiness inspection CRI-2030-014" }
@@ -748,11 +814,14 @@ items:
     resources: Marcus Oyelaran, ISSM
     opened: 2030-05-30
     milestones:
-      - { due: 2030-05-30, action: "Correct CMP Section 3's PostgreSQL 15 text to the upgrade of 2029-03-13 and the closure of ACC-2028-004", done: 2030-05-30 }
-      - { due: 2030-06-28, action: "Add a check that holds the IATT page's conditions table to tools/authorization/iatt.yaml, and send the closure evidence to the inspection team lead" }
+      - { due: 2030-05-30, action: "Correct CMP Section 3's PostgreSQL 15 text to the upgrade of 2029-03-13 and the closure of ACC-2028-004", done: 2030-05-28 }
+      - { due: 2030-06-28, action: "Add a check that holds the IATT page's conditions table to tools/authorization/iatt.yaml, and send the closure evidence to the inspection team lead", done: 2030-06-27 }
     scheduled_completion: 2030-06-28
-    status: Ongoing
+    status: Completed
     rebaselines: []
+    closure: { date: 2030-06-27, verified_by: Priya Raman, verifier_team: Security Team (ISSM), method: inspection, evidence: evidence/GV-5.7.3/poam-2030-025-closure.md }
+    corrections:
+      - { date: 2030-06-30, field: milestone 1, from: "done 2030-05-30", to: "done 2030-05-28", reason: "CMP version 1.18 and its approval, CCB-2027-203, both date the correction 2030-05-28. The response of 2030-05-30 gave its own date instead, as the inspection follow-up of 2030-06-30 noted." }
   # CO-2.3.3. Annual security review ASR-2030-01, Revision 1, reported on 2030-05-31. Each
   # finding the program will fix takes an item here unless an existing item already holds
   # it, as the report's routes and the program's response record (evidence/CO-2.3.3/).
@@ -766,9 +835,11 @@ items:
     resources: "Marcus Oyelaran, ISSM, with Jordan Ellery, PMO ISSE, for the red team's scoping"
     opened: 2030-05-31
     milestones:
-      - { due: 2030-06-28, action: "Record a correction in tools/pentest/pentest.yaml and the AP-3.5.1 2029 cycle record stating who scoped PT-2029-01 and when the ISSM approved ROE-2029-01" }
+      - { due: 2030-06-28, action: "Record a correction in tools/pentest/pentest.yaml and the AP-3.5.1 2029 cycle record stating who scoped PT-2029-01 and when the ISSM approved ROE-2029-01", done: 2030-06-26 }
       - { due: 2030-07-31, action: "Move the AI red team's scoping and reporting to the ISSM in tools/pentest/red-team.yaml, or record the ISSM's approval of a reason for the PMO ISSE to keep them" }
     scheduled_completion: 2030-07-31
+    # The SCA accepted milestone 1's correction on 2030-06-30 as answering the first part
+    # of ASR-2030-01-F02 (evidence/CO-2.3.2/delivery-sca-2030-06.md, Section 2.4).
     status: Ongoing
     rebaselines: []
   - id: POAM-2030-027
@@ -784,11 +855,14 @@ items:
       - { due: 2030-07-31, action: "Record for each of the six applications whether its session can be bound to the device, shortened under the AMP, or held to a fresh sign-in for merge approval and other sensitive actions" }
       - { due: 2030-09-30, action: "Apply the chosen measure to each application and have the tester who found TPF-2030-001 retry the replay, or take an application's residual risk to the Risk Acceptance Process" }
     scheduled_completion: 2030-09-30
+    # The SCA found SC-23 Other Than Satisfied in quarterly-keys-2030-Q2 on 2030-06-30
+    # against this item and POAM-2029-002. Its 2030-Q3 cycle retries the TPF-2030-001
+    # replay live on any application whose measure is applied by then.
     status: Ongoing
     rebaselines: []
   - id: POAM-2030-028
-    weakness: "Unquoted commas split the source references of POAM-2028-001 to POAM-2028-005 into extra keys, and the POA&M check tested milestones for the split but not sources"
-    source: { kind: SAR, ref: "ASR-2030-01-F07, annual security review ASR-2030-01" }
+    weakness: "Five closures cited monthly review records that were not on file. Unquoted commas split the source references of POAM-2028-001 to POAM-2028-005 into extra keys, and the POA&M check tested milestones for the split but not sources"
+    source: { kind: SAR, ref: "ASR-2030-01-F07, annual security review ASR-2030-01, with ASR-2030-02-F01 of SCA-2030-06" }
     method: inspection
     controls: [CA-5]
     severity: Medium
@@ -797,10 +871,24 @@ items:
     opened: 2030-05-31
     milestones:
       - { due: 2030-05-31, action: "Quote the five source references and extend the POA&M check's split test to sources", done: 2030-05-31 }
-      - { due: 2030-06-28, action: "Have an ISSO verify the closures of POAM-2030-004 and POAM-2030-011 against the monthly review records they cite, and send the SCA each record's path and date" }
-    scheduled_completion: 2030-06-28
-    status: Ongoing
+      - { due: 2030-06-28, action: "Have an ISSO verify the closures of POAM-2030-004 and POAM-2030-011 against the monthly review records they cite, and send the SCA each record's path and date", done: 2030-06-26 }
+      - { due: 2030-07-15, action: "Re-verify both closures in the C14 work, file one dated account of who re-verified each and when that supersedes both June records, and have Tomás Herrera confirm the item's closure" }
+    scheduled_completion: 2030-07-15
+    # The 2030-06-28 closure, confirmed by Kendra Voss against
+    # evidence/CO-2.2.3/poam-2030-028-verification.md, is withdrawn under ASR-2030-02-F01.
+    # Two records claim milestone 2 and disagree. The ISSM's assignments of 2030-06-12 settle
+    # who: Kendra Voss for POAM-2030-004 and Priya Raman for POAM-2030-011. No record settles
+    # whether the work was done on 2030-06-24 or 2030-06-26
+    # (evidence/CO-2.2.3/poam-2030-028-verification-correction.md).
+    status: Delayed
     rebaselines: []
+    corrections:
+      - { date: 2030-06-30, field: status, from: "Completed, closed 2030-06-28", to: "Delayed, reopened", reason: "ASR-2030-02-F01 found that the two records of milestone 2 disagree on who re-verified POAM-2030-004 and on the date, and that the ISSO who confirmed the closure had first verified POAM-2030-011. The program accepts the finding and reopens the item." }
+      - { date: 2030-06-30, field: milestone 2, from: "done 2030-06-26, by Priya Raman for both closures", to: "done by 2030-06-26, by Kendra Voss for POAM-2030-004 and Priya Raman for POAM-2030-011", reason: "The C14 assignments of 2030-06-12 name those two ISSOs for these closures, and evidence/GV-5.7.3/c11-item-5-restore-reverification.md agrees. One record dates the work 2030-06-24 and the other 2030-06-26, so the done date stays at the later of the two, which both accounts meet." }
+      - { date: 2030-06-30, field: milestones, from: two milestones, to: three milestones, reason: "The third milestone carries the single account and the independent confirmation ASR-2030-02-F01 recommends, by its due date of 2030-07-15 with the C14 re-verification." }
+      - { date: 2030-06-30, field: scheduled_completion, from: 2030-06-28, to: 2030-07-15, reason: "The item reopened, so it takes milestone 3's date." }
+      - { date: 2030-06-30, field: weakness, from: "the split source references alone", to: "the unsupported closures, then the split source references", reason: "ASR-2030-02-F01 found that the weakness omitted the unsupported closures, which are the larger part of ASR-2030-01-F07." }
+      - { date: 2030-06-30, field: source, from: "ASR-2030-01-F07, annual security review ASR-2030-01", to: "the same, with ASR-2030-02-F01 of SCA-2030-06", reason: "The new finding names this item as its route, so it joins the item rather than opening a second." }
   - id: POAM-2030-029
     weakness: "The coding agent and the mission-planning agent hold untrusted input, sensitive data, and outbound reach and have production namespaces, while ACC-2029-001 and ACC-2029-002 stay requested and the agent check passes a requested acceptance"
     source: { kind: SAR, ref: "ASR-2030-01-F09, annual security review ASR-2030-01" }
@@ -811,12 +899,19 @@ items:
     resources: "The Platform Team and Mission Team 2's mission lead, with Marcus Oyelaran, ISSM, for the AO request"
     opened: 2030-05-31
     milestones:
-      - { due: 2030-06-14, action: "Ask the government AO again for decisions on ACC-2029-001 and ACC-2029-002 through the package addendum, with a requested decision date of 2030-07-15" }
-      - { due: 2030-06-30, action: "Make the agent register's check fail an agent holding all three capabilities in a production namespace without a granted acceptance, or hold both production workloads at zero replicas until the AO decides" }
-      - { due: 2030-07-31, action: "Build the deterministic route check that ACC-2029-002 lists as a condition" }
+      - { due: 2030-06-14, action: "Obtain the government AO's decisions on ACC-2029-001 and ACC-2029-002", done: 2030-05-31 }
+      - { due: 2030-06-30, action: "Make the agent register's check fail an agent holding all three capabilities in a production namespace without a granted acceptance, or hold both production workloads at zero replicas until the AO decides", done: 2030-06-24 }
+      - { due: 2030-07-31, action: "Build the deterministic route check that ACC-2029-001 lists as a condition" }
     scheduled_completion: 2030-07-31
+    # Milestone 2 does both. check_agents.py rule (9) now fails a three-leg agent in a
+    # production cluster without a granted acceptance whose scope names production, and the
+    # register holds both agents there at zero replicas, citing the AO's decision.
     status: Ongoing
     rebaselines: []
+    corrections:
+      - { date: 2030-06-03, field: milestone 1 action, from: "Ask the government AO again for decisions on ACC-2029-001 and ACC-2029-002 through the package addendum, with a requested decision date of 2030-07-15", to: "Obtain the government AO's decisions on ACC-2029-001 and ACC-2029-002", reason: "The AO decided both on 2030-05-31, the day the item opened, refusing ACC-2029-001 and accepting ACC-2029-002 for development and test use only (evidence/GV-5.7.2/decision-ato-pkg-2030-01.md, ruling 6). No second request is needed, so the milestone closes on the decision." }
+      - { date: 2030-06-03, field: milestone 3 action, from: ACC-2029-002, to: ACC-2029-001, reason: "The deterministic route check is a condition of ACC-2029-001, the mission-planning agent's acceptance, not of the coding agent's." }
+  # The SCA accepted this closure on 2030-06-30 (SCA-2030-06, Section 2.3).
   - id: POAM-2030-030
     weakness: "The SCTM writes 302 of its 348 Implemented rows in future tense, so it disagrees with the SSP, which describes the same controls in present tense"
     source: { kind: SAR, ref: "ASR-2030-01-F10, linked to POAM-2030-008" }
@@ -827,10 +922,14 @@ items:
     resources: "Marcus Oyelaran, ISSM, with Jordan Ellery, PMO ISSE, for the SCTM builder"
     opened: 2030-05-31
     milestones:
-      - { due: 2030-06-30, action: "Have the SCTM builder write each Implemented row's narrative in present tense, rebuild the SCTM, and confirm no Implemented row still says will" }
+      - { due: 2030-06-30, action: "Have the SCTM builder write each Implemented row's narrative in present tense, rebuild the SCTM, and confirm no Implemented row still says will", done: 2030-06-24 }
     scheduled_completion: 2030-06-30
-    status: Ongoing
+    # The narrative sources under tools/sctm/narrative/ were rewritten in present tense, and
+    # check_status.py now fails an Implemented row that says will or shall. Tomás Herrera
+    # inspected the rebuilt matrix on 2030-06-27 and found none.
+    status: Completed
     rebaselines: []
+    closure: { date: 2030-06-27, verified_by: Tomás Herrera, verifier_team: Security Team (ISSM), method: inspection, evidence: evidence/GV-5.9.2/sctm-corrections-2030-06.md }
   - id: POAM-2030-031
     weakness: "Acceptance ACC-2028-006 of the foundation model provider's undisclosed training corpora expired on 2030-03-31 with no second extension, so the exposure held neither an acceptance nor an item"
     source: { kind: SAR, ref: "ASR-2030-01-F15, ACC-2028-006 expired 2030-03-31" }
@@ -865,6 +964,69 @@ items:
     opened: 2030-05-31
     milestones:
       - { due: 2030-09-30, action: "Build the training workspace in rg-kestrel-ml-devtest-training, scope runner-ml and the ML Cloud Administrators to the other resource groups, and move the training roles to their new holders" }
+    scheduled_completion: 2030-09-30
+    status: Ongoing
+    rebaselines: []
+  - id: POAM-2030-033
+    weakness: "The RHEL 9 SSH client offers ciphers and MACs outside the FIPS-approved list on dc-rfs-01, and no deviation covers it, since CCB-2027-098 names only the server rules"
+    source: { kind: STIG, ref: "RHEL-09-255064 and RHEL-09-255070, CAT I, evidence/DI-3.1.2/dc-rfs-01-rhel9-stig.cklb, under POAM-2030-023" }
+    method: scan
+    controls: [SC-8(1), SC-13]
+    severity: High
+    owner: Platform Team
+    resources: "Owen Pritchard, Platform Team lead, with the RHEL baseline role under CMP Section 2"
+    opened: 2030-06-29
+    milestones:
+      - { due: 2030-07-31, action: "Set the SSH client cipher and MAC lists in the RHEL baseline role, or take an extension of CCB-2027-098 to the client rules to the board" }
+      - { due: 2030-08-31, action: "Rescan every RHEL host and file each checklist with both rules closed or under a decided deviation" }
+    scheduled_completion: 2030-08-31
+    status: Ongoing
+    rebaselines: []
+  - id: POAM-2030-034
+    weakness: "Execution control still runs in audit mode on every RHEL and Windows host, though infra/endpoint/execution-control.yaml set enforcement by Phase 3, so fapolicyd and App Control for Business log what they would block"
+    source: { kind: STIG, ref: "RHEL-09-433016, CAT II, dc-rfs-01, and the Windows allow-listing row, dc-ca-01, under POAM-2030-023" }
+    method: scan
+    controls: [CM-7(5)]
+    severity: Medium
+    owner: Platform Team
+    resources: "Owen Pritchard, Platform Team lead, with Fleet Operations for the Windows hosts and a change record under CMP Section 2 for each class"
+    opened: 2030-06-29
+    milestones:
+      - { due: 2030-07-31, action: "Read each class's audit events since Phase 2 and add the allow rules they show, under a change record per class" }
+      - { due: 2030-09-30, action: "Move each class to enforce under its change record, and rescan its checklist with the rule closed" }
+    scheduled_completion: 2030-09-30
+    status: Ongoing
+    rebaselines: []
+  # CO-3.2.3. The inspection follow-up of 2030-06-30 found four open CAT I rules on
+  # dc-rfs-01 resting only on board deviations. A board deviation is not the AO's risk
+  # acceptance, so each rule takes an item until the AO accepts it or the rule is met.
+  - id: POAM-2030-035
+    weakness: "Every on-premises RHEL 9 guest leaves its own partitions unencrypted and relies on its KVM host's LUKS2 volume, so RHEL-09-231190 stays open under a board deviation the AO has not accepted"
+    source: { kind: STIG, ref: "RHEL-09-231190, CAT I, evidence/DI-3.1.2/dc-rfs-01-rhel9-stig.cklb, under CRI-2030-014-F02 and POAM-2030-023" }
+    method: scan
+    controls: [SC-28(1)]
+    severity: High
+    owner: Platform Team
+    resources: "Owen Pritchard, Platform Team lead, for the risk acceptance request and any change to the image, with Marcus Oyelaran, ISSM, to score it under the Risk Acceptance Process"
+    opened: 2030-06-30
+    milestones:
+      - { due: 2030-07-31, action: "Send the government AO the deviation CCB-2027-018 approved, with the host volume encryption that replaces the rule, for a risk acceptance or a decision to apply the rule as written" }
+      - { due: 2030-09-30, action: "Record the AO's acceptance against the rule in each RHEL 9 checklist, or encrypt each guest's partitions under a change record and rescan" }
+    scheduled_completion: 2030-09-30
+    status: Ongoing
+    rebaselines: []
+  - id: POAM-2030-036
+    weakness: "The RHEL 9 FIPS:KESTREL-CNSA crypto policy and its narrowed SSH server lists fail RHEL-09-215105, RHEL-09-255065, and RHEL-09-255075, which stay open under a board deviation the AO has not accepted"
+    source: { kind: STIG, ref: "RHEL-09-215105, RHEL-09-255065, and RHEL-09-255075, CAT I, evidence/DI-3.1.2/dc-rfs-01-rhel9-stig.cklb, under CRI-2030-014-F02 and POAM-2030-023" }
+    method: scan
+    controls: [SC-8(1), SC-13]
+    severity: High
+    owner: Platform Team
+    resources: "Owen Pritchard, Platform Team lead, for the risk acceptance request, with Marcus Oyelaran, ISSM, to score it under the Risk Acceptance Process"
+    opened: 2030-06-30
+    milestones:
+      - { due: 2030-07-31, action: "Send the government AO the three deviations CCB-2027-098 approved, with the role verification of the narrowed lists, for a risk acceptance or a decision to apply the rules as written" }
+      - { due: 2030-09-30, action: "Record the AO's acceptance against each rule in each RHEL 9 checklist, or apply the rules as written under a change record and rescan" }
     scheduled_completion: 2030-09-30
     status: Ongoing
     rebaselines: []

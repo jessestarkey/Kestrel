@@ -34,7 +34,7 @@ CASES = {
     'a baseline window with a failed check': (DECEMBER, DECEMBER.replace('launch-self-test: passed', 'launch-self-test: failed')),
     'a baseline window whose record is not filed': ('record: evidence/DI-4.8.5/window-2029-12-04.md', 'record: evidence/DI-4.8.5/window-2029-12.md'),
     'a loaded fix its window does not record': ('    fixes: [FP-2029-001]\n', '    fixes: []\n'),
-    'a window loading a fix the register lacks': ('    fixes: []\n', '    fixes: [FP-2029-009]\n'),
+    'a window loading a fix the register lacks': ('  - date: 2029-12-04\n    fixes: []\n', '  - date: 2029-12-04\n    fixes: [FP-2029-009]\n'),
     'no first baseline month': ('baseline_windows_from: 2029-06\n', ''),
 }
 

@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 2.24 |
-| Date | 2029-12-28 |
+| AMP Version | 2.24.1 |
+| Date | 2030-06-11 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -67,6 +67,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 2.22 | 2029-06-22 | KESTREL ISSM | Added SaaS discovery and posture management to Section 12 |
 | 2.23 | 2029-09-24 | KESTREL ISSM | Added the identity posture score to Section 7 |
 | 2.24 | 2029-12-28 | KESTREL ISSM | Updated Section 2's card binding and the appendix's certificate authorities for the trust anchor rollover |
+| 2.24.1 | 2030-06-11 | KESTREL ISSM | Correction under CCB-2027-204. The board approved version 2.24 of 2029-12-28 after the fact, with no change to the text |
 
 ---
 

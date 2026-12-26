@@ -15,6 +15,8 @@ version: '1.0'
 approved_by: the government AO
 approved: 2028-06-30
 decision: CCB-2027-118
+# The last review, with no rule changed, so the version and every signature stand.
+reviewed: 2030-06-24
 effective: 2028-06-30
 owner: ISSM
 
@@ -83,3 +85,6 @@ signing:
 # The page's version history. A new version adds a row and never edits an earlier one.
 history:
   - { version: '1.0', date: 2028-06-30, author: KESTREL ISSM, change: "First issue, drawn from the charter's Section 7 and approved by the government AO" }
+  # A review keeps the version, so no one signs again. CCB-2027-204 added the correction.
+  - { version: '1.0', date: 2030-06-11, author: KESTREL ISSM, change: "Correction under CCB-2027-204. The no-change review of 2029-06-27 has no record made at the time, so it is not counted as a review" }
+  - { version: '1.0', date: 2030-06-24, author: KESTREL ISSM, change: "The annual review, redone with its own record. No rule changed, so the version and every signature stand" }
