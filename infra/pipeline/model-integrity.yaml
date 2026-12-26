@@ -127,7 +127,9 @@ offline_packages:
     # Re-pinned on 2029-09-18 through the approved key import, since the key itself was not
     # rotated. The next re-pin falls a year out.
     - { destination: spare-station, key: devtest-signing, imported: 2028-09-28, repinned: 2029-09-18, import_record: filed at re-pin, rotate_by: 2030-09-30, approved_by: ISSO }
-    - { destination: spare-station, key: fleet-signing, imported: 2028-09-28, import_record: filed at import, rotate_by: 2030-06-30, approved_by: ISSO }
-    - { destination: spare-aircraft, key: fleet-signing, imported: 2028-09-28, import_record: filed at import, rotate_by: 2030-06-30, approved_by: ISSO }
+    # Both fleet-signing pins were re-pinned on 2030-04-22 the same way. The key stays
+    # until its LMS successor arrives under the CNSA 2.0 transition, which pins it anew.
+    - { destination: spare-station, key: fleet-signing, imported: 2028-09-28, repinned: 2030-04-22, import_record: filed at re-pin, rotate_by: 2031-04-30, approved_by: ISSO }
+    - { destination: spare-aircraft, key: fleet-signing, imported: 2028-09-28, repinned: 2030-04-22, import_record: filed at re-pin, rotate_by: 2031-04-30, approved_by: ISSO }
   # The Phase 2 spares package is a test model that passed Certification to Field's gate.
   spares_trial: { model: A test detection model, gate: AP-4.5, status: planned }

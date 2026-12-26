@@ -45,13 +45,18 @@ suppliers:
     # FedRAMP High authorization and the SOC 2 Type II report both current, and the SPRS
     # score unchanged. No exclusion was found, and the open provider items stay with the
     # inherited control register rather than this one.
-    assessments: [2027-02-10, 2028-02-10, 2029-02-09]
+    # Reassessed 2030-02-06: the questionnaire answered again with no ownership change, and
+    # the FedRAMP High authorization and the SOC 2 Type II report are both current. The SPRS
+    # score is unchanged, and no exclusion was found. The approval of modified content
+    # filtering and the open provider items stay with the inherited control register.
+    assessments: [2027-02-10, 2028-02-10, 2029-02-09, 2030-02-06]
     rechecks:
       - {assessment: 2028-02-10, sprs: 110, sprs_checked: 2028-02-08, exclusions_checked: 2028-02-08}
       - {assessment: 2029-02-09, sprs: 110, sprs_checked: 2029-02-07, exclusions_checked: 2029-02-07}
+      - {assessment: 2030-02-06, sprs: 110, sprs_checked: 2030-02-04, exclusions_checked: 2030-02-04}
     decision: proceed
     awarded: 2027-03-15
-    next_reassessment: 2030-02-09
+    next_reassessment: 2031-02-06
     findings: []
 
   gitlab:
@@ -127,13 +132,17 @@ suppliers:
     # beyond the Palo Alto Networks parent, and the roadmap still keeps the self-hosted
     # product supported with no interface change announced. The SOC 2 Type II report was
     # renewed, the SPRS score is unchanged, and no exclusion was found.
-    assessments: [2027-05-12, 2028-05-12, 2029-05-09]
+    # Reassessed 2030-05-07: the questionnaire answered again under the same parent, with
+    # the self-hosted product's roadmap unchanged and no interface change announced. The
+    # SPRS score is unchanged, and no exclusion was found, so SCRM-16 stays open as before.
+    assessments: [2027-05-12, 2028-05-12, 2029-05-09, 2030-05-07]
     rechecks:
       - {assessment: 2028-05-12, sprs: 106, sprs_checked: 2028-05-10, exclusions_checked: 2028-05-10}
       - {assessment: 2029-05-09, sprs: 106, sprs_checked: 2029-05-07, exclusions_checked: 2029-05-07}
+      - {assessment: 2030-05-07, sprs: 106, sprs_checked: 2030-05-05, exclusions_checked: 2030-05-05}
     decision: proceed
     awarded: 2027-06-14
-    next_reassessment: 2030-05-09
+    next_reassessment: 2031-05-07
     findings:
       - id: SCRM-16
         severity: Moderate
@@ -159,13 +168,17 @@ suppliers:
     # report is still in force and the SPRS score is unchanged. No exclusion was found.
     # Reassessed 2029-04-18: the questionnaire answered again with no ownership change, the
     # SOC 2 Type II report renewed, and the SPRS score unchanged. No exclusion was found.
-    assessments: [2027-04-20, 2028-04-20, 2029-04-18]
+    # Reassessed 2030-04-16: the questionnaire answered again, still reporting CyberArk
+    # under the same parent, and the SOC 2 Type II report is current. The SPRS score is
+    # unchanged, and no exclusion was found. SCRM-16 stays with CyberArk's entry.
+    assessments: [2027-04-20, 2028-04-20, 2029-04-18, 2030-04-16]
     rechecks:
       - {assessment: 2028-04-20, sprs: 108, sprs_checked: 2028-04-18, exclusions_checked: 2028-04-18}
       - {assessment: 2029-04-18, sprs: 108, sprs_checked: 2029-04-16, exclusions_checked: 2029-04-16}
+      - {assessment: 2030-04-16, sprs: 108, sprs_checked: 2030-04-14, exclusions_checked: 2030-04-14}
     decision: proceed
     awarded: 2027-05-24
-    next_reassessment: 2030-04-18
+    next_reassessment: 2031-04-16
     findings: []
 
   entrust:
@@ -181,13 +194,17 @@ suppliers:
     # certificates are still in force and the SPRS score is unchanged. No exclusion was found.
     # Reassessed 2029-05-31: the questionnaire answered again with no ownership change. Both
     # certificates are still in force, the SPRS score is unchanged, and no exclusion was found.
-    assessments: [2027-06-01, 2028-06-01, 2029-05-31]
+    # Reassessed 2030-05-28: the questionnaire answered again with no ownership change, and
+    # the nShield FIPS 140-3 certificate is current. The SPRS score is unchanged, and no
+    # exclusion was found.
+    assessments: [2027-06-01, 2028-06-01, 2029-05-31, 2030-05-28]
     rechecks:
       - {assessment: 2028-06-01, sprs: 102, sprs_checked: 2028-05-30, exclusions_checked: 2028-05-30}
       - {assessment: 2029-05-31, sprs: 102, sprs_checked: 2029-05-29, exclusions_checked: 2029-05-29}
+      - {assessment: 2030-05-28, sprs: 102, sprs_checked: 2030-05-26, exclusions_checked: 2030-05-26}
     decision: proceed
     awarded: 2027-07-12
-    next_reassessment: 2030-05-31
+    next_reassessment: 2031-05-28
     findings: []
 
   keyfactor:
@@ -225,13 +242,17 @@ suppliers:
     # Reassessed 2028-03-08 and again 2029-03-06: each time the questionnaire answered
     # again with no ownership change, the ISO/IEC 27001 certificate still in force, and the
     # SPRS score unchanged. No exclusion was found (Notional).
-    assessments: [2027-03-08, 2028-03-08, 2029-03-06]
+    # Reassessed 2030-03-04: the questionnaire answered again with no ownership change, and
+    # the FIPS 140-3 certificates for RHEL 9 are current. The SPRS score is unchanged, and
+    # no exclusion was found.
+    assessments: [2027-03-08, 2028-03-08, 2029-03-06, 2030-03-04]
     rechecks:
       - {assessment: 2028-03-08, sprs: 110, sprs_checked: 2028-03-06, exclusions_checked: 2028-03-06}
       - {assessment: 2029-03-06, sprs: 110, sprs_checked: 2029-03-05, exclusions_checked: 2029-03-05}
+      - {assessment: 2030-03-04, sprs: 110, sprs_checked: 2030-03-01, exclusions_checked: 2030-03-01}
     decision: proceed
     awarded: 2027-04-12
-    next_reassessment: 2030-03-06
+    next_reassessment: 2031-03-04
     findings: []
 
   pomerium:
@@ -300,8 +321,11 @@ suppliers:
         owner: Supply chain lead
         due: 2030-03-31
         state: open
+        # Escalated on 2030-04-01, when the due date passed with no SBOM. The steering
+        # committee decided it at SC-2030-04 under GOV-2030-031.
+        escalated: 2030-04-01
         jira: SCRM-26
-        decision: The supply chain lead recorded the shortfall on 2029-12-01. Nothing from C19 is fielded yet, so the contracting officer asks for the SBOM before the agents enter the inventory, and the tightened monitoring in sboms.yaml applies until it arrives.
+        decision: The supply chain lead recorded the shortfall on 2029-12-01. Nothing from C19 is fielded yet, so the contracting officer asks for the SBOM before the agents enter the inventory, and the tightened monitoring in sboms.yaml applies until it arrives. At SC-2030-04 the steering committee kept every Contrast agent out of the inventory and off fielded systems until the SBOM arrives, and the contracting officer asks Contrast to deliver it with its 2030 release.
 
   yubico:
     name: Yubico
@@ -318,13 +342,17 @@ suppliers:
     # Reassessed 2029-05-01: the questionnaire answered again with no ownership change, the
     # FIPS 140-3 certificate still active, and the SPRS score unchanged. No exclusion was
     # found, and the PSO had nothing new to add to the FOCI referral.
-    assessments: [2027-05-03, 2028-05-03, 2029-05-01]
+    # Reassessed 2030-04-29: the questionnaire answered again with no ownership change, and
+    # the PSO keeps the FOCI referral open with no new finding. The SPRS score rose from 95
+    # to 99, and no exclusion was found.
+    assessments: [2027-05-03, 2028-05-03, 2029-05-01, 2030-04-29]
     rechecks:
       - {assessment: 2028-05-03, sprs: 95, sprs_checked: 2028-05-01, exclusions_checked: 2028-05-01}
       - {assessment: 2029-05-01, sprs: 95, sprs_checked: 2029-04-30, exclusions_checked: 2029-04-30}
+      - {assessment: 2030-04-29, sprs: 99, sprs_checked: 2030-04-26, exclusions_checked: 2030-04-26}
     decision: proceed
     awarded: 2027-06-07
-    next_reassessment: 2030-05-01
+    next_reassessment: 2031-04-29
     findings: []
 
   aircraft-manufacturer:
@@ -343,10 +371,14 @@ suppliers:
     # no new subtier firmware supplier, the CMMC certificate current to 2029-12-01 and
     # affirmed on 2029-01-11, and the SPRS score unchanged. SCRM-4's hash check at receipt
     # stays in force until the SBOM the steering committee required is delivered.
-    assessments: [2027-01-18, 2028-01-15, 2029-01-14]
+    # Reassessed 2030-01-13: the questionnaire answered again with no ownership change, and
+    # each firmware release in the year came with its SBOM and its signed release list. The
+    # SPRS score is unchanged, and no exclusion was found.
+    assessments: [2027-01-18, 2028-01-15, 2029-01-14, 2030-01-13]
     rechecks:
       - {assessment: 2028-01-15, sprs: 110, sprs_checked: 2028-01-13, exclusions_checked: 2028-01-13}
       - {assessment: 2029-01-14, sprs: 110, sprs_checked: 2029-01-12, exclusions_checked: 2029-01-12}
+      - {assessment: 2030-01-13, sprs: 110, sprs_checked: 2030-01-10, exclusions_checked: 2030-01-10}
     decision: conditions
     conditions:
       - what: Name every subtier supplier of flight control and datalink firmware
@@ -354,7 +386,7 @@ suppliers:
         due: 2027-06-30
         state: met
     awarded: 2027-02-22
-    next_reassessment: 2030-01-14
+    next_reassessment: 2031-01-13
     findings:
       - id: SCRM-4
         severity: High
@@ -385,13 +417,16 @@ suppliers:
     # no new subtier supplier, the CMMC certificate affirmed on 2029-01-22, and the SPRS
     # score unchanged. The replacement payload processing workstation it delivered was
     # accepted on 2028-12-19, so the legacy workstation's support terms lapse unused.
-    assessments: [2027-02-03, 2028-01-25, 2029-01-24]
+    # Reassessed 2030-01-22: the questionnaire answered again with no ownership change. The
+    # SPRS score is unchanged, and no exclusion was found.
+    assessments: [2027-02-03, 2028-01-25, 2029-01-24, 2030-01-22]
     rechecks:
       - {assessment: 2028-01-25, sprs: 110, sprs_checked: 2028-01-23, exclusions_checked: 2028-01-23}
       - {assessment: 2029-01-24, sprs: 110, sprs_checked: 2029-01-23, exclusions_checked: 2029-01-23}
+      - {assessment: 2030-01-22, sprs: 110, sprs_checked: 2030-01-20, exclusions_checked: 2030-01-20}
     decision: proceed
     awarded: 2027-03-08
-    next_reassessment: 2030-01-24
+    next_reassessment: 2031-01-22
     findings: []
 
   payload-vendor-b:
@@ -411,10 +446,14 @@ suppliers:
     # Reassessed 2029-01-24: the questionnaire answered again with no ownership change, the
     # subtier list still complete, the CMMC certificate affirmed on 2029-01-22, and the
     # SPRS score unchanged. No exclusion was found for the vendor or its firmware house.
-    assessments: [2027-02-04, 2028-01-25, 2029-01-24]
+    # Reassessed 2030-01-22: the questionnaire answered again with no ownership change, and
+    # the sensor firmware house is unchanged. The SPRS score is unchanged, and no exclusion
+    # was found.
+    assessments: [2027-02-04, 2028-01-25, 2029-01-24, 2030-01-22]
     rechecks:
       - {assessment: 2028-01-25, sprs: 104, sprs_checked: 2028-01-23, exclusions_checked: 2028-01-23}
       - {assessment: 2029-01-24, sprs: 104, sprs_checked: 2029-01-23, exclusions_checked: 2029-01-23}
+      - {assessment: 2030-01-22, sprs: 104, sprs_checked: 2030-01-20, exclusions_checked: 2030-01-20}
     decision: conditions
     conditions:
       - what: Complete the subtier supplier list, which omitted the sensor firmware house
@@ -422,7 +461,7 @@ suppliers:
         due: 2027-09-30
         state: met
     awarded: 2027-03-08
-    next_reassessment: 2030-01-24
+    next_reassessment: 2031-01-22
     findings:
       - id: SCRM-7
         severity: High
@@ -524,10 +563,16 @@ suppliers:
     foci: None reported
     evidence: [SOC 2 Type II report]
     checks: {sprs: 104, sprs_checked: 2027-04-02, exclusions_checked: 2027-04-02}
-    assessments: [2027-04-05]
+    # Reassessed 2030-04-02: the first reassessment on the Tier 2 cadence. The questionnaire
+    # answered again, still under Cisco as parent with no further ownership change, the new
+    # SOC 2 Type II report has no exception, the SPRS score is unchanged, and no exclusion
+    # was found.
+    assessments: [2027-04-05, 2030-04-02]
+    rechecks:
+      - {assessment: 2030-04-02, sprs: 104, sprs_checked: 2030-03-31, exclusions_checked: 2030-03-31}
     decision: proceed
     awarded: 2027-05-10
-    next_reassessment: 2030-04-04
+    next_reassessment: 2033-04-02
     findings: []
 
   cisco:
@@ -539,10 +584,15 @@ suppliers:
     foci: None reported
     evidence: [SOC 2 Type II report]
     checks: {sprs: 107, sprs_checked: 2027-04-02, exclusions_checked: 2027-04-02}
-    assessments: [2027-04-07]
+    # Reassessed 2030-04-03: the first reassessment on the Tier 2 cadence. The questionnaire
+    # answered again with no ownership change, every device still comes through an
+    # authorized channel, the SPRS score is unchanged, and no exclusion was found.
+    assessments: [2027-04-07, 2030-04-03]
+    rechecks:
+      - {assessment: 2030-04-03, sprs: 107, sprs_checked: 2030-04-01, exclusions_checked: 2030-04-01}
     decision: proceed
     awarded: 2027-05-10
-    next_reassessment: 2030-04-06
+    next_reassessment: 2033-04-03
     findings: []
 
   infoblox:
@@ -716,10 +766,16 @@ suppliers:
     foci: None reported
     evidence: [ISO/IEC 27001 certificate]
     checks: {sprs: 100, sprs_checked: 2027-03-19, exclusions_checked: 2027-03-19}
-    assessments: [2027-03-22]
+    # Reassessed 2030-03-19: the first reassessment on the Tier 2 cadence. Both carriers
+    # answered the questionnaire again with no ownership change, each circuit still carries
+    # only KESTREL's encrypted traffic, the SPRS score is unchanged, and no exclusion was
+    # found.
+    assessments: [2027-03-22, 2030-03-19]
+    rechecks:
+      - {assessment: 2030-03-19, sprs: 100, sprs_checked: 2030-03-17, exclusions_checked: 2030-03-17}
     decision: proceed
     awarded: 2027-04-26
-    next_reassessment: 2030-03-21
+    next_reassessment: 2033-03-19
     findings: []
 
   microchip:
@@ -731,10 +787,16 @@ suppliers:
     foci: None reported
     evidence: []
     checks: {sprs: 94, sprs_checked: 2027-05-14, exclusions_checked: 2027-05-14}
-    assessments: [2027-05-17]
+    # Reassessed 2030-05-14: the first reassessment on the Tier 3 cadence. The questionnaire
+    # answered again with no ownership change, the time server firmware still arrives signed
+    # through the authorized channel, the SPRS score is unchanged, and no exclusion was
+    # found.
+    assessments: [2027-05-17, 2030-05-14]
+    rechecks:
+      - {assessment: 2030-05-14, sprs: 94, sprs_checked: 2030-05-12, exclusions_checked: 2030-05-12}
     decision: proceed
     awarded: 2027-06-21
-    next_reassessment: 2030-05-16
+    next_reassessment: 2033-05-14
     findings: []
 
   tenable:

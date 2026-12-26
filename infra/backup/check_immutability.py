@@ -13,7 +13,8 @@ The rules:
       default retention, keeps at least two copies under a compliant ILM rule that uses
       no Cloud Storage Pool, and its writer's key sits in a dual control safe.
   (6) In the Arizona store, the shared home's container policy is locked for the 4h
-      objective's period, blob soft delete is off as Veeam requires, and the action that
+      objective's period, and every other job's container policy is locked for its own
+      system's objective's period. Blob soft delete is off as Veeam requires, and the action that
       sets a version's lock is held only by Veeam's application on its own container.
   (7) The Contingency Plan's Section 4 states each objective's lock period, and each
       repository and store with its mode.
@@ -104,6 +105,11 @@ for name, e in repos.items():
 pol = re.search(r'resource "azurerm_storage_container_immutability_policy" "confluence" \{(.*?)\n\}', store_tf, re.S)
 if not pol or not re.search(r'^\s*locked\s*=\s*true', pol.group(1), re.M) or 'local.policies["4h"].immutable_days' not in pol.group(1):
     errors.append("the shared home's container policy must be locked for the 4h objective's period")
+# Every other job's container takes the same policy for its own system's objective.
+# SAR-2030-004.
+svc = re.search(r'resource "azurerm_storage_container_immutability_policy" "service" \{(.*?)\n\}', store_tf, re.S)
+if not svc or not re.search(r'^\s*locked\s*=\s*true', svc.group(1), re.M) or 'local.policies[each.value].immutable_days' not in svc.group(1):
+    errors.append("every other job's container policy must be locked for its system's objective's period")
 if re.search(r'^\s*delete_retention_policy\s*\{', store_tf, re.M):
     errors.append('blob soft delete must stay off in the Arizona store, which Veeam requires')
 holders = re.findall(r'resource "azurerm_role_definition" "(\w+)" \{(?:(?!\nresource ).)*?runAsSuperUser', store_tf, re.S)

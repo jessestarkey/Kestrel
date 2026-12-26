@@ -1,0 +1,127 @@
+# The backup job for Jira's shared home, in the service-desk namespace. RC-1.2.1, under
+# SAR-2030-004.
+#
+# It is Confluence's shared home job, infra/kubernetes/confluence/backup.yaml, applied to
+# Jira Service Management. Every 15 minutes it runs azcopy sync from the shared home,
+# mounted read-only, into the jira-shared-home container of the immutable backup store
+# in US Gov Arizona, over F49. The container locks every version for a year, and the job
+# never deletes at the destination. Jira's database is the jira-database job's, under
+# infra/backup/services/jira-database.yaml, so the two together are the complete backup
+# Atlassian describes.
+#
+# It signs in with its own workload identity, jira-backup, which holds only the backup
+# writer role on its two containers. Each run posts one summary record to the HTTP Event
+# Collector on the data center's heavy forwarders over F10, with the collector token read
+# under this identity's one vault grant. RC-1.6.1. --put-md5 stores each file's MD5 with
+# its blob, so a copy can be verified against it. RC-1.6.3.
+#
+# The scratch volume at /tmp is the job's own emptyDir, which the IaC scanner reads as the
+# node's /tmp. The baseline records it as a false positive. AP-2.15.2.
+# kics-scan disable=b7652612-de4e-4466-a0bf-1cd81f0c6063
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: jira-backup
+  namespace: service-desk
+  annotations:
+    azure.workload.identity/client-id: "00000000-0000-0000-0000-000000000736"
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: jira-backup
+  namespace: service-desk
+spec:
+  schedule: "*/15 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 840
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/component: jira-backup
+            azure.workload.identity/use: "true"
+        spec:
+          serviceAccountName: jira-backup
+          automountServiceAccountToken: true
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 2002
+            runAsGroup: 2002
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: sync
+              image: artifactory.kestrel.mil/platform/azcopy@sha256:4444444444444444444444444444444444444444444444444444444444444444
+              command: [/bin/sh, -c]
+              args:
+                - |
+                  start=$(date +%s)
+                  azcopy sync /var/atlassian/application-data/shared-home "https://stkestrelbackupaz.blob.core.usgovcloudapi.net/jira-shared-home" \
+                    --recursive --delete-destination=false --put-md5 --output-type json > /tmp/azcopy/run.json
+                  code=$?
+                  status=succeeded; [ "$code" -eq 0 ] || status=failed
+                  summary=$(grep '"MessageType":"EndOfJob"' /tmp/azcopy/run.json | tail -n 1)
+                  printf '{"time":"%s","job":"jira-shared-home","status":"%s","exit_code":%d,"duration_seconds":%d,"azcopy":%s}' \
+                    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$status" "$code" "$(( $(date +%s) - start ))" "${summary:-null}" > /tmp/azcopy/summary.json
+                  curl --silent --show-error --max-time 20 --cacert /etc/ssl/certs/ca-certificates.crt \
+                    -H "Authorization: Splunk $(cat /mnt/secrets/splunk-hec-backup-token)" \
+                    --data-binary @/tmp/azcopy/summary.json \
+                    "https://dc-splunk-hf-01.kestrel.mil:8088/services/collector/raw?sourcetype=kestrel:backup:run&index=backup" || true
+                  exit "$code"
+              env:
+                # Sign in with the pod's federated workload identity token, against the
+                # Azure Government sign-in endpoint. Confirm the WORKLOAD login type against
+                # the azcopy release the image is built from.
+                - { name: AZCOPY_AUTO_LOGIN_TYPE, value: WORKLOAD }
+                - { name: AZCOPY_ACTIVE_DIRECTORY_ENDPOINT, value: https://login.microsoftonline.us }
+                - { name: AZCOPY_LOG_LOCATION, value: /tmp/azcopy }
+                - { name: AZCOPY_JOB_PLAN_LOCATION, value: /tmp/azcopy }
+              resources:
+                requests: { cpu: 250m, memory: 512Mi }
+                limits: { cpu: "1", memory: 1Gi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - { name: shared-home, mountPath: /var/atlassian/application-data/shared-home, readOnly: true }
+                - { name: scratch, mountPath: /tmp }
+                - { name: hec-token, mountPath: /mnt/secrets, readOnly: true }
+          volumes:
+            - name: shared-home
+              persistentVolumeClaim:
+                claimName: jira-shared-home
+                readOnly: true
+            - name: scratch
+              emptyDir: { sizeLimit: 1Gi }
+            - name: hec-token
+              csi:
+                driver: secrets-store.csi.k8s.io
+                readOnly: true
+                volumeAttributes: { secretProviderClass: jira-backup }
+---
+# The backup job's one secret: its HTTP Event Collector token, read under its own identity.
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: jira-backup
+  namespace: service-desk
+spec:
+  provider: azure
+  parameters:
+    clientID: "00000000-0000-0000-0000-000000000736"
+    keyvaultName: kv-kestrel-plat-prod
+    tenantId: "00000000-0000-0000-0000-000000000000"
+    cloudName: AzureUSGovernmentCloud
+    objects: |
+      array:
+        - |
+          objectName: splunk-hec-backup-token
+          objectType: secret

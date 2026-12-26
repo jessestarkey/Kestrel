@@ -15,6 +15,8 @@
 # status: in-place means the code in this repository already does it, and the check
 # confirms the setting or the job in jobs.yaml. planned means RC-1.2 to RC-1.5 build it. gap means no mechanism
 # that can protect it is yet confirmed, so it carries an owner, a disposition, and a date.
+# in_place_since is the day a system moved from planned to in place, so a restore test
+# quarter that closed before it is not held to restoring it (check_restore_tests.py).
 
 # Frequencies, in minutes, that an entry may name.
 frequencies: {continuous: 0, every 5 minutes: 5, every 15 minutes: 15, hourly: 60, daily: 1440, weekly: 10080}
@@ -37,11 +39,17 @@ documentation: Each system's runbook is a Confluence page, backed up with the do
 review:
   cycle: Periodic (Annual)
   owner: Platform Team
-  version: "2.1"
+  version: "2.2"
   reviewed: 2028-09-10
   # Version 2.1 put the ground segment's configuration in place under the OT/legacy
   # workstream (RC-1.4). A revision is not a review, so the review date stands.
-  revised: 2029-04-04
+  # Version 2.2 answers SAR-2030-004. It moves the twelve systems the finding named from
+  # planned to in place, each as its backup was built and restore-tested between
+  # 2030-02-21 and 2030-04-28, moves the dev/test spokes and the training zone between
+  # workstreams, and closes strategy gaps SG-001 and SG-002. revised keeps 2.1's date
+  # under revised_2_1.
+  revised_2_1: 2029-04-04
+  revised: 2030-04-28
   # The 2029 review, on 2029-09-18, found that no trigger had fired since version 2.1,
   # so the version and the fingerprint stand. reviewed keeps the first review's date.
   last_review: 2029-09-18
@@ -51,7 +59,7 @@ review:
     - A system's recovery tier changes
     - A recovery objective's recovery point is revised in the business impact analysis
     - A system moves between workstreams, or a strategy gap opens or closes
-  fingerprint: 27f8313b47c0d714
+  fingerprint: 307e8647932cb971
 
 # The three execution workstreams, and what each can protect. RC-1.1.2. Every system
 # names one, or rebuilt where the source repository is its only copy. An asset no
@@ -70,48 +78,15 @@ workstreams:
     activities: [RC-1.1]
     protects: Configuration only, rebuilt from the source repository, which the 4h policy protects
 
-# Assets that fall between the workstreams, found by the gap analysis. RC-1.1.2. Each was
+# Assets that fall between the workstreams, found by the gap analysis. RC-1.1.2. SG-001
+# closed on 2030-02-27, when the veeam_jobs role applied Veeam's configuration backup
+# (jobs.yaml), and SG-002 on 2030-03-10, when the StorageGRID recovery package export
+# went in place (exports.yaml). Both closed under SAR-2030-004. Each was
 # checked against all three workstreams, and none yet protects it. disposition is protect
 # (a workstream takes it on by the due date), accept (the risk is accepted through the
 # Risk Acceptance Process by the due date), or retire. check_strategy.py rejects a gap
 # for an asset the baseline already protects, and one past its due date.
 strategy_gaps:
-  - id: SG-001
-    asset: Veeam backup server configuration database
-    segment: dc-tier0
-    recovery_objective: 4h
-    considered: [supported, unsupported]
-    finding: The Backup repository entry covers the restore points, but no job protects the backup server's own configuration database. Rebuilding the server without it means re-creating every job, key binding, and repository by hand before the first restore.
-    disposition: protect
-    workstream: unsupported
-    plan: Veeam's own configuration backup, encrypted and written daily to the alternate site's hardened repository, so it survives the loss of the data center
-    owner: Platform Team
-    # Moved from 2029-03-31 on 2029-03-29 at the 2029-Q1 restore test, since the
-    # contract engineers spent February on the Arizona failover.
-    # Moved from 2029-06-15 on 2029-06-05 at the May gap review (RC-1.7.2), since the
-    # contract engineers' production changes waited on the backup bindings.
-    # Moved from 2029-07-31 on 2029-08-07 at the July gap review (RC-1.7.2). The
-    # configuration backup is a task in the veeam_jobs role, so it joins the role
-    # change that adds the Linux job path for BCG-001 and BCG-002.
-    due: 2030-02-28
-  - id: SG-002
-    asset: StorageGRID grid configuration and recovery package
-    segment: dc-mt1-data-lake, dc-mt2-data-lake, dc-shared-reports
-    recovery_objective: 24h
-    considered: [supported, unsupported]
-    finding: The Mission data lake entry protects objects, not the grid itself. The recovery package needed to rebuild a failed grid node is downloaded by hand after each topology change, and no export stages it for a file job.
-    disposition: protect
-    workstream: unsupported
-    plan: A custom export that fetches the recovery package after every grid change and stages it for a Veeam file job on the 24h policy
-    owner: Platform Team
-    # Moved from 2029-03-31 on 2029-03-29 at the 2029-Q1 restore test, since the
-    # contract engineers spent February on the Arizona failover.
-    # Moved from 2029-06-15 on 2029-06-05 at the May gap review (RC-1.7.2), since the
-    # contract engineers' production changes waited on the backup bindings.
-    # Moved from 2029-07-31 on 2029-08-07 at the July gap review (RC-1.7.2). The export
-    # uses the same scheduled job pattern as RG-001's database dumps, so it is built
-    # after them, by the same engineers.
-    due: 2030-03-31
   - id: SG-003
     asset: Entra ID directory objects
     segment: tenant
@@ -129,7 +104,11 @@ strategy_gaps:
     # Moved from 2029-07-31 on 2029-08-07 at the July gap review (RC-1.7.2). The ISSM
     # submitted the acceptance request on 2029-08-06, and this is the date by which the
     # Risk Acceptance Process decides it.
-    due: 2030-01-31
+    # The PMO ISSE granted ACC-2029-004 on 2030-01-29, to expire 2031-01-28. The asset
+    # is still unprotected, so the gap stays listed under its acceptance, and its due
+    # date is now the expiry, when the Risk Acceptance Process decides it again.
+    acceptance: ACC-2029-004
+    due: 2031-01-28
 
 systems:
   # Four-hour objective. Losing these stops identity, signing, or release, or the
@@ -216,22 +195,26 @@ systems:
     segment: Platform Prod
     recovery_objective: 4h
     why_objective: Every rebuild runs from the repository and its runners, so it backs up everything marked rebuilt from code.
-    mechanism: GitLab's backup of repositories, the database, and the pipeline configuration, written to the immutable blob store, plus the database's point-in-time restore
+    mechanism: GitLab's own backup into its locked container in the immutable backup store, namely Gitaly's incremental repository backups every 15 minutes, the database's write-ahead log every 5 minutes with a daily base backup, and the configuration and secrets files each day
     frequency: every 15 minutes
     full: daily
     retention: 35 days, 1 year in the immutable copy
-    status: planned
+    status: in-place
+    in_place_since: 2030-02-21
     workstream: unsupported
+    verify: { file: infra/backup/jobs.yaml, has: ['id: gitlab', 'settings: infra/backup/services/gitlab.yaml'] }
   - name: Artifact and model registry
     segment: Platform Prod
     recovery_objective: 4h
     why_objective: It holds every signed release and model version the fleet and the mission applications run.
-    mechanism: Artifactory's filestore replicated to an immutable blob container, with its database under point-in-time restore
+    mechanism: Artifactory's filestore copied every 15 minutes into its locked container in the immutable backup store, never deleting at the destination, with the database's write-ahead log every 5 minutes, a daily base backup, and the configuration and master key each day
     frequency: every 15 minutes
     full: daily
     retention: Every signed release for the life of the program
-    status: planned
+    status: in-place
+    in_place_since: 2030-03-06
     workstream: unsupported
+    verify: { file: infra/backup/jobs.yaml, has: ['id: artifactory', 'settings: infra/backup/services/artifactory.yaml'] }
   - name: Documentation platform
     segment: Platform Prod
     resource_types: [azurerm_postgresql_flexible_server, azurerm_postgresql_flexible_server_database, azurerm_postgresql_flexible_server_configuration, azurerm_postgresql_flexible_server_active_directory_administrator]
@@ -259,12 +242,14 @@ systems:
     segment: Platform Prod
     recovery_objective: 4h
     why_objective: Restores and incidents are coordinated through its tickets, so it comes back with the signing chain.
-    mechanism: Jira's database under point-in-time restore, and its shared home copied into the immutable blob store
+    mechanism: Jira's database archived by its write-ahead log every 5 minutes with a daily base backup, which Atlassian recommends over Jira's XML backup, and its shared home copied every 15 minutes like Confluence's, each into its own locked container
     frequency: every 15 minutes
     full: daily
     retention: 35 days, 1 year in the immutable copy
-    status: planned
+    status: in-place
+    in_place_since: 2030-03-27
     workstream: unsupported
+    verify: { file: infra/backup/jobs.yaml, has: ['id: jira-shared-home', 'id: jira-database'] }
   - name: Vulnerability monitor
     segment: Platform Prod
     recovery_objective: 4h
@@ -303,11 +288,13 @@ systems:
     segment: dc-mt1-data-lake, dc-mt2-data-lake, dc-shared-reports
     recovery_objective: 24h
     why_objective: Collection, analysis, and partner release each fail at a day without it.
-    mechanism: StorageGRID with S3 Object Lock, replicated to the alternate site's backup copies. Aircraft keep each recording until its backup completes.
+    mechanism: StorageGRID keeps every object version under compliance-mode S3 Object Lock, and an ILM rule places a replicated copy of each on the alternate site's storage nodes, under object-store.yaml. The grid's recovery package is exported to Veeam after each change. Aircraft keep each recording until its copy completes.
     frequency: daily
     retention: Under each payload vendor's data rights, and at least 1 year
-    status: planned
+    status: in-place
+    in_place_since: 2030-02-14
     workstream: unsupported
+    verify: { file: infra/backup/object-store.yaml, has: ['bucket: kestrel-mt1-data-lake', 'bucket: kestrel-mt2-data-lake', 'bucket: kestrel-shared-reports'] }
   - name: Security monitoring platform
     segment: dc-security-monitoring
     recovery_objective: 24h
@@ -315,7 +302,8 @@ systems:
     mechanism: Veeam backup of the Splunk configuration and knowledge objects. Indexed data is held by indexer replication and DE-3's archive, not this backup.
     frequency: daily
     retention: 35 days on disk, 1 year in the immutable copy
-    status: planned
+    status: in-place
+    in_place_since: 2030-03-13
     workstream: supported
   - name: Vulnerability scanners
     segment: dc-vulnerability-scanning
@@ -325,7 +313,8 @@ systems:
     frequency: daily
     full: weekly
     retention: 35 days on disk
-    status: planned
+    status: in-place
+    in_place_since: 2030-03-18
     workstream: supported
   - name: Data center application hosts
     segment: dc-app-hosts
@@ -334,7 +323,8 @@ systems:
     mechanism: Veeam image backup of each host
     frequency: daily
     retention: 35 days on disk, 1 year in the immutable copy
-    status: planned
+    status: in-place
+    in_place_since: 2030-03-13
     workstream: supported
   - name: IT/OT staging servers
     segment: it-ot-dmz
@@ -343,17 +333,20 @@ systems:
     mechanism: Veeam image backup. Staged files are transient and are resent from the aircraft storage modules.
     frequency: daily
     retention: 35 days on disk
-    status: planned
+    status: in-place
+    in_place_since: 2030-03-18
     workstream: supported
   - name: Mission team applications and databases
     segment: Mission Team 1 Prod, Mission Team 2 Prod
     recovery_objective: 24h
     why_objective: Analysis and partner release fail at a day without them.
-    mechanism: Each database under point-in-time restore, and each application rebuilt from code and the registry
+    mechanism: The portal database's automated backups with 35 days of point-in-time restore, 12 monthly copies under a locked immutability policy, and geo-redundant backup storage. Each application, and the report index, is rebuilt from code, the registry, and the shared reports zone.
     frequency: daily
-    retention: 35 days
-    status: planned
+    retention: 35 days, and 12 monthly copies
+    status: in-place
+    in_place_since: 2030-03-25
     workstream: unsupported
+    verify: { file: infra/backup/jobs.yaml, has: ['id: mt1-portal-database'] }
   - name: Edge services
     segment: DMZ
     # The API Management types also cover the AI gateway in ML Prod, which is rebuilt the same way (AI-8.2.1).
@@ -369,12 +362,15 @@ systems:
     workstream: rebuilt
   - name: Model serving
     segment: ML Prod
+    # The content filter configurations on the Azure OpenAI accounts are configuration only (AI-8.9.1).
+    resource_types: [azurerm_cognitive_account_rai_policy]
     recovery_objective: 24h
     why_objective: Detection and analysis fail at a day without the fielded models.
     mechanism: Rebuilt from code, with each model version pulled from the registry
     frequency: daily
     retention: Every model version, in the registry
-    status: planned
+    status: in-place
+    in_place_since: 2030-03-06
     workstream: rebuilt
 
   # Services the backup platform cannot enroll, which export themselves into the staging
@@ -418,22 +414,23 @@ systems:
     segment: ML Dev/Test, dc-ml-training-zone
     recovery_objective: 7d
     why_objective: Retraining becomes intolerable only at seven days.
-    mechanism: Veeam daily incremental with a weekly full for the training zone, and snapshots of experiment workspaces
+    mechanism: The training zone's bucket keeps every version under compliance-mode S3 Object Lock for 28 days, with an ILM copy on the alternate site's storage nodes, under object-store.yaml. lakeFS commits each training snapshot there. A workspace's home volume holds working copies of those snapshots and notebooks committed to the source repository, so it is re-created at the next login.
     frequency: daily
-    full: weekly
-    retention: 30 days
-    status: planned
-    workstream: supported
+    retention: 28 days of locked versions
+    status: in-place
+    in_place_since: 2030-02-14
+    workstream: unsupported
+    verify: { file: infra/backup/object-store.yaml, has: ['bucket: kestrel-ml-training'] }
   - name: Dev/test spokes
     segment: Platform Dev/Test, Mission Team 1 Dev/Test, Mission Team 2 Dev/Test
     recovery_objective: 7d
     why_objective: Nothing in development or test stops the mission.
-    mechanism: Daily snapshots of any database or share, and everything else rebuilt from code
+    mechanism: Rebuilt from code. The dev/test spokes hold no database or share, and their test data is resent from the sanitized zones under F23. A database or share added to one joins this baseline with its own job first.
     frequency: daily
-    full: weekly
-    retention: 30 days
-    status: planned
-    workstream: unsupported
+    retention: Every committed version, in the source repository
+    status: in-place
+    in_place_since: 2030-01-30
+    workstream: rebuilt
 
   # The backups themselves.
   - name: Backup repository

@@ -1,0 +1,15 @@
+#!/bin/sh
+# Managed by Ansible, roles/service_exports. RC-1.3.2.
+# Signs in to the Grid Manager, then downloads the recovery package to the path given.
+# The account and the provisioning passphrase are read from CyberArk's Credential Provider
+# at run time. Confirm the endpoint against the installed release's API reference.
+set -eu
+out="$1"
+api="https://{{ service_exports_storagegrid_admin_node }}/api/v4"
+user=$(/opt/CARKaim/sdk/clipasswordsdk GetPassword -p AppDescs.AppID=kestrel-export -p "Query=Safe=KESTREL-BackupOps;Object=storagegrid-export-account" -o PassProps.UserName)
+pass=$(/opt/CARKaim/sdk/clipasswordsdk GetPassword -p AppDescs.AppID=kestrel-export -p "Query=Safe=KESTREL-BackupOps;Object=storagegrid-export-account" -o Password)
+phrase=$(/opt/CARKaim/sdk/clipasswordsdk GetPassword -p AppDescs.AppID=kestrel-export -p "Query=Safe=KESTREL-BackupOps;Object=storagegrid-provisioning-passphrase" -o Password)
+token=$(curl --silent --show-error --fail --max-time 30 -H 'Content-Type: application/json' \
+  --data "{\"username\":\"$user\",\"password\":\"$pass\",\"cookie\":false}" "$api/authorize" | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"])')
+curl --silent --show-error --fail --max-time 300 -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
+  --data "{\"passphrase\":\"$phrase\"}" --output "$out" "$api/grid/recovery-package"

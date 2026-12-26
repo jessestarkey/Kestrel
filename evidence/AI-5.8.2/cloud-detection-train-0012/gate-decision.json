@@ -1,0 +1,17 @@
+{
+  "model": "cloud-detection",
+  "run": "cloud-detection-train-0012",
+  "artifact": "artifactory.kestrel.mil/ml-models/cloud-detection@sha256:59b45354235902e870da18da75e289dd4a856a46d0e56a633dc869837f9911b2",
+  "level": 3,
+  "decision": "pass",
+  "shortfalls": [],
+  "notes": [
+    "OOD-WEATHER: 3 confident wrong answers in 400",
+    "OOD-TERRAIN: 1 confident wrong answers in 300",
+    "OOD-FAULT: 0 confident wrong answers in 300",
+    "OOD-EMITTER: 2 confident wrong answers in 300",
+    "OOD-CLASS: 4 confident wrong answers in 300",
+    "OOD-SENSOR: 1 confident wrong answers in 300",
+    "OOD-SEASON: 0 confident wrong answers in 300"
+  ]
+}

@@ -11,8 +11,8 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SIP Version | 1.3 |
-| Date | 2029-04-05 |
+| SIP Version | 1.4 |
+| Date | 2030-01-09 |
 | Prepared By | KESTREL PMO ISSE, with the performer's team leads |
 | Approving Authority | KESTREL program manager, who controls the program's engineering staff, contracts, and budget |
 | Source SADD Version | 1.0, approved by the AO on 2027-10-16 |
@@ -55,6 +55,7 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | 1.1 | 2028-06-03 | KESTREL PMO ISSE | Moved ID-1.1's provisioning from Entra ID Governance to Ansible writing to Active Directory, so no cloud service writes into the Tier 0 directory, and recorded RC-2.3's compliance-mode copy at the alternate site, CCB-2027-110 and CCB-2027-112 |
 | 1.2 | 2028-06-30 | KESTREL PMO ISSE | Moved NE-2.7's just-in-time access to Ansible, since Defender for Servers is held, and recorded ID-2.5's device posture as each party's managed egress, CCB-2027-116 |
 | 1.3 | 2029-04-05 | KESTREL PMO ISSE | Selected the AI gateway in place of GitLab feature flags for AI-8.14, since the feature flag rules admit no security relevant flag, CCB-2027-175 |
+| 1.4 | 2030-01-09 | KESTREL PMO ISSE | Carried the 23 Phase 3 activities that wait on outside parties past their phase, to finish by 2030-05-31, CCB-2027-198 |
 
 ---
 
@@ -85,6 +86,8 @@ An interim authorization to test (`GV-5.7`) covers Phases 1 to 3. Integration du
 | Phase 3, Mission, AI, and Fleet | 2029-01-01 to 2029-06-30 | Needs Phase 2 gates and detection. Runs AI Cyber T&E and Certification to Field for the first models. Builds serving guardrails, retraining, and the fleet and ground segment controls. Ends with the SCA assessment and the ATO decision. | Pending approval (FY29 RDT&E and O&M increment) | 194 activities. 59 records start here: ID (2), DI (2), NE (2), AP (1), AI (40), DE (2), RC (1), GV (1), RK (5), CO (3) |
 | Phase 4, Maturity | 2029-07-01 to 2029-12-31 | Needs a fielded system to tune against. Adds the Level 3 maturity outcomes, such as deception, breach and attack simulation, and RASP. | Unfunded (FY29 and FY30 request) | 36 activities. 4 records start here: AP (1), DE (3) |
 
+**Carried work.** Phase 4 ended on 2029-12-31 with 23 Phase 3 activities still open. Each waits on a party outside the program: the SCA for the SAR, the RAR, and the annual review, the parent organization's internal review office, an external auditor, or Microsoft's approval of modified content filtering. The authorization package waits on the SAR and RAR in turn. Under CCB-2027-198 the program manager carried these activities past their phase, to finish by 2030-05-31. That is the end the government AO granted on 2030-01-08 for the extended interim authorization to test.
+
 ---
 
 ## 3. Implementation Record
@@ -103,15 +106,15 @@ Each record's status is its story's status on the board, from the board snapshot
 | Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 113 | 0 | 0 | 0 | 29 |
 | Protect | [NE: Network and Environment](04-network-and-environment.md) | 28 | 125 | 0 | 0 | 0 | 28 |
 | Protect | [AP: Application](05-application.md) | 55 | 152 | 0 | 0 | 0 | 55 |
-| Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 188 | 0 | 0 | 1 | 79 |
+| Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 188 | 0 | 0 | 0 | 80 |
 | Protect | [DA: Data](07-data.md) | 27 | 83 | 0 | 0 | 0 | 27 |
 | Operate | [DE: Detection](08-detection.md) | 20 | 97 | 0 | 0 | 0 | 20 |
 | Operate | [RS: Response](09-response.md) | 20 | 62 | 0 | 0 | 0 | 20 |
 | Operate | [RC: Recovery](10-recovery.md) | 16 | 41 | 0 | 0 | 0 | 16 |
-| Manage | [GV: Governance](11-governance.md) | 34 | 123 | 1 | 0 | 0 | 33 |
-| Manage | [RK: Risk](12-risk.md) | 14 | 45 | 0 | 0 | 2 | 12 |
-| Manage | [CO: Compliance](13-compliance.md) | 10 | 35 | 0 | 0 | 3 | 7 |
-| | **Total** | **365** | **1205** | **1** | **0** | **6** | **358** |
+| Manage | [GV: Governance](11-governance.md) | 34 | 123 | 0 | 0 | 0 | 34 |
+| Manage | [RK: Risk](12-risk.md) | 14 | 45 | 0 | 0 | 0 | 14 |
+| Manage | [CO: Compliance](13-compliance.md) | 10 | 35 | 0 | 0 | 0 | 10 |
+| | **Total** | **365** | **1205** | **0** | **0** | **0** | **365** |
 
 ---
 

@@ -29,6 +29,7 @@ review:
     - { date: 2029-06-19, covered: 15, partial: 28, uncovered: 27 }
     - { date: 2029-09-24, covered: 15, partial: 44, uncovered: 11 }
     - { date: 2029-12-14, covered: 15, partial: 44, uncovered: 11 }
+    - { date: 2030-03-13, covered: 15, partial: 44, uncovered: 11 }
 
 techniques:
   # MITRE ATT&CK
@@ -130,7 +131,10 @@ gaps:
     # Moved from 2029-09-30 at the weekly detection review on 2029-09-28. The new source
     # would push planned Splunk volume past the license headroom, which sources.yaml
     # already fills at 480 GB a day, so the Security Team first trims another source.
-    due: 2030-03-31
+    # Moved again from 2030-03-31 at the coverage review on 2030-03-13. The Security Team
+    # chose the trim, the flow log source's allowed intra-spoke records, and the Platform
+    # Team makes the trim and adds the new source in one change under CMP Section 2.
+    due: 2030-07-31
     status: open
   - id: GAP-02
     techniques: [AML.T0056, AML.T0062, AML.T0065, AML.T0068, AML.T0069]

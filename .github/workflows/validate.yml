@@ -28,6 +28,8 @@ jobs:
         run: |
           python3 tools/sctm/check_ssp.py
           python3 tools/sctm/test_check_ssp.py
+          python3 tools/sctm/check_status.py
+          python3 tools/sctm/test_check_status.py
       - name: Check the provider authorization register
         run: |
           python3 tools/inherited/check.py
@@ -42,6 +44,16 @@ jobs:
         run: |
           python3 tools/authorization/check.py
           python3 tools/authorization/test_check.py
+      - name: Check the open board conditions list and the monthly AO summaries
+        run: |
+          python3 tools/authorization/board_conditions.py --check
+          python3 tools/authorization/test_board_conditions.py
+          python3 tools/authorization/monthly_summary.py --check
+          python3 tools/authorization/test_monthly_summary.py
+      - name: Check the intake of the SAR, the RAR, and the condition results
+        run: |
+          python3 tools/authorization/intake.py --check
+          python3 tools/authorization/test_intake.py
       - name: Check the categorization, trigger criteria, and status report
         run: |
           python3 tools/authorization/check_categorization.py
@@ -277,6 +289,10 @@ jobs:
           python3 infra/backup/test_check_verification.py
           python3 infra/backup/check_redundancy.py
           python3 infra/backup/test_check_redundancy.py
+      - name: Check the data lake's object store protection
+        run: |
+          python3 infra/backup/check_object_store.py
+          python3 infra/backup/test_check_object_store.py
       - name: Check the data catalog and its classification sweep
         run: |
           python3 infra/catalog/render.py --check
@@ -1011,6 +1027,10 @@ jobs:
           python3 infra/model-serving/test_transformer.py
           python3 infra/model-serving/check_outputs.py
           python3 infra/model-serving/test_check_outputs.py
+      - name: Check content filtering and bypass testing
+        run: |
+          python3 infra/model-serving/check_content_filters.py
+          python3 infra/model-serving/test_check_content_filters.py
       - name: Check the agent tool contracts
         run: |
           python3 infra/agent-tools/render.py --check
@@ -1159,6 +1179,10 @@ jobs:
           python3 infra/identity/check_hygiene.py
           python3 infra/identity/test_check_hygiene.py
           python3 infra/identity/test_account_hygiene.py
+      - name: Check the assessment and audit register
+        run: |
+          python3 tools/compliance/check_audits.py
+          python3 tools/compliance/test_check_audits.py
       - name: Check regulatory mapping, assessment scheduling, the privacy program, and zero trust maturity
         run: |
           python3 tools/compliance/check_regulatory.py
@@ -1382,7 +1406,7 @@ jobs:
       - run: tofu fmt -check -recursive infra/landing-zone infra/identity infra/network infra/artifactory infra/xray
       - name: Validate each root
         run: |
-          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns landing-zone/vdi-images landing-zone/recovery-keys landing-zone/logging landing-zone/evidence landing-zone/databases landing-zone/file-shares landing-zone/backup landing-zone/vdi identity/entra network/panorama network/aci network/ground-segment landing-zone/ai-gateway landing-zone/agent-tools artifactory xray; do
+          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns landing-zone/vdi-images landing-zone/recovery-keys landing-zone/logging landing-zone/evidence landing-zone/databases landing-zone/file-shares landing-zone/backup landing-zone/vdi identity/entra network/panorama network/aci network/ground-segment landing-zone/ai-gateway landing-zone/content-filters landing-zone/agent-tools artifactory xray; do
             tofu -chdir=infra/$root init -backend=false -input=false
             tofu -chdir=infra/$root validate
           done
@@ -1406,6 +1430,8 @@ jobs:
         run: tofu -chdir=infra/landing-zone/private-dns test
       - name: Test the AI gateway
         run: tofu -chdir=infra/landing-zone/ai-gateway test
+      - name: Test the content filter configurations
+        run: tofu -chdir=infra/landing-zone/content-filters test
       - name: Test the agent tool sandboxes
         run: tofu -chdir=infra/landing-zone/agent-tools test
       - name: Test the management group's policy baseline

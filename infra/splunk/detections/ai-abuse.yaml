@@ -17,8 +17,9 @@ detections:
       | rex field=TraceRecords "input refused for (?<in_caller>\S+):"
       | rex field=TraceRecords "extraction caller (?<x_caller>\S+) owner (?<x_owner>\S+) level (?<x_level>\S+)"
       | rex field=TraceRecords "output caller (?<o_caller>\S+) owner (?<o_owner>\S+) verdict (?<o_verdict>\S+)"
-      | eval caller=coalesce(o_caller, x_caller, in_caller, gw_caller, user), owner=coalesce(o_owner, x_owner, gw_owner)
-      | eval detector=case(isnotnull(in_caller) OR action="input-rejected", "input-validation", isnotnull(x_level) AND x_level!="normal", "extraction", o_verdict="withhold", "output-guard", ResponseCode=429, "quota", ApiId="ai-foundation-chat" AND BackendResponseCode=400, "content-filter")
+      | rex field=TraceRecords "filter caller (?<f_caller>\S+) owner (?<f_owner>\S+) verdict (?<f_verdict>\S+)"
+      | eval caller=coalesce(o_caller, f_caller, x_caller, in_caller, gw_caller, user), owner=coalesce(o_owner, f_owner, x_owner, gw_owner)
+      | eval detector=case(isnotnull(in_caller) OR action="input-rejected", "input-validation", isnotnull(x_level) AND x_level!="normal", "extraction", o_verdict="withhold", "output-guard", ResponseCode=429, "quota", (ApiId="ai-foundation-chat" AND BackendResponseCode=400) OR f_verdict="block", "content-filter")
       | where isnotnull(detector)
       | eventstats values(owner) AS owner BY caller
       | stats dc(detector) AS detectors values(detector) AS verdicts count AS events values(ApiId) AS apis BY caller owner
@@ -42,8 +43,9 @@ detections:
       | rex field=TraceRecords "input refused for (?<in_caller>\S+):"
       | rex field=TraceRecords "extraction caller (?<x_caller>\S+) owner (?<x_owner>\S+) level (?<x_level>\S+)"
       | rex field=TraceRecords "output caller (?<o_caller>\S+) owner (?<o_owner>\S+) verdict (?<o_verdict>\S+)"
-      | eval caller=coalesce(o_caller, x_caller, in_caller, gw_caller), owner=coalesce(o_owner, x_owner, gw_owner)
-      | eval detector=case(isnotnull(in_caller), "input-validation", isnotnull(x_level) AND x_level!="normal", "extraction", o_verdict="withhold", "output-guard", ResponseCode=429, "quota", ApiId="ai-foundation-chat" AND BackendResponseCode=400, "content-filter")
+      | rex field=TraceRecords "filter caller (?<f_caller>\S+) owner (?<f_owner>\S+) verdict (?<f_verdict>\S+)"
+      | eval caller=coalesce(o_caller, f_caller, x_caller, in_caller, gw_caller), owner=coalesce(o_owner, f_owner, x_owner, gw_owner)
+      | eval detector=case(isnotnull(in_caller), "input-validation", isnotnull(x_level) AND x_level!="normal", "extraction", o_verdict="withhold", "output-guard", ResponseCode=429, "quota", (ApiId="ai-foundation-chat" AND BackendResponseCode=400) OR f_verdict="block", "content-filter")
       | where isnotnull(detector) AND isnotnull(owner)
       | stats dc(detector) AS detectors dc(caller) AS principals values(caller) AS callers values(detector) AS verdicts count AS events BY owner
       | where detectors >= 3 AND principals >= 2
@@ -66,8 +68,9 @@ detections:
       | rex field=TraceRecords "input refused for (?<in_caller>\S+):"
       | rex field=TraceRecords "extraction caller (?<x_caller>\S+) owner (?<x_owner>\S+) level (?<x_level>\S+)"
       | rex field=TraceRecords "output caller (?<o_caller>\S+) owner (?<o_owner>\S+) verdict (?<o_verdict>\S+)"
-      | eval caller=coalesce(o_caller, x_caller, in_caller, gw_caller), owner=coalesce(o_owner, x_owner, gw_owner)
-      | eval detector=case(isnotnull(in_caller), "input-validation", isnotnull(x_level) AND x_level!="normal", "extraction", o_verdict="withhold", "output-guard", ResponseCode=429, "quota", ApiId="ai-foundation-chat" AND BackendResponseCode=400, "content-filter")
+      | rex field=TraceRecords "filter caller (?<f_caller>\S+) owner (?<f_owner>\S+) verdict (?<f_verdict>\S+)"
+      | eval caller=coalesce(o_caller, f_caller, x_caller, in_caller, gw_caller), owner=coalesce(o_owner, f_owner, x_owner, gw_owner)
+      | eval detector=case(isnotnull(in_caller), "input-validation", isnotnull(x_level) AND x_level!="normal", "extraction", o_verdict="withhold", "output-guard", ResponseCode=429, "quota", (ApiId="ai-foundation-chat" AND BackendResponseCode=400) OR f_verdict="block", "content-filter")
       | where isnotnull(detector)
       | bin _time span=1d
       | stats dc(_time) AS days dc(detector) AS detectors values(detector) AS verdicts values(owner) AS owner BY caller

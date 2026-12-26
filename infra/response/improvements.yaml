@@ -93,8 +93,11 @@ items:
     opened: 2029-04-04
     # Moved from 2029-08-31 on 2029-08-28, since the Contingency Plan change needs the
     # fallback record step the fleet operations authority is still drafting. The 2029-H2
-    # pattern review found the same late handoff behind IMP-001 and kept it here.
-    due: 2030-02-28
+    # pattern review found the same late handoff behind IMP-001 and kept it here. Moved
+    # again from 2030-02-28 on 2030-02-26, at FX-2030-1. The draft step put the simulator's
+    # station-only decision on the incident record in six minutes (Notional), but the step
+    # is not yet in CP Section 5, so the item stays open until that page change lands.
+    due: 2030-07-31
     status: open
   - id: IMP-004
     source: exercise
@@ -105,4 +108,18 @@ items:
     owner: Security Team (ISSM)
     opened: 2029-09-17
     due: 2030-01-31
-    status: open
+    status: closed
+    closed: 2030-01-30
+    closed_by: "The 2030 IRP review ruled that a report a partner released is partner data, so IRP Section 3's Partner nations row already sends the notice through the foreign disclosure officer, and the reporting register's partner row records the ruling (evidence/RS-4.1.3/2030.md)"
+  - id: IMP-005
+    source: exercise
+    source_ref: FX-2030-1
+    finding: "A responder opened a CSSP assistance request from the incident record, but the CSSP's ticket number did not come back onto the record, so the responder copied it by hand"
+    target_kind: irp-section
+    target: 8
+    owner: Security Team (ISSM)
+    opened: 2030-02-26
+    due: 2030-05-29
+    status: closed
+    closed: 2030-04-23
+    closed_by: "Jira Service Management now writes the CSSP's ticket number from its reply onto the incident record, and a test assistance request on 2030-04-23 showed it there (Notional configuration)"

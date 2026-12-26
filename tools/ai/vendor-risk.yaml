@@ -79,6 +79,9 @@ findings:
     severity: Low
     treatment: accepted residual
     routed: ACC-2028-006
+    # The ML Team lead asked the provider again on 2030-02-14 for a corpus attestation, and
+    # the provider gave no date. ACC-2028-006 expired on 2030-03-31, and a second extension
+    # is the government AO's to decide. No use case on either model is in operational use.
     owner: Ingrid Solberg
     target: 2029-03-31
     state: closed

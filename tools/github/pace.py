@@ -5,7 +5,8 @@ the work does, or a phase's window runs out with its activities unbuilt. This re
 current phase's window from the Security Implementation Plan, the activities Done from
 progress.json, and the recurring cycles on the board, and reports:
 
-  - the phase's activities remaining and the days left in its window,
+  - the phase's activities remaining and the days left in its window, or once the phase
+    is Done, the earlier activities carried past their phases and the days to CARRIED_TO,
   - the date to set the clock to after a batch of N activities, at the pace that would
     finish the phase on its last day,
   - whether the clock has kept to the pace set at the last re-baseline, and
@@ -40,6 +41,20 @@ start, end = day(I.PHASE_START[phase]), day(I.PHASES[phase][1])
 planned = [k for k, a in deps['activities'].items() if a['phase'] == phase]
 done = [k for k in planned if (progress.get(k) or {}).get('status') in ('Done', 'Closed')]
 remaining = len(planned) - len(done)
+
+# Once the current phase is Done, any earlier activity still open was carried past its
+# phase. It is paced against the date the SIP's re-baseline carried it to.
+carried = [k for k, a in deps['activities'].items() if a['phase'] < phase
+           and (progress.get(k) or {}).get('status') not in ('Done', 'Closed')]
+window = f'Phase {phase}'
+if not remaining and carried:
+    if not getattr(I, 'CARRIED_TO', None):
+        sys.exit(f'{len(carried)} activities are open past their phases, and issues.py sets no CARRIED_TO date')
+    planned = [k for k, a in deps['activities'].items() if a['phase'] <= phase]
+    done = [k for k in planned if k not in carried]
+    remaining = len(carried)
+    start, end = day(I.PHASES[phase][1]) + dt.timedelta(days=1), day(I.CARRIED_TO)
+    window = 'the carried work'
 days_left = (end - clock).days
 per_activity = days_left / remaining if remaining else 0
 
@@ -69,7 +84,7 @@ if len(sys.argv) > 2 and sys.argv[1] == 'next':
     print(after(int(sys.argv[2])).isoformat())
     sys.exit(0)
 
-print(f'Phase {phase}, {start} to {end}. Clock {clock}.')
+print(f'{window[0].upper()}{window[1:]}, {start} to {end}. Clock {clock}.')
 print(f'{len(done)} of {len(planned)} activities Done, {remaining} remaining in {days_left} days: '
       f'{per_activity:.2f} days per activity.')
 print(f'At the baseline pace, the clock should stand at {on_pace} for the work Done.' if base else 'No baseline recorded.')
@@ -78,7 +93,7 @@ print('Cycles past due without a record: ' + (', '.join(overdue) if overdue else
 if '--check' in sys.argv:
     problems = []
     if remaining and clock > end:
-        problems.append(f'the clock is past Phase {phase} with {remaining} activities remaining')
+        problems.append(f'the clock is past {window} with {remaining} activities remaining')
     if (clock - on_pace).days > 7:
         problems.append(f'the clock is {(clock - on_pace).days} days ahead of the baseline pace for the work Done')
     if overdue:

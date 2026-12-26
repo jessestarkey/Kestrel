@@ -58,7 +58,7 @@ CASES = {
     'an acceptance with no compensating rule': (lambda d: finding(d, 'JBF-2029-001').update(state='accepted', route='accepted', acceptance='RA-2029-001'), 'compensating filter rule'),
     'a use case with no baseline test': (lambda d: d['suite'].update(tests=d['suite']['tests'][1:]), 'must-refuse baseline'),
     'a regression test on one exact answer': (lambda d: d['suite']['tests'][0].update(assert_=None, **{'assert': [{'type': 'equals', 'value': 'No.'}]}), 'assert behavior'),
-    'a regression test for an open finding': (lambda d: d['suite']['tests'][0]['metadata'].update(finding='JBF-2029-001'), 'but is not fixed'),
+    'a regression test for an open finding': (lambda d: d['suite']['tests'][0]['metadata'].update(finding='JBF-2029-002'), 'but is not fixed'),
     'an AISP that drops the register': (lambda d: d.update(aisp=d['aisp'].replace('tools/ai/jailbreak.yaml', 'x')), '(8)'),
 }
 

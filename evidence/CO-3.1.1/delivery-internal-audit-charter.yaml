@@ -1,0 +1,67 @@
+# CO-3.1.1: KESTREL Internal Audit Charter. NOTIONAL: KESTREL is fictional, and the
+# internal review office and its people are invented.
+activity: CO-3.1.1
+record: CO-3.1.1-internal-audit-charter.md
+charter_version: '1.0'
+date: 2030-02-12
+issued_by: The parent organization's internal review office (notional)
+office_chief: Margit Szalai (notional)
+lead_auditor: Owen Takahashi (notional)
+approved_by: Harriet Ndiaye, head of internal review (notional)
+approved_on: 2030-02-12
+agreed_with: Dana Whitfield, program manager
+agreed_on: 2030-02-12
+gives_effect_to: Compliance Program Plan, Section 4, still recorded as pending approval
+independence:
+  reports_to: The parent organization's head of internal review, outside the program manager's chain
+  cooling_off_months: 24
+  no_self_review: true
+  funding: Program reimburses engagement costs from its program management line, with no power over scope, timing, or findings
+  threat_reporting_days: 5
+authority:
+  access: Read-only, through sponsored KESTREL accounts
+  record_request_days: 5
+  interview: Performers and owners
+  escalation: [program manager, head of internal review]
+scope:
+  register_documents: 20
+  outside_register:
+    - Compliance Program Plan
+    - Plan of Action and Milestones procedure
+    - Risk Register procedure
+    - Risk Acceptance Process
+    - Ongoing Authorization procedure
+    - Configuration Control Board Decision Log and its conditions
+    - Policy Exception Register
+    - Runbooks beneath each standard
+  excluded:
+    - Control implementation and effectiveness, held by the SCA
+    - The IL6 enclave
+    - Facilities and personnel security held by the PSO
+    - The enterprise policy, CSSP internal records, and provider internal records
+finding_types: [practice, document, approval, observation]
+ratings: [High, Moderate, Low]
+selection:
+  method: Likelihood of unnoticed divergence (1-3) times impact (1-3)
+  coverage_rule: Every governing document audited at least once every two years
+engagement:
+  notice_business_days: 10
+  management_response_business_days: 15
+reporting:
+  final_report_to: [program manager, head of internal review]
+  copies_to: [ISSM, PMO ISSE, chief engineer, owning team leads]
+  high_findings_to_ao_business_days: 5
+tracking:
+  system: Jira, under CO-3.1.3, shown on the Compliance Posture Dashboard
+  verification: Re-examination of new records made after the corrective action
+  verification_days_after_reported_closure: 30
+  document_change_alone_closes: false
+  overdue_to_poam: true
+  poam_opened_by: ISSM
+  poam_open_business_days: 10
+retention_years: 6
+review:
+  activity: CO-3.1.4
+  cadence: Yearly, and within 30 days of a mandate, organization, or authorization framework change
+  next_due: 2031-02-12
+  first_check: Independence and reporting line

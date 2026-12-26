@@ -40,8 +40,16 @@ for name, (which, old, new, expect) in CASES.items():
     failed += [] if ok else [name]
     print(f"{'rejected' if ok else 'ACCEPTED'}: {name}" + ('' if ok else '\n' + r.stdout + r.stderr))
 
-# The report: each line the notional export must produce.
-r = subprocess.run([sys.executable, script, 'report', os.path.join(HERE, 'fixtures', 'assets-export.json')], capture_output=True, text=True)
+# The report: each line the notional export must produce. Every bound host has a job in
+# the real jobs.yaml, so the report runs on a copy without the application hosts' job, to
+# show a host with nothing protecting it is still reported. SAR-2030-004.
+jobs = open(os.path.join(HERE, 'jobs.yaml'), encoding='utf-8').read()
+start = jobs.index('  - id: dc-app-hosts\n')
+with tempfile.TemporaryDirectory() as tmp:
+    gap_jobs = os.path.join(tmp, 'jobs.yaml')
+    open(gap_jobs, 'w', encoding='utf-8').write(jobs[:start] + jobs[jobs.index('\n\n', start) + 2:])
+    r = subprocess.run([sys.executable, script, 'report', os.path.join(HERE, 'fixtures', 'assets-export.json')], capture_output=True, text=True,
+                       env=dict(os.environ, BACKUP_JOBS=gap_jobs))
 for want in ('psql-kestrel-dtrack: 4h policy by postgresql-pitr', 'vm-hub-fw-01: 4h policy by rebuilt-from-code',
              'vm-mt1-analysis-01: 24h policy by azure-backup-vm (planned', 'redis-kestrel-cache: microsoft.cache/redis matches no binding rule',
              "psql-kestrel-scratch: recovery-objective tag '' names no policy", 'dc-cm-01.kestrel.mil: 24h policy by service-export',

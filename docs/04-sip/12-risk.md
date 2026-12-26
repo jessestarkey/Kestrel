@@ -170,7 +170,7 @@
 
 **Contracting / Procurement Reference:** None. Government-furnished, so no new contract is needed.
 
-**Status:** Blocked
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -198,7 +198,7 @@
 
 **Contracting / Procurement Reference:** None. Government-furnished, so no new contract is needed.
 
-**Status:** Blocked
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 

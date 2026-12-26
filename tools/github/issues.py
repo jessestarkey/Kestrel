@@ -366,6 +366,11 @@ STATUSES = [
 ]
 CURRENT_PHASE = 4
 
+# Work carried past its phase. Under CCB-2027-198 the SIP holds the Phase 3 activities
+# that wait on outside parties open after Phase 4, to finish by the ATO decision, which
+# must fall by 2030-05-31, the end the government AO granted IATT-2028-EXT on 2030-01-08.
+CARRIED_TO = '2030-05-31'
+
 
 def met(ref, phase, by_key, kids, done):
     """Whether a dependency's work up to a phase is Done.

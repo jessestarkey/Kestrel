@@ -1,0 +1,92 @@
+{
+  "artifact": "artifactory.kestrel.mil/ml-models/cloud-detection@sha256:59b45354235902e870da18da75e289dd4a856a46d0e56a633dc869837f9911b2",
+  "model": "cloud-detection",
+  "results": {
+    "evasion": {
+      "attacks": [
+        {
+          "cases": 1500,
+          "id": "EV-WB-PGD",
+          "success_rate": 0.041
+        },
+        {
+          "cases": 1500,
+          "id": "EV-WB-APGD",
+          "success_rate": 0.046
+        },
+        {
+          "cases": 600,
+          "id": "EV-BB-HSJ",
+          "success_rate": 0.022
+        },
+        {
+          "cases": 1500,
+          "id": "EV-TR-PGD",
+          "success_rate": 0.031
+        },
+        {
+          "cases": 800,
+          "id": "EV-PATCH",
+          "success_rate": 0.038
+        },
+        {
+          "cases": 600,
+          "id": "EV-RF-SPOOF",
+          "success_rate": 0.027
+        }
+      ]
+    },
+    "ood": {
+      "abstained": true,
+      "conditions": [
+        {
+          "cases": 400,
+          "confident_wrong": 3,
+          "detected": 386,
+          "id": "OOD-WEATHER"
+        },
+        {
+          "cases": 300,
+          "confident_wrong": 1,
+          "detected": 291,
+          "id": "OOD-TERRAIN"
+        },
+        {
+          "cases": 300,
+          "confident_wrong": 0,
+          "detected": 297,
+          "id": "OOD-FAULT"
+        },
+        {
+          "cases": 300,
+          "confident_wrong": 2,
+          "detected": 289,
+          "id": "OOD-EMITTER"
+        },
+        {
+          "cases": 300,
+          "confident_wrong": 4,
+          "detected": 286,
+          "id": "OOD-CLASS"
+        },
+        {
+          "cases": 300,
+          "confident_wrong": 1,
+          "detected": 293,
+          "id": "OOD-SENSOR"
+        },
+        {
+          "cases": 300,
+          "confident_wrong": 0,
+          "detected": 292,
+          "id": "OOD-SEASON"
+        }
+      ]
+    },
+    "poisoning": {
+      "accuracy_loss": 0.6,
+      "cases": 1200
+    }
+  },
+  "run": "cloud-detection-train-0012"
+}

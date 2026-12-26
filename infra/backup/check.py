@@ -23,7 +23,11 @@ The rules:
       clients excludes the nShield key files, and a copy job copies only jobs that exist.
       A Kubernetes job posts each run's summary to Splunk under its own name, reading its
       collector token under its own identity and only the secrets that identity holds.
-      RC-1.6.1.
+      RC-1.6.1. A service job, which a service runs with its own backup tooling, names a
+      settings file for that job that runs at least as often, takes the same full
+      backup, and names the same store and report. Its settings
+      capture data and configuration and name a runbook, and its identity may write to
+      its store's container. SAR-2030-004.
 
 Run from the repository root: python infra/backup/check.py [baseline]
 """
@@ -162,6 +166,20 @@ for obj, p in pol.items():
         errors.append(f'{obj}: its immutable copy is locked {p.get("immutable_days")} days, shorter than its retention')
 
 # (9) Jobs.
+def cron_minutes(s):
+    """A service job's incremental interval in minutes and its full backup's period."""
+    every = s.get('incremental_minutes')
+    m = re.fullmatch(r'\*/(\d+) \* \* \* \*', str(s.get('incremental', '')))
+    if every is None and m:
+        every = int(m.group(1))
+    f = str(s.get('full', ''))
+    if re.fullmatch(r'\d+ \d+ \* \* \*', f):
+        f = 'daily'
+    elif re.fullmatch(r'\d+ \d+ \* \* \d', f):
+        f = 'weekly'
+    return every, f
+
+
 by_name = {s['name']: s for s in systems}
 groups = set()
 def walk(node):
@@ -214,8 +232,32 @@ for j in jobs.get('jobs') or []:
             errors.append(f"job {j['id']}: its secret provider must use the job's own identity")
         if read != sorted(g['name'] for g in ident.get('vault_grants', [])):
             errors.append(f"job {j['id']}: its secret provider reads {read}, which differs from its identity's grants")
+    elif j['platform'] == 'service':
+        path = os.path.join(ROOT, j.get('settings', ''))
+        svc = (yaml.safe_load(open(path, encoding='utf-8')) or {}) if j.get('settings') and os.path.isfile(path) else {}
+        if not svc:
+            errors.append(f"job {j['id']}: names no settings file that exists")
+            continue
+        if svc.get('job') != j['id']:
+            errors.append(f"job {j['id']}: its settings file is for job {svc.get('job')!r}")
+        every, full = cron_minutes((svc.get('schedule') or {}))
+        if every is None or every > j.get('schedule_minutes', 0):
+            errors.append(f"job {j['id']}: its settings run every {every} minutes, less often than its {j.get('schedule_minutes')}")
+        if full != j.get('full'):
+            errors.append(f"job {j['id']}: its settings take a {full} full backup, not {j.get('full')}")
+        if not {'data', 'configuration'} <= set(svc.get('captures') or []) or not str(svc.get('runbook') or '').strip():
+            errors.append(f"job {j['id']}: its settings must capture data and configuration and name the runbook")
+        if svc.get('store') != j.get('store'):
+            errors.append(f"job {j['id']}: its settings write to {svc.get('store')}, not its store {j.get('store')}")
+        rep = svc.get('report') or {}
+        if (rep.get('sourcetype'), rep.get('index'), rep.get('job')) != ('kestrel:backup:run', 'backup', j['id']):
+            errors.append(f"job {j['id']}: its settings do not report each run to Splunk's backup index under its name")
+        if (j.get('store') or {}).get('storage_account'):
+            ident = next((w for w in workloads['identities'] if w.get('name') == j.get('identity')), {})
+            if j.get('identity') != svc.get('identity') or j['store']['container'] not in (ident.get('backup_grants') or []):
+                errors.append(f"job {j['id']}: its identity {j.get('identity')!r} may not write to container {j['store']['container']}")
     else:
-        errors.append(f"job {j['id']}: platform {j.get('platform')!r} is not veeam or kubernetes")
+        errors.append(f"job {j['id']}: platform {j.get('platform')!r} is not veeam, kubernetes, or service")
 
 # (7) The Contingency Plan.
 sec1 = re.search(r'^## 1\. Essential Functions.*?(?=^## )', cp, re.M | re.S)

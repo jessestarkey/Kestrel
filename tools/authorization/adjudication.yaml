@@ -3,16 +3,19 @@
 #
 # This file stands in for the decision workflow the ISSM tracks in eMASS. Each decision
 # moves from not submitted, to under review once the package reaches the government AO, to
-# determined once the AO records a decision. Along the way it logs every request for
+# determined once the AO records a decision. A decision the AO defers on the package as
+# submitted is deferred, with the addendum it waits on and the date the AO now decides by,
+# and it goes back under review once the addendum arrives. Along the way it logs every request for
 # information (RFI) from the AO or the SCA, and the answer KESTREL returned. Once
 # determined, it records the terms: the decision type, its duration, the conditions, the
 # inherited common controls accepted, and any residual risk the AO carries through the
 # Risk Acceptance Process.
 #
-# The interim authorization to test is already determined. Its terms live in iatt.yaml,
-# so this log points there rather than copying them, and check_adjudication.py holds the
-# two in step. The ATO package is not yet submitted, since the SCA's assessment reports are
-# late. Its entry carries the decision date the package plan first served.
+# The interim authorization to test and its two extensions are determined. Their terms
+# live in iatt.yaml, so this log points there rather than copying them, and package.py
+# and check.py hold the two in step. The ATO package went to the AO on 2030-04-15 as
+# PKG-2030-01. The AO granted IATT-2028-EXT2 on 2030-05-06 and deferred the ATO decision
+# on 2030-05-31, to a decision by 2030-08-30 on an addendum due 2030-07-31.
 #
 # An RFI looks like this:
 #   - id: RFI-2029-001
@@ -43,20 +46,69 @@ decisions:
     residual_risk: []
     rfis: []
   # The ISSM's request to extend the interim authorization to test, sent once the ATO
-  # submission slipped. It asks that the scope and conditions carry forward unchanged until
-  # the ATO decision. The government AO has it under review, and no decision is recorded.
+  # submission slipped. It asked that the scope and conditions carry forward unchanged to
+  # 2030-06-30. It stood under review from 2029-06-18 to 2030-01-08, when the government AO
+  # granted it to 2030-05-31 with C4 and C5 re-termed and C6 to C10 added. The AO ratified
+  # 2029-07-01 to 2030-01-07 as a lapse, recorded in iatt.yaml.
   - id: IATT-2028-EXT
     type: Extension of the interim authorization to test
     record: tools/authorization/iatt.yaml
-    status: under review
+    status: determined
     submitted: 2029-06-18
     requested_by: Marcus Oyelaran, ISSM
     requested_end: 2030-06-30
     reason: The ATO submission planned for 2029-06-16 slipped, because the SCA has not delivered the SAR or the RAR
+    determined: 2030-01-08
+    decision_record: evidence/GV-5.7.4/decision-iatt-2028-ext.md
+    result: Granted with a shorter end date and new conditions
+    ends: 2030-05-31
+    terms: tools/authorization/iatt.yaml
+    inherited_accepted: []
+    residual_risk: []
     rfis: []
   - id: ATO-2029
     type: Authorization to operate
     package: tools/authorization/package.yaml
-    status: not submitted
-    expected: 2029-06-30
+    # Not submitted until 2030-04-15. Expected on 2029-06-30 when the package plan was set.
+    # The AO's decision on IATT-2028-EXT moved it to a decision by 2030-05-31, on a package
+    # due 2030-04-15. It stood under review from 2030-04-15 to 2030-05-31. The AO's staff
+    # owed the completeness answer by 2030-04-22 and gave it on 2030-05-06, in the decision
+    # on IATT-2028-EXT2: PKG-2030-01 is not complete, on four shortfalls. On 2030-05-31 the
+    # AO deferred the decision, neither granting nor denying an ATO, since AGG-1 stays High.
+    # The addendum is due 2030-07-31 under C11, and the AO decides by 2030-08-30 on a
+    # complete addendum.
+    status: deferred
+    submitted: 2030-04-15
+    submission: PKG-2030-01
+    decided: 2030-05-31
+    decision_record: evidence/GV-5.7.2/decision-ato-pkg-2030-01.md
+    result: Deferred. No ATO is granted on PKG-2030-01 as submitted
+    completeness: { due: 2030-04-22, answered: 2030-05-06, complete: false, record: evidence/GV-5.7.4/decision-iatt-2028-ext2.md }
+    addendum_due: 2030-07-31
+    expected: 2030-08-30
+    # Terms an ATO granted on the addendum will carry, as the decision states them.
+    terms_expected:
+      - Every AI use case is excluded from operational use until it holds a Certification to Field record
+      - R-4 and R-6 of RAR-2029-01
+      - POAM-2030-006 is carried as a condition, with each confirmation closed before its component carries production traffic
+    rfis: []
+  # The ISSM's request to extend the interim authorization to test again, sent with the
+  # package. The AO granted it in full on 2030-05-06 with C4, C5, and C8 re-termed and C11
+  # to C13 added, and expects it to be the last extension.
+  - id: IATT-2028-EXT2
+    type: Further extension of the interim authorization to test
+    record: tools/authorization/iatt.yaml
+    status: determined
+    submitted: 2030-04-15
+    requested_by: Marcus Oyelaran, ISSM
+    requested_end: 2030-08-31
+    reason: The penetration test that R-1 of RAR-2029-01 makes a condition of any ATO cannot report before 2030-05-29, so the AO cannot decide by 2030-05-31
+    request_record: evidence/GV-5.7.4/request-iatt-2028-ext2.md
+    determined: 2030-05-06
+    decision_record: evidence/GV-5.7.4/decision-iatt-2028-ext2.md
+    result: Granted to the requested end date, with amended and new conditions
+    ends: 2030-08-31
+    terms: tools/authorization/iatt.yaml
+    inherited_accepted: []
+    residual_risk: []
     rfis: []

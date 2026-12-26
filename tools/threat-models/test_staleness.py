@@ -64,7 +64,7 @@ _TM011 = open(os.path.join(ROOT, 'threat-models', 'register.yaml'), encoding='ut
 TM011_REVIEWED = datetime.date.fromisoformat(_TM011.split('      date: ', 1)[1][:10])
 AGREEMENT = ('agreements:\n', 'agreements:\n  wiki-mirror:\n    party: A partner wiki host\n    flows: []\n    rules: []\n'
              '    information: A mirror of the Documentation platform for partner readers\n    interfaces: TLS from Confluence\n    status: draft\n')
-CONFLUENCE_EGRESS = ('          - { to: recovery-keys, ports: [ssl] }\n', '          - { to: recovery-keys, ports: [ssl] }\n          - { to: mt1-prod, ports: [app] }\n')
+CONFLUENCE_EGRESS = ('          - { to: private-endpoints, ports: [nfs] }\n          - { to: recovery-keys, ports: [ssl] }\n', '          - { to: private-endpoints, ports: [nfs] }\n          - { to: recovery-keys, ports: [ssl] }\n          - { to: mt1-prod, ports: [app] }\n')
 CONFLUENCE_INGRESS = ('        ingress: [gateway, service-desk, gitlab-runners]', '        ingress: [gateway, service-desk, gitlab-runners, coding-agent]')
 MODEL_EDIT = ('threat-models/models/modular-apps-repo/confluence/06-boundaries.yml', None)
 

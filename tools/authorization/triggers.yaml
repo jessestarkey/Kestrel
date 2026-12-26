@@ -17,13 +17,17 @@
 
 # First agreed on 2028-03-01, and reviewed with the AO on 2029-02-02 against the year's
 # Security Impact Analysis records (GV-5.10.2). No criterion missed a change, so none was
-# revised, and the next review falls a year after this one.
+# revised. The AO's decision on IATT-2028-EXT of 2030-01-08 reviewed the criteria again.
+# It found no trigger fired in 2029-Q3 or 2029-Q4 beyond the end date, and it added the
+# 45-day lead for any extension request to the end date criterion below. That decision
+# is this year's review, so the next falls a year after it rather than on 2030-02-02.
 agreed:
   by: the government AO
   with: Marcus Oyelaran, ISSM
-  date: 2029-02-02
-  basis: The interim authorization to test of 2028-02-04, carried forward by the ATO decision
-  next_review: 2030-02-02
+  date: 2030-01-08
+  record: evidence/GV-5.7.4/decision-iatt-2028-ext.md
+  basis: The interim authorization to test of 2028-02-04, as extended by IATT-2028-EXT, carried forward by the ATO decision
+  next_review: 2031-01-08
 
 responses: [Reauthorization, Notification, None]
 kinds: [system change, categorization change, finding, elapsed interval]
@@ -187,8 +191,10 @@ criteria:
     detected_by: The ISSM, from the authorization record
     source: The interim authorization to test, which ends at the ATO decision
     intake: false
-    due: 2029-06-30
-    reached: The ATO submission planned for 2029-06-16 slipped, because the SCA had not delivered the SAR or the RAR. On 2029-06-18 the ISSM asked the government AO to extend the interim authorization to test to 2030-06-30, as IATT-2028-EXT, with its scope and conditions unchanged. The request is under review, and no decision is recorded.
+    # Due 2029-06-30, the end as granted, then 2030-05-31 under IATT-2028-EXT, until the AO
+    # extended the authorization again under IATT-2028-EXT2.
+    due: 2030-08-31
+    reached: The first end date, 2029-06-30, passed with the ATO submission slipped, because the SCA had not delivered the SAR or the RAR. The ISSM had asked on 2029-06-18 to extend the authorization to 2030-06-30, as IATT-2028-EXT. The government AO granted it on 2030-01-08 to 2030-05-31, and ratified 2029-07-01 to 2030-01-07 as a lapse. From that decision on, an extension request reaches the AO at least 45 days before the end it would extend. If the AO has not decided by an end date, the ISSM stops new test traffic that day. The second end date, 2030-05-31, did not pass with the authorization lapsed. The ISSM sent IATT-2028-EXT2 on 2030-04-15, 46 days before it, and the government AO granted it on 2030-05-06 to 2030-08-31, which it expects to be the last extension. The AO deferred the ATO decision on 2030-05-31 to 2030-08-30.
 
   # Changes that need nothing beyond their own record.
   - id: application-release

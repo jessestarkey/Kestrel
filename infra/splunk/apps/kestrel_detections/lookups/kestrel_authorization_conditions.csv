@@ -1,6 +1,19 @@
 id,owner,due,status,poam,item_status,next_milestone,next_due,item_completion,margin_days,standing
 C1,Platform Team,2028-06-30,Closed,POAM-2028-001,Completed,,,2028-06-30,0,Closed
-C2,Platform Team,2029-02-28,Closed,POAM-2028-002,Completed,,,2029-02-28,0,Closed
+C2,Platform Team,2030-07-31,Open,POAM-2028-002,Delayed,"Copy each root's OpenTofu state to Arizona and show the copy, and file the record of the 2029-02-27 Arizona spoke rebuild",2030-07-31,2030-07-31,0,At risk
 C3,Security Team,2029-02-28,Closed,POAM-2028-003,Completed,,,2029-02-28,0,Closed
-C4,Security Team,2029-06-30,Open,,,,,,,On track
-C5,Security Team,2029-06-30,Open,,,,,,,On track
+C4,Security Team,2030-08-31,Open,,,,,,,On track
+C5,Security Team,2030-08-31,Open,,,,,,,On track
+C6,Security Team,2030-01-31,Closed,,,,,,,Closed
+C7,Security Team,2030-04-15,Closed,,,,,,,Closed
+C8,Security Team,2030-07-31,Open,,,,,,,On track
+C9,Security Team,2030-04-16,Closed,,,,,,,Closed
+C10,Security Team,2030-01-18,Closed,,,,,,,Closed
+C11,Security Team,2030-07-31,Open,,,,,,,On track
+C12,Security Team,2030-06-14,Open,,,,,,,On track
+C13,Security Team,2030-07-17,Open,,,,,,,On track
+C14,Security Team,2030-07-15,Open,,,,,,,On track
+C15,Security Team,2030-08-31,Open,,,,,,,On track
+C16,Security Team,2030-07-17,Open,,,,,,,On track
+C17,Security Team,2030-06-14,Closed,,,,,,,Closed
+C18,Security Team,2030-06-07,Open,,,,,,,On track

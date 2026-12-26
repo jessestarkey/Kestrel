@@ -1,0 +1,64 @@
+# The 2030-Q1 restore test. RC-3.2.2, under the Contingency Plan's Section 5. Each restore
+# ran in the isolated recovery environment, and each is a measurement in
+# objective-validation.yaml.
+# The source repository and the data lake are restored here under SAR-2030-004, each
+# after its backup went in place. Both met their objectives.
+#
+# NOTIONAL: KESTREL is fictional, so the times below are invented.
+quarter: 2030-Q1
+restores:
+  - system: PKI and HSMs
+    procedure: "Restoring an issuing authority"
+    procedure_author: Owen Pritchard
+    performer: Lena Marsh
+    environment: isolated
+    date: 2030-03-04
+    elapsed: 175
+    data_lost: 0
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2030-Q1-1
+  - system: Source repository and CI/CD pipeline
+    procedure: "Restoring GitLab and its runners"
+    procedure_author: Owen Pritchard
+    performer: Lena Marsh
+    environment: isolated
+    date: 2030-03-12
+    elapsed: 205
+    data_lost: 10
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2030-Q1-2
+  - system: Mission data lake
+    procedure: "Restoring a data lake zone from its object-locked copy"
+    procedure_author: Owen Pritchard
+    performer: Lena Marsh
+    environment: isolated
+    date: 2030-03-19
+    elapsed: 380
+    data_lost: 0
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2030-Q1-3
+  - system: Configuration manager site
+    procedure: "Recovering the Configuration Manager site from its backup"
+    procedure_author: Lena Marsh
+    performer: Owen Pritchard
+    environment: isolated
+    date: 2030-03-21
+    elapsed: 410
+    data_lost: 300
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2030-Q1-4
+  - system: Dev/test spokes
+    procedure: "Rebuilding a dev/test spoke from code"
+    procedure_author: Lena Marsh
+    performer: Owen Pritchard
+    environment: isolated
+    date: 2030-03-26
+    elapsed: 520
+    data_lost: 0
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2030-Q1-5

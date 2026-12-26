@@ -1,0 +1,54 @@
+# How the data lake's and the training zone's buckets protect their own objects.
+# RC-1.2.1 and RC-1.3.1, under the Contingency Plan's Section 4. SAR-2030-004.
+#
+# The data lake is too large to copy into Veeam each day, and StorageGRID can protect it
+# in place. Each zone's bucket therefore keeps every object version under compliance-mode
+# S3 Object Lock, so no account, the grid's root account included, can delete or overwrite
+# a version before its retention ends. An ILM rule places one replicated copy of each
+# object on the data center's storage nodes and one on the alternate site's, so the loss
+# of either site still leaves every version. A deleted or corrupted object is restored by
+# reading its earlier version, and a lost site by reading the other site's copy. The
+# grid's own recovery package goes to Veeam under exports.yaml, so the grid itself can be
+# rebuilt.
+#
+# check_object_store.py holds each bucket to the zone list in infra/storage/baselines.yaml,
+# to its system's policy, and to the Contingency Plan. The bucket policies the storage
+# baseline renders still decide who reads and writes, and this file adds nothing to them.
+#
+# NOTIONAL: KESTREL is fictional. The grid administrators apply each setting from this
+# file under the change record, and verify-bucket-policies.yml reports any drift.
+
+# Each bucket's retention, in days, and why. A bucket's retention is never shorter than
+# its system's policy keeps copies, and the 24h zones keep a year under the coverage
+# baseline's retention for the data lake.
+buckets:
+  - bucket: kestrel-mt1-data-lake
+    system: Mission data lake
+    object_lock: { mode: compliance, default_retention_days: 365 }
+    versioning: true
+    ilm: { rule: kestrel-two-sites, copies: 2, placement: [data center storage nodes, alternate site storage nodes], ingest: dual commit }
+    why: Payload Vendor A's data rights set no shorter term, so a year holds
+  - bucket: kestrel-mt2-data-lake
+    system: Mission data lake
+    object_lock: { mode: compliance, default_retention_days: 365 }
+    versioning: true
+    ilm: { rule: kestrel-two-sites, copies: 2, placement: [data center storage nodes, alternate site storage nodes], ingest: dual commit }
+    why: Payload Vendor B's data rights set no shorter term, so a year holds
+  - bucket: kestrel-shared-reports
+    system: Mission data lake
+    object_lock: { mode: compliance, default_retention_days: 365 }
+    versioning: true
+    ilm: { rule: kestrel-two-sites, copies: 2, placement: [data center storage nodes, alternate site storage nodes], ingest: dual commit }
+    why: Reports are program work products, kept a year as the data lake's floor
+  - bucket: kestrel-ml-training
+    system: Training and experimentation
+    object_lock: { mode: compliance, default_retention_days: 28 }
+    versioning: true
+    ilm: { rule: kestrel-two-sites, copies: 2, placement: [data center storage nodes, alternate site storage nodes], ingest: dual commit }
+    why: The 7d policy keeps four weekly copies, so every version is held 28 days, and lakeFS keeps each committed training snapshot as its own objects
+
+# What a restore reads, by the kind of loss.
+restore:
+  deleted_or_overwritten: The object's prior version, which its lock kept
+  lost_site: The other site's replicated copy, which ILM re-protects to two sites once the lost nodes are rebuilt
+  lost_grid: The grid rebuilt from the recovery package in Veeam, then each bucket read from the surviving site's nodes

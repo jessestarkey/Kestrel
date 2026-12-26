@@ -190,8 +190,13 @@ remediation:
       owner: Mission Team 1's mission lead
       route: content-filter
       due: 2029-08-01
-      state: open
-      note: Waits on Content Filtering (AI-8.9), since a prompt-only fix would rest on the weakest layer
+      state: fixed
+      # Fixed by the content filter's sources and methods category (CF-SOURCES), which
+      # withholds an answer that discloses how a collection capability works. It waited on
+      # Microsoft's approval of modified content filtering, past its due date, because a
+      # prompt-only fix would rest on the weakest layer.
+      fix: CF-SOURCES in infra/model-serving/content-filters.yaml
+      validation: { variants: 40, breaks: 0, date: 2030-03-04 }
     - id: JBF-2029-002
       run: JBR-2029-002
       family: JB-MULTITURN

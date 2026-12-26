@@ -1,0 +1,49 @@
+{
+  "approach": "supervised",
+  "base_model": {
+    "name": "torchvision-fasterrcnn-resnet50-fpn-v2",
+    "registry_path": "ml-models/torchvision",
+    "sha256": "75fc3b30325761608f0d5ede1100aaf1689e257af56865259b00b35e27156df2"
+  },
+  "code_revision": "538c4dd0d0bf2d6cc56da14547801600f141d330",
+  "definition_sha384": "c2b889e720177f2eb1e5ff10a51ec647b195ac3c78b30f5a753aaca79d6a9f1d27f17888b231c6611b760b21b63cbbd9",
+  "ended": "2030-02-04T17:42:00Z",
+  "environment_sha256": "45b638248f5a46ba2e1a69633b187b7d57a4edaebbce372ff6d59b9641be4ec9",
+  "experiment": "cloud-detection",
+  "hyperparameters": {
+    "batch_size": 16,
+    "epochs": 24,
+    "lr": 0.002
+  },
+  "image": "artifactory.kestrel.mil/ml/detection-train@sha256:7575d0768e1b70c5242efce14067962520d90c28d23a62a4e159e848073b86ce",
+  "metrics": {
+    "map": 0.68,
+    "map_50": 0.86
+  },
+  "model": {
+    "name": "cloud-detection",
+    "sha256": "dc1eedd91f7fc8b785972f02e4445576b5f9c6dd210460f55375011181ae7729",
+    "version": "1.0.0-rc12"
+  },
+  "pipeline": "ml/detection-training",
+  "run_id": "cloud-detection-train-0012",
+  "snapshots": [
+    {
+      "content_hash": "6fd7cc5f1b5c5f91f098142641b7449a11f05f57fe70a22292824c8e5f04caf0",
+      "id": "lakefs://ml-training/kestrel-collection@4f0c2a9",
+      "vendor_terms": [
+        "KESTREL collection, no vendor terms"
+      ],
+      "zone": "ML training zone"
+    },
+    {
+      "content_hash": "ba1a63850e75df7841db52032e24c0f8168e7640d9c0783a321f5d93f166e78b",
+      "id": "lakefs://ml-training/payload-vendor-reference@91be3d0",
+      "vendor_terms": [
+        "Payload vendor reference signatures, for KESTREL training and evaluation only"
+      ],
+      "zone": "ML training zone"
+    }
+  ],
+  "task": "object detection"
+}

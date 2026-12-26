@@ -45,3 +45,9 @@ cycles:
     revoked: { content_id: NOTIONAL-RIGHTS-2029-Q4-REVOKED, revoked_at: '2029-12-11T10:25:00Z', refused_online: true, refused_offline_after_window: true }
     expired: { content_id: NOTIONAL-RIGHTS-2029-Q4-EXPIRED, expired_at: '2029-12-11T11:25:00Z', refused: true }
     issue: 2424
+  - quarter: 2030-Q1
+    run: 2030-03-12
+    by: Kendra Voss
+    revoked: { content_id: NOTIONAL-RIGHTS-2030-Q1-REVOKED, revoked_at: '2030-03-12T13:55:00Z', refused_online: true, refused_offline_after_window: true }
+    expired: { content_id: NOTIONAL-RIGHTS-2030-Q1-EXPIRED, expired_at: '2030-03-12T14:55:00Z', refused: true }
+    issue: 2425

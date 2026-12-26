@@ -161,6 +161,7 @@ identities:
     vault_grants:
       - { spoke: plat-prod, kind: secret, name: tofu-state-agent-tools, role: Key Vault Secrets User }
       - { spoke: plat-prod, kind: secret, name: tofu-state-ai-gateway, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: tofu-state-content-filters, role: Key Vault Secrets User }
       - { spoke: plat-prod, kind: secret, name: tofu-state-databases, role: Key Vault Secrets User }
       - { spoke: plat-prod, kind: secret, name: tofu-state-edge, role: Key Vault Secrets User }
       - { spoke: plat-prod, kind: secret, name: tofu-state-file-shares, role: Key Vault Secrets User }
@@ -244,6 +245,45 @@ identities:
       - { spoke: plat-prod, kind: secret, name: splunk-hec-backup-token, role: Key Vault Secrets User }
     azure_roles: []
     backup_grants: [confluence-shared-home]
+  # The backup job for Jira's shared home, and Jira's database archive, which write new
+  # versions into their two containers and never delete one. RC-1.2.1, SAR-2030-004.
+  - name: jira-backup
+    spoke: plat-prod
+    cluster: prod
+    mechanism: aks-workload-identity
+    namespace: service-desk
+    service_account: jira-backup
+    owner: Platform Team
+    purpose: The backup jobs write Jira's shared home and database copies into the immutable backup store, and post each run's summary to Splunk
+    vault_grants:
+      - { spoke: plat-prod, kind: secret, name: splunk-hec-backup-token, role: Key Vault Secrets User }
+    azure_roles: []
+    backup_grants: [jira-shared-home, jira-database]
+    entered: 2030-03-16
+  # The source repository servers' identity for GitLab's own backup, which writes
+  # repository bundles, the database archive, and the configuration into the gitlab
+  # container and never deletes one. RC-1.2.1, under infra/backup/services/gitlab.yaml.
+  - name: gitlab-backup
+    spoke: plat-prod
+    mechanism: user-assigned-managed-identity
+    owner: Platform Team
+    purpose: GitLab's servers write their backups into the immutable backup store
+    vault_grants: []
+    azure_roles: []
+    backup_grants: [gitlab]
+    entered: 2030-02-11
+  # The registry servers' identity for Artifactory's backup, which writes the filestore
+  # copy, the database archive, and the configuration into the artifactory container and
+  # never deletes one. RC-1.2.1, under infra/backup/services/artifactory.yaml.
+  - name: artifactory-backup
+    spoke: plat-prod
+    mechanism: user-assigned-managed-identity
+    owner: Platform Team
+    purpose: Artifactory's servers write their backups into the immutable backup store
+    vault_grants: []
+    azure_roles: []
+    backup_grants: [artifactory]
+    entered: 2030-02-25
   # The secret rotator, which rotates the database credentials infra/identity/secrets.yaml
   # assigns it. It may write new versions of those four secrets and no others, and it signs
   # in to each database server as its own Entra principal. ID-3.6.2.

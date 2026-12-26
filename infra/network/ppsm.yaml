@@ -41,8 +41,8 @@ baseline:
 # The baseline's registration starts the first year.
 recertification:
   cadence_days: 365
-  last: 2029-02-26
-  next_due: 2030-02-26
+  last: 2030-02-25
+  next_due: 2031-02-25
   records: ppsm-recertification
 
 entries:
@@ -241,5 +241,7 @@ pending:
     # decision log review on 2029-04-27, since the fleet work confirms each site's conduits
     # at its fleet integration, no earlier than 2029-09-30. Moved again from 2029-09-30 on
     # 2029-09-27, since no operating site has reached its fleet integration yet. The
-    # decision log review sets CCB-2027-123's condition to match.
-    needed_by: 2030-03-31
+    # decision log review sets CCB-2027-123's condition to match. Moved again from
+    # 2030-03-31 on 2030-03-26 at the 2030-03 decision log review, since still no site has
+    # integrated, and no site integrates before the authorization decision on PKG-2030-01.
+    needed_by: 2030-09-30

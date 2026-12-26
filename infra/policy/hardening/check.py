@@ -18,8 +18,12 @@ The rules:
       above Very Low needs a Risk Acceptance Process (RK-1.4) record.
   (5) A waiver for one of this repository's own manifests names a file that exists, and
       the register is reviewed each quarter.
-  (6) The ASP points to the benchmark and the register, and routes a waiver above Very Low
-      through RK-1.4.
+  (6) The ASP points to the benchmark and the register, routes a waiver above Very Low
+      through RK-1.4, and states the review lead time the register sets.
+  (7) SAR-2030-010. Every waiver has a next review date on or after its approval and at
+      least the register's lead time, no less than 30 days, before its expiry. The demo
+      clock has not passed that date, so a waiver is decided again while its term still
+      runs. Each recorded lapse names its dates, its cause, and the program's response.
 
 Run from the repository root: python infra/policy/hardening/check.py [benchmark] [waivers]
 """
@@ -81,6 +85,10 @@ by_kind = {'image': {c['id'] for c in req if c.get('target') == 'image'},
            'binary': {p for prof in std['build_hardening']['profiles'].values() for p in prof['required']},
            # A release that cannot meet a stage setting of the runtime baseline. AP-4.4.2.
            'runtime': {s['id'] for s in baseline['settings'] if s['enforced_by']['kind'] == 'stage'}}
+lead = reg.get('review_lead_days')
+if not isinstance(lead, int) or lead < 30:
+    errors.append('review_lead_days: each waiver is decided again at least 30 days before it expires')
+    lead = 30
 decisions = {m[0]: dt.date.fromisoformat(m[1]) for m in re.findall(r'^\| (CCB-\d{4}-\d{3}) \| (\d{4}-\d{2}-\d{2}) \|[^\n]*\| Approved \|', log, re.M)}
 wids = [w.get('id') for w in reg.get('waivers') or []]
 for i in sorted({i for i in wids if wids.count(i) > 1}):
@@ -117,11 +125,27 @@ for w in reg.get('waivers') or []:
             errors.append(f'{who}: expired on {exp}, so it must be decided again')
     if kind == 'manifest' and w.get('project') == SELF and not os.path.exists(os.path.join(ROOT, str(w.get('subject')))):
         errors.append(f"{who}: {w.get('subject')} does not exist")
+    # (7) Review before expiry.
+    nxt = w.get('next_review')
+    if not isinstance(nxt, dt.date):
+        errors.append(f'{who}: needs a next review date, when the board decides it again')
+    elif isinstance(exp, dt.date):
+        if (exp - nxt).days < lead:
+            errors.append(f'{who}: its next review, {nxt}, must fall at least {lead} days before its expiry, {exp}')
+        if isinstance(w.get('approved'), dt.date) and nxt < w['approved']:
+            errors.append(f'{who}: its next review falls before its approval')
+        if nxt < clock:
+            errors.append(f'{who}: passed its next review on {nxt} with no new decision, so it will lapse')
+    for lp in w.get('lapses') or []:
+        a, b = lp.get('from'), lp.get('to')
+        if not (isinstance(a, dt.date) and isinstance(b, dt.date) and a < b) or not lp.get('cause') or not lp.get('response'):
+            errors.append(f'{who}: each lapse names its dates in order, its cause, and the response')
 if reg.get('review_cycle') != 'Periodic (Quarterly)':
     errors.append('the register must be reviewed each quarter')
 
 # (6) The ASP.
-for need in ('infra/policy/hardening/benchmark.yaml', 'infra/policy/hardening/waivers.yaml', 'Risk Acceptance Process (`RK-1.4`)'):
+for need in ('infra/policy/hardening/benchmark.yaml', 'infra/policy/hardening/waivers.yaml', 'Risk Acceptance Process (`RK-1.4`)',
+             f'at least {lead} days before its expiry'):
     if need not in asp.split('## 3.')[1].split('## 4.')[0]:
         errors.append(f'ASP Section 3: must name {need}')
 
@@ -129,4 +153,5 @@ if errors:
     print('\n'.join(errors))
     sys.exit(1)
 print(f'The container hardening benchmark requires {len(req)} checks through pinned Trivy, '
-      f"and every one of the register's {len(wids)} waivers rests on an approved decision and expires within a year")
+      f"and every one of the register's {len(wids)} waivers rests on an approved decision, expires within a year, "
+      f"and is decided again at least {lead} days before it expires")

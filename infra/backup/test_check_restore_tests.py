@@ -16,9 +16,13 @@ STRATEGY_CASES = {
     'a sample the baseline lacks': ('{ system: Evidence store, kind', '{ system: Evidence archive, kind', 'not a protected system'),
     # 2030-Q1 has not opened and holds one 7d sample, so the case drops it.
     'a quarter with no 7d sample': ("      - { system: Configuration manager site, kind: sample, procedure: Recovering the Configuration Manager site from its backup }\n"
-                                    "      - { system: Dev/test spokes, kind: sample, procedure: Rebuilding a dev/test spoke and its snapshots }\n",
+                                    "      - { system: Dev/test spokes, kind: sample, procedure: Rebuilding a dev/test spoke from code }\n",
                                     "      - { system: Configuration manager site, kind: sample, procedure: Recovering the Configuration Manager site from its backup }\n",
                                     'nothing at the 7d objective'),
+    # The registry went in place on 2030-03-06, so a quarter that closed in 2029 cannot have restored it.
+    'a sample from before its system was in place': ("      - { system: Data center fabric controller, kind: sample, procedure: Importing the fabric's configuration export }\n  # On 2030-01-09",
+                                                     "      - { system: Data center fabric controller, kind: sample, procedure: Importing the fabric's configuration export }\n      - { system: Artifact and model registry, kind: sample, procedure: Restoring Artifactory and verifying every signature }\n  # On 2030-01-09",
+                                                     'which is not yet in place'),
     'a 4h system never restored': ('      - { system: Spoke Key Vaults, kind: sample, procedure: Recovering a deleted key and secret }\n', '', 'Spoke Key Vaults: is at the 4h objective'),
     'an export never restored': ('      - { system: Automation platform, kind: sample, procedure: Restoring the automation platform database from its dump }\n', '', 'aap-database export is never restored'),
     'a yearly full restore dropped': ('{ system: Artifact and model registry, kind: full,', '{ system: Artifact and model registry, kind: sample,', 'yearly full restore'),

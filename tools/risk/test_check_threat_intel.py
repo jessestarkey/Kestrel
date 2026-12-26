@@ -74,7 +74,7 @@ CASES = {
     'no decision named': ('threat-intel.yaml', '      decisions:\n', '      decisions_old:\n'),
     'a shortfall with no improvement item': ('threat-intel.yaml', "          action: The ISSM asks the cleared point of contact for sanitized reporting on AI and agent attacks, and the analyst reviews the answer at the next source review\n          item: An improvement item in the Security Team's Jira backlog\n",
                                              "          action: The ISSM asks the cleared point of contact for sanitized reporting on AI and agent attacks, and the analyst reviews the answer at the next source review\n"),
-    'a shortfall on a closed risk': ('threat-intel.yaml', '          register: RISK-2028-010\n', '          register: RISK-2028-001\n'),
+    'a shortfall on a closed risk': ('threat-intel.yaml', '          register: RISK-2028-010\n', '          register: RISK-2028-002\n'),
     'a shortfall with neither a risk nor a reason': ('threat-intel.yaml', '          why: Both sources duplicate', '          note: Both sources duplicate'),
     'no next assessment date': ('threat-intel.yaml', '      next_due: 2030-12-31\n', ''),
     'a charter without the maturity target': ('charter.md', 'aims at CTI2 (Advanced)', 'aims at the advanced level'),

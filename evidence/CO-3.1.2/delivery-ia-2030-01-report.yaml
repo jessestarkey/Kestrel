@@ -1,0 +1,98 @@
+# CO-3.1.2 engagement IA-2030-01, with the findings CO-3.1.3 tracks. NOTIONAL: KESTREL is
+# fictional, and the internal review office and its people are invented.
+activities: [CO-3.1.2, CO-3.1.3]
+record: CO-3.1.2-IA-2030-01-policy-lifecycle-audit-report.md
+engagement: IA-2030-01
+area: Policy lifecycle compliance, review, approval, publication, and version control
+criteria_source: Governance Program Charter Section 1, tools/policy/framework.yaml, tools/conmon/reviews.yaml
+notice: 2030-02-26
+fieldwork_start: 2030-03-02
+fieldwork_end: 2030-04-10
+draft_report: 2030-04-17
+report_date: 2030-04-28
+management_responses_due: 2030-05-15
+high_finding_to_ao_by: 2030-05-05
+lead_auditor: Owen Takahashi (notional)
+office_chief: Margit Szalai (notional)
+issued_to: ["Dana Whitfield, program manager", "Harriet Ndiaye, head of internal review (notional)"]
+report_revision: '1.1'
+record_cutoff: 2030-04-10
+corrective_evidence_cutoff: 2030-04-28
+samples:
+  S1: {population: registered documents, tested: 20, result: "19 inside review date, 1 with no page or date"}
+  S2: {population: current standard and charter versions, tested: 14, traced: 6, irregular: 3, no_record: 4, wrong_authority: 1}
+  S3: {population: no-change reviews, tested: 6, with_history_row: 0, without_review_record: 3}
+  S4: {population: governing pages outside the register, tested: 9, review_lapsed_or_undated: 5}
+result: One High, three Moderate, and one Low finding
+findings:
+  - id: IA-2030-01-01
+    title: The ConMon plan was revised four times without the AO's approval
+    type: approval
+    rating: High
+    owner: Marcus Oyelaran, ISSM
+    due: 2030-06-30
+    evidence: [tools/github/wiki/Continuous-Monitoring-Plan.md, evidence/CO-2.1.2/2029.md, tools/conmon/reviews.yaml, CCB-2027-141, CCB-2027-167, CCB-2027-188]
+    revision_note: Added the 2030 Section 3 paragraph with no version row, and the plan's submission to the AO in PKG-2030-01 on 2030-04-15. No AO decision recorded by 2030-04-28
+    progress: Plan submitted to the AO on 2030-04-15 in PKG-2030-01, contents not confirmed
+    response_must_state: [which version and proposed changes PKG-2030-01 carried and what remains, how the page shows the version in force, whether and when the check changes]
+    verification: Read the AO decision and the Approval section, and trace each later ConMon revision to an AO decision dated on or before it
+    status: open
+  - id: IA-2030-01-02
+    title: Standard versions and content changes are in force with no recorded approval
+    type: approval
+    rating: Moderate
+    owner: Ruth Castellanos, chief engineer, as board chair, with each document owner
+    due: 2030-06-15
+    versions_no_record: [ASP 1.25.1, KMP 1.12, AMP 2.24, CP 1.5]
+    versions_irregular: [CMP 1.17, AI/ML Governance Charter 0.16, SCRM 1.3]
+    changes_2030_no_row_or_decision: [CP Section 1 backup baseline 2.2, ASP waiver review rule, VPMP baseline window records, POA&M procedure Section 2 reporting]
+    excluded: AISP 2030 sections, whose cited records are undated
+    revision_note: Added four pages changed in 2030 with no version row or board decision, and retitled
+    response_must_state: [where each approval exists, how version rows will cite decisions, who reconciles monthly and from when]
+    verification: Trace the four versions and four 2030 changes to version rows and dated decisions, then trace every standard version dated from 2030-05-01
+    status: open
+  - id: IA-2030-01-03
+    title: No-change annual reviews leave no history row, and three have no review record
+    type: practice
+    rating: Moderate
+    owner: Marcus Oyelaran, ISSM, with each document owner
+    due: 2030-06-15
+    reviews_without_row: [Privacy 2028-09-27, System Security Policy 2029-05-08, Rules of Behavior 2029-06-27, Media Protection Procedures 2029-07-16, Privacy 2029-09-25, DMP 2029-11-20]
+    reviews_without_record: [Rules of Behavior 2029-06-27, Media Protection Procedures 2029-07-16, DMP 2029-11-20]
+    response_must_state: [which unrecorded reviews have records made at the time, how unsupported reviews are redone, the date the check changes]
+    verification: Read the six histories and three records, then sample each review held from 2030-05-01 to 2030-07-31 for a history row and a review record
+    revision_note: Kept, no change in the records
+    status: open
+  - id: IA-2030-01-04
+    title: Governing documents outside the register escape the review cadence
+    type: practice
+    rating: Moderate
+    owner: Marcus Oyelaran, ISSM, with Jordan Ellery, PMO ISSE, for the register
+    due: 2030-07-31
+    documents_no_review: [HSM Security World Ceremony, Break-Glass Account Retrieval, Risk Acceptance Process, Key Escrow and Recovery, Certificate Revocation]
+    register_entry_to_correct: The Security Team's logging procedures, which are CMP Section 15
+    response_must_state: [register extension or procedure list, a date for each of the five reviews, who corrects the logging entry and the SCTM AU-1 wording]
+    verification: Compare governing wiki pages with the register, confirm the check reads the new entries, and read the five review records
+    revision_note: Kept, no change in the records
+    status: open
+  - id: IA-2030-01-05
+    title: Some pages' approval records do not match the decisions behind them
+    type: approval
+    rating: Low
+    owner: Jordan Ellery, PMO ISSE, with Marcus Oyelaran, ISSM
+    due: 2030-08-31
+    pages: [System Security Policy review triggers, IRP Approval section, Compliance Program Plan Approval status]
+    response_must_state: [a date for each correction, whether the IRP is re-approved as a full plan or its Approval section corrected]
+    verification: Read the three pages against the charter and the decision log
+    revision_note: Kept, no change in the records
+    status: open
+tracking:
+  system: Jira, one record per finding under CO-3.1.3
+  overdue_rule: A finding not verified closed by its due date goes to the POA&M, opened by the ISSM within 10 business days
+  verification_window_days: 30
+  closure_rule: Closed only on re-examined new records, never on an updated document alone
+observations:
+  - Drafting coordination, page restrictions, and ground segment printed copies are notional and untested
+  - No record of 30-day review notices was found
+  - No document has been retired, so retirement was untested
+  - Policy as code and gap analysis were outside this engagement's criteria

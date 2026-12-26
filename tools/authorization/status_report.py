@@ -3,7 +3,7 @@
 The ISSM runs this at each quarter's end and finishes the draft with a determination.
 It gathers what the report must cover from the program's own records, so no figure is
 typed by hand:
-  (1) The authorization's standing, from tools/authorization/iatt.yaml.
+  (1) The authorization's standing, with any extension and lapse, from tools/authorization/iatt.yaml.
   (2) Each condition, with the POA&M item it rests on, from tools/poam/poam.yaml.
   (3) Each change assessed since the last report, from the Security Impact Analysis
       records whose reporting row is still Pending, and the trigger it met, if any.
@@ -71,7 +71,11 @@ def report(cycle):
          f'Draft built from the program\'s records for {start} to {end}. The ISSM adds the determination before it goes to the AO.', '',
          '## Authorization Standing', '',
          f"The {d['type'].lower()} was granted on {d['granted']} and ends on {d['ends']}, at the ATO decision. "
-         f"At the quarter's end, {(day(d['ends']) - end).days} days remain.", '',
+         f"At the quarter's end, {(day(d['ends']) - end).days} days remain."
+         + ''.join(f" {e['id']} extended it on {e['determined']}, from {e['from_end']} to {e['to_end']}."
+                   for e in iatt.get('extended_by') or [] if day(e['determined']) <= end)
+         + ''.join(f" The record holds a lapse from {x['from']} to {x['to']}, ratified by {x['ratified_by']}."
+                   for x in iatt.get('lapses') or [] if day(x['ratified']) <= end), '',
          '## Conditions', '',
          '| Condition | Owner | Due | POA&M item | Item status | Next milestone | Standing |', '|---|---|---|---|---|---|---|']
     for c in iatt['conditions']:

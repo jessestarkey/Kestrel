@@ -12,7 +12,8 @@ The rules:
   (3) Every finding names a supplier, a source, its Section 1 severity, a treatment, an
       owner, a target, and a state. An open finding's target has not passed.
   (4) An accepted residual is routed to an acceptance that exists and names the finding,
-      and closes only once that acceptance is granted. A closed finding of any other
+      and closes only once that acceptance is granted. If the acceptance later expires,
+      the finding stays closed only while an open POA&M item takes its place. A closed finding of any other
       treatment names the control or fix and the date it closed.
   (5) Every vendor-hosted model in the Assets inventory names a vendor in the supplier
       register, the AI tier here that covers its catalog entry, its terms in the vendor
@@ -40,6 +41,7 @@ catalog = {e['id']: e for e in load('tools', 'ai', 'catalog.yaml')['entries']}
 board = load('tools', 'ai', 'board.yaml')
 # The test passes a copy of the acceptance register as the second argument.
 acc = {a['id']: a for a in (yaml.safe_load(open(sys.argv[2], encoding='utf-8')) if len(sys.argv) > 2 else load('tools', 'risk', 'acceptances.yaml'))['acceptances']}
+poam_open = {i['id'] for i in load('tools', 'poam', 'poam.yaml')['items'] if i.get('status') != 'Completed'}
 inv = load('infra', 'inventory', 'applications.yaml')
 api_reg = load('tools', 'ai', 'vendor-apis.yaml')['apis']
 apis = {a['id'] for a in api_reg}
@@ -135,8 +137,9 @@ for fid, f in fin.items():
         a = acc.get(f.get('routed'))
         if not a or a['source'].get('ref') != fid:
             errors.append(f'{fid}: an accepted residual is routed to an acceptance that names it')
-        elif f.get('state') == 'closed' and a.get('status') != 'granted':
-            errors.append(f'{fid}: closed as accepted before {a["id"]} was granted')
+        elif f.get('state') == 'closed' and a.get('status') != 'granted' and not (
+                a.get('status') == 'expired' and a.get('reopened') in poam_open):
+            errors.append(f'{fid}: closed as accepted before {a["id"]} was granted, or after it expired with no open POA&M item in its place')
     elif f.get('state') == 'closed' and (not f.get('control') or day(f.get('closed')) is False or 'closed' not in f):
         errors.append(f'{fid}: a closed finding names its control or fix and the date it closed')
 
@@ -174,6 +177,13 @@ for a in api_reg:
     for sid in sorted(behind):
         if not any(r.get('supplier') == sid and r.get('api') == a['id'] for r in reviews):
             errors.append(f"posture: {sid} stands behind the {a['id']} API but has no posture review")
+# Only the latest review of a supplier and API must still be current. An earlier one
+# keeps the next date it set, which the later review met.
+latest = {}
+for r in reviews:
+    k, rd = (r.get('supplier'), r.get('api')), day(r.get('date'))
+    if rd and (k not in latest or rd > day(latest[k].get('date'))):
+        latest[k] = r
 for r in reviews:
     tag = f"posture {r.get('supplier')}"
     if r.get('supplier') not in sup or r.get('api') not in apis:
@@ -181,7 +191,8 @@ for r in reviews:
     if r.get('by') not in issm:
         errors.append(f'{tag}: reviewed by {r.get("by")}, who is not the current ISSM')
     d, nd = day(r.get('date')), day(r.get('next_due'))
-    if d is False or (d and d > clock) or not nd or nd < clock or (nd - (d or clock)).days > 366:
+    passed = nd and nd < clock and latest.get((r.get('supplier'), r.get('api'))) is r
+    if d is False or (d and d > clock) or not nd or passed or (nd - (d or clock)).days > 366:
         errors.append(f'{tag}: the review is dated on or before the clock, and the next falls within a year of it and has not passed')
     if not r.get('attestations'):
         errors.append(f'{tag}: names the attestations it read')

@@ -1,0 +1,64 @@
+# GitLab's backup, as GitLab itself runs it. RC-1.2.1, under jobs.yaml's gitlab job and the
+# Contingency Plan's Section 4. SAR-2030-004.
+#
+# GitLab runs from its Linux package on the source repository servers in Platform Prod's
+# shared services subnet. Its backup has three parts, each written by the servers' own
+# managed identity, gitlab-backup, into the gitlab container of the immutable backup store
+# in US Gov Arizona over F49. The container locks every version for the 4h policy's year,
+# and the identity can write a version but never delete one.
+#   1. Repositories. Gitaly streams each repository straight to the store as a server-side
+#      backup, incremental every 15 minutes and full each night. GitLab documents the
+#      go_cloud_url azblob:// form with a managed identity named by its storage_account
+#      parameter, so no storage key exists.
+#   2. Database. PostgreSQL archives its write-ahead log at least every 5 minutes, and a
+#      nightly pg_basebackup gives each day a base to replay from. This meets the 15-minute
+#      recovery point and lets a restore stop at any minute in the last 35 days.
+#   3. Configuration. gitlab.rb and gitlab-secrets.json, without which a restored
+#      database cannot decrypt its CI/CD variables or runner tokens, copied each night.
+# Uploads, CI artifacts, LFS objects, and packages already sit in object storage under
+# their own versioning, so the nightly gitlab-backup create skips them and copies their
+# containers instead.
+#
+# Each run writes one summary line to /var/log/kestrel/backup-run.json, which the host's
+# universal forwarder sends to the backup index as a kestrel:backup:run event, so a failed
+# or stale run raises the same backup detections as a Veeam job (RC-1.6.1).
+#
+# NOTIONAL: KESTREL is fictional. The settings below follow GitLab's documentation for the
+# Linux package and are applied at the servers under the change record. Each item under
+# confirm is checked on the servers before the first restore test.
+
+job: gitlab
+product: GitLab Ultimate, self-managed, Linux package
+runs_on: The source repository servers in Platform Prod's shared services subnet
+schedule:
+  incremental: "*/15 * * * *"
+  full: "30 1 * * *"
+captures: [data, configuration]
+runbook: The Confluence page Restoring GitLab and its runners, backed up with the documentation platform
+store: { storage_account: stkestrelbackupaz, container: gitlab }
+identity: gitlab-backup
+report: { sourcetype: "kestrel:backup:run", index: backup, job: gitlab, file: /var/log/kestrel/backup-run.json }
+
+parts:
+  - part: repositories
+    how: Gitaly server-side backups, incremental every 15 minutes and full each night
+    settings:
+      - "gitaly['configuration'] = { backup: { go_cloud_url: 'azblob://gitlab/repositories?storage_account=stkestrelbackupaz&domain=blob.core.usgovcloudapi.net' } }"
+      - "Every 15 minutes: gitlab-backup create SKIP=db,uploads,builds,artifacts,lfs,terraform_state,registry,pages,packages,ci_secure_files REPOSITORIES_SERVER_SIDE=true INCREMENTAL=yes"
+      - "Each night: gitlab-backup create SKIP=uploads,builds,artifacts,lfs,terraform_state,registry,pages,packages,ci_secure_files REPOSITORIES_SERVER_SIDE=true"
+  - part: database
+    how: Write-ahead log archived at least every 5 minutes, and a nightly base backup checked with pg_verifybackup
+    settings:
+      - "postgresql['archive_mode'] = 'on'"
+      - "postgresql['archive_timeout'] = '300'"
+      - "postgresql['archive_command'] = '/opt/kestrel/bin/wal-to-store gitlab %p %f'"
+      - "Each night: pg_basebackup --format=tar --checkpoint=fast, then pg_verifybackup, then azcopy copy into gitlab/basebackups"
+  - part: configuration
+    how: /etc/gitlab/gitlab.rb and /etc/gitlab/gitlab-secrets.json, copied each night
+    settings:
+      - "Each night: azcopy copy /etc/gitlab/gitlab.rb /etc/gitlab/gitlab-secrets.json into gitlab/configuration/<date>/ --put-md5"
+
+confirm:
+  - The Gitaly server-side backup form with a managed identity against the Azure Government blob endpoint, on the installed GitLab release
+  - That INCREMENTAL=yes applies to server-side repository backups on the installed release
+  - The archive_timeout and archive_command settings in gitlab.rb on the installed Linux package

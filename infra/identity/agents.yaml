@@ -50,7 +50,9 @@ agents:
       - The operator approval queue, write-only, for drafts
     registered: 2029-05-21
     approved_by: AI/ML Governance Review Board, AIRB-2027-007, with the ISSO
-    review_due: 2030-03-31
+    # Re-reviewed by Tomás Herrera, ISSO, with Mission Team 2, with no change to its scope.
+    reviewed: 2030-03-25
+    review_due: 2031-03-25
     status: registered
   - id: coding-agent
     use_case: AIUC-007
@@ -72,7 +74,9 @@ agents:
       - The agent's own branch, pushed by the service for the developer
     registered: 2029-05-21
     approved_by: AI/ML Governance Review Board, AIRB-2027-004, with the ISSO
-    review_due: 2030-03-31
+    # Re-reviewed by Priya Raman, ISSO, with the Platform Team, with no change to its scope.
+    reviewed: 2030-03-25
+    review_due: 2031-03-25
     status: registered
   # The triage assistant reads a finding SOAR hands it and returns a summary. It calls no
   # tool and holds no session, so it has no provider, task, or session limit.
@@ -92,7 +96,9 @@ agents:
       - The fields of one Splunk Enterprise Security finding and the raw events SOAR attaches to it, handed in with the request
     registered: 2029-05-21
     approved_by: AI/ML Governance Review Board, AIRB-2027-001, with the ISSO
-    review_due: 2030-03-31
+    # Re-reviewed by Kendra Voss, ISSO, with the Security Team, with no change to its scope.
+    reviewed: 2030-03-25
+    review_due: 2031-03-25
     status: registered
 
 # Use cases in the inventory that are not agents, and why. Each loops on no tool and acts
@@ -123,7 +129,9 @@ providers:
     catalog_sha256: 5098a984c520538b43a258b1b17b216bbe501209aa3c3c9efe826369d32715c2
     reviewed_by: Tomás Herrera, ISSO, with Simone Achterberg, Mission Team 2 lead
     approved: 2029-05-21
-    expires: 2030-03-31
+    # Re-approved on 2030-03-25, when its declared catalog still hashed to the value above.
+    renewed: 2030-03-25
+    expires: 2031-03-25
     status: approved
   - id: openhands-actions
     kind: built-in
@@ -136,7 +144,9 @@ providers:
     catalog_sha256: 538c85a43b214e1253d55d6e56ef34d3bdcfe5ebb9d44599e56c67fa258cfa3a
     reviewed_by: Priya Raman, ISSO, with Owen Pritchard, Platform Team lead
     approved: 2029-05-21
-    expires: 2030-03-31
+    # Re-approved on 2030-03-25, when its declared catalog still hashed to the value above.
+    renewed: 2030-03-25
+    expires: 2031-03-25
     status: approved
 
 # ID-3.3.3. What the review scans every declared text for before approval: the action
@@ -258,6 +268,13 @@ composition:
     conditions: [A deterministic route check against the approved areas and airspace before release]
     reviewed_by: Tomás Herrera, ISSO, with Jordan Ellery, PMO ISSE
     reviewed: 2029-05-21
+    # Re-reviewed with no change on 2030-03-25. The agent stays undeployed until the
+    # government AO decides ACC-2029-001, and its route check is still not built.
+    re_reviewed: 2030-03-25
+    # The government AO refused ACC-2029-001 on 2030-05-31, until the route check is built
+    # and POAM-2030-014 and POAM-2030-016 close. The ML Team may then resubmit it, and the
+    # agent stays at zero replicas in production until the AO accepts it.
+    held_from_production: { since: 2030-05-31, by: the government AO, record: evidence/GV-5.7.2/decision-ato-pkg-2030-01.md }
   - agent: coding-agent
     untrusted: { holds: true, why: It reads third-party code and issue text }
     sensitive: { holds: true, why: It holds KESTREL source code }
@@ -271,6 +288,9 @@ composition:
       - { what: Only the protected release runner reaches a prod spoke, so an unreviewed branch never runs with a prod identity, file: infra/pipeline/runners.yaml }
     reviewed_by: Priya Raman, ISSO, with Jordan Ellery, PMO ISSE
     reviewed: 2029-05-21
+    # Re-reviewed with no change on 2030-03-25. The agent stays undeployed until the
+    # government AO decides ACC-2029-002.
+    re_reviewed: 2030-03-25
   - agent: alert-triage
     untrusted: { holds: true, why: Event fields can carry text an attacker wrote, such as a command line or a user agent }
     sensitive: { holds: true, why: It reads security findings and their events }
@@ -280,3 +300,5 @@ composition:
       - { what: The assistant scope names everything it may not do, file: tools/ai/use-cases.yaml }
     reviewed_by: Kendra Voss, ISSO, with Jordan Ellery, PMO ISSE
     reviewed: 2029-05-21
+    # Re-reviewed with no change on 2030-03-25.
+    re_reviewed: 2030-03-25

@@ -10,10 +10,11 @@ This page sets out how KESTREL submits its ATO package and tracks the government
 |---|---|
 | Decision sought | Authorization to operate |
 | Authorizing official | The government AO |
-| ATO assessment | 2029-01-02 to 2029-05-31, by the SCA |
-| Planned submission | 2029-06-16, through eMASS, by Marcus Oyelaran, ISSM. The date passed without a submission, since the SCA has not delivered the SAR or the RAR |
-| Decision expected | Not set. The ISSM sets new dates once the SAR and the RAR arrive, and has asked the government AO to extend the interim authorization to test |
-| Status | The package is planned. Nothing is packaged or submitted until the SCA delivers its reports |
+| ATO assessment | 2029-01-02 to 2029-05-31, by the SCA, with its AI testing from 2030-01-07 to 2030-01-25. The SAR came on 2030-02-13 and the RAR on 2030-03-06 |
+| Submission | 2030-04-15, through eMASS, by Marcus Oyelaran, ISSM, as PKG-2030-01, meeting condition C7 of the AO's decision on IATT-2028-EXT. The first planned date, 2029-06-16, passed without a submission, since the SCA had not delivered the SAR or the RAR |
+| Completeness | Not complete, the AO's staff answered on 2030-05-06 in the decision on IATT-2028-EXT2, ten working days after the 2030-04-22 due date. Four shortfalls: R-1 and R3, the penetration test, item 6 and R2, the SCTM rows, R-2, the restore tests, and R-3, the live confirmations |
+| Status | Deferred on 2030-05-31 as ATO-2029, with no ATO granted or denied. [The decision](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.7.2/decision-ato-pkg-2030-01.md) |
+| Decision expected | By 2030-08-30, on a complete addendum due 2030-07-31 under condition C11. The interim authorization to test runs to 2030-08-31 meanwhile |
 
 ---
 
@@ -25,29 +26,33 @@ This page sets out how KESTREL submits its ATO package and tracks the government
 
 **Where each artifact comes from.** Authorization Package Compilation (`GV-5.8`) assembles the package once the SCA's Security Assessment Report and the Risk Assessment Report arrive. Each artifact names the outcome that produces it and when it must be ready. Where the SIP sets that outcome a target, the artifact cannot be ready before it. Every artifact must be ready before the planned submission, which reaches the AO 14 days before the decision.
 
-**Nothing superseded.** Before submission, the ISSM records each artifact as packaged, with the SHA-256 digest of each source file at that moment. The check then fails any artifact whose source changed afterwards, since the package would carry a superseded version. The ISSM either repackages the artifact or records why the change does not bear on the decision. The submission waits until every artifact is packaged and the PMO ISSE has signed the Package Accuracy Attestation.
+**Nothing superseded.** Before submission, the ISSM records each artifact as packaged, with the SHA-256 digest of each source file at that moment. The check then fails any artifact whose source changed afterwards, since the package would carry a superseded version. The ISSM either repackages the artifact or records why the change does not bear on the decision. The submission waits until every artifact is packaged and the PMO ISSE has signed the Package Accuracy Attestation, after the last artifact was packaged.
+
+**What the AO received.** Once submitted, a manifest records the package ID, the date, and every source file's digest, so the submission can be reproduced as the AO received it. The sources then move on with the system, and the check holds the manifest to the digests recorded at packaging instead. The attestation names each known gap the submission lists, with the requirement or POA&M item it leaves short.
 
 <!-- package:start -->
-**Submission:** through eMASS by Marcus Oyelaran, ISSM, planned for 2029-06-16, for the decision on 2029-06-30. Status: planned. The planned date passed without a submission, recorded on 2029-06-17: the SCA has not delivered the Security Assessment Report or the Risk Assessment Report. The ISSM sets a new date once RK-1.6 and RK-1.7 deliver, and request IATT-2028-EXT asks the government AO to extend the interim authorization to test meanwhile.
+**Submission:** through eMASS by Marcus Oyelaran, ISSM, planned for 2030-04-15, for the decision on 2030-05-31. Status: submitted. It was first planned for 2029-06-16, for the decision on 2029-06-30. That date passed without a submission, recorded on 2029-06-17: the SCA has not delivered the Security Assessment Report or the Risk Assessment Report. The government AO's decision of 2030-01-08 on IATT-2028-EXT set the new dates, and RK-1.6 and RK-1.7 delivered before the submission. It was submitted on 2030-04-15 as PKG-2030-01, recorded in its manifest. The attestation discloses 5 known gaps: GAP-2030-01, no penetration test of production has reported, so the package carries none, GAP-2030-02, the CCSD Section 1 revision listing the DNS threat feed and the paging service awaits the AO's approval, GAP-2030-03, four SCTM rows overstate their status, and seven Implemented rows link no evidence record, GAP-2030-04, the backup work SAR-2030-004 asks for runs to 2030-04-30, after packaging, so the package refers to its results under infra/backup/, GAP-2030-05, no AI use case is certified, so the model evidence annex shows every one out of operational use.
 
 | Artifact | Answers | Produced by | Ready by | Packaged |
 |---|---|---|---|---|
-| System Security Plan, in OSCAL and readable form | R1, R2 | GV-5.3, System Security Plan (SSP) | 2029-06-15 | Not yet |
-| Security Control Traceability Matrix | R1, R2 | GV-5.9, Security Controls Traceability Matrix (SCTM) | 2029-06-15 | Not yet |
-| Security Assessment Report | R1, R3 | RK-1.6, Security Assessment Report (SAR) | 2029-05-31 | Not yet |
-| Risk Assessment Report | R1, R4 | RK-1.7, Risk Assessment Report (RAR) | 2029-06-09 | Not yet |
-| Plan of Action and Milestones | R1, R5 | RK-1.8, Plan of Action and Milestones (POA&M) | 2029-06-15 | Not yet |
-| Categorization and Control Selection Document | R1, R6 | GV-5.4, Categorization and Control Selection Document (CCSD) | 2029-06-15 | Not yet |
-| Security Architecture and Design Document | R1 | GV-5.1, Security Architecture and Design Document (SADD) | 2029-06-15 | Not yet |
-| Continuous Monitoring Plan | R1, R7 | CO-2.1, Continuous Monitoring Plan (ConMon) | 2029-06-15 | Not yet |
-| Incident Response Plan | R1, R7 | RS-4.1, Incident Response Plan (IRP) | 2029-06-15 | Not yet |
-| Contingency Plan | R1, R7 | RC-4.1, Contingency Plan (CP) | 2029-06-15 | Not yet |
-| Interconnection agreements and the ports, protocols, and services matrix | R1, R8 | GV-5.6, System Interconnection Agreements (ISA/MOU/MOA) | 2029-06-15 | Not yet |
-| Privacy Impact Assessment | R1, R9 | CO-4.2, Privacy Impact Assessments (PIA) | 2029-06-15 | Not yet |
-| Hardware, software, and model inventories | R1, R10 | DI-1.1, Asset Inventory and Discovery | 2029-06-15 | Not yet |
-| Inherited provider authorizations | R1, R11 | GV-5.12, Inherited Control Validation | 2029-06-15 | Not yet |
-| Package Accuracy Attestation | R1, R12, R14 | GV-5.8, Authorization Package Compilation | 2029-06-15 | Not yet |
-| Model evidence annex | R1, R13 | AI-6.1, Validation Report Review | 2029-06-15 | Not yet |
+| System Security Plan, in OSCAL and readable form | R1, R2 | GV-5.3, System Security Plan (SSP) | 2029-06-15 | 2030-04-10 |
+| Security Control Traceability Matrix | R1, R2 | GV-5.9, Security Controls Traceability Matrix (SCTM) | 2029-06-15 | 2030-04-10 |
+| Security Assessment Report, with the SCA's AI testing results and the program's response | R1, R3 | RK-1.6, Security Assessment Report (SAR) | 2029-05-31 | 2030-04-10 |
+| The SCA's condition 2 confirmations and condition 3 determinations, with the program's responses | R1, R15 | RK-1.6, Security Assessment Report (SAR) | 2030-03-31 | 2030-04-10 |
+| Risk Assessment Report, with the program's review response | R1, R4 | RK-1.7, Risk Assessment Report (RAR) | 2029-06-09 | 2030-04-10 |
+| Plan of Action and Milestones | R1, R5 | RK-1.8, Plan of Action and Milestones (POA&M) | 2029-06-15 | 2030-04-10 |
+| Categorization and Control Selection Document | R1, R6 | GV-5.4, Categorization and Control Selection Document (CCSD) | 2029-06-15 | 2030-04-10 |
+| Security Architecture and Design Document | R1 | GV-5.1, Security Architecture and Design Document (SADD) | 2029-06-15 | 2030-04-10 |
+| Continuous Monitoring Plan | R1, R7 | CO-2.1, Continuous Monitoring Plan (ConMon) | 2029-06-15 | 2030-04-10 |
+| Incident Response Plan | R1, R7 | RS-4.1, Incident Response Plan (IRP) | 2029-06-15 | 2030-04-10 |
+| Contingency Plan | R1, R7 | RC-4.1, Contingency Plan (CP) | 2029-06-15 | 2030-04-10 |
+| Interconnection agreements and the ports, protocols, and services matrix | R1, R8 | GV-5.6, System Interconnection Agreements (ISA/MOU/MOA) | 2029-06-15 | 2030-04-10 |
+| Privacy Impact Assessment | R1, R9 | CO-4.2, Privacy Impact Assessments (PIA) | 2029-06-15 | 2030-04-10 |
+| Hardware, software, and model inventories | R1, R10 | DI-1.1, Asset Inventory and Discovery | 2029-06-15 | 2030-04-10 |
+| Inherited provider authorizations | R1, R11 | GV-5.12, Inherited Control Validation | 2029-06-15 | 2030-04-10 |
+| The open board conditions on the submission date | R1, R16 | GV-5.7, Authorization to Operate (ATO) Process | 2030-04-10 | 2030-04-10 |
+| Package Accuracy Attestation | R1, R12, R14 | GV-5.8, Authorization Package Compilation | 2029-06-15 | 2030-04-14 |
+| Model evidence annex | R1, R13 | AI-6.1, Validation Report Review | 2029-06-15 | 2030-04-10 |
 
 | Requirement | What the AO requires |
 |---|---|
@@ -65,6 +70,8 @@ This page sets out how KESTREL submits its ATO package and tracks the government
 | R12 | The PMO ISSE attests that the package matches what was built |
 | R13 | Each AI model in scope carries its test and evaluation evidence |
 | R14 | No artifact in the package has been superseded since it was packaged |
+| R15 | The SAR carries the condition 2 confirmations, and the package carries the SCA's condition 3 determinations |
+| R16 | The list of open board conditions on the submission date |
 <!-- package:end -->
 
 ---
@@ -79,12 +86,21 @@ This page sets out how KESTREL submits its ATO package and tracks the government
 
 **The terms of the decision.** Once determined, the log records the decision type, its duration, its conditions, the inherited common controls the AO accepted, and any residual risk the AO carries. Each inherited acceptance names a provider the assessment calendar relies on. Each residual risk names a granted entry in the Risk Acceptance Process. The conditions move to the authorization record, where ATO Condition/POA&M Closure Tracking follows each one to closure.
 
-**The interim authorization to test.** The log holds the interim authorization to test too, pointing to its record rather than copying its terms. The check holds the two in step.
+**The interim authorization to test.** The log holds the interim authorization to test and its extensions too, pointing to its record rather than copying its terms. The check holds the two in step. A slipped submission is replanned only on an extension the AO has determined, never on a request still under review.
+
+**A deferred decision.** The AO may defer a decision on the package as submitted, neither granting nor denying it. The log then records the deferral's date and record, the addendum the AO waits on, and the date the AO now decides by. The authorization record carries that date, and the check fails a deferral whose addendum falls due after it. The decision goes back under review once the addendum arrives.
+
+**The deferral of 2030-05-31.** The AO deferred ATO-2029 because AGG-1 of RAR-2029-01 stays High in the flight safety and keys tier. No hands-on penetration test of production has reported, and no live confirmation has closed. The AO credited the boundary design and the attestation's disclosure of its own gaps, and found that the record shows design, not operation.
+
+The addendum reaches the AO by 2030-07-31 and adds to PKG-2030-01 rather than replacing it. It holds ten items: the hands-on test report, the reissued RAR, the 26 flight safety and keys confirmations, the corrected SCTM, and the re-verified restore tests. It also holds C2 met, the AO's decision on the full Continuous Monitoring Plan, and current STIG and ACAS results for the flight safety and keys assets. The last two items are the C14 re-verification of closures and a reissued Package Accuracy Attestation.
+
+An ATO granted on the addendum will exclude every AI use case from operational use until it holds a Certification to Field record. It will also carry R-4 and R-6 of the RAR as terms, and carry POAM-2030-006 as a condition.
 
 <!-- adjudication:start -->
 | Decision | Type | Status | Submitted | Determined or expected | Ends | RFIs, open of total |
 |---|---|---|---|---|---|---|
 | IATT-2028 | Interim authorization to test | Determined | 2028-02-03 | 2028-02-04 | 2029-06-30 | 0 of 0 |
-| IATT-2028-EXT | Extension of the interim authorization to test | Under review | 2029-06-18 | Not set | Set by the decision | 0 of 0 |
-| ATO-2029 | Authorization to operate | Not submitted | Not yet | 2029-06-30 | Set by the decision | 0 of 0 |
+| IATT-2028-EXT | Extension of the interim authorization to test | Determined | 2029-06-18 | 2030-01-08 | 2030-05-31 | 0 of 0 |
+| ATO-2029 | Authorization to operate | Deferred | 2030-04-15 | Deferred 2030-05-31, expected 2030-08-30 | Set by the decision | 0 of 0 |
+| IATT-2028-EXT2 | Further extension of the interim authorization to test | Determined | 2030-04-15 | 2030-05-06 | 2030-08-31 | 0 of 0 |
 <!-- adjudication:end -->

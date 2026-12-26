@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.111 |
-| Date | 2029-12-31 |
+| SSP Version | 0.112 |
+| Date | 2030-05-31 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
@@ -138,6 +138,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.109 | 2029-05-22 | KESTREL ISSM | Recorded the third Phase 3 batch, covering AI certification and injection testing, output validation and serving monitoring, retraining integrity and agent identities, OT drift and maintenance windows, and OT passive monitoring and PNT integrity |
 | 0.110 | 2029-06-22 | KESTREL ISSM | Recorded the fourth Phase 3 batch, covering AI release scoring and retesting, agent memory and poisoning sweeps, application security assistants with IAST and RASP, and the AI-assisted compliance reviews, with the first Phase 4 activities |
 | 0.111 | 2029-12-31 | KESTREL ISSM | Recorded the first Phase 4 batch, covering AI-assisted detection and triage, deception, detection validation and emulation, threat hunting, and response bounds. Recorded the slipped assessment reports and ATO submission, the Security Assessment Plan's annual revision, and the AO's conditions on it |
+| 0.112 | 2030-05-31 | KESTREL ISSM | Recorded the last Phase 3 batch, covering content filtering, the compliance work, and the authorization package, and recorded the IATT extension to 2030-08-31 and the deferred ATO |
 
 ---
 
@@ -147,7 +148,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 365 in-scope outcomes: 7 planned, 358 currently does. The board snapshot was taken on 2026-12-22.
+**Status today.** 365 in-scope outcomes: 365 currently does. The board snapshot was taken on 2026-12-22.
 
 ---
 
@@ -405,7 +406,7 @@ The table lists every flow that crosses a spoke, segment, or boundary. Flows ins
 | F46 | Pipeline runners in Platform Prod | Documentation platform in Platform Prod | Generated plans and procedures, published to their spaces | Namespace to namespace | A service account's personal access token from the vault, expiring within 90 days, write access only to the plan spaces, mutual TLS, namespace policies |
 | F47 | One Splunk heavy forwarder in the data center's security monitoring segment | Security workspace's export hub and the workspace itself, through their private endpoints in Platform Prod | Exported cloud log tables, and AzureDiagnostics records the export cannot send | On-premises to cloud | Pulled from the data center only, AMQP over WebSockets and HTTPS on one port, Entra sign-in with a certificate, read-only roles, dedicated circuit and IPsec tunnel between the hubs, cloud hub inspection |
 | F48 | The vulnerability scanners in the data center | Every host they scan, at both sites, in the IT/OT DMZ, and in the VDI spoke | Authenticated scan probes, and the configuration and package data they read | Segment | Credentials checked out of CyberArk for each scan, only the Tier 0 scanner may reach Tier 0, a firewall rule for each scanner, data center hub inspection |
-| F49 | Confluence's backup job in Platform Prod's prod cluster | Immutable backup store in the second IL5 region, through its private endpoint in the recovery network | Copies of the documentation platform's shared home, as new blob versions | Cloud spoke to cloud spoke, across regions | HTTPS on one port, its own workload identity with a write-only role on one container, cloud hub inspection, versions locked for a year |
+| F49 | The backup jobs in Platform Prod: Confluence's and Jira's in the prod cluster, and GitLab's and Artifactory's on their servers | Immutable backup store in the second IL5 region, through its private endpoint in the recovery network | Copies of the shared homes, the repositories, the registry's filestore, and the databases' archives, as new blob versions | Cloud spoke to cloud spoke, across regions | HTTPS on one port, each job's own identity with a write-only role on its own containers, cloud hub inspection, versions locked for a year |
 | F50 | Privileged access workstations in the Tier 0 segments of the data center and the alternate site | Every Key Vault, at each vault's own endpoint address only | Keys the Tier 0 roots generate in a vault, and break-glass administration of a vault | On-premises to cloud | Dedicated circuit, IPsec tunnel between the hubs, cloud hub inspection, private endpoints, Tier 0 identity with PIM activation |
 | F51 | VDI session hosts in every host pool | Platform Prod's shared services and DNS resolvers | The desktop agent and its updates from Artifactory's mirror, and DNS lookups | Spoke to spoke | Cloud hub inspection, rules allowing only these services, the session hosts' own subnets |
 | F52 | Platform VDI host pool | Privileged access platform's session hosts and web portal in each site's Tier 0 segment | Tier 1 administrators' brokered sessions, opened after elevation inside the desktop | Cloud to on-premises | Dedicated circuit, IPsec tunnel between the hubs, data center hub inspection, recorded sessions, the platform pool's own subnet |
@@ -634,15 +635,15 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 0 | 0 | 29 | 0 |
 | [NE: Network and Environment](04-network-and-environment.md) | 28 | 0 | 0 | 28 | 0 |
 | [AP: Application](05-application.md) | 55 | 0 | 0 | 55 | 0 |
-| [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 1 | 0 | 79 | 0 |
+| [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 0 | 0 | 80 | 0 |
 | [DA: Data](07-data.md) | 27 | 0 | 0 | 27 | 0 |
 | [DE: Detection](08-detection.md) | 20 | 0 | 0 | 20 | 0 |
 | [RS: Response](09-response.md) | 20 | 0 | 0 | 20 | 0 |
 | [RC: Recovery](10-recovery.md) | 16 | 0 | 0 | 16 | 0 |
-| [GV: Governance](11-governance.md) | 34 | 1 | 0 | 33 | 0 |
-| [RK: Risk](12-risk.md) | 14 | 2 | 0 | 12 | 0 |
-| [CO: Compliance](13-compliance.md) | 10 | 3 | 0 | 7 | 0 |
-| **Total** | **365** | **7** | **0** | **358** | **0** |
+| [GV: Governance](11-governance.md) | 34 | 0 | 0 | 34 | 0 |
+| [RK: Risk](12-risk.md) | 14 | 0 | 0 | 14 | 0 |
+| [CO: Compliance](13-compliance.md) | 10 | 0 | 0 | 10 | 0 |
+| **Total** | **365** | **0** | **0** | **365** | **0** |
 
 ---
 

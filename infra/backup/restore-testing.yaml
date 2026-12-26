@@ -100,6 +100,13 @@ quarters:
       - { system: Firewall rule base, kind: sample, procedure: Restoring Panorama and the rule base }
       - { system: Documentation platform, kind: sample, procedure: Restoring Confluence's database and shared home }
       - { system: Data center fabric controller, kind: sample, procedure: Importing the fabric's configuration export }
+  # On 2030-01-09 the Platform Team lead set the 2030 samples against SAR-2030-004, so every
+  # system the finding named is restored against its objective by 2030-04-30. The source
+  # repository and the data lake are restored in 2030-Q1, and the registry in 2030-Q2 by
+  # 2030-04-10. The dev/test spokes are now rebuilt from code, so their sample rebuilds
+  # one. The training zone's sample no longer restores a workspace, since a workspace's
+  # home volume is re-created at the next login. Four systems the 2029 strategy left out
+  # joined 2030-Q2, since each now has a job of its own.
   - quarter: 2030-Q1
     opens: 2030-01-01
     samples:
@@ -107,16 +114,19 @@ quarters:
       - { system: Source repository and CI/CD pipeline, kind: sample, procedure: Restoring GitLab and its runners }
       - { system: Mission data lake, kind: sample, procedure: Restoring a data lake zone from its object-locked copy }
       - { system: Configuration manager site, kind: sample, procedure: Recovering the Configuration Manager site from its backup }
-      - { system: Dev/test spokes, kind: sample, procedure: Rebuilding a dev/test spoke and its snapshots }
+      - { system: Dev/test spokes, kind: sample, procedure: Rebuilding a dev/test spoke from code }
   - quarter: 2030-Q2
     opens: 2030-04-01
     samples:
-      - { system: Service desk platform, kind: sample, procedure: Restoring Jira's database and shared home }
       - { system: Artifact and model registry, kind: full, procedure: Restoring Artifactory and verifying every signature }
-      - { system: Mission team applications and databases, kind: full, procedure: Restoring Mission Team 1's prod spoke }
-      - { system: Training and experimentation, kind: sample, procedure: Restoring the training zone and a workspace }
+      - { system: Data center application hosts, kind: sample, procedure: Restoring a data center application host }
+      - { system: Service desk platform, kind: sample, procedure: Restoring Jira's database and shared home }
+      - { system: Security monitoring platform, kind: sample, procedure: Restoring Splunk's configuration and knowledge objects }
       - { system: Vulnerability scanners, kind: sample, procedure: Restoring a Security Center host }
-
+      - { system: IT/OT staging servers, kind: sample, procedure: Restoring an IT/OT staging server }
+      - { system: Model serving, kind: sample, procedure: Rebuilding model serving from code and the registry }
+      - { system: Mission team applications and databases, kind: full, procedure: Restoring Mission Team 1's prod spoke }
+      - { system: Training and experimentation, kind: sample, procedure: Restoring the training zone's snapshots from their locked versions }
 # The yearly full restores, by kind: the identity provider, one mission team's prod spoke,
 # alternating between the two teams each year, and the registry with every model, signed
 # release, and baseline verified against its signature.

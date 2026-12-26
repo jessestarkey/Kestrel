@@ -29,8 +29,13 @@ full_scale:
   # does not count as this exercise.
   prerequisite: POAM-2028-002
   rehearsal: "POAM-2028-002's third milestone, which rebuilds one spoke in US Gov Arizona"
-  window: { start: 2030-05-13, end: 2030-05-16 }
-  cycle_due: 2030-06-30
+  # Postponed on 2030-04-17 by the Platform Team lead, with the ISSM, from 2030-05-13 to
+  # 2030-05-16 with its cycle due 2030-06-30. POAM-2028-002 reopened on 2030-04-15 with
+  # the state copy due 2030-10-31, so the prerequisite cannot exist by May. The facility
+  # manager was asked for the new window on 2030-04-18. The government AO moved the state
+  # copy to 2030-07-31 on 2030-05-31, under condition C2, and the November window holds.
+  window: { start: 2030-11-12, end: 2030-11-15 }
+  cycle_due: 2030-11-30
   run_from: The alternate site, from its privileged access workstations, with the people who would staff it in a real activation
   # What fails over. Every staged system at the alternate site, and the cloud's 4-hour
   # services in the Arizona recovery spokes.
@@ -173,11 +178,18 @@ findings:
   - id: F-2028-H2-05
     exercise: TT-2028-H2
     finding: "The cloud's 4-hour services could not be walked past the repository restore, since the Arizona rebuild prerequisites do not exist yet"
-    target: { kind: architecture, ref: The US Gov Arizona rebuild prerequisites, poam: POAM-2028-002 }
+    target: { kind: architecture, ref: The source repository and registry backups in US Gov Arizona, poam: POAM-2030-004 }
     owner: Platform Team
-    due: 2029-03-31
+    # Reopened on 2030-04-15, when POAM-2028-002's 2029-02-28 closure was withdrawn,
+    # since this closure cited it. The tabletop could not walk past the repository
+    # restore because no repository or registry backup existed, which POAM-2030-004
+    # built. The Platform Team lead and the ISSM moved the finding to that item on
+    # 2030-04-17. The state copy stays with POAM-2028-002, which the full-scale
+    # exercise waits on. due_first keeps the original date, which the finding missed.
+    due_first: 2029-03-31
+    due: 2030-04-30
     status: closed
-    closed_by: "POAM-2028-002 closed on 2029-02-28, after the failover exercise rebuilt the management spoke in US Gov Arizona, so the next tabletop can walk the 4-hour services past the repository restore"
+    closed_by: "POAM-2030-004 closed on 2030-04-30, after the source repository and registry backups were built and restore-tested by 2030-04-09, so the next tabletop can walk the 4-hour services past the repository restore. The 2029-02-28 closure under POAM-2028-002 is withdrawn"
   - id: F-2029-FS-01
     exercise: FS-2029
     finding: "The directory failback procedure did not say to transfer the operations master roles back before demoting the standby, so the Tier 0 administrators worked out the order during the exercise"
@@ -200,4 +212,6 @@ findings:
     target: { kind: procedure, ref: Re-creating directory users from the personnel feeds }
     owner: Security Team (ISSM)
     due: 2030-03-31
-    status: open
+    # Closed on 2030-03-26 by the ISSM, after the timed run.
+    status: closed
+    closed_by: "The procedure now starts an on-demand run of each personnel feed and re-creates users in restoration order by mission role. A timed run on 2030-03-24 re-created 30 test users, with their authenticators re-enrolled, in 85 minutes"

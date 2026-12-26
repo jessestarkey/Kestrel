@@ -28,12 +28,19 @@ platforms:
     lead_days: 540
     refresh: null
 
+  # The forecast entered the lead time on 2030-04-22, and IT Operations planned the move on
+  # 2030-04-29. The golden image comes first, then the domain controllers one site at a time.
   - platform: Windows Server 2022
     assets: The domain controllers, AD FS, issuing authorities, Configuration Manager, Veeam, and CyberArk servers
     end_of_support: 2031-10-14
     source: Microsoft's Windows Server 2022 lifecycle, extended support end
     lead_days: 540
-    refresh: null
+    refresh:
+      to: Windows Server 2025, from a new golden image built and hardened under CMP Section 2
+      starts: 2030-07-01
+      completes: 2031-06-30
+      owner: IT Operations
+      record: A change under CMP Section 2 for each server group
 
   # Replaced Windows 11 Enterprise version 25H2 on the privileged access workstations in
   # the 2029-02-24 patch window, which closed ACC-2028-005 on 2029-02-26. The VDI host

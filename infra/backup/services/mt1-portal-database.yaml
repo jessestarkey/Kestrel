@@ -1,0 +1,45 @@
+# The analyst portal database's backup. RC-1.2.1, under jobs.yaml's mt1-portal-database job
+# and the Contingency Plan's Section 4. SAR-2030-004.
+#
+# The portal database is an Azure SQL Database in Mission Team 1 Prod. Azure takes its
+# backups itself: a full backup each week, a differential every 12 hours, and a log backup
+# every 5 to 10 minutes, so every day has a restorable base and any minute can be
+# restored within the retention. The program sets the three things it controls:
+#   1. Point-in-time restore keeps 35 days, the 24h policy's daily copies.
+#   2. Long-term retention keeps 12 monthly copies under a time-based immutability policy
+#      that is locked, so no account can shorten or delete one before it ends.
+#   3. Backup storage is geo-redundant, so a regional loss can still geo-restore.
+# The mission team applications hold no state of their own and are rebuilt from code and
+# the registry. Mission Team 2 runs no database. The report index holds embeddings of the
+# shared reports zone, so it is rebuilt by re-embedding the reports the data lake keeps.
+#
+# Azure writes each backup, so no KESTREL identity can reach it. The database's activity
+# log records each change to these settings, and the monthly retention comparison in
+# monitor.py reads them as for any protected resource (RC-1.7.1).
+#
+# NOTIONAL: KESTREL is fictional. Each item under confirm is checked before the first
+# restore test.
+
+job: mt1-portal-database
+product: Azure SQL Database, in Mission Team 1 Prod
+runs_on: The provider, inside KESTREL's tenant
+schedule:
+  incremental: provider, every 5 to 10 minutes
+  incremental_minutes: 10
+  full: daily
+captures: [data, configuration]
+runbook: The Confluence page Restoring Mission Team 1's prod spoke, backed up with the documentation platform
+store: { provider: Azure SQL Database, container: portal-database-ltr }
+report: { sourcetype: "kestrel:backup:run", index: backup, job: mt1-portal-database, file: the daily backup status the security workspace exports for the database }
+
+parts:
+  - part: database
+    how: Automated backups with point-in-time restore, monthly long-term retention under a locked immutability policy, and geo-redundant backup storage
+    settings:
+      - "backupShortTermRetentionPolicies/default: retentionDays 35, diffBackupIntervalInHours 12"
+      - "backupLongTermRetentionPolicies/default: monthlyRetention P12M, timeBasedImmutability Enabled, timeBasedImmutabilityMode Locked"
+      - "requestedBackupStorageRedundancy: Geo"
+
+confirm:
+  - That locked time-based immutability for long-term retention is offered in US Gov Virginia
+  - That geo-redundant backup storage is offered for the portal database's service tier in US Gov Virginia

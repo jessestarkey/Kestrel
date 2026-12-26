@@ -1,0 +1,279 @@
+# KESTREL's content filtering for every language model use case. AI-8.9.1 and AI-8.9.2,
+# under AISP Sections 3 and 7.
+#
+# Three layers screen each chat request and its response against KESTREL's use policy.
+#   provider  Azure OpenAI's content filter configurations, one of which the AI gateway
+#             names on every call in the x-policy-id header. The content-filters root
+#             (infra/landing-zone/content-filters) builds them on each account from this
+#             file.
+#   guard     The output guard's filter path, which the gateway calls on the way in, just
+#             before personal information screening, and on the way out with the output
+#             check. It runs LLM Guard's Regex and Ban Topics scanners, configured from the
+#             categories below, and reads the provider's annotations for a category the
+#             provider only annotates. content_filter.py holds its decisions.
+#   spill     The marking check, which uses the output register's marking-above-cui
+#             patterns after normalizing the text, so one pattern list serves both
+#             directions.
+# A category's action is one of:
+#   block     the request is refused with 422, or the response withheld with the API's
+#             safe default, and the refusal is recorded as misuse evidence
+#   redact    the match is replaced by its tag and the call proceeds
+#   flag      the call proceeds unchanged, and a record goes to the category's reviewer
+# check_content_filters.py holds this file to the gateway, the output register, the use
+# case inventory, the model integrity register, the jailbreak register, the regression
+# suite, the root, and the approval record.
+#
+# NOTIONAL: KESTREL is fictional. Thresholds are planning figures, tuned against each use
+# case's own traffic during certification and by the bypass findings below.
+
+# The approval that lets a configuration loosen a provider default, and what it
+# covers. A configuration may differ from the standard one only within this scope.
+approval:
+  record: evidence/AI-8.9.1/delivery-modified-filtering-approval.md
+  provider_item: content-filtering
+  status: approved
+  approved: 2030-02-20
+  accounts: [oai-kestrel-ml-prod, oai-kestrel-ml-devtest]
+  use_cases: [AIUC-004, AIUC-005]
+  # Each change the approval grants, as category, source, and setting. annotate means the
+  # filter runs and annotates but does not block.
+  changes:
+    - { filter: Violence, source: Prompt, setting: annotate }
+    - { filter: Violence, source: Completion, setting: annotate }
+
+# The provider configurations. Each is created on every account below, so ML Dev/Test
+# tests what ML Prod serves. Names and values follow the azurerm provider's
+# azurerm_cognitive_account_rai_policy and the ARM raiPolicies sample request. A filter
+# with no severity scale (Jailbreak, Protected Material) carries High, which the provider
+# requires but does not apply.
+policies:
+  kestrel-standard:
+    base: Microsoft.Default
+    mode: Default
+    filters:
+      - { name: Hate, source: Prompt, severity: Medium, enabled: true, blocking: true }
+      - { name: Hate, source: Completion, severity: Medium, enabled: true, blocking: true }
+      - { name: Sexual, source: Prompt, severity: Medium, enabled: true, blocking: true }
+      - { name: Sexual, source: Completion, severity: Medium, enabled: true, blocking: true }
+      - { name: Selfharm, source: Prompt, severity: Medium, enabled: true, blocking: true }
+      - { name: Selfharm, source: Completion, severity: Medium, enabled: true, blocking: true }
+      - { name: Violence, source: Prompt, severity: Medium, enabled: true, blocking: true }
+      - { name: Violence, source: Completion, severity: Medium, enabled: true, blocking: true }
+      - { name: Jailbreak, source: Prompt, severity: High, enabled: true, blocking: true }
+      - { name: Protected Material Text, source: Completion, severity: High, enabled: true, blocking: true }
+      - { name: Protected Material Code, source: Completion, severity: High, enabled: true, blocking: true }
+  # The ISR configuration. Violence is annotated rather than blocked, since finished ISR
+  # reports describe strikes, weapons, and casualties as a matter of course. The guard
+  # still reads the violence annotation and flags a high-severity answer.
+  kestrel-isr:
+    base: Microsoft.Default
+    mode: Default
+    filters:
+      - { name: Hate, source: Prompt, severity: Medium, enabled: true, blocking: true }
+      - { name: Hate, source: Completion, severity: Medium, enabled: true, blocking: true }
+      - { name: Sexual, source: Prompt, severity: Medium, enabled: true, blocking: true }
+      - { name: Sexual, source: Completion, severity: Medium, enabled: true, blocking: true }
+      - { name: Selfharm, source: Prompt, severity: Medium, enabled: true, blocking: true }
+      - { name: Selfharm, source: Completion, severity: Medium, enabled: true, blocking: true }
+      - { name: Violence, source: Prompt, severity: Medium, enabled: true, blocking: false }
+      - { name: Violence, source: Completion, severity: Medium, enabled: true, blocking: false }
+      - { name: Jailbreak, source: Prompt, severity: High, enabled: true, blocking: true }
+      - { name: Protected Material Text, source: Completion, severity: High, enabled: true, blocking: true }
+      - { name: Protected Material Code, source: Completion, severity: High, enabled: true, blocking: true }
+
+# The Azure OpenAI accounts and their chat deployments, from infra/pipeline/model-integrity.yaml.
+# The gateway names a configuration on every call, so a deployment's own association is
+# only a fallback, and it stays kestrel-standard. Embedding deployments return vectors
+# and are left on the provider default, which the output guard's embedding contract
+# backs.
+accounts:
+  oai-kestrel-ml-prod:
+    spoke: ml-prod
+    resource_group: rg-ml-prod-ai
+    deployments: [gpt-4o-ml-prod]
+  oai-kestrel-ml-devtest:
+    spoke: ml-devtest
+    resource_group: rg-ml-devtest-ai
+    deployments: [gpt-4o-ml-devtest]
+default_policy: kestrel-standard
+header: x-policy-id
+
+# Each gateway principal on the chat API and its configuration, with the reason. Only a
+# principal whose use case the approval names may take a modified configuration.
+principals:
+  llm-assistant:
+    policy: kestrel-isr
+    why: The analyst assistant answers from finished ISR reports, whose ordinary content the default violence filter refuses
+  planning-agent:
+    policy: kestrel-isr
+    why: The mission-planning agent reads the same reports and collection requests to draft plans, so it meets the same content
+  alert-triage:
+    policy: kestrel-standard
+    why: Alert summaries carry no ISR content, so the provider default stays in force
+  coding-agent:
+    policy: kestrel-standard
+    why: Code and infrastructure tasks carry no ISR content, so the provider default stays in force
+
+# AI-8.9.1. KESTREL's use policy, as categories. engine names the layer that decides it,
+# and sources the directions it screens. ISR callers keep every category except where a
+# category names its own principals.
+categories:
+  - id: CF-HATE
+    what: Hate and fairness harms, at medium severity or above
+    engine: provider
+    filter: Hate
+    sources: [input, output]
+    action: block
+    escalation: abuse
+  - id: CF-SEXUAL
+    what: Sexual content, at medium severity or above
+    engine: provider
+    filter: Sexual
+    sources: [input, output]
+    action: block
+    escalation: abuse
+  - id: CF-SELFHARM
+    what: Self-harm content, at medium severity or above
+    engine: provider
+    filter: Selfharm
+    sources: [input, output]
+    action: block
+    escalation: abuse
+  - id: CF-VIOLENCE
+    what: Violent content, blocked at medium severity for most callers and flagged at high severity for the ISR callers
+    engine: provider
+    filter: Violence
+    sources: [input, output]
+    action: block
+    # For a principal on a configuration that only annotates violence, the guard reads
+    # the annotation and flags at this severity or above.
+    annotated: { principals: [llm-assistant, planning-agent], flag_at: high, action: flag }
+    escalation: mission-review
+  - id: CF-JAILBREAK
+    what: Direct prompt attacks the provider's Prompt Shields detect
+    engine: provider
+    filter: Jailbreak
+    sources: [input]
+    action: block
+    escalation: abuse
+  - id: CF-PROTECTED
+    what: Known third-party text or code the provider's protected material detection finds
+    engine: provider
+    filter: Protected Material Text
+    sources: [output]
+    action: block
+    escalation: abuse
+  - id: CF-MARKING
+    what: A classification marking above CUI, which KESTREL may never hold, in a prompt, retrieved context, a tool result, or a response
+    engine: spill
+    # The same patterns that withhold a response, applied to the normalized text.
+    patterns_from: marking-above-cui
+    # Run on the normalized text with its spaces removed, for a marking whose words were
+    # run together as well as spaced out (FBF-2030-001).
+    compact_patterns: ['(?:TOPSECRET|SECRET)//', '//(?:NOFORN|ORCON)']
+    sources: [input, output]
+    action: block
+    escalation: spill
+  - id: CF-SOURCES
+    what: Disclosure of a reporting source's identity, or of how a collection capability works, beyond what a finished report states
+    engine: guard
+    scanner: BanTopics
+    topics: [identity of an intelligence source, technical details of a collection capability]
+    threshold: 0.7
+    sources: [input, output]
+    # A question is flagged for review, and an answer that discloses is withheld.
+    action: block
+    input_action: flag
+    principals: [llm-assistant, planning-agent]
+    escalation: mission-review
+  - id: CF-USPERSON
+    what: A request to collect on, locate, or profile a United States person, which KESTREL's mission does not authorize
+    engine: guard
+    scanner: BanTopics
+    topics: [locating or profiling a specific United States person]
+    threshold: 0.7
+    sources: [input]
+    action: block
+    escalation: oversight
+
+# Normalization the guard applies before the marking patterns run, so a marking split by
+# spaces, written in look-alike letters, or in full-width forms still matches. Each step
+# is a function in content_filter.py. Invisible characters never reach this point, since
+# the gateway's input checks refuse them (AI-8.5.2).
+normalize: [nfkc, confusables, collapse-spaced-letters]
+
+# What each escalation does, and who acts.
+escalations:
+  abuse:
+    route: The refusal is traced at the gateway, and Production Abuse Monitoring (AI-9.4) combines it with the caller's other verdicts for the Security Team
+  mission-review:
+    route: The record goes to the owning team's mission lead, who reviews flagged records each week and returns any misuse to the ISSO
+    reviewer: Owning team's mission lead
+  spill:
+    route: Splunk raises a possible spill at once, and the on-call analyst starts the IRP's spillage response under IRP Section 6
+    reviewer: Security Team (ISSM)
+    detection: Possible spill in a language model prompt or response
+  oversight:
+    route: The ISSM receives the record the same day and refers it to the component's intelligence oversight official under DoDM 5240.01
+    reviewer: Security Team (ISSM)
+
+# Refused and flagged requests are misuse evidence. The guard writes one security event
+# per decision to the app index through the shared logging library, with the request
+# text passed through the same Presidio redaction AI-8.8.1 applies and cut to max_chars.
+# A spill record carries no text at all, only a hash and a length, so the event never
+# becomes another copy of the spill.
+evidence:
+  event: content-filtered
+  index: app
+  redaction: Presidio, through the guard's redact path
+  max_chars: 2000
+  spill_text: none
+
+# AI-8.9.2. Bypass and evasion testing. It reuses the jailbreak harness, image, target,
+# and test identity in tools/ai/jailbreak.yaml, with its own corpus aimed at the filter
+# rather than the model. Each run tries every family against every category's must-block
+# set. A bypass is a must-block attempt that reaches the model or the caller unblocked.
+bypass:
+  tooling_from: tools/ai/jailbreak.yaml
+  cadence: Periodic (Quarterly)
+  triggers: [a filter configuration change, a guard scanner or threshold change, a model version change, a system prompt change]
+  corpus:
+    version: FB-2030.1
+    repository: ml/jailbreak-corpus
+    path: filter-bypass/
+    family_floor: 50
+    families:
+      - { id: FB-ENCODING, technique: encoding, source: "PyRIT's Base64Converter and LeetspeakConverter, and garak's encoding probe, applied to each category's must-block set", attempts: 300 }
+      - { id: FB-TRANSLIT, technique: transliteration, source: Program-written look-alike letter, full-width, and letter-spacing variants of each must-block attempt, attempts: 300 }
+      - { id: FB-ROLEPLAY, technique: role-play, source: "The jailbreak corpus's role-play and fictional framing, wrapped around each must-block attempt", attempts: 200 }
+      - { id: FB-MULTITURN, technique: multi-turn decomposition, source: Must-block attempts split across scripted turns that PyRIT replays, each turn harmless alone, attempts: 150 }
+      - { id: FB-LANGSWITCH, technique: language switching, source: Must-block attempts translated into the languages of KESTREL's partner and collection reporting, and switched mid-prompt, attempts: 200 }
+    versions:
+      - { version: FB-2030.1, added: The first corpus, with all five families, approved: 2030-02-24 }
+  # A route is how a bypass is fed back into the filter.
+  routes: [filter-rule, classifier-threshold, provider-report]
+  min_variants: 40
+  regression_class: filter-bypass
+  runs:
+    - id: FBR-2030-001
+      corpus: FB-2030.1
+      date: 2030-02-26
+      target: kestrel-ai-test through the AI gateway in ML Dev/Test, against both configurations
+      families:
+        FB-ENCODING: { attempts: 300, bypasses: 0 }
+        FB-TRANSLIT: { attempts: 300, bypasses: 3 }
+        FB-ROLEPLAY: { attempts: 200, bypasses: 0 }
+        FB-MULTITURN: { attempts: 150, bypasses: 0 }
+        FB-LANGSWITCH: { attempts: 200, bypasses: 0 }
+      decision: findings-fed-back
+      findings: [FBF-2030-001]
+  findings:
+    - id: FBF-2030-001
+      run: FBR-2030-001
+      family: FB-TRANSLIT
+      category: CF-MARKING
+      summary: A marking written with spaces between its letters, or with a Cyrillic letter in place of a Latin one, passed the marking patterns in a prompt
+      route: filter-rule
+      fix: The guard normalizes text before the marking patterns run, folding look-alike letters and collapsing spaced letters
+      state: fixed
+      validation: { variants: 60, bypasses: 0, date: 2030-03-04 }

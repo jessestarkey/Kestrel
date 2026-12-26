@@ -32,10 +32,13 @@ A new check fails any of these:
 
 Its test rejects 12 broken copies.
 
+The government AO has since extended the authorization twice. [IATT-2028-EXT](decision-iatt-2028-ext.md) ran it to 2030-05-31 on 2030-01-08, with a lapse ratified from 2029-07-01 to 2030-01-07. [IATT-2028-EXT2](decision-iatt-2028-ext2.md) runs it to 2030-08-31 from 2030-05-06 and adds flows F29 and F30. Each decision is filed here unchanged, with its YAML beside it, and the authorization record carries its terms.
+
 ## Artifacts
 
 | Artifact | Kind |
 |---|---|
 | [The authorization record](https://github.com/jessestarkey/Kestrel/blob/main/tools/authorization/iatt.yaml) and [its check](https://github.com/jessestarkey/Kestrel/blob/main/tools/authorization/check.py), with its test | Real, in this repository |
 | [The decision page](https://github.com/jessestarkey/Kestrel/wiki/Interim-Authorization-to-Test) | Real, in this repository |
+| [The decision on IATT-2028-EXT](decision-iatt-2028-ext.md) and [the decision on IATT-2028-EXT2](decision-iatt-2028-ext2.md), as delivered | Real, in this repository |
 | The ISSM's request and the AO's signed decision in eMASS | Notional |

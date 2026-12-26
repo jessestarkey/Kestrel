@@ -27,9 +27,10 @@ from collections import Counter, OrderedDict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from dispositions import PROVIDERS, INHERITED, NOT_APPLICABLE, MET_UNCLAIMED, NARROW  # noqa: E402
+from dispositions import PROVIDERS, INHERITED, NOT_APPLICABLE, MET_UNCLAIMED, NARROW, HELD_BY  # noqa: E402
+import operating  # noqa: E402
 
-VERSION, DATE = '0.101', '2029-12-31'
+VERSION, DATE = '0.102', '2030-05-31'
 SOURCES = {'CCSD': '1.1', 'SADD': '1.0', 'SIP': '1.0'}
 DATA = os.path.join(ROOT, 'tools', 'sctm', 'data')
 OUT = os.path.join(ROOT, 'docs', '05-sctm')
@@ -156,9 +157,11 @@ for c in sorted(selected | removed_all, key=key):
         row['designation'] = 'Unassigned'
         row['note'] = 'No outcome or provider holds it.'
         row['gap'] = ('open', None)
-    if c in NARROW and c in claims:
+    if c in NARROW and c in claims and c not in HELD_BY:
         row['note'] = (row['note'] + ' ' if row['note'] else '') + 'Its only owners are narrow outcomes. A system-wide owner is still to be named.'
         row['gap'] = ('narrow', None)
+    if c in HELD_BY and row['designation'] in ('System-Specific', 'Hybrid'):
+        row['held'] = HELD_BY[c][0]
     matrix.append(row)
 beyond = sorted(set(claims) - selected - removed_all, key=key)
 
@@ -215,6 +218,13 @@ for _rec in sorted(glob.glob(os.path.join(ROOT, 'evidence', '*', 'README.md'))):
     _m = re.search(r'^\| Controls supported \| (.+?) \|$', open(_rec, encoding='utf-8').read(), re.M)
     for _c in re.findall(r'\b[A-Z]{2}-\d+(?:\(\d+\))?', _m.group(1) if _m else ''):
         EVIDENCE.setdefault(_c, []).append(os.path.basename(os.path.dirname(_rec)))
+# A control held by an outcome the SADD does not yet list for it takes that outcome's
+# named records as its evidence (HELD_BY in dispositions.py).
+for _c, (_o, _acts, _why) in HELD_BY.items():
+    for _a in _acts:
+        if os.path.exists(os.path.join(ROOT, 'evidence', _a, 'README.md')) and _a not in EVIDENCE.get(_c, []):
+            EVIDENCE.setdefault(_c, []).append(_a)
+RECORD = operating.Record()
 
 _status_path = os.path.join(ROOT, 'tools', 'ssp', 'status.json')
 BOARD = json.load(open(_status_path, encoding='utf-8'))['status'] if os.path.exists(_status_path) else {}
@@ -229,16 +239,27 @@ def built(oid):
     return 'planned'
 
 
+def owners(row):
+    """The outcomes a row's status follows: its claims, or the outcome that holds it."""
+    oids = row['claim'][1] if row['claim'] else [row['gap'][1]] if row['gap'] and row['gap'][1] else []
+    return oids + ([row['held']] if row.get('held') and row['held'] not in oids else [])
+
+
+def operating_gaps(row):
+    """What the operating record still lacks for a row whose outcomes are Done."""
+    return RECORD.gaps(row['control'], EVIDENCE.get(row['control'], []))
+
+
 def impl_status(row):
     d = row['designation']
     if d in ('Removed', 'Not applicable', 'Inherited'):
         return d
     if d == 'Unassigned':
         return 'No owner'
-    oids = row['claim'][1] if row['claim'] else [row['gap'][1]] if row['gap'] and row['gap'][1] else []
-    states = [built(o) for o in oids]
+    states = [built(o) for o in owners(row)]
     if states and all(s == 'done' for s in states):
-        return 'Implemented'
+        # SAR-2030-007. Done on the board is not enough without the operating record.
+        return 'Partially implemented' if operating_gaps(row) else 'Implemented'
     if any(s != 'planned' for s in states):
         return 'Partially implemented'
     return 'Planned'
@@ -289,9 +310,15 @@ def narrative(row):
         parts.append('The design meets it, but the SADD does not yet claim it, so it is tracked as a gap.')
     elif row['gap'] and row['gap'][0] == 'narrow':
         parts.append('A system-wide owner is still to be named, and it is tracked as a gap.')
+    if row.get('held'):
+        o = row['held']
+        parts.append(f"The program names {OUTCOME.get(o, (o,))[0]} (`{o}`) as the outcome that holds it. {HELD_BY[c][2]} "
+                     "The SADD takes the claim at its next revision.")
+    if impl_status(row) == 'Partially implemented' and all(built(o) == 'done' for o in owners(row)):
+        parts.append('Its outcomes are built, but it is not yet shown in operation. ' + ' '.join(sentence(g) + '.' for g in operating_gaps(row)))
     if row['tailoring']:
         parts.append(tailoring_note(row['tailoring']))
-    oids = [o for o in (row['claim'][1] if row['claim'] else []) if o in OUTCOME]
+    oids = [o for o in (owners(row) if row['claim'] else []) if o in OUTCOME]
     if oids:
         # The SSP narrates by capability, so each outcome links to its capability's section.
         links = [f"[{o}](../06-ssp/{OUTCOME[o][1]}#{slug(o.split('.')[0] + ': ' + CAPS[o.split('.')[0]])})" for o in oids]
@@ -308,6 +335,7 @@ def main():
     gaps_met = [r for r in matrix if r['gap'] and r['gap'][0] == 'met']
     gaps_open = [r for r in matrix if r['gap'] and r['gap'][0] == 'open']
     gaps_narrow = [r for r in matrix if r['gap'] and r['gap'][0] == 'narrow']
+    held = [r for r in matrix if r.get('held')]
     in_set = [r for r in matrix if r['designation'] != 'Removed']
     L = []
     L += ['> **Notional system.** KESTREL is fictional. Its control selection uses NIST\'s published baselines as a stand-in, as Control Set explains.', '',
@@ -422,7 +450,8 @@ def main():
           '| 0.98 | 2029-04-05 | KESTREL ISSM | Recorded the second Phase 3 batch, twenty-three outcomes |',
           '| 0.99 | 2029-05-22 | KESTREL ISSM | Recorded the third Phase 3 batch, sixteen outcomes |',
           '| 0.100 | 2029-06-22 | KESTREL ISSM | Recorded the fourth Phase 3 batch, twenty-one outcomes |',
-          f'| 0.101 | {DATE} | KESTREL ISSM | Recorded the first Phase 4 batch, twelve outcomes |', '',
+          '| 0.101 | 2029-12-31 | KESTREL ISSM | Recorded the first Phase 4 batch, twelve outcomes |',
+          f'| 0.102 | {DATE} | KESTREL ISSM | Recorded the last Phase 3 batch, seven outcomes |', '',
           '---', '', '## Control Set', '',
           f'The CCSD selects KESTREL\'s controls from the CNSSI 1253 columns for High confidentiality, High integrity, and Moderate availability. '
           f'This notional example does not reproduce those columns. It uses NIST\'s OSCAL [High baseline]({BASE_URL}{HIGH}) and [privacy baseline]({BASE_URL}{PRIVACY}) as a stand-in. '
@@ -431,7 +460,7 @@ def main():
           '---', '', '## How to Read Each Row', '',
           '- **Control ID** and **Control Name** come from NIST SP 800-53 Rev 5.',
           '- **Designation** is System-Specific when KESTREL implements the whole control, Inherited when a provider does, and Hybrid when both do.',
-          "- **Implementation Status** comes from the project board, through the SSP's status snapshot. A control is Planned until its outcomes' work starts reaching Done, Partially implemented once some has, and Implemented when every claiming outcome is done. A Hybrid control's status is KESTREL's own part, since the provider's part is already in place.",
+          "- **Implementation Status** comes from the project board, through the SSP's status snapshot, and from the operating record. A control is Planned until its outcomes' work starts reaching Done, and Partially implemented once some has. It is Implemented only when every outcome that holds it is done and its operating record shows it running: an evidence record supports it, each periodic activity behind that evidence has completed a cycle, and any record the control itself needs exists, such as a reported penetration test or restore-tested backups. A Hybrid control's status is KESTREL's own part, since the provider's part is already in place.",
           "- **Narrative** says how KESTREL meets the control, naming the products and where they run, in future tense until the work is built. It then gives any provider's part and any CCSD tailoring. Its last sentence links to the part of the [SSP](../06-ssp/index.md) that tells the whole story, and each linked entry closes with its [Security Implementation Plan](../04-sip/index.md) record.",
           '- **Evidence** for every row links the activity records that support it, one per activity under `evidence/<activity-id>/`, which the program evidence repository keeps under Compliance Evidence Collection and Retention (`CO-1.3`). A check holds each record to the controls its outcome claims in the SADD.', '',
           '---', '', '## Summary', '', '| Designation | Controls |', '|---|---|']
@@ -454,6 +483,9 @@ def main():
     L += [f"- {r['control']}" for r in gaps_open] or ['- None']
     L += ['', f'**Narrow owners ({len(gaps_narrow)}).** These rest only on narrow outcomes. The SCTM does not read them as system-wide, and each still needs a system-wide owner named.', '']
     L += [f"- {r['control']}: {outcomes(r)}" for r in gaps_narrow] or ['- None']
+    L += ['', f'**Owners named outside the SADD ({len(held)}).** The SADD is approved and is not amended between revisions, so the program names these owners here and in the SSP. Each goes to the gap register for its claim at the next SADD revision.', '']
+    L += ['| Control | SADD Claim | Held By | Why |', '|---|---|---|---|']
+    L += [f"| {r['control']} | {outcomes(r)} | {r['held']} | {cell(HELD_BY[r['control']][2])} |" for r in held]
     L += ['', '---', '', '## Matrix', '']
     for fam in FAMILIES:
         fr = [r for r in matrix if r['control'].startswith(fam + '-')]
@@ -473,6 +505,7 @@ def main():
           '**Validation against the SSP.** [`tools/sctm/check_ssp.py`](https://github.com/jessestarkey/Kestrel/blob/main/tools/sctm/check_ssp.py) '
           'compares every row with the SSP: its designation, its status for the part KESTREL implements, the status of each outcome the SSP names for it, '
           'and its evidence records. The SSP governs on implementation, so a disagreement is fixed in its source, and both are rebuilt together. '
+          '[`tools/sctm/check_status.py`](https://github.com/jessestarkey/Kestrel/blob/main/tools/sctm/check_status.py) holds every Implemented row to its operating record, under the same rule as Implementation Status. '
           'The check runs in the Validate infrastructure workflow on every change, and the ISSM repeats the comparison by hand twice a year.', '',
           '**Update triggers.** The matrix is rebuilt whenever one of these changes, and the same change reaches the SSP in the same build:', '',
           '- The AO retailors the control set in the CCSD, or an overlay is applied or removed',

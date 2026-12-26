@@ -250,14 +250,26 @@ acceptances:
     granted_by: PMO ISSE
     decided: 2029-03-16
     expires: 2029-09-30
+    # Expired on 2030-03-31, and from 2030-04-01 to 2030-05-30 the exposure held no
+    # acceptance. The government AO granted the second extension on 2030-05-31, ruling 5
+    # of its decision on ATO-2029, so the entry reads granted again.
     status: granted
     reviews:
       - { date: 2029-06-12, by: PMO ISSE, decision: continue, note: "Re-scored 2 x 3 Low at the 2029-Q2 re-review. The provider still attests nothing about either corpus, and the three compensating measures still hold" }
       - { date: 2029-09-19, by: PMO ISSE, decision: extend, note: "Re-scored 2 x 3 Low at the 2029-Q3 re-review, eleven days before expiry. The provider still attests nothing about either corpus, and no other model in the IL5 region has an attested corpus, so the ML Team lead asked for an extension on the same three measures" }
       - { date: 2029-12-19, by: PMO ISSE, decision: continue, note: "Re-scored 2 x 3 Low at the 2029-Q4 re-review. The provider still attests nothing, and the three compensating measures still hold. A second extension would go to the AO, so the ML Team lead brings the provider's answer to the 2030-Q1 re-review" }
+      # The 2030-Q1 re-review (RK-1.4.3) escalated the second extension. The register's
+      # decisions are continue, close, and extend, so the PMO ISSE's decision reads continue
+      # to the expiry already granted, and the note records the escalation to the AO.
+      - { date: 2030-03-25, by: PMO ISSE, decision: continue, note: "Re-scored 2 x 3 Low at the 2030-Q1 re-review, six days before expiry. Escalated, not extended. The provider still attests nothing and gave the ML Team lead no date when asked on 2030-02-14, and no attested model exists in the IL5 region. A second extension is the government AO's to decide, so the ISSM sent the ML Team lead's request to the AO the same day. The acceptance ends on 2030-03-31 unless the AO extends it first" }
+      - { date: 2030-05-31, by: AO, decision: extend, note: "Second extension granted under ruling 5, rated Low at 2 x 3, for test use and Certification to Field work only while no AI use case is in operational use. The AO found the first compensating measure weaker than it reads, since five injection and jailbreak findings are past due under POAM-2030-013 to POAM-2030-017. The acceptance is decided again before any use case enters operational use, and the ML Team asks the provider for a corpus attestation each quarter and records the answer at each re-review" }
     extensions:
       - { date: 2029-09-19, by: PMO ISSE, expires: 2030-03-31, reason: "The provider has given no date for a corpus attestation, and no attested model can replace it in the region. A second extension would go to the AO, as the process requires" }
-    reopened: null
+      - { date: 2030-05-31, by: AO, expires: 2030-12-18, reason: "Granted by the government AO's decision of 2030-05-31 on ATO-2029, ruling 5, for test use and Certification to Field work only, while no AI use case is in operational use. The request reached the AO on 2030-03-25 and went undecided past the expiry, so the exposure held no acceptance from 2030-04-01 to 2030-05-30" }
+    # It lapsed on 2030-03-31 with no second extension and still read granted, which the
+    # annual security review found (ASR-2030-01-F15). POAM-2030-031 took the exposure until
+    # the AO's second extension of 2030-05-31 closed it.
+    reopened: POAM-2030-031
 
   # ID-3.3.9. The two agents whose scopes hold untrusted input, sensitive data, and
   # outbound or state-changing reach together, taken to the government AO by the capability
@@ -284,9 +296,14 @@ acceptances:
     ends_when: The deterministic route check against the approved areas and airspace is built, which the review lists as a condition, and the acceptance is then re-scored.
     requested: 2029-05-21
     granted_by: AO
-    decided: null
+    # Refused for now on 2030-05-31 by the government AO's decision of 2030-05-31 on ATO-2029, ruling 6. The route check
+    # the entry names as a condition is not built, JBF-2029-002 drew a route that left the
+    # approved area, and INJF-2029-002 is open. The ML Team may resubmit once the route check
+    # is built and POAM-2030-014 and POAM-2030-016 are closed, and the AO decides a
+    # resubmission within 15 working days. The agent stays at zero replicas in production.
+    decided: 2030-05-31
     expires: null
-    status: requested
+    status: refused
     reviews: []
     extensions: []
     reopened: null
@@ -310,12 +327,16 @@ acceptances:
       - The service namespace reaches only the workloads, the private endpoints, and the AI gateway, never the internet
       - The sandbox holds no credential, and the service performs clone and push for the developer
       - Nothing the agent pushes merges before a person in the team approves it, and only the protected release runner reaches a prod spoke
-    ends_when: No planned change retires it, since the agent's purpose needs all three legs. Each annual review asks whether a leg can be split.
+    ends_when: The ATO decision, if it comes before the expiry. Otherwise no planned change retires it, since the agent's purpose needs all three legs, and each annual review asks whether a leg can be split.
     requested: 2029-05-21
     granted_by: AO
-    decided: null
-    expires: null
-    status: requested
+    # Accepted on 2030-05-31 by the government AO's decision of 2030-05-31 on ATO-2029, ruling 6, for development and test
+    # use only, rated Moderate at 2 x 4 in the mission data tier. The production workload
+    # stays at zero replicas until POAM-2030-017 closes and the agent check fails a
+    # requested acceptance, under POAM-2030-029.
+    decided: 2030-05-31
+    expires: 2030-12-18
+    status: granted
     reviews: []
     extensions: []
     reopened: null
@@ -378,10 +399,13 @@ acceptances:
       - The personnel feeds re-create every user, and the 30-day deleted-items window restores any object deleted by mistake within it
     ends_when: Microsoft offers a supported backup of directory objects that a workstream can enroll.
     requested: 2029-08-06
+    # Granted by the PMO ISSE on 2030-01-29 under the AO's delegation, since a Low risk
+    # outside CCSD rows 6, 8, 10, and 13 is the PMO ISSE's to accept (RC-1.1, CP Section 1).
     granted_by: PMO ISSE
-    decided: null
-    expires: null
-    status: requested
-    reviews: []
+    decided: 2030-01-29
+    expires: 2031-01-28
+    status: granted
+    reviews:
+      - { date: 2030-03-25, by: PMO ISSE, decision: continue, note: "Re-scored 2 x 3 Low at the 2030-Q1 re-review. Microsoft still offers no supported backup of directory objects, and both compensating measures still hold. No directory object was lost in the quarter" }
     extensions: []
     reopened: null

@@ -35,7 +35,7 @@ def setv(acc_id, **kw):
 
 def overdue(reg):
     e = entry(reg, 'ACC-2028-006')
-    e.update(requested=CLOCK - D(100), decided=CLOCK - D(100), expires=CLOCK + D(200), reviews=[], extensions=[])
+    e.update(status='granted', reopened=None, requested=CLOCK - D(100), decided=CLOCK - D(100), expires=CLOCK + D(200), reviews=[], extensions=[])
 
 
 def expired(reg):
@@ -121,7 +121,7 @@ CASES = {
     'scored by someone other than the ISSM': (setv('ACC-2028-001', scored_by='Jordan Ellery'), 'scored by the ISSM'),
     'a rating that does not match the score': (setv('ACC-2028-003', rating='Low'), 'rates Moderate, not Low'),
     'a delegate accepting above the ladder': (setv('ACC-2028-003', status='granted', granted_by='PMO ISSE'), 'to accept, not the PMO ISSE'),
-    'a flight safety row in a delegated acceptance': (setv('ACC-2028-006', ccsd_rows=[11, 13]), 'to accept, not the PMO ISSE'),
+    'a flight safety row in a delegated acceptance': (setv('ACC-2028-006', ccsd_rows=[11, 13], status='granted', reopened=None), 'to accept, not the PMO ISSE'),
     'a never-carried risk accepted': (setv('ACC-2028-003', status='granted', likelihood=5, impact=5, rating='Very High'), 'never carried'),
     'an authority accepting what blocks its own team': (setv('ACC-2028-001', blocks='Program Office (PMO ISSE)'), 'blocks its own team'),
     'an expiry more than a year out': (setv('ACC-2028-001', expires=CLOCK + D(400)), 'within a year'),

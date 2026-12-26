@@ -83,7 +83,10 @@ agreements:
     # not come by 2029-06-30, and the ISSM's request IATT-2028-EXT asks the government AO to
     # extend the interim authorization to 2030-06-30 with its scope unchanged. Moved again
     # from 2029-06-30 on 2029-06-28 by the Program Office to that date, and
-    # confirmed at the 2029 annual review on 2029-12-28, since F7 stays shut until then.
+    # confirmed at the 2029 annual review on 2029-12-28, since F7 stays shut until then. The
+    # AO granted the extension only to 2030-05-31, and IATT-2028-EXT2 of 2030-04-15 asks for
+    # 2030-08-31. F7 opens only once the ATO is granted and this MOA is signed, so the
+    # Program Office keeps the date, which still falls after the expected ATO decision.
     needed_by: 2030-06-30
     owner: Program Office, with the foreign disclosure officer
     gate: The partner's root certificate stays out of the edge's trust store, so no one from Partner Nation A can sign in, until the MOA is signed.
@@ -113,7 +116,10 @@ agreements:
     # not come by 2029-06-30, and the ISSM's request IATT-2028-EXT asks the government AO to
     # extend the interim authorization to 2030-06-30 with its scope unchanged. Moved again
     # from 2029-06-30 on 2029-06-28 by the Program Office to that date, and
-    # confirmed at the 2029 annual review on 2029-12-28, since F7 stays shut until then.
+    # confirmed at the 2029 annual review on 2029-12-28, since F7 stays shut until then. The
+    # AO granted the extension only to 2030-05-31, and IATT-2028-EXT2 of 2030-04-15 asks for
+    # 2030-08-31. F7 opens only once the ATO is granted and this MOA is signed, so the
+    # Program Office keeps the date, which still falls after the expected ATO decision.
     needed_by: 2030-06-30
     owner: Program Office, with the foreign disclosure officer
     gate: The partner's root certificate stays out of the edge's trust store, so no one from Partner Nation B can sign in, until the MOA is signed.

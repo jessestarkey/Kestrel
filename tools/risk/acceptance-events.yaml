@@ -66,3 +66,12 @@ events:
   - {"acceptance": "ACC-2028-006", "action": "extended", "date": "2029-09-19", "by": "PMO ISSE", "detail": "to 2030-03-31", "source": "trail"}
   - {"acceptance": "ACC-2029-003", "action": "refused", "date": "2029-06-26", "by": "PMO ISSE", "detail": "rated Low, expires ", "source": "trail"}
   - {"acceptance": "ACC-2029-004", "action": "created", "date": "2029-08-06", "by": "Security Team", "detail": "requested from Other Backup coverage strategy gap SG-003, Entra ID directory objects", "source": "trail"}
+  - {"acceptance": "ACC-2028-006", "action": "expired", "date": "2030-05-31", "by": "PMO ISSE", "detail": "POAM-2030-031", "source": "trail"}
+  - {"acceptance": "ACC-2028-006", "action": "reviewed", "date": "2030-03-25", "by": "PMO ISSE", "detail": "continue", "source": "trail"}
+  - {"acceptance": "ACC-2029-004", "action": "granted", "date": "2030-01-29", "by": "PMO ISSE", "detail": "rated Low, expires 2031-01-28", "source": "trail"}
+  - {"acceptance": "ACC-2029-004", "action": "reviewed", "date": "2030-03-25", "by": "PMO ISSE", "detail": "continue", "source": "trail"}
+  - {"acceptance": "ACC-2028-006", "action": "granted", "date": "2030-05-31", "by": "AO", "detail": "granted again by the AO's second extension, rated Low, expires 2030-12-18", "source": "trail"}
+  - {"acceptance": "ACC-2028-006", "action": "reviewed", "date": "2030-05-31", "by": "AO", "detail": "extend", "source": "trail"}
+  - {"acceptance": "ACC-2028-006", "action": "extended", "date": "2030-05-31", "by": "AO", "detail": "to 2030-12-18", "source": "trail"}
+  - {"acceptance": "ACC-2029-001", "action": "refused", "date": "2030-05-31", "by": "AO", "detail": "refused for now, rated Low", "source": "trail"}
+  - {"acceptance": "ACC-2029-002", "action": "granted", "date": "2030-05-31", "by": "AO", "detail": "rated Moderate, expires 2030-12-18", "source": "trail"}

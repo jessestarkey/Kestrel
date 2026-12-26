@@ -10,7 +10,7 @@
 | Issue | [#150](https://github.com/jessestarkey/Kestrel/issues/150) |
 | Performed by | Platform Team (Tier 0 administrators) |
 | Approved by | Configuration Control Board |
-| Controls supported | AU-14 (partial), AU-14(3) (partial) |
+| Controls supported | AU-14 (partial), AU-14(3) (partial), SI-4(20) (partial), AC-17(4) (partial) |
 
 ## What Was Done
 

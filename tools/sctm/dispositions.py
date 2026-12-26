@@ -82,3 +82,17 @@ MET_UNCLAIMED = {}
 # Controls whose only owners are narrow outcomes. The SADD's gap register asks the SCTM not to
 # read them as system-wide, so each row carries this note until a system-wide owner is named.
 NARROW = {'CM-6(2)', 'SA-5', 'MP-8', 'SI-19(3)'}
+
+# Controls the program holds through an outcome its SADD mapping does not yet list for
+# them, keyed by control: (outcome, the activities whose records are its evidence, why).
+# The SADD is approved and is not amended, so the SCTM and the SSP name the owner, and
+# the SADD's gap register takes the claim at its next revision. SAR-2030-007 and
+# SAR-2030-011.
+HELD_BY = {
+    'AC-18(1)': ('NE-2.8', ['NE-2.8.1', 'NE-2.8.2'],
+                 "The datalinks are KESTREL's only wireless, and NE-1.8's design intent names TT&C link security as what authenticates and encrypts them. Wireless Network Authentication, its claimed carrier, does not apply, since KESTREL has no wireless LAN."),
+    'CM-6(2)': ('CO-1.2', ['CO-1.2.2', 'CO-1.2.3'],
+                'Automated Technical Control Compliance Monitoring scans every surface against its baseline, alerts the owner on each unauthorized change, and tracks each finding to closure under the VPMP, so it is the system-wide response. The narrow outcomes keep their automated responses for their own assets.'),
+    'SA-5': ('DI-6.1', ['DI-6.1.1'],
+             'The CMP makes the governing plans and runbooks a configuration item class, with Confluence as the authoritative copy, so every component has its administrator and user documentation held under configuration control. The model card outcomes keep the documentation for each certified model.'),
+}

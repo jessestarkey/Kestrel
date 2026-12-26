@@ -49,6 +49,7 @@
 - [AI Component Catalog](AI-Component-Catalog)
 - [Plan of Action and Milestones](Plan-of-Action-and-Milestones)
 - [Interim Authorization to Test](Interim-Authorization-to-Test)
+- [Open Board Conditions](Open-Board-Conditions)
 - [Authorization to Operate](Authorization-to-Operate)
 - [Security Assessment Plan](Security-Assessment-Plan)
 - [Ongoing Authorization](Ongoing-Authorization)

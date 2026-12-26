@@ -808,12 +808,14 @@ rules:
     applications: [ssl]
     action: allow
 
-  # Confluence's backup job syncs the shared home into the same store. RC-1.2.1.
+  # Confluence's and Jira's backup jobs sync their shared homes into the same store, and
+  # GitLab's and Artifactory's servers write their backups there. RC-1.2.1. The shared
+  # services source joined under SAR-2030-004.
   - name: f49-confluence-backup-to-second-region
     flows: [F49]
     from: [plat-prod]
     to: [recovery-keys]
-    source: [plat-prod-runners]
+    source: [plat-prod-runners, plat-prod-shared-services]
     destination: [recovery-keys]
     applications: [ssl]
     action: allow

@@ -3,7 +3,7 @@
 Each case edits a copy of the benchmark or the register and expects the check to fail.
 Run from the repository root: python infra/policy/hardening/test_check.py
 """
-import os, shutil, subprocess, sys, tempfile
+import datetime as dt, os, shutil, subprocess, sys, tempfile
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -11,6 +11,8 @@ FILES = {'benchmark': os.path.join(HERE, 'benchmark.yaml'), 'waivers': os.path.j
 # The waiver cases edit the first waiver's own values, so they follow each new decision.
 W = yaml.safe_load(open(FILES['waivers'], encoding='utf-8'))['waivers'][0]
 EXPIRES, DECISION, APPROVED = f"    expires: {W['expires']}\n", f"    decision: {W['decision']}\n", f"    approved: {W['approved']}\n"
+NEXT = f"    next_review: {W['next_review']}\n"
+TOO_CLOSE = f"    next_review: {W['expires'] - dt.timedelta(days=10)}\n"
 
 # (file, old text, new text)
 CASES = {
@@ -33,6 +35,13 @@ CASES = {
     'a manifest waiver naming a missing file': ('waivers', '    subject: infra/kubernetes/baseline/kube-bench.yaml\n', '    subject: infra/kubernetes/baseline/kube-bench-v2.yaml\n'),
     'a waiver of an unknown kind': ('waivers', '    kind: manifest\n', '    kind: helm-chart\n'),
     'no quarterly review': ('waivers', 'review_cycle: Periodic (Quarterly)', 'review_cycle: Periodic (Annual)'),
+    # SAR-2030-010. Review before expiry, matched on the waiver's own dates.
+    'a waiver with no next review': ('waivers', NEXT, ''),
+    'a next review fewer than 30 days before expiry': ('waivers', NEXT, TOO_CLOSE),
+    'a next review the clock has passed': ('waivers', NEXT, '    next_review: 2000-01-01\n'),
+    'a review lead under 30 days': ('waivers', 'review_lead_days: 30\n', 'review_lead_days: 7\n'),
+    'a lapse with no response': ('waivers', '        response: CCB-2027-178', '        note: CCB-2027-178'),
+    'a lapse whose dates run backward': ('waivers', '      - from: 2029-02-28\n        to: 2029-04-05\n', '      - from: 2029-04-05\n        to: 2029-02-28\n'),
 }
 
 

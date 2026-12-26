@@ -1,0 +1,277 @@
+# CO-2.3.2 delivery: report of annual security review ASR-2030-01, Revision 1.
+# NOTIONAL: KESTREL, the branch, Tern Point, and every name here are fictional. Judged
+# from the repository, counting only records dated on or before 2030-05-15. The program's
+# records run to 2030-04-30. No live test was run.
+activity: CO-2.3.2
+review_id: ASR-2030-01
+original_report_date: 2030-05-29
+revision: { id: R1, reissued: 2030-05-31, replaces: the 2030-05-29 issue in full, note: Section 9 of the report }
+fieldwork: { opens: 2030-04-01, ends: 2030-05-15 }
+records_counted_through: 2030-05-15
+records_available_through: 2030-04-30
+pentest: { id: PT-ASR-2030-01, window_start: 2030-04-13, window_end: 2030-04-30, summary: CO-2.3.2-tern-point-penetration-test-summary.md }
+lead_assessor: Colette Marchetti (notional)
+delivered_to: [the government AO, "Marcus Oyelaran, ISSM"]
+scope_record: CO-2.3.1-annual-review-scope-and-methodology.md
+governing_plan: SAP-2029-01-R1
+
+totals:
+  controls_determined: 55
+  satisfied: 34
+  other_than_satisfied: 21
+  findings: 15
+  by_severity: { Critical: 0, High: 1, Medium: 7, Low: 7 }
+  findings_with_existing_items: 9
+  findings_needing_new_items: 6
+  closures_not_accepted: [POAM-2028-002, POAM-2030-004, POAM-2030-007, POAM-2030-008, POAM-2030-011]
+  closures_not_accepted_why: Each cites an evidence record under evidence/RK-1.8.2 that does not exist, and the filed summaries of 2030-03-31 and 2030-04-30 contradict them
+  observations: 4
+
+other_than_satisfied:
+  SC-23: F04
+  AC-6: F09
+  CM-6: F13
+  SI-2: F14
+  AC-3: F05
+  IA-3: F05
+  CA-5: F07
+  CA-7: F03
+  PL-2: F10
+  RA-3: F08
+  SA-15: F08
+  RA-7: F15
+  SA-11: F12
+  CA-8: F01
+  CA-8(1): F02
+  CP-7: F11
+  CP-10: F11
+  AC-17(4): F06
+  AC-18(1): F06
+  IA-8: F06
+  IA-8(1): F06
+
+satisfied: [SC-8, SC-8(1), SC-12, SC-12(1), SC-13, SC-17, AC-6(1), AC-6(2), AC-6(5), AC-6(9), AC-6(10), IA-2(1), CM-2, CM-3, CM-3(2), CM-7, SI-2(2), AU-6(1), AU-12, IR-4, IR-4(1), RA-5, SI-4(2), SI-7(1), SI-12, SC-7, AC-17, SA-22, CM-12(1), CP-4, CP-9, IR-3, IR-6, AT-2(2)]
+
+changed_in_r1:
+  satisfied_to_other_than_satisfied: [CP-7, CP-10, CM-6, SI-2, SA-11, RA-7]
+  satisfied_new_basis: [CP-9]
+
+# Each finding, for CO-2.3.3. A new POA&M item takes source kind SAR with the finding ID as
+# its ref. Where existing_poam is set, link to that item rather than open a second.
+# Likelihood and impact are the branch's suggestion on the risk charter scale, which the
+# ISSM rescores. Completion dates are recommendations for the ISSM to set as milestones.
+findings:
+  - id: ASR-2030-01-F01
+    title: The program's penetration testing had produced no result before this review
+    meaning: "No result existed when the scope was set on 2030-03-02. At report, the review's own test PT-ASR-2030-01 is the only result, and the branch does not count it toward CA-8. The program's own testing under C28 still has none."
+    controls: [CA-8]
+    severity: Medium
+    sar_severity: High
+    method: review
+    evidence: [tools/pentest/pentest.yaml, tools/pentest/red-team.yaml, tools/poam/poam.yaml, evidence/GV-5.7.3/c9-penetration-test-slip.md]
+    owner: Security Team (ISSM)
+    suggested: { likelihood: 3, impact: 3, rating: Moderate }
+    route: existing item
+    existing_poam: [POAM-2030-001]
+    corrective_action: "Ask the AO whether PT-ASR-2030-01 counts, schedule the external test, enforce C28 or re-procure before the next full test, and make the pentest check fail an engagement past its report date"
+    recommended_completion: 2030-07-31
+    r1: revised
+  - id: ASR-2030-01-F02
+    title: The records disagree on who scoped the first penetration test
+    controls: [CA-8(1)]
+    severity: Low
+    method: review
+    evidence: [tools/pentest/pentest.yaml, evidence/AP-3.5.1/2029.md, tools/pentest/red-team.yaml]
+    owner: Security Team (ISSM)
+    suggested: { likelihood: 2, impact: 2, rating: Low }
+    route: new POA&M item
+    corrective_action: "Record a correction of who scoped PT-2029-01 and when its rules were approved, and either move AI red team scoping to the ISSM or record an ISSM-approved reason for the PMO ISSE to keep it"
+    recommended_completion: 2030-07-31
+    r1: kept
+  - id: ASR-2030-01-F03
+    title: The full Continuous Monitoring Plan has never been approved, and no trend analysis has run
+    controls: [CA-7]
+    severity: Medium
+    method: review
+    evidence: [tools/github/wiki/Continuous-Monitoring-Plan.md, tools/conmon/reviews.yaml, evidence/CO-2.1.2/README.md, evidence/CO-2.1.2/2029.md]
+    owner: Security Team (ISSM)
+    decision_needed_from: the government AO
+    suggested: { likelihood: 3, impact: 3, rating: Moderate }
+    route: new POA&M item
+    corrective_action: "Submit the full plan with the eight proposed changes and ask the AO for a dated decision, start the trend analysis on the plan in force, and report the plan's status monthly until approved"
+    recommended_completion: 2030-07-31
+    r1: kept
+  - id: ASR-2030-01-F04
+    title: Session cookies in seven applications replay from another host, and only Confluence's is tracked
+    controls: [SC-23]
+    severity: Medium
+    method: test
+    evidence: [infra/identity/sessions.yaml, evidence/ID-2.6.6/README.md, tools/poam/poam.yaml]
+    pentest_finding: TPF-2030-001
+    owner: Platform Team, with the Security Team for Splunk
+    suggested: { likelihood: 3, impact: 3, rating: Moderate }
+    route: widen existing item, or open one new item beside it
+    existing_poam: [POAM-2029-002]
+    corrective_action: "Bring all seven applications under one item or take each residual to the Risk Acceptance Process, recording for each whether its session can be bound, shortened, or held to a fresh sign-in for sensitive actions"
+    recommended_completion: 2030-09-30
+    r1: kept
+  - id: ASR-2030-01-F05
+    title: The Confluence shared home still mounts without a credential
+    controls: [IA-3, AC-3]
+    severity: Low
+    method: test
+    evidence: [infra/inventory/external-services.yaml, infra/kubernetes/confluence/storage.yaml, tools/poam/poam.yaml]
+    pentest_finding: TPF-2030-002
+    owner: Platform Team
+    suggested: { likelihood: 2, impact: 3, rating: Low }
+    route: existing item
+    existing_poam: [POAM-2029-001]
+    corrective_action: "Confirm whether milestone 2, due 2030-04-30, was met, and if not, rebaseline and report the slip to the AO"
+    recommended_completion: 2030-05-31
+    r1: kept
+  - id: ASR-2030-01-F06
+    title: Four implemented controls had no evidence record for eleven months
+    controls: [AC-17(4), AC-18(1), IA-8, IA-8(1)]
+    severity: Low
+    method: review
+    evidence: [evidence/CO-1.3.3/2029-Q3.md, evidence/RK-1.8.2/summary-2030-04.md, docs/05-sctm/index.md]
+    owner: The ISSOs, with ID-4.4, NE-2.8, and ID-1.2
+    suggested: { likelihood: 2, impact: 2, rating: Low }
+    route: reopen existing item, closed 2030-04-30 without supporting evidence
+    existing_poam: [POAM-2030-008]
+    corrective_action: "Reopen POAM-2030-008 and close it against an existing record showing the dated SCTM change, and make the completeness check fail an implemented control missing past one cycle"
+    recommended_completion: 2030-06-30
+    r1: revised
+  - id: ASR-2030-01-F07
+    title: Five POA&M closures cite evidence that does not exist, and the summaries contradict them
+    controls: [CA-5]
+    severity: Medium
+    method: inspection
+    evidence: [tools/poam/poam.yaml, tools/poam/check.py, evidence/RK-1.8.2/summary-2030-03.md, evidence/RK-1.8.2/summary-2030-04.md, tools/github/wiki/Plan-of-Action-and-Milestones.md]
+    missing_closure_evidence: [evidence/RK-1.8.2/2030-02.md, evidence/RK-1.8.2/2030-03.md, evidence/RK-1.8.2/2030-04.md]
+    unsupported_closures: [POAM-2028-002, POAM-2030-004, POAM-2030-007, POAM-2030-008, POAM-2030-011]
+    split_sources: [POAM-2028-001, POAM-2028-002, POAM-2028-003, POAM-2028-004, POAM-2028-005]
+    owner: Security Team (ISSM)
+    suggested: { likelihood: 3, impact: 3, rating: Moderate }
+    route: new POA&M item
+    corrective_action: "Reopen the five items until an ISSO verifies each against an existing evidence record, make the check fail a closure whose evidence path does not exist, explain the April summary's disagreement, quote the five source values, and extend the split check to sources"
+    recommended_completion: 2030-06-30
+    r1: revised and raised to Medium, milestone part withdrawn after POAM-2030-003, unsupported closures added
+  - id: ASR-2030-01-F08
+    title: Ten products have run without a reviewed threat model for two years
+    controls: [SA-15, RA-3]
+    severity: Medium
+    method: review
+    evidence: [tools/poam/poam.yaml, evidence/RK-1.8.2/summary-2030-04.md, evidence/GV-5.7.4/decision-iatt-2028-ext.md]
+    owner: Security Team, with the Platform Team for POAM-2028-005
+    suggested: { likelihood: 3, impact: 3, rating: Moderate }
+    route: existing items, with an AO choice between a funded date and a risk acceptance
+    existing_poam: [POAM-2028-004, POAM-2028-005]
+    corrective_action: "Confirm both May milestones, and if either slipped, take the remaining products to the AO as a funded date or a risk acceptance rather than a tenth rebaseline"
+    recommended_completion: 2030-05-31
+    r1: kept
+  - id: ASR-2030-01-F09
+    title: Two agents holding all three risky capabilities have production namespaces while their AO acceptances wait
+    controls: [AC-6]
+    severity: Medium
+    method: inspection
+    evidence: [infra/identity/agents.yaml, infra/identity/check_agents.py, tools/risk/acceptances.yaml, infra/kubernetes/namespaces/plat-prod/coding-agent.yaml, infra/kubernetes/namespaces/mt2-prod/planning-agent.yaml, evidence/RK-1.5.3/delivery-sca-annual-revision.md]
+    acceptances: [ACC-2029-001, ACC-2029-002]
+    related_poam: [POAM-2030-016, POAM-2030-017]
+    owner: Platform Team and Mission Team 2, with the ISSM for the AO decision
+    suggested: { likelihood: 2, impact: 4, rating: Moderate }
+    route: new POA&M item
+    corrective_action: "Make the agent check require a granted acceptance for any agent in a production namespace, or hold both production workloads at zero replicas until the AO decides, and ask the AO again for both decisions with a date"
+    recommended_completion: 2030-07-31
+    r1: kept
+  - id: ASR-2030-01-F10
+    title: The SCTM describes most implemented controls in future tense
+    controls: [PL-2]
+    severity: Low
+    method: inspection
+    evidence: [docs/05-sctm/index.md, tools/sctm/build.py]
+    counts: { at_2029_12_31: "317 of 364", current: "302 of 348" }
+    owner: Security Team (ISSM), with the PMO ISSE
+    suggested: { likelihood: 1, impact: 2, rating: Very Low }
+    route: new POA&M item, linked to POAM-2030-008
+    corrective_action: Have the SCTM builder write an Implemented row's narrative in present tense, and rebuild the SCTM
+    recommended_completion: 2030-06-30
+    r1: kept
+  - id: ASR-2030-01-F11
+    title: POAM-2028-002 was closed on a false record, and its second closure is not supported
+    controls: [CP-7, CP-10, CA-5]
+    severity: Medium
+    method: review
+    evidence: [infra/backup/poam-2028-002-reconciliation.md, tools/poam/poam.yaml, evidence/RK-1.8.2/2029-02.md, tools/authorization/iatt.yaml]
+    owner: Platform Team, with the ISSM for the record and the AO notice
+    suggested: { likelihood: 2, impact: 4, rating: Moderate }
+    route: reopen existing item, closed again 2030-04-15, linked to POAM-2030-004
+    program_correction_credited: 2030-04-15
+    existing_poam: [POAM-2028-002, POAM-2030-004]
+    corrective_action: "Reopen the item, show each root's state copy in Arizona and rehearse one spoke's rebuild there or give each its own milestone, correct milestone 3's done date, close against an existing evidence record, and tell the AO that condition C2 closed on a false record"
+    recommended_completion: 2030-07-31
+    r1: added, a miss on the 2029-12-31 record, kept after the 2030-04-15 correction
+  - id: ASR-2030-01-F12
+    title: No AI model has a robustness result, and five AI test findings are overdue
+    controls: [SA-11]
+    severity: High
+    method: review
+    evidence: [evidence/RK-1.6.1/delivery-sar.md, tools/ai/jailbreak.yaml, tools/ai/injection.yaml, tools/poam/poam.yaml]
+    owner: Ingrid Solberg, ML lead, with Jordan Ellery, PMO ISSE
+    suggested: { likelihood: 3, impact: 4, rating: Moderate }
+    route: existing items
+    existing_poam: [POAM-2030-002, POAM-2030-013, POAM-2030-014, POAM-2030-015, POAM-2030-016]
+    corrective_action: Follow the existing items, and keep every use case out of operational use until its suites have run and it has passed Certification to Field
+    recommended_completion: before each use case enters operational use
+    r1: added, a miss on the 2029-12-31 record
+  - id: ASR-2030-01-F13
+    title: The node benchmark waiver lapsed, and its fix is not verified
+    controls: [CM-6]
+    severity: Low
+    method: review
+    evidence: [infra/policy/hardening/waivers.yaml, evidence/RK-1.8.2/summary-2030-04.md]
+    owner: Platform Team
+    suggested: { likelihood: 2, impact: 2, rating: Low }
+    route: reopen existing item, closed 2030-03-10 without supporting evidence
+    existing_poam: [POAM-2030-011]
+    corrective_action: Record the board decision on the renewal with its number and date, reopen the item, and close it against a record showing the decision and weekly benchmark runs since 2030-01-01
+    recommended_completion: 2030-06-30
+    r1: added, a miss on the 2029-12-31 record
+  - id: ASR-2030-01-F14
+    title: The fleet patch records contradict each other
+    controls: [SI-2]
+    severity: Low
+    method: review
+    evidence: [infra/vpmp/fleet-patches.yaml, evidence/DI-4.8.5/window-2029-12-04.md, tools/poam/poam.yaml]
+    owner: Fleet Operations, with Kendra Voss, ISSO
+    suggested: { likelihood: 2, impact: 3, rating: Low }
+    route: reopen existing item, closed 2030-02-27 without supporting evidence
+    existing_poam: [POAM-2030-007]
+    corrective_action: "Have an ISSO verify FP-2029-001's load against the station logs, record when each window record was written, and close POAM-2030-007 on that verification"
+    recommended_completion: 2030-06-30
+    r1: added, a miss on the 2029-12-31 record
+  - id: ASR-2030-01-F15
+    title: A risk acceptance expired with no renewal and no POA&M item
+    controls: [RA-7]
+    severity: Low
+    method: review
+    evidence: [tools/risk/acceptances.yaml, evidence/RK-1.8.2/summary-2030-04.md]
+    acceptance: ACC-2028-006
+    owner: ML Team, with the ISSM
+    suggested: { likelihood: 2, impact: 3, rating: Low }
+    route: Risk Acceptance Process for a decision, or a new POA&M item
+    corrective_action: Mark the acceptance expired in the register, and either take a second extension to the AO or open a POA&M item for the exposure
+    recommended_completion: 2030-06-30
+    r1: added, arose on 2030-03-31
+
+observations:
+  - { id: O1, topic: "The authorization ends 2030-05-31, and request IATT-2028-EXT2 for 2030-08-31 is undecided", evidence: evidence/GV-5.7.4/request-iatt-2028-ext2.md, r1: revised }
+  - { id: O2, topic: The compliance finding register has never held an entry, evidence: infra/compliance/findings.yaml, r1: kept }
+  - { id: O3, topic: Three risk decisions have waited for months, evidence: tools/risk/acceptances.yaml, r1: kept }
+  - { id: O4, topic: "Incident response improvement IMP-004, due 2030-01-31, is still open", evidence: infra/response/improvements.yaml, r1: kept }
+
+earlier_fixes_hold: { POAM-2028-001: true, POAM-2028-002: false, POAM-2028-003: true, POAM-2028-006: true, POAM-2028-007: true, POAM-2028-008: true }
+
+pentest_findings: [TPF-2030-001, TPF-2030-002]
+retest: Through Tern Point once each owner reports a fix, under AP-3.5.3
+next_review_due: 2031-05-31

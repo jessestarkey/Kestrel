@@ -1,40 +1,77 @@
 """Prove check.py rejects an authorization record that breaks one of its rules.
 
-Each case edits a copy of iatt.yaml and runs the check on the copy.
+Each case edits a copy of iatt.yaml, or of the adjudication log, runs the check on the
+copies, and expects the check to name the broken rule. The committed record must pass.
 Run from the repository root: python tools/authorization/test_check.py
 """
 import os, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ORIG = open(os.path.join(HERE, 'iatt.yaml'), encoding='utf-8').read()
+ORIG = {'iatt': open(os.path.join(HERE, 'iatt.yaml'), encoding='utf-8').read(),
+        'adj': open(os.path.join(HERE, 'adjudication.yaml'), encoding='utf-8').read()}
+C4 = '    due: 2030-08-31\n    poam: null\n    set_by: IATT-2028-EXT\n    amended_by: [{ by: IATT-2028-EXT2, due_was: 2030-05-31 }]\n    status: Open\n    plan:\n      - { action: "Establish'
+D = 'evidence/GV-5.7.2/decision-ato-pkg-2030-01.md'
+# Each case: the file it edits, the text it replaces, the replacement, and what the check must say.
 CASES = {
-    'a grant after the demo clock': ('  granted: 2028-02-04\n', '  granted: 2099-02-04\n'),
-    'an end after the ATO decision': ('  ends: 2029-06-30\n', '  ends: 2029-12-31\n'),
-    'a flow the system description lacks': ('  - { flow: F28, purpose:', '  - { flow: F99, purpose:'),
-    'a flow both connected and excluded': ('  - { flow: F7, reason:', '  - { flow: F14, reason:'),
-    'an aircraft flow not limited to the test assets': ('  limited_to_test_assets: [F1, F2, F3, F6, F34]\n', '  limited_to_test_assets: [F1, F2, F3, F6]\n'),
-    'no test assets': ('  test_assets: [spare aircraft, the simulator]\n', '  test_assets: []\n'),
-    'an owner the SIP does not assign': ('    poam: POAM-2028-003\n', '    poam: POAM-2028-003\n    owner: Contractor X\n'),
-    'a POA&M item that does not exist': ('    poam: POAM-2028-001\n', '    poam: POAM-2028-009\n'),
-    'a POA&M item finishing after its condition': ('    due: 2028-06-30\n    poam: POAM-2028-001\n', '    due: 2028-05-31\n    poam: POAM-2028-001\n'),
-    # C4 is open past its due date, which only its extension request allows.
-    'an open condition past due': ("    carried_by: IATT-2028-EXT\n    status: Open\n  - id: C5", "    status: Open\n  - id: C5"),
-    'a condition carried by a request not in the log': ("    carried_by: IATT-2028-EXT\n    status: Open\n  - id: C5", "    carried_by: IATT-2099-EXT\n    status: Open\n  - id: C5"),
-    'a carried condition due before the authorization ends': ("  - id: C4\n    condition: Close each of the board's open conditions to confirm a design on a live system before that component carries test traffic\n    owner: Security Team\n    due: 2029-06-30\n", "  - id: C4\n    condition: Close each of the board's open conditions to confirm a design on a live system before that component carries test traffic\n    owner: Security Team\n    due: 2029-05-31\n"),
-    'a closed condition with no closing date': ("    carried_by: IATT-2028-EXT\n    status: Open\n  - id: C5", "    carried_by: IATT-2028-EXT\n    status: Closed\n  - id: C5"),
-    'a condition due after the authorization ends': ("  - id: C4\n    condition: Close each of the board's open conditions to confirm a design on a live system before that component carries test traffic\n    owner: Security Team\n    due: 2029-06-30\n", "  - id: C4\n    condition: Close each of the board's open conditions to confirm a design on a live system before that component carries test traffic\n    owner: Security Team\n    due: 2029-09-30\n"),
+    'a grant after the demo clock': ('iatt', '  granted: 2028-02-04\n', '  granted: 2099-02-04\n', 'on or before the demo clock'),
+    'an ATO decision after the end': ('iatt', '  ato_decision: 2030-08-30\n', '  ato_decision: 2030-09-30\n', 'must fall on or before the end'),
+    'a deferred ATO decision the log shows under review': ('adj', '    status: deferred\n', '    status: under review\n', 'deferred on this date'),
+    'an addendum due after the new decision date': ('iatt', 'addendum_due: 2030-07-31, record:', 'addendum_due: 2030-09-30, record:', 'addendum due by the new decision date'),
+    'a flow the system description lacks': ('iatt', '  - { flow: F28, purpose:', '  - { flow: F99, purpose:', 'not a flow'),
+    'a flow both connected and excluded': ('iatt', '  - { flow: F7, reason:', '  - { flow: F14, reason:', 'both connected and excluded'),
+    'an aircraft flow not limited to the test assets': ('iatt', '  limited_to_test_assets: [F1, F2, F3, F6, F34]\n', '  limited_to_test_assets: [F1, F2, F3, F6]\n', 'not limited'),
+    'no test assets': ('iatt', '  test_assets: [spare aircraft, the simulator]\n', '  test_assets: []\n', 'no test assets'),
+    'an owner the SIP does not assign': ('iatt', '    poam: POAM-2028-003\n', '    poam: POAM-2028-003\n    owner: Contractor X\n', 'not a team'),
+    'a POA&M item that does not exist': ('iatt', '    poam: POAM-2028-001\n', '    poam: POAM-2028-009\n', 'not in the POA&M'),
+    'a POA&M item finishing after its condition': ('iatt', '    due: 2028-06-30\n    poam: POAM-2028-001\n', '    due: 2028-05-31\n    poam: POAM-2028-001\n', 'scheduled to finish after'),
+    'an open condition past due': ('iatt', '    due: 2030-07-31\n    poam: null\n    set_by: IATT-2028-EXT\n    amended_by: [{ by: IATT-2028-EXT2, due_was: 2030-05-31 }, { by: ATO-2029, due_was: 2030-08-31 }]\n', '    due: 2029-01-31\n    poam: null\n    set_by: IATT-2028-EXT\n    amended_by: [{ by: IATT-2028-EXT2, due_was: 2030-05-31 }, { by: ATO-2029, due_was: 2030-08-31 }]\n', 'past due with no closure'),
+    # The record's own form from 2029-07-01 to 2030-01-07: C4 past its date, open only
+    # because it named the extension request the AO had not decided.
+    'a condition carried past its date by a pending request': (
+        'iatt', C4, C4.replace('2030-05-31', '2029-06-30').replace('set_by', 'carried_by'), 'a pending request carries no condition'),
+    'an extension the log shows only under review': (
+        'adj', '    status: determined\n    submitted: 2029-06-18\n', '    status: under review\n    submitted: 2029-06-18\n', 'does not show the AO determined'),
+    'an extension the log does not hold': (
+        'iatt', '  - id: IATT-2028-EXT\n    requested: 2029-06-18\n', '  - id: IATT-2099-EXT\n    requested: 2029-06-18\n', 'does not hold'),
+    'an end the last extension does not give': ('iatt', '  ends: 2030-08-31\n', '  ends: 2030-08-30\n', 'the last extension ends'),
+    'a lapse that does not cover the gap': ('iatt', '  - from: 2029-07-01\n', '  - from: 2029-08-01\n', 'must be recorded'),
+    'a lapse recorded before the decision': ('iatt', '    recorded: 2030-01-15\n', '    recorded: 2029-12-15\n', 'recording date'),
+    'a closed condition with no closing date': ('iatt', '    closed: 2030-01-15\n', '', 'a closed condition needs'),
+    'a condition due after the authorization ends': ('iatt', '    due: 2030-04-16\n', '    due: 2030-09-30\n', 'due after the authorization ends'),
+    'a plan step owned by no SIP team': ('iatt', "before the milestone's date\", owner: Security Team", "before the milestone's date\", owner: Nobody", 'each plan step'),
+    'a plan step past its date': ('iatt', "the summary it corrects\", owner: Security Team, due: 2030-08-31", "the summary it corrects\", owner: Security Team, due: 2029-05-31", 'past its date and not done'),
+    'a watched item past the limit with no AO decision': ('iatt', f'        - {{ poam: POAM-2030-032, date: 2030-05-31, by: ATO-2029, allows: 2030-09-30, decision: "Carried to 2030-09-30, and no further move will be granted", record: {D} }}\n', '', 'with no AO decision recorded'),
+    'a watched item past the date the AO allows': ('iatt', 'poam: POAM-2030-032, date: 2030-05-31, by: ATO-2029, allows: 2030-09-30', 'poam: POAM-2030-032, date: 2030-05-31, by: ATO-2029, allows: 2030-08-31', 'the latest the AO'),
+    'a slip of a watched item reported after it moved': ('iatt', 'from: 2030-03-29, reported: 2030-03-26', 'from: 2030-03-29, reported: 2030-03-30', 'no written report to the AO'),
+    'a slip of a watched item with no report': ('iatt', "        - { poam: POAM-2028-004, field: milestone 1, from: 2030-03-29, reported: 2030-03-26, record: evidence/GV-5.7.3/c8-slip-reports.md, withdrawn: 2030-05-31 }\n", '', 'no written report to the AO'),
+    'a watched item not in the POA&M': ('iatt', '{ poam: POAM-2028-005, completion_at_decision', '{ poam: POAM-2028-099, completion_at_decision', 'not in the POA&M'),
+    'a reopened condition with no earlier closure': ('iatt', 'closure_withdrawn: 2029-02-28, ', '', 'a reopened condition names'),
+    'a reopened condition closed before it reopened': ('iatt', '    status: Open\n    reopened:', '    status: Closed\n    closed: 2030-01-31\n    reopened:', 'so it is open, or closed after'),
+    'a breach with no AO record that exists': ('iatt', f'        record: {D}\n    # The check holds', '        record: evidence/GV-5.7.2/missing.md\n    # The check holds', 'a breach names its date'),
+    'a second breach while the authorization stands': (
+        'iatt', '    breaches:\n', f'    breaches:\n      - {{ date: 2030-05-20, found_by: The government AO, term: A report, what: A late report, record: {D} }}\n', 'breaches recorded'),
 }
 
 failed = []
 with tempfile.TemporaryDirectory() as tmp:
-    path = os.path.join(tmp, 'iatt.yaml')
-    for name, (old, new) in CASES.items():
-        assert ORIG.count(old) == 1, f'{name}: the case no longer matches iatt.yaml'
-        open(path, 'w', encoding='utf-8').write(ORIG.replace(old, new))
-        r = subprocess.run([sys.executable, os.path.join(HERE, 'check.py'), path], capture_output=True, text=True)
-        if r.returncode == 0:
+    paths = {k: os.path.join(tmp, f'{k}.yaml') for k in ORIG}
+
+    def run(edits):
+        for k, text in ORIG.items():
+            open(paths[k], 'w', encoding='utf-8').write(edits.get(k, text))
+        return subprocess.run([sys.executable, os.path.join(HERE, 'check.py'), paths['iatt'], paths['adj']], capture_output=True, text=True)
+
+    r = run({})
+    if r.returncode:
+        failed.append('the committed record')
+        print(f'REJECTED: the committed record\n{r.stdout}')
+    for name, (target, old, new, says) in CASES.items():
+        assert ORIG[target].count(old) == 1, f'{name}: the case no longer matches {target}'
+        r = run({target: ORIG[target].replace(old, new)})
+        ok = r.returncode != 0 and says in r.stdout
+        if not ok:
             failed.append(name)
-        print(f"{'rejected' if r.returncode else 'ACCEPTED'}: {name}")
+        print(f"{'rejected' if ok else 'NOT REJECTED AS EXPECTED'}: {name}")
 if failed:
-    sys.exit(f'{len(failed)} broken records passed the check')
-print(f'{len(CASES)} broken records rejected')
+    sys.exit(f'{len(failed)} cases failed: {failed}')
+print(f'the committed record passes and {len(CASES)} broken records are rejected')

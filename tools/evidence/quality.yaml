@@ -67,3 +67,16 @@ reviews:
       - { record: evidence/ID-2.1.2/README.md, result: shows }
       - { record: evidence/DI-2.2.3/README.md, result: shows }
       - { record: evidence/DI-4.7.1/README.md, result: shows }
+  # CO-1.3.3@2030-Q2. The three quarterly cycles opening on 2030-04-01, with no record
+  # sampled in an earlier review.
+  - cycles: [quarterly-keys-2030-Q2, quarterly-privileged-2030-Q2, quarterly-change-2030-Q2]
+    date: 2030-02-27
+    reviewer: Tomás Herrera
+    missing: 0
+    stale: 0
+    samples:
+      - { record: evidence/DA-3.7.1/README.md, result: shows }
+      - { record: evidence/DA-2.3.1/README.md, result: shows }
+      - { record: evidence/ID-4.1.3/README.md, result: shows }
+      - { record: evidence/DI-4.8.6/README.md, result: shows }
+      - { record: evidence/DI-3.2.2/README.md, result: shows }

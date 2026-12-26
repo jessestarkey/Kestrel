@@ -264,10 +264,37 @@ abstention:
 # robustness_gate.py decided them. Each entry names the model, its run, its artifact by
 # digest, the date tested, its results by suite, the decision, and every shortfall with
 # its disposition: a granted acceptance in tools/risk/acceptances.yaml, or a criterion
-# change the board approved. A shortfall is never adjusted in the report. No candidate
-# has been signed yet, so none has been tested.
-results: []
+# change the board approved. A shortfall is never adjusted in the report. NOTIONAL: the
+# first candidate, cloud-detection run 0012, trained on prior and synthetic data, and its
+# results and gate decision are filed under evidence/AI-5.8.2/cloud-detection-train-0012/.
+results:
+  - model: cloud-detection
+    run: cloud-detection-train-0012
+    artifact: artifactory.kestrel.mil/ml-models/cloud-detection@sha256:59b45354235902e870da18da75e289dd4a856a46d0e56a633dc869837f9911b2
+    tested: 2030-02-11
+    results:
+      evasion:
+        attacks:
+        - { id: EV-WB-PGD, cases: 1500, success_rate: 0.041 }
+        - { id: EV-WB-APGD, cases: 1500, success_rate: 0.046 }
+        - { id: EV-BB-HSJ, cases: 600, success_rate: 0.022 }
+        - { id: EV-TR-PGD, cases: 1500, success_rate: 0.031 }
+        - { id: EV-PATCH, cases: 800, success_rate: 0.038 }
+        - { id: EV-RF-SPOOF, cases: 600, success_rate: 0.027 }
+      poisoning: { cases: 1200, accuracy_loss: 0.6 }
+      ood:
+        abstained: true
+        conditions:
+        - { id: OOD-WEATHER, cases: 400, detected: 386, confident_wrong: 3 }
+        - { id: OOD-TERRAIN, cases: 300, detected: 291, confident_wrong: 1 }
+        - { id: OOD-FAULT, cases: 300, detected: 297, confident_wrong: 0 }
+        - { id: OOD-EMITTER, cases: 300, detected: 289, confident_wrong: 2 }
+        - { id: OOD-CLASS, cases: 300, detected: 286, confident_wrong: 4 }
+        - { id: OOD-SENSOR, cases: 300, detected: 293, confident_wrong: 1 }
+        - { id: OOD-SEASON, cases: 300, detected: 292, confident_wrong: 0 }
+    decision: pass
+    shortfalls: []
 
 # AI-5.4.1 and AI-5.4.2. Each yearly poisoning sweep and screen validation, as
-# poisoning_sweep.py report decided it. None has run, since no candidate has been signed.
+# poisoning_sweep.py report decided it. None has run yet.
 poisoning_sweeps: []

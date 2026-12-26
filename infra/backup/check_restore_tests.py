@@ -2,9 +2,11 @@
 
 The strategy's rules:
   (1) Every sampled system is in the coverage baseline and not a gap. A quarter that has
-      opened by the demo clock samples only systems in place.
+      opened by the demo clock samples only systems in place by the quarter's end, from
+      each system's in_place_since date where the baseline gives one.
   (2) Every quarter samples each recovery objective, and the year's quarters are
-      consecutive. A quarter that has opened skips an objective with no system in place.
+      consecutive. A quarter that has opened skips an objective with no system in place
+      by its end.
   (3) Across the year, every system at the 4h objective is restored at least once, every
       service export in place is restored at least once, and each yearly full restore is
       held. A fleet capture is sampled only from the fleet workstream's start, by Fleet
@@ -42,13 +44,15 @@ fleet = strat.get('fleet') or {}
 # (1) and (2) Each quarter.
 for i, q in enumerate(quarters):
     qn, opens = q.get('quarter', '?'), day(q['opens'])
+    ends = opens + datetime.timedelta(days=91)
+    in_place = lambda s: s.get('status') == 'in-place' and day(s.get('in_place_since') or opens) < ends
     seen = set()
     for smp in q.get('samples') or []:
         s = systems.get(smp.get('system'))
         if not s or s.get('status') == 'gap':
             errors.append(f'(1) {qn}: samples {smp.get("system")!r}, which is not a protected system in the baseline')
             continue
-        if opens <= clock and s.get('status') != 'in-place':
+        if opens <= clock and not in_place(s):
             errors.append(f'(1) {qn}: has opened, but samples {smp["system"]}, which is not yet in place')
         if not str(smp.get('procedure', '')).strip():
             errors.append(f'(1) {qn}: names no written procedure for {smp["system"]}')
@@ -58,7 +62,7 @@ for i, q in enumerate(quarters):
         seen.add(str(s['recovery_objective']))
     # A quarter already open cannot restore what is not built, so it samples only the
     # objectives that have a system in place. A later quarter samples every objective.
-    live = {str(s['recovery_objective']) for s in systems.values() if s.get('status') == 'in-place'}
+    live = {str(s['recovery_objective']) for s in systems.values() if in_place(s)}
     for o in OBJECTIVES:
         if o not in seen and (opens > clock or o in live):
             errors.append(f'(2) {qn}: samples nothing at the {o} objective')

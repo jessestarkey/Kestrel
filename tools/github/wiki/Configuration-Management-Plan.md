@@ -15,8 +15,8 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 1.17 |
-| Date | 2029-12-31 |
+| CMP Version | 1.18 |
+| Date | 2030-05-28 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -68,6 +68,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 1.15 | 2029-04-05 | Platform Team lead, with the Security Team | Added detection gaps, the detection coverage view, behavior analytics, and OT anomaly content to Section 11 |
 | 1.16 | 2029-05-22 | Platform Team lead, with the Security Team | Added the unpatchable asset register and fleet configuration drift to Section 4, and OT traffic profiles and GNSS spoofing and jamming detection to Section 11 |
 | 1.17 | 2029-12-31 | Platform Team lead, with the Security Team | Added the AI and agent detection rules, AI-assisted rule drafting, detection validation and emulation, and threat hunting to Sections 7 and 11 |
+| 1.18 | 2030-05-28 | Platform Team lead | Corrected the PostgreSQL support sentences in Section 3 to name version 17 and then 18, answering finding F05 of CRI-2030-014, under CCB-2027-203 |
 
 ---
 
@@ -245,7 +246,7 @@ A deleted vault key or secret stays recoverable for 90 days, and purge protectio
 
 It also fails on any asset in the inventory export without an end-of-support date, since the forecast cannot see that asset.
 
-**Staying past support.** A component authorized to stay in service after its support ends has its justification, offsetting controls, end date, and approving authority recorded in the register. The authority is a risk acceptance under the [Risk Acceptance Process](Risk-Acceptance-Process), whose ladder sets who decides, or a CCSD tailoring action the AO approved. The forecast reads the acceptance through `acceptances.py`, so the authorization lapses with it. The payload processing workstation is the known case under CCSD tailoring action 3, replaced by 2028-12-31, and it connects only if the AO re-dates that action. The forecast's first run found a second one: Ansible Automation Platform's database runs PostgreSQL 15, past its community end of life on 2027-11-11. It moves with the next platform upgrade by 2028-12-31, under risk acceptance ACC-2028-004, which the AO extended on 2028-09-26 when the upgrade slipped again.
+**Staying past support.** A component authorized to stay in service after its support ends has its justification, offsetting controls, end date, and approving authority recorded in the register. The authority is a risk acceptance under the [Risk Acceptance Process](Risk-Acceptance-Process), whose ladder sets who decides, or a CCSD tailoring action the AO approved. The forecast reads the acceptance through `acceptances.py`, so the authorization lapses with it. The payload processing workstation is the known case under CCSD tailoring action 3, replaced by 2028-12-31, and it connects only if the AO re-dates that action. The forecast's first run found a second one: Ansible Automation Platform's database ran PostgreSQL 15 past its community end of life on 2027-11-11. IT Operations upgraded it to PostgreSQL 17 on 2029-03-13 under POAM-2028-007, which closed risk acceptance ACC-2028-004 on 2029-03-16. A further upgrade on 2029-10-23 moved it to PostgreSQL 18, ahead of PostgreSQL 17's final release, and the forecast tracks its next move.
 
 ---
 
@@ -1048,11 +1049,11 @@ Each item below is living data that a system loads or checks, kept where its too
 
 ## Approval
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-099](Configuration-Control-Board-Decision-Log), after the Security Team's review against the SADD. It approved version 1.1 in [CCB-2027-102](Configuration-Control-Board-Decision-Log) and [CCB-2027-103](Configuration-Control-Board-Decision-Log), version 1.2 in [CCB-2027-109](Configuration-Control-Board-Decision-Log), version 1.3 in [CCB-2027-116](Configuration-Control-Board-Decision-Log) and [CCB-2027-117](Configuration-Control-Board-Decision-Log), and version 1.4 in [CCB-2027-120](Configuration-Control-Board-Decision-Log), [CCB-2027-122](Configuration-Control-Board-Decision-Log), and [CCB-2027-123](Configuration-Control-Board-Decision-Log). It approved version 1.5 in [CCB-2027-126](Configuration-Control-Board-Decision-Log) and [CCB-2027-127](Configuration-Control-Board-Decision-Log), and version 1.6 in [CCB-2027-130](Configuration-Control-Board-Decision-Log) and [CCB-2027-133](Configuration-Control-Board-Decision-Log). Rules marked from Phase 2 or Phase 3 take effect when their components arrive, and each pending baseline in the appendix comes under this plan when it is built.
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-099](Configuration-Control-Board-Decision-Log), after the Security Team's review against the SADD. It approved version 1.1 in [CCB-2027-102](Configuration-Control-Board-Decision-Log) and [CCB-2027-103](Configuration-Control-Board-Decision-Log), version 1.2 in [CCB-2027-109](Configuration-Control-Board-Decision-Log), version 1.3 in [CCB-2027-116](Configuration-Control-Board-Decision-Log) and [CCB-2027-117](Configuration-Control-Board-Decision-Log), and version 1.4 in [CCB-2027-120](Configuration-Control-Board-Decision-Log), [CCB-2027-122](Configuration-Control-Board-Decision-Log), and [CCB-2027-123](Configuration-Control-Board-Decision-Log). It approved version 1.5 in [CCB-2027-126](Configuration-Control-Board-Decision-Log) and [CCB-2027-127](Configuration-Control-Board-Decision-Log), and version 1.6 in [CCB-2027-130](Configuration-Control-Board-Decision-Log) and [CCB-2027-133](Configuration-Control-Board-Decision-Log). It approved version 1.18 in [CCB-2027-203](Configuration-Control-Board-Decision-Log). Rules marked from Phase 2 or Phase 3 take effect when their components arrive, and each pending baseline in the appendix comes under this plan when it is built.
 
 **Circulated To:** the Platform Team, IT Operations, Fleet Operations, the Security Team, every team lead, and the CSSP.
 
-**Approval Date:** 2029-12-31.
+**Approval Date:** 2030-05-28.
 
 **Stored In:** KESTREL's Confluence, in the governance space, which only KESTREL's staff and the CSSP can read. The page's version history is the record of each revision.
 

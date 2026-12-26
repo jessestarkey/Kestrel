@@ -10,7 +10,7 @@
 | Issue | [#12](https://github.com/jessestarkey/Kestrel/issues/12) |
 | Performed by | IT Operations, with the Tier 0 administrators |
 | Approved by | Configuration Control Board, through AMP version 2.1 and CCB-2027-083 |
-| Controls supported | IA-8(2) (partial), IA-8(5) (full) |
+| Controls supported | IA-8 (full), IA-8(1) (partial), IA-8(2) (partial), IA-8(5) (full) |
 
 ## What Was Done
 

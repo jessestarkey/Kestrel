@@ -141,6 +141,8 @@ The Security Team has confirmed it can staff these frequencies. A frequency nobo
 | PMO ISSE | Weekly | Pipeline gate results, and findings against the security design | A gate override, or a finding that changes the SADD |
 | CSSP | Continuous | All telemetry, through Splunk | A stalled feed |
 
+**Filing the monthly summary.** Each monthly summary to the AO is its own record in eMASS, filed in the evidence repository beside that month's POA&M review. It states the metrics breached, open POA&M items by severity, accepted risks, each authorization condition, and which components carry test traffic. Condition C5 of the AO's decision on IATT-2028-EXT requires this from 2030-01, and a check fails any month that has ended without its summary.
+
 **One picture for the AO.** The ISSM builds every AO report from the Splunk posture dashboard and eMASS, not from each tool's own report. The quarterly report is also the authorization status report under Periodic Authorization Status Reporting (`GV-5.10.3`). The AO therefore receives one consistent picture.
 
 **Reporting at once.** The ISSM tells the AO within one business day when any of these occur:

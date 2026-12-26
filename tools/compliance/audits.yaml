@@ -1,0 +1,227 @@
+# KESTREL's assessment and audit register. CO-2.3 Annual Security Review, CO-3.1 Internal
+# Audit Program, and CO-3.2 External Audit Coordination, under Sections 3 to 5 of the
+# Compliance Program Plan.
+#
+# Notional. KESTREL is fictional. Each outside party's record is filed unchanged in the
+# receiving activity's evidence folder as a delivery, and this register holds the
+# program's side: when each record came, what the program sent back and when, and where
+# each finding went. tools/compliance/check_audits.py holds the register to the
+# deliveries, the POA&M, the risk acceptance register, and the plan.
+#
+# A delivery's digest is the SHA-256 of the file with CRLF line endings read as LF, as
+# tools/authorization/intake.py computes it, so a changed delivery fails the check.
+# Every repository path a delivery cites must exist, or one of the program's responses
+# must name it as a path the delivery misreads or a record still to come.
+#
+# A finding's route is one of:
+#   existing   an open POA&M item already holds it, and that item's source names it
+#   reopened   a closed item reopens for it, with a correction dated on or after the finding
+#   new        a POA&M item opened for it names it in its source
+#   contested  the program disputes it on the records named in shown_by, by the dispute date
+#   closed     the outside party closed it in its own report
+
+deliveries:
+  - id: ASR-2030-01-SCOPE
+    activity: CO-2.3.1
+    party: SCA
+    delivered: 2030-03-02
+    files:
+      - { path: evidence/CO-2.3.1/delivery-scope-and-methodology.md, sha256: e2fc9dcc57014d346d18434abc99bd1ede2ffe7dd91f2d584cfc9911d537cd35 }
+      - { path: evidence/CO-2.3.1/delivery-scope-and-methodology.yaml, sha256: af62ea9d324299513fdbbd631b914435c73c1d501f58903866a5c34b498f1aea }
+  - id: ASR-2030-01-REPORT
+    activity: CO-2.3.2
+    party: SCA
+    delivered: 2030-05-31
+    note: The original issue of 2030-05-29 is replaced in full by Revision 1 of 2030-05-31, which is the copy on file
+    files:
+      - { path: evidence/CO-2.3.2/delivery-annual-review-report.md, sha256: 0570d868283d8af6658409ec25160925f269f35bfa9eb8a6b486c3553ae1ac72 }
+      - { path: evidence/CO-2.3.2/delivery-annual-review-report.yaml, sha256: f116db40211133737cd93b0527060f66d905ce91db8b08b28bece9a35901eac5 }
+  - id: PT-ASR-2030-01-SUMMARY
+    activity: CO-2.3.2
+    party: Tern Point Security Testing (Notional), through the SCA
+    delivered: 2030-05-29
+    files:
+      - { path: evidence/CO-2.3.2/delivery-tern-point-pentest-summary.md, sha256: 0a85b44c0968ee41b20191d35105e57b5b524f365298b452dbb1c713bb67a1bd }
+      - { path: evidence/CO-2.3.2/delivery-tern-point-pentest-summary.yaml, sha256: b1d0ff3677ad934ea76a88c4e68188aaa8cfba39fcf8a6da936f3ee0426b4857 }
+  - id: IA-CHARTER-1.0
+    activity: CO-3.1.1
+    party: Internal review office
+    delivered: 2030-02-12
+    files:
+      - { path: evidence/CO-3.1.1/delivery-internal-audit-charter.md, sha256: f0d63ed060fff567f72420248098f28c44754a8cfc6918fdb0572f8729b2bd55 }
+      - { path: evidence/CO-3.1.1/delivery-internal-audit-charter.yaml, sha256: 787f0495f2f2119e4226347d108ec611bae1d87a22978812b3926a35e3a7d48d }
+  - id: IA-PLAN-2030-2031
+    activity: CO-3.1.2
+    party: Internal review office
+    delivered: 2030-02-26
+    files:
+      - { path: evidence/CO-3.1.2/delivery-audit-plan-2030-2031.md, sha256: b3c63ce3859b0819741262d6472cdc832cdddba150098e76bf87facb67f88db9 }
+      - { path: evidence/CO-3.1.2/delivery-audit-plan-2030-2031.yaml, sha256: 7ce3f640277b189f2a8040c81d200b917b2e384bc32689d556a530aa03953d25 }
+  - id: IA-2030-01-REPORT
+    activity: CO-3.1.2
+    party: Internal review office
+    delivered: 2030-04-28
+    files:
+      - { path: evidence/CO-3.1.2/delivery-ia-2030-01-report.md, sha256: ee629313ce81da1c6bc53b95c623eeaf09633f330aaa658995baeded352a376d }
+      - { path: evidence/CO-3.1.2/delivery-ia-2030-01-report.yaml, sha256: 1acecd931e36c339a46238009f28f68f16d4b89d46f4dd74f3a9cd9f9b8357cd }
+  - id: CRI-2030-014-NOTICE
+    activity: CO-3.2.1
+    party: Cyber readiness inspection team, under JFHQ-DODIN direction
+    delivered: 2030-02-11
+    files:
+      - { path: evidence/CO-3.2.1/delivery-notification-cri-2030-014.md, sha256: f4c08864a1c98b266e55f5c05ee4348073f178329e52288dd85a67373019905e }
+      - { path: evidence/CO-3.2.1/delivery-notification-cri-2030-014.yaml, sha256: 0405f560c3a5140842fac79a5baa9b37ee7c5eea3e6ebad95a031a0a7e8374e1 }
+  - id: CRI-2030-014-RESULTS
+    activity: CO-3.2.3
+    party: Cyber readiness inspection team, under JFHQ-DODIN direction
+    delivered: 2030-05-24
+    files:
+      - { path: evidence/CO-3.2.3/delivery-results-cri-2030-014.md, sha256: 4a39eb2bd3bff744e591dafa9647c2308e44dd635e08cdde63cb53c36874a3de }
+      - { path: evidence/CO-3.2.3/delivery-results-cri-2030-014.yaml, sha256: 7433973db999c05324b0221a7c20096cb00f7d5654c361bc5c08410b35ec3f21 }
+
+# Paths a delivery cites that the program answers rather than files itself. Each names
+# the response that answers it and what the record shows.
+cited_paths:
+  - path: evidence/RK-1.8.2/2030-02.md
+    response: ASR-2030-01-RESPONSE
+    shows: The monthly POA&M review of the 2030-02 cycle, dated 2030-02-28, written in the catch-up of the 2030 cycles
+  - path: evidence/RK-1.8.2/2030-03.md
+    response: ASR-2030-01-RESPONSE
+    shows: The monthly POA&M review of the 2030-03 cycle, dated 2030-03-31, written in the catch-up of the 2030 cycles
+  - path: evidence/RK-1.8.2/2030-04.md
+    response: ASR-2030-01-RESPONSE
+    shows: The monthly POA&M review of the 2030-04 cycle, dated 2030-04-30, written in the catch-up of the 2030 cycles
+
+# CO-2.3. The SCA's annual security review. The SCA scopes and runs it, and the program
+# gives access and evidence, approves the scope's program-side steps, and answers.
+annual_reviews:
+  - id: ASR-2030-01
+    scope: ASR-2030-01-SCOPE
+    report: ASR-2030-01-REPORT
+    first_reported: 2030-05-29
+    controls_in_scope: 55
+    approvals:
+      - { step: 1, by: Marcus Oyelaran, role: ISSM, requested_by: 2030-03-16, given: 2030-03-13, record: evidence/CO-2.3.1/approval-asr-2030-01.md }
+      - { step: 2, by: Jordan Ellery, role: PMO ISSE, requested_by: 2030-03-16, given: 2030-03-13, record: evidence/CO-2.3.1/approval-asr-2030-01.md }
+      - { step: 3, by: Marcus Oyelaran, role: ISSM, requested_by: 2030-03-31, given: 2030-03-27, record: evidence/CO-2.3.1/approval-asr-2030-01.md }
+    rules_of_engagement: ROE-ASR-2030-01
+    evidence_requested_by: 2030-03-27
+    evidence_furnished: { date: 2030-03-27, record: evidence/CO-2.3.2/evidence-furnished-asr-2030-01.md }
+    fieldwork_opens: 2030-04-01
+    cssp_notice: { due: 2030-04-08, sent: 2030-04-08 }
+    response: { id: ASR-2030-01-RESPONSE, due: 2030-05-31, sent: 2030-05-31, record: evidence/CO-2.3.3/response-asr-2030-01.md }
+    next_review_due: 2031-05-31
+    findings:
+      - { id: ASR-2030-01-F01, route: existing, poam: [POAM-2030-001] }
+      - { id: ASR-2030-01-F02, route: new, poam: [POAM-2030-026] }
+      - { id: ASR-2030-01-F03, route: existing, poam: [POAM-2030-018] }
+      - { id: ASR-2030-01-F04, route: new, poam: [POAM-2030-027, POAM-2029-002] }
+      - { id: ASR-2030-01-F05, route: existing, poam: [POAM-2029-001] }
+      - { id: ASR-2030-01-F06, route: reopened, poam: [POAM-2030-008] }
+      - { id: ASR-2030-01-F07, route: new, poam: [POAM-2030-028] }
+      - { id: ASR-2030-01-F08, route: existing, poam: [POAM-2028-004, POAM-2028-005] }
+      - { id: ASR-2030-01-F09, route: new, poam: [POAM-2030-029] }
+      - { id: ASR-2030-01-F10, route: new, poam: [POAM-2030-030] }
+      - { id: ASR-2030-01-F11, route: existing, poam: [POAM-2028-002] }
+      - { id: ASR-2030-01-F12, route: existing, poam: [POAM-2030-002, POAM-2030-013, POAM-2030-014, POAM-2030-015, POAM-2030-016] }
+      - { id: ASR-2030-01-F13, route: contested, shown_by: [infra/policy/hardening/waivers.yaml, evidence/RK-1.8.2/2030-03.md], dispute_by: 2030-06-14 }
+      - { id: ASR-2030-01-F14, route: reopened, poam: [POAM-2030-007] }
+      - { id: ASR-2030-01-F15, route: new, poam: [POAM-2030-031] }
+
+# CO-3.1. The parent organization's internal review office audits KESTREL's execution of
+# its governing documents. The office is outside the program manager's chain.
+internal_audit:
+  charter: { delivery: IA-CHARTER-1.0, version: '1.0', date: 2030-02-12, reports_to: head of internal review, outside_program: true, next_review: 2031-02-12 }
+  plan: { delivery: IA-PLAN-2030-2031, version: '1.0', date: 2030-02-26, cycle_start: 2030-03-01, coverage_years: 2, next_refresh: 2031-02-26 }
+  # Each document key in tools/policy/framework.yaml, with the engagement that audits its
+  # execution, from the plan's coverage table. IA-2030-01 audits every document as a document.
+  coverage:
+    policy: IA-2030-01
+    charter: IA-2030-02
+    amp: IA-2031-01
+    cmp: IA-2030-03
+    vpmp: IA-2031-02
+    rmpc: IA-2032-01
+    asp: IA-2031-03
+    aisp: IA-2031-03
+    dmp: IA-2032-01
+    kmp: IA-2032-01
+    irp: IA-2031-04
+    cp: IA-2031-04
+    scrm: IA-2032-01
+    conmon: IA-2031-02
+    privacy: IA-2032-01
+    aigov: IA-2031-03
+    media: IA-2032-01
+    training: IA-2032-01
+    logging: IA-2032-01
+    rob: IA-2032-01
+  engagements:
+    - { id: IA-2030-01, report_due: 2030-04-30 }
+    - { id: IA-2030-02, report_due: 2030-08-31 }
+    - { id: IA-2030-03, report_due: 2030-11-30 }
+    - { id: IA-2031-01, report_due: 2031-03-13 }
+    - { id: IA-2031-02, report_due: 2031-05-30 }
+    - { id: IA-2031-03, report_due: 2031-08-29 }
+    - { id: IA-2031-04, report_due: 2031-11-28 }
+    - { id: IA-2032-01, report_due: 2032-02-26 }
+  reports:
+    - engagement: IA-2030-01
+      delivery: IA-2030-01-REPORT
+      report_date: 2030-04-28
+      responses: { due: 2030-05-15, sent: 2030-05-14, record: evidence/CO-3.1.3/management-responses-ia-2030-01.md }
+      high_to_ao: { due: 2030-05-05, sent: 2030-05-02, record: evidence/CO-3.1.3/ia-2030-01-01-to-ao.md }
+      # Each finding's Jira record is the audit's tracking under CO-3.1.3. The program opened
+      # a POA&M item for each at the management responses, ahead of the charter's overdue rule.
+      findings:
+        - { id: IA-2030-01-01, rating: High, jira: AUD-101, due: 2030-06-30, poam: POAM-2030-018 }
+        - { id: IA-2030-01-02, rating: Moderate, jira: AUD-102, due: 2030-06-15, poam: POAM-2030-019 }
+        - { id: IA-2030-01-03, rating: Moderate, jira: AUD-103, due: 2030-06-15, poam: POAM-2030-020 }
+        - { id: IA-2030-01-04, rating: Moderate, jira: AUD-104, due: 2030-07-31, poam: POAM-2030-021 }
+        - { id: IA-2030-01-05, rating: Low, jira: AUD-105, due: 2030-08-31, poam: POAM-2030-022 }
+
+# CO-3.2. External audits and inspections: intake, evidence, and findings.
+external_audits:
+  - id: CRI-2030-014
+    notice: CRI-2030-014-NOTICE
+    results: CRI-2030-014-RESULTS
+    intake:
+      record: evidence/CO-3.2.1/intake-cri-2030-014.md
+      date: 2030-02-11
+      body: Cyber readiness inspection team, under JFHQ-DODIN direction
+      authority: Readiness inspection authority JFHQ-DODIN holds over DODIN-connected systems, accepted with no question
+      scope: The KESTREL boundary, 2029-01-01 to 2030-04-15
+      accountable: Dana Whitfield
+      coordinator: Marcus Oyelaran
+    points_of_contact:
+      due: 2030-02-25
+      sent: 2030-02-21
+      record: evidence/CO-3.2.1/intake-cri-2030-014.md
+      daily_on_site: Priya Raman
+      alternate: Tomás Herrera
+    tranches:
+      - { tranche: 1, due: 2030-03-15, releasability_review: 2030-03-13, sent: 2030-03-14 }
+      - { tranche: 2, due: 2030-04-01, releasability_review: 2030-03-28, sent: 2030-03-29 }
+    furnished_record: evidence/CO-3.2.2/furnished-cri-2030-014.md
+    # One entry per evidence request. A statement says plainly what does not exist, as the
+    # notice asks, and a late item names the date it was furnished.
+    requests:
+      - { id: E-01, tranche: 1, furnished: partial, late: 2030-04-16 }
+      - { id: E-02, tranche: 1, furnished: full }
+      - { id: E-03, tranche: 1, furnished: full }
+      - { id: E-04, tranche: 1, furnished: full }
+      - { id: E-05, tranche: 1, furnished: full }
+      - { id: E-06, tranche: 1, furnished: full }
+      - { id: E-07, tranche: 2, furnished: partial }
+      - { id: E-08, tranche: 2, furnished: statement }
+      - { id: E-09, tranche: 2, furnished: full }
+      - { id: E-10, tranche: 2, furnished: partial }
+      - { id: E-11, tranche: 2, furnished: full }
+      - { id: E-12, tranche: 2, furnished: statement }
+    response: { id: CRI-2030-014-RESPONSE, dispute_by: 2030-06-14, sent: 2030-05-30, record: evidence/CO-3.2.3/response-cri-2030-014.md }
+    findings:
+      - { id: CRI-2030-014-F01, route: closed, closed: 2030-05-24 }
+      - { id: CRI-2030-014-F02, route: new, poam: [POAM-2030-023] }
+      - { id: CRI-2030-014-F03, route: new, poam: [POAM-2030-024] }
+      - { id: CRI-2030-014-F04, route: reopened, poam: [POAM-2030-008] }
+      - { id: CRI-2030-014-F05, route: new, poam: [POAM-2030-025] }

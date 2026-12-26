@@ -187,6 +187,31 @@ meetings:
     present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Fleet Operations, Data Team, ML Team, Security Team]
     carried: [GOV-2028-004, GOV-2028-008, GOV-2029-024, GOV-2029-025, GOV-2029-026]
     dashboard: Read the leadership posture dashboard, the remediation forum's December report, which recorded no deviation, the December vulnerability posture report, the 2029-Q4 exception trend report, and the zero trust roadmap's annual progress report
+  - id: SC-2030-01
+    date: 2030-01-28
+    present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Fleet Operations, Data Team, ML Team, Security Team]
+    carried: [GOV-2028-008, GOV-2029-024, GOV-2029-025, GOV-2029-026]
+    dashboard: Read the leadership posture dashboard, the remediation forum's January report, which recorded no deviation, the January vulnerability posture report, and the AO's decision on IATT-2028-EXT of 2030-01-08
+  - id: SC-2030-02
+    date: 2030-02-25
+    present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Fleet Operations, Data Team, ML Team, Security Team]
+    carried: [GOV-2028-008, GOV-2029-024, GOV-2029-025, GOV-2029-026]
+    dashboard: Read the leadership posture dashboard, the remediation forum's February report, which recorded no deviation, the February vulnerability posture report, and the SCA's SAR-2029-01 of 2030-02-13
+  - id: SC-2030-03
+    date: 2030-03-26
+    present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Fleet Operations, Data Team, ML Team, Security Team]
+    carried: [GOV-2028-008, GOV-2029-024, GOV-2029-025, GOV-2029-026]
+    dashboard: Read the leadership posture dashboard, the remediation forum's March report, which recorded no deviation, the March vulnerability posture report, the 2030-Q1 exception trend report, and the SCA's RAR of 2030-03-06
+  - id: SC-2030-04
+    date: 2030-04-28
+    present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Fleet Operations, Data Team, ML Team, Security Team]
+    carried: [GOV-2028-008, GOV-2029-024, GOV-2029-025, GOV-2029-026]
+    dashboard: Read the leadership posture dashboard, the remediation forum's April report, which recorded no deviation, the April vulnerability posture report, and the package PKG-2030-01 submitted on 2030-04-15
+  - id: SC-2030-05
+    date: 2030-05-27
+    present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Fleet Operations, Data Team, ML Team, Security Team]
+    carried: [GOV-2028-008, GOV-2029-024, GOV-2029-025, GOV-2029-026]
+    dashboard: Read the leadership posture dashboard, the remediation forum's May report, which recorded no deviation, and the May vulnerability posture report
 
 items:
   # Four supplier findings the SCRM team escalated before the committee was chartered. The
@@ -276,9 +301,9 @@ items:
     opened: SC-2028-01
     owner: Ingrid Solberg
     owner_role: ML Team lead, with Mission Team 1's mission lead
-    due: 2030-03-31
+    due: 2030-09-30
     status: open
-    outcome: The committee kept the assistant from first use until both conditions are met and tested, and re-dated them to 2029-03-31. The ML Team lead reports their progress at each meeting. At SC-2029-04 the serving controls of the foundation model deployment were built but not yet tested end to end, so the committee re-dated both conditions to 2029-07-31, with the assistant still held from first use. At SC-2029-08 the serving controls were still untested end to end, since the foundation model deployment carries no live traffic, so the committee re-dated both conditions to 2030-03-31 with the assistant still held from first use.
+    outcome: The committee kept the assistant from first use until both conditions are met and tested, and re-dated them to 2029-03-31. The ML Team lead reports their progress at each meeting. At SC-2029-04 the serving controls of the foundation model deployment were built but not yet tested end to end, so the committee re-dated both conditions to 2029-07-31, with the assistant still held from first use. At SC-2029-08 the serving controls were still untested end to end, since the foundation model deployment carries no live traffic, so the committee re-dated both conditions to 2030-03-31 with the assistant still held from first use. At SC-2030-03 the citation and the raw collection tests were still not run on the deployment, which carries no test traffic under condition C4, so the committee re-dated both conditions to 2030-09-30 with the assistant still held from first use.
   - id: GOV-2028-009
     kind: action
     title: The coding agent's board condition on OPA-authorized memory writes passed 2028-09-30 unmet, since the memory store and its policy are not built
@@ -460,7 +485,7 @@ items:
     owner_role: ML Team lead, with the foreign disclosure officer
     due: 2030-06-30
     status: open
-    outcome: Both conditions gate the first partner release, which the authorization to test excludes. The committee kept the use case from any partner release until both are met, and re-dated them to 2029-09-30, after the ATO decision. The ATO decision did not come by 2029-06-30, and the ISSM's request IATT-2028-EXT asks the AO to extend the interim authorization to 2030-06-30 with its scope unchanged. At SC-2029-10 the committee re-dated the conditions to 2030-06-30, with the same hold in place.
+    outcome: Both conditions gate the first partner release, which the authorization to test excludes. The committee kept the use case from any partner release until both are met, and re-dated them to 2029-09-30, after the ATO decision. The ATO decision did not come by 2029-06-30, and the ISSM's request IATT-2028-EXT asks the AO to extend the interim authorization to 2030-06-30 with its scope unchanged. At SC-2029-10 the committee re-dated the conditions to 2030-06-30, with the same hold in place. The AO granted the extension only to 2030-05-31, and IATT-2028-EXT2 of 2030-04-15 asks for 2030-08-31. The date still falls after the expected ATO decision, so the hold and the date stand until the committee meets on the AO's answer.
   - id: GOV-2029-025
     kind: action
     title: The onboard detection use case's two fielding conditions, the OT-adjacent risk assessment and the signed boundary diagram, could not be met by their 2029-03-31 date
@@ -470,7 +495,7 @@ items:
     owner_role: ML Team lead, with the fleet ISSO
     due: 2030-06-30
     status: open
-    outcome: Both conditions gate fielding, which the authorization to test excludes. The committee kept the model off fielded aircraft until both are met, and re-dated them to 2029-09-30, after the ATO decision. The ATO decision did not come by 2029-06-30, and the ISSM's request IATT-2028-EXT asks the AO to extend the interim authorization to 2030-06-30 with its scope unchanged. At SC-2029-10 the committee re-dated the conditions to 2030-06-30, with the same hold in place.
+    outcome: Both conditions gate fielding, which the authorization to test excludes. The committee kept the model off fielded aircraft until both are met, and re-dated them to 2029-09-30, after the ATO decision. The ATO decision did not come by 2029-06-30, and the ISSM's request IATT-2028-EXT asks the AO to extend the interim authorization to 2030-06-30 with its scope unchanged. At SC-2029-10 the committee re-dated the conditions to 2030-06-30, with the same hold in place. The AO granted the extension only to 2030-05-31, and IATT-2028-EXT2 of 2030-04-15 asks for 2030-08-31. The date still falls after the expected ATO decision, so the hold and the date stand until the committee meets on the AO's answer.
   - id: GOV-2029-026
     kind: action
     title: The mission-planning agent's three fielding conditions could not be met by their 2029-03-31 date
@@ -480,7 +505,7 @@ items:
     owner_role: ML Team lead, with Mission Team 2's mission lead and the fleet ISSO
     due: 2030-06-30
     status: open
-    outcome: The approval queue, the OT-adjacent risk assessment, and the signed boundary diagram each gate fielding, which the authorization to test excludes. The committee kept the agent from any station until all three are met, and re-dated them to 2029-09-30, after the ATO decision. The ATO decision did not come by 2029-06-30, and the ISSM's request IATT-2028-EXT asks the AO to extend the interim authorization to 2030-06-30 with its scope unchanged. At SC-2029-10 the committee re-dated the conditions to 2030-06-30, with the same hold in place.
+    outcome: The approval queue, the OT-adjacent risk assessment, and the signed boundary diagram each gate fielding, which the authorization to test excludes. The committee kept the agent from any station until all three are met, and re-dated them to 2029-09-30, after the ATO decision. The ATO decision did not come by 2029-06-30, and the ISSM's request IATT-2028-EXT asks the AO to extend the interim authorization to 2030-06-30 with its scope unchanged. At SC-2029-10 the committee re-dated the conditions to 2030-06-30, with the same hold in place. The AO granted the extension only to 2030-05-31, and IATT-2028-EXT2 of 2030-04-15 asks for 2030-08-31. The date still falls after the expected ATO decision, so the hold and the date stand until the committee meets on the AO's answer.
   - id: GOV-2029-027
     kind: decision
     title: The 2029-03 decision log review found 116 board conditions due by 2029-03-31 still open, most of them Platform Team live confirmations
@@ -527,3 +552,15 @@ items:
     status: closed
     closed: SC-2029-11
     outcome: Kept the sensors in use, since they are passive and reach only telemetry, with the tightened monitoring in sboms.yaml in place. The contracting officer makes an SBOM a condition of C23's next option, and SCRM-25 stays open under the escalation until the SBOM arrives.
+  # Escalated by the supply chain lead on 2030-04-01, the day after SCRM-26's due date.
+  - id: GOV-2030-031
+    kind: decision
+    title: Contrast has still sent no SBOM for the TeamServer, its agents, or the agent operator, so SCRM-26 passed its 2030-03-31 date
+    source: { kind: supplier, ref: SCRM-26 }
+    opened: SC-2030-04
+    owner: Dana Whitfield
+    owner_role: program manager
+    due: 2030-04-28
+    status: closed
+    closed: SC-2030-04
+    outcome: Kept every Contrast agent out of the inventory and off fielded systems until the SBOM arrives, with the hash check and the hand review of each advisory in sboms.yaml in place. The contracting officer asks Contrast to deliver the SBOM with its 2030 release under C19, and SCRM-26 stays open under the escalation until it arrives.

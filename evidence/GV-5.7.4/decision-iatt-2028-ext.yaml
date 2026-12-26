@@ -1,0 +1,104 @@
+# The government AO's decision on IATT-2028-EXT. Notional. KESTREL is fictional.
+decision:
+  id: IATT-2028-EXT
+  type: Extension of the interim authorization to test
+  decided_by: The government AO
+  requested_by: Marcus Oyelaran, ISSM
+  requested: 2029-06-18
+  requested_end: 2030-06-30
+  result: Granted with a shorter end date and new conditions
+  date: 2030-01-08
+  new_end: 2030-05-31
+  ends_when: The ATO decision, 2030-05-31, or the AO's notice that a condition has lapsed, whichever comes first
+  scope_changed: false
+  delegation_changed: false
+  record: decision-iatt-2028-ext.md
+
+gap:
+  original_end: 2029-06-30
+  authorization_ended: 2029-06-30
+  undecided_from: 2029-07-01
+  undecided_to: 2030-01-07
+  ratified:
+    from: 2029-07-01
+    to: 2030-01-07
+    basis: Testing stayed within the original scope and conditions on the program's monthly and quarterly records
+  recorded_as: A lapse the AO ratified, not a continuous authorization
+  expectations:
+    - A pending request does not extend an authorization or carry a condition past its due date
+    - An extension request reaches the AO at least 45 days before the end date it would extend
+    - The AO decides a complete request within 15 working days of receipt
+    - If the AO has not decided by the end date, the ISSM stops new test traffic that day and tells the AO in writing
+
+conditions_carried:
+  - id: C4
+    from_due: 2029-06-30
+    status: Open
+    kept: Not confirmed. Kept for the four confirmations under RISK-2028-011. Not shown across the 229 open board conditions, since the monthly reviews stopped stating test traffic standing from 2029-01
+    owner: Security Team, with Ruth Castellanos, chief engineer
+    due: 2030-05-31
+    added_term: Any board condition still open on 2030-03-31 goes to the AO with its component and test traffic standing by 2030-04-07
+  - id: C5
+    from_due: 2029-06-30
+    status: Open
+    kept: Kept in timing. The monthly summaries are not filed as records, so their full content cannot be confirmed
+    owner: Security Team, Marcus Oyelaran, ISSM
+    due: 2030-05-31
+    added_term: File each monthly summary as its own eMASS record, stating which components carry test traffic and that none has an open live confirmation
+
+conditions_new:
+  - id: C6
+    condition: List every open board condition at 2030-01-31 with its component and whether it carries test traffic, and stop and report any test traffic on a component with an open confirmation the day it is found
+    owner: Marcus Oyelaran, ISSM, with Ruth Castellanos, chief engineer
+    due: 2030-01-31
+  - id: C7
+    condition: Submit the complete ATO package through eMASS at least 14 days before the ATO decision
+    owner: Marcus Oyelaran, ISSM
+    due: 2030-04-15
+  - id: C8
+    condition: Report any slip of POAM-2028-004 or POAM-2028-005 in writing before the milestone date, and move no milestone or completion past 2030-05-31 without the AO's written decision
+    owner: Security Team for POAM-2028-004, Platform Team for POAM-2028-005
+    due: 2030-05-31
+  - id: C9
+    condition: Report a SAR slip past 2030-02-15 or a RAR slip past 2030-03-08 within five working days, and send any further extension request by 2030-04-16
+    owner: Marcus Oyelaran, ISSM
+    due: 2030-04-16
+  - id: C10
+    condition: Record the 2029-06-30 end and the ratified period in the authorization record, and stop the check treating a pending request as carrying a condition past its due date
+    owner: Marcus Oyelaran, ISSM
+    due: 2030-01-18
+
+conditions_unchanged:
+  - { id: C1, status: Closed, closed: 2028-06-30 }
+  - { id: C2, status: Closed, closed: 2029-02-28 }
+  - { id: C3, status: Closed, closed: 2029-02-28 }
+
+ato_package:
+  due: 2030-04-15
+  path: eMASS
+  lead_days: 14
+  earliest_decision: 2030-04-29
+  answers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14]
+  must_hold:
+    - SAR covering every implemented control, with pre-2029-05-31 determinations confirmed against the current build
+    - SCA 2030-Q1 key and privileged access determinations, with 2029-Q3 and 2029-Q4 marked late and examination-only
+    - RAR with residual risk of each open SAR weakness and of POAM-2028-004, POAM-2028-005, POAM-2029-001, and POAM-2029-002
+    - POA&M in OSCAL with every unaccepted SAR weakness and each item's rebaseline history
+    - CCSD as approved, with Section 1 revised to list the DNS threat feed and the paging service
+    - SSP and SCTM in OSCAL and readable form, and current Continuous Monitoring Plan, IRP, and CP
+    - Interconnection agreements, PPS matrix, privacy impact assessment, inventories, and inherited provider authorizations
+    - Model evidence annex, including the AI testing of 2030-01-07 to 2030-01-25
+    - Open board conditions on the submission date with each component's test traffic standing
+    - Package Accuracy Attestation dated after the last artifact was packaged
+  completeness_answer_days: 5
+
+sca_dates_noted:
+  sar_expected: 2030-02-15
+  rar_expected: 2030-03-08
+  accepted: false
+
+ao_commitments:
+  - commitment: Decide the ATO within 30 days of a complete package, and before 2030-05-31 if it arrives by 2030-04-15
+    due: 2030-05-31
+  - commitment: Decide the second extension requests for ACC-2028-001 and ACC-2028-002
+    due: 2030-01-31

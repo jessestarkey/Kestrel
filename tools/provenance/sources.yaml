@@ -42,7 +42,9 @@ sources:
     classes: [hub-firewalls]
     channels:
       - {kind: manufacturer}
-      - {kind: reseller, name: 'Authorized reseller A, notional', authorized_until: 2029-12-31}
+      # Reseller A's authorization ended on 2029-12-31, and the Program Office has asked Palo
+      # Alto Networks to renew it (Notional). Until a renewal is on file, KESTREL buys this
+      # class from the manufacturer only, so the reseller is not an approved channel.
     evidence: [authorization statement, signed firmware]
     received: manufacturer-provenance
   cisco:
@@ -126,7 +128,11 @@ gaps:
     # Moved again from 2029-06-30 on 2029-06-26 by the steering committee under GOV-2029-029,
     # its fourth extension. The obligation of funds has not come, and no server purchase is
     # planned before 2030-Q2, so nothing is bought outside an assessed channel meanwhile.
-    due: 2030-03-31
+    # Moved again from 2030-03-31 on 2030-03-26 at the 2030-03 decision log review, its fifth
+    # extension. The funds were obligated in March, and the contracting officer is drafting
+    # the award to one of the two assessed resellers. No server purchase falls before the
+    # award, so nothing is bought outside an assessed channel meanwhile.
+    due: 2030-07-31
 
 # Purchases outside the approved channels, for a sole-source or obsolete part. Each needs
 # the SCRM team's approval, a risk acceptance under RK-1.4, and heightened inspection.
@@ -206,3 +212,12 @@ inspections:
   - {id: INSP-2029-006, class: fabric, event: rescan, by: Platform Team, date: 2029-05-08, result: pass}
   - {id: INSP-2029-007, class: time-servers, event: rescan, by: Platform Team, date: 2029-05-08, result: pass}
   - {id: INSP-2029-008, class: identity-servers, event: rescan, by: Platform Team, date: 2029-05-09, result: pass}
+  # The second yearly rescan, in the same site order. The fleet classes wait for the fleet.
+  - {id: INSP-2030-001, class: security-keys, event: rescan, by: Platform Team, date: 2030-04-29, result: pass}
+  - {id: INSP-2030-002, class: rf-sensors, event: rescan, by: Platform Team, date: 2030-04-30, result: pass}
+  - {id: INSP-2030-003, class: backup-repositories, event: rescan, by: Platform Team, date: 2030-04-30, result: pass}
+  - {id: INSP-2030-004, class: hsm, event: rescan, by: Platform Team, date: 2030-05-01, result: pass}
+  - {id: INSP-2030-005, class: hub-firewalls, event: rescan, by: Platform Team, date: 2030-05-01, result: pass}
+  - {id: INSP-2030-006, class: fabric, event: rescan, by: Platform Team, date: 2030-05-02, result: pass}
+  - {id: INSP-2030-007, class: time-servers, event: rescan, by: Platform Team, date: 2030-05-02, result: pass}
+  - {id: INSP-2030-008, class: identity-servers, event: rescan, by: Platform Team, date: 2030-05-06, result: pass}

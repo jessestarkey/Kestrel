@@ -26,7 +26,9 @@ The rules:
       by code that runs the session guard. The detections exist. ID-3.3.8.
   (9) Every agent has a composition review. One holding all three legs is an AO
       acceptance requested or granted in the risk acceptance register, with enforcement
-      outside the model, and one that does not is approved. ID-3.3.9.
+      outside the model, and one that does not is approved. An agent whose acceptance the
+      AO refused is held out of production, citing the refusal's date and a record that
+      exists. ID-3.3.9.
   (10) The rightsizing script exists, and the AMP carries the register. ID-3.3.4.
 
 Run from the repository root: python infra/identity/check_agents.py [register]
@@ -247,7 +249,11 @@ def check(reg, c=None):
         legs = all(x[k]['holds'] for k in ('untrusted', 'sensitive', 'outbound'))
         if legs:
             e = acc.get(x.get('acceptance'))
-            if x.get('decision') != 'ao-acceptance' or not e or e.get('granted_by') != 'AO' or e.get('status') not in ('requested', 'granted'):
+            held = x.get('held_from_production') or {}
+            if e and e.get('status') == 'refused':
+                if str(held.get('since')) != str(e.get('decided')) or not held.get('record') or not os.path.isfile(os.path.join(ROOT, held['record'])):
+                    errors.append(f"(9) {a['id']}: the AO refused its acceptance, so it is held out of production from the refusal, with the record")
+            elif x.get('decision') != 'ao-acceptance' or not e or e.get('granted_by') != 'AO' or e.get('status') not in ('requested', 'granted'):
                 errors.append(f"(9) {a['id']}: holds all three legs, so it needs the AO's acceptance, requested or granted in the register")
             if not any(os.path.isfile(os.path.join(ROOT, m['file'])) for m in x.get('enforcement') or []):
                 errors.append(f"(9) {a['id']}: an accepted combination needs enforcement outside the model")

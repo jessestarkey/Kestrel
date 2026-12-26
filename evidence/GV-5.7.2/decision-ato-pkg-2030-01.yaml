@@ -1,0 +1,165 @@
+# The government AO's deferred ATO decision on PKG-2030-01 and related rulings. Notional. KESTREL is fictional.
+decision:
+  id: ATO-2029
+  package: PKG-2030-01
+  submitted: 2030-04-15
+  decided_by: The government AO
+  date: 2030-05-31
+  result: Deferred
+  ato_granted: false
+  denied: false
+  basis: "AGG-1 in RAR-2029-01 stays High in the flight safety and keys tier, since no hands-on penetration test has reported and no live confirmation has closed"
+  testing_meanwhile: "IATT-2028-EXT2, granted 2030-05-06, ends 2030-08-31"
+  addendum_due: 2030-07-31
+  ato_decision_due: 2030-08-30
+  record: decision-ato-pkg-2030-01.md
+
+addendum_must_hold:
+  - "Hands-on penetration test report of production, with each Critical or High finding closed or accepted by the AO"
+  - "RAR-2029-01 reissued, showing AGG-1 below High"
+  - "The 26 flight safety and keys confirmations under POAM-2030-005 closed, or each component named for exclusion from production"
+  - "SCTM corrected under POAM-2030-008 and POAM-2030-030"
+  - "Repository, registry, and data lake restore tests re-verified under POAM-2030-028"
+  - "Condition C2 met"
+  - "The AO's decision on the full Continuous Monitoring Plan under C12"
+  - "Current STIG checklist and credentialed ACAS result for each flight safety and keys asset under POAM-2030-023, with the rest planned by date"
+  - "The C14 re-verification of POA&M closures"
+  - "A reissued Package Accuracy Attestation"
+ato_terms_expected:
+  - "Every AI use case excluded from operational use until it holds a Certification to Field record"
+  - "RAR R-4 and R-6"
+
+c8:
+  breach: true
+  breaches:
+    - "Both 2030-05-15 milestones missed and reported on 2030-05-31, after the date"
+    - "The report of 2030-03-26 stated four platform models had cleared their gates, and none had"
+  authorization_ended: false
+  further_breach_consequence: "A second reporting breach or inaccurate report ends the interim authorization to test on the AO's notice"
+  choice: Funded date
+  risk_acceptance: false
+  items:
+    - poam: POAM-2028-004
+      completion: 2030-07-31
+      owner: Security Team
+    - poam: POAM-2028-005
+      completion: 2030-07-31
+      owner: Platform Team
+      open_findings_after_date: "Each may go to the Risk Acceptance Process as its own entry"
+  funding_record_due: 2030-06-14
+  funding_record_owner: Dana Whitfield, program manager
+  if_missed: "Open products or findings are excluded from production scope in any ATO until each closes"
+  supersedes: "The confirmation of 2030-06-15 for POAM-2028-004 made on 2030-05-06"
+
+pt_asr_2030_01:
+  counts_toward_ca_8_2030: false
+  reason: "The summary states no tester touched a live system, so it tested the configuration and not the running system"
+  independence_acceptable: true
+  counts_as: "Evidence for ASR-2030-01 determinations. TPF-2030-001 and TPF-2030-002 stand"
+  hands_on_test:
+    scope: "TP-01 to TP-08 against the running production environment, and the external perimeter"
+    rules_and_window_due: 2030-06-14
+    report_due: 2030-07-17
+    critical_high_closed_or_accepted_by: 2030-07-31
+    poam: POAM-2030-001
+
+acc_2028_006:
+  expired: 2030-03-31
+  request_received: 2030-03-25
+  unaccepted_from: 2030-04-01
+  unaccepted_to: 2030-05-30
+  decision: Second extension granted
+  effective: 2030-05-31
+  expires: 2030-12-18
+  rating: Low
+  limited_to: "Test use and Certification to Field work, while no AI use case is in operational use"
+  redecide_before: "Any AI use case enters operational use"
+  provider_query: Quarterly, recorded at each re-review
+  closes_poam: POAM-2030-031
+
+acc_2029_001:
+  requested: 2029-05-21
+  decision: Refused for now
+  reason: "The route check its own entry names as a condition is not built, and JBF-2029-002 and INJF-2029-002 are open"
+  resubmit_when: "The route check is built and POAM-2030-014 and POAM-2030-016 are closed"
+  production_replicas: 0
+acc_2029_002:
+  requested: 2029-05-21
+  decision: Accepted for development and test use only
+  rating: Moderate
+  expires: "2030-12-18, or the ATO decision if it comes first"
+  production_replicas: "0 until POAM-2030-017 closes and the agent check fails a requested acceptance under POAM-2030-029"
+
+acc_2028_001_and_002:
+  ao_commitment_missed: 2030-01-31
+  decision: "No second extension. Both stay expired, with POAM-2029-001 and POAM-2029-002 holding the weaknesses"
+
+c2:
+  original_closure: 2029-02-28
+  closure_withdrawn: true
+  reopened: 2030-04-15
+  breach_by_program: false
+  due: 2030-07-31
+  met_by: "Each root's state copy in US Gov Arizona and a recorded spoke rebuild there"
+  poam: POAM-2028-002
+  milestone_4_moves: { from: 2030-10-31, to: 2030-07-31 }
+  verification_account_due: 2030-06-14
+  owner: Platform Team
+
+items_after_2030_08_31:
+  - { poam: POAM-2028-002, ruling: "Milestone 4 to 2030-07-31 under C2, nothing past 2030-10-31" }
+  - { poam: POAM-2030-005, ruling: "Each confirmation closes before its component carries production traffic" }
+  - { poam: POAM-2030-006, ruling: "Carried as an ATO condition, each confirmation before production traffic" }
+  - { poam: POAM-2030-002, ruling: "Carried, no AI use case operational until certified" }
+  - { poam: POAM-2030-013, ruling: "Carried, no AI use case operational until certified" }
+  - { poam: POAM-2030-014, ruling: "Carried, no AI use case operational until certified" }
+  - { poam: POAM-2030-015, ruling: "Carried, no AI use case operational until certified" }
+  - { poam: POAM-2030-016, ruling: "Carried, no AI use case operational until certified" }
+  - { poam: POAM-2030-017, ruling: "Carried, no AI use case operational until certified" }
+  - { poam: POAM-2029-001, ruling: "Carried on its compensating measures" }
+  - { poam: POAM-2029-002, ruling: "Carried on its compensating measures" }
+  - { poam: POAM-2030-027, ruling: "Carried on its compensating measures" }
+  - { poam: POAM-2030-032, ruling: "Carried to 2030-09-30, no further move" }
+items_after_rule: "Each is watched under C15, and no date moves without the AO's written decision"
+
+conditions:
+  - id: C2
+    owner: Platform Team
+    due: 2030-07-31
+  - id: C8
+    owner: Security Team for POAM-2028-004, Platform Team for POAM-2028-005
+    due: 2030-07-31
+  - id: C11
+    owner: Marcus Oyelaran, ISSM, with Jordan Ellery, PMO ISSE
+    due: 2030-07-31
+  - id: C14
+    condition: "An ISSO outside the work re-verifies every POA&M closure since 2028-01-01 and reports each mismatch to the AO"
+    owner: Marcus Oyelaran, ISSM
+    due: 2030-07-15
+  - id: C15
+    condition: "Report any slip of the 13 items before the milestone date, and move no date without the AO's written decision"
+    owner: Each item's owner, through Marcus Oyelaran, ISSM
+    due: 2030-08-31
+  - id: C16
+    condition: "Send the hands-on penetration test's rules of engagement and window, then its report"
+    owner: Marcus Oyelaran, ISSM, with the SCA, Colette Marchetti
+    due: 2030-07-17
+    interim_due: 2030-06-14
+  - id: C17
+    condition: "Restore the March and April 2030 summaries as sent, and file each correction beside them with its own date"
+    owner: Marcus Oyelaran, ISSM
+    due: 2030-06-14
+  - id: C18
+    condition: "Tell the program manager and each team lead in writing that a second reporting breach ends the interim authorization to test"
+    owner: Marcus Oyelaran, ISSM
+    due: 2030-06-07
+conditions_unchanged: [C4, C5, C12, C13]
+
+decided_2030_05_06: [IATT-2028-EXT2, package completeness answer, POAM-2028-004 request of 2030-02-12, CCSD 1.2 approval]
+may_summary_on_file: false
+
+ao_commitments:
+  - commitment: Decide the ATO on a complete addendum
+    due: 2030-08-30
+  - commitment: Decide each resubmitted agent acceptance within 15 working days
+    due: 15 working days after receipt

@@ -4,17 +4,25 @@ Each case runs a stand-in export command in a temporary folder and checks the ru
 status and reason in the line the wrapper writes to its log.
 Run from the repository root: python infra/backup/scripts/test_verify_export.py
 """
-import json, os, sys, tempfile
+import io, json, os, sys, tempfile, zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import verify_export  # noqa: E402
 
 PY = sys.executable
+# A small zip archive, built in memory, standing in for StorageGRID's recovery package.
+_buf = io.BytesIO()
+with zipfile.ZipFile(_buf, 'w', zipfile.ZIP_DEFLATED) as _z:
+    _z.writestr('gpt-backup/grid.json', '{"grid": "kestrel"}' * 20)
+ZIP = _buf.getvalue()
 # Each case is (format, minimum bytes, what the export writes or None, exit code, send
 # exit code, expected status, a phrase the reason must contain).
 CASES = {
     'a good pg_dump archive': ('pgdump', 10, b'PGDMP' + b'\0' * 64, 0, 0, 'succeeded', None),
     'a good JSON export': ('json', 2, b'{"fabric": []}', 0, None, 'succeeded', None),
+    'a good recovery package': ('zip', 10, ZIP, 0, None, 'succeeded', None),
+    'a recovery package that is an error page': ('zip', 10, b'<html>error page</html>' * 3, 0, None, 'failed', 'header'),
+    'a truncated recovery package': ('zip', 10, ZIP[:40], 0, None, 'failed', 'not a readable zip'),
     'an export that exits non-zero': ('pgdump', 10, b'PGDMP' + b'\0' * 64, 3, None, 'failed', 'exited 3'),
     'an export that writes nothing': ('pgdump', 10, None, 0, None, 'failed', 'wrote no file'),
     'a zero-byte file that exits cleanly': ('pgdump', 10, b'', 0, None, 'failed', 'under the'),

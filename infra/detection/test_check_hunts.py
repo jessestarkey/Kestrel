@@ -27,7 +27,7 @@ CASES = {
     'an endpoint window past what advanced hunting keeps': (H, 'queries: infra/endpoint/queries, max_window_days: 30 }', 'queries: infra/endpoint/queries, max_window_days: 90 }'),
     'a query folder that does not exist': (H, 'queries: infra/detection/hunts, max_window_days', 'queries: infra/detection/hunt-queries, max_window_days'),
     'an endpoint finding kept from Endpoint Response': (H, '    endpoint: [Endpoint Response, Incident Response Plan]\n', '    endpoint: [Incident Response Plan]\n'),
-    'a next hunt with no date': (H, '  next_due: 2030-01-31\n', '  next_due: DATE-PENDING-X\n'),
+    'a next hunt with no date': (H, '  next_due: 2030-06-29\n', '  next_due: DATE-PENDING-X\n'),
     # (2) Hypotheses.
     'a hypothesis nothing would refute': (H, "    refuted_by: Every station session in 30 days matches a learned Guardian link and a permitted conduit rule\n", ''),
     'a hypothesis drawn from an untracked actor': (H, '    drawn_from: [TA-02]\n', '    drawn_from: [TA-99]\n'),
@@ -41,7 +41,7 @@ CASES = {
     'a backlog out of rank order': (H, 'takes AES-256 only\n    consequence: 4\n    miss: 4\n    priority: 16\n', 'takes AES-256 only\n    consequence: 2\n    miss: 4\n    priority: 8\n'),
     'a higher hypothesis skipped with no reason': (H, '    waits: The ground-segment and ground-segment-firewalls sources, which wait on the fleet' + chr(39) + 's integration\n', ''),
     # (4) Hunts.
-    'a hunt of a hypothesis still open': (H, '    hypothesis: HYP-007\n', '    hypothesis: HYP-008\n'),
+    'a hunt of a hypothesis still open': (H, '    hypothesis: HYP-008\n', '    hypothesis: HYP-003\n'),
     'a hunt on the wrong layer': (H, '  - id: HUNT-006\n    hypothesis: HYP-007\n    layer: endpoint\n', '  - id: HUNT-006\n    hypothesis: HYP-007\n    layer: enterprise\n'),
     'an endpoint hunt past 30 days': (H, '  - id: HUNT-004\n    hypothesis: HYP-005\n    layer: endpoint\n    performed: 2029-12-14\n    by: Security Team, with the CSSP\n    window_days: 30\n',
                                       '  - id: HUNT-004\n    hypothesis: HYP-005\n    layer: endpoint\n    performed: 2029-12-14\n    by: Security Team, with the CSSP\n    window_days: 60\n'),

@@ -1,0 +1,13 @@
+``` HUNT-011, for HYP-011. DE-1.4.2, under CMP Section 11.
+    Lists every TLS session between two KESTREL segments that negotiated a suite or group
+    below KMP Section 1, or that presented a certificate no KESTREL issuing authority signed,
+    with the firewall's view of the same pair. The analyst traces each to a known exception.
+    Run over 30 days. ```
+index=corelight sourcetype=corelight_ssl earliest=-30d
+| rename id.orig_h AS src_ip, id.resp_h AS dest_ip
+| lookup kestrel_network_segments cidr AS src_ip OUTPUT segment AS src_segment
+| lookup kestrel_network_segments cidr AS dest_ip OUTPUT segment AS dest_segment
+| where isnotnull(src_segment) AND isnotnull(dest_segment)
+| where NOT match(cipher, "AES_256_GCM_SHA384$") OR NOT match(curve, "secp384r1") OR NOT match(cert_chain_issuer, "KESTREL")
+| join type=left src_ip dest_ip [search index=pan type=TRAFFIC earliest=-30d | rename src AS src_ip, dst AS dest_ip | stats values(rule) AS rules BY src_ip dest_ip]
+| stats count values(cipher) AS ciphers values(curve) AS curves values(rules) AS rules BY src_segment dest_segment server_name

@@ -3,7 +3,9 @@ risk register entry under RK-1.3.4.
 
 Each register item becomes an OSCAL observation (how the weakness was found), a risk
 (the weakness, its deadline, and the remediation with one task per milestone), and a
-POA&M item linking the two. The document imports the OSCAL SSP. Identifiers are UUIDv5
+POA&M item linking the two. Each rebaseline and correction is a risk log entry, so the
+export carries every item's full rebaseline history, as item 4 of the AO's decision on
+IATT-2028-EXT requires of the package. The document imports the OSCAL SSP. Identifiers are UUIDv5
 in the SSP's namespace, so the same register always builds the same file.
 
 Run from the repository root: python tools/poam/oscal.py
@@ -57,6 +59,11 @@ for i in items:
         'remediations': [{'uuid': uid(iid, 'remediation'), 'lifecycle': 'completed' if done else 'planned',
                           'title': f'{iid} remediation', 'description': i['resources'], 'tasks': tasks}],
         'related-observations': [{'observation-uuid': obs}]})
+    log = [{'uuid': uid(iid, kind, str(n)), 'title': f"{'Rebaseline' if kind == 'rebaseline' else 'Correction'} of {r['field']}",
+            'start': stamp(r['date']), 'description': f"Moved from {r['from']} to {r['to']}. {r['reason']}"}
+           for kind in ('rebaseline', 'correction') for n, r in enumerate(i.get(kind + 's') or [], 1)]
+    if log:
+        risks[-1]['risk-log'] = {'entries': log}
     poam_items.append({
         'uuid': uid(iid, 'item'), 'title': iid, 'description': i['weakness'],
         'props': [{'name': 'POAM-ID', 'value': iid}] + [{'name': 'risk-register-entry', 'ns': NS_RISK, 'value': r} for r in risk_of.get(iid, [])],

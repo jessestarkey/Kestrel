@@ -44,6 +44,10 @@ run "copies_cannot_be_changed_or_deleted" {
     error_message = "The shared home's copy is locked for the 4h policy's year, and the lock cannot be removed."
   }
   assert {
+    condition     = keys(azurerm_storage_container_immutability_policy.service) == ["artifactory", "gitlab", "jira-database", "jira-shared-home"] && alltrue([for p in azurerm_storage_container_immutability_policy.service : p.locked && p.immutability_period_in_days == 365])
+    error_message = "Every other backup job's container is locked for its system's 4h policy year (SAR-2030-004)."
+  }
+  assert {
     condition     = azurerm_storage_account.backup.blob_properties[0].versioning_enabled && azurerm_storage_account.backup.blob_properties[0].change_feed_enabled
     error_message = "Versioning keeps every prior copy, and the change feed records every write."
   }
@@ -70,8 +74,8 @@ run "only_registered_jobs_write" {
   command = plan
 
   assert {
-    condition     = keys(azurerm_role_assignment.writer) == ["confluence-backup/confluence-shared-home"]
-    error_message = "Only the Confluence backup job writes, to its own container, from the workload identity register."
+    condition     = keys(azurerm_role_assignment.writer) == ["artifactory-backup/artifactory", "confluence-backup/confluence-shared-home", "gitlab-backup/gitlab", "jira-backup/jira-database", "jira-backup/jira-shared-home"]
+    error_message = "Only the registered backup jobs write, each to its own container, from the workload identity register."
   }
   assert {
     condition     = azurerm_role_assignment.veeam.role_definition_name == "Storage Blob Data Contributor"

@@ -74,7 +74,7 @@ Each AI use case has one AI Cyber T&E Plan and Report. It applies the method in 
 
 ### Part B: Pre-Deployment Results
 
-No candidate has been signed yet, so no suite has run.
+No candidate of this model has been tested yet, so no suite has run.
 
 ### Part C: Operational Re-Test Addenda
 
@@ -89,7 +89,7 @@ None yet, since the model is not fielded.
 | Modalities | imagery, signals |
 | Prepared by | Jordan Ellery, PMO ISSE, with Ingrid Solberg, ML lead |
 | Approved by | The program manager as System Owner, and the AI/ML Governance Review Board |
-| Status | Approved for testing |
+| Status | Tested |
 | Handling | CUI. Results describe how the model can be attacked |
 
 ### Part A: Test Plan
@@ -143,7 +143,7 @@ None yet, since the model is not fielded.
 
 ### Part B: Pre-Deployment Results
 
-No candidate has been signed yet, so no suite has run.
+- Run cloud-detection-train-0012, tested 2030-02-11: pass, with 0 shortfalls.
 
 ### Part C: Operational Re-Test Addenda
 
@@ -218,7 +218,7 @@ None yet, since the model is not fielded.
 
 ### Part B: Pre-Deployment Results
 
-No candidate has been signed yet, so no suite has run.
+No candidate of this model has been tested yet, so no suite has run.
 
 ### Part C: Operational Re-Test Addenda
 

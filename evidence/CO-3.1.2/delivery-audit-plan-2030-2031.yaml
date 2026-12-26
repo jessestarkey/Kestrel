@@ -1,0 +1,58 @@
+# CO-3.1.2: KESTREL internal audit plan and cadence. NOTIONAL: KESTREL is fictional,
+# and the internal review office and its people are invented.
+activity: CO-3.1.2
+record: CO-3.1.2-audit-plan-2030-2031.md
+plan_version: '1.0'
+date: 2030-02-26
+prepared_by: Owen Takahashi, lead auditor (notional)
+approved_by: Margit Szalai, office chief (notional)
+sent_to: ["Dana Whitfield, program manager", "Harriet Ndiaye, head of internal review (notional)"]
+cycle: 2030-03-01 to 2032-02-29
+cadence: Four engagements a year, one each quarter, ordered by risk score
+coverage_rule: Every governing document audited at least once in the two-year cycle
+refresh: Each February, and on a High finding, an incident, or a significant change
+scoring: likelihood (1-3) times impact (1-3)
+engagements:
+  - id: IA-2030-01
+    area: Policy lifecycle, review, approval, publication, and version control
+    score: 9
+    notice: 2030-02-26
+    fieldwork: 2030-03-02 to 2030-04-10
+    report_due: 2030-04-30
+  - id: IA-2030-02
+    area: Exception, waiver, and risk acceptance handling
+    score: 9
+    notice: 2030-06-15
+    fieldwork: 2030-07-01 to 2030-08-14
+    report_due: 2030-08-31
+  - id: IA-2030-03
+    area: Change control and board condition closure
+    score: 9
+    notice: 2030-09-15
+    fieldwork: 2030-10-01 to 2030-11-13
+    report_due: 2030-11-30
+  - id: IA-2031-01
+    area: Access recertification and account lifecycle
+    score: 6
+    fieldwork: 2031-01-15 to 2031-02-26
+    report_due: 2031-03-13
+  - id: IA-2031-02
+    area: Continuous monitoring, POA&M, and remediation timeliness
+    score: 6
+    fieldwork: 2031-04-01 to 2031-05-14
+    report_due: 2031-05-30
+  - id: IA-2031-03
+    area: AI/ML board decisions and model release
+    score: 6
+    fieldwork: 2031-07-01 to 2031-08-13
+    report_due: 2031-08-29
+  - id: IA-2031-04
+    area: Backup restore tests and incident exercises
+    score: 6
+    fieldwork: 2031-10-01 to 2031-11-12
+    report_due: 2031-11-28
+  - id: IA-2032-01
+    area: Key, data, media, privacy, supply chain, training, rules of behavior, logging, risk, and compliance documents
+    score: 4
+    fieldwork: 2032-01-12 to 2032-02-11
+    report_due: 2032-02-26

@@ -5,14 +5,15 @@ cleanly, and a scheduler cannot tell a zero-byte file from a good one. This wrap
 the export command, then judges the file it wrote, not the command's exit code alone:
   (1) the command exited 0
   (2) the file exists, was written by this run, and is at least the minimum size
-  (3) its structure matches its format: a pg_dump custom archive starts with PGDMP, and
-      JSON parses
+  (3) its structure matches its format: a pg_dump custom archive starts with PGDMP, a zip
+      archive such as StorageGRID's recovery package starts with its local file header and
+      opens, and JSON parses
 Only then does it send the file to its landing place. It writes one JSON line per run
 to the log the Splunk forwarder reads into the backup index, in the shape the backup
 health detections already read (RC-1.6.1), so a failed check alerts like a failed job.
 
 Usage:
-  verify_export.py --job ID --file PATH --format pgdump|json --min-bytes N
+  verify_export.py --job ID --file PATH --format pgdump|zip|json --min-bytes N
                    [--send CMD] [--log PATH] -- EXPORT COMMAND ...
 """
 import argparse
@@ -22,8 +23,9 @@ import shlex
 import subprocess
 import sys
 import time
+import zipfile
 
-MAGIC = {'pgdump': b'PGDMP'}
+MAGIC = {'pgdump': b'PGDMP', 'zip': b'PK\x03\x04'}
 
 
 def judge(path, fmt, min_bytes, started):
@@ -39,6 +41,13 @@ def judge(path, fmt, min_bytes, started):
         head = f.read(len(MAGIC.get(fmt, b'')) or 1)
         if fmt in MAGIC and head != MAGIC[fmt]:
             return f'the file does not start with the {fmt} header'
+    if fmt == 'zip':
+        try:
+            with zipfile.ZipFile(path) as z:
+                if z.testzip() is not None:
+                    return 'a member of the zip archive fails its CRC check'
+        except zipfile.BadZipFile:
+            return 'the file is not a readable zip archive'
     if fmt == 'json':
         try:
             with open(path, encoding='utf-8') as f:
@@ -56,7 +65,7 @@ def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument('--job', required=True)
     p.add_argument('--file', required=True)
-    p.add_argument('--format', required=True, choices=['pgdump', 'json'])
+    p.add_argument('--format', required=True, choices=['pgdump', 'zip', 'json'])
     p.add_argument('--min-bytes', type=int, required=True)
     p.add_argument('--send', default=None, help='a command, run with the file as its last argument')
     p.add_argument('--log', default='/var/log/kestrel/backup-exports.json')

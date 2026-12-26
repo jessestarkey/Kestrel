@@ -1,0 +1,43 @@
+# Jira's database backup. RC-1.2.1, under jobs.yaml's jira-database job and the
+# Contingency Plan's Section 4. SAR-2030-004.
+#
+# Atlassian strongly recommends native database backup tools over Jira's XML backup for
+# production, since the XML backup can be inconsistent while Jira is active. Jira's
+# PostgreSQL database therefore archives its write-ahead log at least every 5 minutes, and
+# a nightly pg_basebackup gives each day a base to replay from. Both are written by the
+# jira-backup identity into the jira-database container of the immutable backup store in
+# US Gov Arizona, locked for a year. The shared home is the jira-shared-home job's, in
+# infra/kubernetes/service-desk/backup.yaml, so the two together are the complete backup
+# Atlassian describes.
+#
+# Each run's summary reaches the backup index as a kestrel:backup:run event (RC-1.6.1).
+#
+# NOTIONAL: KESTREL is fictional. Each item under confirm is checked before the first
+# restore test.
+
+job: jira-database
+product: Jira Service Management Data Center, on PostgreSQL
+runs_on: Jira's database host in Platform Prod
+schedule:
+  incremental: "*/5 * * * *"
+  full: "15 1 * * *"
+captures: [data, configuration]
+runbook: The Confluence page Restoring Jira's database and shared home, backed up with the documentation platform
+store: { storage_account: stkestrelbackupaz, container: jira-database }
+identity: jira-backup
+report: { sourcetype: "kestrel:backup:run", index: backup, job: jira-database, file: /var/log/kestrel/backup-run.json }
+
+parts:
+  - part: database
+    how: Write-ahead log archived at least every 5 minutes, and a nightly base backup checked with pg_verifybackup
+    settings:
+      - "archive_mode = on"
+      - "archive_timeout = 300"
+      - "archive_command = '/opt/kestrel/bin/wal-to-store jira-database %p %f'"
+      - "Each night: pg_basebackup --format=tar --checkpoint=fast, then pg_verifybackup, then azcopy copy into jira-database/basebackups"
+  - part: configuration
+    how: dbconfig.xml and the cluster properties come from the shared home job and the Helm values in the repository
+    settings: []
+
+confirm:
+  - Where Jira's database runs, which exports.yaml planned for the databases root, and that its archive settings apply there

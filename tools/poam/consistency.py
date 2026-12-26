@@ -9,6 +9,7 @@ compliance review assistant (tools/ai/review_assist.py). For each open item it r
   each file the item names, such as its closure evidence or a finding's checklist
   the last monthly milestone review record
   each risk register entry that names the item
+  each AI Cyber T&E finding the item names, from the jailbreak and injection registers
 It flags each item whose milestones, dates, or severity disagree with one of those
 records, quoting both. A flag is verified only when its quotes are in the records it
 cites and its subject is an open item in the request.
@@ -57,6 +58,14 @@ def records(poam=POAM, root=ROOT):
 
     reviews = sorted(glob.glob(os.path.join(root, 'evidence', 'RK-1.8.2', '[0-9]*.md')))
     risks = yaml.safe_load(open(os.path.join(root, 'tools', 'risk', 'register.yaml'), encoding='utf-8')).get('risks') or []
+    # SAR-2030-003. The T&E registers, so a finding's due date and state are read beside
+    # the item that carries it.
+    te = {}
+    for f in ('jailbreak.yaml', 'injection.yaml'):
+        for run in (yaml.safe_load(open(os.path.join(root, 'tools', 'ai', f), encoding='utf-8')) or {}).values():
+            for x in (run.get('findings') or []) if isinstance(run, dict) else []:
+                if isinstance(x, dict) and x.get('id'):
+                    te[x['id']] = x
     for it in open_items:
         add(f"poam/{it['id']}", 'Open item\n' + dump(it), open_item=True)
     for it in open_items:
@@ -70,6 +79,9 @@ def records(poam=POAM, root=ROOT):
         for r in risks:
             if it['id'] in dump(r):
                 add(f"risk/{r['id']}", 'Risk register entry\n' + dump(r))
+        for fid, x in te.items():
+            if re.search(rf'\b{re.escape(fid)}\b', dump(it)):
+                add(f'te/{fid}', 'AI Cyber T&E finding\n' + dump(x))
     if open_items and reviews:
         add(os.path.relpath(reviews[-1], root).replace(os.sep, '/'), open(reviews[-1], encoding='utf-8').read())
     return out

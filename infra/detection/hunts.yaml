@@ -27,7 +27,7 @@ program:
   # The ISSM reviews every hunt's closure, and the Security Team lead approves each
   # conversion's merge request as the detection code owner.
   closure_review: ISSM
-  next_due: 2030-01-31
+  next_due: 2030-06-29
   # Where hunts run. The enterprise layer is Splunk Enterprise Security over every source
   # in infra/splunk/sources.yaml. The endpoint layer is Defender XDR advanced hunting,
   # which keeps 30 days of raw endpoint data, so an endpoint hunt's window is at most 30
@@ -133,6 +133,30 @@ hypotheses:
     miss: 4
     priority: 16
     status: hunted
+  - id: HYP-009
+    statement: An adversary on a virtual desktop or an application host would reach a data center server through a remote service or file sharing port, outside the management path
+    area: data-center
+    layer: enterprise
+    techniques: [T1210]
+    drawn_from: [TA-06]
+    telemetry: { sources: [network-sensors, firewalls] }
+    refuted_by: Every connection into a data center segment on a remote service port in 30 days came from the management path or traces to a documented flow
+    consequence: 4
+    miss: 4
+    priority: 16
+    status: hunted
+  - id: HYP-012
+    statement: An adversary holding a platform engineer's cluster credential would run commands inside a production pod through exec or attach, with no change or activation behind it
+    area: cloud
+    layer: enterprise
+    techniques: [T1609]
+    drawn_from: [TA-01]
+    telemetry: { sources: [clusters, azure-control-plane] }
+    refuted_by: Every exec, attach, and port-forward call in 90 days traces to a merged change or an approved just-in-time activation of its caller
+    consequence: 4
+    miss: 4
+    priority: 16
+    status: hunted
   - id: HYP-007
     statement: An adversary persisting on a Windows server would add a Run or RunOnce registry value from a process other than the configuration management agent or a signed installer
     area: data-center
@@ -143,6 +167,30 @@ hypotheses:
     refuted_by: Every Run and RunOnce value written in 30 days was written by the configuration management agent, Windows Update, or a signed installer under a change record
     consequence: 3
     miss: 4
+    priority: 12
+    status: hunted
+  - id: HYP-010
+    statement: An adversary with a foothold on a server would copy a service's private key file to a new place, through a process other than the service that owns it
+    area: data-center
+    layer: endpoint
+    techniques: [T1552.004]
+    drawn_from: [TA-01]
+    telemetry: { xdr_tables: [DeviceFileEvents, DeviceProcessEvents] }
+    refuted_by: Every private key file written in 30 days was written by the service that owns it or traces to a change record
+    consequence: 4
+    miss: 3
+    priority: 12
+    status: hunted
+  - id: HYP-011
+    statement: An adversary in the middle of an internal path would present its own certificate or force a weaker TLS suite between two KESTREL segments
+    area: data-center
+    layer: enterprise
+    techniques: [T1557]
+    drawn_from: [TA-02, TA-01]
+    telemetry: { sources: [network-sensors, firewalls] }
+    refuted_by: Every TLS session between KESTREL segments in 30 days negotiated KMP Section 1's suites and presented a certificate a KESTREL issuing authority signed
+    consequence: 4
+    miss: 3
     priority: 12
     status: hunted
   - id: HYP-008
@@ -156,7 +204,7 @@ hypotheses:
     consequence: 4
     miss: 2
     priority: 8
-    status: open
+    status: hunted
 
 # DE-1.4.2 and DI-5.4.3. One record per hunt. performed is the date the hunt finished.
 # searched lists the sources and tables the queries read, and not_searched any telemetry
@@ -252,3 +300,75 @@ hunts:
       why: Software installs write Run values often enough that a rule over every write would flood its queue, and an allow-list of installers would need weekly upkeep. The hypothesis is not re-hunted unless the threat landscape register reports a new Run key technique.
     status: closed
     closed: 2029-12-31
+  # The 2030 cycles. HYP-008 was the only open hypothesis whose telemetry KESTREL collects
+  # in January. The backlog then took four more under DE-1.4.1 on 2030-01-30, from the
+  # threat landscape register's entries, and each later cycle hunted the highest of them.
+  - id: HUNT-007
+    hypothesis: HYP-008
+    layer: enterprise
+    performed: 2030-01-28
+    by: Security Team, with the Data Team
+    window_days: 30
+    queries: [infra/detection/hunts/HUNT-007-zone-read-volume.spl]
+    searched: { sources: [cloud-data-services] }
+    not_searched:
+      - { what: object-store, why: The object store source waits on StorageGRID, which the storage baselines build, so its reads are not yet in Splunk }
+    result: none
+    summary: No identity's reads of a cloud data lake zone passed three times its own median in the window. The two highest totals were the curation jobs' scheduled reprocessing runs, each under a merged pipeline change.
+    conversion: { kind: none }
+    status: closed
+    closed: 2030-01-30
+  - id: HUNT-008
+    hypothesis: HYP-009
+    layer: enterprise
+    performed: 2030-02-26
+    by: Security Team, with IT Operations
+    window_days: 30
+    queries: [infra/detection/hunts/HUNT-008-remote-service-reach.spl]
+    searched: { sources: [network-sensors, firewalls] }
+    result: none
+    summary: Every connection into a data center segment on a remote service port came from the management path, the backup servers, or the configuration management servers, each on a documented flow. No threat log named any of the pairs.
+    conversion: { kind: none }
+    status: closed
+    closed: 2030-03-01
+  - id: HUNT-009
+    hypothesis: HYP-012
+    layer: enterprise
+    performed: 2030-03-27
+    by: Security Team, with the Platform Team
+    window_days: 90
+    queries: [infra/detection/hunts/HUNT-009-container-exec.spl]
+    searched: { sources: [clusters, azure-control-plane] }
+    result: none
+    summary: Every exec and attach call in the production clusters traced to an approved just-in-time activation of its caller, and no call came from a workload identity.
+    conversion:
+      kind: not-automatable
+      why: Engineers exec into pods during restore tests and incidents under activations, so a rule over every exec call would page on approved work. The activation already logs each one, and the hypothesis is re-hunted only if the threat landscape register reports cluster credential theft against a program like KESTREL.
+    status: closed
+    closed: 2030-03-31
+  - id: HUNT-010
+    hypothesis: HYP-010
+    layer: endpoint
+    performed: 2030-04-28
+    by: Security Team, with the CSSP
+    window_days: 30
+    queries: [infra/endpoint/queries/hunt-010-private-key-reads.kql]
+    searched: { xdr_tables: [DeviceFileEvents, DeviceProcessEvents] }
+    result: none
+    summary: Every private key file written in the window came from the service that owns the key or the certificate renewal job under its change record. No key file was copied to a user or temporary directory.
+    conversion: { kind: none }
+    status: closed
+    closed: 2030-04-30
+  - id: HUNT-011
+    hypothesis: HYP-011
+    layer: enterprise
+    performed: 2030-05-29
+    by: Security Team, with the Platform Team
+    window_days: 30
+    queries: [infra/detection/hunts/HUNT-011-tls-downgrade.spl]
+    searched: { sources: [network-sensors, firewalls] }
+    result: none
+    summary: No session between KESTREL segments negotiated a suite below KMP Section 1, and every one presented a certificate a KESTREL issuing authority signed.
+    conversion: { kind: none }
+    status: closed
+    closed: 2030-05-31

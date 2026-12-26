@@ -1,0 +1,193 @@
+# Condition 3 delivery. Notional: KESTREL is fictional.
+record: Condition 3 of the AO decision on SAP-2029-01-R1
+notional: true
+delivered: '2030-03-27'
+due: '2030-03-31'
+on_time: true
+delivered_to:
+- The government AO
+- Marcus Oyelaran, ISSM
+lead_assessor: Colette Marchetti
+checks_rerun:
+  count: 136
+  failed: 0
+summary:
+  satisfied_each_quarter: 12
+  other_than_satisfied_each_quarter:
+  - SC-23
+  new_findings: []
+cycles:
+- cycle: quarterly-keys-2029-Q3
+  assessor: Imogen Thrale
+  due: '2029-09-30'
+  determined: '2030-03-27'
+  late: true
+  method: examine
+  determinations:
+  - control: SC-8
+    determination: satisfied
+    basis: TLS on every internal and external path, and the datalink encryption, as the build records hold them (DA-2.2.2, DA-2.2.3, DA-2.3.1, NE-2.8.1, NE-2.8.2). No record shows a change in the quarter.
+  - control: SC-8(1)
+    determination: satisfied
+    basis: Cryptographic protection in transit rests on the same build records, with FIPS 140-3 modules named for each path.
+  - control: SC-12
+    determination: satisfied
+    basis: Vault tiers and key ownership were last reviewed in 2029 (DA-3.3.2 on 2029-04-10, DA-2.5.1 and DA-2.5.2 on 2029-03-19). No key event in the quarter changed a tier.
+  - control: SC-12(1)
+    determination: satisfied
+    basis: Escrow is in place (DA-3.5.1 to DA-3.5.3). The quarter has no rehearsal, and none was due.
+  - control: SC-13
+    determination: satisfied
+    basis: Only FIPS 140-3 validated modules are named (DA-3.1.1 to DA-3.1.3). The cryptographic checks pass.
+  - control: SC-17
+    determination: satisfied
+    basis: Certificates come from approved authorities, with issuance and renewal under the build records (DA-3.7 to DA-3.9, ID-3.4.2).
+  - control: SC-23
+    determination: other than satisfied
+    basis: Session cookie not bound to its device
+    poam: POAM-2029-002
+- cycle: quarterly-privileged-2029-Q3
+  assessor: Anselm Varga
+  due: '2029-09-30'
+  determined: '2030-03-27'
+  late: true
+  method: examine
+  determinations:
+  - control: AC-6(1)
+    determination: satisfied
+    basis: The backup platform review of 2029-09-24 (RC-2.1.1) matched every console role and safe member to the register.
+  - control: AC-6(2)
+    determination: satisfied
+    basis: Separate administrator accounts are built (ID-4.2.3, ID-4.2.4). The quarterly privileged access review removed no one (infra/identity/access-reviews/).
+  - control: AC-6(5)
+    determination: satisfied
+    basis: Privileged roles are defined per tier (ID-4.1.1 to ID-4.1.3). The access review instance of 2029-07-17 (ID-1.9.4) closed on time.
+  - control: AC-6(9)
+    determination: satisfied
+    basis: Privileged function use is logged (DA-3.6.2), and the monthly AMP reconciliations ran (ID-5.2.1).
+  - control: AC-6(10)
+    determination: satisfied
+    basis: Non-privileged users cannot run privileged functions (ID-4.1.3). The break-glass test of 2029-09-20 (ID-4.6.5) passed every check.
+  - control: IA-2(1)
+    determination: satisfied
+    basis: Phishing-resistant MFA for privileged accounts is built (ID-2.1.1, ID-2.1.2, ID-2.1.4, ID-2.1.6). The identity checks pass.
+- cycle: quarterly-keys-2029-Q4
+  assessor: Imogen Thrale
+  due: '2029-12-31'
+  determined: '2030-03-27'
+  late: true
+  method: examine
+  determinations:
+  - control: SC-8
+    determination: satisfied
+    basis: Same build records. The gateway and mesh configuration checks pass.
+  - control: SC-8(1)
+    determination: satisfied
+    basis: Same.
+  - control: SC-12
+    determination: satisfied
+    basis: The key inventory review of 2029-10-30 (DA-3.2.1) found every use in the inventory. The encryption by label review of 2029-11-20 (DA-2.1.1) left the zone keys as set.
+  - control: SC-12(1)
+    determination: satisfied
+    basis: The escrow rehearsal of 2029-10-11 (DA-3.5.4) recovered every escrowed class at the alternate site.
+  - control: SC-13
+    determination: satisfied
+    basis: Same. The CNSA 2.0 plan review of 2029-10-31 (DA-3.2.2) moved the signing key wave to mid-2030, which Observation O-4 notes.
+  - control: SC-17
+    determination: satisfied
+    basis: Same. The provider authorization check of 2029-10-05 (GV-5.12.3) found every authorization current.
+  - control: SC-23
+    determination: other than satisfied
+    basis: Session cookie not bound to its device
+    poam: POAM-2029-002
+- cycle: quarterly-privileged-2029-Q4
+  assessor: Anselm Varga
+  due: '2029-12-31'
+  determined: '2030-03-27'
+  late: true
+  method: examine
+  determinations:
+  - control: AC-6(1)
+    determination: satisfied
+    basis: The review of 2029-12-18 (RC-2.1.1) matched every role, and no checkout fell outside an approved change.
+  - control: AC-6(2)
+    determination: satisfied
+    basis: Same. The Q4 review removed no one.
+  - control: AC-6(5)
+    determination: satisfied
+    basis: The instance of 2029-10-16 (ID-1.9.4) closed on time.
+  - control: AC-6(9)
+    determination: satisfied
+    basis: Same. The 2029-12 reconciliation found no variance.
+  - control: AC-6(10)
+    determination: satisfied
+    basis: The break-glass test of 2029-12-13 (ID-4.6.5) passed every check.
+  - control: IA-2(1)
+    determination: satisfied
+    basis: Same.
+- cycle: quarterly-keys-2030-Q1
+  assessor: Imogen Thrale
+  due: '2030-03-31'
+  determined: '2030-03-27'
+  late: false
+  method: examine and re-run checks, live test outstanding
+  determinations:
+  - control: SC-8
+    determination: satisfied
+    basis: Same configuration, as the repository holds it on 2029-12-31.
+  - control: SC-8(1)
+    determination: satisfied
+    basis: Same.
+  - control: SC-12
+    determination: satisfied
+    basis: No key record falls after 2029-12-31. The determination rests on the Q4 state and the checks re-run.
+  - control: SC-12(1)
+    determination: satisfied
+    basis: Same as Q4. The next rehearsal is not due in the quarter.
+  - control: SC-13
+    determination: satisfied
+    basis: Same as Q4.
+  - control: SC-17
+    determination: satisfied
+    basis: Same as Q4.
+  - control: SC-23
+    determination: other than satisfied
+    basis: Session cookie not bound to its device
+    poam: POAM-2029-002
+- cycle: quarterly-privileged-2030-Q1
+  assessor: Anselm Varga
+  due: '2030-03-31'
+  determined: '2030-03-27'
+  late: false
+  method: examine and re-run checks, live test outstanding
+  determinations:
+  - control: AC-6(1)
+    determination: satisfied
+    basis: No 2030-Q1 review is in the records. The Q4 state stands.
+  - control: AC-6(2)
+    determination: satisfied
+    basis: Same as Q4.
+  - control: AC-6(5)
+    determination: satisfied
+    basis: The 2030-01-04 instance is not in the records.
+  - control: AC-6(9)
+    determination: satisfied
+    basis: Same as Q4.
+  - control: AC-6(10)
+    determination: satisfied
+    basis: The 2030-Q1 test is not in the records.
+  - control: IA-2(1)
+    determination: satisfied
+    basis: Same.
+notes:
+- AMPV-2029-006 in 2029-Q3, SAR Observation O-2
+- CNSA 2.0 signing key wave moved to mid-2030, SAR Observation O-4
+shortfall:
+  what: 2030-Q1 rests on examination and re-run checks, with no 2030-Q1 operating record or live test in the evidence
+  reported_under: revision slip-reporting term
+  live_tests:
+  - SC-8
+  - SC-23
+  - AC-6(10)
+  - IA-2(1)
+  confirm_by: '2030-04-30'

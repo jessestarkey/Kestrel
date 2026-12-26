@@ -21,7 +21,7 @@ T1550.001,ATT&CK,partial,asserted,entra-id-protection; Application consent grant
 T1552,ATT&CK,covered,asserted,"Secret found on a machine or in storage; Secret exposed in a job log, ticket, or page; Secret found in a container image",,,,,
 T1552.001,ATT&CK,covered,asserted,Secret found on a machine or in storage; Secret push protection skipped,,,,,
 T1552.004,ATT&CK,partial,asserted,"Secret found in a container image; Key backup, restore, or release attempted",,,,,
-T1552.005,ATT&CK,uncovered,asserted,,,GAP-01,"Security Team, with the Platform Team",telemetry-source,2030-03-31
+T1552.005,ATT&CK,uncovered,asserted,,,GAP-01,"Security Team, with the Platform Team",telemetry-source,2030-07-31
 T1555,ATT&CK,covered,asserted,defender-key-vault; Many secrets read by one identity; Secret read by an identity with no grant,,,,,
 T1557,ATT&CK,partial,asserted,defender-identity; Datalink frame failed authentication or was refused as a replay; TLS session below the CNSA baseline,,,,,
 T1562,ATT&CK,covered,asserted,Endpoint agent tampering attempt; Threat logs stopped from a firewall; Log source gone silent; Threat Defense feeds stopped updating,,,,,

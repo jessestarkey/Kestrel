@@ -94,7 +94,11 @@ federation:
       issuer_uri: https://idp.partner-b.example/saml
       passive_sign_in_uri: https://idp.partner-b.example/saml/sso
       metadata_url: https://idp.partner-b.example/saml/metadata
-      signing_certificate: { sha256: NOTIONAL-PNB-SIGNING, expires: 2030-04-30 }
+      # The nation published its successor certificate in the metadata on 2030-03-01, 60 days
+      # before the first expired on 2030-04-30. IT Operations read it from the metadata address
+      # on 2030-03-04, compared its fingerprint with the one the designated official sent, and
+      # filed it here. The trust is still staged, so no Graph update was needed (Notional).
+      signing_certificate: { sha256: NOTIONAL-PNB-SIGNING-2031, expires: 2031-04-30 }
       source: evidence/ID-1.2.3/delivery-partner-b-metadata.md
       status: staged
 

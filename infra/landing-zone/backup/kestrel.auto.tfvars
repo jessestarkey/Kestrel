@@ -7,9 +7,12 @@ recovery_key_vault_id               = "/subscriptions/00000000-0000-0000-0000-00
 recovery_key_vault_uri              = "https://kv-kdr-plat-prod.vault.usgovcloudapi.net/"
 veeam_principal_id                  = "00000000-0000-0000-0000-000000000231"
 
-# The Confluence backup job, as in spokes/common.tfvars.
+# The backup jobs' identities, as in spokes/common.tfvars.
 workload_principal_ids = {
-  confluence-backup = "00000000-0000-0000-0000-000000000222"
+  confluence-backup  = "00000000-0000-0000-0000-000000000222"
+  jira-backup        = "00000000-0000-0000-0000-000000000225"
+  gitlab-backup      = "00000000-0000-0000-0000-000000000226"
+  artifactory-backup = "00000000-0000-0000-0000-000000000227"
 }
 
 tags = {

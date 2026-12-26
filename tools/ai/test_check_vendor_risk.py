@@ -23,7 +23,8 @@ CASES = {
     'a registered model whose catalog entry is untiered': ('    catalog: [azure-openai-chat, azure-openai-embedding]\n', '    catalog: [azure-openai-chat]\n'),
     'a vendor API supplier with no posture review': ('  reviews:\n    - supplier: AIV-01\n', '  reviews: []\n  set_aside:\n    - supplier: AIV-01\n'),
     'a posture review not by the ISSM': ('      date: 2029-02-16\n      by: Marcus Oyelaran\n', '      date: 2029-02-16\n      by: Priya Raman\n'),
-    'a posture review overdue': ('      next_due: 2029-12-31\n', '      next_due: 2028-01-31\n'),
+    # Only the latest review must still be current, so the overdue case ages that one.
+    'a posture review overdue': ('      next_due: 2030-12-07\n', '      next_due: 2030-01-31\n'),
     'a posture review more than a year out': ('      next_due: 2029-12-31\n', '      next_due: 2099-12-31\n'),
     'an attestation that does not cover the product': ('          covers_product: true\n          checked: The provider delivered', '          covers_product: false\n          checked: The provider delivered'),
     'a pending attestation with no delivery': ('the list names Azure OpenAI\n          delivery: evidence/AI-8.3.3/delivery-soc2-scope.md\n', 'the list names Azure OpenAI\n          delivery: evidence/AI-8.3.3/missing.md\n'),
@@ -33,10 +34,16 @@ CASES = {
     'a closed finding with no control': ('    control: Each use case keeps the manual procedure it ran on before the model, and alert triage exercises its fallback before first use\n', ''),
 }
 
-# ACC-2028-006 was granted on 2029-03-16, so this case runs the real findings against a
-# copy of the acceptance register in which that acceptance is still only requested.
+# ACC-2028-006 was granted on 2029-03-16, expired on 2030-03-31 with POAM-2030-031 in its
+# place, and was granted again by the AO's second extension on 2030-05-31. This case runs
+# the real findings against a copy of the acceptance register in which that acceptance
+# is still only requested.
 ACC = open(os.path.join(HERE, '..', 'risk', 'acceptances.yaml'), encoding='utf-8', newline='').read().replace('\r\n', '\n')
-GRANT = '    granted_by: PMO ISSE\n    decided: 2029-03-16\n    expires: 2029-09-30\n    status: granted\n'
+GRANT = ('    granted_by: PMO ISSE\n    decided: 2029-03-16\n    expires: 2029-09-30\n'
+         '    # Expired on 2030-03-31, and from 2030-04-01 to 2030-05-30 the exposure held no\n'
+         '    # acceptance. The government AO granted the second extension on 2030-05-31, ruling 5\n'
+         '    # of its decision on ATO-2029, so the entry reads granted again.\n'
+         '    status: granted\n')
 
 failed = []
 tmp = tempfile.mkdtemp()

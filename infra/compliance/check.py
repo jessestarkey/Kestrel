@@ -17,7 +17,7 @@ The finding register's rules:
       no later than the demo clock. A deviated finding cites an entry in a register the
       exception index lists, and an accepted one a granted risk acceptance.
 
-Run from the repository root: python infra/compliance/check.py [schedule.yaml [findings.yaml]]
+Run from the repository root: python infra/compliance/check.py [schedule.yaml [findings.yaml [acceptances.yaml]]]
 """
 import datetime as dt, json, os, re, sys
 
@@ -25,7 +25,7 @@ import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-args = sys.argv[1:] + [None, None]
+args = sys.argv[1:] + [None, None, None]
 sch = yaml.safe_load(open(args[0] or os.path.join(HERE, 'schedule.yaml'), encoding='utf-8'))
 reg = yaml.safe_load(open(args[1] or os.path.join(HERE, 'findings.yaml'), encoding='utf-8'))
 load = lambda *p: yaml.safe_load(open(os.path.join(ROOT, *p), encoding='utf-8'))
@@ -35,7 +35,7 @@ conmon = {m.group(1): m.group(2) for m in re.finditer(r'^\| ([^|]+?) \| ([^|]+?)
 severities = load('infra', 'drift', 'monitoring.yaml')['severities']
 clock = dt.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
 poam = {i['id']: i for i in load('tools', 'poam', 'poam.yaml').get('items') or []}
-acceptances = {a['id']: a for a in load('tools', 'risk', 'acceptances.yaml')['acceptances']}
+acceptances = {a['id']: a for a in (yaml.safe_load(open(args[2], encoding='utf-8')) if args[2] else load('tools', 'risk', 'acceptances.yaml'))['acceptances']}
 index = load('tools', 'exceptions', 'register.yaml')
 registers = {r['id']: r['file'] for r in index['registers']}
 letters = load('tools', 'appointments', 'register.yaml')['letters']

@@ -10,7 +10,7 @@ ORIG = open(os.path.join(HERE, 'rings.yaml'), encoding='utf-8').read()
 CASES = {
     'a host with no patch path': ('      hosts: [dc-adds-02, dc-adfs-02, dc-ca-02, kpaw-dc-02]', '      hosts: [dc-adds-02, dc-adfs-02, dc-ca-02]'),
     'a host patched twice': ('dc-splunk-ds-01, dc-splunk-hf-01', 'dc-splunk-ds-01, dc-cm-01, dc-splunk-hf-01'),
-    'a host the inventory lacks': ('dc-splunk-hf-02, dc-aapdb-01]', 'dc-splunk-hf-02, dc-aapdb-01, dc-old-01]'),
+    'a host the inventory lacks': ('dmz-stage-01, dmz-stage-02]', 'dmz-stage-01, dmz-stage-02, dc-old-01]'),
     'a soak shorter than the VPMP sets': ('covers: "Stage, and the alternate site\'s standbys for Tier 0 and on-premises patches", soak_days: 3',
                                           'covers: "Stage, and the alternate site\'s standbys for Tier 0 and on-premises patches", soak_days: 1'),
     'a phase that defers less than its soak': ('      success_percent: 100\n      defer_days: 3\n', '      success_percent: 100\n      defer_days: 1\n'),

@@ -11,8 +11,8 @@ ORIG = open(os.path.join(HERE, 'refresh.yaml'), encoding='utf-8').read()
 ASSETS = json.load(open(os.path.join(HERE, 'fixtures', 'inventory.json'), encoding='utf-8'))
 AS_OF = '2028-10-18'
 CASES = {
-    'a platform inside its lead time with no plan': ('    lead_days: 540\n    refresh: null\n\n  - platform: Windows Server 2022',
-                                                     '    lead_days: 2000\n    refresh: null\n\n  - platform: Windows Server 2022'),
+    'a platform inside its lead time with no plan': ('    lead_days: 540\n    refresh: null\n\n  # The forecast entered the lead time',
+                                                     '    lead_days: 2000\n    refresh: null\n\n  # The forecast entered the lead time'),
     # ACC-2028-004 and ACC-2028-005 closed with their platforms, so these cases use
     # PostgreSQL 18's plan and the payload workstation's authority.
     'a refresh finishing after support ends': ('      starts: 2030-05-01\n      completes: 2030-10-31\n', '      starts: 2030-05-01\n      completes: 2030-12-31\n'),

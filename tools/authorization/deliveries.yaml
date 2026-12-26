@@ -1,0 +1,131 @@
+# The SCA's deliveries for the ATO decision, as the program received them. RK-1.6.2,
+# RK-1.6.3, RK-1.7.2, and RK-1.7.3, under Section 2 of the Authorization to Operate page.
+#
+# Each delivery is filed unchanged as evidence/<activity>/delivery-<name>.md with its YAML
+# beside it, in the folder of the activity that receives it. This register records its
+# receipt, the digest of each file at intake, the draft review where the activity sets
+# one, and each response where the program finds the delivery misreads the repository or
+# takes a different position. intake.py --check holds it to its rules, and the program
+# never edits a delivery to settle a disagreement.
+#
+# NOTIONAL: KESTREL is fictional. The deliveries and the responses are invented.
+
+# RK-1.6.3. The distribution list, settled before the SAR arrived. The SAR goes to these
+# recipients and no others, and the RAR goes with it. Risk owners receive both, since
+# each finding reaches a register entry they own.
+distribution:
+  - The government AO
+  - Dana Whitfield, program manager
+  - Marcus Oyelaran, ISSM
+  - Jordan Ellery, PMO ISSE
+  - The risk owners in tools/risk/register.yaml
+handling: CUI, through the PSO's handling path for the system's marking
+
+deliveries:
+  - id: CND-2-2030
+    kind: condition
+    what: Condition 2 of the AO's decision on SAP-2029-01-R1, the controls changed after 2029-05-31
+    activity: RK-1.5.3
+    files:
+      evidence/RK-1.5.3/delivery-condition-2-changed-controls.md: 745600f9783d2a3585cb6ea52b93d83d0120f6181be3ef41ba3b0235755685b5
+      evidence/RK-1.5.3/delivery-condition-2-changed-controls.yaml: 4b0aded5ec5b1a6830a186258a78258610c4e1125b35c909a921463babc55783
+    delivered: 2030-01-14
+    received: 2030-01-14
+    recorded: 2030-02-03
+    recorded_by: Marcus Oyelaran, ISSM
+    response_record: evidence/RK-1.5.3/response-condition-2.md
+    responses:
+      - { id: CND2-R1, answers: "Limits and Open Terms, the six non-AI live tests needing windows by 2030-01-31", shown_by: [tools/compliance/assessments.yaml], sent: 2030-02-04 }
+
+  - id: AIT-2030-01
+    kind: ai-testing
+    what: The SCA's AI testing results for the ATO assessment, 2030-01-07 to 2030-01-25
+    activity: RK-1.6.1
+    files:
+      evidence/RK-1.6.1/delivery-ai-testing-results.md: 5732015a88dc2fe62eedfeed7877ea2f31a4f71b6360edd5d201883aab6f1ccc
+      evidence/RK-1.6.1/delivery-ai-testing-results.yaml: e7a8b0a68960ba8b4b42b99814f37dbdf15e68bc2c2020ddfd4b123cdb130da9
+    delivered: 2030-01-28
+    received: 2030-01-28
+    recorded: 2030-02-03
+    recorded_by: Marcus Oyelaran, ISSM
+    response_record: evidence/RK-1.6.2/response-sar-2029-01.md
+    responses:
+      - { id: AIT-R1, answers: "Findings, the owner of SAR-2030-011", shown_by: [evidence/RK-1.6.1/delivery-sar.md], sent: 2030-02-19 }
+
+  - id: SAR-2029-01
+    kind: sar
+    what: Security Assessment Report SAR-2029-01, under SAP-2029-01 and SAP-2029-01-R1
+    activity: RK-1.6.1
+    files:
+      evidence/RK-1.6.1/delivery-sar.md: 5315fd1d69297a3ad6b5df85b922b8b3d741758b2c6bcaf8d854e01a7381eb62
+      evidence/RK-1.6.1/delivery-sar.yaml: 3d6d3c68bf79757efccb1368a838a65e482e8299d45ed02696d7d34187a76c61
+    expected: 2030-02-15
+    delivered: 2030-02-13
+    received: 2030-02-13
+    recorded: 2030-02-13
+    recorded_by: Marcus Oyelaran, ISSM
+    # RK-1.6.2. The ISSM's factual accuracy check of the draft, which changes no
+    # determination. The SCA issues any correction as an addendum carrying both positions.
+    draft_review: { received: 2030-02-07, returned: 2030-02-12, by: "Marcus Oyelaran, ISSM", record: evidence/RK-1.6.2/response-sar-2029-01.md }
+    response_record: evidence/RK-1.6.2/response-sar-2029-01.md
+    responses:
+      - { id: SAR-R1, answers: "SAR-2030-001, that external test PT-2029-02 was never scheduled", shown_by: [tools/pentest/pentest.yaml], sent: 2030-02-19 }
+      - { id: SAR-R2, answers: "SAR-2030-001, to send the extension request rather than submit without the test", shown_by: [evidence/GV-5.7.4/decision-iatt-2028-ext.md], sent: 2030-02-19 }
+      - { id: SAR-R3, answers: "SAR-2030-005, evidence cited by name rather than path", shown_by: [evidence/GV-5.7.4/decision-iatt-2028-ext.md], sent: 2030-02-19 }
+    distributed: { date: 2030-02-13, by: "Marcus Oyelaran, ISSM", record: evidence/RK-1.6.3/README.md }
+
+  - id: RAR-2029-01
+    kind: rar
+    what: Risk Assessment Report RAR-2029-01, written from SAR-2029-01
+    activity: RK-1.7.1
+    files:
+      evidence/RK-1.7.1/delivery-rar.md: 310a579a4a1e000f84ce72cb6d0110610b12c10512f3d87fe725831aac7964c8
+      evidence/RK-1.7.1/delivery-rar.yaml: 7952838827558af54ea97182a56ca143648522b54c27c80828afd9aeeab9fd8a
+    expected: 2030-03-08
+    delivered: 2030-03-06
+    received: 2030-03-06
+    recorded: 2030-03-06
+    recorded_by: Marcus Oyelaran, ISSM
+    # RK-1.7.2. The traceability and scoring review of the draft, with the PMO ISSE and
+    # each risk owner.
+    draft_review: { received: 2030-02-24, returned: 2030-03-03, by: "Marcus Oyelaran, ISSM, with Jordan Ellery and each risk owner", record: evidence/RK-1.7.2/response-rar-2029-01.md }
+    response_record: evidence/RK-1.7.2/response-rar-2029-01.md
+    responses:
+      - { id: RAR-R1, answers: "Section 6, POAM-2028-006 listed for RISK-2028-010", shown_by: [tools/poam/poam.yaml], sent: 2030-03-10 }
+      - { id: RAR-R2, answers: "Sections 4 and 5, SAR-2030-005 and AGG-3 stated apart from the entries that hold the same risk", shown_by: [tools/risk/register.yaml], sent: 2030-03-10 }
+    # RK-1.7.1. Where each stated risk sits in the risk register. A risk the register
+    # already holds merges into that entry at intake rather than opening a second.
+    entered:
+      SAR-2030-001: RISK-2030-001
+      SAR-2030-002: RISK-2030-002
+      SAR-2030-003: RISK-2030-003
+      SAR-2030-004: RISK-2030-004
+      SAR-2030-005: RISK-2028-011
+      SAR-2030-006: RISK-2030-005
+      SAR-2030-007: RISK-2030-006
+      SAR-2030-008: RISK-2030-007
+      SAR-2030-009: RISK-2030-008
+      SAR-2030-010: RISK-2030-009
+      SAR-2030-011: RISK-2030-010
+      AGG-1: RISK-2030-011
+      AGG-2: RISK-2030-012
+      AGG-3: RISK-2030-004
+    distributed: { date: 2030-03-06, by: "Marcus Oyelaran, ISSM", record: evidence/RK-1.7.3/README.md }
+    # RK-1.7.3. The SCA reissues the RAR on the first of these. A reauthorization trigger
+    # is one tools/authorization/triggers.yaml marks reached.
+    reissue_on: [A reauthorization trigger, A material change in the threat brief, R-1 to R-3 met]
+
+  - id: CND-3-2030
+    kind: condition
+    what: Condition 3 of the AO's decision on SAP-2029-01-R1, the quarterly key and privileged access determinations
+    activity: CO-2.2.3
+    files:
+      evidence/CO-2.2.3/delivery-condition-3-quarterly-determinations.md: 6e220fa530106232e820c885144bc1f22d07f94dd410323558870414a971b2fa
+      evidence/CO-2.2.3/delivery-condition-3-quarterly-determinations.yaml: cee30c1940ae56b4f42274b9f4b1f24da238a4ecd8b9eca15535838a61d98ff0
+    delivered: 2030-03-27
+    received: 2030-03-27
+    recorded: 2030-03-27
+    recorded_by: Marcus Oyelaran, ISSM
+    response_record: evidence/CO-2.2.3/response-condition-3.md
+    responses:
+      - { id: CND3-R1, answers: "What Falls Short for 2030-Q1, the quarter's operating records", shown_by: [tools/compliance/assessments.yaml], sent: 2030-03-31 }

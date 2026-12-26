@@ -1,0 +1,63 @@
+# Artifactory's backup, as the registry servers run it. RC-1.2.1, under jobs.yaml's
+# artifactory job and the Contingency Plan's Section 4. SAR-2030-004.
+#
+# The registry holds every signed release and model version the fleet and the mission
+# applications run, so its backup must restore each binary byte for byte, with the
+# metadata that says what it is. Artifactory's built-in system backup exports everything
+# into one archive and grows too slow for a registry this size, so the program backs up
+# the two stores it is made of, the filestore and the database. Each is written by the
+# servers' managed identity, artifactory-backup, into the artifactory container of the
+# immutable backup store in US Gov Arizona over F49, where every version is locked for a
+# year and the identity cannot delete one.
+#   1. Filestore. The binaries sit in a blob container in Platform Prod, each named by its
+#      SHA-1 checksum, so a binary never changes once written. An azcopy sync every 15
+#      minutes copies each new binary, and never deletes at the destination, so a binary
+#      removed from the registry by mistake is still in the store.
+#   2. Database. PostgreSQL archives its write-ahead log at least every 5 minutes, and a
+#      nightly pg_basebackup gives each day a base to replay from.
+#   3. Configuration. The system configuration, the access configuration, and the master
+#      key, without which a restored database cannot decrypt its stored credentials,
+#      copied each night.
+# A signed release cannot be re-signed after a loss, so the registry keeps every copy for
+# the life of the program under the coverage baseline, and the yearly full restore
+# verifies every signature against the copy (Contingency Plan, Section 5).
+#
+# Each run writes one summary line to /var/log/kestrel/backup-run.json, which the host's
+# universal forwarder sends to the backup index (RC-1.6.1).
+#
+# NOTIONAL: KESTREL is fictional. Each item under confirm is checked on the servers before
+# the first restore test.
+
+job: artifactory
+product: JFrog Artifactory Enterprise+, self-hosted
+runs_on: The registry servers in Platform Prod's shared services subnet
+schedule:
+  incremental: "*/15 * * * *"
+  full: "45 1 * * *"
+captures: [data, configuration]
+runbook: The Confluence page Restoring Artifactory and verifying every signature, backed up with the documentation platform
+store: { storage_account: stkestrelbackupaz, container: artifactory }
+identity: artifactory-backup
+report: { sourcetype: "kestrel:backup:run", index: backup, job: artifactory, file: /var/log/kestrel/backup-run.json }
+
+parts:
+  - part: filestore
+    how: An azcopy sync of the filestore container every 15 minutes, never deleting at the destination
+    settings:
+      - "Every 15 minutes: azcopy sync <filestore container> https://stkestrelbackupaz.blob.core.usgovcloudapi.net/artifactory/filestore --recursive --delete-destination=false --put-md5"
+  - part: database
+    how: Write-ahead log archived at least every 5 minutes, and a nightly base backup checked with pg_verifybackup
+    settings:
+      - "archive_mode = on"
+      - "archive_timeout = 300"
+      - "archive_command = '/opt/kestrel/bin/wal-to-store artifactory %p %f'"
+      - "Each night: pg_basebackup --format=tar --checkpoint=fast, then pg_verifybackup, then azcopy copy into artifactory/basebackups"
+  - part: configuration
+    how: The system and access configuration and the master key, copied each night
+    settings:
+      - "Each night: azcopy copy $JFROG_HOME/artifactory/var/etc into artifactory/configuration/<date>/ --recursive --put-md5"
+
+confirm:
+  - That the filestore is the blob container JFrog's binary provider names, and that the servers' identity reads it
+  - JFrog's guidance for backing up the filestore and the database separately, against the installed release's documentation
+  - The archive settings on the registry's PostgreSQL release

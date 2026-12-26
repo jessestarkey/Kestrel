@@ -94,6 +94,14 @@ reviews:
     rescored: []
     closed: []
     escalated: []
+  # RK-1.3.3, the 2030-Q1 review (evidence/RK-1.3.3/2030-Q1.md), a week after the twelve
+  # RAR entries arrived. Kendra Voss attends as RISK-2030-005's owner.
+  - date: 2030-03-17
+    attendees: [Marcus Oyelaran, Owen Pritchard, Jordan Ellery, Ingrid Solberg, Ruth Castellanos, Kendra Voss]
+    reported_to: [Steering committee, ISSM]
+    rescored: []
+    closed: []
+    escalated: []
 
 risks:
   - id: RISK-2028-001
@@ -110,8 +118,8 @@ risks:
     program_owned: true
     poam: [POAM-2028-002]
     opened: 2028-09-28
-    review_date: 2029-03-31
-    status: closed
+    review_date: 2030-06-30
+    status: treating
     updates:
       - { date: 2028-09-28, by: Owen Pritchard, status: treating, note: Entered from the POA&M because the slip puts ATO condition C2 at risk. The backup milestone is due 2028-09-30 }
       - { date: 2028-09-30, by: Owen Pritchard, status: treating, note: The backup milestone slipped a second time, to 2028-11-15, and the ISSM escalated it to the government AO. Condition C2's 2028-12-31 date holds }
@@ -123,6 +131,8 @@ risks:
       - { date: 2029-01-12, by: Owen Pritchard, status: treating, note: "Artifactory's filestore copy failed its first verification on 2029-01-10, so the backup milestone moved to 2029-02-20 and the hub and failover milestones followed. The ISSM reported the slip to the AO in the January summary, and condition C2's 2029-02-28 date holds" }
       - { date: 2029-02-16, by: Owen Pritchard, status: treating, note: "The second full Artifactory copy finished on 2029-02-14 and its verification runs this week. The hub code is in review, and the failover exercise is booked for 2029-02-26, which leaves two days before condition C2" }
       - { date: 2029-02-28, by: Owen Pritchard, status: closed, note: "The failover exercise rebuilt the management spoke in US Gov Arizona on 2029-02-27, and the ISSO verified POAM-2028-002 complete on 2029-02-28. Condition C2 closed the same day, so the entry closes" }
+      - { date: 2030-04-16, by: Owen Pritchard, status: treating, note: "Reopened. POAM-2028-002 reopened on 2030-04-15, since its 2029-02-28 closure rested on a backup milestone that was not met and no record shows the state copy in Arizona. The backups are now in place, so the open part is the state copy and the record of the Arizona rebuild, due 2030-10-31" }
+      - { date: 2030-05-28, by: Owen Pritchard, status: treating, note: "No change in May. The Arizona state copy waits on milestone 4 of POAM-2028-002, and the 2030 full-scale failover moved to November behind it" }
   - id: RISK-2028-002
     risk: Six cryptographic uses name no validated module, so a weak implementation could protect CUI without KESTREL knowing
     source: { route: poam, ref: POAM-2028-003 }
@@ -161,7 +171,7 @@ risks:
     program_owned: true
     poam: [POAM-2028-004]
     opened: 2028-09-28
-    review_date: 2030-03-31
+    review_date: 2030-06-30
     status: treating
     updates:
       - { date: 2028-09-28, by: Jordan Ellery, status: treating, note: The POA&M item is Delayed after two rebaselines. The seven platform models are due 2028-10-31 }
@@ -182,6 +192,13 @@ risks:
       - { date: 2029-10-30, by: Jordan Ellery, status: treating, note: "TM-012 to TM-016 have had their reworked gate reviews, and each came back with fewer open findings than its first draft. None has run on the register's engine yet" }
       - { date: 2029-11-28, by: Jordan Ellery, status: treating, note: "All seven platform drafts had a reworked gate review by 2029-11-27. The engine runs that put them on the register are planned for January, so 2030-03-29 holds" }
       - { date: 2029-12-18, by: Jordan Ellery, status: treating, note: "Re-scored at the same Moderate at the 2029-Q4 review. The owner reports in January whether the engine runs keep milestone 1 at 2030-03-29" }
+      - { date: 2030-01-29, by: Jordan Ellery, status: treating, note: "No change in January. The contract threat modeler is reworking the last drafts against the current code, and milestone 1 stays due 2030-03-29" }
+      - { date: 2030-02-26, by: Jordan Ellery, status: treating, note: "The PMO ISSE's review time in February went to the intake of SAR-2029-01, so the gate reviews for milestone 1 fell behind their plan" }
+      - { date: 2030-03-17, by: Jordan Ellery, status: treating, note: "Re-scored 3 x 3 Moderate at the 2030-Q1 review. The owner reports on 2030-03-26 whether milestone 1 can hold" }
+      - { date: 2030-03-26, by: Jordan Ellery, status: treating, note: "TM-016 to TM-018 missed 2030-03-29, the ninth slip of POAM-2028-004, and milestone 1 moves to 2030-05-15 inside condition C8's limit. RAR-2029-01 agrees with the score and says the treatment needs a new resource decision rather than another date, which the owner takes to the steering committee" }
+      - { date: 2030-04-28, by: Jordan Ellery, status: treating, note: "No gate cleared in April, since the PMO ISSE's time went to the package. Milestone 1 stays due 2030-05-15, and the package states this risk" }
+      - { date: 2030-05-13, by: Jordan Ellery, status: treating, note: "Milestone 1 cannot be met on 2030-05-15. The register shows no model for TM-012 to TM-015 despite the report of 2030-03-26, and TM-016 to TM-018 have not cleared. The ISSM asked the government AO in writing on 2030-05-13 to approve register dues of 2030-07-15 and 2030-08-15, since condition C8 bars the program from moving the milestones itself" }
+      - { date: 2030-05-31, by: Jordan Ellery, status: treating, note: "Milestone 1 passed unmet on 2030-05-15, and the AO has not answered the request of 2030-05-13. POAM-2028-004 now carries the AO's choice between a funded date and a risk acceptance, due 2030-06-14, and its modeling milestones are due 2030-07-31 (ASR-2030-01-F08)" }
   - id: RISK-2028-004
     # Corrected from sixteen at the 2029-07 POA&M consistency review, since POAM-2028-005
     # has carried eighteen findings since its 2028-09 widening.
@@ -198,7 +215,7 @@ risks:
     program_owned: true
     poam: [POAM-2028-005]
     opened: 2028-09-28
-    review_date: 2030-03-31
+    review_date: 2030-06-30
     status: treating
     updates:
       - { date: 2028-09-28, by: Owen Pritchard, status: treating, note: The model is re-run against the controls built since March by 2028-10-15 }
@@ -221,6 +238,12 @@ risks:
       - { date: 2029-10-30, by: Owen Pritchard, status: treating, note: "The log shipper for Confluence's file logs reached stage in October (Notional). Six findings, including the Confluence tabletop, remain open" }
       - { date: 2029-11-28, by: Owen Pritchard, status: treating, note: "Two more findings have fixes in stage. The Security Team plans the Confluence tabletop for PLAT-1220 for February 2030, ahead of the re-run" }
       - { date: 2029-12-18, by: Owen Pritchard, status: treating, note: "Re-scored 2 x 3 Low at the 2029-Q4 review. Seven of the eleven findings have fixes in stage, and the re-run due by 2030-03-15 marks each one" }
+      - { date: 2030-01-29, by: Owen Pritchard, status: treating, note: "No change in January. Seven of the eleven fixes wait in stage, and the re-run stays due 2030-03-15" }
+      - { date: 2030-02-26, by: Owen Pritchard, status: treating, note: "The Platform Team's engineers moved to the twelve backups of SAR-2030-004 in February, so the Confluence model's re-run has not started" }
+      - { date: 2030-03-13, by: Owen Pritchard, status: treating, note: "The re-run missed 2030-03-15, since the Platform Team's engineers are on the backups of SAR-2030-004, so milestone 3 of POAM-2028-005 moves to 2030-05-15 and its completion to 2030-05-31, inside condition C8's limit" }
+      - { date: 2030-03-17, by: Owen Pritchard, status: treating, note: "Re-scored 2 x 3 Low at the 2030-Q1 review, with the re-run moved to 2030-05-15 under the report of 2030-03-13" }
+      - { date: 2030-04-28, by: Owen Pritchard, status: treating, note: "No change in April. The engineers stayed on the backups until 2030-04-28, so the re-run has still not started" }
+      - { date: 2030-05-31, by: Owen Pritchard, status: treating, note: "The re-run missed 2030-05-15, so the completion of 2030-05-31 cannot hold. POAM-2028-005 now carries the AO's choice between a funded date and a risk acceptance, due 2030-06-14, and the fixes, due 2030-07-31 (ASR-2030-01-F08)" }
   - id: RISK-2028-005
     risk: A host that reaches the Confluence shared home's private endpoint can mount the NFS share without authenticating
     source: { route: architecture-risk, ref: TM-001 stkestrelconfhomeva }
@@ -247,7 +270,7 @@ risks:
         - Every mount uses encryption in transit through the AZNFS mount helper, at TLS 1.2 or later
         - The storage account's logs go to the security workspace and Splunk
     opened: 2028-09-28
-    review_date: 2030-03-31
+    review_date: 2030-06-30
     status: treating
     updates:
       - { date: 2028-09-28, by: Owen Pritchard, status: accepted, note: Carried under the acceptance until it expires on 2029-02-28 }
@@ -271,6 +294,12 @@ risks:
       - { date: 2029-11-28, by: Owen Pritchard, status: treating, note: "No change in November. The four compensating measures still hold, and the AO has not decided the extension" }
       - { date: 2029-12-18, by: Owen Pritchard, status: treating, note: "Re-scored 2 x 3 Low at the 2029-Q4 review. The shared home move stays due 2030-04-30 under POAM-2029-001 unless the AO extends the acceptance first" }
       - { date: 2029-12-20, by: Owen Pritchard, status: treating, note: "The AP-5.1.2 design risk review kept the design risk deferred. The PMO ISSE gave the threat model finding its due date of 2030-04-30" }
+      - { date: 2030-01-29, by: Owen Pritchard, status: treating, note: "No change in January. The AO has not decided the second extension, and the shared home move stays due 2030-04-30 under POAM-2029-001" }
+      - { date: 2030-02-26, by: Owen Pritchard, status: treating, note: "The Platform Team's engineers moved to the backups of SAR-2030-004 in February, and no host outside the documentation spoke reached the share's private endpoint" }
+      - { date: 2030-03-17, by: Owen Pritchard, status: treating, note: "Re-scored 2 x 3 Low at the 2030-Q1 review, since Azure Files NFS still offers no client authentication" }
+      - { date: 2030-03-25, by: Owen Pritchard, status: treating, note: "The AP-5.1.2 2030-Q1 design risk review kept the design risk deferred on the same four measures, after the register review of 2030-03-17 re-scored the entry unchanged" }
+      - { date: 2030-04-28, by: Owen Pritchard, status: treating, note: "No change in April. The AO has not decided the second extension, and no host outside the documentation spoke reached the share's private endpoint" }
+      - { date: 2030-05-31, by: Owen Pritchard, status: treating, note: "Milestone 2 of POAM-2029-001 passed on 2030-04-30 unmet, and nobody recorded the slip before that date. Tern Point mounted the share without a credential under TPF-2030-002. The move is now due 2030-09-30, and the ISSM reported the missed milestone to the AO on 2030-05-31" }
   - id: RISK-2028-006
     risk: Confluence's session cookie is not bound to the device that signed in, so a stolen cookie works from another host until the session ends
     source: { route: architecture-risk, ref: TM-001 entra-id }
@@ -295,7 +324,7 @@ risks:
         - A session ends after 15 minutes idle and 8 hours at most, under the AMP's session lifetimes
         - Every sign-in needs a CAC through Entra ID, so a stolen cookie cannot start a new session
     opened: 2028-09-28
-    review_date: 2030-03-31
+    review_date: 2030-06-30
     status: treating
     updates:
       - { date: 2028-09-28, by: Owen Pritchard, status: accepted, note: Token binding under ID-2.6.6 retires it in Phase 2 }
@@ -318,6 +347,12 @@ risks:
       - { date: 2029-11-28, by: Owen Pritchard, status: treating, note: "No change in November. The session limits and the CAC at every sign-in still hold, and the AO has not decided the extension" }
       - { date: 2029-12-18, by: Owen Pritchard, status: treating, note: "Re-scored 2 x 3 Low at the 2029-Q4 review. The session change stays due 2030-04-30 under POAM-2029-002 unless the AO extends the acceptance first" }
       - { date: 2029-12-20, by: Owen Pritchard, status: treating, note: "The AP-5.1.2 design risk review kept the design risk deferred. The PMO ISSE gave the threat model finding its due date of 2030-04-30" }
+      - { date: 2030-01-29, by: Owen Pritchard, status: treating, note: "No change in January. The AO has not decided the second extension, and the session change stays due 2030-04-30 under POAM-2029-002" }
+      - { date: 2030-02-26, by: Owen Pritchard, status: treating, note: "The Platform Team's engineers moved to the backups of SAR-2030-004 in February, so the session change has not started" }
+      - { date: 2030-03-17, by: Owen Pritchard, status: treating, note: "Re-scored 2 x 3 Low at the 2030-Q1 review, since Confluence's session still carries a bearer cookie" }
+      - { date: 2030-03-25, by: Owen Pritchard, status: treating, note: "The AP-5.1.2 2030-Q1 design risk review kept the design risk deferred on the same measures, after the register review of 2030-03-17 re-scored the entry unchanged" }
+      - { date: 2030-04-28, by: Owen Pritchard, status: treating, note: "No change in April. The AO has not decided the second extension" }
+      - { date: 2030-05-31, by: Owen Pritchard, status: treating, note: "Milestone 2 of POAM-2029-002 passed on 2030-04-30 unmet and unrecorded. Tern Point replayed the cookie under TPF-2030-001, and the six other applications it replayed are RISK-2030-013. The session change is now due 2030-09-30" }
   - id: RISK-2028-007
     risk: The DMZ gateway has no recorded containment disposition, so an analyst could quarantine it without knowing it cuts every user off from the applications behind it
     source: { route: architecture-risk, ref: TM-001 agw-dmz-edge }
@@ -404,7 +439,7 @@ risks:
     program_owned: true
     poam: [POAM-2028-006]
     opened: 2028-10-18
-    review_date: 2030-03-31
+    review_date: 2030-06-30
     status: treating
     updates:
       - { date: 2028-10-18, by: Ingrid Solberg, status: treating, note: Entered from the first program-level AI threat assessment. The shared injection corpus follows the prompt injection test suites in Phase 3 }
@@ -422,20 +457,28 @@ risks:
       - { date: 2029-10-30, by: Ingrid Solberg, status: treating, note: "The new agent rules raise a planted instruction that reaches a tool call, but an injection that only changes an answer still raises nothing. The likelihood stays 3" }
       - { date: 2029-11-28, by: Ingrid Solberg, status: treating, note: "No new injection technique was found against any use case in November, and shortfall S1 still has no sanitized government source for AI attacks" }
       - { date: 2029-12-18, by: Ingrid Solberg, status: treating, note: "Re-scored 3 x 4 Moderate at the 2029-Q4 review. TTP-2029-001 still would succeed against an answer, so the entry stays open while S1 and that gap remain" }
+      - { date: 2030-01-30, by: Ingrid Solberg, status: treating, note: "No change in January. The month's threat brief restates that TTP-2029-001 still would succeed against an answer, and no use case is in operational use" }
+      - { date: 2030-02-27, by: Ingrid Solberg, status: treating, note: "No change in February. SAR-2029-01 named the open injection findings, which POAM-2030-013 to POAM-2030-017 now carry under RISK-2030-003" }
+      - { date: 2030-03-17, by: Ingrid Solberg, status: treating, note: "Re-scored 3 x 4 Moderate at the 2030-Q1 review. TTP-2029-001 still would succeed against an answer, so the entry stays open while S1 and that gap remain" }
+      - { date: 2030-04-29, by: Ingrid Solberg, status: treating, note: "No change in April. No use case entered operational use, and the injection items stay due 2030-10-31" }
+      - { date: 2030-05-30, by: Ingrid Solberg, status: treating, note: "No change in May. TTP-2029-001 still would succeed against an answer, and the injection items stay open on their dates" }
   - id: RISK-2028-011
     risk: Live confirmations under four board conditions have missed three dates, so a component could reach test traffic or the authorization package with a setting never shown to work as designed
     source: { route: continuous-monitoring, ref: "GV-1.5.3 2028-11 review, CCB-2027-103, CCB-2027-116, and CCB-2027-117" }
-    controls: [CM-3, CA-7]
+    controls: [CM-3, CA-7, CM-4(2)]
     ccsd_rows: [11, 12]
     likelihood: 3
     impact: 3
     rating: Moderate
-    treatment: avoid
+    # SAR-2030-005 found the same risk across every open live confirmation, and RAR-2029-01
+    # scored it at this entry's 3 x 3, so it merged here at intake on 2030-03-10.
+    treatment: mitigate
     owner: Owen Pritchard
     owner_role: Platform Team lead
     program_owned: true
+    poam: [POAM-2030-005, POAM-2030-006]
     opened: 2028-11-30
-    review_date: 2030-03-31
+    review_date: 2030-06-30
     status: treating
     updates:
       - { date: 2028-11-30, by: Owen Pritchard, status: treating, note: "Entered at the 2028-11 decision log review, after the four conditions missed a third date. Condition C4 keeps each component from test traffic until its condition closes, so the conditions now fall due before that event rather than on a fourth date. GOV-2028-016 adds two contract engineers to the Platform Team from 2029-01-02 to clear them" }
@@ -451,6 +494,12 @@ risks:
       - { date: 2029-10-30, by: Owen Pritchard, status: treating, note: "No change in October. Condition C4 still keeps each component from test traffic until its confirmation closes" }
       - { date: 2029-11-28, by: Owen Pritchard, status: treating, note: "No change in November. The monthly decision log review still carries the two remaining confirmations" }
       - { date: 2029-12-18, by: Owen Pritchard, status: treating, note: "Re-scored 3 x 3 Moderate at the 2029-Q4 review. The entry closes once the decision log shows both remaining confirmations closed" }
+      - { date: 2030-01-31, by: Owen Pritchard, status: treating, note: "The AO re-termed condition C4 on 2030-01-08, due 2030-05-31. The C6 list of 2030-01-31 keeps all four conditions open, since the update of 2029-03-28 names neither of the two it called confirmed. The owner settles which, if any, closed at the 2030-02 decision log review" }
+      - { date: 2030-02-26, by: Owen Pritchard, status: treating, note: "Settled at the 2030-02 decision log review. No log entry, evidence record, or monthly review records either confirmation the 2029-03-28 update called made, so that update was wrong and all four conditions stay open. A confirmation counts only once the log records it" }
+      - { date: 2030-03-10, by: Owen Pritchard, status: treating, note: "SAR-2030-005 merged into this entry at intake, widening it to every open live confirmation, which RAR-2029-01 scores at the same 3 x 3. The ranked list for R-3 is due by 2030-03-31" }
+      - { date: 2030-03-31, by: Owen Pritchard, status: treating, note: "No live confirmation closed by 2030-03-31, so each open condition on a production component now rests on POAM-2030-005 or POAM-2030-006, by tier, and the treatment moves from avoid to mitigate. The four conditions of 2028-11 sit on POAM-2030-006" }
+      - { date: 2030-04-28, by: Owen Pritchard, status: treating, note: "The C4 report of 2030-04-07 sent the AO every open condition with its component and test traffic standing. No component with an open confirmation carries test traffic" }
+      - { date: 2030-05-27, by: Owen Pritchard, status: treating, note: "No live confirmation closed in May. Every open condition on a production component stays on POAM-2030-005 or POAM-2030-006, and no component with an open confirmation carries test traffic" }
   - id: RISK-2029-101
     risk: The next foundation model generation can batch tool calls, which the mission-planning agent's approval gate checks only one at a time, so an unapproved call could ride in a batch
     source: { route: emerging-technology, ref: ETA-2029-001 E2 }
@@ -464,7 +513,7 @@ risks:
     owner_role: ML Team lead
     program_owned: true
     opened: 2029-02-16
-    review_date: 2030-03-31
+    review_date: 2030-06-30
     status: treating
     updates:
       - { date: 2029-02-16, by: Ingrid Solberg, status: treating, note: "Entered from the emerging technology assessment ETA-2029-001. The agents stay on the pinned version until the tool gate holds every call in a batch to the same approval, or batched calls are turned off" }
@@ -478,6 +527,11 @@ risks:
       - { date: 2029-10-30, by: Ingrid Solberg, status: treating, note: "The provider announced the pinned version's retirement for late 2030, so the tool gate change to hold every call in a batch is planned for Phase 5" }
       - { date: 2029-11-28, by: Ingrid Solberg, status: treating, note: "No change in November. The agents stay on the pinned model version, and batched tool calls stay off" }
       - { date: 2029-12-18, by: Ingrid Solberg, status: treating, note: "Re-scored 3 x 4 Moderate at the 2029-Q4 review. The tool gate change stays planned for Phase 5, ahead of the retirement" }
+      - { date: 2030-01-30, by: Ingrid Solberg, status: treating, note: "No change in January. The tool gate change stays planned for Phase 5, ahead of the retirement" }
+      - { date: 2030-02-27, by: Ingrid Solberg, status: treating, note: "No change in February. The provider announced no retirement date for the current generation" }
+      - { date: 2030-03-17, by: Ingrid Solberg, status: treating, note: "Re-scored 3 x 4 Moderate at the 2030-Q1 review. The tool gate change stays planned for Phase 5" }
+      - { date: 2030-04-29, by: Ingrid Solberg, status: treating, note: "No change in April. The mission-planning agent stays undeployed while ACC-2029-001 waits on the AO" }
+      - { date: 2030-05-30, by: Ingrid Solberg, status: treating, note: "No change in May. The tool gate change stays planned for Phase 5, and the agent stays undeployed" }
   - id: RISK-2029-102
     risk: A Model Context Protocol server's tool descriptions reach the model as trusted text, so a changed description could steer an agent toward a tool or argument nobody approved
     source: { route: emerging-technology, ref: ETA-2029-002 E1 }
@@ -491,7 +545,7 @@ risks:
     owner_role: Chief engineer
     program_owned: true
     opened: 2029-02-16
-    review_date: 2030-03-31
+    review_date: 2030-06-30
     status: treating
     updates:
       - { date: 2029-02-16, by: Ruth Castellanos, status: treating, note: "Entered from the emerging technology assessment ETA-2029-002. No agent uses a Model Context Protocol server until each server's tool manifest is pinned by digest, reviewed at intake, and refused when it differs" }
@@ -505,6 +559,11 @@ risks:
       - { date: 2029-10-30, by: Ruth Castellanos, status: treating, note: "No change in October. No agent uses a Model Context Protocol server, and the design stays in review" }
       - { date: 2029-11-28, by: Ruth Castellanos, status: treating, note: "No change in November. No agent uses a Model Context Protocol server" }
       - { date: 2029-12-18, by: Ruth Castellanos, status: treating, note: "Re-scored 3 x 4 Moderate at the 2029-Q4 review. No agent uses a Model Context Protocol server until each manifest is pinned and checked at intake" }
+      - { date: 2030-01-30, by: Ruth Castellanos, status: treating, note: "No change in January. No agent uses a Model Context Protocol server" }
+      - { date: 2030-02-27, by: Ruth Castellanos, status: treating, note: "No change in February. No agent uses a Model Context Protocol server, and none was asked for" }
+      - { date: 2030-03-17, by: Ruth Castellanos, status: treating, note: "Re-scored 3 x 4 Moderate at the 2030-Q1 review. No agent uses a Model Context Protocol server until each manifest is pinned and checked at intake" }
+      - { date: 2030-04-29, by: Ruth Castellanos, status: treating, note: "No change in April. No agent uses a Model Context Protocol server" }
+      - { date: 2030-05-30, by: Ruth Castellanos, status: treating, note: "No change in May. No agent uses a Model Context Protocol server, and no intake has been asked for one" }
   - id: RISK-2029-103
     risk: A Model Context Protocol server holding the agent's token for every tool would let one compromised server reach systems no single tool needs
     source: { route: emerging-technology, ref: ETA-2029-002 E2 }
@@ -518,7 +577,7 @@ risks:
     owner_role: Chief engineer
     program_owned: true
     opened: 2029-02-16
-    review_date: 2030-03-31
+    review_date: 2030-06-30
     status: treating
     updates:
       - { date: 2029-02-16, by: Ruth Castellanos, status: treating, note: "Entered from the emerging technology assessment ETA-2029-002. No agent uses a Model Context Protocol server until each server holds its own workload identity scoped to its own tools" }
@@ -532,6 +591,11 @@ risks:
       - { date: 2029-10-30, by: Ruth Castellanos, status: treating, note: "No change in October. No agent uses a Model Context Protocol server yet" }
       - { date: 2029-11-28, by: Ruth Castellanos, status: treating, note: "No change in November. No agent uses a Model Context Protocol server yet" }
       - { date: 2029-12-18, by: Ruth Castellanos, status: treating, note: "Re-scored 2 x 4 Moderate at the 2029-Q4 review. No agent uses a Model Context Protocol server until each holds its own scoped workload identity" }
+      - { date: 2030-01-30, by: Ruth Castellanos, status: treating, note: "No change in January. No agent uses a Model Context Protocol server" }
+      - { date: 2030-02-27, by: Ruth Castellanos, status: treating, note: "No change in February. No agent uses a Model Context Protocol server, and none was asked for" }
+      - { date: 2030-03-17, by: Ruth Castellanos, status: treating, note: "Re-scored 2 x 4 Moderate at the 2030-Q1 review. No agent uses a Model Context Protocol server until each holds its own scoped workload identity" }
+      - { date: 2030-04-29, by: Ruth Castellanos, status: treating, note: "No change in April. No agent uses a Model Context Protocol server" }
+      - { date: 2030-05-30, by: Ruth Castellanos, status: treating, note: "No change in May. No agent uses a Model Context Protocol server, and no intake has been asked for one" }
   - id: RISK-2029-104
     risk: Command traffic over a commercial low earth orbit terminal would cross a ground segment outside DoD control
     source: { route: emerging-technology, ref: ETA-2029-003 E1 }
@@ -568,3 +632,285 @@ risks:
     updates:
       - { date: 2029-02-16, by: Ruth Castellanos, status: treating, note: Entered from the emerging technology assessment ETA-2029-003 }
       - { date: 2029-02-16, by: Ruth Castellanos, status: closed, note: "Closed when the steering committee declined the terminal for the Phase 4 refit, since no terminal on offer lets KESTREL control its firmware. The entry stays for when a terminal with operator-controlled updates is offered" }
+  # RK-1.7.1. The risks of RAR-2029-01, entered through the assessment route on
+  # 2030-03-10, after the RAR arrived on 2030-03-06. Each SAR finding is its own entry,
+  # scored as the RAR scores it. SAR-2030-005 merged into RISK-2028-011, and AGG-3 into
+  # the entry for SAR-2030-004, since each restates the same risk. AGG-1 and AGG-2 are
+  # entries of their own, since each combines findings into a risk none of them carries.
+  - id: RISK-2030-001
+    risk: Exploitable paths to Tier 0, the pipeline signing path, and the ground segment could exist that no penetration tester has tried
+    source: { route: assessment, ref: "SAR-2029-01 SAR-2030-001, scored in RAR-2029-01" }
+    controls: [CA-8, CA-8(1), CA-2(2)]
+    ccsd_rows: [6, 10, 13]
+    likelihood: 2
+    impact: 5
+    rating: Moderate
+    treatment: mitigate
+    owner: Marcus Oyelaran
+    owner_role: ISSM
+    program_owned: true
+    poam: [POAM-2030-001]
+    opened: 2030-03-10
+    review_date: 2030-06-30
+    status: treating
+    updates:
+      - { date: 2030-03-10, by: Marcus Oyelaran, status: treating, note: "Entered from RAR-2029-01 at 2 x 5, Moderate, in the flight safety and keys tier. The full test of production runs under the SCA's annual review, so its report misses the package" }
+      - { date: 2030-03-17, by: Marcus Oyelaran, status: treating, note: "Re-scored at the RAR's 2 x 5 Moderate at the 2030-Q1 review, a week after intake" }
+      - { date: 2030-04-28, by: Marcus Oyelaran, status: treating, note: "The test's fieldwork opened on 2030-04-01 under the SCA's annual review. No report has arrived, so the score stays 2 x 5 until one does" }
+      - { date: 2030-05-31, by: Marcus Oyelaran, status: treating, note: "Tern Point's summary of PT-ASR-2030-01 arrived on 2030-05-29. It found no path to Tier 0 or the signing path, and two lower findings. The score stays 2 x 5 until the government AO decides whether the test counts toward CA-8" }
+  - id: RISK-2030-002
+    risk: An AI model's behavior under evasion, poisoning, or injection is untested, so a use case could reach operational use without evidence it is safe to field
+    source: { route: assessment, ref: "SAR-2029-01 SAR-2030-002, scored in RAR-2029-01" }
+    controls: [SA-11, RA-9]
+    ccsd_rows: [2, 5, 8]
+    likelihood: 2
+    impact: 5
+    rating: Moderate
+    treatment: mitigate
+    owner: Ingrid Solberg
+    owner_role: ML Team lead
+    program_owned: true
+    poam: [POAM-2030-002]
+    opened: 2030-03-10
+    review_date: 2030-06-30
+    status: treating
+    updates:
+      - { date: 2030-03-10, by: Ingrid Solberg, status: treating, note: "Entered from RAR-2029-01 at 2 x 5, Moderate. The certification gate refuses an uncertified candidate, and every use case stays out of operational use" }
+      - { date: 2030-03-17, by: Ingrid Solberg, status: treating, note: "Re-scored at the RAR's 2 x 5 Moderate at the 2030-Q1 review, a week after intake" }
+      - { date: 2030-04-28, by: Ingrid Solberg, status: treating, note: "The model evidence annex went into the package on 2030-04-14 showing every use case uncertified. No candidate has been signed yet" }
+      - { date: 2030-05-30, by: Ingrid Solberg, status: treating, note: "No change in May. No candidate has been signed, and every use case stays out of operational use" }
+  - id: RISK-2030-003
+    risk: Open jailbreak and injection findings, among them a multi-turn route that left the approved area, could let planted text steer a plan an operator then approves
+    source: { route: assessment, ref: "SAR-2029-01 SAR-2030-003, scored in RAR-2029-01" }
+    controls: [CA-5, SA-11, SI-10]
+    ccsd_rows: [3, 5, 6]
+    likelihood: 2
+    impact: 5
+    rating: Moderate
+    treatment: mitigate
+    owner: Marcus Oyelaran
+    owner_role: ISSM
+    program_owned: true
+    poam: [POAM-2030-003, POAM-2030-013, POAM-2030-014, POAM-2030-015, POAM-2030-016, POAM-2030-017]
+    opened: 2030-03-10
+    review_date: 2030-06-30
+    status: treating
+    updates:
+      - { date: 2030-03-10, by: Marcus Oyelaran, status: treating, note: "Entered from RAR-2029-01 at 2 x 5, Moderate. POAM-2030-003 closed the tracking gap on 2030-02-27, and each of the five findings now has its own item" }
+      - { date: 2030-03-17, by: Marcus Oyelaran, status: treating, note: "Re-scored at the RAR's 2 x 5 Moderate at the 2030-Q1 review, a week after intake" }
+      - { date: 2030-04-28, by: Marcus Oyelaran, status: treating, note: "No change in April. The five findings stay open on their items, and the operator approval gate stays in front of every plan" }
+      - { date: 2030-05-29, by: Marcus Oyelaran, status: treating, note: "No change in May. The five findings stay open on their items, and the operator approval gate stays in front of every plan" }
+  - id: RISK-2030-004
+    risk: The source repository, the artifact registry, the mission data lake, and nine other systems have no restorable copy, so corruption or deletion could stop every rebuild and release
+    source: { route: assessment, ref: "SAR-2029-01 SAR-2030-004, scored in RAR-2029-01 with AGG-3" }
+    controls: [CP-9, CP-10]
+    ccsd_rows: [9, 11, 17]
+    likelihood: 1
+    impact: 4
+    rating: Low
+    treatment: mitigate
+    owner: Owen Pritchard
+    owner_role: Platform Team lead
+    program_owned: true
+    poam: [POAM-2030-004]
+    opened: 2030-03-10
+    review_date: 2030-06-30
+    status: treating
+    updates:
+      - { date: 2030-03-10, by: Owen Pritchard, status: treating, note: "Entered from RAR-2029-01 at 3 x 4, Moderate. AGG-3 restates this finding alone, so it is merged here. The backup and restore results go under infra/backup/" }
+      - { date: 2030-03-17, by: Owen Pritchard, status: treating, note: "Re-scored at the RAR's 3 x 4 Moderate at the 2030-Q1 review. The three systems the package needs are due under backup by 2030-04-15" }
+      - { date: 2030-04-28, by: Owen Pritchard, status: treating, note: "The entry is re-scored once POAM-2030-004's restore tests close against each objective" }
+      - { date: 2030-05-06, by: Owen Pritchard, status: treating, note: "POAM-2030-004 closed on 2030-04-30, with all twelve systems under backup and restore-tested against their objectives. Re-scored 1 x 4, Low, since each now has a restorable copy" }
+      - { date: 2030-05-31, by: Owen Pritchard, status: treating, note: "ASR-2030-01-F07 does not accept POAM-2030-004's closure, although the SCA finds CP-9 satisfied on the restore tests. The entry stays open until an ISSO re-verifies the closure under POAM-2030-028 by 2030-06-28" }
+  - id: RISK-2030-005
+    risk: A known station software fix with an unrecorded load could leave the spare ground control station and the simulator running a flawed baseline
+    source: { route: assessment, ref: "SAR-2029-01 SAR-2030-006, scored in RAR-2029-01" }
+    controls: [SI-2]
+    ccsd_rows: [16]
+    likelihood: 2
+    impact: 3
+    rating: Low
+    treatment: mitigate
+    owner: Kendra Voss
+    owner_role: ISSO, for Fleet Operations
+    program_owned: true
+    poam: [POAM-2030-007]
+    opened: 2030-03-10
+    review_date: 2030-06-30
+    status: treating
+    updates:
+      - { date: 2030-03-10, by: Kendra Voss, status: treating, note: "Entered from RAR-2029-01 at 2 x 3, Low. Only the spare station and the simulator are in scope" }
+      - { date: 2030-03-17, by: Kendra Voss, status: treating, note: "Re-scored at the RAR's 2 x 3 Low at the 2030-Q1 review, a week after intake" }
+      - { date: 2030-04-28, by: Kendra Voss, status: treating, note: "The entry closes once POAM-2030-007 records the load and each later baseline window" }
+      - { date: 2030-05-31, by: Kendra Voss, status: treating, note: "POAM-2030-007 reopened on 2030-05-31 under ASR-2030-01-F14, until an ISSO verifies the load on each station against the station logs by 2030-06-28" }
+  - id: RISK-2030-006
+    risk: The SCTM overstates what runs, so an authorization decision could rest on a status the operating record does not support
+    source: { route: assessment, ref: "SAR-2029-01 SAR-2030-007, scored in RAR-2029-01" }
+    controls: [PL-2]
+    ccsd_rows: [11]
+    likelihood: 2
+    impact: 2
+    rating: Low
+    treatment: mitigate
+    owner: Marcus Oyelaran
+    owner_role: ISSM
+    program_owned: true
+    poam: [POAM-2030-008]
+    opened: 2030-03-10
+    review_date: 2030-06-30
+    status: treating
+    updates:
+      - { date: 2030-03-10, by: Marcus Oyelaran, status: treating, note: "Entered from RAR-2029-01 at 2 x 2, Low, a risk the RAR places in the analytic availability and development tier" }
+      - { date: 2030-03-17, by: Marcus Oyelaran, status: treating, note: "Re-scored at the RAR's 2 x 2 Low at the 2030-Q1 review, a week after intake" }
+      - { date: 2030-04-28, by: Marcus Oyelaran, status: treating, note: "The package went in on 2030-04-15 with the SCTM as its builder wrote it, and the attestation names the rows the SAR found overstated" }
+      - { date: 2030-05-30, by: Marcus Oyelaran, status: treating, note: "POAM-2030-008 reopened on 2030-05-30 under CRI-2030-014-F04 and ASR-2030-01-F06, until the re-tagged records carry dated revisions, due 2030-06-28" }
+  - id: RISK-2030-007
+    risk: With no internal audit, practice could drift from the governing plans with no independent check finding it
+    source: { route: assessment, ref: "SAR-2029-01 SAR-2030-008, scored in RAR-2029-01" }
+    controls: [PM-14]
+    ccsd_rows: [11]
+    likelihood: 2
+    impact: 2
+    rating: Low
+    treatment: mitigate
+    owner: Marcus Oyelaran
+    owner_role: ISSM
+    program_owned: true
+    poam: [POAM-2030-009]
+    opened: 2030-03-10
+    review_date: 2030-06-30
+    status: treating
+    updates:
+      - { date: 2030-03-10, by: Marcus Oyelaran, status: treating, note: "Entered from RAR-2029-01 at 2 x 2, Low. The recurring cycle records show the plans followed on schedule" }
+      - { date: 2030-03-17, by: Marcus Oyelaran, status: treating, note: "Re-scored at the RAR's 2 x 2 Low at the 2030-Q1 review, a week after intake" }
+      - { date: 2030-04-28, by: Marcus Oyelaran, status: treating, note: "No change in April. The first audit schedule is due with the parent organization's internal review office by 2030-05-29" }
+      - { date: 2030-05-31, by: Marcus Oyelaran, status: treating, note: "The audit plan came on 2030-02-26 and the first audit, IA-2030-01, reported on 2030-04-28 with five findings, now POAM-2030-018 to POAM-2030-022. Both milestones of POAM-2030-009 are met, so the entry goes to the 2030-Q2 review for closure" }
+  - id: RISK-2030-008
+    risk: Controls left unassessed for two quarters and more could decay with no assessor seeing it
+    source: { route: assessment, ref: "SAR-2029-01 SAR-2030-009, scored in RAR-2029-01" }
+    controls: [CA-2]
+    ccsd_rows: [14]
+    likelihood: 3
+    impact: 3
+    rating: Moderate
+    treatment: mitigate
+    owner: Marcus Oyelaran
+    owner_role: ISSM
+    program_owned: true
+    poam: [POAM-2030-010]
+    opened: 2030-03-10
+    review_date: 2030-06-30
+    status: treating
+    updates:
+      - { date: 2030-03-10, by: Marcus Oyelaran, status: treating, note: "Entered from RAR-2029-01 at 3 x 3, Moderate. The SCA owns the delay, and the program's own cycle records ran throughout" }
+      - { date: 2030-03-17, by: Marcus Oyelaran, status: treating, note: "Re-scored at the RAR's 3 x 3 Moderate at the 2030-Q1 review, a week after intake" }
+      - { date: 2030-04-28, by: Marcus Oyelaran, status: treating, note: "The SCA delivered the 2030-Q1 determinations on 2030-03-27, before their due date. Annual Security Review is still to build before 2030-07-01" }
+      - { date: 2030-05-31, by: Marcus Oyelaran, status: treating, note: "The SCA's first annual security review, ASR-2030-01, reported on 2030-05-31 and assessed 55 controls, so both milestones of POAM-2030-010 are met. The entry goes to the 2030-Q2 review for closure" }
+  - id: RISK-2030-009
+    risk: A quarter with no node benchmark could let AKS nodes drift from the CIS AKS Benchmark unseen
+    source: { route: assessment, ref: "SAR-2029-01 SAR-2030-010, scored in RAR-2029-01" }
+    controls: [CM-6]
+    ccsd_rows: [11]
+    likelihood: 2
+    impact: 3
+    rating: Low
+    treatment: mitigate
+    owner: Owen Pritchard
+    owner_role: Platform Team lead
+    program_owned: true
+    poam: [POAM-2030-011]
+    opened: 2030-03-10
+    review_date: 2030-06-30
+    status: treating
+    updates:
+      - { date: 2030-03-10, by: Owen Pritchard, status: treating, note: "Entered from RAR-2029-01 at 2 x 3, Low. Admission and configuration policy kept running through the lapse" }
+      - { date: 2030-03-17, by: Owen Pritchard, status: treating, note: "Re-scored at the RAR's 2 x 3 Low at the 2030-Q1 review. CCB-2027-199 renewed HW-001 on 2030-03-05, and the weekly node benchmark ran throughout" }
+      - { date: 2030-04-28, by: Owen Pritchard, status: treating, note: "The entry closes once POAM-2030-011 shows each waiver reviewed before it expires" }
+      - { date: 2030-05-31, by: Owen Pritchard, status: treating, note: "ASR-2030-01-F07 does not accept POAM-2030-011's closure, and F13 finds the renewal unrecorded, which the program contests. The entry stays open until an ISSO re-verifies the closure under POAM-2030-028 by 2030-06-28" }
+  - id: RISK-2030-010
+    risk: An unauthorized setting change outside the AI and endpoint estates has no system-wide owner to respond to it
+    source: { route: assessment, ref: "SAR-2029-01 SAR-2030-011, scored in RAR-2029-01" }
+    controls: [CM-6(2), SA-5]
+    ccsd_rows: [11]
+    likelihood: 2
+    impact: 3
+    rating: Low
+    treatment: mitigate
+    owner: Jordan Ellery
+    owner_role: PMO ISSE
+    program_owned: true
+    poam: [POAM-2030-012]
+    opened: 2030-03-10
+    review_date: 2030-06-30
+    status: closed
+    updates:
+      - { date: 2030-03-10, by: Jordan Ellery, status: treating, note: "Entered from RAR-2029-01 at 2 x 3, Low. Drift detection runs for the endpoint and AI estates, and the change process gates the rest" }
+      - { date: 2030-03-17, by: Jordan Ellery, status: treating, note: "Re-scored at the RAR's 2 x 3 Low at the 2030-Q1 review, a week after intake" }
+      - { date: 2030-04-28, by: Jordan Ellery, status: treating, note: "The entry closes once the SADD gap register names a system-wide owner for both controls" }
+      - { date: 2030-05-06, by: Jordan Ellery, status: closed, note: "POAM-2030-012 closed on 2030-04-30. The SCTM gap register and the SSP name a system-wide owning outcome for CM-6(2) and SA-5, and the first model card version is published, so the entry is closed" }
+  - id: RISK-2030-011
+    risk: Nobody has shown that the controls built as code work on the live system, including those around the release signing path and the ground segment, which TA-01 targets
+    source: { route: assessment, ref: "RAR-2029-01 AGG-1, from SAR-2030-001, SAR-2030-005, SAR-2030-007, and SAR-2030-009" }
+    controls: [CA-8, CM-4(2), PL-2, CA-2]
+    ccsd_rows: [6, 10, 13]
+    likelihood: 3
+    impact: 5
+    rating: High
+    treatment: avoid
+    owner: Marcus Oyelaran
+    owner_role: ISSM
+    program_owned: true
+    opened: 2030-03-10
+    review_date: 2030-06-30
+    status: treating
+    # A High risk in the flight safety and keys tier is never carried. KESTREL avoids it by
+    # not entering production operation until R-1 and R-3 bring it below High. Its parts
+    # are treated through the entries for each finding, which hold the POA&M items.
+    updates:
+      - { date: 2030-03-10, by: Marcus Oyelaran, status: treating, note: "Entered from RAR-2029-01 at 3 x 5, High, which the flight safety and keys tier never carries. No component enters production operation on this record, and the package goes to the AO with this risk stated" }
+      - { date: 2030-03-17, by: Marcus Oyelaran, status: treating, note: "Re-scored at the RAR's 3 x 5 High at the 2030-Q1 review. The flight safety and keys tier never carries it, so no component enters production operation on this record" }
+      - { date: 2030-04-28, by: Marcus Oyelaran, status: treating, note: "The penetration test report has not arrived, and the live confirmations now sit on POAM-2030-005 and POAM-2030-006. The score stays 3 x 5 until both parts close" }
+      - { date: 2030-05-30, by: Marcus Oyelaran, status: treating, note: "Tern Point's summary of PT-ASR-2030-01 arrived on 2030-05-29 under RISK-2030-001, and the live confirmations remain on POAM-2030-005 and POAM-2030-006. The score stays 3 x 5 until both parts close" }
+  - id: RISK-2030-012
+    risk: AI use cases are not shown safe to field, with no robustness result, open T&E findings, an undetected answer-changing injection, and two agents waiting on AO acceptances
+    source: { route: assessment, ref: "RAR-2029-01 AGG-2, from SAR-2030-002, SAR-2030-003, RISK-2028-010, and observation O-3" }
+    controls: [SA-11, RA-9, CA-5]
+    ccsd_rows: [5, 6, 8]
+    likelihood: 2
+    impact: 5
+    rating: Moderate
+    treatment: avoid
+    owner: Ingrid Solberg
+    owner_role: ML Team lead
+    program_owned: true
+    opened: 2030-03-10
+    review_date: 2030-06-30
+    status: treating
+    # Avoided as R-4 recommends: no use case enters operational use until it holds a
+    # Certification to Field record, and neither agent deploys before the AO decides
+    # ACC-2029-001 and ACC-2029-002.
+    updates:
+      - { date: 2030-03-10, by: Ingrid Solberg, status: treating, note: "Entered from RAR-2029-01 at 2 x 5, Moderate. Every use case stays out of operational use until certified, and neither agent deploys before the AO decides its acceptance" }
+      - { date: 2030-03-17, by: Ingrid Solberg, status: treating, note: "Re-scored at the RAR's 2 x 5 Moderate at the 2030-Q1 review, a week after intake" }
+      - { date: 2030-04-28, by: Ingrid Solberg, status: treating, note: "No change in April. The gates keep every use case shut, and the AO has not decided ACC-2029-001 or ACC-2029-002" }
+      - { date: 2030-05-30, by: Ingrid Solberg, status: treating, note: "No change in May. The gates keep every use case shut, and the AO has not decided ACC-2029-001 or ACC-2029-002" }
+  # CO-2.3.2. Tern Point's finding TPF-2030-001, from the full test inside the SCA's annual
+  # review, rated 3 x 3 by the tester. It enters through the penetration-test route.
+  - id: RISK-2030-013
+    risk: A session cookie copied from a user's VDI browser replays from another host in seven applications. A foothold on one VDI session could then act as that user in the pipeline and the documentation platform for up to eight hours
+    source: { route: penetration-test, ref: "TPF-2030-001, PT-ASR-2030-01, reported in ASR-2030-01-F04" }
+    controls: [SC-23]
+    ccsd_rows: [9, 14]
+    likelihood: 3
+    impact: 3
+    rating: Moderate
+    treatment: mitigate
+    owner: Owen Pritchard
+    owner_role: Platform Team lead
+    program_owned: true
+    poam: [POAM-2030-027]
+    opened: 2030-05-31
+    review_date: 2030-10-31
+    status: treating
+    updates:
+      - { date: 2030-05-31, by: Owen Pritchard, status: treating, note: "Entered from TPF-2030-001 at the tester's 3 x 3, Moderate. The six applications other than Confluence are POAM-2030-027, due 2030-09-30. Confluence stays on POAM-2029-002 under RISK-2028-006" }

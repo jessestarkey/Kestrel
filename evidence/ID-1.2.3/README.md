@@ -10,7 +10,7 @@
 | Issue | [#14](https://github.com/jessestarkey/Kestrel/issues/14) |
 | Performed by | IT Operations, with the Security Team |
 | Approved by | Configuration Control Board, [CCB-2027-166](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
-| Controls supported | IA-8(2) (partial), IA-8(4) (full) |
+| Controls supported | IA-8 (full), IA-8(2) (partial), IA-8(4) (full) |
 
 ## What Was Done
 

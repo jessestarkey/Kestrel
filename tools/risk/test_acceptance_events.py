@@ -59,7 +59,8 @@ reg['acceptances'] = [x for x in reg['acceptances'] if x['id'] != 'ACC-2028-001'
 expect('a deleted entry fails', any('never deleted' in p for p in ae.problems(reg, EVENTS)))
 
 reg = copy.deepcopy(REG)
-reg['acceptances'].append(dict(copy.deepcopy(entry(REG, 'ACC-2029-001')), id='ACC-2099-001'))
+# A copy of an entry the AO decided, put back to a request with no decision.
+reg['acceptances'].append(dict(copy.deepcopy(entry(REG, 'ACC-2029-001')), id='ACC-2099-001', status='requested', decided=None))
 expect('a new entry with no event fails', any('no event' in p for p in ae.problems(reg, EVENTS)))
 expect('sync records its creation', [x['action'] for x in ae.pending(reg, EVENTS, '2099-01-10')] == ['created'])
 

@@ -20,7 +20,7 @@
 # the export is secondary_to another mechanism that already meets it.
 
 # The coverage baseline version this file was built against. RC-1.1.3.
-baseline_version: "2.1"
+baseline_version: "2.2"
 
 share:
   host: dc-vbr-01.kestrel.mil
@@ -104,27 +104,23 @@ exports:
     verify: { format: pgdump, min_bytes: 1048576 }
     signal: { sourcetype: "kestrel:backup:run", index: backup, job: aap-database }
 
-  - id: service-desk
-    service: Jira Service Management Data Center
-    system: Service desk platform
+  # RC-1.3.2, closing strategy gap SG-002 on 2030-03-10. The grid's recovery package,
+  # which rebuilds a failed grid node and has no schedule of its own. Jira's planned
+  # export left this file on 2030-03-27, when its two jobs in jobs.yaml went in place.
+  - id: storagegrid-recovery-package
+    service: NetApp StorageGRID
+    system: Mission data lake
     path: custom
-    how: The database under PostgreSQL point-in-time restore, which Atlassian recommends over Jira's XML backup, and a copy job for the shared home like Confluence's
-    schedule_minutes: 15
-    lands_in: immutable backup store, container jira-shared-home
-    owner: Platform Team
-    status: planned
-    # Jira's database is not yet in infra/landing-zone/databases. It joins there, and its
-    # copy job joins jobs.yaml, as Confluence's did. Moved from 2028-12-31 at the December
-    # coverage gap review, with the Platform Team's contract engineers on the Arizona work.
-    # Moved from 2029-04-30 at the March review on 2029-04-06, since the same engineers
-    # bind BCG-001 to BCG-004 first, by 2029-05-31.
-    # Moved from 2029-06-30 at the June gap review on 2029-07-06. The database joins
-    # the databases root after RG-001's dump job, so Jira's copy follows the same
-    # pattern from the start.
-    due: 2030-06-30
-    credential: { workload_identity: jira-shared-home-backup }
-    verify: { format: azcopy-summary, min_bytes: 1 }
-    signal: { sourcetype: "kestrel:backup:run", index: backup, job: jira-shared-home }
+    how: A nightly download of the recovery package through the Grid Management API, run again after each topology change, checked, then sent to the share over SFTP
+    schedule_minutes: 1440
+    lands_in: D:\Exports\storagegrid
+    job: dc-storagegrid-exports
+    owner: Owen Pritchard, Platform Team lead
+    status: in-place
+    built_in: { file: infra/ansible/roles/service_exports/tasks/storagegrid.yml, has: ['storagegrid-recovery-package', 'verify_export.py'] }
+    credential: { safe: KESTREL-BackupOps, object: export-sftp-key-storagegrid }
+    verify: { format: zip, min_bytes: 4096 }
+    signal: { sourcetype: "kestrel:backup:run", index: backup, job: storagegrid-recovery-package }
 
   # RC-1.4.1. The fleet's equipment, captured by each manufacturer's offline method in a
   # maintenance window under infra/backup/ot-captures.yaml. A capture is taken at every

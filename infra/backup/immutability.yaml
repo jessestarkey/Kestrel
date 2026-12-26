@@ -78,6 +78,46 @@ stores:
     released_by: No account. Azure refuses to shorten or delete a locked policy
     verify: { file: infra/landing-zone/backup/main.tf, text: "locked                                = true" }
 
+  # The other jobs outside Veeam, each to its own container in the same store, under the
+  # same locked policy for its system's period. SAR-2030-004.
+  jira-shared-home:
+    site: US Gov Arizona
+    offsite: true
+    mode: compliance
+    mechanism: A locked container policy for the system's objective's period, from the service containers in the store's OpenTofu
+    released_by: No account. Azure refuses to shorten or delete a locked policy
+    verify: { file: infra/landing-zone/backup/main.tf, text: 'resource "azurerm_storage_container_immutability_policy" "service"' }
+  jira-database:
+    site: US Gov Arizona
+    offsite: true
+    mode: compliance
+    mechanism: A locked container policy for the system's objective's period, from the service containers in the store's OpenTofu
+    released_by: No account. Azure refuses to shorten or delete a locked policy
+    verify: { file: infra/landing-zone/backup/main.tf, text: 'resource "azurerm_storage_container_immutability_policy" "service"' }
+  gitlab:
+    site: US Gov Arizona
+    offsite: true
+    mode: compliance
+    mechanism: A locked container policy for the system's objective's period, from the service containers in the store's OpenTofu
+    released_by: No account. Azure refuses to shorten or delete a locked policy
+    verify: { file: infra/landing-zone/backup/main.tf, text: 'resource "azurerm_storage_container_immutability_policy" "service"' }
+  artifactory:
+    site: US Gov Arizona
+    offsite: true
+    mode: compliance
+    mechanism: A locked container policy for the system's objective's period, from the service containers in the store's OpenTofu
+    released_by: No account. Azure refuses to shorten or delete a locked policy
+    verify: { file: infra/landing-zone/backup/main.tf, text: 'resource "azurerm_storage_container_immutability_policy" "service"' }
+  # Azure SQL Database's long-term retention copies of the portal database, held by the
+  # provider under a locked time-based immutability policy.
+  portal-database-ltr:
+    site: US Gov Virginia, with geo-redundant backup storage
+    offsite: true
+    mode: compliance
+    mechanism: Azure SQL Database's time-based immutability on each long-term retention copy, in locked mode
+    released_by: No account. A locked policy cannot be shortened or removed before it ends
+    verify: { file: infra/backup/services/mt1-portal-database.yaml, text: "timeBasedImmutabilityMode Locked" }
+
 # How the lock is proven. Each quarter, and after any change to a repository, the Platform
 # Team's backup operators try a privileged deletion against a test scope in each
 # compliance-mode copy. RC-2.3.1.

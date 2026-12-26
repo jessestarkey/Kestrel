@@ -1,0 +1,11 @@
+``` HUNT-008, for HYP-009. DE-1.4.2, under CMP Section 11.
+    Lists every connection into a data center segment on a remote service or file sharing
+    port from a segment other than the management path, with any threat log on the same
+    pair. The analyst traces each pair to a documented flow or a change record. Run over 30 days. ```
+index=corelight sourcetype=corelight_conn id.resp_p IN (135, 139, 445, 3389, 5985, 5986, 22) earliest=-30d
+| rename id.orig_h AS src_ip, id.resp_h AS dest_ip, id.resp_p AS dest_port
+| lookup kestrel_network_segments cidr AS src_ip OUTPUT segment AS src_segment
+| lookup kestrel_network_segments cidr AS dest_ip OUTPUT segment AS dest_segment
+| where like(dest_segment, "dc-%") AND src_segment!="dc-oob-management" AND src_segment!="dc-tier0"
+| join type=left src_ip dest_ip [search index=pan type=THREAT earliest=-30d | rename src AS src_ip, dst AS dest_ip | stats values(threatid) AS threats BY src_ip dest_ip]
+| stats count values(dest_port) AS ports values(threats) AS threats BY src_segment src_ip dest_segment dest_ip

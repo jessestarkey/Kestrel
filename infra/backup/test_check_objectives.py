@@ -20,7 +20,8 @@ def base(reg):
         {'id': 'M-1', 'system': 'Identity provider and directory', 'objective': '4h', 'source': 'restore test', 'date': ago(3), 'elapsed': 200, 'data_lost': 10},
         {'id': 'M-2', 'system': 'Mission data lake', 'objective': '24h', 'source': 'failover exercise', 'date': ago(2), 'elapsed': 1600, 'data_lost': 600},
     ]
-    reg['gaps'] = [{'id': 'G-1', 'measurement': 'M-2', 'disposition': 'engineering change', 'change': 'CR-0001', 'due': ago(-90), 'approved_by': PM, 'approved': ago(1)}]
+    # The register's own gaps stay, so the case's gap is always the last one.
+    reg['gaps'] = (reg.get('gaps') or []) + [{'id': 'G-1', 'measurement': 'M-2', 'disposition': 'engineering change', 'change': 'CR-0001', 'due': ago(-90), 'approved_by': PM, 'approved': ago(1)}]
     since = sum(1 for m in reg['measurements'] if str(m['date']) > str(reg['reviews'][-1]['date']))
     reg['reviews'].append({'date': ago(0), 'by': PM, 'measurements_reviewed': since, 'gaps_open': 0, 'finding': 'One miss, closed by an engineering change'})
 
@@ -33,13 +34,13 @@ def miss_unrecorded(r):
 
 def revised_not_carried(r):
     base(r)
-    r['gaps'][0].update(disposition='revised objective', acceptance='ACC-2028-001')
+    r['gaps'][-1].update(disposition='revised objective', acceptance='ACC-2028-001')
 
 
 def set_gap(**kw):
     def f(r):
         base(r)
-        r['gaps'][0].update(kw)
+        r['gaps'][-1].update(kw)
     return f
 
 
@@ -66,7 +67,7 @@ CASES = [
     ('a revised objective with no acceptance fails', 'names its risk acceptance', set_gap(disposition='revised objective', acceptance='ACC-9999-001')),
     ('a stale review fails', 'is not within', lambda r: r['reviews'][-1].update(date=ago(400))),
     ('a review that miscounts its results fails', 'fall in its period', lambda r: (base(r), r['reviews'][-1].update(measurements_reviewed=1))),
-    ('an open gap the review does not count fails', 'open gaps', lambda r: (base(r), r['gaps'][0].pop('approved'))),
+    ('an open gap the review does not count fails', 'open gaps', lambda r: (base(r), r['gaps'][-1].pop('approved'))),
 ]
 
 failed = 0

@@ -48,7 +48,7 @@ CASES = {
         'a gate with no margin': ('reg', '  margin_hours: 24\n', '  margin_hours: 0\n'),
         'a source kind with no scan': ('reg', 'scan: "Signature verification,', 'scan: "",  note: "Signature verification,'),
         'a shallow system without its answer': ('reg', '    - { system: Vulnerability scanners, answer: "Rebuilt from the golden image, since a scanner holds no data the next scan does not recreate" }\n', ''),
-        'a deep system listed as shallow': ('reg', '    - { system: Dev/test spokes,', '    - { system: Evidence store, answer: x }\n    - { system: Dev/test spokes,'),
+        'a deep system listed as shallow': ('reg', '    - { system: Training and experimentation,', '    - { system: Evidence store, answer: x }\n    - { system: Training and experimentation,'),
         'a shorter dwell time': ('reg', '  plausible_days: 90\n', '  plausible_days: 30\n'),
         'a shorter watch': ('reg', '  days: 30\n', '  days: 14\n'),
         'a watch detection that does not exist': ('reg', '    - Recovery watch ended without a stand-down decision\n', '    - Recovery watch lapsed\n'),

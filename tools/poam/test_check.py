@@ -1,10 +1,10 @@
 """Prove check.py accepts a sound POA&M and rejects one that breaks its procedure.
 
-The register is empty today, so the test writes a sample one: an open item and a closed
-one. The sample must pass, and each case breaks it one way and expects the check to fail.
+The test writes a sample register, an open item and a closed one, with a sample AI
+Cyber T&E register and SAR for them to cite. The sample must pass, and each case breaks it one way and expects the check to fail.
 Run from the repository root: python tools/poam/test_check.py
 """
-import copy, datetime, json, os, subprocess, sys, tempfile
+import atexit, copy, datetime, json, os, shutil, subprocess, sys, tempfile
 
 import yaml
 
@@ -18,13 +18,13 @@ def d(days):
 
 
 OPEN = {
-    'id': 'POAM-2027-001', 'weakness': 'A sample weakness that a scan found', 'source': {'kind': 'Continuous monitoring', 'ref': 'ACAS plugin 12345'},
+    'id': 'POAM-2027-001', 'weakness': 'A sample weakness that a T&E run found', 'source': {'kind': 'AI Cyber T&E', 'ref': 'JBF-2027-001'},
     'method': 'scan', 'controls': ['SI-2'], 'severity': 'High', 'owner': 'Platform Team', 'resources': 'Two days of Platform Team time',
     'opened': d(-31), 'milestones': [{'due': d(-17), 'action': 'Test the fix', 'done': d(-18)}, {'due': d(13), 'action': 'Deploy the fix'}],
     'scheduled_completion': d(18), 'status': 'Ongoing', 'rebaselines': [],
 }
 CLOSED = {
-    'id': 'POAM-2027-002', 'weakness': 'A sample weakness that a test found', 'source': {'kind': 'SAR', 'ref': 'SAR finding 7'},
+    'id': 'POAM-2027-002', 'weakness': 'A sample weakness that a test found', 'source': {'kind': 'SAR', 'ref': 'SAR-2027-007'},
     'method': 'test', 'controls': ['AC-2'], 'severity': 'Medium', 'owner': 'IT Operations', 'resources': 'One week of IT Operations time',
     'opened': d(-62), 'milestones': [{'due': d(-43), 'action': 'Fix it', 'done': d(-45)}],
     'scheduled_completion': d(-32), 'status': 'Completed',
@@ -56,13 +56,30 @@ CASES = {
     'a closure dated before the ISSO was appointed': lambda o, c: (c.update(opened='2027-10-01'), c['closure'].update(date='2027-12-02')),
     'a closure by a different method': lambda o, c: c['closure'].update(method='review'),
     'a closure with no evidence filed': lambda o, c: c['closure'].update(evidence='evidence/NONE/README.md'),
+    'a milestone a comma split into keys': lambda o, c: o['milestones'][1].update({'and deploy it': None}),
+    'a source a comma split into keys': lambda o, c: c['source'].update({'the interconnection review': None}),
+    'a past-due T&E finding with no item': lambda o, c: o['source'].update(kind='Continuous monitoring'),
+    'a SAR finding with no item': lambda o, c: c['source'].update(ref='SAR-2027-008'),
 }
+
+# A T&E register with one finding past its due date and one validated in time, which
+# needs no item, and a SAR with one finding. The sound sample cites both past-due ones.
+TE_SAMPLE = {'findings': [{'id': 'JBF-2027-001', 'run': 'JBR-2027-001', 'due': d(-40), 'state': 'open'},
+                          {'id': 'JBF-2027-002', 'run': 'JBR-2027-001', 'due': d(-40), 'state': 'fixed',
+                           'validation': {'date': d(-41)}}]}
+SAR_SAMPLE = {'record': 'A sample SAR', 'findings': [{'id': 'SAR-2027-007', 'controls': ['AC-2']}]}
+SAMPLES = tempfile.mkdtemp()
+atexit.register(shutil.rmtree, SAMPLES, ignore_errors=True)
+for name, body in (('te.yaml', TE_SAMPLE), ('sar.yaml', SAR_SAMPLE)):
+    with open(os.path.join(SAMPLES, name), 'w', encoding='utf-8') as f:
+        yaml.safe_dump(body, f, sort_keys=False)
+ENV = dict(os.environ, POAM_TE_REGISTERS=os.path.join(SAMPLES, 'te.yaml'), POAM_SARS=os.path.join(SAMPLES, 'sar.yaml'))
 
 
 def run(items):
-    with tempfile.NamedTemporaryFile('w', delete=False, encoding='utf-8', dir=HERE, suffix='.tmp') as f:
+    with tempfile.NamedTemporaryFile('w', delete=False, encoding='utf-8', dir=SAMPLES, suffix='.yaml') as f:
         yaml.safe_dump({'items': items}, f, sort_keys=False)
-    r = subprocess.run([sys.executable, os.path.join(HERE, 'check.py'), f.name], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, os.path.join(HERE, 'check.py'), f.name], capture_output=True, text=True, env=ENV)
     os.unlink(f.name)
     return r
 

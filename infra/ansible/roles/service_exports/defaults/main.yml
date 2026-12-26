@@ -19,3 +19,9 @@ service_exports_aap_time: "*-*-* 02:00:00"
 # supplies it from the KESTREL-BackupOps safe at run time, so it is never in the
 # repository, and a rotation in CyberArk is applied by the next run.
 service_exports_sftp_key: ""
+
+# The StorageGRID recovery package export, SG-002. The primary admin node the Grid
+# Management API is reached on, where the package is written before it is sent, and when.
+service_exports_storagegrid_admin_node: dc-sg-admin-01.kestrel.mil
+service_exports_storagegrid_dir: /var/lib/kestrel-exports/storagegrid
+service_exports_storagegrid_time: "*-*-* 02:30:00"

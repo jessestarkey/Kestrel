@@ -365,6 +365,32 @@ watch:
         The supply chain lead reported contract C17's award to Acalvio, which carries the base and software clause sets, so no new clause reaches KESTREL.
         None of these is a trigger, so the mapping was not re-run.
       rerun: false
+    - date: 2030-01-10
+      checked:
+        - DoD CIO and DoD component issuances
+        - CNSS issuances
+        - OMB memoranda
+        - DISA's Cloud Computing SRG releases
+        - The performer's contract file and every modification to it
+        - The subcontract terms Contract Security Requirements maintains
+      found: >-
+        No instrument KESTREL is bound by was revised in the quarter, and no new instrument reaches the program.
+        The supply chain lead reported contract C18's award to AttackIQ on 2029-12-03, which carries the base and software clause sets, so no new clause reaches KESTREL.
+        None of these is a trigger, so the mapping was not re-run.
+      rerun: false
+    - date: 2030-04-10
+      checked:
+        - DoD CIO and DoD component issuances
+        - CNSS issuances
+        - OMB memoranda
+        - DISA's Cloud Computing SRG releases
+        - The performer's contract file and every modification to it
+        - The subcontract terms Contract Security Requirements maintains
+      found: >-
+        No instrument KESTREL is bound by was revised in the quarter, and no new instrument reaches the program.
+        The supply chain lead reported no award and no contract modification since the last sitting, so no clause changed.
+        None of these is a trigger, so the mapping was not re-run.
+      rerun: false
 
 # The inventory and mapping as last run. The annual run of 2029-12-14 found no instrument
 # added or removed and no holding changed, so the 13 instruments stand.

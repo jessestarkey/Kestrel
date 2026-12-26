@@ -1,0 +1,181 @@
+{
+  "bomFormat": "CycloneDX",
+  "components": [
+    {
+      "bom-ref": "base:75fc3b30325761608f0d5ede1100aaf1689e257af56865259b00b35e27156df2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "75fc3b30325761608f0d5ede1100aaf1689e257af56865259b00b35e27156df2"
+        }
+      ],
+      "name": "torchvision-fasterrcnn-resnet50-fpn-v2",
+      "properties": [
+        {
+          "name": "kestrel:registry-path",
+          "value": "ml-models/torchvision"
+        }
+      ],
+      "type": "machine-learning-model"
+    },
+    {
+      "bom-ref": "image:artifactory.kestrel.mil/ml/detection-train@sha256:7575d0768e1b70c5242efce14067962520d90c28d23a62a4e159e848073b86ce",
+      "name": "artifactory.kestrel.mil/ml/detection-train",
+      "type": "container",
+      "version": "sha256:7575d0768e1b70c5242efce14067962520d90c28d23a62a4e159e848073b86ce"
+    },
+    {
+      "bom-ref": "snapshot:lakefs://ml-training/kestrel-collection@4f0c2a9",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6fd7cc5f1b5c5f91f098142641b7449a11f05f57fe70a22292824c8e5f04caf0"
+        }
+      ],
+      "name": "lakefs://ml-training/kestrel-collection@4f0c2a9",
+      "properties": [
+        {
+          "name": "kestrel:zone",
+          "value": "ML training zone"
+        },
+        {
+          "name": "kestrel:payload-vendor-terms",
+          "value": "KESTREL collection, no vendor terms"
+        }
+      ],
+      "type": "data"
+    },
+    {
+      "bom-ref": "snapshot:lakefs://ml-training/payload-vendor-reference@91be3d0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ba1a63850e75df7841db52032e24c0f8168e7640d9c0783a321f5d93f166e78b"
+        }
+      ],
+      "name": "lakefs://ml-training/payload-vendor-reference@91be3d0",
+      "properties": [
+        {
+          "name": "kestrel:zone",
+          "value": "ML training zone"
+        },
+        {
+          "name": "kestrel:payload-vendor-terms",
+          "value": "Payload vendor reference signatures, for KESTREL training and evaluation only"
+        }
+      ],
+      "type": "data"
+    },
+    {
+      "bom-ref": "pkg:pypi/torch@2.5.1",
+      "name": "torch",
+      "purl": "pkg:pypi/torch@2.5.1",
+      "type": "library",
+      "version": "2.5.1"
+    },
+    {
+      "bom-ref": "pkg:pypi/torchvision@0.20.1",
+      "name": "torchvision",
+      "purl": "pkg:pypi/torchvision@0.20.1",
+      "type": "library",
+      "version": "0.20.1"
+    },
+    {
+      "bom-ref": "pkg:pypi/adversarial-robustness-toolbox@1.19.1",
+      "name": "adversarial-robustness-toolbox",
+      "purl": "pkg:pypi/adversarial-robustness-toolbox@1.19.1",
+      "type": "library",
+      "version": "1.19.1"
+    },
+    {
+      "bom-ref": "pkg:pypi/numpy@2.1.3",
+      "name": "numpy",
+      "purl": "pkg:pypi/numpy@2.1.3",
+      "type": "library",
+      "version": "2.1.3"
+    }
+  ],
+  "dependencies": [
+    {
+      "dependsOn": [
+        "base:75fc3b30325761608f0d5ede1100aaf1689e257af56865259b00b35e27156df2",
+        "image:artifactory.kestrel.mil/ml/detection-train@sha256:7575d0768e1b70c5242efce14067962520d90c28d23a62a4e159e848073b86ce",
+        "snapshot:lakefs://ml-training/kestrel-collection@4f0c2a9",
+        "snapshot:lakefs://ml-training/payload-vendor-reference@91be3d0",
+        "pkg:pypi/torch@2.5.1",
+        "pkg:pypi/torchvision@0.20.1",
+        "pkg:pypi/adversarial-robustness-toolbox@1.19.1",
+        "pkg:pypi/numpy@2.1.3"
+      ],
+      "ref": "model:cloud-detection@sha256:dc1eedd91f7fc8b785972f02e4445576b5f9c6dd210460f55375011181ae7729"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "bom-ref": "model:cloud-detection@sha256:dc1eedd91f7fc8b785972f02e4445576b5f9c6dd210460f55375011181ae7729",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dc1eedd91f7fc8b785972f02e4445576b5f9c6dd210460f55375011181ae7729"
+        }
+      ],
+      "modelCard": {
+        "modelParameters": {
+          "approach": {
+            "type": "supervised"
+          },
+          "datasets": [
+            {
+              "ref": "snapshot:lakefs://ml-training/kestrel-collection@4f0c2a9"
+            },
+            {
+              "ref": "snapshot:lakefs://ml-training/payload-vendor-reference@91be3d0"
+            }
+          ],
+          "task": "object detection"
+        }
+      },
+      "name": "cloud-detection",
+      "properties": [
+        {
+          "name": "kestrel:hyperparameter:batch_size",
+          "value": "16"
+        },
+        {
+          "name": "kestrel:hyperparameter:epochs",
+          "value": "24"
+        },
+        {
+          "name": "kestrel:hyperparameter:lr",
+          "value": "0.002"
+        },
+        {
+          "name": "kestrel:run-id",
+          "value": "cloud-detection-train-0012"
+        },
+        {
+          "name": "kestrel:definition-sha384",
+          "value": "c2b889e720177f2eb1e5ff10a51ec647b195ac3c78b30f5a753aaca79d6a9f1d27f17888b231c6611b760b21b63cbbd9"
+        },
+        {
+          "name": "kestrel:environment-sha256",
+          "value": "45b638248f5a46ba2e1a69633b187b7d57a4edaebbce372ff6d59b9641be4ec9"
+        }
+      ],
+      "type": "machine-learning-model",
+      "version": "1.0.0-rc12"
+    },
+    "timestamp": "2030-02-04T17:42:00Z",
+    "tools": {
+      "components": [
+        {
+          "name": "kestrel ai_bom.py",
+          "type": "application"
+        }
+      ]
+    }
+  },
+  "serialNumber": "urn:uuid:08e7aa61-fbeb-53d8-91c8-5cfd90424a6b",
+  "specVersion": "1.6",
+  "version": 1
+}

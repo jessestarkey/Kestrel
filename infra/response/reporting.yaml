@@ -54,6 +54,8 @@ obligations:
     approves: The ISSM
     template: The monthly continuous monitoring report
     channel: The monthly report
+  # A report a partner released counts as partner data, so a notice that the report
+  # carried planted instructions goes through this row (RS-4.1.3, the 2030 IRP review).
   - obligation: Partner nations
     authority: "Each partner nation's memorandum of agreement"
     trigger: partner-data

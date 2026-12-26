@@ -66,6 +66,7 @@ services:
     admits:
       - { from: dc-backup, flows: [F20] }
       - { from: plat-prod-runners, flows: [F49] }
+      - { from: plat-prod-shared-services, flows: [F49] }
 
   # Network Watcher writes flow logs only through the trusted service exception, so this
   # account keeps public access on with every network denied (CCB-2027-022). It is the one

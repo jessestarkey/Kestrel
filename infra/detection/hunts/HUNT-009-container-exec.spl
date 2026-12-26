@@ -1,0 +1,8 @@
+``` HUNT-009, for HYP-012. DE-1.4.2, under CMP Section 11.
+    Lists every exec, attach, and port-forward call to a pod in the production clusters,
+    with the caller and whether a merged change or an approved just-in-time activation
+    covers it. The analyst traces each row to its change or activation. Run over 90 days. ```
+index=k8s category=kube-audit objectRef.subresource IN ("exec", "attach", "portforward") responseStatus.code<400
+| rename user.username AS caller, objectRef.namespace AS namespace, objectRef.name AS pod
+| append [search index=azure Type=AuditLogs OperationName="Add member to role completed (PIM activation)" | rename InitiatedBy.user.userPrincipalName AS caller | eval activation=1]
+| stats count values(pod) AS pods values(namespace) AS namespaces max(activation) AS activated BY caller

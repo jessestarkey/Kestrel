@@ -1,0 +1,335 @@
+# Risk Assessment Report. Notional: KESTREL is fictional.
+record: Risk Assessment Report RAR-2029-01
+notional: true
+from_sar: SAR-2029-01
+lead_assessor: Colette Marchetti
+delivered: '2030-03-06'
+expected: '2030-03-08'
+method: Risk Management Program Charter v0.18, Section 1 scales and Section 2 tiers
+inputs:
+  iatt_decision: IATT-2028-EXT, 2030-01-08
+  register_review: '2029-12-18'
+  threat_brief: 2029-Q4, 2029-12-20
+  poam_open:
+  - POAM-2028-004
+  - POAM-2028-005
+  - POAM-2029-001
+  - POAM-2029-002
+aggregate_residual_risk: High
+aggregate_expected_after_R1_to_R3: Moderate
+aggregate_note: Set by AGG-1, rated High in the flight safety and keys tier, where High is never carried
+finding_risks:
+- id: SAR-2030-001
+  controls:
+  - CA-8
+  - CA-8(1)
+  - CA-2(2)
+  likelihood: 2
+  impact: 5
+  score: 10
+  rating: Moderate
+  tier: Flight safety and keys
+  band: treat or accept
+  threat: An adversary with a foothold, or an insider
+  vulnerability: Exploitable paths to Tier 0, the pipeline signing path, and the ground segment that no tester has tried
+  mission: Release signing and the command link
+- id: SAR-2030-002
+  controls:
+  - SA-11
+  - RA-9
+  likelihood: 2
+  impact: 5
+  score: 10
+  rating: Moderate
+  tier: Flight safety and keys
+  band: treat or accept
+  threat: An adversary shaping imagery, signals, or reports
+  vulnerability: Untested model behavior under evasion, poisoning, and injection
+  mission: Onboard detection, imagery release to partners, and flight planning
+- id: SAR-2030-003
+  controls:
+  - CA-5
+  likelihood: 2
+  impact: 5
+  score: 10
+  rating: Moderate
+  tier: Flight safety and keys
+  band: treat or accept
+  threat: An adversary who plants text in a report or a tool response
+  vulnerability: Open jailbreak and injection findings, among them a multi-turn route that left the approved area
+  mission: Flight planning and analytic reporting
+- id: SAR-2030-004
+  controls:
+  - CP-9
+  - CP-10
+  likelihood: 3
+  impact: 4
+  score: 12
+  rating: Moderate
+  tier: Mission data
+  band: treat or accept
+  threat: Ransomware, corruption, or operator error
+  vulnerability: No restorable copy of the source repository, the registry, the data lake, or eight other systems
+  mission: Every rebuild, every release, and mission data retention
+- id: SAR-2030-005
+  controls:
+  - CM-4(2)
+  likelihood: 3
+  impact: 3
+  score: 9
+  rating: Moderate
+  tier: Mission data
+  band: treat or accept
+  threat: Configuration error rather than an adversary
+  vulnerability: Settings never shown to work as designed on the live system
+  mission: Any mission process on an unconfirmed component
+- id: SAR-2030-006
+  controls:
+  - SI-2
+  likelihood: 2
+  impact: 3
+  score: 6
+  rating: Low
+  tier: Mission data
+  band: carried
+  threat: A known station software flaw
+  vulnerability: A fix whose load is unrecorded
+  mission: Ground control on the spare station and the simulator
+- id: SAR-2030-007
+  controls:
+  - PL-2
+  likelihood: 2
+  impact: 2
+  score: 4
+  rating: Low
+  tier: Analytic availability and development
+  band: carried
+  threat: Not a threat source, but a decision made on an inaccurate record
+  vulnerability: Status that overstates what runs
+  mission: The authorization decision itself
+- id: SAR-2030-008
+  controls:
+  - PM-14
+  likelihood: 2
+  impact: 2
+  score: 4
+  rating: Low
+  tier: Analytic availability and development
+  band: carried
+  threat: Not a threat source, but practice drifting from the plans
+  vulnerability: No independent check that the plans are followed
+  mission: Governance of every process
+- id: SAR-2030-009
+  controls:
+  - CA-2
+  likelihood: 3
+  impact: 3
+  score: 9
+  rating: Moderate
+  tier: Mission data
+  band: treat or accept
+  threat: Undetected control decay
+  vulnerability: Controls left unassessed for two quarters and more
+  mission: Any mission process whose controls decayed unseen
+- id: SAR-2030-010
+  controls:
+  - CM-6
+  likelihood: 2
+  impact: 3
+  score: 6
+  rating: Low
+  tier: Mission data
+  band: carried
+  threat: Node drift from the CIS AKS Benchmark
+  vulnerability: A quarter with no node benchmark
+  mission: The AKS clusters that run mission workloads
+- id: SAR-2030-011
+  controls:
+  - CM-6(2)
+  - SA-5
+  likelihood: 2
+  impact: 3
+  score: 6
+  rating: Low
+  tier: Mission data
+  band: carried
+  threat: An unauthorized change to a setting
+  vulnerability: No system-wide response owner
+  mission: Any component outside the AI and endpoint outcomes
+combined_risks:
+- id: AGG-1
+  name: Control effectiveness in production is unproven
+  from:
+  - SAR-2030-001
+  - SAR-2030-005
+  - SAR-2030-007
+  - SAR-2030-009
+  likelihood: 3
+  impact: 5
+  score: 15
+  rating: High
+  tier: Flight safety and keys
+  band: never carried
+- id: AGG-2
+  name: AI use cases are not shown safe to field
+  from:
+  - SAR-2030-002
+  - SAR-2030-003
+  - RISK-2028-010
+  - O-3
+  likelihood: 2
+  impact: 5
+  score: 10
+  rating: Moderate
+  tier: Flight safety and keys
+  band: treat or accept
+- id: AGG-3
+  name: The pipeline cannot be recovered if lost
+  from:
+  - SAR-2030-004
+  likelihood: 3
+  impact: 4
+  score: 12
+  rating: Moderate
+  tier: Mission data
+  band: treat or accept
+register_entries:
+- id: RISK-2028-003
+  poam:
+  - POAM-2028-004
+  likelihood: 3
+  impact: 3
+  score: 9
+  rating: Moderate
+  tier: Mission data
+  treatment: mitigate
+  owner: Jordan Ellery
+  view: Agree. Eight slips raise no score, but they show the treatment is not working.
+- id: RISK-2028-004
+  poam:
+  - POAM-2028-005
+  likelihood: 2
+  impact: 3
+  score: 6
+  rating: Low
+  tier: Mission data
+  treatment: mitigate
+  owner: Owen Pritchard
+  view: Agree, as long as the 2030-03-15 re-run marks each finding.
+- id: RISK-2028-005
+  poam:
+  - POAM-2029-001
+  likelihood: 2
+  impact: 3
+  score: 6
+  rating: Low
+  tier: Mission data
+  treatment: mitigate
+  owner: Owen Pritchard
+  view: Agree. Reaching the endpoint needs a foothold in the spoke.
+- id: RISK-2028-006
+  poam:
+  - POAM-2029-002
+  likelihood: 2
+  impact: 3
+  score: 6
+  rating: Low
+  tier: Mission data
+  treatment: mitigate
+  owner: Owen Pritchard
+  view: Agree. A stolen cookie needs an endpoint compromise first.
+- id: RISK-2028-010
+  poam:
+  - POAM-2028-006
+  likelihood: 3
+  impact: 4
+  score: 12
+  rating: Moderate
+  tier: Flight safety and keys
+  treatment: mitigate
+  owner: Ingrid Solberg
+  view: Agree. TTP-2029-001 still would succeed against an answer.
+- id: RISK-2028-011
+  poam: null
+  likelihood: 3
+  impact: 3
+  score: 9
+  rating: Moderate
+  tier: Mission data
+  treatment: avoid
+  owner: Owen Pritchard
+  view: Agree, and SAR-2030-005 adds the scale of the gap.
+- id: RISK-2029-101
+  poam: null
+  likelihood: 3
+  impact: 4
+  score: 12
+  rating: Moderate
+  tier: Flight safety and keys
+  treatment: avoid
+  owner: Ingrid Solberg
+  view: Agree. The tool gate change is planned for Phase 5.
+- id: RISK-2029-102
+  poam: null
+  likelihood: 3
+  impact: 4
+  score: 12
+  rating: Moderate
+  tier: Flight safety and keys
+  treatment: avoid
+  owner: Ruth Castellanos
+  view: Agree. No agent uses a Model Context Protocol server today.
+- id: RISK-2029-103
+  poam: null
+  likelihood: 2
+  impact: 4
+  score: 8
+  rating: Moderate
+  tier: Mission data
+  treatment: avoid
+  owner: Ruth Castellanos
+  view: Agree, for the same reason.
+recommendation:
+  decision: Do not grant an ATO until R-1, R-2, R-3, and R-5 are met. Then grant an ATO with R-4 and R-6, with every AI use case excluded from operational use until certified.
+  iatt:
+    decided: '2030-01-08'
+    ends: '2030-05-31'
+    package_due: '2030-04-15'
+    if_R1_cannot_reach_package: further extension request by 2030-04-16 under C9
+  conditions:
+  - id: R-1
+    condition: A full penetration test of production, by the independent provider, reports in time for the package, and every Critical or High finding is closed or accepted by the government AO before the ATO decision.
+    owner: Marcus Oyelaran, ISSM
+    due: Report by 2030-04-15
+    when: In the package
+  - id: R-2
+    condition: The source repository, the artifact registry, and the mission data lake have backups in place, each restore-tested against its objective, with POAM-2028-002 reconciled. The other nine systems stay on SAR-2030-004
+      to 2030-04-30.
+    owner: Owen Pritchard, Platform Team lead
+    due: '2030-04-15'
+    when: In the package
+  - id: R-3
+    condition: The live confirmations are closed for every component that will carry production traffic, and each one still open has a POA&M item and goes to the AO under IATT condition C4 by 2030-04-07.
+    owner: Ruth Castellanos, chief engineer
+    due: '2030-03-31'
+    when: Before the package
+  - id: R-4
+    condition: No AI use case enters operational use until it holds a Certification to Field record, and neither agent is deployed until the AO decides ACC-2029-001 and ACC-2029-002. The planning agent waits for its route
+      check as well.
+    owner: Ingrid Solberg, ML lead
+    due: Standing
+    when: A term of the ATO
+  - id: R-5
+    condition: Every SAR finding has a POA&M item or a risk acceptance, including the five AI T&E findings, so the OSCAL POA&M in the package holds them.
+    owner: Marcus Oyelaran, ISSM
+    due: '2030-03-31'
+    when: Before the package
+  - id: R-6
+    condition: The monthly continuous monitoring summary, filed as IATT condition C5 now requires, carries into the ATO and shows each finding and each POA&M milestone against its date until it closes.
+    owner: Marcus Oyelaran, ISSM
+    due: Monthly
+    when: A term of the ATO
+reissue_on:
+- A reauthorization trigger
+- A material change in the threat brief
+- R-1 to R-3 met

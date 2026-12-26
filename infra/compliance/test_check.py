@@ -14,7 +14,11 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 CLOCK = dt.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
 SCH = yaml.safe_load(open(os.path.join(HERE, 'schedule.yaml'), encoding='utf-8'))
 POAM = next(i['id'] for i in yaml.safe_load(open(os.path.join(ROOT, 'tools', 'poam', 'poam.yaml'), encoding='utf-8'))['items'] if i['status'] != 'Completed')
-ACC = next(a['id'] for a in yaml.safe_load(open(os.path.join(ROOT, 'tools', 'risk', 'acceptances.yaml'), encoding='utf-8'))['acceptances'] if a['status'] == 'granted')
+# The sample's accepted finding needs a granted acceptance. The register may hold none on
+# a given day, so the check reads a copy in which the first entry is granted.
+ACCS = yaml.safe_load(open(os.path.join(ROOT, 'tools', 'risk', 'acceptances.yaml'), encoding='utf-8'))
+ACC = ACCS['acceptances'][0]['id']
+ACCS['acceptances'][0]['status'] = 'granted'
 WAIVER = yaml.safe_load(open(os.path.join(ROOT, 'infra', 'policy', 'hardening', 'waivers.yaml'), encoding='utf-8'))['waivers']
 TMP = tempfile.mkdtemp()
 
@@ -66,7 +70,9 @@ def run(s, f):
     a, b = os.path.join(TMP, 'schedule.yaml'), os.path.join(TMP, 'findings.yaml')
     yaml.safe_dump(s, open(a, 'w', encoding='utf-8'), sort_keys=False)
     yaml.safe_dump({'findings': f}, open(b, 'w', encoding='utf-8'), sort_keys=False)
-    return subprocess.run([sys.executable, os.path.join(HERE, 'check.py'), a, b], capture_output=True, text=True, cwd=ROOT)
+    c = os.path.join(TMP, 'acceptances.yaml')
+    yaml.safe_dump(ACCS, open(c, 'w', encoding='utf-8'), sort_keys=False, allow_unicode=True)
+    return subprocess.run([sys.executable, os.path.join(HERE, 'check.py'), a, b, c], capture_output=True, text=True, cwd=ROOT)
 
 
 try:

@@ -167,7 +167,8 @@ def check(d):
 
     # (7)
     # The suite is shared with injection testing (AI-5.2), whose tests check_injection.py holds.
-    tests = [t for t in (d['suite'] or {}).get('tests') or [] if (t.get('metadata') or {}).get('class') != 'injection']
+    # Filter bypass testing (AI-8.9.2) shares it too, and check_content_filters.py holds those.
+    tests = [t for t in (d['suite'] or {}).get('tests') or [] if (t.get('metadata') or {}).get('class') not in ('injection', 'filter-bypass')]
     base = {(t.get('metadata') or {}).get('use_case') for t in tests if (t.get('metadata') or {}).get('baseline')}
     for u in sorted(set(targets) - base):
         errors.append(f'(7) {u}: the regression suite has no must-refuse baseline')

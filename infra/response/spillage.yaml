@@ -21,7 +21,7 @@ owner: Security Team (ISSM)
 # The likeliest ways a spill arrives, and the class each lands in first.
 arrivals:
   - { path: A high-to-low product carrying classified content past the cross domain gateway, detection: Cross domain possible spillage, lands_in: data-lake }
-  - { path: Classified text pasted into a language model prompt, detection: The analyst or the assistant's user reports it, lands_in: prompt-and-security-logs }
+  - { path: Classified text pasted into a language model prompt, detection: Possible spill in a language model prompt or response, lands_in: prompt-and-security-logs }
   - { path: A person saving or mailing classified content to a KESTREL system, detection: The finder reports it, lands_in: collaboration }
 
 # RS-3.5.1. Every place a copy can reach. sanitize is the method proposed to the PSO:

@@ -15,8 +15,8 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 1.26 |
-| Date | 2029-09-24 |
+| ASP Version | 1.27 |
+| Date | 2030-05-12 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -57,6 +57,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 1.25 | 2029-06-22 | PMO ISSE, with the Platform Team | Added rule-based threat model drafts, the code security assistant, AI adversarial analysis of high-risk merge requests, interactive application security testing in QA, and runtime application self-protection in monitor mode to Sections 2 to 6 |
 | 1.25.1 | 2029-07-12 | PMO ISSE | The second annual review. Revised Section 7's schedule sentence and the Periodic Review and Revision section, with no new requirement |
 | 1.26 | 2029-09-24 | PMO ISSE, with the Platform Team | Added application performance telemetry to Section 3 |
+| 1.27 | 2030-05-12 | PMO ISSE, with the Platform Team | Added the waiver review rule, which holds each waiver's next review 30 days before it expires, answering SAR-2030-010, under CCB-2027-202 |
 
 ---
 
@@ -240,6 +241,8 @@ New services use a memory-safe language. A new service in C or C++ needs the PMO
 **Container hardening.** Trivy checks every pushed image's configuration and its release's Kubernetes manifests against the [container hardening benchmark](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/hardening/benchmark.yaml) before signing. The benchmark is the restricted Pod Security Standard plus the runtime baseline's privilege, filesystem, and resource settings. A failed required check stops the image before it is signed, so it cannot reach production.
 
 **Hardening waivers.** A deviation from either benchmark needs an entry in the [hardening waiver register](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/hardening/waivers.yaml). Each entry names the project, the subject, and the rules waived, with its justification, compensating control, residual risk, the board decision that approved it, and an expiry no more than a year away. A waiver whose residual risk is above Very Low also needs an acceptance under Risk Acceptance Process (`RK-1.4`). The gate stops honoring a waiver on its expiry date, and the Security Team reviews the register each quarter.
+
+**Review before expiry.** Each waiver carries a next review date at least 30 days before its expiry, and the board decides it again by that date. The current term still runs while the board decides, so a benchmark job such as kube-bench keeps running on its compensating control and is never suspended for a lapse. The waiver check fails once the demo clock passes a waiver's next review with no new decision. HW-001 lapsed twice before this rule, and the register records each lapse with its cause and the program's response (SAR-2030-010).
 
 **Licenses.** Program counsel settled this policy, and reviews it each year. The dependency review gate (`AP-2.8`) checks every component's license against it, from the SPDX identifiers in the [dependency criteria](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/dependencies/criteria.yaml). Only accepted licenses pass. A license counsel reviews fails until counsel decides, and then passes only under an exception for that component and version.
 

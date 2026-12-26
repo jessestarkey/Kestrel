@@ -14,8 +14,11 @@
 # source has changed since, because the package would carry a superseded version. The
 # ISSM repackages it or records why the change does not bear on the decision.
 #
-# The ATO assessment ran from 2029-01-02 to 2029-05-31, but the SCA's reports are late, so
-# nothing here is packaged or submitted yet. Every artifact is planned.
+# The ATO assessment ran from 2029-01-02 to 2029-05-31, but the SCA's reports came late, on
+# 2030-02-13 and 2030-03-06. The government AO's decision on IATT-2028-EXT, condition C7,
+# set the submission for 2030-04-15. The ISSM packaged every artifact on 2030-04-10, the
+# PMO ISSE packaged the attestation on 2030-04-14, and the package went to the AO through
+# eMASS on 2030-04-15 as PKG-2030-01 (GV-5.8.1 to GV-5.8.5).
 #
 # NOTIONAL: KESTREL is fictional. The AO's requirements and the dates are invented.
 requirements:
@@ -50,23 +53,56 @@ requirements:
       text: Each AI model in scope carries its test and evaluation evidence
     - id: R14
       text: No artifact in the package has been superseded since it was packaged
+    # Added by the AO's decision on IATT-2028-EXT, under What the ATO Package Must Hold,
+    # items 1, 2, and 9 (evidence/GV-5.7.4/decision-iatt-2028-ext.md). Its other items
+    # restate R3 to R14.
+    - id: R15
+      text: The SAR carries the condition 2 confirmations, and the package carries the SCA's condition 3 determinations
+    - id: R16
+      text: The list of open board conditions on the submission date
 
 submission:
   path: eMASS
   by: Marcus Oyelaran, ISSM
-  planned: 2029-06-16
-  decision: 2029-06-30
-  status: planned      # planned, packaged, or submitted
-  submitted: null      # the date, once submitted
-  # The planned date passed without a submission. The SCA has not delivered the SAR, due
-  # 2029-05-31, or the RAR, due 2029-06-09, so the package cannot be compiled. The ISSM
-  # sets a new planned date once both arrive, and asked the government AO to extend the
-  # interim authorization to test meanwhile. No decision on that request is recorded.
+  # Planned for 2029-06-16, for the decision on 2029-06-30, until the slip below. The AO's
+  # decision of 2030-01-08 on IATT-2028-EXT set these dates, condition C7.
+  planned: 2030-04-15
+  decision: 2030-05-31
+  status: submitted    # planned, packaged, or submitted
+  submitted: 2030-04-15
+  id: PKG-2030-01
+  manifest: evidence/GV-5.8.3/pkg-2030-01.yaml
+  # GV-5.8.4. What the package could not carry on the submission date. The attestation
+  # names each one with the date it will be produced.
+  known_gaps:
+    - id: GAP-2030-01
+      text: No penetration test of production has reported, so the package carries none
+      short: [R3, POAM-2030-001]
+    - id: GAP-2030-02
+      text: The CCSD Section 1 revision listing the DNS threat feed and the paging service awaits the AO's approval
+      short: [R6]
+    - id: GAP-2030-03
+      text: Four SCTM rows overstate their status, and seven Implemented rows link no evidence record
+      short: [R2, POAM-2030-008]
+    - id: GAP-2030-04
+      text: The backup work SAR-2030-004 asks for runs to 2030-04-30, after packaging, so the package refers to its results under infra/backup/
+      short: [R7, POAM-2030-004]
+    - id: GAP-2030-05
+      text: No AI use case is certified, so the model evidence annex shows every one out of operational use
+      short: [R13, POAM-2030-002]
+  # The first planned date passed without a submission. The SCA had not delivered the SAR,
+  # due 2029-05-31, or the RAR, due 2029-06-09, so the package could not be compiled. The
+  # ISSM asked the government AO to extend the interim authorization to test, and the AO
+  # granted it on 2030-01-08 with the new dates above. The SCA now expects the SAR on
+  # 2030-02-15 and the RAR on 2030-03-08, and condition C9 covers a further slip.
   slipped:
+    planned: 2029-06-16
+    decision: 2029-06-30
     recorded: 2029-06-17
     reason: The SCA has not delivered the Security Assessment Report or the Risk Assessment Report
     waiting_on: [RK-1.6, RK-1.7]
     extension_request: IATT-2028-EXT
+    replanned: 2030-01-08
 
 # produced_by names the outcome that produces the artifact. Where the SIP sets that
 # outcome a target date, ready_by falls on or after it. An artifact with no repository
@@ -78,93 +114,194 @@ artifacts:
     source: [docs/06-ssp/kestrel-ssp.oscal.json, docs/06-ssp/index.md]
     produced_by: GV-5.3
     ready_by: 2029-06-15
+    packaged:
+      date: 2030-04-10
+      digests:
+        docs/06-ssp/kestrel-ssp.oscal.json: 0156dd67fde10462bdd16ddbbb707ca23e4fbe86074a9857e882f0d4bf129c51
+        docs/06-ssp/index.md: baf6b473c23520a30a6bf3585fa3356d6e4d4078439981c1e4bb16f777f84b5b
   - id: sctm
     name: Security Control Traceability Matrix
     answers: [R1, R2]
     source: [docs/05-sctm/index.md]
     produced_by: GV-5.9
     ready_by: 2029-06-15
+    packaged:
+      date: 2030-04-10
+      digests:
+        docs/05-sctm/index.md: 1b5fe5c7a96046fa5465d2f9ff9616f1bf6dce88d860713b668c38c9859ee7c1
   - id: sar
-    name: Security Assessment Report
+    name: Security Assessment Report, with the SCA's AI testing results and the program's response
     answers: [R1, R3]
-    source: []
+    source: [evidence/RK-1.6.1/delivery-sar.md, evidence/RK-1.6.1/delivery-sar.yaml, evidence/RK-1.6.1/delivery-ai-testing-results.md,
+             evidence/RK-1.6.1/delivery-ai-testing-results.yaml, evidence/RK-1.6.2/response-sar-2029-01.md]
     produced_by: RK-1.6
     ready_by: 2029-05-31
+    packaged:
+      date: 2030-04-10
+      digests:
+        evidence/RK-1.6.1/delivery-sar.md: 5315fd1d69297a3ad6b5df85b922b8b3d741758b2c6bcaf8d854e01a7381eb62
+        evidence/RK-1.6.1/delivery-sar.yaml: 3d6d3c68bf79757efccb1368a838a65e482e8299d45ed02696d7d34187a76c61
+        evidence/RK-1.6.1/delivery-ai-testing-results.md: 5732015a88dc2fe62eedfeed7877ea2f31a4f71b6360edd5d201883aab6f1ccc
+        evidence/RK-1.6.1/delivery-ai-testing-results.yaml: e7a8b0a68960ba8b4b42b99814f37dbdf15e68bc2c2020ddfd4b123cdb130da9
+        evidence/RK-1.6.2/response-sar-2029-01.md: b6997765c73738cb86853d597dd8b155e264135b6800a0c2125c16b976018297
+  - id: conditions
+    name: The SCA's condition 2 confirmations and condition 3 determinations, with the program's responses
+    answers: [R1, R15]
+    source: [evidence/RK-1.5.3/delivery-condition-2-changed-controls.md, evidence/RK-1.5.3/delivery-condition-2-changed-controls.yaml,
+             evidence/RK-1.5.3/response-condition-2.md, evidence/CO-2.2.3/delivery-condition-3-quarterly-determinations.md,
+             evidence/CO-2.2.3/delivery-condition-3-quarterly-determinations.yaml, evidence/CO-2.2.3/response-condition-3.md]
+    produced_by: RK-1.6
+    ready_by: 2030-03-31
+    packaged:
+      date: 2030-04-10
+      digests:
+        evidence/RK-1.5.3/delivery-condition-2-changed-controls.md: 745600f9783d2a3585cb6ea52b93d83d0120f6181be3ef41ba3b0235755685b5
+        evidence/RK-1.5.3/delivery-condition-2-changed-controls.yaml: 4b0aded5ec5b1a6830a186258a78258610c4e1125b35c909a921463babc55783
+        evidence/RK-1.5.3/response-condition-2.md: 998e86e35c0c1f4f00b80db62c89e0f118bd0e57921ac8fb87868ce28058bd51
+        evidence/CO-2.2.3/delivery-condition-3-quarterly-determinations.md: 6e220fa530106232e820c885144bc1f22d07f94dd410323558870414a971b2fa
+        evidence/CO-2.2.3/delivery-condition-3-quarterly-determinations.yaml: cee30c1940ae56b4f42274b9f4b1f24da238a4ecd8b9eca15535838a61d98ff0
+        evidence/CO-2.2.3/response-condition-3.md: e0eda00ec65df63c8a74aa48075c7b1a83f6c32236f93d165adb038df3739dfe
   - id: rar
-    name: Risk Assessment Report
+    name: Risk Assessment Report, with the program's review response
     answers: [R1, R4]
-    source: []
+    source: [evidence/RK-1.7.1/delivery-rar.md, evidence/RK-1.7.1/delivery-rar.yaml, evidence/RK-1.7.2/response-rar-2029-01.md]
     produced_by: RK-1.7
     ready_by: 2029-06-09
+    packaged:
+      date: 2030-04-10
+      digests:
+        evidence/RK-1.7.1/delivery-rar.md: 310a579a4a1e000f84ce72cb6d0110610b12c10512f3d87fe725831aac7964c8
+        evidence/RK-1.7.1/delivery-rar.yaml: 7952838827558af54ea97182a56ca143648522b54c27c80828afd9aeeab9fd8a
+        evidence/RK-1.7.2/response-rar-2029-01.md: e77f83bb2ede8bb92521c8dc3a5a8503a247fbfa142fec6eeb14d882b66547bc
   - id: poam
     name: Plan of Action and Milestones
     answers: [R1, R5]
     source: [docs/07-poam/kestrel-poam.oscal.json]
     produced_by: RK-1.8
     ready_by: 2029-06-15
+    packaged:
+      date: 2030-04-10
+      digests:
+        docs/07-poam/kestrel-poam.oscal.json: ad7a8af67f7e2499d2bb2ced2cfe842a45ad139c9b0f5499bcd6b1aa9bd9e1c5
   - id: ccsd
     name: Categorization and Control Selection Document
     answers: [R1, R6]
-    source: [docs/02-ccsd.md]
+    source: [docs/02-ccsd.md, evidence/GV-5.8.1/ccsd-section-1-revision.md]
     produced_by: GV-5.4
     ready_by: 2029-06-15
+    packaged:
+      date: 2030-04-10
+      digests:
+        docs/02-ccsd.md: 65db74cc27a54bfaf385c8f7cda43aa665c40184e22f1cabcb3d7510c597bb2f
+        evidence/GV-5.8.1/ccsd-section-1-revision.md: 2a380eddf0b8524c297bd0c7817dd15906e1e7b1a0edee76723b1eab4a3f4668
   - id: sadd
     name: Security Architecture and Design Document
     answers: [R1]
     source: [docs/03-sadd/index.md]
     produced_by: GV-5.1
     ready_by: 2029-06-15
+    packaged:
+      date: 2030-04-10
+      digests:
+        docs/03-sadd/index.md: f34888d6c08ffe2fe404e5520379f41168f7769fb4137e94a5c312b5bf7d5ff5
   - id: conmon
     name: Continuous Monitoring Plan
     answers: [R1, R7]
     source: [tools/github/wiki/Continuous-Monitoring-Plan.md]
     produced_by: CO-2.1
     ready_by: 2029-06-15
+    packaged:
+      date: 2030-04-10
+      digests:
+        tools/github/wiki/Continuous-Monitoring-Plan.md: cb5f1b27eb3fd9172e72cd05438fbfa253b611e9b1e2c08c0ae4ef780e1e101b
   - id: irp
     name: Incident Response Plan
     answers: [R1, R7]
     source: [tools/github/wiki/Incident-Response-Plan.md]
     produced_by: RS-4.1
     ready_by: 2029-06-15
+    packaged:
+      date: 2030-04-10
+      digests:
+        tools/github/wiki/Incident-Response-Plan.md: e35cd38abb195731ab84060b00e3f0a904f4c00943e5811cd311ec5970298060
   - id: cp
     name: Contingency Plan
     answers: [R1, R7]
     source: [tools/github/wiki/Contingency-Plan.md]
     produced_by: RC-4.1
     ready_by: 2029-06-15
+    packaged:
+      date: 2030-04-10
+      digests:
+        tools/github/wiki/Contingency-Plan.md: 4ae672d96ee9354da0991d0212b4e4ecff5a3cd622d3141d158150a52d83eedc
   - id: interconnections
     name: Interconnection agreements and the ports, protocols, and services matrix
     answers: [R1, R8]
     source: [tools/github/wiki/Interconnection-Agreement-Register.md, tools/github/wiki/Ports-Protocols-and-Services-Matrix.md]
     produced_by: GV-5.6
     ready_by: 2029-06-15
+    packaged:
+      date: 2030-04-10
+      digests:
+        tools/github/wiki/Interconnection-Agreement-Register.md: 05cc00ad7ec14e4b7e41a11b9c141b409ec863329fdcc8927b8e501d3d03cd3f
+        tools/github/wiki/Ports-Protocols-and-Services-Matrix.md: 05627262a22c2fb6e087b8e4618681f8e0428409799d938497024a109acf84c6
   - id: pia
     name: Privacy Impact Assessment
     answers: [R1, R9]
     source: [tools/github/wiki/Privacy-Impact-Assessment.md]
     produced_by: CO-4.2
     ready_by: 2029-06-15
+    packaged:
+      date: 2030-04-10
+      digests:
+        tools/github/wiki/Privacy-Impact-Assessment.md: c8da470c3973dddfb7270875541c71fc8abfe3e2ce31f6e1f5c39c2b3230d682
   - id: inventories
     name: Hardware, software, and model inventories
     answers: [R1, R10]
     source: [infra/inventory/applications.yaml]
     produced_by: DI-1.1
     ready_by: 2029-06-15
+    packaged:
+      date: 2030-04-10
+      digests:
+        infra/inventory/applications.yaml: 83b255ad3c95e567c62b10eef115407956ce2d6a6bf802f1bc537fa846d06793
   - id: providers
     name: Inherited provider authorizations
     answers: [R1, R11]
     source: [tools/github/wiki/Provider-Authorization-Register.md]
     produced_by: GV-5.12
     ready_by: 2029-06-15
+    packaged:
+      date: 2030-04-10
+      digests:
+        tools/github/wiki/Provider-Authorization-Register.md: 1d6c44c076e3d2c6fab7ace73614bcdfaa3b6fb26d673183c0e82b425288a4f5
+  - id: board-conditions
+    name: The open board conditions on the submission date
+    answers: [R1, R16]
+    source: [tools/github/wiki/Open-Board-Conditions.md]
+    produced_by: GV-5.7
+    ready_by: 2030-04-10
+    packaged:
+      date: 2030-04-10
+      digests:
+        tools/github/wiki/Open-Board-Conditions.md: ca840efd6d1ac2c64ab23e6e5af2e16763a9ccb537c38c5f7633ad8802810820
   - id: attestation
     name: Package Accuracy Attestation
     answers: [R1, R12, R14]
-    source: []
+    source: [evidence/GV-5.8.4/attestation.md]
     produced_by: GV-5.8
     ready_by: 2029-06-15
+    packaged:
+      date: 2030-04-14
+      digests:
+        evidence/GV-5.8.4/attestation.md: 65a6f26fc22845ae0a9362bcc6c8eceac03ce52df52e1988f7f981122ff81898
   - id: model-annex
     name: Model evidence annex
     answers: [R1, R13]
-    source: []
+    source: [evidence/GV-5.8.5/model-annex.md]
     produced_by: AI-6.1
     ready_by: 2029-06-15
+    packaged:
+      date: 2030-04-10
+      digests:
+        evidence/GV-5.8.5/model-annex.md: a4f06b5229908146cdc080170dea1fc5def6ea48f2c245f875e7d15dc4560a88

@@ -70,6 +70,9 @@
       AccessKey: "{{ veeam_jobs_objectlock_access_key }}"
       Days: "{{ veeam_policies['4h'].immutable_days }}"
 
+# Windows and Linux hosts take the same job. A Linux kind, agent-linux or file-linux, runs
+# Veeam Agent for Linux under the backup server, selecting files by path, which Veeam's
+# reference builds with New-VBRSelectedFilesBackupOptions. SAR-2030-004.
 - name: Add each agent and file job, on its policy's schedule
   ansible.windows.win_powershell:
     script: |
@@ -82,14 +85,20 @@
       $members = Get-VBRProtectionGroup -Name $Group
       $every = New-VBRPeriodicallyOptions -PeriodicallyKind Minutes -FullPeriod $Minutes
       $sched = New-VBRServerScheduleOptions -Type Periodically -PeriodicallyOptions $every
+      $os = if ($Kind -like '*-linux') { 'Linux' } else { 'Windows' }
       if ($Kind -eq 'file') {
         $files = New-VBRFileBackupOptions -BackupSelectedFiles -IncludeMask $Paths
         $kindArgs = @{ BackupType = 'SelectedFiles'; SelectedFilesOptions = $files }
+      } elseif ($Kind -eq 'file-linux') {
+        $files = New-VBRSelectedFilesBackupOptions -OSPlatform Linux -LinuxPath $Paths -LinuxExcludeMask $Exclude
+        $kindArgs = @{ BackupType = 'SelectedFiles'; SelectedFilesOptions = $files }
+      } elseif ($Kind -eq 'agent-linux') {
+        $kindArgs = @{ BackupType = 'EntireComputer'; ApplicationProcessingEnabled = $true }
       } else {
         $vol = New-VBRSelectedVolumeBackupOptions -ExcludeMask $Exclude
         $kindArgs = @{ BackupType = 'EntireComputer'; SelectedVolumeOptions = $vol; ApplicationProcessingEnabled = $true }
       }
-      $common = @{ Name = $Name; OSPlatform = 'Windows'; Type = 'Server'; Mode = 'ManagedByBackupServer'; BackupObject = $members }
+      $common = @{ Name = $Name; OSPlatform = $os; Type = 'Server'; Mode = 'ManagedByBackupServer'; BackupObject = $members }
       Add-VBRComputerBackupJob @common @kindArgs -BackupRepository $repo -ScheduleOptions $sched -EnableSchedule
     parameters:
       Name: "{{ item.id }}"
@@ -102,6 +111,25 @@
   loop: "{{ veeam_jobs.jobs | selectattr('platform', 'equalto', 'veeam') | selectattr('repository', 'defined') | list }}"
   loop_control:
     label: "{{ item.id }}"
+
+# RC-1.2.1, closing strategy gap SG-001. Veeam's own configuration backup keeps the backup
+# server's database, so a lost server is rebuilt with every job, repository, and key it
+# knew. It writes each night to the alternate site's hardened repository, encrypted under
+# a password in the KESTREL-Backup safe, which Veeam requires before it will keep
+# credentials in the backup.
+- name: Back up the backup server's own configuration to the alternate site each night
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$Repository, [int]$Keep, [string]$KeyDescription)
+      $repo = Get-VBRBackupRepository -Name $Repository
+      $key = Get-VBREncryptionKey -Description $KeyDescription
+      $sched = New-VBRConfigurationBackupScheduleOptions -Type Daily
+      $opts = @{ Enable = $true; Repository = $repo; ScheduleOptions = $sched; RestorePointsToKeep = $Keep }
+      Set-VBRConfigurationBackupJob @opts -EnableEncryption -EncryptionKey $key | Out-Null
+    parameters:
+      Repository: "{{ veeam_jobs.configuration_backup.repository }}"
+      Keep: "{{ veeam_jobs.configuration_backup.restore_points }}"
+      KeyDescription: "{{ veeam_jobs.configuration_backup.encryption_password.object }}"
 
 - name: Copy each restore point to the alternate site and to Arizona as it completes
   ansible.windows.win_powershell:

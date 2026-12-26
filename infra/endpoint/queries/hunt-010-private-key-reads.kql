@@ -1,0 +1,14 @@
+// HUNT-010, for HYP-010. DI-5.4.3, under CMP Section 11.
+// Private key files written or renamed on the servers over the 30 days advanced hunting
+// keeps, by any process other than the service that owns the key. Defender records file
+// writes, not reads, so a copy shows as a new file. The analyst traces each to its
+// service or a change record.
+let window = 30d;
+let keyfiles = dynamic([".key", ".pem", ".pfx", ".p12", "id_rsa", "id_ecdsa", "id_ed25519"]);
+DeviceFileEvents
+| where Timestamp > ago(window)
+| where ActionType in ("FileCreated", "FileModified", "FileRenamed")
+| where FileName has_any (keyfiles)
+| where not(InitiatingProcessFileName in~ ("sshd", "httpd", "nginx", "splunkd", "lsass.exe", "certsvc.exe", "certmonger"))
+| join kind=leftouter (DeviceProcessEvents | where Timestamp > ago(window) | project DeviceId, InitiatingProcessId = ProcessId, ParentFileName = InitiatingProcessFileName) on DeviceId, InitiatingProcessId
+| summarize Count = count(), First = min(Timestamp), Last = max(Timestamp), Files = make_set(FolderPath, 20) by DeviceName, InitiatingProcessAccountName, InitiatingProcessFileName, ParentFileName

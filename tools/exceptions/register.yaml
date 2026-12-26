@@ -74,6 +74,17 @@ trend_reports:
     # HW-001 had lapsed on 2029-09-30, so no exception was active. The report sent the lapse
     # to the board, which decided the waiver again on 2029-12-31 under CCB-2027-194.
     signals: []
+  # Sent to the committee between meetings on 2030-03-18, inside three months of the Q4
+  # report, and read at SC-2030-03 on 2030-03-26.
+  - quarter: 2030-Q1
+    date: 2030-03-18
+    delivered_to: [Steering committee]
+    feeds: Security Program Metrics/Posture Dashboard for Leadership Reporting
+    counts: { recorded: 2, active: 1 }
+    # HW-001 was the only active exception, under AP-2.16 and the CM family. The board
+    # renewed it early on 2030-03-05 under CCB-2027-199, to 2031-02-28, so no exception
+    # ended within 30 days and no requirement or family reached the signal count.
+    signals: []
 
 # The tool registers. fields maps the common names to the register's own: id, reason,
 # compensating, approver, approved, ends, owner, and renewals. A value starting with "="

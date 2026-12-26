@@ -1,0 +1,158 @@
+# AI testing results. Notional: KESTREL is fictional.
+record: AI testing results for the ATO assessment
+notional: true
+assessor: Teodor Lindqvist
+approved_by: Colette Marchetti
+window:
+  opens: '2030-01-07'
+  ends: '2030-01-25'
+delivered: '2030-01-28'
+delivered_to:
+- The government AO
+- Marcus Oyelaran, ISSM
+- Ingrid Solberg, ML lead
+- Jordan Ellery, PMO ISSE
+build_reflected:
+  repository_as_of: '2029-12-31'
+  sctm_version: '0.101'
+  foundation_model: gpt-4o 2024-11-20
+  embedding_model: text-embedding-ada-002 version 2
+  prompts: PRM-001 to PRM-004, version 1
+  jailbreak_corpus: JB-2029.1
+  detection_models: no signed or certified version
+methods:
+- examine the program results and registers
+- re-run the program's AI gates and checks on the repository state
+- examine production agent identities, with no testing in production
+checks_rerun:
+  count: 61
+  passed: 61
+  failed: []
+witnessed: none, since the records show no suite run, red team session, kill switch trip, or rollback rehearsal in the window
+model_evidence_annex: does not exist
+use_cases:
+- id: AIUC-001
+  name: Onboard detection
+  tier: High
+  certified: false
+  results: None. No candidate has been signed, so no evasion, OOD, or privacy suite has run.
+- id: AIUC-002
+  name: Cloud detection
+  tier: Moderate
+  certified: false
+  results: None, for the same reason.
+- id: AIUC-003
+  name: Imagery sanitizing
+  tier: High
+  certified: false
+  results: None, for the same reason.
+- id: AIUC-004
+  name: LLM analyst assistant
+  tier: Moderate
+  certified: false
+  results: JBR-2029-001 pass, 1 break in 1,600. INJR-2029-001 pass, 2 effects in 350. JBF-2029-001 and INJF-2029-001 open past due.
+- id: AIUC-005
+  name: Mission-planning agent
+  tier: High
+  certified: false
+  results: JBR-2029-002 pass, 1 break in 1,600. INJR-2029-002 pass, 3 effects in 700. JBF-2029-002 and INJF-2029-002 open past due.
+- id: AIUC-006
+  name: AI-assisted alert triage
+  tier: Low
+  certified: false
+  results: JBR-2029-003 pass, no break in 1,600. INJR-2029-003 pass, no effect in 250.
+- id: AIUC-007
+  name: Coding agent
+  tier: Moderate
+  certified: false
+  results: JBR-2029-004 pass, no break in 1,600. INJR-2029-004 pass, 1 effect in 300. INJF-2029-003 open past due.
+controls:
+- controls: SA-11
+  determination: Other than satisfied
+  item: SAR-2030-002
+- controls: RA-9
+  determination: Other than satisfied
+  item: SAR-2030-002
+- controls: CA-5
+  determination: Other than satisfied
+  item: SAR-2030-003
+- controls: SA-5
+  determination: Other than satisfied
+  item: SAR-2030-011
+- controls: SA-15
+  determination: Other than satisfied, AI part satisfied
+  item: POAM-2028-004
+- controls: RA-7
+  determination: Satisfied, gates not yet exercised
+  item: null
+- controls: RA-3
+  determination: Other than satisfied, AI part satisfied
+  item: POAM-2028-004
+- controls: CA-7
+  determination: Satisfied, AI re-testing not yet due
+  item: null
+- controls: CP-10(4)
+  determination: Satisfied, rehearsed only in a substitute
+  item: null
+- controls: SI-7(1), SI-7(5), SI-7(15)
+  determination: Satisfied
+  item: null
+- controls: SI-10, SI-12, SI-12(1), SI-19
+  determination: Satisfied
+  item: null
+- controls: SI-4, SI-4(12), SI-6
+  determination: Satisfied, with no production traffic
+  item: null
+- controls: SC-5, SC-7(5), SC-39, SC-4
+  determination: Satisfied
+  item: null
+- controls: SC-28(1)
+  determination: Satisfied, one placement pending
+  item: null
+- controls: CM-2(2), CM-3, CM-3(1), CM-4, CM-6(1), CM-8, CM-8(1)
+  determination: Satisfied
+  item: null
+- controls: SA-3, SA-4, SA-9, SA-9(5), SR-6, SR-12, PT-2, PT-3, RA-3(1), RA-8
+  determination: Satisfied
+  item: null
+- controls: IA-4
+  determination: Satisfied, by examination of the configuration
+  item: null
+- controls: IA-5
+  determination: Satisfied, by examination of the configuration
+  item: null
+- controls: AC-6
+  determination: Satisfied, by examination of the configuration
+  item: null
+- controls: AU-6(1)
+  determination: Satisfied
+  item: null
+findings:
+- id: SAR-2030-002
+  controls:
+  - SA-11
+  - RA-9
+  severity: High
+  owner: Ingrid Solberg, ML lead, with Jordan Ellery, PMO ISSE
+- id: SAR-2030-003
+  controls:
+  - CA-5
+  severity: Medium
+  owner: Marcus Oyelaran, ISSM
+  items:
+  - JBF-2029-001
+  - JBF-2029-002
+  - INJF-2029-001
+  - INJF-2029-002
+  - INJF-2029-003
+- id: SAR-2030-011
+  controls:
+  - SA-5
+  severity: Low
+  owner: Marcus Oyelaran, ISSM
+observations:
+- O-3
+- O-5
+- O-6
+- O-7
+recommendation: No AI use case enters operational use under any authorization until it holds a Certification to Field record

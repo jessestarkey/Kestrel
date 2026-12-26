@@ -15,10 +15,15 @@ The rules:
   (6) A fix to datalink crypto module firmware carries a FIPS 140-3 certificate number.
   (7) The post-window checks are VPMP Section 4's, and the patch rings leave the fleet to
       Section 4.
+  (8) Every baseline window from the register's first one to the demo clock is recorded,
+      with a filed record and every post-window check passed. A fix scheduled for a window
+      the clock has passed is recorded as loaded or rolled back, a loaded fix sits in a
+      recorded window, and a loaded fix of a class with a bench spare records the spare as
+      loaded too, so the bench matches the fleet. SAR-2030-006.
 
 Run from the repository root: python infra/vpmp/check_fleet.py [fleet-patches.yaml]
 """
-import datetime, os, re, sys
+import datetime, json, os, re, sys
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -96,6 +101,8 @@ for p in reg['patches']:
         errors.append(f'{i}: a loaded fix records every post-window check as passed: {need}')
     if st == 'rolled-back' and not any(done.get(c) == 'failed' for c in need):
         errors.append(f'{i}: a rolled-back fix records the check that failed')
+    if st == 'loaded' and p.get('class') in set(bench.values()) and p.get('spare') != 'loaded':
+        errors.append(f'{i}: a loaded fix records its bench spare as loaded, so the bench matches the fleet')
     # (6)
     if p.get('class') == 'Command and payload datalinks' and 'crypto' in str(p.get('fix', '')).lower() and not re.search(r'\b\d{4,5}\b', str(p.get('fips_140_3', ''))):
         errors.append(f'{i}: datalink crypto module firmware must carry its FIPS 140-3 certificate number')
@@ -109,7 +116,48 @@ for c in checks.values():
 if not any('Fleet' in str(x.get('what')) and 'Section 4' in str(x.get('by')) for x in rings.get('other_paths') or []):
     errors.append('the patch rings must leave fleet equipment to VPMP Section 4')
 
+# (8) The baseline windows.
+clock = date(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
+start = re.fullmatch(r'(\d{4})-(\d{2})', str(reg.get('baseline_windows_from', '')))
+due = []
+if not start:
+    errors.append('baseline_windows_from must name the first baseline month, as YYYY-MM')
+else:
+    y, m = int(start[1]), int(start[2])
+    while datetime.date(y, m, 1) <= clock:
+        if m in reg['baseline_months']:
+            d = datetime.date(y, m, 1)
+            while d.weekday() not in window_days and d.day < 8:
+                d += datetime.timedelta(days=1)
+            if d <= clock:
+                due.append(d)
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+recorded = {}
+for w in reg.get('baseline_windows') or []:
+    d = date(w.get('date'))
+    recorded[d] = w
+    if not d or w.get('fixes') is None:
+        errors.append(f"baseline window {w.get('date')}: needs its date and the fixes it loaded, even if none")
+        continue
+    if not os.path.exists(os.path.join(ROOT, str(w.get('record', '')))):
+        errors.append(f'baseline window {d}: its record must be filed')
+    if any((w.get('checks') or {}).get(c) != 'passed' for c in checks):
+        errors.append(f'baseline window {d}: records every post-window check as passed: {list(checks)}')
+    for f in w['fixes']:
+        if f not in ids:
+            errors.append(f'baseline window {d}: loaded {f}, which is not in the register')
+for d in due:
+    if d not in recorded:
+        errors.append(f'baseline window {d}: the clock has passed it with no record')
+for p in reg['patches']:
+    w = date(p.get('window'))
+    if p.get('status') == 'scheduled' and w and w < clock:
+        errors.append(f"{p['id']}: still scheduled for {w}, which the clock has passed. Record it as loaded or rolled back")
+    if p.get('status') == 'loaded' and (w not in recorded or p['id'] not in recorded[w].get('fixes', [])) and w and w.month in reg['baseline_months'] and w.day <= 7:
+        errors.append(f"{p['id']}: loaded in the baseline window {w}, which does not record it")
+
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
-print(f"{len(reg['patches'])} fleet fixes held to manufacturer validation, a spare trial, the maintenance window, and {len(checks)} post-window checks")
+print(f"{len(reg['patches'])} fleet fixes held to manufacturer validation, a spare trial, the maintenance window, and {len(checks)} post-window checks, "
+      f"with {len(recorded)} baseline windows recorded")

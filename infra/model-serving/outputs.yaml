@@ -25,7 +25,8 @@
 
 guard:
   service: https://output-guard.ml-prod.az.kestrel.mil
-  paths: { output: /v1/output, redact: /v1/redact }
+  # filter is the content filter's inbound path (AI-8.9.1, content-filters.yaml).
+  paths: { output: /v1/output, redact: /v1/redact, filter: /v1/filter }
   module: infra/model-serving/output_guard.py
   library: LLM Guard, self-hosted, pinned by hash in the guard image's lock file
   scanners: [Regex, BanSubstrings, Sensitive]

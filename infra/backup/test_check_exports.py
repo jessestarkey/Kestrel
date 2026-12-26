@@ -20,7 +20,11 @@ CASES = {
     'a custom export that checks nothing': ('    verify: { format: pgdump, min_bytes: 1048576 }', '    verify: { format: pgdump, min_bytes: 0 }', 'no format and minimum size'),
     'a custom export that reports elsewhere': ('    signal: { sourcetype: "kestrel:backup:run", index: backup, job: aap-database }', '    signal: { sourcetype: "kestrel:backup:run", index: main, job: aap-database }', 'backup index'),
     'a custom export the detections miss': ('    signal: { sourcetype: "kestrel:backup:run", index: backup, job: aap-database }', '    signal: { sourcetype: "kestrel:backup:run", index: backup, job: aap-db }', 'do not list'),
-    'a planned export past its date': ('    due: 2030-06-30', '    due: 2027-12-31', 'clock has not passed'),
+    # No export is planned since Jira's left the register, so the case turns the grid's
+    # export back into a planned one, past its date, under a system that claims in place.
+    'a planned export past its date': ('    status: in-place\n    built_in: { file: infra/ansible/roles/service_exports/tasks/storagegrid.yml', '    status: planned\n    due: 2027-12-31\n    built_in: { file: infra/ansible/roles/service_exports/tasks/storagegrid.yml', 'clock has not passed'),
+    'a planned export under a system in place': ('    status: in-place\n    built_in: { file: infra/ansible/roles/service_exports/tasks/storagegrid.yml', '    status: planned\n    due: 2099-12-31\n    built_in: { file: infra/ansible/roles/service_exports/tasks/storagegrid.yml', 'but Mission data lake claims in-place'),
+    'a recovery package with no zip check': ('    verify: { format: zip, min_bytes: 4096 }', '    verify: { format: zip, min_bytes: 0 }', 'no format and minimum size'),
     'an omission with no reason': ('    reason: Their configuration is code and their weights are the provider\'s, so a deployment is rebuilt rather than restored.', '    reason: ""', 'states no reason'),
 }
 check = os.path.join(HERE, 'check_exports.py')

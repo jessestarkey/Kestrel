@@ -51,9 +51,40 @@ measurements:
   - { id: M-2029-Q4-2, system: Firewall rule base, objective: 4h, source: restore test, date: 2029-12-04, elapsed: 90, data_lost: 5 }
   - { id: M-2029-Q4-3, system: Documentation platform, objective: 4h, source: restore test, date: 2029-12-05, elapsed: 160, data_lost: 10 }
   - { id: M-2029-Q4-4, system: Data center fabric controller, objective: 24h, source: restore test, date: 2029-12-07, elapsed: 150, data_lost: 420 }
+# The 2030-Q1 and 2030-Q2 restore tests, under SAR-2030-004, added the M-2030 measurements.
+  - { id: M-2030-Q1-1, system: PKI and HSMs, objective: 4h, source: restore test, date: 2030-03-04, elapsed: 175, data_lost: 0 }
+  - { id: M-2030-Q1-2, system: Source repository and CI/CD pipeline, objective: 4h, source: restore test, date: 2030-03-12, elapsed: 205, data_lost: 10 }
+  - { id: M-2030-Q1-3, system: Mission data lake, objective: 24h, source: restore test, date: 2030-03-19, elapsed: 380, data_lost: 0 }
+  - { id: M-2030-Q1-4, system: Configuration manager site, objective: 24h, source: restore test, date: 2030-03-21, elapsed: 410, data_lost: 300 }
+  - { id: M-2030-Q1-5, system: Dev/test spokes, objective: 7d, source: restore test, date: 2030-03-26, elapsed: 520, data_lost: 0 }
+  - { id: M-2030-Q2-1, system: Artifact and model registry, objective: 4h, source: restore test, date: 2030-04-02, elapsed: 265, data_lost: 5 }
+  - { id: M-2030-Q2-2, system: Artifact and model registry, objective: 4h, source: restore test, date: 2030-04-09, elapsed: 205, data_lost: 5 }
+  - { id: M-2030-Q2-3, system: Data center application hosts, objective: 24h, source: restore test, date: 2030-04-14, elapsed: 300, data_lost: 600 }
+  - { id: M-2030-Q2-4, system: Service desk platform, objective: 4h, source: restore test, date: 2030-04-16, elapsed: 185, data_lost: 5 }
+  - { id: M-2030-Q2-5, system: Security monitoring platform, objective: 24h, source: restore test, date: 2030-04-21, elapsed: 360, data_lost: 720 }
+  - { id: M-2030-Q2-6, system: Vulnerability scanners, objective: 7d, source: restore test, date: 2030-04-22, elapsed: 240, data_lost: 900 }
+  - { id: M-2030-Q2-7, system: IT/OT staging servers, objective: 24h, source: restore test, date: 2030-04-23, elapsed: 150, data_lost: 840 }
+  - { id: M-2030-Q2-8, system: Model serving, objective: 24h, source: restore test, date: 2030-04-24, elapsed: 230, data_lost: 0 }
+  - { id: M-2030-Q2-9, system: Mission team applications and databases, objective: 24h, source: restore test, date: 2030-04-27, elapsed: 610, data_lost: 10 }
+  - { id: M-2030-Q2-10, system: Training and experimentation, objective: 7d, source: restore test, date: 2030-04-28, elapsed: 480, data_lost: 0 }
 
 # One entry per measurement that missed its objective.
-gaps: []
+gaps:
+  # The registry's first 2030-Q2 restore took 265 minutes against the 4-hour recovery
+  # time. The filestore and database restored in 95 minutes, and the restore procedure then
+  # verified each release's signature one at a time. The program manager funded the change
+  # that verifies them in parallel rather than lowering the objective, since every release
+  # signing depends on the registry within four hours. The re-test on 2030-04-09 took 205
+  # minutes, as M-2030-Q2-2 records.
+  - id: OVG-2030-001
+    measurement: M-2030-Q2-1
+    disposition: engineering change
+    change: CHG-2030-0058
+    due: 2030-04-10
+    approved_by: Dana Whitfield, program manager
+    approved: 2030-04-03
+    closed: 2030-04-09
+    closed_by: M-2030-Q2-2
 
 reviews:
   - date: 2028-07-17

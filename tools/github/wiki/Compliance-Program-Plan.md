@@ -149,7 +149,11 @@ The three quarterly tiers each run 12 cycles, due on the last day of each quarte
 
 **What the review does not cover.** Operational aircraft in flight are never tested, so the fleet is assessed only through the spare aircraft, the spare stations, and the simulator. Controls inside a provider's own infrastructure are covered by the provider's assessment, under Section 2. The review states these limits in its determination, so an untested surface is never read as covered.
 
-**Findings.** Determinations go into the Security Assessment Report in eMASS. Findings go to the POA&M and the risk register, not to a separate record kept here.
+**The program's side.** The SCA sends the scope and methodology each year. The ISSM concurs on scope, evidence, and access, and the PMO ISSE confirms the control list against the SCTM, both before fieldwork opens. The ISSM approves the test provider's rules of engagement, and the pentest register records that approval. The ISSM furnishes the requested evidence by the scope's date and sends the CSSP notice before testing starts.
+
+**Findings.** Determinations go into the Security Assessment Report in eMASS. The ISSM answers the report by its due date, giving each finding one route: an existing item, a reopened item, a new item, or a dispute on named records. Findings go to the POA&M and the risk register, not to a separate record kept here. A penetration test the SCA's own subcontractor runs is recorded in the pentest register, and the government AO decides whether it counts as the program's own test.
+
+**The record.** The [assessment and audit register](https://github.com/jessestarkey/Kestrel/blob/main/tools/compliance/audits.yaml) holds each review's deliveries, approvals, evidence, response, and finding routes, in tools/compliance/audits.yaml. [Its check](https://github.com/jessestarkey/Kestrel/blob/main/tools/compliance/check_audits.py) fails a changed delivery, an approval after fieldwork opened, a late response, or a finding with no route.
 
 ---
 
@@ -169,7 +173,9 @@ The three quarterly tiers each run 12 cycles, due on the last day of each quarte
 
 **The schedule.** Every governing plan is audited at least once every two years. The order follows the risk charter's remediation ranking and the Continuous Monitoring Plan's cadence, so plans that protect the High-integrity rows come first.
 
-**Findings.** Each finding is tracked in Jira until its fix is verified.
+**Findings.** Each finding is tracked in Jira until the office verifies its fix on records made after the fix. The program manager sends management responses within 15 business days of the report. The program manager sends a High finding to the government AO within 5 business days. A finding not verified closed by its due date goes to the POA&M, and the ISSM may open an item earlier where verification cannot finish in time.
+
+**The record.** The [assessment and audit register](https://github.com/jessestarkey/Kestrel/blob/main/tools/compliance/audits.yaml) holds the charter, the audit plan, the coverage of every registered document, and each report with its responses, in tools/compliance/audits.yaml. Its check fails a document no engagement audits within two years, a High finding not sent to the AO by its date, or a finding past due with no POA&M item.
 
 **Review of the charter.** The audit charter is reviewed each year and whenever the office's mandate or the program's structure changes. The independence of the reporting line is checked first at each review, since growth tends to erode it without anyone deciding to.
 
@@ -187,7 +193,9 @@ The three quarterly tiers each run 12 cycles, due on the last day of each quarte
 
 **Releasability review.** This step is never skipped, even under deadline pressure. Before anything leaves KESTREL, the ISSM reviews each artifact for CUI marking and releasability, with program counsel. The foreign disclosure officer joins if any recipient is foreign. The review also considers the package as a whole, since a collection of documents can be more sensitive than any one of them.
 
-**The record.** The ISSM records what was provided, to whom, and when. Findings go to the POA&M and are tracked until they close on KESTREL's record and the auditor's.
+**The record.** The ISSM records what was provided, to whom, and when. Where a requested item does not exist, the program says so plainly in the tranche, as a statement, rather than sending a near substitute. Findings go to the POA&M and are tracked until they close on KESTREL's record and the auditor's. The program disputes a finding that misreads the record, by the body's dispute date, and never edits the body's report.
+
+The [assessment and audit register](https://github.com/jessestarkey/Kestrel/blob/main/tools/compliance/audits.yaml) holds each engagement's intake, points of contact, tranches with their releasability reviews, an entry per evidence request, and each finding's route, in tools/compliance/audits.yaml. Its check fails a tranche sent before its review, a missing evidence request entry, or a finding with no route.
 
 ---
 
@@ -201,13 +209,13 @@ Each item below is living data, kept where the people who use it work.
 
 **Assessment Completion Tracking** *(CO-2.2.3, from Phase 2)*: Each cycle's progress in Jira, recorded in the calendar register and reported each quarter by `check_assessments.py --report`. It is shown on the compliance dashboard in Splunk from Phase 3.
 
-**Annual Security Review Determination Record** *(CO-2.3.2, from Phase 3)*: The SCA's determination for every control in scope, in the SAR in eMASS.
+**Annual Security Review Determination Record** *(CO-2.3.2, from Phase 3)*: The SCA's determination for every control in scope, in the SAR in eMASS. Each report is filed unchanged in the evidence repository, and the [assessment and audit register](https://github.com/jessestarkey/Kestrel/blob/main/tools/compliance/audits.yaml) records its approvals, evidence, response, and finding routes.
 
-**Audit Schedule** *(CO-3.1.2, from Phase 3)*: The internal review office's dated schedule, in Jira.
+**Audit Schedule** *(CO-3.1.2, from Phase 3)*: The internal review office's dated schedule, in Jira. The register holds its engagements and the coverage of every registered document.
 
-**Audit Findings Tracking** *(CO-3.1.3, from Phase 3)*: Each internal audit finding in Jira, through to its verified fix.
+**Audit Findings Tracking** *(CO-3.1.3, from Phase 3)*: Each internal audit finding in Jira, through to its verified fix, with its POA&M item in the register.
 
-**External Audit Intake Record** *(CO-3.2.1, from Phase 3)*: Each request's Jira record, with its body, authority, scope, period, and deadline.
+**External Audit Intake Record** *(CO-3.2.1, from Phase 3)*: Each request's Jira record, with its body, authority, scope, period, and deadline, mirrored in the register's intake entry.
 
 **External Audit Response Package** *(CO-3.2.2, from Phase 3)*: The evidence provided for each engagement, with its releasability review, recorded in the evidence repository.
 

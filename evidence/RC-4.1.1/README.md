@@ -10,7 +10,7 @@
 | Issue | [#1341](https://github.com/jessestarkey/Kestrel/issues/1341) |
 | Performed by | Platform Team lead, with Fleet Operations for the fleet sections |
 | Approved by | Configuration Control Board, [CCB-2027-134](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
-| Controls supported | CP-1 (partial), CP-2 (partial), CP-2(1) (full), CP-2(8) (full) |
+| Controls supported | CP-1 (partial), CP-2 (partial), CP-2(1) (full), CP-2(8) (full), CP-10 (full) |
 
 ## What Was Done
 

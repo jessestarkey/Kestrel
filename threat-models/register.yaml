@@ -77,8 +77,9 @@ models:
     # rebaseline, behind them still. Re-dated to 2029-06-26 at its 2029-05-14 rebaseline,
     # and to 2029-06-29 at its 2029-06-11 rebaseline.
     # Re-dated to 2030-05-31 at its 2029-06-25 rebaseline, its eighth, behind the seven
-    # platform models still.
-    due: 2030-05-31
+    # platform models still. Re-dated to 2030-07-31 on 2030-05-31 with the milestones
+    # of POAM-2028-004, a move the ISSM sent to the government AO under condition C8.
+    due: 2030-07-31
 
   - id: TM-003
     application: Artifactory
@@ -92,8 +93,9 @@ models:
     # rebaseline, behind them still. Re-dated to 2029-06-26 at its 2029-05-14 rebaseline,
     # and to 2029-06-29 at its 2029-06-11 rebaseline.
     # Re-dated to 2030-05-31 at its 2029-06-25 rebaseline, its eighth, behind the seven
-    # platform models still.
-    due: 2030-05-31
+    # platform models still. Re-dated to 2030-07-31 on 2030-05-31 with the milestones
+    # of POAM-2028-004, a move the ISSM sent to the government AO under condition C8.
+    due: 2030-07-31
 
   - id: TM-004
     application: Dependency-Track
@@ -107,8 +109,9 @@ models:
     # rebaseline, behind them still. Re-dated to 2029-06-26 at its 2029-05-14 rebaseline,
     # and to 2029-06-29 at its 2029-06-11 rebaseline.
     # Re-dated to 2030-05-31 at its 2029-06-25 rebaseline, its eighth, behind the seven
-    # platform models still.
-    due: 2030-05-31
+    # platform models still. Re-dated to 2030-07-31 on 2030-05-31 with the milestones
+    # of POAM-2028-004, a move the ISSM sent to the government AO under condition C8.
+    due: 2030-07-31
 
   - id: TM-005
     application: Onboard detection
@@ -315,7 +318,11 @@ models:
     # and to 2029-06-26 at its 2029-06-11 rebaseline.
     # Re-dated to 2030-03-29 at its 2029-06-25 rebaseline, its eighth, since no draft cleared
     # its gate before the interim authorization to test reached its end date.
-    due: 2030-03-29
+    # The C8 report of 2030-03-26 records this gate as cleared on the register's engine, but
+    # no model or gate snapshot reached this register, so the entry stays pending. Re-dated
+    # to 2030-07-31 on 2030-05-31 with the milestones of POAM-2028-004, a move the ISSM
+    # sent to the government AO under condition C8. The AO has not decided.
+    due: 2030-07-31
 
   - id: TM-013
     application: Splunk Enterprise, Enterprise Security, and SOAR
@@ -330,7 +337,11 @@ models:
     # and to 2029-06-26 at its 2029-06-11 rebaseline.
     # Re-dated to 2030-03-29 at its 2029-06-25 rebaseline, its eighth, since no draft cleared
     # its gate before the interim authorization to test reached its end date.
-    due: 2030-03-29
+    # The C8 report of 2030-03-26 records this gate as cleared on the register's engine, but
+    # no model or gate snapshot reached this register, so the entry stays pending. Re-dated
+    # to 2030-07-31 on 2030-05-31 with the milestones of POAM-2028-004, a move the ISSM
+    # sent to the government AO under condition C8. The AO has not decided.
+    due: 2030-07-31
 
   - id: TM-014
     application: Privileged Access Manager
@@ -345,7 +356,11 @@ models:
     # and to 2029-06-26 at its 2029-06-11 rebaseline.
     # Re-dated to 2030-03-29 at its 2029-06-25 rebaseline, its eighth, since no draft cleared
     # its gate before the interim authorization to test reached its end date.
-    due: 2030-03-29
+    # The C8 report of 2030-03-26 records this gate as cleared on the register's engine, but
+    # no model or gate snapshot reached this register, so the entry stays pending. Re-dated
+    # to 2030-07-31 on 2030-05-31 with the milestones of POAM-2028-004, a move the ISSM
+    # sent to the government AO under condition C8. The AO has not decided.
+    due: 2030-07-31
 
   - id: TM-015
     application: Keyfactor Command
@@ -360,7 +375,11 @@ models:
     # and to 2029-06-26 at its 2029-06-11 rebaseline.
     # Re-dated to 2030-03-29 at its 2029-06-25 rebaseline, its eighth, since no draft cleared
     # its gate before the interim authorization to test reached its end date.
-    due: 2030-03-29
+    # The C8 report of 2030-03-26 records this gate as cleared on the register's engine, but
+    # no model or gate snapshot reached this register, so the entry stays pending. Re-dated
+    # to 2030-07-31 on 2030-05-31 with the milestones of POAM-2028-004, a move the ISSM
+    # sent to the government AO under condition C8. The AO has not decided.
+    due: 2030-07-31
 
   - id: TM-016
     application: Panorama
@@ -375,7 +394,11 @@ models:
     # and to 2029-06-26 at its 2029-06-11 rebaseline.
     # Re-dated to 2030-03-29 at its 2029-06-25 rebaseline, its eighth, since no draft cleared
     # its gate before the interim authorization to test reached its end date.
-    due: 2030-03-29
+    # Re-dated to 2030-05-15 at its 2030-03-26 rebaseline, its ninth, and to 2030-07-31 on
+    # 2030-05-31 with the milestones of POAM-2028-004, since its gate was not cleared by
+    # 2030-05-15. The ISSM sent the move to the government AO under condition C8, and the AO
+    # has not decided.
+    due: 2030-07-31
 
   - id: TM-017
     application: Pomerium Enterprise
@@ -390,7 +413,11 @@ models:
     # and to 2029-06-26 at its 2029-06-11 rebaseline.
     # Re-dated to 2030-03-29 at its 2029-06-25 rebaseline, its eighth, since no draft cleared
     # its gate before the interim authorization to test reached its end date.
-    due: 2030-03-29
+    # Re-dated to 2030-05-15 at its 2030-03-26 rebaseline, its ninth, and to 2030-07-31 on
+    # 2030-05-31 with the milestones of POAM-2028-004, since its gate was not cleared by
+    # 2030-05-15. The ISSM sent the move to the government AO under condition C8, and the AO
+    # has not decided.
+    due: 2030-07-31
 
   - id: TM-018
     application: Ansible Automation Platform
@@ -405,4 +432,8 @@ models:
     # and to 2029-06-26 at its 2029-06-11 rebaseline.
     # Re-dated to 2030-03-29 at its 2029-06-25 rebaseline, its eighth, since no draft cleared
     # its gate before the interim authorization to test reached its end date.
-    due: 2030-03-29
+    # Re-dated to 2030-05-15 at its 2030-03-26 rebaseline, its ninth, and to 2030-07-31 on
+    # 2030-05-31 with the milestones of POAM-2028-004, since its gate was not cleared by
+    # 2030-05-15. The ISSM sent the move to the government AO under condition C8, and the AO
+    # has not decided.
+    due: 2030-07-31

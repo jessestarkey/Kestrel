@@ -8,8 +8,23 @@ dc-apic-exports,Data center fabric controller,24h,2880,medium,platform-backup-op
 dc-configmgr-exports,Configuration manager site,24h,2880,medium,platform-backup-operators
 dc-aap-exports,Automation platform,24h,2880,medium,platform-backup-operators
 dc-ot-captures,Ground segment configuration,4h,30,high,platform-backup-operators
+dc-storagegrid-exports,Mission data lake,24h,2880,medium,platform-backup-operators
+dc-splunk-search-heads,Security monitoring platform,24h,2880,medium,platform-backup-operators
+dc-splunk-cluster-manager,Security monitoring platform,24h,2880,medium,platform-backup-operators
+dc-splunk-indexers,Security monitoring platform,24h,2880,medium,platform-backup-operators
+dc-splunk-deployment-server,Security monitoring platform,24h,2880,medium,platform-backup-operators
+dc-splunk-heavy-forwarders,Security monitoring platform,24h,2880,medium,platform-backup-operators
+dc-app-hosts,Data center application hosts,24h,2880,medium,platform-backup-operators
+dmz-ot-staging,IT/OT staging servers,24h,2880,medium,platform-backup-operators
+dc-acas,Vulnerability scanners,7d,2880,low,platform-backup-operators
 copies-alt-hardened,Backup repository,4h,30,high,platform-backup-operators
 copies-alt-objectlock,Backup repository,4h,30,high,platform-backup-operators
 copies-azure-arizona,Backup repository,4h,30,high,platform-backup-operators
 confluence-shared-home,Documentation platform shared home,4h,30,high,platform-backup-operators
+jira-shared-home,Service desk platform,4h,30,high,platform-backup-operators
+gitlab,Source repository and CI/CD pipeline,4h,30,high,platform-backup-operators
+artifactory,Artifact and model registry,4h,30,high,platform-backup-operators
+jira-database,Service desk platform,4h,30,high,platform-backup-operators
+mt1-portal-database,Mission team applications and databases,24h,2880,medium,platform-backup-operators
 aap-database,Automation platform,24h,2880,medium,platform-backup-operators
+storagegrid-recovery-package,Mission data lake,24h,2880,medium,platform-backup-operators

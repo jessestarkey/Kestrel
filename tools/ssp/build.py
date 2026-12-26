@@ -30,7 +30,7 @@ HERE = os.path.join(ROOT, 'tools', 'ssp')
 OUT = os.path.join(ROOT, 'docs', '06-ssp')
 WIKI_SRC = os.path.join(ROOT, 'tools', 'github', 'wiki')
 WIKI_URL = 'https://github.com/jessestarkey/Kestrel/wiki'
-VERSION, DATE = '0.111', '2029-12-31'
+VERSION, DATE = '0.112', '2030-05-31'
 STATUSES = ['Planned', 'Partially Does', 'Currently Does', 'Does Not']
 
 
@@ -319,10 +319,15 @@ for r in in_set:
                    'implementation-status': {'state': 'not-applicable'}})
     elif r['designation'] != 'Inherited':
         if r['claim']:
-            oids = r['claim'][1]
+            oids = sctm.owners(r)
             desc = ('Implemented through ' + ', '.join(f"{o} ({results.get(o, 'not in scope')})" for o in oids)
                     + ". Each outcome's entry in the SSP states what is built.")
             state = control_state(oids)
+            # SAR-2030-007. Built outcomes count as implemented only with the operating record.
+            gaps = sctm.operating_gaps(r)
+            if state == 'implemented' and gaps:
+                state = 'partial'
+                desc += ' Not yet shown in operation. ' + ' '.join(sctm.sentence(g) + '.' for g in gaps)
         else:
             desc, state = r['note'] or 'No implementation yet.', 'planned'
         by.append({'component-uuid': this, 'uuid': uid('by', c, 'this'), 'description': desc,

@@ -16,10 +16,19 @@ wiki page:
   (6) A Completed item was verified by an ISSO whose appointment letter was in force that
       day, from outside the owning team, by the method that found the weakness, with its
       evidence filed in the evidence repository.
+  (7) Each milestone holds only its due date, its action as text, and its done date, and
+      each source only its kind, its reference as text, and a VPMP deadline, so a comma
+      in an unquoted value cannot split it into keys (SAR-2030-003, ASR-2030-01-F07).
+  (8) Every finding in the AI Cyber T&E registers whose due date has passed, unless it
+      was validated by that date, has an item citing it as its AI Cyber T&E source, or a
+      granted risk acceptance that names it (SAR-2030-003).
+  (9) Every finding in each Security Assessment Report the program has received has an
+      item citing it as its SAR source, or a granted risk acceptance that names it, so
+      the OSCAL POA&M in the package holds every SAR weakness (RAR-2029-01 R-5).
 
 Run from the repository root: python tools/poam/check.py [poam.yaml]
 """
-import datetime, json, os, re, sys
+import datetime, glob, json, os, re, sys
 
 import yaml
 
@@ -36,6 +45,12 @@ SOURCES = {'SAR', 'Penetration test', 'Continuous monitoring', 'STIG', 'VPMP dea
 METHODS = {'scan', 'test', 'inspection', 'review'}
 SEVERITIES = {'Critical', 'High', 'Medium', 'Low'}
 FIELDS = ('id', 'weakness', 'source', 'method', 'controls', 'severity', 'owner', 'resources', 'opened', 'milestones', 'scheduled_completion', 'status')
+# The AI Cyber T&E registers that record findings with due dates, and the SARs received.
+# The test points both at its own samples through the environment.
+TE = os.environ.get('POAM_TE_REGISTERS', os.pathsep.join(os.path.join(ROOT, 'tools', 'ai', f) for f in ('jailbreak.yaml', 'injection.yaml'))).split(os.pathsep)
+SARS = os.environ.get('POAM_SARS', os.pathsep.join(sorted(glob.glob(os.path.join(ROOT, 'evidence', 'RK-1.6.1', 'delivery-sar*.yaml'))))).split(os.pathsep)
+TE, SARS = [f for f in TE if f], [f for f in SARS if f]
+acceptances = yaml.safe_load(open(os.path.join(ROOT, 'tools', 'risk', 'acceptances.yaml'), encoding='utf-8')).get('acceptances') or []
 appointments = yaml.safe_load(open(os.path.join(ROOT, 'tools', 'appointments', 'register.yaml'), encoding='utf-8'))['letters']
 errors = []
 
@@ -106,9 +121,53 @@ for it in reg.get('items') or []:
         if not ok:
             errors.append(f'{iid}: closure needs an ISSO appointed on the closure date and outside the owning team, the original method, and evidence in the repository')
 
+# (7)
+for it in reg.get('items') or []:
+    for m in it.get('milestones') or []:
+        if set(m) - {'due', 'action', 'done'} or not isinstance(m.get('action'), str) or None in m.values():
+            errors.append(f"{it.get('id', '?')}: a milestone holds only due, action, and done, so quote an action that has a comma: {m}")
+    src = it.get('source') or {}
+    if set(src) - {'kind', 'ref', 'deadline'} or not isinstance(src.get('ref'), str) or None in src.values():
+        errors.append(f"{it.get('id', '?')}: a source holds only kind, ref, and deadline, so quote a reference that has a comma: {src}")
+
+
+def findings(x):
+    """Every finding entry, a mapping with an ID and a due date, anywhere in a register."""
+    if isinstance(x, dict):
+        if x.get('id') and x.get('due') and ('state' in x or 'run' in x):
+            yield x
+        for v in x.values():
+            yield from findings(v)
+    elif isinstance(x, list):
+        for v in x:
+            yield from findings(v)
+
+
+def cited(kind, fid):
+    if any(i.get('source', {}).get('kind') == kind and re.search(rf'\b{re.escape(fid)}\b', str(i['source'].get('ref', '')))
+           for i in reg.get('items') or []):
+        return True
+    return any(a.get('status') == 'granted' and re.search(rf'\b{re.escape(fid)}\b', yaml.safe_dump(a)) for a in acceptances)
+
+
+# (8)
+for f in TE:
+    for x in findings(yaml.safe_load(open(f, encoding='utf-8'))):
+        val = (x.get('validation') or {}).get('date')
+        validated = val not in (None, 'DATE-PENDING') and day(val) <= day(x['due'])
+        if day(x['due']) < clock and not validated and not cited('AI Cyber T&E', x['id']):
+            errors.append(f"{x['id']}: passed its due date of {x['due']} with no POA&M item or risk acceptance")
+# (9)
+for f in SARS:
+    sar = yaml.safe_load(open(f, encoding='utf-8'))
+    for x in sar.get('findings') or []:
+        if not cited('SAR', x['id']):
+            errors.append(f"{x['id']}: a finding of {sar.get('record')} with no POA&M item or risk acceptance")
+
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
 items = reg.get('items') or []
 print(f"POA&M: {len(items)} items, {sum(i['status'] != 'Completed' for i in items)} open, each with its CA-5 fields, "
-      'milestones in order, no unescalated slip, and every closure verified with its evidence filed')
+      'milestones in order, no unescalated slip, every closure verified with its evidence filed, '
+      'and every past-due T&E finding and SAR finding carried')

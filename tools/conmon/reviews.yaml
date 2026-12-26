@@ -65,6 +65,10 @@ reviews:
         finding: Phase 3 adds AI serving, and no metric shows a model in production whose drift check has not run in its window.
         proposal: Add an AI metric for production models with no drift check inside their window, owned by the ML Team, from Phase 3
         decision: proposed
+      # The AO decided IATT-2028-EXT on 2030-01-08, with the ATO decision now expected by
+      # 2030-05-31 and IATT-2028-EXT2 asking for 2030-08-31. The plan's Section 2 and the
+      # assessment calendar keep 2029-06-30 until the AO approves this change, which went to
+      # the AO with the Continuous Monitoring Plan in package PKG-2030-01 on 2030-04-15.
       - id: CMR-2029-02
         section: 2. Monitoring and Assessment Frequencies
         finding: The quarterly assessment cycles assume the ATO decision of 2029-06-30, which did not come, so their start dates rest on a decision not yet made.

@@ -40,7 +40,7 @@ REG_CASES = {
     'no supplier criteria': (lambda d: d['ann'].update(supplier_criteria=[]), 'criteria must be stated'),
     'a review cadence other than annual': (lambda d: d['ann']['review'].update(cadence='Periodic (Semi-Annual)'), 'each year'),
     'a review after the clock': (lambda d: d['ann']['review']['reviews'].append({'date': (CLOCK + datetime.timedelta(days=3)).isoformat(), 'by': 'Data Team lead'}), 'after the clock'),
-    'a review more than a year old': (lambda d: d['ann']['review']['reviews'].append({'date': (CLOCK - datetime.timedelta(days=400)).isoformat(), 'by': 'Data Team lead'}), 'within the last year'),
+    'a review more than a year old': (lambda d: d['ann']['review'].update(reviews=[{'date': (CLOCK - datetime.timedelta(days=400)).isoformat(), 'by': 'Data Team lead'}]), 'within the last year'),
     'an agreement floor above one': (lambda d: d['ann']['audit'].update(min_agreement=85), 'between 0 and 1'),
     'a modality with no schema': (lambda d: d['ann']['audit']['schema'].pop('rf'), 'label schema'),
     'a snapshot point that only flags': (lambda d: next(c for c in d['consumers']['consumers'] if c['id'] == 'training-snapshots').update(on_unverified='flag'), 'must block'),

@@ -32,19 +32,21 @@ CASES = {
     'a workstream left undefined': ('coverage', '  ot-legacy:\n    activities: [RC-1.4]', '  legacy:\n    activities: [RC-1.4]', 'must define the workstreams'),
     'a gap checked against one workstream': ('coverage', '    considered: [supported, unsupported, rebuilt]', '    considered: [rebuilt]', 'at least two workstreams'),
     'a gap with an owner the board does not list': ('coverage', '    owner: Security Team (ISSM)\n    # Moved', '    owner: The ISSM\n    # Moved', 'is not a team the board lists'),
-    'a gap past its due date': ('coverage', f'    due: {first_due}\n  - id: SG-002', f'    due: {past}\n  - id: SG-002', 'is still open'),
+    'a gap past its due date': ('coverage', f'    due: {first_due}\n\nsystems:', f'    due: {past}\n\nsystems:', 'is still open'),
     'a gap for an asset already protected': ('coverage', '    asset: Entra ID directory objects', '    asset: Evidence store', 'already a system'),
-    'a protect with no workstream': ('coverage', '    disposition: protect\n    workstream: unsupported\n    plan: A custom export',
-                                     '    disposition: protect\n    workstream: rebuilt\n    plan: A custom export', 'names the workstream that takes'),
+    # SG-003 is the one gap left, an accept, so the case turns it into a protect that
+    # names only a rebuild from code.
+    'a protect with no workstream': ('coverage', '    disposition: accept\n    workstream: rebuilt\n',
+                                     '    disposition: protect\n    workstream: rebuilt\n', 'names the workstream that takes'),
     'a gap with an unknown disposition': ('coverage', '    disposition: accept', '    disposition: defer', 'not protect, accept, or retire'),
     'a review that is not annual': ('coverage', '  cycle: Periodic (Annual)\n  owner: Platform Team', '  cycle: Periodic (Semi-Annual)\n  owner: Platform Team', 'Periodic (Annual) cycle'),
     'a review already overdue': ('coverage', f'  next_due: {next_due}', f'  next_due: {past}', 'the next review was due'),
     'a review skipped a year': ('coverage', f'  next_due: {next_due}', f'  next_due: {far}', 'more than 15 months away'),
     'a review with no tier trigger': ('coverage', "    - A system's recovery tier changes\n", '', 'change of tier'),
     'a baseline changed without a revision': ('coverage', f'  fingerprint: {fp}', '  fingerprint: 0000000000000000', 'changed since its last revision'),
-    'a policy standard not reissued': ('policies', 'baseline_version: "2.1"', 'baseline_version: "1.0"', 'policies.yaml: built against'),
-    'exports not reissued': ('exports', 'baseline_version: "2.1"', 'baseline_version: "1.0"', 'exports.yaml: built against'),
-    'a plan that omits a gap': ('cp', '| `SG-002` |', '| SG-002 |', 'does not list strategy gap SG-002'),
+    'a policy standard not reissued': ('policies', 'baseline_version: "2.2"', 'baseline_version: "1.0"', 'policies.yaml: built against'),
+    'exports not reissued': ('exports', 'baseline_version: "2.2"', 'baseline_version: "1.0"', 'exports.yaml: built against'),
+    'a plan that omits a gap': ('cp', '| `SG-003` |', '| SG-003 |', 'does not list strategy gap SG-003'),
 }
 check = os.path.join(HERE, 'check_strategy.py')
 failed = []

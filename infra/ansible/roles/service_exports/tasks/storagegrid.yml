@@ -1,0 +1,79 @@
+---
+# RC-1.3.2, closing strategy gap SG-002. StorageGRID's recovery package holds the grid
+# topology, the node keys, and the provisioning data a failed grid node is rebuilt from,
+# and the grid offers no schedule of its own for it. This custom job downloads it through
+# the Grid Management API each night and after each topology change, judges it with the
+# verifier, sends it to the staging share over SFTP, and reports to Splunk under the job's
+# name. It runs on the automation platform's database host, which already sends the
+# platform's own dump to the share the same way.
+- name: Find this host's export
+  ansible.builtin.set_fact:
+    service_exports_job: "{{ service_exports.exports | selectattr('id', 'equalto', 'storagegrid-recovery-package') | first }}"
+
+- name: Install the export verifier
+  ansible.builtin.copy:
+    src: "{{ service_exports_verifier }}"
+    dest: /usr/local/libexec/kestrel/verify_export.py
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Add the export's own system account
+  ansible.builtin.user:
+    name: kestrel-export
+    system: true
+    shell: /sbin/nologin
+    create_home: false
+
+- name: Keep the package where only the export account reads it
+  ansible.builtin.file:
+    path: "{{ service_exports_storagegrid_dir }}"
+    state: directory
+    owner: kestrel-export
+    group: kestrel-export
+    mode: "0700"
+
+- name: Place the SFTP key from CyberArk, readable only by the export account
+  ansible.builtin.copy:
+    content: "{{ service_exports_sftp_key }}"
+    dest: /etc/kestrel/export-sftp-storagegrid.key
+    owner: kestrel-export
+    group: kestrel-export
+    mode: "0400"
+  no_log: true
+  when: service_exports_sftp_key | length > 0
+
+# The download script signs in to the Grid Manager with the export's grid account and
+# posts the provisioning passphrase the recovery package needs. Both come from the
+# KESTREL-BackupOps safe at run time and never reach this repository. Confirm the
+# recovery package endpoint against the installed StorageGRID release's API reference.
+- name: Install the download script
+  ansible.builtin.template:
+    src: kestrel-storagegrid-export.sh.j2
+    dest: /usr/local/libexec/kestrel/storagegrid-export.sh
+    owner: root
+    group: kestrel-export
+    mode: "0750"
+
+- name: Define the nightly download
+  ansible.builtin.template:
+    src: kestrel-storagegrid-export.service.j2
+    dest: /etc/systemd/system/kestrel-storagegrid-export.service
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Schedule it
+  ansible.builtin.template:
+    src: kestrel-storagegrid-export.timer.j2
+    dest: /etc/systemd/system/kestrel-storagegrid-export.timer
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Start the timer
+  ansible.builtin.systemd_service:
+    name: kestrel-storagegrid-export.timer
+    enabled: true
+    state: started
+    daemon_reload: true

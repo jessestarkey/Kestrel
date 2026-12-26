@@ -60,7 +60,7 @@ CASES = {
     'an accepted provider whose authorization lapsed': (lambda d: d['src']['providers']['disa'].update(expires=ago(1)), 'is not current'),
     'a record of no scheduled cycle': (lambda d: rec(d, 'ato-2029').update(cycle='ato-2030'), '(6) record ato-2030'),
     'a record with an unknown status': (lambda d: rec(d, 'ato-2029').update(status='done'), '(6) record ato-2029 names'),
-    'a delivered cycle with no determination': (lambda d: rec(d, 'ato-2029').update(status='delivered'), 'no determination date'),
+    'a delivered cycle with no determination': (lambda d: rec(d, 'ato-2029').pop('determination'), 'no determination date'),
     'an assignment after the clock': (lambda d: rec(d, 'ato-2029').update(assigned=datetime.date(2099, 1, 1)), 'assigned after the clock'),
     'a slipped cycle not reported to the AO': (lambda d: rec(d, 'ato-2029').pop('reported_to_ao'), 'with no report to the AO'),
     'an open cycle with no assessor': (lambda d: d['reg']['records'].remove(rec(d, 'year-1-2029')), 'with no assigned assessor'),

@@ -1,0 +1,40 @@
+# Content filtering on the language model use cases. AI-8.9.1, under AISP Section 7 and
+# infra/model-serving/content-filters.yaml.
+#
+# The AI gateway traces every content filter block and flag with the principal, its
+# owning team, the categories, and whether a marking above CUI was found. The output
+# guard's trace names marking-above-cui when it withholds a response for one. Either is
+# a possible spill, raised at once, since KESTREL may hold nothing above CUI. Blocks
+# also feed Production Abuse Monitoring in ai-abuse.yaml, and the use policy's
+# oversight category reaches the ISSM the same day.
+detections:
+  - name: Possible spill in a language model prompt or response
+    description: The content filter found a classification marking above CUI in a chat request, its retrieved context, a tool result, or a model response, and blocked it. The on-call analyst starts the IRP's spillage response under IRP Section 6, treating the prompt and security logs and the caller's application as the first copy class. AI-8.9.1.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs ApiId="ai-foundation-chat" (TraceRecords="*spill yes*" OR TraceRecords="*marking-above-cui*")
+      | rex field=TraceRecords "(?:filter|output) caller (?<caller>\S+) owner (?<owner>\S+)"
+      | eval stage=if(like(TraceRecords, "%filter caller%spill yes%"), "input", "output")
+      | stats count latest(_time) AS last values(stage) AS stages BY caller owner
+    severity: critical
+    security_domain: threat
+    schedule: "*/5 * * * *"
+    earliest: -10m
+    suppress_fields: [caller]
+    drilldown:
+      name: The caller's filter and output records over the last day
+      search: index=edge Type=ApiManagementGatewayLogs ApiId="ai-foundation-chat" TraceRecords="*$caller$*" (TraceRecords="*filter caller*" OR TraceRecords="*output caller*") earliest=-24h | table _time ResponseCode TraceRecords
+
+  - name: Content filter request about a United States person
+    description: A chat request was blocked under the use policy's category for collecting on, locating, or profiling a United States person, which KESTREL's mission does not authorize. The ISSM reviews the misuse record the same day and refers it to the component's intelligence oversight official under DoDM 5240.01. AI-8.9.1.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs ApiId="ai-foundation-chat" TraceRecords="*filter caller*CF-USPERSON*"
+      | rex field=TraceRecords "filter caller (?<caller>\S+) owner (?<owner>\S+) verdict (?<verdict>\S+)"
+      | stats count latest(_time) AS last BY caller owner
+    severity: high
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -20m
+    suppress_fields: [caller]
+    drilldown:
+      name: The caller's misuse records over the last week
+      search: index=app sourcetype="kestrel:app" class=security action=content-filtered user="$caller$" earliest=-7d | table _time stage verdict categories text

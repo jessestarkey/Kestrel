@@ -158,6 +158,10 @@ spokes:
         egress:
           - { to: private-endpoints, ports: [ssl] }
           - { to: confluence, ports: [app] }
+          # The shared home backup job's copies, over F49, and its run summaries to the
+          # HTTP Event Collector, F10, as Confluence's. SAR-2030-004.
+          - { to: recovery-keys, ports: [ssl] }
+          - { to: dc-security-monitoring, ports: [splunk-hec] }
       - name: confluence
         serves: Documentation platform
         ingress: [gateway, service-desk, gitlab-runners]

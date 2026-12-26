@@ -1,0 +1,126 @@
+# The 2030-Q2 restore test. RC-3.2.2, under the Contingency Plan's Section 5. Each restore
+# ran in the isolated recovery environment, and each is a measurement in
+# objective-validation.yaml.
+# Every system SAR-2030-004 named that 2030-Q1 did not restore is restored here, between
+# 2030-04-02 and 2030-04-28. The registry and Mission Team 1's prod spoke are the year's
+# full restores. The registry's first restore missed its recovery time and its re-test
+# met it, as the two entries below record.
+#
+# NOTIONAL: KESTREL is fictional, so the times below are invented.
+quarter: 2030-Q2
+restores:
+  - system: Artifact and model registry
+    procedure: "Restoring Artifactory and verifying every signature"
+    procedure_author: Owen Pritchard
+    performer: Lena Marsh
+    environment: isolated
+    date: 2030-04-02
+    elapsed: 265
+    data_lost: 5
+    checks_passed: true
+    # Missed the 4-hour recovery time by 25 minutes. The data was whole, and every check
+    # passed, but verifying each release's signature one at a time took 140 minutes.
+    # Gap OVG-2030-001 in objective-validation.yaml carries the engineering change.
+    improvised_steps: []
+    measurement: M-2030-Q2-1
+  - system: Artifact and model registry
+    procedure: "Restoring Artifactory and verifying every signature"
+    procedure_author: Owen Pritchard
+    performer: Lena Marsh
+    environment: isolated
+    date: 2030-04-09
+    elapsed: 205
+    data_lost: 5
+    checks_passed: true
+    # The re-test after CHG-2030-0058, which verifies signatures in parallel. Inside the
+    # objective, so gap OVG-2030-001 closed on this date.
+    improvised_steps: []
+    measurement: M-2030-Q2-2
+  - system: Data center application hosts
+    procedure: "Restoring a data center application host"
+    procedure_author: Lena Marsh
+    performer: Owen Pritchard
+    environment: isolated
+    date: 2030-04-14
+    elapsed: 300
+    data_lost: 600
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2030-Q2-3
+  - system: Service desk platform
+    procedure: "Restoring Jira's database and shared home"
+    procedure_author: Owen Pritchard
+    performer: Lena Marsh
+    environment: isolated
+    date: 2030-04-16
+    elapsed: 185
+    data_lost: 5
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2030-Q2-4
+  - system: Security monitoring platform
+    procedure: "Restoring Splunk's configuration and knowledge objects"
+    procedure_author: Lena Marsh
+    performer: Owen Pritchard
+    environment: isolated
+    date: 2030-04-21
+    elapsed: 360
+    data_lost: 720
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2030-Q2-5
+  - system: Vulnerability scanners
+    procedure: "Restoring a Security Center host"
+    procedure_author: Owen Pritchard
+    performer: Lena Marsh
+    environment: isolated
+    date: 2030-04-22
+    elapsed: 240
+    data_lost: 900
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2030-Q2-6
+  - system: IT/OT staging servers
+    procedure: "Restoring an IT/OT staging server"
+    procedure_author: Lena Marsh
+    performer: Owen Pritchard
+    environment: isolated
+    date: 2030-04-23
+    elapsed: 150
+    data_lost: 840
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2030-Q2-7
+  - system: Model serving
+    procedure: "Rebuilding model serving from code and the registry"
+    procedure_author: Owen Pritchard
+    performer: Ingrid Solberg
+    environment: isolated
+    date: 2030-04-24
+    elapsed: 230
+    data_lost: 0
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2030-Q2-8
+  - system: Mission team applications and databases
+    procedure: "Restoring Mission Team 1's prod spoke"
+    procedure_author: Lena Marsh
+    performer: Owen Pritchard
+    environment: isolated
+    date: 2030-04-27
+    elapsed: 610
+    data_lost: 10
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2030-Q2-9
+  - system: Training and experimentation
+    procedure: "Restoring the training zone's snapshots from their locked versions"
+    procedure_author: Owen Pritchard
+    performer: Ingrid Solberg
+    environment: isolated
+    date: 2030-04-28
+    elapsed: 480
+    data_lost: 0
+    checks_passed: true
+    improvised_steps: []
+    measurement: M-2030-Q2-10

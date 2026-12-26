@@ -82,7 +82,7 @@ cycles:
     opens: 2029-12-01
     due: 2030-03-31
     roles: [Incident lead, On-call security analyst, CSSP operations center, Owning team lead, Fleet Operations operations lead, The government AO's representative, PSO]
-    held: DATE-PENDING
+    held: 2030-01-23
   - id: TTX-2030-2
     kind: tabletop
     packet: SP-AI-01
@@ -161,4 +161,4 @@ functional_cycles:
     opens: 2030-01-04
     due: 2030-12-31
     roles: [Incident lead, On-call security analyst, CSSP operations center, Owning team lead, Recovery coordinator, Restore team, Authority to declare fallback and activate the alternate site, Fleet operations authority]
-    held: DATE-PENDING
+    held: 2030-02-26

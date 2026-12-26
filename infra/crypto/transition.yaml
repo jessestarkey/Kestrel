@@ -40,6 +40,9 @@ waves:
 # 2029-12-31 to 2030-06-30. Key Vault still offers no ML-DSA-87 or LMS key, and the
 # aircraft manufacturer has not delivered the LMS verifiers, so fleet-signing missed its
 # 2029-06-30 target. Both symmetric steps that were due 2029-06-30 moved to 2030-06-30.
+# The KMP review on 2030-02-26 moved backup-encryption's symmetric step from 2029-12-31 to
+# 2030-12-31. Veeam still asks its key manager for SHA-1 OAEP only, and has named no
+# release that offers SHA-384 OAEP (Notional).
 # One step per inventory entry. gate is what the step waits on: a provider item in
 # tools/inherited/providers.yaml, a supplier in tools/suppliers/suppliers.yaml, an outside
 # service with no KESTREL contract, or the program itself. hybrid is true where a hybrid
@@ -77,7 +80,7 @@ steps:
 symmetric:
   - { entry: edge-tls-analysts, mitigation: M1, from: TLS_AES_128_GCM_SHA256, to: TLS_AES_256_GCM_SHA384 only, target: 2030-06-30, gate: { provider: appgw-tls13-suites } }
   - { entry: windows-rdp, mitigation: M12, from: AES-128 suites and P-256, to: KMP Section 1's suites on P-384, target: 2029-03-31, gate: { program: Platform Team }, done: 2029-03-24 }
-  - { entry: backup-encryption, mitigation: M11, from: RSA-OAEP with SHA-1, to: RSA-OAEP with SHA-384, target: 2029-12-31, gate: { supplier: veeam } }
+  - { entry: backup-encryption, mitigation: M11, from: RSA-OAEP with SHA-1, to: RSA-OAEP with SHA-384, target: 2030-12-31, gate: { supplier: veeam } }
   - { entry: tls-inspection, mitigation: M13, from: AES-128-GCM and SHA-256 suites, to: AES-256-GCM with SHA-384 only, target: 2030-06-30, gate: { program: Platform Team } }
 
 # Plan milestones. Each is reviewed on its date, and a missed one revises the KMP.

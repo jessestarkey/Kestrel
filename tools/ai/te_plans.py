@@ -117,7 +117,7 @@ def plan(u, reg, inv, privacy):
             '### Part B: Pre-Deployment Results', '']
     rows = [r for r in reg.get('results') or [] if r['model'] == model]
     if not rows:
-        out.append('No candidate has been signed yet, so no suite has run.')
+        out.append('No candidate of this model has been tested yet, so no suite has run.')
     for r in rows:
         out.append(f"- Run {r['run']}, tested {r['tested']}: {r['decision']}, with {len(r.get('shortfalls') or [])} shortfalls.")
     out += ['', '### Part C: Operational Re-Test Addenda', '', 'None yet, since the model is not fielded.', '']

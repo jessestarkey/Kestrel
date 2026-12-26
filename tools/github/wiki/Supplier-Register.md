@@ -16,38 +16,38 @@ This register records every commercial supplier, the tier its reach puts it in, 
 
 | Supplier | Contracts | Reach | Tier | Decision | Awarded | Next reassessment |
 |---|---|---|---|---|---|---|
-| The aircraft, ground control station, and launch equipment manufacturer | C26 | Fleet, builds | 1 | Proceed with conditions | 2027-02-22 | 2030-01-14 |
+| The aircraft, ground control station, and launch equipment manufacturer | C26 | Fleet, builds | 1 | Proceed with conditions | 2027-02-22 | 2031-01-13 |
 | Contrast Security | C19 | Mission data | 1 | Proceed with conditions | 2029-06-08 | 2030-12-03 |
-| CyberArk (Palo Alto Networks, since February 2026) | C07 | Keys | 1 | Proceed | 2027-06-14 | 2030-05-09 |
-| Entrust | C10 | Keys | 1 | Proceed | 2027-07-12 | 2030-05-31 |
+| CyberArk (Palo Alto Networks, since February 2026) | C07 | Keys | 1 | Proceed | 2027-06-14 | 2031-05-07 |
+| Entrust | C10 | Keys | 1 | Proceed | 2027-07-12 | 2031-05-28 |
 | GitLab | C04 | Builds | 1 | Proceed | 2027-10-25 | 2030-09-18 |
 | JFrog | C05 | Builds | 1 | Proceed with conditions | 2027-10-25 | 2030-09-20 |
 | Keyfactor | C11 | Keys | 1 | Proceed | 2027-07-12 | 2030-06-01 |
-| Microsoft | C02 | Mission data, builds | 1 | Proceed | 2027-03-15 | 2030-02-09 |
-| Palo Alto Networks | C08 | Mission data, security configuration | 1 | Proceed | 2027-05-24 | 2030-04-18 |
-| Payload Vendor A | C27 | Fleet, mission data | 1 | Proceed | 2027-03-08 | 2030-01-24 |
-| Payload Vendor B | C27 | Fleet, mission data | 1 | Proceed with conditions | 2027-03-08 | 2030-01-24 |
+| Microsoft | C02 | Mission data, builds | 1 | Proceed | 2027-03-15 | 2031-02-06 |
+| Palo Alto Networks | C08 | Mission data, security configuration | 1 | Proceed | 2027-05-24 | 2031-04-16 |
+| Payload Vendor A | C27 | Fleet, mission data | 1 | Proceed | 2027-03-08 | 2031-01-22 |
+| Payload Vendor B | C27 | Fleet, mission data | 1 | Proceed with conditions | 2027-03-08 | 2031-01-22 |
 | The penetration testing provider | C28 | Mission data, keys | 1 | Proceed | 2027-11-08 | 2030-10-02 |
 | The performer | Prime contract | Fleet, mission data, keys, builds | 1 | Proceed | 2026-10-30 | 2030-10-03 |
 | Pomerium | C22 | Mission data | 1 | Proceed with conditions | 2027-09-20 | 2030-08-14 |
-| Red Hat | C21 | Mission data, builds | 1 | Proceed | 2027-04-12 | 2030-03-06 |
+| Red Hat | C21 | Mission data, builds | 1 | Proceed | 2027-04-12 | 2031-03-04 |
 | Trellix | C32 | Mission data | 1 | Not yet assessed | Not yet | Before award, Supply chain lead |
-| Yubico | C24 | Keys | 1 | Proceed | 2027-06-07 | 2030-05-01 |
+| Yubico | C24 | Keys | 1 | Proceed | 2027-06-07 | 2031-04-29 |
 | Acalvio | C17 | Security configuration | 2 | Proceed | 2029-07-16 | 2032-06-30 |
 | Atlassian | C03 | Security configuration | 2 | Proceed | 2027-09-06 | 2030-08-01 |
 | AttackIQ | C18 | Security configuration | 2 | Proceed | 2029-12-03 | 2032-11-30 |
 | Bastille | C23 | Telemetry | 2 | Proceed | 2027-10-18 | 2030-09-12 |
-| The circuit carriers | C25 | Encrypted traffic | 2 | Proceed | 2027-04-26 | 2030-03-21 |
-| Cisco | C09 | Security configuration | 2 | Proceed | 2027-05-10 | 2030-04-06 |
+| The circuit carriers | C25 | Encrypted traffic | 2 | Proceed | 2027-04-26 | 2033-03-19 |
+| Cisco | C09 | Security configuration | 2 | Proceed | 2027-05-10 | 2033-04-03 |
 | Corelight | C14 | Telemetry | 2 | Proceed | 2027-08-16 | 2030-07-07 |
 | Infoblox | C12 | Security configuration, telemetry | 2 | Proceed | 2027-07-19 | 2030-06-13 |
 | NetApp | C16 | Backups | 2 | Proceed | Not yet | 2030-11-02 |
 | Nozomi Networks (Mitsubishi Electric, since January 2026) | C13 | Telemetry | 2 | Proceed | 2027-08-16 | 2030-07-05 |
-| Splunk (Cisco, since March 2024) | C06 | Telemetry | 2 | Proceed | 2027-05-10 | 2030-04-04 |
+| Splunk (Cisco, since March 2024) | C06 | Telemetry | 2 | Proceed | 2027-05-10 | 2033-04-02 |
 | Veeam | C15 | Backups | 2 | Proceed | Not yet | 2030-10-31 |
 | Blancco | C30 | None | 3 | Proceed | 2027-11-15 | 2030-10-10 |
 | GitGuardian | C29 | None | 3 | Proceed | 2027-09-27 | 2030-08-22 |
-| Microchip Technology | C20 | None | 3 | Proceed | 2027-06-21 | 2030-05-16 |
+| Microchip Technology | C20 | None | 3 | Proceed | 2027-06-21 | 2033-05-14 |
 | The paging service | C33 | None | 3 | Proceed | 2027-12-20 | 2030-11-28 |
 | Tenable | C29 | None | 3 | Proceed | 2027-09-27 | 2030-08-22 |
 
@@ -72,7 +72,7 @@ The register records what each supplier reports about its ownership as a tiering
 | CyberArk | SCRM-16 (Moderate): CyberArk now shares a parent with Palo Alto Networks, so one company is behind both the firewalls and privileged access. Its roadmap may change the self-hosted product's interfaces. Escalated 2028-03-31: The steering committee kept the award, since nothing yet shows a change to the self-hosted product. CyberArk's roadmap, recorded at its 2028-05-12 reassessment, keeps the self-hosted product supported with no interface change announced. The finding stays open as a concentration of firewalls and privileged access under one parent. The Phase 2 dependency map records it as a shared-supplier concentration, treated by requiring notice of any change to the self-hosted product at the C07 renewal, under GOV-2028-004. | Supply chain lead | 2028-03-31 | Open |
 | Pomerium | Condition: Deliver a CycloneDX SBOM with each release, as the contract requires | Supply chain lead | 2027-11-30 | Met |
 | Contrast Security | Condition: Confirm the on-premises agents send no telemetry to Contrast's cloud | Supply chain lead | 2028-01-31 | Met |
-| Contrast Security | SCRM-26 (Low): Contrast sent no SBOM for the TeamServer, its agents, or the agent operator by the 2029-11-30 date KC-10 set, and says its 2030 release is the first to carry one. The supply chain lead recorded the shortfall on 2029-12-01. Nothing from C19 is fielded yet, so the contracting officer asks for the SBOM before the agents enter the inventory, and the tightened monitoring in sboms.yaml applies until it arrives. | Supply chain lead | 2030-03-31 | Open |
+| Contrast Security | SCRM-26 (Low): Contrast sent no SBOM for the TeamServer, its agents, or the agent operator by the 2029-11-30 date KC-10 set, and says its 2030 release is the first to carry one. Escalated 2030-04-01: The supply chain lead recorded the shortfall on 2029-12-01. Nothing from C19 is fielded yet, so the contracting officer asks for the SBOM before the agents enter the inventory, and the tightened monitoring in sboms.yaml applies until it arrives. At SC-2030-04 the steering committee kept every Contrast agent out of the inventory and off fielded systems until the SBOM arrives, and the contracting officer asks Contrast to deliver it with its 2030 release. | Supply chain lead | 2030-03-31 | Open |
 | The aircraft, ground control station, and launch equipment manufacturer | Condition: Name every subtier supplier of flight control and datalink firmware | Supply chain lead | 2027-06-30 | Met |
 | The aircraft, ground control station, and launch equipment manufacturer | SCRM-4 (High): The manufacturer would not deliver an SBOM for the flight control firmware before the 2028 production block. Escalated 2027-08-19: The steering committee kept the award and required each firmware image's hash to be checked against the manufacturer's signed release list at receipt, until the SBOM arrives with the 2028 block. | Supply chain lead | 2027-09-30 | Closed, compensating control |
 | Payload Vendor B | Condition: Complete the subtier supplier list, which omitted the sensor firmware house | Supply chain lead | 2027-09-30 | Met |

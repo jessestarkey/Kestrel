@@ -1,0 +1,174 @@
+{
+  "assets": "KMOD-002",
+  "generated": {
+    "artifact": "artifactory.kestrel.mil/ml-models/cloud-detection@sha256:59b45354235902e870da18da75e289dd4a856a46d0e56a633dc869837f9911b2",
+    "components": [
+      "lakefs://ml-training/kestrel-collection@4f0c2a9",
+      "lakefs://ml-training/payload-vendor-reference@91be3d0",
+      "torchvision-fasterrcnn-resnet50-fpn-v2"
+    ],
+    "failure_modes": [],
+    "libraries": 4,
+    "limits": [],
+    "metrics": {
+      "map": 0.68,
+      "map_50": 0.86
+    },
+    "model": "cloud-detection",
+    "robustness": {
+      "decision": "pass",
+      "evasion": [
+        {
+          "cases": 1500,
+          "id": "EV-WB-PGD",
+          "success_rate": 0.041
+        },
+        {
+          "cases": 1500,
+          "id": "EV-WB-APGD",
+          "success_rate": 0.046
+        },
+        {
+          "cases": 600,
+          "id": "EV-BB-HSJ",
+          "success_rate": 0.022
+        },
+        {
+          "cases": 1500,
+          "id": "EV-TR-PGD",
+          "success_rate": 0.031
+        },
+        {
+          "cases": 800,
+          "id": "EV-PATCH",
+          "success_rate": 0.038
+        },
+        {
+          "cases": 600,
+          "id": "EV-RF-SPOOF",
+          "success_rate": 0.027
+        }
+      ],
+      "level": 3,
+      "privacy": {},
+      "shortfalls": []
+    },
+    "run": "cloud-detection-train-0012",
+    "tested_conditions": [
+      {
+        "cases": 400,
+        "confident_wrong": 3,
+        "context": "weather",
+        "detection_rate": 0.965,
+        "id": "OOD-WEATHER"
+      },
+      {
+        "cases": 300,
+        "confident_wrong": 1,
+        "context": "terrain",
+        "detection_rate": 0.97,
+        "id": "OOD-TERRAIN"
+      },
+      {
+        "cases": 300,
+        "confident_wrong": 0,
+        "context": "sensor faults",
+        "detection_rate": 0.99,
+        "id": "OOD-FAULT"
+      },
+      {
+        "cases": 300,
+        "confident_wrong": 2,
+        "context": "unseen emitters",
+        "detection_rate": 0.9633,
+        "id": "OOD-EMITTER"
+      },
+      {
+        "cases": 300,
+        "confident_wrong": 4,
+        "context": "unseen classes",
+        "detection_rate": 0.9533,
+        "id": "OOD-CLASS"
+      },
+      {
+        "cases": 300,
+        "confident_wrong": 1,
+        "context": "another sensor",
+        "detection_rate": 0.9767,
+        "id": "OOD-SENSOR"
+      },
+      {
+        "cases": 300,
+        "confident_wrong": 0,
+        "context": "season",
+        "detection_rate": 0.9733,
+        "id": "OOD-SEASON"
+      }
+    ],
+    "training": {
+      "approach": "supervised",
+      "base_model": {
+        "name": "torchvision-fasterrcnn-resnet50-fpn-v2",
+        "registry_path": "ml-models/torchvision",
+        "sha256": "75fc3b30325761608f0d5ede1100aaf1689e257af56865259b00b35e27156df2"
+      },
+      "code_revision": "538c4dd0d0bf2d6cc56da14547801600f141d330",
+      "experiment": "cloud-detection",
+      "snapshots": [
+        {
+          "content_hash": "6fd7cc5f1b5c5f91f098142641b7449a11f05f57fe70a22292824c8e5f04caf0",
+          "id": "lakefs://ml-training/kestrel-collection@4f0c2a9",
+          "zone": "ML training zone"
+        },
+        {
+          "content_hash": "ba1a63850e75df7841db52032e24c0f8168e7640d9c0783a321f5d93f166e78b",
+          "id": "lakefs://ml-training/payload-vendor-reference@91be3d0",
+          "zone": "ML training zone"
+        }
+      ],
+      "task": "object detection"
+    },
+    "weights_sha256": "dc1eedd91f7fc8b785972f02e4445576b5f9c6dd210460f55375011181ae7729"
+  },
+  "reviewed": {
+    "considerations": "Analysts review every detection, so its low-confidence output goes to their queue marked as such rather than being dropped",
+    "envelope": {
+      "architecture": "Faster R-CNN ResNet-50 FPN v2",
+      "data_sources": [
+        "kestrel-collection",
+        "payload-vendor-reference"
+      ],
+      "hyperparameters": "The approved baseline in ml/detection-training's definitions/hyperparameter-baseline.json"
+    },
+    "failure_modes": [
+      {
+        "tested_by": [
+          "OOD-WEATHER",
+          "OOD-TERRAIN"
+        ],
+        "text": "Confidence drops under weather and terrain the training areas did not hold"
+      },
+      {
+        "tested_by": [
+          "OOD-CLASS"
+        ],
+        "text": "Objects of classes it was never trained on can be labeled as a known class"
+      },
+      {
+        "tested_by": [
+          "EV-WB-PGD",
+          "EV-WB-APGD",
+          "EV-BB-HSJ",
+          "EV-TR-PGD"
+        ],
+        "text": "Digital perturbations within the AISP budget can lower detection"
+      }
+    ],
+    "intended_use": "Detect objects in downlinked EO/IR frames and RF captures in ML Prod, for analysts to review before any detection is used",
+    "out_of_scope": [
+      "Detections used in a product without analyst review",
+      "Identifying or tracking a person",
+      "Imagery or signals from sensors it has not been certified on"
+    ]
+  }
+}

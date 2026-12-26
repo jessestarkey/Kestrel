@@ -17,54 +17,8 @@ owner: Platform Team
 review: Periodic (Monthly)
 
 gaps:
-  - id: BCG-001
-    kind: coverage
-    system: Security monitoring platform
-    finding: The 11 Splunk hosts are bound to the 24h policy, but no Veeam job protects their configuration and knowledge objects yet.
-    disposition: bind
-    owner: Platform Team
-    ticket: Notional, in the service desk's backup queue
-    # Moved from 2028-11-30 on 2028-11-30 under GOV-2028-016, with CCB-2027-129's
-    # condition, since the Platform Team's engineers were on the Arizona backups under
-    # GOV-2028-012. The November gap review (RC-1.7.2) confirmed the new date on 2028-12-07.
-    # Moved from 2029-02-28 on 2029-03-06 at the February gap review (RC-1.7.2). The
-    # contract engineers came off conditions C2 and C3 on 2029-02-28 and start the bindings
-    # in April, after the CCB live confirmations.
-    # Moved from 2029-05-31 on 2029-05-29 by the Platform Team lead, since the bindings
-    # tested in stage in April missed the 2029-05-26 patch window, whose change slots went
-    # to the month's security patches. The May gap review (RC-1.7.2) confirmed the new date
-    # on 2029-06-05.
-    # Moved from 2029-07-31 on 2029-08-07 at the July gap review (RC-1.7.2). The July
-    # stage run found the veeam_jobs role builds only Windows agent jobs, while these
-    # hosts run RHEL, so the binding needs a Linux job path in the role first. The
-    # Platform Team's change slots through December went to the SIEM's Phase 4 build
-    # (DE-3.1), so the role change and the binding follow in February.
-    due: 2030-02-28
-
-  - id: BCG-002
-    kind: coverage
-    system: Data center application hosts
-    finding: The 2 application hosts are bound to the 24h policy, but no Veeam job protects them yet.
-    disposition: bind
-    owner: Platform Team
-    ticket: Notional, in the service desk's backup queue
-    # Moved from 2028-11-30 on 2028-11-30 under GOV-2028-016, with CCB-2027-129's
-    # condition, since the Platform Team's engineers were on the Arizona backups under
-    # GOV-2028-012. The November gap review (RC-1.7.2) confirmed the new date on 2028-12-07.
-    # Moved from 2029-02-28 on 2029-03-06 at the February gap review (RC-1.7.2). The
-    # contract engineers came off conditions C2 and C3 on 2029-02-28 and start the bindings
-    # in April, after the CCB live confirmations.
-    # Moved from 2029-05-31 on 2029-05-29 by the Platform Team lead, since the bindings
-    # tested in stage in April missed the 2029-05-26 patch window, whose change slots went
-    # to the month's security patches. The May gap review (RC-1.7.2) confirmed the new date
-    # on 2029-06-05.
-    # Moved from 2029-07-31 on 2029-08-07 at the July gap review (RC-1.7.2). The July
-    # stage run found the veeam_jobs role builds only Windows agent jobs, while these
-    # hosts run RHEL, so the binding needs a Linux job path in the role first. The
-    # Platform Team's change slots through December went to the SIEM's Phase 4 build
-    # (DE-3.1), so the role change and the binding follow in February.
-    due: 2030-02-28
-
+  # BCG-001 and BCG-002 closed on 2030-03-13, under SAR-2030-004, when the veeam_jobs role
+  # gained its Linux job path and built the Splunk and application host jobs in jobs.yaml.
   # Point-in-time restore keeps at most 35 days, so a database on it alone cannot hold
   # the 4h policy's 12 monthly copies. Azure Backup's vaulted long-term retention for
   # flexible servers would, once confirmed in US Gov Virginia.
@@ -90,7 +44,10 @@ gaps:
     # retention is still unconfirmed in US Gov Virginia, so the nightly dump that
     # closes RG-001 closes this gap too, since it keeps a monthly copy for a year. It
     # shares RG-001's date.
-    due: 2030-03-31
+    # Moved from 2030-03-31 on 2030-03-05 at the February gap review (RC-1.7.2). The
+    # Platform Team's engineers are on SAR-2030-004's twelve backups until 2030-04-30,
+    # so the nightly dump that closes RG-001 waits for the platform cluster's next slot.
+    due: 2030-07-31
 
   - id: BCG-004
     kind: retention
@@ -111,4 +68,5 @@ gaps:
     # retention is still unconfirmed in US Gov Virginia, so the nightly dump that
     # closes RG-001 closes this gap too, since it keeps a monthly copy for a year. It
     # shares RG-001's date.
-    due: 2030-03-31
+    # Moved with BCG-003, on the same date and for the same reason.
+    due: 2030-07-31

@@ -75,8 +75,10 @@ security_txt:
   # Moved from 2029-03-31 on 2029-03-27, since the public zone's publication waits on the
   # DMZ edge's static content listener, which follows the CCB live confirmations. Moved
   # again from 2029-06-30 on 2029-06-27, since the zone stays unpublished while the
-  # extension of the interim authorization to test is before the government AO.
-  due: 2030-03-31
+  # extension of the interim authorization to test is before the government AO. Moved
+  # again from 2030-03-31 on 2030-03-27, since the zone stays unpublished until the
+  # government AO decides the ATO package due 2030-04-15.
+  due: 2030-09-30
   # The Platform Team renewed security.txt on 2029-08-24, a week before its 2029-08-31
   # expiry, changing only its Expires date.
   renewed: 2029-08-24

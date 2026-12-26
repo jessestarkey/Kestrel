@@ -11,8 +11,8 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SIP Version | 1.3 |
-| Date | 2029-04-05 |
+| SIP Version | 1.4 |
+| Date | 2030-01-09 |
 | Prepared By | KESTREL PMO ISSE, with the performer's team leads |
 | Approving Authority | KESTREL program manager, who controls the program's engineering staff, contracts, and budget |
 | Source SADD Version | 1.0, approved by the AO on 2027-10-16 |
@@ -55,6 +55,7 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | 1.1 | 2028-06-03 | KESTREL PMO ISSE | Moved ID-1.1's provisioning from Entra ID Governance to Ansible writing to Active Directory, so no cloud service writes into the Tier 0 directory, and recorded RC-2.3's compliance-mode copy at the alternate site, CCB-2027-110 and CCB-2027-112 |
 | 1.2 | 2028-06-30 | KESTREL PMO ISSE | Moved NE-2.7's just-in-time access to Ansible, since Defender for Servers is held, and recorded ID-2.5's device posture as each party's managed egress, CCB-2027-116 |
 | 1.3 | 2029-04-05 | KESTREL PMO ISSE | Selected the AI gateway in place of GitLab feature flags for AI-8.14, since the feature flag rules admit no security relevant flag, CCB-2027-175 |
+| 1.4 | 2030-01-09 | KESTREL PMO ISSE | Carried the 23 Phase 3 activities that wait on outside parties past their phase, to finish by 2030-05-31, CCB-2027-198 |
 
 ---
 
@@ -79,6 +80,8 @@ The phases follow dependencies first. Identity, keys, the pipeline, and logging 
 An interim authorization to test (`GV-5.7`) covers Phases 1 to 3. Integration during those phases uses synthetic data, spare aircraft, and the simulator, so no live mission data or flight depends on a system that is not yet authorized. Models train on government-furnished prior collection the AO admits under the interim authorization, plus synthetic and simulator data. They are re-certified once live collection arrives after the ATO.
 
 {{PHASES}}
+
+**Carried work.** Phase 4 ended on 2029-12-31 with 23 Phase 3 activities still open. Each waits on a party outside the program: the SCA for the SAR, the RAR, and the annual review, the parent organization's internal review office, an external auditor, or Microsoft's approval of modified content filtering. The authorization package waits on the SAR and RAR in turn. Under CCB-2027-198 the program manager carried these activities past their phase, to finish by 2030-05-31. That is the end the government AO granted on 2030-01-08 for the extended interim authorization to test.
 
 ---
 

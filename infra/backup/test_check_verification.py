@@ -17,7 +17,7 @@ ENV = {'role': 'BACKUP_JOBS_ROLE', 'detections': 'BACKUP_DETECTIONS', 'cp': 'BAC
 # Each case is (file, text to replace, its replacement, a phrase the failure must contain).
 CASES = {
     'a quarterly check': ('jobs', '  cadence: Periodic (Monthly)', '  cadence: Periodic (Quarterly)', 'runs monthly'),
-    'copy jobs left unchecked': ('jobs', '  kinds: [agent-windows, file, backup-copy]', '  kinds: [agent-windows, file]', 'leaves out Veeam job kinds'),
+    'copy jobs left unchecked': ('jobs', '  kinds: [agent-windows, agent-linux, file, file-linux, backup-copy]', '  kinds: [agent-windows, agent-linux, file, file-linux]', 'leaves out Veeam job kinds'),
     'a job outside Veeam with no verification': ('jobs', "    confluence-shared-home: The run summary's", "    other-job: The run summary's", 'names no way its copies are verified'),
     'a role that never builds the check': ('role', '$check = New-VBRHealthCheckOptions @opts', '$check = $null', 'does not apply New-VBRHealthCheckOptions'),
     'a role that skips copy jobs': ('role', 'Set-VBRBackupCopyJob -Job $j -HealthCheckOptions $check', 'Set-VBRBackupCopyJob -Job $j', 'Set-VBRBackupCopyJob -Job $j -HealthCheckOptions'),

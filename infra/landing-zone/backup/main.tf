@@ -12,6 +12,9 @@
 #   - confluence-shared-home holds the copy of Confluence's NFS shared home, which the
 #     backup job in the confluence namespace syncs every 15 minutes over F49. Its default
 #     policy locks every version for the 4h policy's year, and the policy is locked.
+#   - gitlab, artifactory, jira-shared-home, and jira-database hold the copies the other
+#     jobs outside Veeam write, each over F49 under its own identity and each locked like
+#     the shared home's (infra/backup/jobs.yaml).
 #
 # The account is encrypted with the backup key from Platform Prod's recovery vault, which
 # is also in Arizona, so a recovery never waits on Virginia for a key. Nothing signs in
@@ -125,6 +128,33 @@ resource "azurerm_storage_container" "confluence" {
 resource "azurerm_storage_container_immutability_policy" "confluence" {
   storage_container_resource_manager_id = azurerm_storage_container.confluence.id
   immutability_period_in_days           = local.policies["4h"].immutable_days
+  locked                                = true
+  protected_append_writes_all_enabled   = false
+  protected_append_writes_enabled       = false
+}
+
+# Every other job outside Veeam that writes here has its own container, named by its store
+# in jobs.yaml, and each is locked like the shared home's for its system's policy.
+# RC-1.2.1, under SAR-2030-004: GitLab, Artifactory, and Jira's shared home and database.
+locals {
+  objectives = { for s in yamldecode(file("${path.module}/../../backup/coverage.yaml")).systems : s.name => s.recovery_objective }
+  service_containers = {
+    for j in local.jobs.jobs : j.store.container => local.objectives[j.system]
+    if try(j.store.storage_account, "") == "stkestrelbackupaz" && j.store.container != "confluence-shared-home"
+  }
+}
+
+resource "azurerm_storage_container" "service" {
+  for_each              = local.service_containers
+  name                  = each.key
+  storage_account_id    = azurerm_storage_account.backup.id
+  container_access_type = "private"
+}
+
+resource "azurerm_storage_container_immutability_policy" "service" {
+  for_each                              = local.service_containers
+  storage_container_resource_manager_id = azurerm_storage_container.service[each.key].id
+  immutability_period_in_days           = local.policies[each.value].immutable_days
   locked                                = true
   protected_append_writes_all_enabled   = false
   protected_append_writes_enabled       = false

@@ -205,3 +205,24 @@ run "every_response_carries_its_ai_participation_mark" {
     error_message = "A hosted model's mark names its pinned version, and a first-party model's comes from its transformer's version header."
   }
 }
+
+run "the_chat_api_names_its_content_filter_and_screens_each_request" {
+  command = plan
+
+  assert {
+    condition     = strcontains(azurerm_api_management_api_policy.model["ai-foundation-chat"].xml_content, "name=\"x-policy-id\" exists-action=\"override\"") && strcontains(azurerm_api_management_api_policy.model["ai-foundation-chat"].xml_content, "{ \"llm-assistant\", \"kestrel-isr\" }") && strcontains(azurerm_api_management_api_policy.model["ai-foundation-chat"].xml_content, "{ \"alert-triage\", \"kestrel-standard\" }")
+    error_message = "The gateway names each chat principal's provider configuration, and only the ISR callers get the modified one (AI-8.9.1)."
+  }
+  assert {
+    condition     = strcontains(azurerm_api_management_api_policy.model["ai-foundation-chat"].xml_content, "/v1/filter") && strcontains(azurerm_api_management_api_policy.model["ai-foundation-chat"].xml_content, "Content filtering is unavailable") && strcontains(azurerm_api_management_api_policy.model["ai-foundation-chat"].xml_content, "set-status code=\"422\"")
+    error_message = "Each chat request passes the content filter, which refuses a block and fails closed."
+  }
+  assert {
+    condition     = length(split("/v1/filter", azurerm_api_management_api_policy.model["ai-foundation-chat"].xml_content)[0]) < length(split("/v1/redact", azurerm_api_management_api_policy.model["ai-foundation-chat"].xml_content)[0])
+    error_message = "The content filter runs before personal information screening, which stays the last inbound step."
+  }
+  assert {
+    condition     = !strcontains(azurerm_api_management_api_policy.model["ai-embedding"].xml_content, "x-policy-id") && !strcontains(azurerm_api_management_api_policy.model["ai-detection-inference"].xml_content, "/v1/filter")
+    error_message = "Only the chat API carries the content filter."
+  }
+}

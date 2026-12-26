@@ -66,6 +66,10 @@ review:
       by: Owen Pritchard, Platform Team lead, with Priya Raman, ISSO
       record: evidence/AI-3.4.1/2029-H2.md
       found: Every member still held its role through one of the two bundles, and the group settings read back as set, so no role was removed
+    - date: 2030-03-19
+      by: Owen Pritchard, Platform Team lead, with Priya Raman, ISSO
+      record: evidence/AI-3.4.1/2030-H1.md
+      found: One engineer who moved to the Data Team in February still held the developer group role, which was removed under KSD-6114, and every other member held its role through one of the two bundles
 
 # AI-3.4.2. The patterns the Splunk detections watch for on these repositories, each by
 # its detection's name.

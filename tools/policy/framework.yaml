@@ -25,9 +25,10 @@ policy:
   signed_by: Program manager, Dana Whitfield
   # The ISSM and the program manager held the first yearly review on 2029-05-08 under the
   # GV-2.1.2 2029 cycle and found no change needed, so version 1.0 stands and the next
-  # review falls a year after this one.
-  reviewed: 2029-05-08
-  review_due: 2030-05-08
+  # review falls a year after this one. They held the second review on 2030-05-06 under
+  # the 2030 cycle, again with no change needed.
+  reviewed: 2030-05-06
+  review_due: 2031-05-06
   review: Each year, and on a boundary change, a re-categorization, the AO's retailoring of the control set, or a serious incident
 
 # GV-1.1.1: what each tier is, who approves it, and what it cites. A document cites the
@@ -118,6 +119,11 @@ documents:
     owner: Security Team
     locations: all
     populations: [government, performer, vendor, cssp]
+    # Version 1.9 dates from 2029-05-22. The Security Team lead held the yearly review on
+    # 2030-05-08 under the GV-2.1.2 2030 cycle and found no change needed beyond the 2030
+    # changes CCB-2027-202 records, so the next review falls a year later.
+    reviewed: 2030-05-08
+    review_due: 2031-05-08
   rmpc:
     title: Risk Management Program Charter
     tier: standard

@@ -12,9 +12,13 @@
 #   risk_acceptance        the Risk Acceptance Process (RK-1.4) record when the residual
 #                          risk is above Very Low, or "Not required"
 #   approved, expires      the decision's date, and an expiry no more than a year later
+#   next_review            the date the board decides the waiver again, at least
+#                          review_lead_days before its expiry
+#   lapses                 each earlier period the waiver lapsed, with the program's response
 # The gate stops honoring a waiver on its expiry date. The Security Team reviews this
-# register each quarter, and a waiver that reaches its expiry is decided again rather than
-# extended. An unfixable vulnerability is not a hardening deviation, and goes to
+# register each quarter, and a waiver is decided again by its next review date rather than
+# extended. The current term still runs while that decision is made, so the subject keeps
+# running on its compensating control (SAR-2030-010). An unfixable vulnerability is not a hardening deviation, and goes to
 # infra/policy/vulnerability-exceptions.yaml instead.
 #
 #   kind      subject
@@ -26,6 +30,8 @@
 #             stage settings of the runtime baseline (AP-4.4.2)
 
 review_cycle: Periodic (Quarterly)
+# ASP Section 3. Each waiver is decided again at least this many days before it expires.
+review_lead_days: 30
 
 waivers:
   - id: HW-001
@@ -49,11 +55,24 @@ waivers:
     # which trades KSV-0012 for KSV-0022. The shorter term lets the next decision follow
     # the non-root trial on a stage node, which the decision sets as a condition.
     residual_risk: Very Low
-    # Decided again under CCB-2027-194, recorded after the fact on 2029-12-31. The waiver
-    # lapsed from 2029-09-30 to 2029-12-31, and the weekly job stayed suspended in that time.
-    # CCB-2027-178 approved the term from 2029-04-05 to 2029-09-30, after the non-root trial
-    # on 2029-03-21. CCB-2027-130 approved the first term, from 2028-08-24 to 2029-02-28.
-    decision: CCB-2027-194
+    # Decided again under CCB-2027-199 on 2030-03-05, ahead of the 2030-06-30 expiry CCB-2027-194 set, so
+    # the term runs on and the weekly job never stops. CCB-2027-194 approved the term from
+    # 2029-12-31, CCB-2027-178 the term from 2029-04-05 to 2029-09-30, after the non-root
+    # trial on 2029-03-21, and CCB-2027-130 the first term, from 2028-08-24 to 2029-02-28.
+    decision: CCB-2027-199
     risk_acceptance: Not required
-    approved: 2029-12-31
-    expires: 2030-06-30
+    approved: 2030-03-05
+    expires: 2031-02-28
+    next_review: 2031-01-28
+    # SAR-2030-010. Both lapses came from deciding the waiver only once it had expired,
+    # and the weekly kube-bench job stayed suspended in each. The review date, which the
+    # check holds 30 days ahead of expiry, now brings each decision forward.
+    lapses:
+      - from: 2029-02-28
+        to: 2029-04-05
+        cause: The renewal waited for the non-root trial that CCB-2027-130 set as its condition, and no decision was asked for before expiry
+        response: CCB-2027-178 decided it again after the trial. The next review date now sits 30 days before expiry, so a condition is met or decided in time
+      - from: 2029-09-30
+        to: 2029-12-31
+        cause: The 2029-Q3 review sent the waiver to the board before its expiry, but the board did not decide it until after the expiry passed
+        response: CCB-2027-194 decided it again after the fact. The check now fails once the clock passes a waiver's next review with no new decision, so the gap shows a month early

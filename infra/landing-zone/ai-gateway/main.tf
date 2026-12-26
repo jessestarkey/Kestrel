@@ -90,6 +90,15 @@ locals {
   part     = yamldecode(file("${path.module}/../../../tools/ai/participation.yaml"))
   models   = yamldecode(file("${path.module}/../../inventory/applications.yaml")).models
   role_map = join(", ", [for p in local.part.products : "{ \"${p.principal}\", \"${p.role}\" }"])
+  # AI-8.9.1. The content filter, from infra/model-serving/content-filters.yaml. Each
+  # chat principal's provider configuration goes in the x-policy-id header, and every
+  # chat request passes the guard's filter path before personal information screening.
+  cf = yamldecode(file("${path.module}/../../model-serving/content-filters.yaml"))
+  filter = {
+    path       = local.outputs.guard.paths.filter
+    header     = local.cf.header
+    policy_map = join(", ", [for p, c in local.cf.principals : "{ \"${p}\", \"${c.policy}\" }"])
+  }
   part_model = { for api, a in local.reg.apis : api => {
     model   = try(local.models[a.model].model, a.model)
     version = try(local.models[a.model].version, null)
@@ -255,6 +264,7 @@ resource "azurerm_api_management_api_policy" "model" {
     schema_id   = azurerm_api_management_global_schema.input[each.key].schema_id
     extraction  = contains(local.reg.extraction.apis, each.key) ? local.reg.extraction : null
     guard       = each.value.unit == "tokens" ? local.guard : null
+    filter      = each.value.catalog_id == "azure-openai-chat" ? local.filter : null
     pii_callers = local.pii_callers
     safe        = local.safe[each.key]
     part_header = local.part.header

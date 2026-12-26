@@ -1,0 +1,100 @@
+# GV-5.8.3. The manifest of package PKG-2030-01, as the ISSM submitted it through eMASS
+# (Notional). It records every source file of every artifact with its SHA-256 digest at
+# packaging, taken over the file with CRLF line endings read as LF. The repository history
+# at these digests reproduces the package as the AO received it. package.py --check holds
+# it to the digests package.yaml recorded.
+#
+# NOTIONAL: KESTREL is fictional.
+id: PKG-2030-01
+submitted: 2030-04-15
+by: Marcus Oyelaran, ISSM
+path: eMASS
+marking: CUI
+attestation: evidence/GV-5.8.4/attestation.md
+artifacts:
+  - artifact: ssp
+    packaged: 2030-04-10
+    digests:
+      docs/06-ssp/kestrel-ssp.oscal.json: 0156dd67fde10462bdd16ddbbb707ca23e4fbe86074a9857e882f0d4bf129c51
+      docs/06-ssp/index.md: baf6b473c23520a30a6bf3585fa3356d6e4d4078439981c1e4bb16f777f84b5b
+  - artifact: sctm
+    packaged: 2030-04-10
+    digests:
+      docs/05-sctm/index.md: 1b5fe5c7a96046fa5465d2f9ff9616f1bf6dce88d860713b668c38c9859ee7c1
+  - artifact: sar
+    packaged: 2030-04-10
+    digests:
+      evidence/RK-1.6.1/delivery-sar.md: 5315fd1d69297a3ad6b5df85b922b8b3d741758b2c6bcaf8d854e01a7381eb62
+      evidence/RK-1.6.1/delivery-sar.yaml: 3d6d3c68bf79757efccb1368a838a65e482e8299d45ed02696d7d34187a76c61
+      evidence/RK-1.6.1/delivery-ai-testing-results.md: 5732015a88dc2fe62eedfeed7877ea2f31a4f71b6360edd5d201883aab6f1ccc
+      evidence/RK-1.6.1/delivery-ai-testing-results.yaml: e7a8b0a68960ba8b4b42b99814f37dbdf15e68bc2c2020ddfd4b123cdb130da9
+      evidence/RK-1.6.2/response-sar-2029-01.md: b6997765c73738cb86853d597dd8b155e264135b6800a0c2125c16b976018297
+  - artifact: conditions
+    packaged: 2030-04-10
+    digests:
+      evidence/RK-1.5.3/delivery-condition-2-changed-controls.md: 745600f9783d2a3585cb6ea52b93d83d0120f6181be3ef41ba3b0235755685b5
+      evidence/RK-1.5.3/delivery-condition-2-changed-controls.yaml: 4b0aded5ec5b1a6830a186258a78258610c4e1125b35c909a921463babc55783
+      evidence/RK-1.5.3/response-condition-2.md: 998e86e35c0c1f4f00b80db62c89e0f118bd0e57921ac8fb87868ce28058bd51
+      evidence/CO-2.2.3/delivery-condition-3-quarterly-determinations.md: 6e220fa530106232e820c885144bc1f22d07f94dd410323558870414a971b2fa
+      evidence/CO-2.2.3/delivery-condition-3-quarterly-determinations.yaml: cee30c1940ae56b4f42274b9f4b1f24da238a4ecd8b9eca15535838a61d98ff0
+      evidence/CO-2.2.3/response-condition-3.md: e0eda00ec65df63c8a74aa48075c7b1a83f6c32236f93d165adb038df3739dfe
+  - artifact: rar
+    packaged: 2030-04-10
+    digests:
+      evidence/RK-1.7.1/delivery-rar.md: 310a579a4a1e000f84ce72cb6d0110610b12c10512f3d87fe725831aac7964c8
+      evidence/RK-1.7.1/delivery-rar.yaml: 7952838827558af54ea97182a56ca143648522b54c27c80828afd9aeeab9fd8a
+      evidence/RK-1.7.2/response-rar-2029-01.md: e77f83bb2ede8bb92521c8dc3a5a8503a247fbfa142fec6eeb14d882b66547bc
+  - artifact: poam
+    packaged: 2030-04-10
+    digests:
+      docs/07-poam/kestrel-poam.oscal.json: ad7a8af67f7e2499d2bb2ced2cfe842a45ad139c9b0f5499bcd6b1aa9bd9e1c5
+  - artifact: ccsd
+    packaged: 2030-04-10
+    digests:
+      docs/02-ccsd.md: 65db74cc27a54bfaf385c8f7cda43aa665c40184e22f1cabcb3d7510c597bb2f
+      evidence/GV-5.8.1/ccsd-section-1-revision.md: 2a380eddf0b8524c297bd0c7817dd15906e1e7b1a0edee76723b1eab4a3f4668
+  - artifact: sadd
+    packaged: 2030-04-10
+    digests:
+      docs/03-sadd/index.md: f34888d6c08ffe2fe404e5520379f41168f7769fb4137e94a5c312b5bf7d5ff5
+  - artifact: conmon
+    packaged: 2030-04-10
+    digests:
+      tools/github/wiki/Continuous-Monitoring-Plan.md: cb5f1b27eb3fd9172e72cd05438fbfa253b611e9b1e2c08c0ae4ef780e1e101b
+  - artifact: irp
+    packaged: 2030-04-10
+    digests:
+      tools/github/wiki/Incident-Response-Plan.md: e35cd38abb195731ab84060b00e3f0a904f4c00943e5811cd311ec5970298060
+  - artifact: cp
+    packaged: 2030-04-10
+    digests:
+      tools/github/wiki/Contingency-Plan.md: 4ae672d96ee9354da0991d0212b4e4ecff5a3cd622d3141d158150a52d83eedc
+  - artifact: interconnections
+    packaged: 2030-04-10
+    digests:
+      tools/github/wiki/Interconnection-Agreement-Register.md: 05cc00ad7ec14e4b7e41a11b9c141b409ec863329fdcc8927b8e501d3d03cd3f
+      tools/github/wiki/Ports-Protocols-and-Services-Matrix.md: 05627262a22c2fb6e087b8e4618681f8e0428409799d938497024a109acf84c6
+  - artifact: pia
+    packaged: 2030-04-10
+    digests:
+      tools/github/wiki/Privacy-Impact-Assessment.md: c8da470c3973dddfb7270875541c71fc8abfe3e2ce31f6e1f5c39c2b3230d682
+  - artifact: inventories
+    packaged: 2030-04-10
+    digests:
+      infra/inventory/applications.yaml: 83b255ad3c95e567c62b10eef115407956ce2d6a6bf802f1bc537fa846d06793
+  - artifact: providers
+    packaged: 2030-04-10
+    digests:
+      tools/github/wiki/Provider-Authorization-Register.md: 1d6c44c076e3d2c6fab7ace73614bcdfaa3b6fb26d673183c0e82b425288a4f5
+  - artifact: board-conditions
+    packaged: 2030-04-10
+    digests:
+      tools/github/wiki/Open-Board-Conditions.md: ca840efd6d1ac2c64ab23e6e5af2e16763a9ccb537c38c5f7633ad8802810820
+  - artifact: attestation
+    packaged: 2030-04-14
+    digests:
+      evidence/GV-5.8.4/attestation.md: 65a6f26fc22845ae0a9362bcc6c8eceac03ce52df52e1988f7f981122ff81898
+  - artifact: model-annex
+    packaged: 2030-04-10
+    digests:
+      evidence/GV-5.8.5/model-annex.md: a4f06b5229908146cdc080170dea1fc5def6ea48f2c245f875e7d15dc4560a88

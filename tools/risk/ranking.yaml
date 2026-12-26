@@ -120,6 +120,25 @@ deviations:
     scope: within-team
     reason: The Medium finding on a Confluence container shared the change window of POAM-2028-005's hardening fixes, so the Platform Team took it with them
     approved_by: ISSM
+  # The forum's February and April 2030 reports (evidence/RK-3.1.2/2030-02.md and 2030-04.md).
+  - id: DEV-2030-001
+    date: 2030-02-19
+    item: VULN-1466
+    ranked: 7
+    worked_instead_of: VULN-1452
+    direction: up
+    scope: within-team
+    reason: The Medium finding on the backup proxy shared the change window of the source repository's new backup job under POAM-2030-004, so the Platform Team took it in the same window
+    approved_by: ISSM
+  - id: DEV-2030-002
+    date: 2030-04-16
+    item: VULN-1503
+    ranked: 5
+    worked_instead_of: VULN-1497
+    direction: down
+    scope: within-team
+    reason: The fix for the higher-ranked Splunk forwarder finding needed the vendor's next maintenance build, which had not shipped, so IT Operations deferred it one week and took the next item
+    approved_by: ISSM
 
 # RK-3.1.3. Recalibration, each quarter, and sooner when the deviations keep pointing one
 # way or Section 1's scales or Section 2's bands change. A recalibration record looks like:
@@ -163,4 +182,11 @@ recalibrations:
     deviations_read: 1
     exploited_read: []
     finding: DEV-2029-003 grouped a fix into a shared change window and points at no weight. One deviation each way in two quarters is below the early trigger, the KEV additions touched no product KESTREL runs, and the scales and bands did not change, so the model stays at version 1.
+    changes: []
+  # The 2030-Q1 recalibration (evidence/RK-3.1.3/2030-Q1.md).
+  - date: 2030-03-19
+    by: Jordan Ellery
+    deviations_read: 1
+    exploited_read: []
+    finding: DEV-2030-001 grouped a fix into a shared change window, as DEV-2029-003 did, and points at no weight. The RAR's risks entered on 2030-03-10 kept their Section 1 scores, the KEV additions of the quarter touched no product KESTREL runs, and the scales and bands did not change, so the model stays at version 1.
     changes: []

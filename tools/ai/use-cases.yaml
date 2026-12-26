@@ -153,10 +153,10 @@ use_cases:
         never: [anything from the IL6 side, raw collection, or credentials and key material in an event]
       fallback:
         procedure: The analyst triages from the finding and its drilldown under IRP Section 2, as the queue ran before the assistant
-        # GV-4.7.3, exercised on 2029-03-24 (evidence/GV-4.7.3/2029.md). The assistant is
-        # not yet in use, so the next exercise falls due within a year of this one.
-        exercise_due: 2030-03-24
-        exercised: 2029-03-24
+        # GV-4.7.3, first exercised on 2029-03-24 and again on 2030-03-20. The assistant is
+        # not yet in use, so the next exercise falls due within a year of the last one.
+        exercise_due: 2031-03-20
+        exercised: 2030-03-20
       sampling:
         cadence: Periodic (Quarterly)
         team: Security Team
@@ -285,7 +285,8 @@ use_cases:
         decisions: { owner: the developer, kept: [whether to apply the patch, every dismissal of the finding] }
         citation: Every patch cites the rule of the finding it answers. infra/coding-agent/security_assist.py refuses a patch that cites no rule or edits outside the lines sent.
         boundary: { model: foundation, accredited: 'Azure OpenAI in Azure Government at IL5, which may receive CUI', ccsd_rows: [9], never: [any IL6 data, a secret finding or the lines around it, credentials and key material] }
-        fallback: { procedure: The developer fixes the finding from SonarQube for IDE's own rule description, as before the assistant, exercise_due: 2030-03-31 }
+        # Exercised with the triage fallback on 2030-03-20, as every developer still fixes findings unaided.
+        fallback: { procedure: The developer fixes the finding from SonarQube for IDE's own rule description, as before the assistant, exercised: 2030-03-20, exercise_due: 2031-03-20 }
         sampling: { cadence: Periodic (Quarterly), team: Platform Team, sample: 50, miss_max_pct: 10, unsupported_max_pct: 5 }
       - in_use: false
         name: Adversarial analysis assistant
@@ -296,5 +297,6 @@ use_cases:
         decisions: { owner: the adversarial reviewer, kept: [every finding the review records, the review's outcome] }
         citation: Every lead cites a changed file and line. infra/coding-agent/adversarial_analysis.py drops a lead that cites no line in the change set.
         boundary: { model: foundation, accredited: 'Azure OpenAI in Azure Government at IL5, which may receive CUI', ccsd_rows: [9], never: [any IL6 data, credentials and key material] }
-        fallback: { procedure: The reviewer works the change unaided under ASP Section 4, as every review ran before the assistant, exercise_due: 2030-03-31 }
+        # Exercised with the triage fallback on 2030-03-20, as every adversarial review still runs unaided.
+        fallback: { procedure: The reviewer works the change unaided under ASP Section 4, as every review ran before the assistant, exercised: 2030-03-20, exercise_due: 2031-03-20 }
         sampling: { cadence: Periodic (Quarterly), team: Security Team, sample: 50, miss_max_pct: 10, unsupported_max_pct: 5 }

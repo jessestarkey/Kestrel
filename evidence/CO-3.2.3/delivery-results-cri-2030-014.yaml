@@ -1,0 +1,123 @@
+# Notional. Structured facts of cyber readiness inspection report CRI-2030-014, for the
+# program's CO-3.2.3 findings tracking and the POA&M.
+inspection_id: CRI-2030-014
+notional: true
+inspecting_body: A notional cyber readiness inspection team acting under JFHQ-DODIN direction
+team_lead: Lt Col Adaeze Brennan (notional)
+addressed_to: Dana Whitfield, program manager
+copied_to:
+  - Marcus Oyelaran, ISSM
+  - The government AO
+on_site_start: 2030-04-15
+on_site_end: 2030-04-19
+out_brief: 2030-04-19
+report_date: 2030-05-24
+overall_result: Marginal
+records_judged_through: 2029-12-31
+recheck:
+  records_considered: 2030-01-08 to 2030-04-30
+  counting_rule: A record counts only if furnished by its evidence due date or in the repository on site, dated on or before 2030-04-19
+  overall_result_changed: false
+dispute_deadline: 2030-06-14
+closure_rule: The team retires a finding only after accepting its closure evidence. A finding open at the next inspection is a repeat finding.
+findings:
+  - id: CRI-2030-014-F01
+    title: Testing ran six months on an ended authorization, and C4 is not shown kept
+    criterion: Authorization, DoDI 8510.01, CA-6
+    severity: CAT II
+    severity_history: CAT I at first judgment, lowered to CAT II on the AO decision of 2030-01-08 furnished on site
+    ao_decision_considered: evidence/GV-5.7.4/decision-iatt-2028-ext.md
+    lapse_period: { start: 2029-07-01, end: 2030-01-07, ratified_by_ao: 2030-01-08 }
+    authorization_end: 2030-05-31
+    evidence:
+      - tools/authorization/iatt.yaml
+      - evidence/GV-5.7.4/decision-iatt-2028-ext.md
+      - evidence/GV-5.10.3/2029-Q4.md
+      - evidence/GV-1.4.3/2029-06.md
+      - evidence/GV-1.5.3/2029-12.md
+    corrective_action: Furnish the records meeting AO conditions C10 (lapse recorded, check no longer treats a pending request as carrying a condition) and C6 (every open board condition listed with its component's test traffic standing), with any condition open on 2030-03-31 shown reported to the AO under C4
+    due: 2030-06-07
+    status: Closed
+    closed: 2030-05-24
+    closure_evidence:
+      - { record: evidence/GV-5.7.4/c10-lapse-record.md, dated: 2030-01-15, meets: C10 }
+      - { record: evidence/GV-5.7.3/c6-open-board-conditions.md, dated: 2030-01-31, meets: C6 }
+      - { record: evidence/GV-5.7.3/c4-test-traffic-data-call.md, dated: 2030-03-14, meets: C4 plan step 1 }
+      - { record: evidence/GV-5.7.3/c4-open-conditions-report.md, dated: 2030-04-07, meets: C4 plan step 2 }
+    residual: "Whether C4 was kept during the lapse stays unconfirmed, and each test traffic standing rests on a team lead's review of Notional logs"
+    revision_note: "Kept as a finding, since the conduct took place. Closure evidence accepted on re-check"
+    suggested_owner: Marcus Oyelaran, ISSM, with Ruth Castellanos, chief engineer
+  - id: CRI-2030-014-F02
+    title: No built asset's STIG or ACAS results were furnished
+    criterion: Configuration and vulnerability compliance, CMP Section 4, CM-6, RA-5
+    severity: CAT II
+    evidence:
+      - evidence/DI-3.1.2/README.md
+      - evidence/DI-3.1.2/dc-dns-01-rhel9-stig.cklb
+      - evidence/CO-1.2.1/README.md
+      - evidence/DI-5.4.1/README.md
+      - evidence/DI-4.8.6/README.md
+    corrective_action: File a current STIG checklist and credentialed ACAS result for each built asset, and enter each open CAT I or CAT II on the POA&M
+    due: 2030-07-31
+    status: Open
+    revision_note: Unchanged. No STIG checklist or ACAS result for a built asset appears in the spring records
+    suggested_owner: Security Team (ISSOs), with the Platform Team
+  - id: CRI-2030-014-F03
+    title: The IAVM and tasking order register records nothing after April 2028
+    criterion: Directive compliance, VPMP Section 6, SI-5
+    severity: CAT II
+    evidence:
+      - infra/vpmp/directives.yaml
+      - evidence/DI-4.8.8/README.md
+      - tools/github/wiki/Vulnerability-and-Patch-Management-Plan.md
+    corrective_action: Reconcile the register against every IAVM notice and tasking order issued since 2028-05-01, recording each one's applicability and compliance
+    due: 2030-06-28
+    status: Open
+    revision_note: Unchanged. The register still records nothing after April 2028
+    suggested_owner: Security Team
+  - id: CRI-2030-014-F04
+    title: Four evidence collection gaps remain open since 2029-05-30
+    criterion: Evidence management, CO-1.3.3 procedure, Continuous Monitoring Plan Section 4
+    severity: CAT III
+    controls_without_evidence: [AC-17(4), AC-18(1), IA-8, IA-8(1)]
+    evidence:
+      - evidence/CO-1.3.3/2029-Q3.md
+      - evidence/CO-1.3.3/2029-Q4.md
+      - tools/evidence/completeness.py
+      - evidence/GV-5.8.4/attestation.md
+    corrective_action: File a dated evidence record or dated revision for each of the four controls, and show the year-1-2029 completeness report with none missing
+    status: Open
+    related: [SAR-2030-007, POAM-2030-008]
+    revision_note: "Corrective action revised. The SCA found the same gap, POAM-2030-008 missed its 2030-03-31 milestone, and the later undated re-tags of ID-1.2.1, ID-1.2.2, and ID-4.4.3 do not count"
+    due: 2030-06-28
+    suggested_owner: Owners of ID-4.4, NE-1.8, and ID-1.2, with Kendra Voss, ISSO
+  - id: CRI-2030-014-F05
+    title: Two published pages disagree with their records
+    criterion: Record currency, the IATT page's stated role as the eMASS decision, CMP Section 3
+    severity: CAT III
+    evidence:
+      - tools/github/wiki/Interim-Authorization-to-Test.md
+      - tools/authorization/iatt.yaml
+      - tools/github/wiki/Configuration-Management-Plan.md
+      - tools/risk/acceptances.yaml
+    corrective_action: Correct the CMP's PostgreSQL 15 text, and add a check holding the IATT page to its record
+    status: Open
+    revision_note: Scope narrowed. The IATT table now shows C2 and C3 closed, the CMP text is unchanged, and no check holds the page
+    due: 2030-06-28
+    suggested_owner: Marcus Oyelaran, ISSM
+observations:
+  - { id: CRI-2030-014-O01, note: "CSSP alignment is sound, annex matches IRP Section 8 and the 2029 review was on time" }
+  - { id: CRI-2030-014-O02, note: "The CSSP issued no directive in nineteen months, which the program should confirm at the 2030 annex review" }
+  - { id: CRI-2030-014-O03, note: "Evidence repository design is strong, though its storage account and filing runs are Notional" }
+  - { id: CRI-2030-014-O04, note: "Revised. The SCA delivered the SAR on 2030-02-13 and the RAR on 2030-03-06, after the late cycles of 2029" }
+  - { id: CRI-2030-014-O05, note: "The ASD STIG register is empty until a first-party application is fielded" }
+  - { id: CRI-2030-014-O06, note: "Revised. Both slipped again in March 2030, each reported to the AO in advance under C8" }
+  - { id: CRI-2030-014-O07, note: "Revised. PKG-2030-01 was submitted 2030-04-15, meeting C7. Its evidence record still has placeholder fields. The authorization ends 2030-05-31 unless the ATO decision comes first" }
+evidence_not_supplied:
+  - { request: E-01, gap: "AO decision of 2030-01-08 furnished late, during the on-site week", related_finding: CRI-2030-014-F01 }
+  - { request: E-02, gap: "Revised. The C6 list and C4 report were in the repository on site, and serve as F01 closure evidence", related_finding: CRI-2030-014-F01 }
+  - { request: E-07, gap: "No STIG checklist for a built asset", related_finding: CRI-2030-014-F02 }
+  - { request: E-08, gap: "No ACAS result for any asset", related_finding: CRI-2030-014-F02 }
+  - { request: E-09, gap: "Register holds three directives, the last due 2028-04-30", related_finding: CRI-2030-014-F03 }
+  - { request: E-10, gap: "No live STIG or patch compliance report", related_finding: CRI-2030-014-F02 }
+  - { request: E-12, gap: "No 90-day CSSP feed health record", related_finding: none }

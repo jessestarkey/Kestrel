@@ -45,6 +45,11 @@ repositories:
   alt-objectlock: alternate-site
   azure-arizona: usgovarizona
   confluence-shared-home: usgovarizona
+  jira-shared-home: usgovarizona
+  gitlab: usgovarizona
+  artifactory: usgovarizona
+  jira-database: usgovarizona
+  mt1-portal-database: usgov-paired-region
 
 # Every Veeam backup set is placed by its copy job in jobs.yaml, which check_redundancy.py
 # reads. The systems below are protected some other way, so each names its own copies.
@@ -65,6 +70,31 @@ placements:
     primary: usgovvirginia
     copies:
       - { domain: usgov-paired-region, how: "Geo-redundant storage's asynchronous replication, which Microsoft states is usually under 15 minutes behind", lag_minutes: 15 }
+  # SAR-2030-004. The systems its jobs outside Veeam protect.
+  - system: Source repository and CI/CD pipeline
+    primary: usgovvirginia
+    copies:
+      - { domain: usgovarizona, how: "GitLab's own backup into the gitlab container of the immutable backup store over F49, every 15 minutes", lag_minutes: 15 }
+  - system: Artifact and model registry
+    primary: usgovvirginia
+    copies:
+      - { domain: usgovarizona, how: "The filestore sync and the database archive into the artifactory container over F49, every 15 minutes", lag_minutes: 15 }
+  - system: Service desk platform
+    primary: usgovvirginia
+    copies:
+      - { domain: usgovarizona, how: "The shared home job and the database archive into their two containers over F49, every 15 minutes", lag_minutes: 15 }
+  - system: Mission team applications and databases
+    primary: usgovvirginia
+    copies:
+      - { domain: usgov-paired-region, how: "Geo-redundant backup storage, which copies each automated backup to the paired region within an hour", lag_minutes: 60 }
+  - system: Mission data lake
+    primary: data-center
+    copies:
+      - { domain: alternate-site, how: "The ILM rule's replicated copy on the alternate site's storage nodes, made as each object is ingested and repaired by ILM within an hour of a missed placement", lag_minutes: 60 }
+  - system: Training and experimentation
+    primary: data-center
+    copies:
+      - { domain: alternate-site, how: "The ILM rule's replicated copy on the alternate site's storage nodes, as for the data lake", lag_minutes: 60 }
 
 # Copies that do not yet leave their primary's region, each with an owner and a
 # disposition, as the coverage gaps carry. A system here is not counted as placed.
@@ -82,7 +112,10 @@ gaps:
     # Moved from 2029-07-31 on 2029-08-07 at the July gap review (RC-1.7.2). The dump
     # job runs in the platform cluster, whose change slots went to the SIEM's Phase 4
     # build through December. The same dumps now also close BCG-003 and BCG-004.
-    due: 2030-03-31
+    # Moved from 2030-03-31 on 2030-03-05 at the February gap review (RC-1.7.2). The
+    # Platform Team's engineers are on SAR-2030-004's twelve backups until 2030-04-30,
+    # so the dump job waits for the platform cluster's next change slot.
+    due: 2030-07-31
 
 # KESTREL runs no air-gapped enclave inside its boundary. The IL6 enclave is a separate
 # system reached only through the cross domain solution. If one is added, offline media

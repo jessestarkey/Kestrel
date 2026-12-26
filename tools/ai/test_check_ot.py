@@ -33,7 +33,7 @@ CASES = {
     'a registry state the inventory does not show': ('ot.yaml', '    registry: uncertified\n', '    registry: KMOD-001-v1\n'),
     'a finding citing no known risk': ('ot.yaml', 'source: ai-indirect-prompt-injection@planning-agent-mt2-prod,', 'source: ai-made-up@planning-agent-mt2-prod,'),
     'a High finding never escalated': ('ot.yaml', '          escalated: { board: 2028-12-12, isso: 2028-12-12 } }', '          }'),
-    'an assessment due beyond a year': ('ot.yaml', '    reassessed: 2029-11-20\n    next_due: 2030-12-01\n    registry: uncertified\n', '    reassessed: 2029-11-20\n    next_due: 2031-06-01\n    registry: uncertified\n'),
+    'an assessment due beyond a year': ('ot.yaml', '    reassessed: 2029-11-20\n    next_due: 2030-12-01\n    registry: uncertified\n', '    reassessed: 2029-11-20\n    next_due: 2099-06-01\n    registry: uncertified\n'),
     'a path ending at an actuator': ('ot.yaml', 'hops: [onboard detection model, operator display], ends: operator display }', 'hops: [onboard detection model, payload controls], ends: payload controls }'),
     'a path that ends nowhere': ('ot.yaml', 'hops: [mission-planning agent, agent tool gateway, operator approval queue], ends: operator approval queue }', 'hops: [mission-planning agent, agent tool gateway], ends: agent tool gateway }'),
     'a diagram missing a hop': ('aisp.md', '    G[agent tool gateway]\n', '    G[tool gateway]\n'),

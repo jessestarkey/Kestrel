@@ -19,3 +19,12 @@
     service_exports_build: aap
   roles:
     - service_exports
+
+- name: Fetch the StorageGRID recovery package into the staging share
+  hosts: postgresql_servers
+  become: true
+  gather_facts: false
+  vars:
+    service_exports_build: storagegrid
+  roles:
+    - service_exports

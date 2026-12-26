@@ -1,0 +1,12 @@
+``` HUNT-007, for HYP-008. DE-1.4.2, under CMP Section 11.
+    Sums each identity's reads of each data lake zone over 30 days and compares the total
+    with that identity's own 90-day daily median for the zone. The analyst reads every
+    identity whose 30-day total passes three times its median for each day. The object
+    store's records are not searched, since that source waits on StorageGRID. Run over 30 days. ```
+index=azure Type=StorageBlobLogs OperationName IN ("GetBlob", "ReadFile") earliest=-90d
+| eval zone=mvindex(split(ObjectKey, "/"), 2), day=strftime(_time, "%Y-%m-%d")
+| stats count AS reads BY RequesterObjectId zone day
+| eventstats median(reads) AS median_reads BY RequesterObjectId zone
+| where strptime(day, "%Y-%m-%d") >= relative_time(now(), "-30d@d")
+| stats sum(reads) AS reads_30d max(median_reads) AS median_reads BY RequesterObjectId zone
+| where reads_30d > 3 * median_reads * 30

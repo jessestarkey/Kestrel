@@ -1,0 +1,5999 @@
+# Security Assessment Report. Notional: KESTREL is fictional.
+record: Security Assessment Report SAR-2029-01
+notional: true
+plan:
+- SAP-2029-01
+- SAP-2029-01-R1
+lead_assessor: Colette Marchetti
+assessors:
+- Anselm Varga
+- Imogen Thrale
+- Teodor Lindqvist
+delivered: '2030-02-13'
+expected: '2030-02-15'
+original_due: '2029-05-31'
+late_against_original_days: 258
+delivered_to:
+- The government AO
+- Dana Whitfield, program manager
+- Marcus Oyelaran, ISSM
+- Jordan Ellery, PMO ISSE
+- The risk owners in tools/risk/register.yaml
+handling: CUI
+build_assessed:
+  repository_as_of: '2029-12-31'
+  sctm_version: '0.101'
+fieldwork:
+- phase: examine and interview
+  from: '2029-01-02'
+  to: '2029-04-29'
+- phase: test
+  from: '2029-04-30'
+  to: '2029-05-31'
+- phase: AI testing
+  from: '2030-01-07'
+  to: '2030-01-25'
+- phase: confirmation against the current build
+  from: '2030-01-15'
+  to: '2030-02-06'
+checks_rerun:
+  commands: 863
+  completed: 863
+  passed: 852
+  environment_failures:
+  - python3 -c "from trestle.oscal.poam import PlanOfActionAndMilestones as P; p = P.oscal_read(__import__('pathlib').Path('docs/07-poam/kestrel-poam.oscal.json')); print('trestle loads the POA&M,', len(p.poam_items), 'items')"
+  - python3 infra/kubernetes/contrast/check.py
+  - python3 infra/kubernetes/contrast/render.py --check
+  - python3 infra/kubernetes/contrast/test_check.py
+  - python3 infra/kubernetes/dependency-track/pods.py /tmp/dtrack/chart.yaml /tmp/dtrack/pods.yaml
+  - python3 infra/pipeline/scripts/hardening_gate.py --project platform/infrastructure --manifest-root infra/images --today clock hardening-images.json
+  - python3 infra/pipeline/scripts/hardening_gate.py --project platform/infrastructure --manifest-root infra/kubernetes --today clock hardening-manifests.json
+  - python3 tools/exceptions/test_check.py
+  - python3 tools/oscal/trestle_check.py
+  - python3 tools/oscal/validate.py tools/oscal/oscal_poam_schema.json docs/07-poam/kestrel-poam.oscal.json
+  - python3 tools/oscal/validate.py tools/oscal/oscal_ssp_schema.json docs/06-ssp/kestrel-ssp.oscal.json
+  failures: []
+live_tests:
+  recorded: 0
+  open_from_condition_2: 6
+  slip_reported: '2030-02-03'
+totals:
+  assessed: 417
+  implemented_in_whole_or_part: 368
+  inherited: 49
+  satisfied: 396
+  other_than_satisfied: 21
+  live_confirmation_open_among_assessed: 159
+findings:
+- id: SAR-2030-001
+  controls:
+  - CA-8
+  - CA-8(1)
+  - CA-2(2)
+  severity: High
+  weakness: No penetration test has reported. Full test PT-2029-01 passed its window of 2029-02-05 to 2029-02-23 and its report date of 2029-03-09 with no delivery, and external test PT-2029-02 was never scheduled.
+  evidence:
+  - tools/pentest/pentest.yaml
+  - evidence/AP-3.5.1/README.md
+  action: Obtain the PT-2029-01 report under contract C28, or re-procure the test, so a full test of production reports in time for the package due 2030-04-15 under IATT condition C7. If it cannot, send the further extension
+    request by 2030-04-16 under C9 rather than submit without it. Schedule the external test, and correct the SCTM status of CA-8 and CA-8(1) until a test reports.
+  owner: Marcus Oyelaran, ISSM
+  due: '2030-04-15'
+- id: SAR-2030-002
+  controls:
+  - SA-11
+  - RA-9
+  severity: High
+  weakness: No AI model has a robustness, out-of-distribution, privacy, or poisoning result, AI red team RT-2029-01 has not reported since its 2029-09-14 due date, and no AI use case has completed Certification to Field.
+  evidence:
+  - tools/ai/robustness.yaml
+  - tools/ai/certification.yaml
+  - tools/pentest/red-team.yaml
+  - evidence/AI-5.7.1/2029.md
+  action: Sign a candidate for each detection model and run its suites, obtain the red team report, and take each use case through Certification to Field before it enters operational use. Supply the model evidence annex for
+    the package.
+  owner: Ingrid Solberg, ML lead, with Jordan Ellery, PMO ISSE
+  due: Before each use case enters operational use
+- id: SAR-2030-003
+  controls:
+  - CA-5
+  severity: Medium
+  weakness: 'Five AI Cyber T&E findings passed their due dates with no POA&M item: JBF-2029-001 and JBF-2029-002 on 2029-08-01, and INJF-2029-001 to INJF-2029-003 on 2029-09-30.'
+  evidence:
+  - tools/ai/jailbreak.yaml
+  - tools/ai/injection.yaml
+  - tools/poam/poam.yaml
+  action: Open a POA&M item for each finding, or take it to the Risk Acceptance Process, and add T&E registers to the sources the POA&M consistency review reads.
+  owner: Marcus Oyelaran, ISSM
+  due: '2030-02-28'
+- id: SAR-2030-004
+  controls:
+  - CP-9
+  - CP-10
+  severity: High
+  weakness: The backup coverage baseline lists 12 of 29 systems as planned, with no backup job, including the source repository and the artifact registry on the four-hour objective and the mission data lake. POAM-2028-002
+    was closed with its GitLab and Artifactory backup milestone recorded as met, which the baseline contradicts.
+  evidence:
+  - infra/backup/coverage.yaml
+  - infra/backup/jobs.yaml
+  - docs/06-ssp/10-recovery.md
+  - tools/poam/poam.yaml
+  action: Build and bind the twelve planned backups, and restore-test each against its objective. Put the source repository, the artifact registry, and the mission data lake in place and tested by 2030-04-15, so the package
+    carries them. Reconcile POAM-2028-002 with the baseline, and reopen it if the milestone was not met.
+  owner: Owen Pritchard, Platform Team lead
+  due: '2030-04-30'
+- id: SAR-2030-005
+  controls:
+  - CM-4(2)
+  severity: Medium
+  weakness: Live confirmation that designs work as built is outstanding at scale. 173 board conditions are re-dated to 2030-03-31, most of them live confirmations, and 384 of 1,171 evidence records list items still to confirm
+    on a live system. IATT condition C4 stays open, and the government AO could not confirm on 2030-01-08 that it was kept across the board log.
+  evidence:
+  - tools/github/wiki/Configuration-Control-Board-Decision-Log.md
+  - tools/authorization/iatt.yaml
+  - tools/risk/register.yaml
+  - the AO decision on IATT-2028-EXT of 2030-01-08
+  action: Close the live confirmations for every component that will carry production traffic, ranked by mission criticality, and open a POA&M item for those that miss 2030-03-31, alongside the C6 list and the C4 report to
+    the AO by 2030-04-07. RISK-2028-011 already tracks the risk without a POA&M item.
+  owner: Ruth Castellanos, chief engineer, as board chair
+  due: '2030-03-31'
+- id: SAR-2030-006
+  controls:
+  - SI-2
+  severity: Low
+  weakness: Fleet fix FP-2029-001 still reads scheduled for the 2029-06-05 baseline window with no load record, and nothing records the December 2029 baseline window.
+  evidence:
+  - infra/vpmp/fleet-patches.yaml
+  - evidence/DI-4.8.5/README.md
+  action: Record whether FP-2029-001 was loaded on the spare station, and record each later baseline window with its post-window checks.
+  owner: Fleet Operations, with Kendra Voss, ISSO
+  due: '2030-02-28'
+- id: SAR-2030-007
+  controls:
+  - PL-2
+  severity: Low
+  weakness: The SCTM marks a control Implemented once its outcomes reach Done on the board, even where the records show it has not run. CA-8 and CP-9 read Implemented, AC-18(1) and CM-2(7) rest on activities not built, and
+    seven Implemented rows link no evidence record.
+  evidence:
+  - docs/05-sctm/index.md
+  - tools/sctm/build.py
+  action: Set status from the operating record as well as the board, correct the rows named, and link evidence for every Implemented row before the package is compiled.
+  owner: Marcus Oyelaran, ISSM, with Jordan Ellery, PMO ISSE
+  due: '2030-03-31'
+- id: SAR-2030-008
+  controls:
+  - PM-14
+  severity: Low
+  weakness: The internal audit program (CO-3.1) is not built, and no audit of a governing plan has run.
+  evidence:
+  - docs/05-sctm/index.md
+  - docs/03-sadd/13-compliance.md
+  action: Agree the first audit schedule with the parent organization's internal review office, and run the first plan audit.
+  owner: Marcus Oyelaran, ISSM
+  due: '2030-06-30'
+- id: SAR-2030-009
+  controls:
+  - CA-2
+  severity: Medium
+  weakness: The ATO assessment slipped more than eight months, every SCA calendar cycle since 2029-07-01 went unassessed until 2030-Q1, and Annual Security Review (CO-2.3) is not built. The branch caused the first two.
+  evidence:
+  - tools/compliance/assessments.yaml
+  - evidence/RK-1.5.3/delivery-sca-annual-revision.md
+  - evidence/CO-2.2.3/2029-Q4.md
+  action: The branch delivers the 2030-Q1 determinations under condition 3, holds each later cycle to its calendar date, and reports any slip under its own term. The program builds Annual Security Review with the branch before
+    the year 2 cycle opens on 2030-07-01.
+  owner: Colette Marchetti, the SCA, with Marcus Oyelaran, ISSM
+  due: '2030-07-01'
+- id: SAR-2030-010
+  controls:
+  - CM-6
+  severity: Low
+  weakness: Waiver HW-001 lapsed from 2029-09-30 to 2029-12-31, so the weekly kube-bench node benchmark stayed suspended for that quarter. It is the second lapse, after 2029-02-28 to 2029-04-05, and both renewals came only
+    after the waiver had lapsed.
+  evidence:
+  - infra/policy/hardening/waivers.yaml
+  action: Review each waiver before it expires, and keep the benchmark running under the compensating controls while a renewal is decided.
+  owner: Owen Pritchard, Platform Team lead
+  due: '2030-03-31'
+- id: SAR-2030-011
+  controls:
+  - CM-6(2)
+  - SA-5
+  severity: Low
+  weakness: The SCTM's own gap register lists CM-6(2) and SA-5 as resting only on narrow outcomes, so no system-wide owner responds to unauthorized setting changes or holds system documentation. No model card version is published.
+  evidence:
+  - docs/05-sctm/index.md
+  - tools/ai/model-cards.yaml
+  action: Name a system-wide owning outcome for each control in the SADD gap register, and claim it there.
+  owner: Jordan Ellery, PMO ISSE
+  due: '2030-04-30'
+existing_poam:
+- poam: POAM-2028-004
+  controls:
+  - SA-15
+  - RA-3
+  status: Delayed
+  severity: Medium
+  completion: '2030-06-15'
+  risk: RISK-2028-003
+- poam: POAM-2028-005
+  controls:
+  - SA-15
+  - RA-3
+  status: Delayed
+  severity: Medium
+  completion: '2030-03-31'
+  risk: RISK-2028-004
+- poam: POAM-2029-001
+  controls:
+  - IA-3
+  - AC-3
+  status: Ongoing
+  severity: Low
+  completion: '2030-05-31'
+  risk: RISK-2028-005
+- poam: POAM-2029-002
+  controls:
+  - SC-23
+  status: Ongoing
+  severity: Low
+  completion: '2030-05-31'
+  risk: RISK-2028-006
+observations:
+- id: O-1
+  text: The IATT ended on 2029-06-30. The government AO decided IATT-2028-EXT on 2030-01-08, extending it to 2030-05-31 and ratifying 2029-07-01 to 2030-01-07 as a lapse. The ATO package is due 2030-04-15 under C7, and the
+    AO will decide within 30 days of a complete package.
+- id: O-2
+  text: The KESTREL-Logging privileged safe ran without its approver from 2029-08-14 until the monthly reconciliation found it on 2029-08-29 (AMPV-2029-006). The record does not say whether anyone retrieved the credential
+    in that window.
+- id: O-3
+  text: ACC-2029-001 and ACC-2029-002, for the two agents that hold all three composition legs, have waited on the government AO since 2029-05-21. The planning agent route check is not built.
+- id: O-4
+  text: The CNSA 2.0 signing key wave moved from the end of 2029 to mid-2030, leaving six months of margin before the code signing deadline (evidence/DA-3.2.2/2029.md).
+- id: O-5
+  text: The ML stage cluster is not built, so AI rollback rehearsals run in ML Dev/Test (evidence/AI-6.6.1/README.md).
+- id: O-6
+  text: RISK-2028-010 stays Moderate. An injection that changes only an answer raises no detection.
+- id: O-7
+  text: ACC-2028-006 runs to 2030-03-31 on its first extension, and a second goes to the government AO.
+families:
+  AC:
+    name: Access Control
+    assessed: 44
+    satisfied: 43
+    other_than_satisfied: 1
+    inherited: 0
+  AT:
+    name: Awareness and Training
+    assessed: 7
+    satisfied: 7
+    other_than_satisfied: 0
+    inherited: 0
+  AU:
+    name: Audit and Accountability
+    assessed: 26
+    satisfied: 26
+    other_than_satisfied: 0
+    inherited: 0
+  CA:
+    name: Assessment, Authorization, and Monitoring
+    assessed: 14
+    satisfied: 9
+    other_than_satisfied: 5
+    inherited: 0
+  CM:
+    name: Configuration Management
+    assessed: 32
+    satisfied: 29
+    other_than_satisfied: 3
+    inherited: 0
+  CP:
+    name: Contingency Planning
+    assessed: 35
+    satisfied: 33
+    other_than_satisfied: 2
+    inherited: 0
+  IA:
+    name: Identification and Authentication
+    assessed: 26
+    satisfied: 25
+    other_than_satisfied: 1
+    inherited: 1
+  IR:
+    name: Incident Response
+    assessed: 20
+    satisfied: 20
+    other_than_satisfied: 0
+    inherited: 1
+  MA:
+    name: Maintenance
+    assessed: 12
+    satisfied: 12
+    other_than_satisfied: 0
+    inherited: 0
+  MP:
+    name: Media Protection
+    assessed: 9
+    satisfied: 9
+    other_than_satisfied: 0
+    inherited: 0
+  PE:
+    name: Physical and Environmental Protection
+    assessed: 26
+    satisfied: 26
+    other_than_satisfied: 0
+    inherited: 24
+  PL:
+    name: Planning
+    assessed: 8
+    satisfied: 7
+    other_than_satisfied: 1
+    inherited: 0
+  PM:
+    name: Program Management
+    assessed: 24
+    satisfied: 23
+    other_than_satisfied: 1
+    inherited: 10
+  PS:
+    name: Personnel Security
+    assessed: 10
+    satisfied: 10
+    other_than_satisfied: 0
+    inherited: 9
+  PT:
+    name: PII Processing and Transparency
+    assessed: 11
+    satisfied: 11
+    other_than_satisfied: 0
+    inherited: 4
+  RA:
+    name: Risk Assessment
+    assessed: 12
+    satisfied: 10
+    other_than_satisfied: 2
+    inherited: 0
+  SA:
+    name: System and Services Acquisition
+    assessed: 23
+    satisfied: 20
+    other_than_satisfied: 3
+    inherited: 0
+  SC:
+    name: System and Communications Protection
+    assessed: 31
+    satisfied: 30
+    other_than_satisfied: 1
+    inherited: 0
+  SI:
+    name: System and Information Integrity
+    assessed: 32
+    satisfied: 31
+    other_than_satisfied: 1
+    inherited: 0
+  SR:
+    name: Supply Chain Risk Management
+    assessed: 15
+    satisfied: 15
+    other_than_satisfied: 0
+    inherited: 0
+procedure_defect: The AI test procedure could reach only examination, since no signed candidate exists. Proposed revision ties AI testing to each signed candidate.
+determinations:
+- control: AC-1
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 4 evidence records and 2 cycle records, the latest dated 2029-03-05, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2029-03-05'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AC-10
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-11-24, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-11-24'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AC-11
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-05-12, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-05-12'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AC-11(1)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-05-12, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-05-12'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AC-12
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 5 evidence records, the latest dated 2029-05-22, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 5
+  latest_record: '2029-05-22'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AC-14
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-05-11, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-05-11'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AC-17
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-06-30, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-06-30'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AC-17(1)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-07-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-07-18'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AC-17(2)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-06-30, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-06-30'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AC-17(3)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-06-30, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-06-30'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AC-17(4)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: Met by the brokered sessions in evidence/ID-4.4.3, whose record omits this control from its citation (SAR-2030-007).
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 0
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AC-18
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-12-13, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-12-13'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AC-18(1)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: Met for the datalinks by NE-2.8.1 and NE-2.8.2. KESTREL has no wireless LAN, and NE-1.8.2, which carries the row in the SADD, is not built (SAR-2030-007).
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 0
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AC-18(3)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-12-13, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-12-13'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AC-18(5)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-12-13, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-12-13'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AC-2
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 13 evidence records and 11 cycle records, the latest dated 2029-10-23, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 13
+  latest_record: '2029-10-23'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AC-2(1)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-06-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-06-03'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AC-2(11)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-06-30, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-06-30'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AC-2(12)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 4 evidence records and 1 cycle record, the latest dated 2029-11-16, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2029-11-16'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AC-2(13)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-12-31, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-12-31'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AC-2(2)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 6 evidence records and 8 cycle records, the latest dated 2029-12-13, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 6
+  latest_record: '2029-12-13'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AC-2(3)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 4 evidence records and 15 cycle records, the latest dated 2029-12-28, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2029-12-28'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AC-2(4)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2027-12-27, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2027-12-27'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AC-2(5)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-05-12, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-05-12'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AC-20
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-01-25, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-01-25'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AC-20(1)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-01-25, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-01-25'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AC-20(2)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-01-25, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-01-25'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AC-21
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-11-06, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-11-06'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AC-22
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-09-29, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-09-29'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AC-3
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: other than satisfied
+  existing_poam: POAM-2029-001
+  basis: Access enforcement is in place across the estate, except the Confluence shared home's unauthenticated NFS share.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 5
+  latest_record: '2029-09-21'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: AC-3(14)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-12-31, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-12-31'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AC-4
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 10 evidence records and 2 cycle records, the latest dated 2029-08-23, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 10
+  latest_record: '2029-08-23'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: AC-4(4)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-08-05, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-08-05'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AC-5
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-03-01, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-03-01'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AC-6
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: AI agents hold no standing grants. The planning and coding agents hold all three composition legs, and their AO acceptances ACC-2029-001 and ACC-2029-002 are undecided. Observation O-3. 11 evidence records and 8 cycle
+    records, the latest dated 2029-12-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 11
+  latest_record: '2029-12-18'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: AC-6(1)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: AMP reconciliation found the KESTREL-Logging safe without its approver from 2029-08-14 to 2029-08-29 (AMPV-2029-006), and it was fixed the next day. Observation O-2. 5 evidence records and 7 cycle records, the latest
+    dated 2029-12-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 5
+  latest_record: '2029-12-18'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: AC-6(10)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2027-12-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2027-12-18'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AC-6(2)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-09-11, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-09-11'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AC-6(3)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-09-11, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-09-11'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AC-6(5)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records, the latest dated 2028-08-05, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2028-08-05'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AC-6(7)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 5 evidence records and 9 cycle records, the latest dated 2029-10-23, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 5
+  latest_record: '2029-10-23'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AC-6(9)
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-03-01, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-03-01'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AC-7
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2027-10-13, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2027-10-13'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AC-8
+  family: AC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2027-10-13, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2027-10-13'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AT-1
+  family: AT
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records and 2 cycle records, the latest dated 2029-06-27, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2029-06-27'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AT-2
+  family: AT
+  designation: Hybrid
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-06-27, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-06-27'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AT-2(2)
+  family: AT
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-06-27, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-06-27'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AT-2(3)
+  family: AT
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-06-27, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-06-27'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AT-3
+  family: AT
+  designation: Hybrid
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-06-27, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-06-27'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AT-3(5)
+  family: AT
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-12-31, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-12-31'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AT-4
+  family: AT
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-06-30, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-06-30'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AU-1
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-06-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-06-03'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AU-10
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records and 1 cycle record, the latest dated 2029-11-16, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2029-11-16'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AU-11
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records and 1 cycle record, the latest dated 2029-10-24, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-10-24'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AU-12
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 41 evidence records and 4 cycle records, the latest dated 2029-12-12, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 41
+  latest_record: '2029-12-12'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: AU-12(1)
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-09-29, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-09-29'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: AU-12(3)
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-10-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-10-18'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: AU-2
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-12-31, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-12-31'
+  live_confirmation_open: false
+  on_condition_2_list: true
+- control: AU-3
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-11-24, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-11-24'
+  live_confirmation_open: false
+  on_condition_2_list: true
+- control: AU-3(1)
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-11-24, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-11-24'
+  live_confirmation_open: false
+  on_condition_2_list: true
+- control: AU-3(3)
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-11-24, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-11-24'
+  live_confirmation_open: false
+  on_condition_2_list: true
+- control: AU-4
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-06-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-06-03'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AU-5
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2027-12-28, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2027-12-28'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AU-5(1)
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2027-12-28, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2027-12-28'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AU-5(2)
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2027-12-28, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2027-12-28'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: AU-6
+  family: AU
+  designation: Hybrid
+  sctm_status: Implemented
+  determination: satisfied
+  basis: The AI triage step stays shut until AIUC-006 is certified, so analysts triage unaided under IRP Section 2 (evidence/DE-3.1.6). 3 evidence records, the latest dated 2028-12-31, show the implementation the SCTM states,
+    and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2028-12-31'
+  live_confirmation_open: false
+  on_condition_2_list: true
+- control: AU-6(1)
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: The AI triage step is built but returns not-in-use, so it closes, suppresses, and decides nothing (evidence/DE-3.1.6). 2 evidence records, the latest dated 2029-09-24, show the implementation the SCTM states, and
+    no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-09-24'
+  live_confirmation_open: false
+  on_condition_2_list: true
+- control: AU-6(3)
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2027-10-02, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2027-10-02'
+  live_confirmation_open: false
+  on_condition_2_list: true
+- control: AU-6(5)
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2027-10-02, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2027-10-02'
+  live_confirmation_open: false
+  on_condition_2_list: true
+- control: AU-6(6)
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2029-04-05, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-04-05'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AU-7
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-09-29, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-09-29'
+  live_confirmation_open: false
+  on_condition_2_list: true
+- control: AU-7(1)
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-09-29, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-09-29'
+  live_confirmation_open: false
+  on_condition_2_list: true
+- control: AU-8
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-09-29, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-09-29'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AU-9
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-06-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-06-03'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AU-9(2)
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-06-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-06-03'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AU-9(3)
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 4 evidence records, the latest dated 2028-10-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2028-10-18'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: AU-9(4)
+  family: AU
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2027-12-28, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2027-12-28'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CA-1
+  family: CA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-06-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-06-03'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CA-2
+  family: CA
+  designation: System-Specific
+  sctm_status: Partially implemented
+  determination: other than satisfied
+  finding: SAR-2030-009
+  basis: The plan and this report meet the plan and report elements, but the ATO assessment slipped eight months and every SCA calendar cycle since 2029-07-01 went unassessed, and Annual Security Review (CO-2.3) is not built.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2029-10-15'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CA-2(1)
+  family: CA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-06-28, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-06-28'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CA-2(2)
+  family: CA
+  designation: System-Specific
+  sctm_status: Planned
+  determination: other than satisfied
+  finding: SAR-2030-001
+  basis: 'The SCTM records the control as Planned. No specialized assessment has reported: no penetration test, and AI red team RT-2029-01 is still scheduled with its 2029-09-14 report undelivered.'
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 0
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CA-3
+  family: CA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records and 2 cycle records, the latest dated 2029-12-28, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2029-12-28'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CA-3(6)
+  family: CA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-09-11, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-09-11'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CA-5
+  family: CA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: other than satisfied
+  finding: SAR-2030-003
+  basis: Five AI Cyber T&E findings passed their due dates (JBF-2029-001 and JBF-2029-002 on 2029-08-01, INJF-2029-001 to INJF-2029-003 on 2029-09-30) with no POA&M item, which the POA&M procedure requires.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2029-12-27'
+  live_confirmation_open: false
+  on_condition_2_list: true
+- control: CA-6
+  family: CA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 6 evidence records and 9 cycle records, the latest dated 2029-12-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 6
+  latest_record: '2029-12-18'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CA-7
+  family: CA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 11 evidence records and 31 cycle records, the latest dated 2029-12-27, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 11
+  latest_record: '2029-12-27'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: CA-7(1)
+  family: CA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-06-28, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-06-28'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CA-7(4)
+  family: CA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 4 cycle records, the latest dated 2029-12-20, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-12-20'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CA-8
+  family: CA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: other than satisfied
+  finding: SAR-2030-001
+  basis: 'No penetration test has reported: PT-2029-01 passed its 2029-02 window and 2029-03-09 report date with no delivery, and PT-2029-02 was never scheduled (tools/pentest/pentest.yaml).'
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-02-20'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CA-8(1)
+  family: CA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: other than satisfied
+  finding: SAR-2030-001
+  basis: The independent provider is contracted and scoped, but it has delivered no test, so independence has produced no result (tools/pentest/pentest.yaml).
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-02-20'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CA-9
+  family: CA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records and 9 cycle records, the latest dated 2029-10-17, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-10-17'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CM-1
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-06-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-06-03'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CM-10
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 9 cycle records, the latest dated 2029-10-26, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-10-26'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CM-11
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-11-06, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-11-06'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CM-12
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-06-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-06-03'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CM-12(1)
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-06-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-06-03'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CM-2
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 20 evidence records, the latest dated 2028-12-13, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 20
+  latest_record: '2028-12-13'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: CM-2(2)
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 4 evidence records, the latest dated 2028-11-06, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2028-11-06'
+  live_confirmation_open: false
+  on_condition_2_list: true
+- control: CM-2(3)
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 4 evidence records and 7 cycle records, the latest dated 2029-12-20, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2029-12-20'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CM-2(7)
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: No KESTREL device travels, by the DI-4.1 records. DI-4.1.6, which carries the row, is not built, so no travel configuration exists if one ever does (SAR-2030-007).
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 0
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CM-3
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 9 evidence records and 30 cycle records, the latest dated 2029-12-31, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 9
+  latest_record: '2029-12-31'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CM-3(1)
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 5 evidence records, the latest dated 2028-10-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 5
+  latest_record: '2028-10-18'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CM-3(2)
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-01-14, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-01-14'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CM-3(4)
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-10-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-10-18'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CM-3(6)
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-02-27, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-02-27'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CM-4
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 5 evidence records, the latest dated 2029-02-17, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 5
+  latest_record: '2029-02-17'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CM-4(1)
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-01-14, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-01-14'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CM-4(2)
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: other than satisfied
+  finding: SAR-2030-005
+  basis: Live confirmation that changed controls work as designed is outstanding for 173 board conditions re-dated to 2030-03-31, and 384 evidence records list items still to confirm on a live system.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2027-11-23'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CM-5
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 5 evidence records and 15 cycle records, the latest dated 2029-12-06, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 5
+  latest_record: '2029-12-06'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CM-5(1)
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-11-06, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-11-06'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CM-6
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: other than satisfied
+  finding: SAR-2030-010
+  basis: Configuration settings are enforced by policy, but waiver HW-001 lapsed from 2029-09-30 to 2029-12-31 and the weekly kube-bench node benchmark stayed suspended for that quarter, its second lapse (infra/policy/hardening/waivers.yaml).
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 13
+  latest_record: '2029-12-19'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: CM-6(1)
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 21 evidence records and 12 cycle records, the latest dated 2029-12-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 21
+  latest_record: '2029-12-18'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CM-6(2)
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: other than satisfied
+  finding: SAR-2030-011
+  basis: The SCTM's own gap register lists CM-6(2) as resting only on narrow outcomes (DI-4.1, AI-4.18, AI-9.3), so no outcome responds to unauthorized changes to settings across the system.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2029-02-17'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CM-7
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 11 evidence records, the latest dated 2028-08-05, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 11
+  latest_record: '2028-08-05'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CM-7(1)
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 6 evidence records, the latest dated 2028-09-29, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 6
+  latest_record: '2028-09-29'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CM-7(2)
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-11-06, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-11-06'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CM-7(5)
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-11-06, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-11-06'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CM-8
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 11 evidence records, the latest dated 2029-02-17, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 11
+  latest_record: '2029-02-17'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CM-8(1)
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records, the latest dated 2029-02-17, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2029-02-17'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CM-8(2)
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records and 8 cycle records, the latest dated 2029-12-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2029-12-03'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CM-8(3)
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 8 evidence records, the latest dated 2029-02-17, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 8
+  latest_record: '2029-02-17'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CM-8(4)
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-08-05, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-08-05'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CM-9
+  family: CM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records and 1 cycle record, the latest dated 2029-03-23, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2029-03-23'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CP-1
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 4 evidence records and 1 cycle record, the latest dated 2029-09-06, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2029-09-06'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CP-10
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: other than satisfied
+  finding: SAR-2030-004
+  basis: Recovery to a known state depends on the source repository and registry, which have no backup in place, and the SCTM row links no evidence record.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 0
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CP-10(2)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-01-30, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-01-30'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CP-10(4)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 4 evidence records, the latest dated 2029-05-22, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2029-05-22'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CP-2
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 5 evidence records and 3 cycle records, the latest dated 2029-09-06, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 5
+  latest_record: '2029-09-06'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CP-2(1)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-09-11, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-09-11'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CP-2(2)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records and 2 cycle records, the latest dated 2029-09-21, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-09-21'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CP-2(3)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records and 1 cycle record, the latest dated 2029-06-28, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-06-28'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CP-2(5)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records and 2 cycle records, the latest dated 2029-09-26, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-09-26'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CP-2(8)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-09-11, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-09-11'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CP-3
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-02-20, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-02-20'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CP-3(1)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-02-20, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-02-20'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CP-4
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 5 evidence records and 9 cycle records, the latest dated 2029-12-13, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 5
+  latest_record: '2029-12-13'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CP-4(1)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-05-17, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-05-17'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CP-4(2)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-05-17, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-05-17'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CP-6
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-09-20, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-09-20'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CP-6(1)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-09-20, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-09-20'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CP-6(2)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-09-20, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-09-20'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CP-6(3)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-09-20, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-09-20'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CP-7
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-09-20, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-09-20'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CP-7(1)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-09-20, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-09-20'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CP-7(2)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-09-20, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-09-20'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CP-7(3)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-09-20, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-09-20'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CP-7(4)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-09-20, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-09-20'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CP-8
+  family: CP
+  designation: Hybrid
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-09-21, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-09-21'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CP-8(1)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-09-21, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-09-21'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CP-8(2)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-09-21, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-09-21'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CP-8(3)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-09-21, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-09-21'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CP-8(4)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-09-21, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-09-21'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CP-9
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: other than satisfied
+  finding: SAR-2030-004
+  basis: The backup coverage baseline records 12 of 29 systems as planned, including the source repository and the artifact registry on the four-hour objective and the mission data lake, and no backup job for them exists (infra/backup/coverage.yaml,
+    infra/backup/jobs.yaml).
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 14
+  latest_record: '2029-12-06'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: CP-9(1)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 12 cycle records, the latest dated 2029-12-31, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-12-31'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CP-9(2)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 5 cycle records, the latest dated 2029-12-07, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-12-07'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: CP-9(3)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-09-11, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-09-11'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CP-9(5)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-09-11, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-09-11'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: CP-9(8)
+  family: CP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records and 1 cycle record, the latest dated 2029-02-21, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-02-21'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: IA-1
+  family: IA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 4 evidence records and 2 cycle records, the latest dated 2029-03-05, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2029-03-05'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: IA-11
+  family: IA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-11-24, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-11-24'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: IA-12
+  family: IA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 4 evidence records, the latest dated 2028-06-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2028-06-03'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: IA-12(2)
+  family: IA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-06-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-06-03'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: IA-12(3)
+  family: IA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-06-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-06-03'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: IA-12(5)
+  family: IA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-06-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-06-03'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: IA-2
+  family: IA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2027-03-15, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2027-03-15'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: IA-2(1)
+  family: IA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 4 evidence records, the latest dated 2028-07-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2028-07-18'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: IA-2(12)
+  family: IA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2027-10-13, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2027-10-13'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: IA-2(2)
+  family: IA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 4 evidence records, the latest dated 2028-07-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2028-07-18'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: IA-2(5)
+  family: IA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2027-10-24, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2027-10-24'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: IA-2(8)
+  family: IA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2027-10-13, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2027-10-13'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: IA-3
+  family: IA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: other than satisfied
+  existing_poam: POAM-2029-001
+  basis: The Confluence shared home's NFS share admits any host that reaches its private endpoint without authenticating.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 5
+  latest_record: '2029-02-17'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: IA-4
+  family: IA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: The three AI agent identities are registered as distinct non-person identities (infra/identity/agents.yaml). Their AKS service accounts are not yet deployed. 2 evidence records and 4 cycle records, the latest dated
+    2029-12-19, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-12-19'
+  live_confirmation_open: false
+  on_condition_2_list: true
+- control: IA-4(4)
+  family: IA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-06-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-06-03'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: IA-5
+  family: IA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: AI agent credentials are short-lived, per task, and held outside the model (infra/identity/agents.yaml). 7 evidence records and 3 cycle records, the latest dated 2029-10-27, show the implementation the SCTM states,
+    and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 7
+  latest_record: '2029-10-27'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: IA-5(1)
+  family: IA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2027-10-13, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2027-10-13'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: IA-5(2)
+  family: IA
+  designation: Hybrid
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records, the latest dated 2028-05-12, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2028-05-12'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: IA-5(6)
+  family: IA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 9 evidence records, the latest dated 2029-02-17, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 9
+  latest_record: '2029-02-17'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: IA-6
+  family: IA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2027-10-13, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2027-10-13'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: IA-7
+  family: IA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2027-05-15, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2027-05-15'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: IA-8
+  family: IA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: Met by evidence/ID-1.2.1 to ID-1.2.3, although the SCTM row links no evidence record (SAR-2030-007).
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 0
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: IA-8(1)
+  family: IA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: Met by evidence/ID-1.2.1 to ID-1.2.3, although the SCTM row links no evidence record (SAR-2030-007).
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 0
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: IA-8(2)
+  family: IA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2029-02-17, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-02-17'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: IA-8(4)
+  family: IA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2029-02-17, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-02-17'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: IR-1
+  family: IR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-06-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-06-03'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: IR-2
+  family: IR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-02-02, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-02-02'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: IR-2(1)
+  family: IR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-02-02, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-02-02'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: IR-2(2)
+  family: IR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-02-02, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-02-02'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: IR-3
+  family: IR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records and 2 cycle records, the latest dated 2029-09-17, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-09-17'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: IR-3(2)
+  family: IR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2029-04-05, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-04-05'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: IR-4
+  family: IR
+  designation: Hybrid
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 23 evidence records and 6 cycle records, the latest dated 2029-12-12, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 23
+  latest_record: '2029-12-12'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: IR-4(1)
+  family: IR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 4 evidence records, the latest dated 2029-12-28, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2029-12-28'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: IR-4(11)
+  family: IR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records and 2 cycle records, the latest dated 2029-02-02, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-02-02'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: IR-4(4)
+  family: IR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-11-06, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-11-06'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: IR-5
+  family: IR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-10-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-10-18'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: IR-5(1)
+  family: IR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-10-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-10-18'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: IR-6
+  family: IR
+  designation: Hybrid
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records and 1 cycle record, the latest dated 2029-02-02, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-02-02'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: IR-6(1)
+  family: IR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-12-13, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-12-13'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: IR-6(3)
+  family: IR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-02-02, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-02-02'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: IR-7
+  family: IR
+  designation: Hybrid
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records and 1 cycle record, the latest dated 2029-05-16, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-05-16'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: IR-7(1)
+  family: IR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-09-11, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-09-11'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: IR-8
+  family: IR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records and 1 cycle record, the latest dated 2029-01-31, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2029-01-31'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: IR-8(1)
+  family: IR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-02-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-02-03'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: MA-1
+  family: MA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records and 1 cycle record, the latest dated 2029-03-02, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-03-02'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: MA-2
+  family: MA
+  designation: Hybrid
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 4 evidence records, the latest dated 2029-05-22, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2029-05-22'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: MA-2(2)
+  family: MA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-05-12, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-05-12'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: MA-3
+  family: MA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-05-12, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-05-12'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: MA-3(1)
+  family: MA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2029-05-22, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-05-22'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: MA-3(2)
+  family: MA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2029-05-22, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-05-22'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: MA-3(3)
+  family: MA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-05-12, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-05-12'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: MA-4
+  family: MA
+  designation: Hybrid
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 4 evidence records, the latest dated 2028-03-27, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2028-03-27'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: MA-4(3)
+  family: MA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-03-27, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-03-27'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: MA-5
+  family: MA
+  designation: Hybrid
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2029-05-22, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-05-22'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: MA-5(1)
+  family: MA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-05-12, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-05-12'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: MA-6
+  family: MA
+  designation: Hybrid
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-03-02, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-03-02'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: MP-1
+  family: MP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records and 1 cycle record, the latest dated 2029-05-08, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-05-08'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: MP-2
+  family: MP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-05-12, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-05-12'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: MP-3
+  family: MP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-05-08, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-05-08'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: MP-4
+  family: MP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-05-12, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-05-12'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: MP-5
+  family: MP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-05-12, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-05-12'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: MP-6
+  family: MP
+  designation: Hybrid
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-08-24, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-08-24'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: MP-6(1)
+  family: MP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-08-24, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-08-24'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: MP-6(2)
+  family: MP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-07-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-07-18'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: MP-7
+  family: MP
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-11-06, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-11-06'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: PE-2
+  family: PE
+  designation: Hybrid
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records and 2 cycle records, the latest dated 2029-10-11, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2029-10-11'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PE-3
+  family: PE
+  designation: Hybrid
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-09-11, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-09-11'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PL-1
+  family: PL
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-06-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-06-03'
+  live_confirmation_open: false
+  on_condition_2_list: true
+- control: PL-10
+  family: PL
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-03-01, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-03-01'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PL-11
+  family: PL
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2027-07-22, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2027-07-22'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PL-2
+  family: PL
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: other than satisfied
+  finding: SAR-2030-007
+  basis: The SSP and SCTM are kept in step by check, but several rows read Implemented where the records show otherwise, such as CA-8, CP-9, AC-18(1), and CM-2(7), and seven Implemented rows link no evidence record.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 5
+  latest_record: '2029-06-26'
+  live_confirmation_open: false
+  on_condition_2_list: true
+- control: PL-4
+  family: PL
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records, the latest dated 2028-06-30, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2028-06-30'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PL-4(1)
+  family: PL
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-06-30, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-06-30'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PL-8
+  family: PL
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records and 2 cycle records, the latest dated 2029-10-14, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2029-10-14'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PL-9
+  family: PL
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2027-11-12, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2027-11-12'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PM-10
+  family: PM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2029-02-17, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-02-17'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PM-11
+  family: PM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 7 evidence records and 1 cycle record, the latest dated 2029-07-26, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 7
+  latest_record: '2029-07-26'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PM-14
+  family: PM
+  designation: System-Specific
+  sctm_status: Planned
+  determination: other than satisfied
+  finding: SAR-2030-008
+  basis: The SCTM records the control as Planned. The internal audit program (CO-3.1) is not built and no audit has run.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 0
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PM-17
+  family: PM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-06-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-06-03'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PM-18
+  family: PM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records and 1 cycle record, the latest dated 2029-12-20, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2029-12-20'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PM-19
+  family: PM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-12-31, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-12-31'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PM-22
+  family: PM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-12-31, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-12-31'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PM-28
+  family: PM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records and 2 cycle records, the latest dated 2029-11-13, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2029-11-13'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PM-31
+  family: PM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2027-11-27, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2027-11-27'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PM-4
+  family: PM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 6 evidence records and 44 cycle records, the latest dated 2029-12-31, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 6
+  latest_record: '2029-12-31'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PM-5(1)
+  family: PM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records and 1 cycle record, the latest dated 2029-12-20, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-12-20'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PM-6
+  family: PM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 4 evidence records and 5 cycle records, the latest dated 2029-12-26, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2029-12-26'
+  live_confirmation_open: false
+  on_condition_2_list: true
+- control: PM-7
+  family: PM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2027-10-16, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2027-10-16'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PM-9
+  family: PM
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 4 evidence records and 3 cycle records, the latest dated 2029-11-09, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2029-11-09'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PS-7
+  family: PS
+  designation: Hybrid
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records, the latest dated 2028-03-27, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2028-03-27'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PT-1
+  family: PT
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records and 1 cycle record, the latest dated 2029-12-20, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2029-12-20'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PT-2
+  family: PT
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records, the latest dated 2028-09-29, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2028-09-29'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PT-3
+  family: PT
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records, the latest dated 2028-09-29, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2028-09-29'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PT-5
+  family: PT
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-06-30, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-06-30'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PT-5(2)
+  family: PT
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-06-30, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-06-30'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PT-7
+  family: PT
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-06-30, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-06-30'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: PT-7(2)
+  family: PT
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-12-31, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-12-31'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: RA-1
+  family: RA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 4 evidence records and 2 cycle records, the latest dated 2029-11-27, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2029-11-27'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: RA-2
+  family: RA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 7 evidence records and 1 cycle record, the latest dated 2029-06-27, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 7
+  latest_record: '2029-06-27'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: RA-3
+  family: RA
+  designation: System-Specific
+  sctm_status: Partially implemented
+  determination: other than satisfied
+  existing_poam: POAM-2028-004, POAM-2028-005
+  basis: The method and register operate, but the same two Delayed items leave design risk unassessed for ten products. The RAR completes the reporting element.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 10
+  latest_record: '2029-12-18'
+  live_confirmation_open: false
+  on_condition_2_list: true
+- control: RA-3(1)
+  family: RA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records and 1 cycle record, the latest dated 2029-12-14, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-12-14'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: RA-5
+  family: RA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 10 evidence records and 10 cycle records, the latest dated 2029-12-27, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 10
+  latest_record: '2029-12-27'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: RA-5(11)
+  family: RA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records, the latest dated 2028-09-29, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2028-09-29'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: RA-5(2)
+  family: RA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-01-07, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-01-07'
+  live_confirmation_open: false
+  on_condition_2_list: true
+- control: RA-5(4)
+  family: RA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records, the latest dated 2028-08-05, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2028-08-05'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: RA-5(5)
+  family: RA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-01-07, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-01-07'
+  live_confirmation_open: false
+  on_condition_2_list: true
+- control: RA-7
+  family: RA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 15 evidence records and 8 cycle records, the latest dated 2029-12-19, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 15
+  latest_record: '2029-12-19'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: RA-8
+  family: RA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 4 evidence records, the latest dated 2028-09-29, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2028-09-29'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: RA-9
+  family: RA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: other than satisfied
+  finding: SAR-2030-002
+  basis: The criticality analysis sets robustness thresholds for each AI use case, but no threshold has been validated against a tested candidate (evidence/AI-5.3.2, tools/ai/robustness.yaml).
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2029-07-30'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SA-1
+  family: SA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-06-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-06-03'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SA-10
+  family: SA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records, the latest dated 2028-08-05, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2028-08-05'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SA-11
+  family: SA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: other than satisfied
+  finding: SAR-2030-002
+  basis: 'Developer testing of the applications and pipeline is in place, but no AI model has a robustness, OOD, privacy, or poisoning result, and no AI use case has completed testing for Certification to Field (tools/ai/robustness.yaml
+    results: [], tools/ai/certification.yaml candidates: []).'
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 11
+  latest_record: '2029-12-12'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: SA-15
+  family: SA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: other than satisfied
+  existing_poam: POAM-2028-004, POAM-2028-005
+  basis: Ten products run without a reviewed threat model, and eleven Confluence threat model findings stay open past their due dates. Both items are Delayed.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 18
+  latest_record: '2029-12-13'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: SA-15(3)
+  family: SA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-05-10, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-05-10'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SA-16
+  family: SA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-05-10, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-05-10'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SA-17
+  family: SA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-05-12, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-05-12'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SA-2
+  family: SA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records and 1 cycle record, the latest dated 2029-09-26, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-09-26'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SA-21
+  family: SA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-05-10, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-05-10'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SA-22
+  family: SA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-05-12, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-05-12'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SA-3
+  family: SA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 8 evidence records and 3 cycle records, the latest dated 2029-09-26, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 8
+  latest_record: '2029-09-26'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SA-4
+  family: SA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 5 evidence records and 1 cycle record, the latest dated 2029-05-10, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 5
+  latest_record: '2029-05-10'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SA-4(1)
+  family: SA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-05-10, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-05-10'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SA-4(10)
+  family: SA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-05-10, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-05-10'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SA-4(2)
+  family: SA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-05-10, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-05-10'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SA-4(5)
+  family: SA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-05-10, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-05-10'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SA-4(9)
+  family: SA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-05-10, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-05-10'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SA-5
+  family: SA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: other than satisfied
+  finding: SAR-2030-011
+  basis: The SCTM's own gap register lists SA-5 as resting only on the AI model card outcomes (AI-5.8, AI-6.2), and no model card version is published, so no system-wide owner holds administrator and user documentation.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2029-04-05'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SA-8
+  family: SA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 4 evidence records, the latest dated 2028-05-12, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2028-05-12'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SA-8(33)
+  family: SA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-05-09, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-05-09'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SA-9
+  family: SA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 9 evidence records and 12 cycle records, the latest dated 2029-12-07, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 9
+  latest_record: '2029-12-07'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SA-9(2)
+  family: SA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-05-10, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-05-10'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SA-9(5)
+  family: SA
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-09-29, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-09-29'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SC-1
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records, the latest dated 2028-06-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2028-06-03'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SC-10
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-06-30, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-06-30'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SC-12
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: The CNSA 2.0 transition plan moved the signing key wave from the end of 2029 to mid-2030, leaving six months of margin (evidence/DA-3.2.2/2029.md). Observation O-4. 7 evidence records and 4 cycle records, the latest
+    dated 2029-04-10, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 7
+  latest_record: '2029-04-10'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: SC-12(1)
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 2 cycle records, the latest dated 2029-10-11, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-10-11'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SC-13
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: The validated module named for every use closed POAM-2028-003. The CNSA 2.0 wave 1 margin is Observation O-4. 3 evidence records, the latest dated 2028-07-18, show the implementation the SCTM states, and no record
+    contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2028-07-18'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: SC-15
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-11-06, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-11-06'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SC-17
+  family: SC
+  designation: Hybrid
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 8 evidence records, the latest dated 2028-11-06, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 8
+  latest_record: '2028-11-06'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SC-18
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-11-06, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-11-06'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SC-2
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records, the latest dated 2028-06-30, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2028-06-30'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SC-20
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-05-12, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-05-12'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SC-21
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-05-12, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-05-12'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SC-22
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-07-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-07-18'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SC-23
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: other than satisfied
+  existing_poam: POAM-2029-002
+  basis: Confluence's session cookie is not bound to the device that signed in.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-11-24'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SC-24
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2027-02-15, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2027-02-15'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SC-28
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2027-09-30, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2027-09-30'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SC-28(1)
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: The model registry's filestore encryption placement is still pending confirmation on the instance (evidence/AI-8.11.1/2029-Q4.md), which SAR-2030-005 tracks. 6 evidence records and 2 cycle records, the latest dated
+    2029-12-16, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 6
+  latest_record: '2029-12-16'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: SC-3
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-10-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-10-18'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SC-39
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 5 evidence records, the latest dated 2029-04-05, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 5
+  latest_record: '2029-04-05'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SC-4
+  family: SC
+  designation: Hybrid
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-08-24, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-08-24'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SC-5
+  family: SC
+  designation: Hybrid
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 4 evidence records, the latest dated 2029-02-17, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2029-02-17'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SC-7
+  family: SC
+  designation: Hybrid
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 6 evidence records, the latest dated 2028-07-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 6
+  latest_record: '2028-07-18'
+  live_confirmation_open: false
+  on_condition_2_list: true
+- control: SC-7(18)
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-11-24, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-11-24'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SC-7(21)
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 7 evidence records, the latest dated 2028-07-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 7
+  latest_record: '2028-07-18'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SC-7(24)
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-11-24, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-11-24'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SC-7(3)
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 6 evidence records, the latest dated 2027-07-15, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 6
+  latest_record: '2027-07-15'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SC-7(4)
+  family: SC
+  designation: Hybrid
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 7 evidence records, the latest dated 2028-07-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 7
+  latest_record: '2028-07-18'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SC-7(5)
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 10 evidence records and 2 cycle records, the latest dated 2029-08-23, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 10
+  latest_record: '2029-08-23'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SC-7(7)
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-06-30, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-06-30'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SC-7(8)
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records, the latest dated 2028-06-30, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2028-06-30'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SC-8
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 5 evidence records, the latest dated 2028-11-24, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 5
+  latest_record: '2028-11-24'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SC-8(1)
+  family: SC
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 5 evidence records, the latest dated 2028-11-24, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 5
+  latest_record: '2028-11-24'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SI-1
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 4 evidence records and 2 cycle records, the latest dated 2029-11-27, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2029-11-27'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SI-10
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 10 evidence records, the latest dated 2029-05-22, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 10
+  latest_record: '2029-05-22'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SI-11
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records and 5 cycle records, the latest dated 2029-12-13, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-12-13'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SI-12
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 8 evidence records and 24 cycle records, the latest dated 2029-12-06, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 8
+  latest_record: '2029-12-06'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: SI-12(1)
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records and 1 cycle record, the latest dated 2029-05-22, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-05-22'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SI-12(2)
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-05-09, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-05-09'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SI-12(3)
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-07-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-07-18'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SI-16
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-10-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-10-18'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SI-18
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-12-31, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-12-31'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SI-18(4)
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-12-31, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-12-31'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SI-19
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 4 evidence records, the latest dated 2029-05-22, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 4
+  latest_record: '2029-05-22'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SI-2
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: other than satisfied
+  finding: SAR-2030-006
+  basis: Flaw remediation runs on schedule for the cloud and data center, but fleet fix FP-2029-001 still reads scheduled for the 2029-06-05 window with no load record, and nothing records the December 2029 baseline window
+    (infra/vpmp/fleet-patches.yaml).
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 5
+  latest_record: '2029-02-17'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SI-2(2)
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-05-12, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-05-12'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SI-3
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 9 evidence records, the latest dated 2028-10-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 9
+  latest_record: '2028-10-18'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SI-4
+  family: SI
+  designation: Hybrid
+  sctm_status: Implemented
+  determination: satisfied
+  basis: The AI triage step stays shut until AIUC-006 is certified, so no AI output affects monitoring decisions. 22 evidence records and 4 cycle records, the latest dated 2029-12-14, show the implementation the SCTM states,
+    and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 22
+  latest_record: '2029-12-14'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: SI-4(10)
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-08-05, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-08-05'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SI-4(12)
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records, the latest dated 2029-05-22, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2029-05-22'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: SI-4(14)
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-12-13, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-12-13'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SI-4(2)
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 5 evidence records, the latest dated 2029-06-22, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 5
+  latest_record: '2029-06-22'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: SI-4(20)
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: Met by the session recording in evidence/ID-4.4.3, whose record omits this control from its citation (SAR-2030-007).
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 0
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SI-4(22)
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-08-05, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-08-05'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SI-4(4)
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records and 4 cycle records, the latest dated 2029-12-20, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2029-12-20'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SI-4(5)
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 6 evidence records, the latest dated 2029-05-22, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 6
+  latest_record: '2029-05-22'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: SI-5
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records, the latest dated 2028-12-31, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2028-12-31'
+  live_confirmation_open: false
+  on_condition_2_list: true
+- control: SI-5(1)
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-09-11, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-09-11'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SI-6
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records, the latest dated 2029-04-05, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2029-04-05'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: SI-7
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-09-29, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-09-29'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SI-7(1)
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 8 evidence records, the latest dated 2029-06-22, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 8
+  latest_record: '2029-06-22'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: SI-7(15)
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 6 evidence records, the latest dated 2028-12-31, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 6
+  latest_record: '2028-12-31'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SI-7(2)
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-01-07, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-01-07'
+  live_confirmation_open: false
+  on_condition_2_list: true
+- control: SI-7(5)
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-10-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-10-18'
+  live_confirmation_open: true
+  on_condition_2_list: true
+- control: SI-7(7)
+  family: SI
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-01-07, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-01-07'
+  live_confirmation_open: false
+  on_condition_2_list: true
+- control: SR-1
+  family: SR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records, the latest dated 2028-10-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2028-10-18'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SR-10
+  family: SR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-06-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-06-03'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SR-11
+  family: SR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records and 1 cycle record, the latest dated 2029-05-10, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-05-10'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SR-11(1)
+  family: SR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-06-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-06-03'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SR-11(2)
+  family: SR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-06-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-06-03'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SR-11(3)
+  family: SR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record and 1 cycle record, the latest dated 2029-05-09, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2029-05-09'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SR-12
+  family: SR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records and 1 cycle record, the latest dated 2029-06-25, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2029-06-25'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SR-2
+  family: SR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 3 evidence records and 1 cycle record, the latest dated 2029-10-16, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 3
+  latest_record: '2029-10-16'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SR-2(1)
+  family: SR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-10-18, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-10-18'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SR-3
+  family: SR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 7 evidence records and 7 cycle records, the latest dated 2029-12-14, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 7
+  latest_record: '2029-12-14'
+  live_confirmation_open: true
+  on_condition_2_list: false
+- control: SR-5
+  family: SR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records and 2 cycle records, the latest dated 2029-05-10, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-05-10'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SR-6
+  family: SR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 6 evidence records and 4 cycle records, the latest dated 2029-12-21, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 6
+  latest_record: '2029-12-21'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SR-8
+  family: SR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 2 evidence records and 2 cycle records, the latest dated 2029-05-10, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 2
+  latest_record: '2029-05-10'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SR-9
+  family: SR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-06-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-06-03'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: SR-9(1)
+  family: SR
+  designation: System-Specific
+  sctm_status: Implemented
+  determination: satisfied
+  basis: 1 evidence record, the latest dated 2028-06-03, show the implementation the SCTM states, and no record contradicts it.
+  method:
+  - examine
+  - interview
+  - test (repository checks)
+  evidence_records: 1
+  latest_record: '2028-06-03'
+  live_confirmation_open: false
+  on_condition_2_list: false
+- control: IA-12(4)
+  family: IA
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: IR-2(3)
+  family: IR
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PE-1
+  family: PE
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PE-10
+  family: PE
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PE-11
+  family: PE
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PE-11(1)
+  family: PE
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PE-12
+  family: PE
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PE-13
+  family: PE
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PE-13(1)
+  family: PE
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PE-13(2)
+  family: PE
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PE-14
+  family: PE
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PE-15
+  family: PE
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PE-15(1)
+  family: PE
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PE-16
+  family: PE
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PE-17
+  family: PE
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PE-18
+  family: PE
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PE-3(1)
+  family: PE
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PE-4
+  family: PE
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PE-5
+  family: PE
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PE-6
+  family: PE
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PE-6(1)
+  family: PE
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PE-6(4)
+  family: PE
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PE-8
+  family: PE
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PE-8(1)
+  family: PE
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PE-8(3)
+  family: PE
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PE-9
+  family: PE
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PM-13
+  family: PM
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PM-20
+  family: PM
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PM-20(1)
+  family: PM
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PM-21
+  family: PM
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PM-24
+  family: PM
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PM-25
+  family: PM
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PM-26
+  family: PM
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PM-27
+  family: PM
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PM-3
+  family: PM
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PM-8
+  family: PM
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PS-1
+  family: PS
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PS-2
+  family: PS
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PS-3
+  family: PS
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PS-4
+  family: PS
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PS-4(2)
+  family: PS
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PS-5
+  family: PS
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PS-6
+  family: PS
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PS-8
+  family: PS
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PS-9
+  family: PS
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PT-4
+  family: PT
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PT-6
+  family: PT
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PT-6(1)
+  family: PT
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false
+- control: PT-6(2)
+  family: PT
+  designation: Inherited
+  sctm_status: Inherited
+  determination: satisfied
+  method:
+  - examine
+  basis: Inherited. The provider authorization is current at the 2029-Q4 provider status check (evidence/GV-5.12.3/2029-Q4.md), and the AO accepts provider results with the ATO decision.
+  on_condition_2_list: false

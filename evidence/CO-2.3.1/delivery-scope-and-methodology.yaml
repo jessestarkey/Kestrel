@@ -1,0 +1,82 @@
+# CO-2.3.1 delivery: scope and methodology of annual security review ASR-2030-01.
+# NOTIONAL: KESTREL is fictional, and so are the branch, Tern Point, and every name here.
+activity: CO-2.3.1
+review_id: ASR-2030-01
+delivered: 2030-03-02
+delivered_by: Colette Marchetti, lead assessor, Independent Assessment Branch (notional), the SCA
+received_by: Marcus Oyelaran, ISSM
+governing_plan: SAP-2029-01-R1
+governing_plan_decision: evidence/RK-1.5.3/decision-sap-2029-01-r1.md
+plan_revision_trigger: none, the scope is a subset of tools/compliance/sap-scope.yaml
+ao_informed: 2030-03-02
+
+approval_steps:
+  - { step: 1, what: "ISSM concurrence on scope, evidence, and access", by: "Marcus Oyelaran, ISSM", requested_by: 2030-03-16, status: pending }
+  - { step: 2, what: "Confirmation of the control list against SCTM 0.101, which may correct a designation but not remove a control", by: "Jordan Ellery, PMO ISSE", requested_by: 2030-03-16, status: pending }
+  - { step: 3, what: Approval of ROE-ASR-2030-01, by: "Marcus Oyelaran, ISSM", requested_by: 2030-03-31, then_signed_by: Tern Point Security Testing (notional), status: pending }
+
+scope:
+  total_controls: 55
+  parts:
+    volatile: [SC-8, SC-8(1), SC-12, SC-12(1), SC-13, SC-17, SC-23, AC-6, AC-6(1), AC-6(2), AC-6(5), AC-6(9), AC-6(10), IA-2(1), CM-2, CM-3, CM-3(2), CM-6, CM-7, SI-2, SI-2(2)]
+    changed_since_2029_05_31: [AC-3, AU-6(1), AU-12, CA-5, CA-7, IR-4, IR-4(1), PL-2, RA-3, RA-5, RA-7, SA-11, SA-15, SI-4(2), SI-7(1), SI-12]
+    penetration_testing: [CA-8, CA-8(1)]
+    earlier_fixes: [SC-7, AC-17, CP-7, CP-10, SA-22, CM-12(1), IA-3]
+    earlier_fixes_counted_elsewhere: [SC-13, SI-2, RA-3, SA-11]
+    rotating_share: [CP-4, CP-9, IR-3, IR-6, AT-2(2)]
+    no_evidence: [AC-17(4), AC-18(1), IA-8, IA-8(1)]
+  excluded:
+    - { what: CA-2(2), why: "The annual review holds it, so the branch would assess its own activity" }
+    - { what: Inherited controls, why: Assessed through each provider's package under Inherited Control Validation }
+    - { what: "CA-8(2), IR-4(12), PM-16, RA-10, SA-11(8), SA-11(9), SC-26, SI-7(17)", why: Claimed outside the SCTM control set }
+    - { what: Live aircraft and stations controlling one, why: Fleet reached only through spares and the simulator }
+    - { what: AI models and agents in production, why: SAP-2029-01-R1 allows examination only }
+    - { what: IA-3 at the operating sites, why: Placed in Phase 3 by the SCTM }
+    - { what: Remaining year 1 family controls, why: Assessed in cycles year-1-2029 and year-1-sc-2029 }
+
+methods:
+  catalog: NIST SP 800-53A Rev 5
+  used: [examine, interview, test]
+  determinations: [Satisfied, Other Than Satisfied]
+  every_control_gets_a_determination: true
+  consistency_compared_for: [session authenticity, privileged access, TLS, device authentication, backup recovery]
+  severity_scale: POA&M scale, Critical, High, Medium, Low
+  scoring: suggested likelihood and impact on the risk charter 1 to 5 scale, rescored by the ISSM
+
+specialized_forms:
+  included: [penetration testing, malicious user testing, vulnerability scanning review]
+  excluded:
+    - { form: adversary emulation, why: The program's EMU-2030-01 runs 2030-05-04 to 2030-05-22 }
+    - { form: AI red teaming, why: Held by the program under contract C28 }
+
+evidence_requested_by: 2030-03-27
+
+schedule:
+  fieldwork: { opens: 2030-04-01, ends: 2030-05-15 }
+  pentest_window: { start: 2030-04-13, end: 2030-04-30 }
+  cssp_notice_by: 2030-04-08
+  pentest_summary_due: 2030-05-08
+  report_due: 2030-05-31
+
+team:
+  - { name: Colette Marchetti, role: Lead assessor, notional: true }
+  - { name: Anselm Varga, role: Cloud and identity assessor, notional: true }
+  - { name: Imogen Thrale, role: Data center and fleet assessor, notional: true }
+  - { name: Teodor Lindqvist, role: AI assessor, notional: true }
+  - { name: Halvard Okafor, role: Tern Point test lead, notional: true }
+
+rules_of_engagement:
+  id: ROE-ASR-2030-01
+  provider: Tern Point Security Testing (notional)
+  subcontract: IAB-ST-2030-04 (notional)
+  reports_to: the lead assessor
+  approved_by: the ISSM, pending
+  testers: 3
+  areas: [Outside paths, Cloud, Data center, Identity, Pipeline, Fleet]
+  must_include: [production, credential theft and reuse, key integrations, segmentation retest]
+  forbidden: [denial of service, destruction or alteration of mission data, live aircraft or a station controlling one, social engineering of staff who have not consented, persistence beyond the window, AI models or agents in production, deception assets outside a booked window]
+  insider_account: one consenting performer developer test account
+  contacts: [ISSM, CSSP watch officer, lead assessor]
+  data: CUI on Tern Point's CMMC Level 2 system, returned or destroyed within 30 days of the report
+
+limits: Notional exercise judged from the repository, whose records run through 2029-12-31. No live system examined, no interview held, no live attack run.

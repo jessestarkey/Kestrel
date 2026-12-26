@@ -50,6 +50,9 @@ workload_principal_ids = {
   confluence-backup   = "00000000-0000-0000-0000-000000000222"
   secret-rotator      = "00000000-0000-0000-0000-000000000223"
   exposure-intake     = "00000000-0000-0000-0000-000000000224"
+  jira-backup         = "00000000-0000-0000-0000-000000000225"
+  gitlab-backup       = "00000000-0000-0000-0000-000000000226"
+  artifactory-backup  = "00000000-0000-0000-0000-000000000227"
 }
 
 # Defender for Cloud's security contact, from infra/response/contacts.yaml. RS-1.4.1.

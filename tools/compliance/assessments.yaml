@@ -126,39 +126,52 @@ records:
   # The SCA's fieldwork ran from 2029-01-02 to the end of May, and its report has not been
   # delivered. The ISSM reported the slip to the government AO on 2029-06-18, in the
   # request for IATT-2028-EXT, so the cycle stays in progress with no result recorded.
+  # The SCA delivered the SAR on 2030-02-13 and the RAR on 2030-03-06 (RK-1.6 and RK-1.7).
   - cycle: ato-2029
-    status: in-progress
+    status: delivered
     assigned: 2028-12-30
     assessor: sca
     coordination: evidence/CO-2.2.2/delivery-sca-assignment.md
     reported_to_ao: 2029-06-18
+    determination: 2030-02-13
+    delivery: evidence/RK-1.6.1/delivery-sar.md
   # The first three-year cycle opened on 2029-07-01 as the calendar sets it. The ISSM asked
   # the SCA on 2029-06-28, at the 2029 assessment schedule review, to take each SCA cycle
   # on the calendar. The SCA named an assessor for each on 2029-12-27, and none yet
   # records a result. The 2029-Q3 SCA cycles passed their due date by more than 30 days,
   # so the ISSM reported them in the 2029-Q4 authorization status report on 2029-12-18.
   - cycle: quarterly-keys-2029-Q3
-    status: assigned
+    status: delivered
     assigned: 2029-06-28
     assessor: sca
     coordination: Imogen Thrale, the SCA's data center and fleet assessor, named on 2029-12-27 in evidence/CO-2.2.2/delivery-sca-assessors-2030.md
+    determination: 2030-03-27
+    delivery: evidence/CO-2.2.3/delivery-condition-3-quarterly-determinations.md
     reported_to_ao: 2029-12-18
   - cycle: quarterly-privileged-2029-Q3
-    status: assigned
+    status: delivered
     assigned: 2029-06-28
     assessor: sca
     coordination: Anselm Varga, the SCA's cloud and identity assessor, named on 2029-12-27 in evidence/CO-2.2.2/delivery-sca-assessors-2030.md
+    determination: 2030-03-27
+    delivery: evidence/CO-2.2.3/delivery-condition-3-quarterly-determinations.md
     reported_to_ao: 2029-12-18
   - cycle: quarterly-keys-2029-Q4
-    status: assigned
+    status: delivered
     assigned: 2029-06-28
     assessor: sca
     coordination: Imogen Thrale, the SCA's data center and fleet assessor, named on 2029-12-27 in evidence/CO-2.2.2/delivery-sca-assessors-2030.md
+    reported_to_ao: 2030-02-28
+    determination: 2030-03-27
+    delivery: evidence/CO-2.2.3/delivery-condition-3-quarterly-determinations.md
   - cycle: quarterly-privileged-2029-Q4
-    status: assigned
+    status: delivered
     assigned: 2029-06-28
     assessor: sca
     coordination: Anselm Varga, the SCA's cloud and identity assessor, named on 2029-12-27 in evidence/CO-2.2.2/delivery-sca-assessors-2030.md
+    reported_to_ao: 2030-02-28
+    determination: 2030-03-27
+    delivery: evidence/CO-2.2.3/delivery-condition-3-quarterly-determinations.md
   - cycle: year-1-2029
     status: assigned
     assigned: 2029-06-28
@@ -169,18 +182,26 @@ records:
     assigned: 2029-06-28
     assessor: sca
     coordination: Imogen Thrale, the SCA's data center and fleet assessor, named on 2029-12-27 in evidence/CO-2.2.2/delivery-sca-assessors-2030.md
+  # The 2029-Q4 key and privileged access cycles passed 30 days late on 2030-01-30. The
+  # January summary did not say so, and the ISSM reported both in the February summary.
   # The SCA named an assessor for each of its 2030-Q1 cycles on 2029-12-27, under condition 1
-  # of the AO's decision on SAP-2029-01-R1. Fieldwork opens on 2030-01-02.
+  # of the AO's decision on SAP-2029-01-R1. Fieldwork opens on 2030-01-02. Condition 3's
+  # delivery of 2030-03-27 closes these and the four late quarters above, the late ones
+  # by examination only.
   - cycle: quarterly-keys-2030-Q1
-    status: assigned
+    status: delivered
     assigned: 2029-12-27
     assessor: sca
     coordination: Imogen Thrale, the SCA's data center and fleet assessor, named in evidence/CO-2.2.2/delivery-sca-assessors-2030.md
+    determination: 2030-03-27
+    delivery: evidence/CO-2.2.3/delivery-condition-3-quarterly-determinations.md
   - cycle: quarterly-privileged-2030-Q1
-    status: assigned
+    status: delivered
     assigned: 2029-12-27
     assessor: sca
     coordination: Anselm Varga, the SCA's cloud and identity assessor, named in evidence/CO-2.2.2/delivery-sca-assessors-2030.md
+    determination: 2030-03-27
+    delivery: evidence/CO-2.2.3/delivery-condition-3-quarterly-determinations.md
   # The ISSOs' own quarterly self-assessment of the change tier. Its results inform the
   # SCA's year 2 assessment and are filed in the ISSOs' assessment workbook (Notional).
   - cycle: quarterly-change-2029-Q3
@@ -189,11 +210,39 @@ records:
     assessor: isso
     coordination: Priya Raman, Tomás Herrera, and Kendra Voss, under the ISSM
     determination: 2029-10-12
+  # Delivered 15 days after its due date, inside the 30-day slip threshold, so no report
+  # to the AO was needed.
   - cycle: quarterly-change-2029-Q4
-    status: in-progress
+    status: delivered
     assigned: 2029-06-28
     assessor: isso
     coordination: Priya Raman, Tomás Herrera, and Kendra Voss, under the ISSM
+    determination: 2030-01-15
+  # The ISSM assigned the 2030-Q1 change cycle at the 2029-Q4 completion report on
+  # 2029-12-29, and the 2030-Q2 one at the 2030-Q1 report on 2030-03-27.
+  - cycle: quarterly-change-2030-Q1
+    status: delivered
+    assigned: 2029-12-29
+    assessor: isso
+    coordination: Priya Raman, Tomás Herrera, and Kendra Voss, under the ISSM
+    determination: 2030-04-09
+  - cycle: quarterly-change-2030-Q2
+    status: in-progress
+    assigned: 2030-03-27
+    assessor: isso
+    coordination: Priya Raman, Tomás Herrera, and Kendra Voss, under the ISSM
+  # The ISSM asked the SCA on 2030-03-27, at the 2030-Q1 completion report, to take its
+  # 2030-Q2 cycles with the same assessors as 2030-Q1. Neither records a result yet.
+  - cycle: quarterly-keys-2030-Q2
+    status: assigned
+    assigned: 2030-03-27
+    assessor: sca
+    coordination: Asked of the SCA on 2030-03-27, for Imogen Thrale, the SCA's data center and fleet assessor, who held the 2030-Q1 cycle
+  - cycle: quarterly-privileged-2030-Q2
+    status: assigned
+    assigned: 2030-03-27
+    assessor: sca
+    coordination: Asked of the SCA on 2030-03-27, for Anselm Varga, the SCA's cloud and identity assessor, who held the 2030-Q1 cycle
 
 # RK-1.5.1 to RK-1.5.3. Each Security Assessment Plan the SCA writes, under the Security
 # Assessment Plan page. The plan itself lives in eMASS. This record holds what KESTREL
@@ -267,8 +316,8 @@ plans:
         # The AO's conditions. The ISSM reports any missed one in the next monthly summary.
         conditions:
           - { id: 1, owner: sca, due: 2029-12-31, met: 2029-12-27, action: Name the assessor for each SCA cycle that opens in 2030-Q1 and record each assignment before fieldwork opens }
-          - { id: 2, owner: sca, due: 2030-01-15, action: List the controls whose implementation changed after 2029-05-31 with the method that confirms each non-AI determination against the current build }
-          - { id: 3, owner: sca, due: 2030-03-31, action: Deliver the 2030-Q1 key and privileged access determinations, with the 2029-Q3 and 2029-Q4 ones marked late and examination-only }
+          - { id: 2, owner: sca, due: 2030-01-15, met: 2030-01-14, action: List the controls whose implementation changed after 2029-05-31 with the method that confirms each non-AI determination against the current build }
+          - { id: 3, owner: sca, due: 2030-03-31, met: 2030-03-27, action: Deliver the 2030-Q1 key and privileged access determinations, with the 2029-Q3 and 2029-Q4 ones marked late and examination-only }
           - { id: 4, owner: issm, due: 2029-12-31, met: 2029-12-23, action: Record the approval, the 2029-12-21 scope review, and the new re-approval date in this plan record }
 
 # RK-1.5.3. What makes the SCA revise a plan before its re-approval date. A revision

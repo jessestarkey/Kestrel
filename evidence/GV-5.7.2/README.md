@@ -18,6 +18,8 @@ An adjudication log now tracks each authorization decision from submission to a 
 
 The interim authorization to test is entered as determined, pointing to its record rather than copying its terms, and a check holds the two in step. The ATO decision is entered as not submitted, expecting 2029-06-30. No ATO determination is recorded, since the assessment runs until 2029-05-31.
 
+The package went to the AO on 2030-04-15, and the government AO deferred the ATO decision on 2030-05-31. [Its decision](decision-ato-pkg-2030-01.md) is filed here unchanged, with its YAML beside it. The log now holds a deferred state, with the addendum due 2030-07-31 and the decision expected by 2030-08-30. The check fails a deferral with no record, or an addendum due after that date.
+
 ## Artifacts
 
 | Artifact | Kind |
@@ -25,6 +27,7 @@ The interim authorization to test is entered as determined, pointing to its reco
 | [The adjudication log](https://github.com/jessestarkey/Kestrel/blob/main/tools/authorization/adjudication.yaml) | Real, in this repository |
 | [The check and page writer](https://github.com/jessestarkey/Kestrel/blob/main/tools/authorization/package.py), with [its test](https://github.com/jessestarkey/Kestrel/blob/main/tools/authorization/test_package.py) | Real, in this repository |
 | [The Authorization to Operate page](https://github.com/jessestarkey/Kestrel/wiki/Authorization-to-Operate), Section 2 | Real, in this repository |
+| [The AO's decision of 2030-05-31 on ATO-2029](decision-ato-pkg-2030-01.md), as delivered | Real, in this repository |
 | The AO's review and decision in eMASS | Notional, after submission |
 
 ## How It Was Verified

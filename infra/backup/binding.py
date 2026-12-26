@@ -34,7 +34,7 @@ def load(name, env=None):
 rules = load('binding.yaml', 'BINDING_RULES')
 policies = load('policies.yaml', 'BACKUP_POLICIES')['policies']
 coverage = load('coverage.yaml')
-jobs = load('jobs.yaml')['jobs']
+jobs = load('jobs.yaml', 'BACKUP_JOBS')['jobs']
 exports = load('exports.yaml')['exports']
 fw = yaml.safe_load(open(os.path.join(INFRA, 'inventory', 'tagging.yaml'), encoding='utf-8'))
 OBJECTIVES = [str(o) for o in fw['tags']['recovery-objective']['allowed']]

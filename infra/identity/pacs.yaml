@@ -124,3 +124,6 @@ reconciliations:
   # operator whose badge still held the station room after the April access review.
   - { id: PR-2029-3, date: 2029-07-12, sites: [datacenter, alternate-site, os1, os2], findings: [{ dod_id: "1000000417", kind: not-authorized, request: KSD-4731, closed: 2029-07-19 }] }
   - { id: PR-2029-4, date: 2029-10-11, sites: [datacenter, alternate-site, os1, os2], findings: [] }
+  # The one 2030-Q1 finding was an extra area: an ISSO's badge at the data center still held
+  # the Tier 0 room after the escort duty for the SCA's on-site week ended.
+  - { id: PR-2030-1, date: 2030-01-14, sites: [datacenter, alternate-site, os1, os2], findings: [{ dod_id: "1000000233", kind: extra-area, request: KSD-5104, closed: 2030-01-17 }] }

@@ -1,0 +1,15 @@
+# The sixth external party access review instance, opened 2030-04-04 and closed 2030-04-16. ID-1.9.4 and
+# ID-1.9.5, under AMP Section 6.
+#
+# NOTIONAL: KESTREL is fictional, so every account, decision, and ticket below is invented.
+campaign: external-parties
+instance: 2030-Q2
+opened: 2030-04-04
+closed: 2030-04-16
+decisions:
+  - subject: cssp.analyst01@kestrel.mil
+    entitlement: cssp-analyst
+    reviewer: priya.raman@kestrel.mil
+    decision: keep
+    justification: "Named in the CSSP agreement as an analyst on the KESTREL account"
+removals: []

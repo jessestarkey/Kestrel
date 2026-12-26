@@ -23,6 +23,9 @@ window: maintenance-window
 urgent_tiers: [3-day-triage, 3-day, 14-day]
 urgent_days: 30
 baseline_months: [6, 12]
+# Baseline windows are recorded from the first one after this register opened, so a
+# window the clock has passed with no record shows as a gap (SAR-2030-006).
+baseline_windows_from: 2029-06
 
 # The checks Fleet Operations confirms before each window closes, in VPMP Section 4's
 # order. applies_to names the classes a check covers.
@@ -50,4 +53,22 @@ patches:
       result: passed
       date: 2029-02-16
     window: 2029-06-05
-    status: scheduled
+    status: loaded
+    # Fleet Operations loaded 7.4.2 on every fleet station in the window. The spare kept
+    # 7.4.2 from its trial and was confirmed at that version in the same window, so the
+    # bench matches the fleet (SAR-2030-006).
+    spare: loaded
+    checks: { station-baseline: passed, datalink-test: passed, guardian-profile: passed }
+
+# Each semiannual baseline window, with the fixes it loaded and the post-window checks
+# Fleet Operations confirmed before it closed. A window with no fix still runs every check,
+# since it confirms each class is on its baseline.
+baseline_windows:
+  - date: 2029-06-05
+    fixes: [FP-2029-001]
+    checks: { station-baseline: passed, datalink-test: passed, launch-self-test: passed, guardian-profile: passed }
+    record: evidence/DI-4.8.5/window-2029-06-05.md
+  - date: 2029-12-04
+    fixes: []
+    checks: { station-baseline: passed, datalink-test: passed, launch-self-test: passed, guardian-profile: passed }
+    record: evidence/DI-4.8.5/window-2029-12-04.md
