@@ -246,7 +246,7 @@ The PMO ISSE sent Sections 2 and 3 of version 0.2.2 on 2030-08-14 (`evidence/GV-
 
 | No. | Section | Change |
 |---|---|---|
-| CP-1 | 2, Completion | State that the SCA reports its own slip of any delivery to the AO in writing before the delivery's date, as SAP-2029-01-R1 Section 7.3 requires. The SCA missed four such reports in July and August |
+| CP-1 | 2, Completion | State that the SCA reports its own slip of any delivery to the AO in writing before the delivery's date, as SAP-2029-01-R1 Section 9 requires. The SCA missed four such reports in July and August |
 | CP-2 | 2, Accepting an external assessment | Name the record where the AO's acceptance of each provider's assessment is filed, and state that the acceptance lapses when the provider's authorization lapses |
 | CP-3 | 3, Methods | State that any determination resting on examination of records alone says so in the report. Each year, the quarterly-keys and quarterly-privileged tiers include samples taken on the live system |
 | CP-4 | 3, Penetration testing | Replace "the annual test by the independent provider" with the route actually used, and the AO's decision on credit. Require the perimeter block from outside every trusted range, the KESTREL side of each interconnection, and inside paths for any retest |

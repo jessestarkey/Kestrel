@@ -39,4 +39,4 @@ The plan states methods, not results. Every determination since 2029-12-23 sits 
 ## Two Points the ISSM Should Know
 
 1. The SCTM has moved since the scope was recorded on 2029-12-21. SCTM 0.103 of 2030-06-29 still shows 368 and 49, so no retailoring trigger has fired on the branch's reading.
-2. The branch did not report four of its own slips in July and August, as Section 7.3 of the plan requires. SCA-2030-08 of today's date reports them to the AO.
+2. The branch did not report four of its own slips in July and August, as Section 9 of the plan requires. SCA-2030-08 of today's date reports them to the AO.

@@ -15,7 +15,7 @@ This page sets out how the SCA's Security Assessment Plan is written, reviewed, 
 | Governs | The ATO assessment from 2029-01-02 to 2029-05-31, and every calendar cycle that opens before its re-approval |
 | Latest revision | SAP-2029-01-R1, the annual revision, delivered 2029-12-21 and approved with four conditions by the government AO on 2029-12-23 |
 | Re-approval due | 2030-12-23 |
-| Full text | SAP-2029-01-R1 as approved, re-furnished by the SCA on 2030-08-28 at the ISSM's request and filed in [`evidence/RK-1.5.3/delivery-sap-2029-01-r1.md`](https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-1.5.3/delivery-sap-2029-01-r1.md). The copy changes no approval or re-approval date |
+| Full text | SAP-2029-01-R1 as approved, re-furnished by the SCA on 2030-08-28 at the ISSM's request and filed in [`evidence/RK-1.5.3/delivery-sap-2029-01-r1.md`](https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-1.5.3/delivery-sap-2029-01-r1.md). The copy changes no approval or re-approval date. It follows the SABER's Security Assessment Plan template, and its appendix's [SCTM crosswalk](https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-1.5.3/sap-2029-01-r1-crosswalk.md) places every control in the recorded scope in the focus area sections that assess it |
 
 ---
 

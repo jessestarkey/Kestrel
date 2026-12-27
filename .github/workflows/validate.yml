@@ -1193,6 +1193,7 @@ jobs:
           python3 tools/compliance/test_check_regulatory.py
           python3 tools/compliance/check_assessments.py
           python3 tools/compliance/test_check_assessments.py
+          python3 tools/compliance/sap_crosswalk.py --check
           python3 tools/pentest/check_red_team.py
           python3 tools/pentest/test_check_red_team.py
           python3 tools/pentest/check_emulation.py
