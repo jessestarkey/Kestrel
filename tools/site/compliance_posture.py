@@ -22,6 +22,7 @@ import yaml
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'evidence'))
 import freshness as F  # noqa: E402
+import paths as EP  # noqa: E402
 from collect import conmon  # noqa: E402
 import completeness as Q  # noqa: E402
 
@@ -90,7 +91,7 @@ def milestones(today):
 
 
 def link(activity):
-    return f'<a href="{REPO_URL}/tree/main/evidence/{e(activity)}">{e(activity)}</a>' if activity else ''
+    return f'<a href="{REPO_URL}/tree/main/{e(EP.rel(activity))}">{e(activity)}</a>' if activity else ''
 
 
 def tile(label, value, note, warn):

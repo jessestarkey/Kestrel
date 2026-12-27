@@ -7,7 +7,7 @@ instance: 2030-Q3
 opened: 2030-07-04
 closed: 2030-07-17
 # No vendor account existed when the instance opened, so the vendor_users scope held no
-# one for Fleet Operations' operations lead to review (evidence/ID-1.2.6).
+# one for Fleet Operations' operations lead to review (evidence/ID/ID-1/ID-1.2/ID-1.2.6).
 decisions:
   - subject: cssp.analyst01@kestrel.mil
     entitlement: cssp-analyst

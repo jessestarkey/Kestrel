@@ -9,13 +9,13 @@
 # check.py holds this file to the public zone, security.txt, and the VPMP.
 #
 # NOTIONAL: KESTREL is fictional, and so is its enrollment. DC3's confirmation of scope is
-# recorded in evidence/AP-5.10.1/delivery-dc3.md.
+# recorded in evidence/AP/AP-5/AP-5.10/AP-5.10.1/delivery-dc3.md.
 
 program:
   name: DoD Vulnerability Disclosure Program
   operator: DoD Cyber Crime Center (DC3)
   policy_url: https://www.dc3.mil/Missions/Vulnerability-Disclosure/Vulnerability-Disclosure-Program-VDP/
-  enrollment: evidence/AP-5.10.1/delivery-dc3.md
+  enrollment: evidence/AP/AP-5/AP-5.10/AP-5.10.1/delivery-dc3.md
   # The PMO ISSE settles scope and the authorization language with counsel and the PSO
   # before enrollment, and confirms the scope with DC3.
   scope_confirmed_by: Program Office (PMO ISSE), with program counsel and the PSO

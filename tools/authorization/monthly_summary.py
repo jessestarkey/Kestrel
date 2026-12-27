@@ -5,7 +5,7 @@ The Continuous Monitoring Plan, Section 3, sends the AO a summary each month. Fr
 2030-01 condition C5 requires each one filed as its own eMASS record, stating which
 components carry test traffic and that none has an open live confirmation. The ISSM
 drafts it at the month's POA&M review, adds the determination, and files it beside that
-review as evidence/RK-1.8.2/summary-YYYY-MM.md. The draft gathers its figures from the
+review as evidence/RK/RK-1/RK-1.8/RK-1.8.2/summary-YYYY-MM.md. The draft gathers its figures from the
 program's records, so none is typed by hand:
   (1) The authorization's standing and any lapse, from iatt.yaml.
   (2) The metrics breached that the records show, namely overdue POA&M milestones and
@@ -25,7 +25,7 @@ AO decision set later is left out, and one reopened later still reads closed.
 
 A record entered late can still make a sent summary wrong. Condition C5, as the decision
 on IATT-2028-EXT2 amended it, keeps the summary as sent and files a correction beside it
-as evidence/RK-1.8.2/summary-YYYY-MM-correction.md, with its own date.
+as evidence/RK/RK-1/RK-1.8/RK-1.8.2/summary-YYYY-MM-correction.md, with its own date.
 
 The rules --check holds:
   (a) Every month from 2030-01 whose last day the clock has reached has its summary filed.
@@ -260,7 +260,7 @@ def filed_date(t):
 
 def check(evidence, clock):
     errors = []
-    found = glob.glob(os.path.join(evidence, 'RK-1.8.2', 'summary-*.md'))
+    found = glob.glob(os.path.join(evidence, 'RK', 'RK-1', 'RK-1.8', 'RK-1.8.2', 'summary-*.md'))
     filed = {os.path.basename(p)[8:15]: p for p in found if re.fullmatch(r'summary-\d{4}-\d{2}\.md', os.path.basename(p))}
     fixes = {os.path.basename(p)[8:15]: p for p in found if re.fullmatch(r'summary-\d{4}-\d{2}-correction\.md', os.path.basename(p))}
     for p in sorted(set(found) - set(filed.values()) - set(fixes.values())):
@@ -310,7 +310,7 @@ if __name__ == '__main__':
         errs, n = check(args[0] if args else os.path.join(ROOT, 'evidence'), clock)
         if errs:
             sys.exit('Monthly summary check failed:\n  ' + '\n  '.join(errs))
-        fixes = len(glob.glob(os.path.join(args[0] if args else os.path.join(ROOT, 'evidence'), 'RK-1.8.2', 'summary-*-correction.md')))
+        fixes = len(glob.glob(os.path.join(args[0] if args else os.path.join(ROOT, 'evidence'), 'RK', 'RK-1', 'RK-1.8', 'RK-1.8.2', 'summary-*-correction.md')))
         print(f'Monthly AO summaries: {n} filed, one for each month from {FIRST[0]}-{FIRST[1]:02d} that has ended, '
               f'and {fixes} corrections filed beside the summaries they correct')
         sys.exit(0)

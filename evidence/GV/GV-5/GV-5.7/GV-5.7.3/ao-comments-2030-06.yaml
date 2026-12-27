@@ -1,0 +1,29 @@
+# The government AO's comments of June 2030 on records sent without a decision. Notional. KESTREL is fictional.
+comments:
+  date: 2030-06-26
+  from: The government AO
+  prepared_by: Renata Okafor, the AO's action officer (notional)
+  to: [Marcus Oyelaran, ISSM, Dana Whitfield, program manager]
+  decision_made: false
+  record: comments-2030-06.md
+
+items:
+  - subject: PT-2030-01 rules of engagement under C16
+    source: evidence/AP/AP-3/AP-3.5/AP-3.5.1/roe-2030-01.md
+    rules_meet_ruling_4: true
+    ai_exclusion_accepted: true
+    concern: "The window opened 2030-06-22 and ends 2030-07-03, but pentest.yaml still marks PT-2030-01 planned, with no signature or roster on file"
+    report_due_unchanged: 2030-07-17
+  - subject: C8 funding record
+    source: evidence/GV/GV-5/GV-5.7/GV-5.7.3/c8-funding-record.md
+    concern: "240 of 380 POAM-2028-004 hours rest on an unnamed contract threat modeler, and tools/governance/steering.yaml records GOV-2028-017 funding only from 2029-01-02 to 2029-04-30"
+    treated_as_inaccurate: false
+    if_funding_did_not_exist: Weighed under the term for a second inaccurate report
+  - subject: 2030-Q2 authorization status report
+    source: evidence/GV/GV-5/GV-5.10/GV-5.10.3/2030-Q2.md
+    concern: "C12 shown open past its date, which was the AO's pending decision, and C16 shown as open with no standing while the test window ran unsigned"
+
+answers_owed:
+  - { id: CM-2030-06-01, answer: "Whether PT-2030-01 testing has started and on what date, with any changed window sent before testing runs under it", owner: Security Team, named: "Marcus Oyelaran, ISSM", due: 2030-07-01 }
+  - { id: CM-2030-06-02, answer: "The contract threat modeler's name and the contract action funding 240 hours to 2030-07-31, or the people who will do the work instead", owner: Program Office, named: "Dana Whitfield, program manager", due: 2030-07-03 }
+  - { id: CM-2030-06-03, answer: "Each condition row in the monthly summary states where its work stands, from the July 2030 summary", owner: Security Team, named: "Marcus Oyelaran, ISSM", due: 2030-07-31 }

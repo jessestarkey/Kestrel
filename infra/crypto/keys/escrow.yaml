@@ -22,14 +22,14 @@ approval:
 
 # The yearly rehearsal against real escrowed material. Each cycle recovers one escrowed
 # key of every class at the alternate site, and its record is filed as
-# evidence/DA-3.5.4/<year>.md.
+# evidence/DA/DA-3/DA-3.5/DA-3.5.4/<year>.md.
 rehearsal:
   cadence_days: 365
   first_due: 2028-10-16
   site: alternate site
-  # The first rehearsal recovered one key of each class on 2028-10-12, evidence/DA-3.5.4/2028.md.
+  # The first rehearsal recovered one key of each class on 2028-10-12, evidence/DA/DA-3/DA-3.5/DA-3.5.4/2028.md.
   # The second, on 2029-10-11, did the same and also restored KeyControl's sealed backup
-  # onto a fresh node, evidence/DA-3.5.4/2029.md.
+  # onto a fresh node, evidence/DA/DA-3/DA-3.5/DA-3.5.4/2029.md.
   last: 2029-10-11
 
 escrowed:

@@ -25,7 +25,7 @@ first_triage:
   hours: Around the clock, under the service agreement's Triage function
   does: Confirms the finding is not a known false positive, opens or joins the triage request, and calls the adjudicator for the finding's scope
   within_minutes: 30
-  delivery: evidence/DE-1.7.3/delivery-cssp-anomaly-triage.md
+  delivery: evidence/DE/DE-1/DE-1.7/DE-1.7.3/delivery-cssp-anomaly-triage.md
 
 # Who adjudicates each scope. The IT scope covers the data center, the IT/OT DMZ, the
 # alternate site, and the hubs. The ground segment covers each operating site and the

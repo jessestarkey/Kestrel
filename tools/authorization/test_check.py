@@ -13,7 +13,7 @@ import os, re, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ORIG = {'iatt': open(os.path.join(HERE, 'iatt.yaml'), encoding='utf-8').read(),
         'adj': open(os.path.join(HERE, 'adjudication.yaml'), encoding='utf-8').read()}
-AWAIT = ('    awaiting_ao: { sent: 2030-07-03, record: evidence/GV-5.7.3/t-conditions-notices.md, awaits: '
+AWAIT = ('    awaiting_ao: { sent: 2030-07-03, record: evidence/GV/GV-5/GV-5.7/GV-5.7.3/t-conditions-notices.md, awaits: '
          '"The AO\'s direction on testing under Amendment 1 while the SCA\'s written concurrence is not on file", answer_due: 2030-08-31 }\n')
 
 
@@ -34,7 +34,7 @@ for cid in ('C4', 'C5', 'C15'):
     BASE = reopen(BASE, cid)
 BASE = reopen(BASE, 'T5', AWAIT)
 C4 = '    due: 2030-08-31\n    poam: null\n    set_by: IATT-2028-EXT\n    amended_by: [{ by: IATT-2028-EXT2, due_was: 2030-05-31 }]\n    status: Open\n    plan:\n      - { action: "Establish'
-D = 'evidence/GV-5.7.2/decision-ato-pkg-2030-01.md'
+D = 'evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-pkg-2030-01.md'
 # Each case: the file it edits, the text it replaces, the replacement, and what the check must say.
 CASES = {
     'a grant after the demo clock': ('iatt', '  granted: 2028-02-04\n', '  granted: 2099-02-04\n', 'on or before the demo clock'),
@@ -67,18 +67,18 @@ CASES = {
     'a watched item past the limit with no AO decision': ('iatt', f'        - {{ poam: POAM-2030-032, date: 2030-05-31, by: ATO-2029, allows: 2030-09-30, decision: "Carried to 2030-09-30, and no further move will be granted", record: {D} }}\n', '', 'with no AO decision recorded'),
     'a watched item past the date the AO allows': ('iatt', 'poam: POAM-2030-032, date: 2030-05-31, by: ATO-2029, allows: 2030-09-30', 'poam: POAM-2030-032, date: 2030-05-31, by: ATO-2029, allows: 2030-08-31', 'the latest the AO'),
     'a slip of a watched item reported after it moved': ('iatt', 'from: 2030-03-29, reported: 2030-03-26', 'from: 2030-03-29, reported: 2030-03-30', 'no written report to the AO'),
-    'a slip of a watched item with no report': ('iatt', "        - { poam: POAM-2028-004, field: milestone 1, from: 2030-03-29, reported: 2030-03-26, record: evidence/GV-5.7.3/c8-slip-reports.md, withdrawn: 2030-05-31 }\n", '', 'no written report to the AO'),
+    'a slip of a watched item with no report': ('iatt', "        - { poam: POAM-2028-004, field: milestone 1, from: 2030-03-29, reported: 2030-03-26, record: evidence/GV/GV-5/GV-5.7/GV-5.7.3/c8-slip-reports.md, withdrawn: 2030-05-31 }\n", '', 'no written report to the AO'),
     'a watched item not in the POA&M': ('iatt', '{ poam: POAM-2028-005, completion_at_decision', '{ poam: POAM-2028-099, completion_at_decision', 'not in the POA&M'),
     'a reopened condition with no earlier closure': ('iatt', 'closure_withdrawn: 2029-02-28, ', '', 'a reopened condition names'),
     'a reopened condition closed before it reopened': ('iatt', '    closed: 2030-08-30\n    ruling: { by: ATO-2030, result: Met with a note, carried_as: A11', '    closed: 2030-01-31\n    ruling: { by: ATO-2030, result: Met with a note, carried_as: A11', 'so it is open, or closed after'),
-    'a breach with no AO record that exists': ('iatt', f'        record: {D}\n    # The check holds', '        record: evidence/GV-5.7.2/missing.md\n    # The check holds', 'a breach names its date'),
+    'a breach with no AO record that exists': ('iatt', f'        record: {D}\n    # The check holds', '        record: evidence/GV/GV-5/GV-5.7/GV-5.7.2/missing.md\n    # The check holds', 'a breach names its date'),
     # (12) Awaiting the AO. T5's notice and C8's request carry the cases.
-    'awaiting the AO with a plan step not done': ('iatt', 'owner: Security Team, due: 2030-07-03, status: done, done: 2030-07-03, record: evidence/GV-5.7.3/t-conditions-notices.md }', 'owner: Security Team, due: 2030-07-03, status: open }', 'every plan step done'),
-    'awaiting the AO, sent after the clock': ('iatt', 'awaiting_ao: { sent: 2030-07-03, record: evidence/GV-5.7.3/t-conditions-notices.md', 'awaiting_ao: { sent: 2099-07-03, record: evidence/GV-5.7.3/t-conditions-notices.md', 'the date sent, on or before the clock'),
-    'awaiting the AO with no record sent': ('iatt', 'awaiting_ao: { sent: 2030-07-03, record: evidence/GV-5.7.3/t-conditions-notices.md', 'awaiting_ao: { sent: 2030-07-03, record: evidence/GV-5.7.3/missing.md', 'the record sent, which exists'),
+    'awaiting the AO with a plan step not done': ('iatt', 'owner: Security Team, due: 2030-07-03, status: done, done: 2030-07-03, record: evidence/GV/GV-5/GV-5.7/GV-5.7.3/t-conditions-notices.md }', 'owner: Security Team, due: 2030-07-03, status: open }', 'every plan step done'),
+    'awaiting the AO, sent after the clock': ('iatt', 'awaiting_ao: { sent: 2030-07-03, record: evidence/GV/GV-5/GV-5.7/GV-5.7.3/t-conditions-notices.md', 'awaiting_ao: { sent: 2099-07-03, record: evidence/GV/GV-5/GV-5.7/GV-5.7.3/t-conditions-notices.md', 'the date sent, on or before the clock'),
+    'awaiting the AO with no record sent': ('iatt', 'awaiting_ao: { sent: 2030-07-03, record: evidence/GV/GV-5/GV-5.7/GV-5.7.3/t-conditions-notices.md', 'awaiting_ao: { sent: 2030-07-03, record: evidence/GV/GV-5/GV-5.7/GV-5.7.3/missing.md', 'the record sent, which exists'),
     'awaiting the AO past its answer window': ('iatt', 'testing under Amendment 1 while the SCA\'s written concurrence is not on file", answer_due: 2030-08-31', 'testing under Amendment 1 while the SCA\'s written concurrence is not on file", answer_due: 2030-07-31', 'so record it'),
     'awaiting the AO with an answer due after the end': ('iatt', 'testing under Amendment 1 while the SCA\'s written concurrence is not on file", answer_due: 2030-08-31', 'testing under Amendment 1 while the SCA\'s written concurrence is not on file", answer_due: 2030-09-30', "the AO's answer falls due"),
-    'a watched request with no record': ('iatt', '- { poam: POAM-2028-004, sent: 2030-07-03, asks: 2030-10-31, record: evidence/GV-5.7.3/c8-slip-reports.md }', '- { poam: POAM-2028-004, sent: 2030-07-03, asks: 2030-10-31, record: evidence/GV-5.7.3/missing.md }', 'request'),
+    'a watched request with no record': ('iatt', '- { poam: POAM-2028-004, sent: 2030-07-03, asks: 2030-10-31, record: evidence/GV/GV-5/GV-5.7/GV-5.7.3/c8-slip-reports.md }', '- { poam: POAM-2028-004, sent: 2030-07-03, asks: 2030-10-31, record: evidence/GV/GV-5/GV-5.7/GV-5.7.3/missing.md }', 'request'),
     'a second breach while the authorization stands': (
         'iatt', '    breaches:\n', f'    breaches:\n      - {{ date: 2030-05-20, found_by: The government AO, term: A report, what: A late report, record: {D} }}\n', 'breaches recorded'),
 }

@@ -20,9 +20,9 @@
 # record of each decision. Profiling starts only once all three have approved.
 approval:
   approved_by:
-    - { party: the PSO, record: evidence/DE-1.6.1/delivery-pso-monitoring-scope.md }
-    - { party: program counsel, record: evidence/DE-1.6.1/delivery-pso-monitoring-scope.md }
-    - { party: the privacy officer, record: evidence/DE-1.6.1/delivery-pso-monitoring-scope.md }
+    - { party: the PSO, record: evidence/DE/DE-1/DE-1.6/DE-1.6.1/delivery-pso-monitoring-scope.md }
+    - { party: program counsel, record: evidence/DE/DE-1/DE-1.6/DE-1.6.1/delivery-pso-monitoring-scope.md }
+    - { party: the privacy officer, record: evidence/DE/DE-1/DE-1.6/DE-1.6.1/delivery-pso-monitoring-scope.md }
   profiling: approved
 
 # DE-1.6.1. The monitored population. person covers every account the directory report
@@ -113,4 +113,4 @@ investigation:
     - { step: hub, who: "the PSO, program counsel, the privacy officer, and the ISSM", within: 5 business days, does: The PSO convenes the insider threat hub, which asks the Security Team for the records it needs }
     - { step: decide, who: the PSO, within: as the case requires, does: "Closes the case, takes personnel action under its own authority, or hands a security incident to the ISSM" }
     - { step: incident, who: ISSM Marcus Oyelaran, within: on handoff, does: Declares the incident under IRP Section 2 and runs it under the IRP }
-  record: evidence/DE-1.6.3/delivery-pso-referral-intake.md
+  record: evidence/DE/DE-1/DE-1.6/DE-1.6.3/delivery-pso-referral-intake.md

@@ -16,7 +16,7 @@ read = lambda p: open(p, encoding='utf-8').read().replace('\r\n', '\n')
 # ot-profiles.yaml (the reports).
 CASES = {
     'records on a source that does not exist': ('reg', 'source: station-link-health\n', 'source: station-pnt\n'),
-    'a delivery that is not filed': ('reg', 'delivery: evidence/NE-3.9.1/delivery-pnt-status-records.md', 'delivery: evidence/NE-3.9.1/delivery-pnt.md'),
+    'a delivery that is not filed': ('reg', 'delivery: evidence/NE/NE-3/NE-3.9/NE-3.9.1/delivery-pnt-status-records.md', 'delivery: evidence/NE/NE-3/NE-3.9/NE-3.9.1/delivery-pnt.md'),
     'two indicators with one ID': ('reg', '  - { id: pdop_max, field: pdop,', '  - { id: sats_used_min, field: pdop,'),
     'a low alert reading a high percentile': ('reg', '{ id: agc_min, field: agc_level, profile: p1,', '{ id: agc_min, field: agc_level, profile: p99,'),
     'a margin the detection does not apply': ('reg', "{ id: cn0_low, field: cn0_mean_dbhz, profile: p1, op: '<', margin: 6,", "{ id: cn0_low, field: cn0_mean_dbhz, profile: p1, op: '<', margin: 3,"),

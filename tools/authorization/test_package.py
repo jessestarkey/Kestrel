@@ -106,7 +106,7 @@ case('a passed planned date with no slipped record',
 case('a passed replanned date recorded only as the first slip', lambda s: s['package']['submission'].update(status='planned', planned=past), '(10)')
 case('a submission after the planned date', lambda s: s['package']['submission'].update(submitted='2030-04-16'), '(11)')
 case('a submission after the clock', lambda s: s['package']['submission'].update(submitted=ahead), '(11)')
-case('a submitted package with no manifest', lambda s: s['package']['submission'].update(manifest='evidence/GV-5.8.3/none.yaml'), '(11)')
+case('a submitted package with no manifest', lambda s: s['package']['submission'].update(manifest='evidence/GV/GV-5/GV-5.8/GV-5.8.3/none.yaml'), '(11)')
 case('a manifest digest other than the one recorded at packaging',
      lambda s: art(s, 'sctm')['packaged']['digests'].update({'docs/05-sctm/index.md': '0' * 64}), '(11)')
 case('an artifact packaged after the submission', lambda s: art(s, 'pia')['packaged'].update(date='2030-04-16'), '(11)')
@@ -123,7 +123,7 @@ case('a slip naming an extension request not in the log', lambda s: s['package']
 case('an inherited acceptance of a provider the calendar does not leverage', lambda s: dec(s, 'IATT-2028')['inherited_accepted'].append('nobody'), '(8)')
 case('a deferred decision with no addendum due', lambda s: dec(s, 'ATO-2029').pop('addendum_due'), '(5)')
 case('a deferred decision whose addendum falls due after the new decision date', lambda s: dec(s, 'ATO-2029').update(addendum_due='2030-09-30'), '(5)')
-case('a deferred decision whose record does not exist', lambda s: dec(s, 'ATO-2029').update(decision_record='evidence/GV-5.7.2/none.md'), '(5)')
+case('a deferred decision whose record does not exist', lambda s: dec(s, 'ATO-2029').update(decision_record='evidence/GV/GV-5/GV-5.7/GV-5.7.2/none.md'), '(5)')
 case('an authorization record that does not carry the deferred decision date', lambda s: s['iatt']['decision'].update(ato_decision='2030-05-31'), '(3)')
 case('a residual risk that is not a granted acceptance', lambda s: dec(s, 'IATT-2028')['residual_risk'].append('ACC-2099-999'), '(8)')
 

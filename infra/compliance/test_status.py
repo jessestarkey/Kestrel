@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import status  # noqa: E402
 
-EV = os.path.join(ROOT, 'evidence', 'DI-3.1.2')
+EV = os.path.join(ROOT, 'evidence', 'DI', 'DI-3', 'DI-3.1', 'DI-3.1.2')
 INVENTORY = json.load(open(os.path.join(ROOT, 'infra', 'drift', 'fixtures', 'inventory.json'), encoding='utf-8'))
 INVENTORY.append({'name': 'gcs-01', 'class': 'ground-control-station', 'owner_team': 'Fleet Operations'})
 NOW = status.stamp('2026-12-02T00:00:00Z')

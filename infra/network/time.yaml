@@ -14,7 +14,7 @@
 # NOTIONAL: addresses are illustrative, from the same plan as segments.yaml.
 
 # The DoD authoritative time service, as assigned to KESTREL
-# (evidence/DE-3.4.1/delivery-dod-time.md). The servers are the rule base's address
+# (evidence/DE/DE-3/DE-3.4/DE-3.4.1/delivery-dod-time.md). The servers are the rule base's address
 # objects. The service offers no authenticated NTP to KESTREL, so the comparison is a
 # check on the GNSS references, never the only source.
 authoritative_source:

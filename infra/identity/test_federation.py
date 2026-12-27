@@ -34,7 +34,7 @@ CASES = {
     'an issuer outside the trust domains': lambda r: trust(r).update(issuer_uri='https://idp.elsewhere.example/saml'),
     'a plain http sign-in address': lambda r: trust(r).update(passive_sign_in_uri='http://idp.partner-b.example/saml/sso'),
     'a signing certificate near expiry': lambda r: trust(r)['signing_certificate'].update(expires=datetime.date(2029, 2, 1)),
-    'metadata that is not filed': lambda r: trust(r).update(source='evidence/ID-1.2.3/nothing.md'),
+    'metadata that is not filed': lambda r: trust(r).update(source='evidence/ID/ID-1/ID-1.2/ID-1.2.3/nothing.md'),
     'a trust active before its agreement is signed': lambda r: trust(r).update(status='active'),
     'a partner federated twice': lambda r: r['federation']['trusts'].append(copy.deepcopy(trust(r))),
 }

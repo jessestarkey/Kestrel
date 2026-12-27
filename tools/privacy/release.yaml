@@ -20,7 +20,7 @@ approvers: [Privacy officer, Foreign disclosure officer]
 
 # Every release also needs a motivated-intruder re-identification test filed under
 # DA-1.7.2's evidence, and provenance verified at the partner-release consumption point.
-reid_test_evidence: evidence/DA-1.7.2/
+reid_test_evidence: evidence/DA/DA-1/DA-1.7/DA-1.7.2/
 consumption_point: partner-release
 
 # How a text field is de-identified. deidentify.py runs Presidio's analyzer on the spaCy
@@ -125,7 +125,7 @@ tiers:
 #     rows: [2]
 #     applied: [{ row: 2, applies_to: Detections, technique: removal-masking, parameters: as the tier sets }]
 #     basis: Why the technique and parameters suffice for this disclosure (SI-19(3))
-#     reid_test: evidence/DA-1.7.2/REL-2029-001.md
+#     reid_test: evidence/DA/DA-1/DA-1.7/DA-1.7.2/REL-2029-001.md
 #     provenance: verified
 #     approvals: [{ role: Privacy officer, by: Mei Hartigan, date: 2029-03-01 }, { role: Foreign disclosure officer, by: Victor Alvarado, date: 2029-03-02 }]
 #     released: 2029-03-03

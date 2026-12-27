@@ -523,7 +523,7 @@
       {
         "uuid": "d7c996e8-df7c-5682-89ec-5f509c2106b6",
         "title": "POAM-2030-033: how the weakness was found",
-        "description": "Found by scan from STIG, RHEL-09-255064 and RHEL-09-255070, CAT I, evidence/DI-3.1.2/dc-rfs-01-rhel9-stig.cklb, under POAM-2030-023.",
+        "description": "Found by scan from STIG, RHEL-09-255064 and RHEL-09-255070, CAT I, evidence/DI/DI-3/DI-3.1/DI-3.1.2/dc-rfs-01-rhel9-stig.cklb, under POAM-2030-023.",
         "methods": [
           "TEST"
         ],
@@ -547,7 +547,7 @@
       {
         "uuid": "ec9cb2a0-a491-51ce-bfd6-1a2d0cd69618",
         "title": "POAM-2030-035: how the weakness was found",
-        "description": "Found by scan from STIG, RHEL-09-231190, CAT I, evidence/DI-3.1.2/dc-rfs-01-rhel9-stig.cklb, under CRI-2030-014-F02 and POAM-2030-023.",
+        "description": "Found by scan from STIG, RHEL-09-231190, CAT I, evidence/DI/DI-3/DI-3.1/DI-3.1.2/dc-rfs-01-rhel9-stig.cklb, under CRI-2030-014-F02 and POAM-2030-023.",
         "methods": [
           "TEST"
         ],
@@ -559,7 +559,7 @@
       {
         "uuid": "e50e823c-4495-58b9-9423-9e82196e5cd9",
         "title": "POAM-2030-036: how the weakness was found",
-        "description": "Found by scan from STIG, RHEL-09-215105, RHEL-09-255065, and RHEL-09-255075, CAT I, evidence/DI-3.1.2/dc-rfs-01-rhel9-stig.cklb, under CRI-2030-014-F02 and POAM-2030-023.",
+        "description": "Found by scan from STIG, RHEL-09-215105, RHEL-09-255065, and RHEL-09-255075, CAT I, evidence/DI/DI-3/DI-3.1/DI-3.1.2/dc-rfs-01-rhel9-stig.cklb, under CRI-2030-014-F02 and POAM-2030-023.",
         "methods": [
           "TEST"
         ],
@@ -955,7 +955,7 @@
               "uuid": "8a2932ae-9097-59ac-b8f0-2ab9fd58c3b6",
               "title": "Correction of milestone 4",
               "start": "2030-05-31T00:00:00Z",
-              "description": "Moved from due 2030-10-31 to due 2030-07-31. Under ruling 7 of the government AO's decision of 2030-05-31 on ATO-2029 (evidence/GV-5.7.2/decision-ato-pkg-2030-01.md), condition C2 reopened from 2030-04-15 and is due 2030-07-31 in the package addendum, so milestone 4 moves to match. Under ruling 8, nothing in the item may pass 2030-10-31, and no date moves without the AO's written decision under C15."
+              "description": "Moved from due 2030-10-31 to due 2030-07-31. Under ruling 7 of the government AO's decision of 2030-05-31 on ATO-2029 (evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-pkg-2030-01.md), condition C2 reopened from 2030-04-15 and is due 2030-07-31 in the package addendum, so milestone 4 moves to match. Under ruling 8, nothing in the item may pass 2030-10-31, and no date moves without the AO's written decision under C15."
             },
             {
               "uuid": "cb0b568e-8126-594e-b894-800713c5e60f",
@@ -1323,19 +1323,19 @@
               "uuid": "13ef2a83-fba3-53c9-a742-6f8421d2b5ac",
               "title": "Correction of milestones",
               "start": "2030-05-31T00:00:00Z",
-              "description": "Moved from three milestones, the AO's choice open to four milestones, the AO's choice done 2030-05-31 and the funding record due 2030-06-14. Under ruling 3 of the government AO's decision of 2030-05-31 on ATO-2029 (evidence/GV-5.7.2/decision-ato-pkg-2030-01.md), the AO recorded a breach of C8 and chose the funded date of 2030-07-31, not a risk acceptance. That supersedes the confirmation of 2030-06-15 the AO gave on 2030-05-06. The program manager sends the named people and hours by 2030-06-14, and any product still unmodeled on 2030-07-31 is excluded from production scope in any ATO until it closes."
+              "description": "Moved from three milestones, the AO's choice open to four milestones, the AO's choice done 2030-05-31 and the funding record due 2030-06-14. Under ruling 3 of the government AO's decision of 2030-05-31 on ATO-2029 (evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-pkg-2030-01.md), the AO recorded a breach of C8 and chose the funded date of 2030-07-31, not a risk acceptance. That supersedes the confirmation of 2030-06-15 the AO gave on 2030-05-06. The program manager sends the named people and hours by 2030-06-14, and any product still unmodeled on 2030-07-31 is excluded from production scope in any ATO until it closes."
             },
             {
               "uuid": "6f1bcd61-02d9-5091-8a6b-4bc36f06e5b6",
               "title": "Correction of milestones",
               "start": "2030-07-24T00:00:00Z",
-              "description": "Moved from four milestones to five milestones, with the interface confirmations done 2030-07-24. The funded hours of Owen Pritchard and Lena Marsh confirmed the interfaces of all ten products by 2030-07-24, in evidence/GV-5.7.3/c8-funded-work-2030-07.md. The milestone records that funded work apart from the modeling, which waits on the contract modification."
+              "description": "Moved from four milestones to five milestones, with the interface confirmations done 2030-07-24. The funded hours of Owen Pritchard and Lena Marsh confirmed the interfaces of all ten products by 2030-07-24, in evidence/GV/GV-5/GV-5.7/GV-5.7.3/c8-funded-work-2030-07.md. The milestone records that funded work apart from the modeling, which waits on the contract modification."
             },
             {
               "uuid": "4020bc67-7635-5ff8-b24e-ad1a7a9f29f4",
               "title": "Correction of milestones",
               "start": "2030-08-30T00:00:00Z",
-              "description": "Moved from five milestones to six milestones, with the funding record due 2030-09-13. Under Section 5 of the government AO's ATO decision of 2030-08-30 (evidence/GV-5.7.2/decision-ato-2030.md), the AO granted the gate dates of 2030-10-16 and 2030-10-31 under condition A1. The first of A1's conditions is the executed contract action, or the named people, by 2030-09-13, so it takes its own milestone. No gate date moves without the AO's written decision, and no further date will be granted."
+              "description": "Moved from five milestones to six milestones, with the funding record due 2030-09-13. Under Section 5 of the government AO's ATO decision of 2030-08-30 (evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-2030.md), the AO granted the gate dates of 2030-10-16 and 2030-10-31 under condition A1. The first of A1's conditions is the executed contract action, or the named people, by 2030-09-13, so it takes its own milestone. No gate date moves without the AO's written decision, and no further date will be granted."
             }
           ]
         }
@@ -1538,13 +1538,13 @@
               "uuid": "ab4e7f23-7a3b-5d15-8a8f-3a8e72433f14",
               "title": "Correction of milestones",
               "start": "2030-05-31T00:00:00Z",
-              "description": "Moved from four milestones, the AO's choice open to five milestones, the AO's choice done 2030-05-31 and the funding record due 2030-06-14. Under ruling 3 of the government AO's decision of 2030-05-31 on ATO-2029 (evidence/GV-5.7.2/decision-ato-pkg-2030-01.md), the AO recorded a breach of C8 and chose the funded date of 2030-07-31, not a risk acceptance. The program manager sends the named people and hours by 2030-06-14. A finding still open on 2030-07-31 may go to the Risk Acceptance Process as its own entry, but may not carry the item past that date, and it is excluded from production scope in any ATO until it closes."
+              "description": "Moved from four milestones, the AO's choice open to five milestones, the AO's choice done 2030-05-31 and the funding record due 2030-06-14. Under ruling 3 of the government AO's decision of 2030-05-31 on ATO-2029 (evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-pkg-2030-01.md), the AO recorded a breach of C8 and chose the funded date of 2030-07-31, not a risk acceptance. The program manager sends the named people and hours by 2030-06-14. A finding still open on 2030-07-31 may go to the Risk Acceptance Process as its own entry, but may not carry the item past that date, and it is excluded from production scope in any ATO until it closes."
             },
             {
               "uuid": "c2995599-69fb-55a6-a498-1cc09c457692",
               "title": "Correction of status",
               "start": "2030-08-30T00:00:00Z",
-              "description": "Moved from Completed, closed 2030-07-31 to Delayed, reopened. The SCA declined the closure on 2030-08-28 as ASR-2030-04-F01 (evidence/CO-2.3.2/delivery-sca-2030-08.md), since the model re-run and the log shipper it cites appear in no register. Under Section 5 and condition A2 of the government AO's ATO decision of 2030-08-30 (evidence/GV-5.7.2/decision-ato-2030.md), the Platform Team reopens the item by 2030-09-06 and answers the finding by 2030-09-30."
+              "description": "Moved from Completed, closed 2030-07-31 to Delayed, reopened. The SCA declined the closure on 2030-08-28 as ASR-2030-04-F01 (evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-08.md), since the model re-run and the log shipper it cites appear in no register. Under Section 5 and condition A2 of the government AO's ATO decision of 2030-08-30 (evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-2030.md), the Platform Team reopens the item by 2030-09-06 and answers the finding by 2030-09-30."
             },
             {
               "uuid": "892c02bc-6dec-5a11-bb3e-e80d4923d398",
@@ -1948,7 +1948,7 @@
               "uuid": "b2b024e6-cecb-52bf-b963-a61d1c0d7c22",
               "title": "Correction of milestones",
               "start": "2030-05-31T00:00:00Z",
-              "description": "Moved from five milestones, the AO's question on PT-ASR-2030-01 open to six milestones, for the hands-on test's rules by 2030-06-14, report by 2030-07-17, and findings by 2030-07-31. Under ruling 4 of the government AO's decision of 2030-05-31 on ATO-2029 (evidence/GV-5.7.2/decision-ato-pkg-2030-01.md), PT-ASR-2030-01 does not count as the 2030 CA-8 test, since no tester touched a live system. The AO keeps this item open with the three dates of the hands-on test as its milestones, under condition C16. The test also covers the external perimeter that PT-2029-02 never tested."
+              "description": "Moved from five milestones, the AO's question on PT-ASR-2030-01 open to six milestones, for the hands-on test's rules by 2030-06-14, report by 2030-07-17, and findings by 2030-07-31. Under ruling 4 of the government AO's decision of 2030-05-31 on ATO-2029 (evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-pkg-2030-01.md), PT-ASR-2030-01 does not count as the 2030 CA-8 test, since no tester touched a live system. The AO keeps this item open with the three dates of the hands-on test as its milestones, under condition C16. The test also covers the external perimeter that PT-2029-02 never tested."
             }
           ]
         }
@@ -2453,7 +2453,7 @@
               "uuid": "a8e50626-4bc4-5fd8-b776-56acc08ee725",
               "title": "Correction of milestones",
               "start": "2030-06-13T00:00:00Z",
-              "description": "Moved from two milestones to three milestones, with the 2030-Q2 determinations due 2030-07-01. The weakness is an SCA calendar that slipped. The 2030-Q2 key and privileged access cycles show no determination on 2030-06-13, so the item cannot close on its two milestones alone. The ISSM asked the SCA in writing that day for both determinations by 2030-06-28, in evidence/RK-1.8.2/poam-2030-010-sca-calendar.md."
+              "description": "Moved from two milestones to three milestones, with the 2030-Q2 determinations due 2030-07-01. The weakness is an SCA calendar that slipped. The 2030-Q2 key and privileged access cycles show no determination on 2030-06-13, so the item cannot close on its two milestones alone. The ISSM asked the SCA in writing that day for both determinations by 2030-06-28, in evidence/RK/RK-1/RK-1.8/RK-1.8.2/poam-2030-010-sca-calendar.md."
             },
             {
               "uuid": "a874728c-8ec9-5a45-99ca-9dbd2306c8de",
@@ -3581,7 +3581,7 @@
               "uuid": "806c38a1-dd2f-572e-b0d2-046307fc9b60",
               "title": "Correction of milestone 2",
               "start": "2030-06-30T00:00:00Z",
-              "description": "Moved from done 2030-06-26, by Priya Raman for both closures to done by 2030-06-26, by Kendra Voss for POAM-2030-004 and Priya Raman for POAM-2030-011. The C14 assignments of 2030-06-12 name those two ISSOs for these closures, and evidence/GV-5.7.3/c11-item-5-restore-reverification.md agrees. One record dates the work 2030-06-24 and the other 2030-06-26, so the done date stays at the later of the two, which both accounts meet."
+              "description": "Moved from done 2030-06-26, by Priya Raman for both closures to done by 2030-06-26, by Kendra Voss for POAM-2030-004 and Priya Raman for POAM-2030-011. The C14 assignments of 2030-06-12 name those two ISSOs for these closures, and evidence/GV/GV-5/GV-5.7/GV-5.7.3/c11-item-5-restore-reverification.md agrees. One record dates the work 2030-06-24 and the other 2030-06-26, so the done date stays at the later of the two, which both accounts meet."
             },
             {
               "uuid": "c3704b96-12a3-5d97-a112-1449996da248",
@@ -3668,7 +3668,7 @@
               "uuid": "5b3a428f-ac86-524e-8cad-d442a0899d21",
               "title": "Correction of milestone 1 action",
               "start": "2030-06-03T00:00:00Z",
-              "description": "Moved from Ask the government AO again for decisions on ACC-2029-001 and ACC-2029-002 through the package addendum, with a requested decision date of 2030-07-15 to Obtain the government AO's decisions on ACC-2029-001 and ACC-2029-002. The AO decided both on 2030-05-31, the day the item opened, refusing ACC-2029-001 and accepting ACC-2029-002 for development and test use only (evidence/GV-5.7.2/decision-ato-pkg-2030-01.md, ruling 6). No second request is needed, so the milestone closes on the decision."
+              "description": "Moved from Ask the government AO again for decisions on ACC-2029-001 and ACC-2029-002 through the package addendum, with a requested decision date of 2030-07-15 to Obtain the government AO's decisions on ACC-2029-001 and ACC-2029-002. The AO decided both on 2030-05-31, the day the item opened, refusing ACC-2029-001 and accepting ACC-2029-002 for development and test use only (evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-pkg-2030-01.md, ruling 6). No second request is needed, so the milestone closes on the decision."
             },
             {
               "uuid": "637f561d-c020-59fa-b95b-fba18000b358",

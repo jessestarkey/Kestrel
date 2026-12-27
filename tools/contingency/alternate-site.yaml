@@ -11,7 +11,7 @@
 # register, and the CP.
 #
 # NOTIONAL: KESTREL is fictional. The facility, carriers, and agreements are invented,
-# and each agreement's delivery is recorded under evidence/RC-3.4.1 and evidence/RC-3.4.2.
+# and each agreement's delivery is recorded under evidence/RC/RC-3/RC-3.4/RC-3.4.1 and evidence/RC/RC-3/RC-3.4/RC-3.4.2.
 
 owner: Platform Team
 review: Periodic (Annual)
@@ -36,7 +36,7 @@ site:
 # RC-3.4.1. The facility agreement. Only the roster's fallback authority may activate it.
 agreement:
   id: FA-KESTREL-01
-  delivery: evidence/RC-3.4.1/delivery-facility-agreement.md
+  delivery: evidence/RC/RC-3/RC-3.4/RC-3.4.1/delivery-facility-agreement.md
   activation_roster_role: Authority to declare fallback and activate the alternate site
   activated_by: [Program manager, Chief engineer]
   services_running_hours: 4
@@ -75,10 +75,10 @@ accessibility:
 # show, not the order form. Every circuit is enrolled in the Telecommunications Service
 # Priority program before it is needed, and each carrier keeps its own contingency plan.
 circuits:
-  - { id: dc-a, building_entry: North entry vault, priority: TSP restoration and provisioning, contingency_plan: on file, delivery: evidence/RC-3.4.2/delivery-carrier-agreements.md }
-  - { id: dc-b, building_entry: South entry vault, priority: TSP restoration and provisioning, contingency_plan: on file, delivery: evidence/RC-3.4.2/delivery-carrier-agreements.md }
-  - { id: alt-a, building_entry: Alternate site main entry, priority: TSP restoration and provisioning, contingency_plan: on file, delivery: evidence/RC-3.4.2/delivery-carrier-agreements.md }
-disa: { delivery: evidence/RC-3.4.2/delivery-disa-circuits.md, provides: DISN transport through the access point's meet-me points, and each circuit's TSP request }
+  - { id: dc-a, building_entry: North entry vault, priority: TSP restoration and provisioning, contingency_plan: on file, delivery: evidence/RC/RC-3/RC-3.4/RC-3.4.2/delivery-carrier-agreements.md }
+  - { id: dc-b, building_entry: South entry vault, priority: TSP restoration and provisioning, contingency_plan: on file, delivery: evidence/RC/RC-3/RC-3.4/RC-3.4.2/delivery-carrier-agreements.md }
+  - { id: alt-a, building_entry: Alternate site main entry, priority: TSP restoration and provisioning, contingency_plan: on file, delivery: evidence/RC/RC-3/RC-3.4/RC-3.4.2/delivery-carrier-agreements.md }
+disa: { delivery: evidence/RC/RC-3/RC-3.4/RC-3.4.2/delivery-disa-circuits.md, provides: DISN transport through the access point's meet-me points, and each circuit's TSP request }
 # Path diversity is re-verified against the carriers' records after any provider change.
 reverify_on: [a carrier change, a circuit move, a carrier's notice of a reroute]
 

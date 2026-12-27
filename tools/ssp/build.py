@@ -338,7 +338,7 @@ for r in in_set:
                    'implementation-status': {'state': 'implemented'}})
     req = {'uuid': uid('req', c), 'control-id': sctm.to_oscal(c),
            'props': [ns_prop('designation', r['designation'].lower().replace(' ', '-'))],
-           **({'links': [{'href': f'{sctm.EVIDENCE_URL}/{a}/README.md', 'rel': 'evidence', 'text': f'Evidence record for {a}'}
+           **({'links': [{'href': sctm.evidence_url(a), 'rel': 'evidence', 'text': f'Evidence record for {a}'}
                          for a in sctm.EVIDENCE.get(c, [])]} if sctm.EVIDENCE.get(c) else {}),
            'by-components': by}
     if r['claim']:

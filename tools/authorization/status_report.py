@@ -52,7 +52,7 @@ def sia_records(end):
 
 def moved_controls(start, end):
     out = []
-    for path in sorted(glob.glob(os.path.join(ROOT, 'evidence', '*', 'README.md'))):
+    for path in sorted(glob.glob(os.path.join(ROOT, 'evidence', '*', '*', '*', '*', 'README.md'))):
         t = open(path, encoding='utf-8').read()
         m = re.search(r'\| As of \| (\d{4}-\d{2}-\d{2})', t)
         c = re.search(r'\| Controls supported \| ([^|]+) \|', t)

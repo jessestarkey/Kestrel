@@ -275,7 +275,7 @@ composition:
     # is met. The acceptance stays refused until the ML Team resubmits it, which waits on
     # POAM-2030-014 and POAM-2030-016.
     conditions: []
-    condition_met: { condition: A deterministic route check against the approved areas and airspace before release, built: 2030-07-17, record: evidence/AI-8.7.1/poam-2030-029-route-check.md }
+    condition_met: { condition: A deterministic route check against the approved areas and airspace before release, built: 2030-07-17, record: evidence/AI/AI-8/AI-8.7/AI-8.7.1/poam-2030-029-route-check.md }
     reviewed_by: Tomás Herrera, ISSO, with Jordan Ellery, PMO ISSE
     reviewed: 2029-05-21
     # Re-reviewed with no change on 2030-03-25. The agent stays undeployed until the
@@ -284,7 +284,7 @@ composition:
     # The government AO refused ACC-2029-001 on 2030-05-31, until the route check is built
     # and POAM-2030-014 and POAM-2030-016 close. The ML Team may then resubmit it, and the
     # agent stays at zero replicas in production until the AO accepts it.
-    held_from_production: { since: 2030-05-31, by: the government AO, replicas: 0, record: evidence/GV-5.7.2/decision-ato-pkg-2030-01.md }
+    held_from_production: { since: 2030-05-31, by: the government AO, replicas: 0, record: evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-pkg-2030-01.md }
   - agent: coding-agent
     untrusted: { holds: true, why: It reads third-party code and issue text }
     sensitive: { holds: true, why: It holds KESTREL source code }
@@ -305,7 +305,7 @@ composition:
     # only. The production workload stays at zero replicas until POAM-2030-017 closes and
     # the AO accepts production use, under POAM-2030-029. Priya Raman, ISSO, recorded the
     # hold on 2030-06-24, after confirming the production deployment still runs no replicas.
-    held_from_production: { since: 2030-05-31, by: the government AO, replicas: 0, record: evidence/GV-5.7.2/decision-ato-pkg-2030-01.md }
+    held_from_production: { since: 2030-05-31, by: the government AO, replicas: 0, record: evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-pkg-2030-01.md }
   - agent: alert-triage
     untrusted: { holds: true, why: Event fields can carry text an attacker wrote, such as a command line or a user agent }
     sensitive: { holds: true, why: It reads security findings and their events }

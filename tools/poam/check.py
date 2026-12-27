@@ -48,7 +48,7 @@ FIELDS = ('id', 'weakness', 'source', 'method', 'controls', 'severity', 'owner',
 # The AI Cyber T&E registers that record findings with due dates, and the SARs received.
 # The test points both at its own samples through the environment.
 TE = os.environ.get('POAM_TE_REGISTERS', os.pathsep.join(os.path.join(ROOT, 'tools', 'ai', f) for f in ('jailbreak.yaml', 'injection.yaml'))).split(os.pathsep)
-SARS = os.environ.get('POAM_SARS', os.pathsep.join(sorted(glob.glob(os.path.join(ROOT, 'evidence', 'RK-1.6.1', 'delivery-sar*.yaml'))))).split(os.pathsep)
+SARS = os.environ.get('POAM_SARS', os.pathsep.join(sorted(glob.glob(os.path.join(ROOT, 'evidence', 'RK', 'RK-1', 'RK-1.6', 'RK-1.6.1', 'delivery-sar*.yaml'))))).split(os.pathsep)
 TE, SARS = [f for f in TE if f], [f for f in SARS if f]
 acceptances = yaml.safe_load(open(os.path.join(ROOT, 'tools', 'risk', 'acceptances.yaml'), encoding='utf-8')).get('acceptances') or []
 appointments = yaml.safe_load(open(os.path.join(ROOT, 'tools', 'appointments', 'register.yaml'), encoding='utf-8'))['letters']

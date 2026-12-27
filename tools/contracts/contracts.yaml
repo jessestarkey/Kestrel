@@ -13,14 +13,14 @@
 # modification numbers, subcontractors, CMMC certificates, and affirmations are invented.
 
 # The date the performer and the subcontractors accepted the security modifications. Its
-# delivery record is evidence/GV-3.2.2/delivery-security-modifications.md.
+# delivery record is evidence/GV/GV-3/GV-3.2/GV-3.2.2/delivery-security-modifications.md.
 deliveries:
   security-modifications: 2028-05-12
 
 # The yearly compliance review covers every executed contract at once, so no contract's
 # anniversary falls between reviews. The first sweep was held on 2028-05-12, the second
-# on 2029-05-10 (evidence/GV-3.2.3/2029.md), and the third on 2030-05-08
-# (evidence/GV-3.2.3/2030.md). Each review row holds the latest sweep.
+# on 2029-05-10 (evidence/GV/GV-3/GV-3.2/GV-3.2.3/2029.md), and the third on 2030-05-08
+# (evidence/GV/GV-3/GV-3.2/GV-3.2.3/2030.md). Each review row holds the latest sweep.
 contracts:
   prime:
     party: The performer
@@ -377,7 +377,7 @@ cui_holders:
     assessed_against: 2
     # The house posted a new NIST SP 800-171 basic self-assessment in SPRS on 2030-08-12,
     # scored 108 of 110, which replaces the assessment of 2027-08-30
-    # (evidence/GV-3.2.3/delivery-firmware-2030-08.md). A self-assessment does not replace
+    # (evidence/GV/GV-3/GV-3.2/GV-3.2.3/delivery-firmware-2030-08.md). A self-assessment does not replace
     # the C3PAO assessment a Level 2 certificate needs.
     sprs_assessment: 2030-08-12
     sprs_score: 108
@@ -405,8 +405,8 @@ cui_holders:
     corrections:
       - { date: 2030-08-31, by: Marcus Oyelaran, field: requests, from: "Return or destruction certified by 2030-09-16", to: "The house's plan as the AO accepted it", reason: "The government AO accepted the house's plan in ATO-2030, Section 11.5. The house returns or destroys every copy if no status posts by 2030-09-25 and certifies it by 2030-09-30, and the ISSM files the result or certificate by then. The 2030-09-16 date is withdrawn, and Payload Vendor B was told the same day." }
     answers:
-      - { date: 2030-08-28, record: evidence/GV-3.2.3/delivery-firmware-2030-08.md, gave: "The SPRS self-assessment of 2030-08-12, the C3PAO assessment dates, and the house's plan under the stop", withheld: "A renewed certificate or a C3PAO result, which the C3PAO expects to post by 2030-09-25" }
-    ao_ruling: { date: 2030-08-30, record: evidence/GV-5.7.2/decision-ato-2030.md, condition: A18, accepts: "Read-only copies, no new CUI, and return or destruction if no status posts by 2030-09-25", read_only_confirmed_by: 2030-09-04, return_or_destroy_by: 2030-09-25, result_or_certificate_by: 2030-09-30 }
+      - { date: 2030-08-28, record: evidence/GV/GV-3/GV-3.2/GV-3.2.3/delivery-firmware-2030-08.md, gave: "The SPRS self-assessment of 2030-08-12, the C3PAO assessment dates, and the house's plan under the stop", withheld: "A renewed certificate or a C3PAO result, which the C3PAO expects to post by 2030-09-25" }
+    ao_ruling: { date: 2030-08-30, record: evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-2030.md, condition: A18, accepts: "Read-only copies, no new CUI, and return or destruction if no status posts by 2030-09-25", read_only_confirmed_by: 2030-09-04, return_or_destroy_by: 2030-09-25, result_or_certificate_by: 2030-09-30 }
     # The ISSM stopped new CUI to the house through Payload Vendor B the day after the end.
     cui_stopped: 2030-08-31
   - party: The penetration testing provider
@@ -427,7 +427,7 @@ cui_holders:
     # The certificate of 2027-06-20 ended on 2030-06-20, and the Conditional status was
     # posted on 2030-06-24. The provider held KESTREL CUI with no valid assessment or status
     # through those four days, and states it received no new CUI after the stop of
-    # 2030-06-20 (evidence/DE-1.2.2/delivery-provider-2030-06.md).
+    # 2030-06-20 (evidence/DE/DE-1/DE-1.2/DE-1.2.2/delivery-provider-2030-06.md).
     status_gap: { start: 2030-06-20, end: 2030-06-24, cui_held: true, new_cui_received: false }
     # DECISION of 2030-06-28, by Marcus Oyelaran, ISSM, with the supply chain lead. KC-84
     # and KC-85 set the rules of engagement and the AI red team scope, and neither carries a
@@ -437,7 +437,7 @@ cui_holders:
     # stays, since the provider has missed every C28 date since 2029 and PT-2030-01 needs
     # none of its systems. The stop lifts only with a final certificate, the EMU-2030-01
     # report, and answers on PT-2029-01.
-    conditional_judgement: { date: 2030-06-28, by: Marcus Oyelaran, meets: DFARS 252.204-7021, until: 2030-12-21, kc_84_kc_85: not affected, cui_stop: stays, record: evidence/DE-1.2.2/c28-provider-answer-2030-06.md }
+    conditional_judgement: { date: 2030-06-28, by: Marcus Oyelaran, meets: DFARS 252.204-7021, until: 2030-12-21, kc_84_kc_85: not affected, cui_stop: stays, record: evidence/DE/DE-1/DE-1.2/DE-1.2.2/c28-provider-answer-2030-06.md }
     requests:
       - { date: 2030-06-08, by: Marcus Oyelaran, to: "The provider, through the C28 contracting officer", asked: "The new SPRS assessment and CMMC Level 2 certificate before the 2030-06-20 end, or the C3PAO assessment's result" }
       - { date: 2030-06-22, by: Marcus Oyelaran, to: "The provider, through the C28 contracting officer", asked: "The new assessment and certificate, or else the return or destruction of KESTREL's CUI under C28, certified in writing" }
@@ -447,14 +447,14 @@ cui_holders:
       - { date: 2030-08-12, by: Marcus Oyelaran, to: "The provider, through the C28 contracting officer", asked: "The answers on PT-2029-01, which the provider promised by 2030-08-09 and had not sent" }
       - { date: 2030-08-22, by: Marcus Oyelaran, to: "The provider, through the C28 contracting officer", asked: "The certification that the backup copies expired on 2030-08-19, due 2030-08-21 and not on file" }
     answers:
-      - { date: 2030-06-26, record: evidence/DE-1.2.2/delivery-provider-2030-06.md, gave: "The Conditional Level 2 status and its SPRS posting of 2030-06-24, and the EMU-2030-01 execution log", withheld: "The final certificate, the campaign report, the CUI certification, and any answer on PT-2029-01" }
-      - { date: 2030-07-24, record: evidence/DE-1.2.2/delivery-provider-2030-07.md, gave: "The EMU-2030-01 report of 2030-07-12, certification 1 of 2030-07-15 for primary storage, and certification 2 of 2030-07-24 for the captured artifacts", withheld: "The backup expiry certification, the execution log and notes certification, and any answer on PT-2029-01" }
-      - { date: 2030-08-23, record: evidence/DE-1.2.2/delivery-provider-2030-08.md, gave: "The copy of the execution log, operator notes, and capture server record, 16 days late, the backup expiry certification, two days late, and the PT-2029-01 answers, 14 days late", withheld: "The certification that the log and notes are destroyed, which waits on the ISSM's confirmation of receipt" }
+      - { date: 2030-06-26, record: evidence/DE/DE-1/DE-1.2/DE-1.2.2/delivery-provider-2030-06.md, gave: "The Conditional Level 2 status and its SPRS posting of 2030-06-24, and the EMU-2030-01 execution log", withheld: "The final certificate, the campaign report, the CUI certification, and any answer on PT-2029-01" }
+      - { date: 2030-07-24, record: evidence/DE/DE-1/DE-1.2/DE-1.2.2/delivery-provider-2030-07.md, gave: "The EMU-2030-01 report of 2030-07-12, certification 1 of 2030-07-15 for primary storage, and certification 2 of 2030-07-24 for the captured artifacts", withheld: "The backup expiry certification, the execution log and notes certification, and any answer on PT-2029-01" }
+      - { date: 2030-08-23, record: evidence/DE/DE-1/DE-1.2/DE-1.2.2/delivery-provider-2030-08.md, gave: "The copy of the execution log, operator notes, and capture server record, 16 days late, the backup expiry certification, two days late, and the PT-2029-01 answers, 14 days late", withheld: "The certification that the log and notes are destroyed, which waits on the ISSM's confirmation of receipt" }
     # The ISSM confirmed in writing on 2030-08-30 that the drive arrived and all three files
-    # read, under condition A18 (evidence/DE-1.2.2/c28-provider-answer-2030-08.md).
-    receipt: { date: 2030-08-30, by: Marcus Oyelaran, to: "The provider, through the C28 contracting officer", files: 3, readable: true, record: evidence/DE-1.2.2/c28-provider-answer-2030-08.md }
+    # read, under condition A18 (evidence/DE/DE-1/DE-1.2/DE-1.2.2/c28-provider-answer-2030-08.md).
+    receipt: { date: 2030-08-30, by: Marcus Oyelaran, to: "The provider, through the C28 contracting officer", files: 3, readable: true, record: evidence/DE/DE-1/DE-1.2/DE-1.2.2/c28-provider-answer-2030-08.md }
     # Each certification of return or destruction the provider owes, by holding, and
-    # what arrived (evidence/DE-1.2.2/c28-provider-answer-2030-07.md).
+    # what arrived (evidence/DE/DE-1/DE-1.2/DE-1.2.2/c28-provider-answer-2030-07.md).
     certification_due:
       - { holdings: "ROE-2029-01, the PT-2029-01 architecture extracts, ROE-EMU-2030-01, and the TA-01 emulation plan", due: 2030-07-15, certified: 2030-07-15, scope: primary storage, backups_expire: 2030-08-19, backup_certification_due: 2030-08-21, backup_certified: 2030-08-23 }
       - { holdings: "The EMU-2030-01 captured artifacts", due: 2030-07-24, certified: 2030-07-24 }

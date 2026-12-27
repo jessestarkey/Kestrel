@@ -269,7 +269,7 @@ CYCLES = {
                   'with its reason, and mark Delayed any item whose completion moved. Check each condition of the '
                   'interim authorization to test, and escalate to the AO any item whose slip would reach a condition\'s '
                   'due date. Send open items by severity, and the conditions, to the AO in the monthly summary. Draft it with '
-                  'tools/authorization/monthly_summary.py and file it as evidence/RK-1.8.2/summary-YYYY-MM.md on or before '
+                  'tools/authorization/monthly_summary.py and file it as evidence/RK/RK-1/RK-1.8/RK-1.8.2/summary-YYYY-MM.md on or before '
                   'the month\'s last day.'),
         'triggers': 'a slip on an item tied to an authorization condition, or a new SAR',
         'due': [('2027-12', '2027-12-24', '2027-12-31'), ('2028-01', '2028-01-24', '2028-01-31'), ('2028-02', '2028-02-22', '2028-02-29'), ('2028-03', '2028-03-24', '2028-03-31'), ('2028-04', '2028-04-23', '2028-04-30'), ('2028-05', '2028-05-24', '2028-05-31'), ('2028-06', '2028-06-23', '2028-06-30'), ('2028-07', '2028-07-24', '2028-07-31'), ('2028-08', '2028-08-24', '2028-08-31'), ('2028-09', '2028-09-23', '2028-09-30'), ('2028-10', '2028-10-24', '2028-10-31'), ('2028-11', '2028-11-23', '2028-11-30'), ('2028-12', '2028-12-24', '2028-12-31'), ('2029-01', '2029-01-24', '2029-01-31'), ('2029-02', '2029-02-24', '2029-02-28'), ('2029-03', '2029-03-24', '2029-03-31'), ('2029-04', '2029-04-24', '2029-04-30'), ('2029-05', '2029-05-24', '2029-05-31'), ('2029-06', '2029-06-24', '2029-06-30'), ('2029-07', '2029-07-24', '2029-07-31'), ('2029-08', '2029-08-24', '2029-08-31'), ('2029-09', '2029-09-24', '2029-09-30'), ('2029-10', '2029-10-24', '2029-10-31'), ('2029-11', '2029-11-24', '2029-11-30'), ('2029-12', '2029-12-24', '2029-12-31'), ('2030-01', '2030-01-24', '2030-01-31'), ('2030-02', '2030-02-24', '2030-02-28'), ('2030-03', '2030-03-24', '2030-03-31'), ('2030-04', '2030-04-24', '2030-04-30'), ('2030-05', '2030-05-24', '2030-05-31'), ('2030-06', '2030-06-24', '2030-06-30'), ('2030-07', '2030-07-24', '2030-07-31')],
@@ -2200,7 +2200,7 @@ def main():
                 f"whose procedure this cycle follows: [{c['procedure'].split('#')[0].rsplit('/', 1)[1].replace('-', ' ')}]({c['procedure']})", '',
                 c['scope'], '',
                 f"Also run it early on {c['triggers']}.", '',
-                f'**Done when** the review record is filed at `evidence/{key}/{cycle}.md` and linked here.'])
+                f'**Done when** the review record is filed at `{I.EP.rel(key, cycle + ".md")}` and linked here.'])
             iss = I.api('POST', f'{repo}/issues', {'title': f"{key} cycle {cycle}: {c['title']}", 'body': body,
                                                    'labels': ['recurring', f'focus area: {key[:2]}', 'notional']})
             I.api('POST', f"{repo}/issues/{parent['number']}/sub_issues", {'sub_issue_id': iss['id']})
@@ -2226,9 +2226,9 @@ def close(ck, as_of):
     if ck not in have:
         sys.exit(f'{ck} is not on the board')
     key, cycle = ck.split('@')
-    record = os.path.join(I.REPO_ROOT, 'evidence', key, f'{cycle}.md')
+    record = I.EP.record(key, f'{cycle}.md')
     if not os.path.exists(record):
-        sys.exit(f'{ck} has no record at evidence/{key}/{cycle}.md')
+        sys.exit(f'{ck} has no record at {I.EP.rel(key, cycle + ".md")}')
     sh = json.load(open(os.path.join(I.STATE, 'shared.json'), encoding='utf-8'))
     pid = sh['project']['id']
     q = 'query($p:ID!){node(id:$p){... on ProjectV2{field(name:"Status"){... on ProjectV2SingleSelectField{id options{id name}}}}}}'
@@ -2237,8 +2237,8 @@ def close(ck, as_of):
     I.graphql('mutation($p:ID!,$i:ID!,$f:ID!,$v:ProjectV2FieldValue!){updateProjectV2ItemFieldValue(input:{projectId:$p,itemId:$i,fieldId:$f,value:$v}){projectV2Item{id}}}',
               p=pid, i=have[ck]['item'], f=sf['id'], v={'singleSelectOptionId': done})
     repo = f'/repos/{I.OWNER}/{I.NAME}'
-    link = f'{I.BLOB}/evidence/{key}/{cycle}.md'
-    I.api('POST', f"{repo}/issues/{have[ck]['number']}/comments", {'body': f'Done as of {as_of}. Record: [evidence/{key}/{cycle}.md]({link})'})
+    link = f'{I.BLOB}/{I.EP.rel(key, cycle + ".md")}'
+    I.api('POST', f"{repo}/issues/{have[ck]['number']}/comments", {'body': f'Done as of {as_of}. Record: [{I.EP.rel(key, cycle + ".md")}]({link})'})
     I.api('PATCH', f"{repo}/issues/{have[ck]['number']}", {'state': 'closed', 'state_reason': 'completed'})
     have[ck]['closed'] = as_of
     json.dump(have, open(PATH, 'w', encoding='utf-8', newline='\n'), indent=1)

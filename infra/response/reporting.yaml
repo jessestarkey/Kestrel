@@ -68,7 +68,7 @@ obligations:
     template: "The notice each memorandum of agreement sets"
     channel: The channel each memorandum of agreement names
     agreements: [partner-a, partner-b]
-    delivery: evidence/RS-1.6.2/delivery-partner-nations.md
+    delivery: evidence/RS/RS-1/RS-1.6/RS-1.6.2/delivery-partner-nations.md
   - obligation: DoD component privacy office
     authority: DoD privacy policy, through the component privacy program
     trigger: personal-information
@@ -80,7 +80,7 @@ obligations:
     approves: The privacy officer, with program counsel
     template: "The component's breach report"
     channel: "The component's breach report"
-    delivery: evidence/RS-1.6.1/delivery-component-privacy-office.md
+    delivery: evidence/RS/RS-1/RS-1.6/RS-1.6.1/delivery-component-privacy-office.md
   - obligation: DC3
     authority: DFARS 252.204-7012
     trigger: performer-laptop
@@ -94,7 +94,7 @@ obligations:
     # The performer also tells KESTREL within one hour, under its interconnection agreement,
     # so the incident is declared long before DC3's deadline.
     kestrel_told_hours: 1
-    delivery: evidence/RS-1.6.1/delivery-performer-dc3.md
+    delivery: evidence/RS/RS-1/RS-1.6/RS-1.6.1/delivery-performer-dc3.md
   - obligation: Vendor
     authority: "The vendor's support agreement and KC-11 or KC-12 in its contract"
     trigger: vendor-product
@@ -209,7 +209,7 @@ sharing:
       shares: Everything the handling rules allow
       receives: Whether the CSSP sees the same indicators or techniques at its other customers, and its advisories, which advisories.py matches onto the record
       threat_intel_source: cssp
-      delivery: evidence/RS-1.6.4/delivery-cssp-correlation.md
+      delivery: evidence/RS/RS-1/RS-1.6/RS-1.6.4/delivery-cssp-correlation.md
     - id: dod-intelligence
       name: DoD intelligence producers
       direction: inbound
@@ -219,7 +219,7 @@ sharing:
       shares: Nothing directly. A question for the producers goes through the CSSP or the cleared point of contact.
       receives: Releasable context on the actor or the technique
       threat_intel_source: dod-intelligence
-      delivery: evidence/RK-2.3.2/delivery-dod-producers.md
+      delivery: evidence/RK/RK-2/RK-2.3/RK-2.3.2/delivery-dod-producers.md
     - id: dc3-dibcs
       name: DC3's DIB Cybersecurity program, through the performer
       direction: both
@@ -230,7 +230,7 @@ sharing:
       receives: The laptop's device management and endpoint records, and DC3's analysis of the performer's report
       threat_intel_source: dc3-dibcs
       agreements: [performer]
-      delivery: evidence/RK-2.3.2/delivery-dc3-dibcs.md
+      delivery: evidence/RK/RK-2/RK-2.3/RK-2.3.2/delivery-dc3-dibcs.md
     - id: partner-nations
       name: The partner nations
       direction: both
@@ -240,7 +240,7 @@ sharing:
       shares: What each memorandum allows, cleared by the foreign disclosure officer for each exchange
       receives: Whether the partner saw the same indicators against the data it released or received
       agreements: [partner-a, partner-b]
-      delivery: evidence/RS-1.6.2/delivery-partner-nations.md
+      delivery: evidence/RS/RS-1/RS-1.6/RS-1.6.2/delivery-partner-nations.md
     - id: privacy-office
       name: The DoD component privacy office
       direction: outbound
@@ -249,7 +249,7 @@ sharing:
       flows: []
       shares: The breach's scope and the records affected, never indicators or techniques
       receives: Nothing technical
-      delivery: evidence/RS-1.6.1/delivery-component-privacy-office.md
+      delivery: evidence/RS/RS-1/RS-1.6/RS-1.6.1/delivery-component-privacy-office.md
   # KESTREL joins no ISAC before Inter-Org/ISAC Indicator Sharing Participation decides
   # membership, so incident sharing reaches a community only through the CSSP.
   isac: none

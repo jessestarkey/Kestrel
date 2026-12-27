@@ -90,7 +90,7 @@ management:
   device_filter: infra/identity/privileged.yaml
 
 # The connection approval, NE-2.13.4. DISA's approval of the connection is a Notional
-# delivery on the demo clock (evidence/NE-2.13.4/delivery-disa-connection.md).
+# delivery on the demo clock (evidence/NE/NE-2/NE-2.13/NE-2.13.4/delivery-disa-connection.md).
 registration:
   operator: DISA
   status: approved

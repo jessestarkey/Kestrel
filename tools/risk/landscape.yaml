@@ -200,7 +200,7 @@ brief:
   held_in: Confluence, linked from the risk register
 
 # Each brief issued, with the techniques and tracked entries it covered. The June,
-# September, and December briefs are the quarterly assessments (evidence/RK-2.2.3/).
+# September, and December briefs are the quarterly assessments (evidence/RK/RK-2/RK-2.2/RK-2.2.3/).
 briefs:
   - { month: 2029-06, issued: 2029-06-28, quarterly: true, techniques: [TTP-2029-001, TTP-2029-002, TTP-2029-003, TTP-2029-004] }
   - { month: 2029-07, issued: 2029-07-30, techniques: [TTP-2029-001] }

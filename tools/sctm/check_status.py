@@ -43,7 +43,7 @@ for line in text.splitlines():
             rows[cells[0]] = {'status': cells[3], 'narrative': cells[4]}
 
 for cid, r in rows.items():
-    links = re.findall(r'\]\(https://github\.com/jessestarkey/Kestrel/blob/main/(evidence/([A-Z]{2}-[\d.]+)/README\.md)\)', r['narrative'])
+    links = re.findall(r'\]\(https://github\.com/jessestarkey/Kestrel/blob/main/(evidence/(?:[A-Z]{2}/[A-Z]{2}-\d+/[A-Z]{2}-[\d.]+/)?([A-Z]{2}-[\d.]+)/README\.md)\)', r['narrative'])
     if r['status'] == 'Implemented':
         implemented += 1
         # (1) Evidence.

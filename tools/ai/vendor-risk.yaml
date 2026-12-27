@@ -184,7 +184,7 @@ posture:
         - name: SOC 2 Type 2, Microsoft Azure
           covers_product: true
           checked: The provider delivered the report's in-scope service list, since the public pages name Azure as its scope but list no services, and the list names Azure OpenAI
-          delivery: evidence/AI-8.3.3/delivery-soc2-scope.md
+          delivery: evidence/AI/AI-8/AI-8.3/AI-8.3.3/delivery-soc2-scope.md
       exceptions: Read in each report's auditor opinion once the provider delivers it. The two provisional authorizations carry no exception that names Azure OpenAI.
       subprocessors: Checked against the provider's published subprocessor list. NOTIONAL. No change in the period touched the Azure Government model-serving service.
       architecture: Model retirements in Azure Government follow the published notice of at least 60 days before a generally available model retires. KESTREL's deployments pin their versions, so a retirement starts the AISP Section 3 re-test.
@@ -208,7 +208,7 @@ posture:
         - name: SOC 2 Type 2, Microsoft Azure
           covers_product: true
           checked: NOTIONAL. The provider's in-scope service list for the newer report period still names Azure OpenAI, as the 2029-02-16 delivery did
-          delivery: evidence/AI-8.3.3/delivery-soc2-scope.md
+          delivery: evidence/AI/AI-8/AI-8.3/AI-8.3.3/delivery-soc2-scope.md
       exceptions: NOTIONAL. The newer report's auditor opinion carries no exception that names Azure OpenAI.
       subprocessors: NOTIONAL. The provider's published subprocessor list showed no change in the period that touched the Azure Government model-serving service.
       architecture: No retirement notice named a pinned version in the period. The Azure Government retirement page still gives at least 60 days' notice before a generally available model retires.

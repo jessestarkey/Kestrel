@@ -26,7 +26,7 @@ CASES = {
     'a license not in the register': ('license: C23\n', 'license: C99\n'),
     'a source the platform lacks': ('  source: wireless-sensors\n', '  source: rf-records\n'),
     'a detection that does not exist': ('  detection: infra/splunk/detections/wireless.yaml\n', '  detection: infra/splunk/detections/rf.yaml\n'),
-    'settings from no delivery': ('  source: evidence/NE-1.8.4/delivery-datalink-rf-settings.md\n', '  source: evidence/NE-1.8.4/delivery-missing.md\n'),
+    'settings from no delivery': ('  source: evidence/NE/NE-1/NE-1.8/NE-1.8.4/delivery-datalink-rf-settings.md\n', '  source: evidence/NE/NE-1/NE-1.8/NE-1.8.4/delivery-missing.md\n'),
     'a permitted radio not calibrated': ('    - component: Aircraft\n', '    - component: Airframe\n'),
     'a radio with no transmit power': ('      transmit_power: The manufacturer' + chr(39) + 's setting for KESTREL' + chr(39) + 's mission range, recorded from its settings document\n      set_by: The manufacturer, with Fleet Operations confirming it at each terminal' + chr(39) + 's acceptance\n',
                                        '      set_by: The manufacturer, with Fleet Operations confirming it at each terminal' + chr(39) + 's acceptance\n'),

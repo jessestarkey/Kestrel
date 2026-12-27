@@ -9,7 +9,7 @@
 # IRP's Section 5 action table, the identity baseline's groups, and runbooks.yaml.
 #
 # NOTIONAL: KESTREL is fictional. The Azure CLI commands and the Defender for Cloud REST
-# operation are documented by Microsoft (see evidence/RS-1.1.2/README.md). Their behavior
+# operation are documented by Microsoft (see evidence/RS/RS-1/RS-1.1/RS-1.1.2/README.md). Their behavior
 # in KESTREL's Azure Government tenant is confirmed on the live system.
 
 binding:

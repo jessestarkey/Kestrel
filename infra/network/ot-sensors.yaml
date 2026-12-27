@@ -62,7 +62,7 @@ decoders:
   scripted:
     - { application: kestrel-uas-command, reads: The datalink frame header, source: The datalink manufacturer's frame format }
     - { application: kestrel-uas-telemetry, reads: The datalink frame header, and the aircraft status frame's tail number and software version in its cleartext preamble, source: The datalink manufacturer's frame format }
-    - { application: kestrel-launch-control, reads: The header, version, and opcode of every command, and the status reply's controller model, source: evidence/NE-2.11.2/delivery-command-icd.md }
+    - { application: kestrel-launch-control, reads: The header, version, and opcode of every command, and the status reply's controller model, source: evidence/NE/NE-2/NE-2.11/NE-2.11.2/delivery-command-icd.md }
 
 # DI-1.2.2. What the sensors fingerprint for each device class in the OT device register,
 # and where each attribute comes from: passive, read from the traffic, or record, taken

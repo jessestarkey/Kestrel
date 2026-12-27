@@ -45,7 +45,7 @@ CASES = {
     'a DC3 deadline that is not 72 hours': ('reg', '    deadline_hours: 72\n', '    deadline_hours: 96\n'),
     'a performer that tells KESTREL late': ('reg', '    kestrel_told_hours: 1\n', '    kestrel_told_hours: 24\n'),
     'a vendor clause the library lacks': ('reg', 'KC-11 or KC-12', 'KC-11 or KC-19'),
-    'a missing delivery record': ('reg', '    delivery: evidence/RS-1.6.2/delivery-partner-nations.md\n  - obligation: DoD component', '    delivery: evidence/RS-1.6.2/delivery-partners.md\n  - obligation: DoD component'),
+    'a missing delivery record': ('reg', '    delivery: evidence/RS/RS-1/RS-1.6/RS-1.6.2/delivery-partner-nations.md\n  - obligation: DoD component', '    delivery: evidence/RS/RS-1/RS-1.6/RS-1.6.2/delivery-partners.md\n  - obligation: DoD component'),
     'no disclosure rules for a vendor': ('reg', '  - audience: A vendor\n', '  - audience: A supplier\n'),
     'a different spokesperson': ('reg', 'spokesperson: program manager\n', 'spokesperson: chief engineer\n'),
     'coordination that never verifies the fix': ('reg', 'Exploited-Vulnerability Closure Verification', 'the vendor'),

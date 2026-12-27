@@ -152,7 +152,7 @@ function render() {
   $('#crumb').textContent = `${c.asset} / ${c.stigId}`;
   $('#view').innerHTML = `
     <h1>${esc(c.asset)}</h1>
-    <p class="sub">${esc(c.stig)}, ${esc(c.release.replace('Release: ', 'release ').replace(' Benchmark Date: ', ', benchmark date '))}. Exported from STIG Manager as a DISA checklist and filed with <a href="${REPO}evidence/${esc(c.activity)}/README.md">${esc(c.activity)}'s evidence</a>. Select a rule to see the finding and the check.</p>
+    <p class="sub">${esc(c.stig)}, ${esc(c.release.replace('Release: ', 'release ').replace(' Benchmark Date: ', ', benchmark date '))}. Exported from STIG Manager as a DISA checklist and filed with <a href="${REPO}${esc(c.record)}">${esc(c.activity)}'s evidence</a>. Select a rule to see the finding and the check.</p>
     <div class="grid">
       <div class="card"><h2>${Math.round(100 * reviewed / total)}% reviewed, ${reviewed} of ${total} rules</h2>
         <div class="bar-chart" role="img" aria-label="${ORDER.map(s => `${counts[s]} ${STATUS[s].toLowerCase()}`).join(', ')}">

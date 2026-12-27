@@ -11,7 +11,7 @@
 # signature are invented.
 
 # The tier above KESTREL's policy. Its delivery record is
-# evidence/GV-1.1.1/delivery-enterprise-policy.md.
+# evidence/GV/GV-1/GV-1.1/GV-1.1.1/delivery-enterprise-policy.md.
 parent:
   name: The parent organization's enterprise cybersecurity policy, notional
   received: 2028-05-12
@@ -295,7 +295,7 @@ documents:
     locations: all
     populations: all
   # The logging procedures are the CMP's Section 15, Audit and Accountability Procedures,
-  # which the board approved in CCB-2027-068 (evidence/DE-2.1.6/README.md).
+  # which the board approved in CCB-2027-068 (evidence/DE/DE-2/DE-2.1/DE-2.1.6/README.md).
   logging:
     title: Audit and Accountability Procedures, CMP Section 15
     tier: procedure

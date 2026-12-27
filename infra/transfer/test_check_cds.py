@@ -16,7 +16,7 @@ CASES = {
     'an agreement the register does not list': ('cds', 'agreement: KESTREL-ISA-2027-02\n', 'agreement: KESTREL-ISA-2099-09\n', 'not in the interconnection register'),
     'a flow the agreement does not cover': ('cds', 'flows: [F12, F13]\n', 'flows: [F12, F13, F14]\n', 'the agreement covers flows'),
     'no Baseline List entry': ('cds', '  baseline_list: Listed, as the provider', '  baseline_list: ""\n  was: Listed, as the provider', 'names no baseline_list'),
-    'a confirmation with no delivery record': ('cds', 'record: evidence/NE-2.10.6/delivery-reassessment.md', 'record: evidence/NE-2.10.6/delivery-missing.md', 'does not exist'),
+    'a confirmation with no delivery record': ('cds', 'record: evidence/NE/NE-2/NE-2.10/NE-2.10.6/delivery-reassessment.md', 'record: evidence/NE/NE-2/NE-2.10/NE-2.10.6/delivery-missing.md', 'does not exist'),
     'a requester who approves': ('cds', '      approver: Program Office (PMO ISSE)\n', '      approver: ML Team\n', 'must not be a requester role'),
     'baselines going up before Certification to Field': ('cds', "      prerequisite: The baseline's Certification to Field approval, cited by its record\n", "      prerequisite: The requester's own review\n", 'needs Certification to Field'),
     'self-approval allowed': ('cds', '  self_approval: false\n', '  self_approval: true\n', 'approve their own'),

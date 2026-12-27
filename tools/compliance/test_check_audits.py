@@ -47,8 +47,8 @@ def step(r, n):
 
 CASES = {
     'a delivery whose digest changed': lambda r: by_id(r['deliveries'], 'ASR-2030-01-REPORT')['files'][0].update(sha256='0' * 64),
-    'a delivery file not on file': lambda r: by_id(r['deliveries'], 'IA-CHARTER-1.0')['files'][0].update(path='evidence/CO-3.1.1/missing.md'),
-    'a cited path answered by no response': lambda r: by_id(r['cited_paths'], 'evidence/RK-1.8.2/2030-02.md', 'path').update(response='NONE'),
+    'a delivery file not on file': lambda r: by_id(r['deliveries'], 'IA-CHARTER-1.0')['files'][0].update(path='evidence/CO/CO-3/CO-3.1/CO-3.1.1/missing.md'),
+    'a cited path answered by no response': lambda r: by_id(r['cited_paths'], 'evidence/RK/RK-1/RK-1.8/RK-1.8.2/2030-02.md', 'path').update(response='NONE'),
     'an annual review finding with no disposition': lambda r: asr(r).update(findings=[f for f in asr(r)['findings'] if f['id'] != 'ASR-2030-01-F15']),
     'a disposition for a finding the report does not hold': lambda r: asr(r)['findings'].append({'id': 'ASR-2030-01-F99', 'route': 'new', 'poam': ['POAM-2030-026']}),
     "a new item whose source does not name the finding": lambda r: asr_finding(r, 'ASR-2030-01-F02').update(poam=['POAM-2030-027']),
@@ -62,7 +62,7 @@ CASES = {
     'an approval by someone the scope does not name': lambda r: step(r, 2).update(by='Owen Pritchard'),
     'rules of engagement the pentest register does not record': lambda r: step(r, 3).update(given='2030-03-26'),
     'an annual review response sent after its due date': lambda r: asr(r)['response'].update(due='2030-05-30'),
-    'an annual review response with no record on file': lambda r: asr(r)['response'].update(record='evidence/CO-2.3.3/missing.md'),
+    'an annual review response with no record on file': lambda r: asr(r)['response'].update(record='evidence/CO/CO-2/CO-2.3/CO-2.3.3/missing.md'),
     'a charter that reports inside the program': lambda r: r['internal_audit']['charter'].update(outside_program=False),
     'a charter review date not the charter\'s': lambda r: r['internal_audit']['charter'].update(next_review='2032-02-12'),
     'a registered document no engagement audits': lambda r: r['internal_audit']['coverage'].pop('rob'),

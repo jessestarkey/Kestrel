@@ -67,7 +67,7 @@ def body(text):
 def records(since=None, root=ROOT):
     """Evidence records dated after since, each with its text and candidate controls."""
     cl, out = claims(), []
-    for path in sorted(glob.glob(os.path.join(root, 'evidence', '*', 'README.md'))):
+    for path in sorted(glob.glob(os.path.join(root, 'evidence', '*', '*', '*', '*', 'README.md'))):
         text = open(path, encoding='utf-8').read()
         date = re.match(r'(\d{4}-\d{2}-\d{2})', field(text, 'As of'))
         if since and date and date.group(1) <= since:
@@ -75,7 +75,7 @@ def records(since=None, root=ROOT):
         act = os.path.basename(os.path.dirname(path))
         outcome = '.'.join(act.split('.')[:2])
         cands = sorted(cl.get(outcome, set()))
-        rid = f'evidence/{act}/README.md'
+        rid = os.path.relpath(path, root).replace(os.sep, '/')
         out.append({'id': rid, 'candidates': cands,
                     'text': f"Candidate controls: {', '.join(cands) or 'none, since the outcome claims no control'}\n{body(text)}"})
     return out

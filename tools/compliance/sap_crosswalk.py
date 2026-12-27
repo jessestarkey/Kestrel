@@ -11,7 +11,7 @@ Reads:
   - tools/compliance/assessments.yaml: the calendar tier that assesses each control
 
 Writes:
-  - evidence/RK-1.5.3/sap-2029-01-r1-crosswalk.md
+  - evidence/RK/RK-1/RK-1.5/RK-1.5.3/sap-2029-01-r1-crosswalk.md
 
 Run from the repository root: python tools/compliance/sap_crosswalk.py [--check]
 With --check, it fails when the written file differs from what the sources give.
@@ -27,8 +27,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'sctm'))
 from dispositions import INHERITED, MET_UNCLAIMED, HELD_BY, PROVIDERS  # noqa: E402
 
-OUT = os.path.join(ROOT, 'evidence', 'RK-1.5.3', 'sap-2029-01-r1-crosswalk.md')
-PLAN = os.path.join(ROOT, 'evidence', 'RK-1.5.3', 'delivery-sap-2029-01-r1.md')
+OUT = os.path.join(ROOT, 'evidence', 'RK', 'RK-1', 'RK-1.5', 'RK-1.5.3', 'sap-2029-01-r1-crosswalk.md')
+PLAN = os.path.join(ROOT, 'evidence', 'RK', 'RK-1', 'RK-1.5', 'RK-1.5.3', 'delivery-sap-2029-01-r1.md')
 LOCAL = {'SR-11(3)', 'SA-9(5)'}
 NO_TEST = {'PL', 'PM'}
 
@@ -194,7 +194,7 @@ def main():
             sys.exit(1)
         current = open(OUT, encoding='utf-8', newline='').read().replace('\r\n', '\n') if os.path.exists(OUT) else ''
         if current != text:
-            print('FAIL: evidence/RK-1.5.3/sap-2029-01-r1-crosswalk.md is stale; run python tools/compliance/sap_crosswalk.py')
+            print('FAIL: evidence/RK/RK-1/RK-1.5/RK-1.5.3/sap-2029-01-r1-crosswalk.md is stale; run python tools/compliance/sap_crosswalk.py')
             sys.exit(1)
         print('OK: the SAP-2029-01-R1 crosswalk matches the recorded scope')
         return

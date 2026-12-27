@@ -20,7 +20,7 @@ CASES = {
     'a layout with no code column': ('      code: [46, 50]\n      result: [50, 51]\n', '      result: [46, 51]\n'),
     'a code outside the schema': ("      '0300': configuration-change\n", "      '0300': reboot\n"),
     'a legacy system shown connected': ('  payload-workstation:\n    connected: false\n', '  payload-workstation:\n    connected: true\n'),
-    'a format source that is not filed': ('source: evidence/DE-2.8.3/delivery-legacy-log-format.md', 'source: evidence/DE-2.8.3/delivery-format.md'),
+    'a format source that is not filed': ('source: evidence/DE/DE-2/DE-2.8/DE-2.8.3/delivery-legacy-log-format.md', 'source: evidence/DE/DE-2/DE-2.8/DE-2.8.3/delivery-format.md'),
     'an intermediary on no conduit': ('copies the workstation\'s closed log file over conduit C4 each hour', 'copies the workstation\'s closed log file each hour'),
 }
 

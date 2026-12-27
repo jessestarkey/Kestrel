@@ -60,15 +60,15 @@ review:
   reviews:
     - date: 2029-03-23
       by: Owen Pritchard, Platform Team lead, with Priya Raman, ISSO
-      record: evidence/AI-3.4.1/2029-H1.md
+      record: evidence/AI/AI-3/AI-3.4/AI-3.4.1/2029-H1.md
       found: Every member of kestrel/ml-team held its role through the data scientist bundle or the ML Team's developer group, and the group settings read back as set, so no role was removed
     - date: 2029-09-21
       by: Owen Pritchard, Platform Team lead, with Priya Raman, ISSO
-      record: evidence/AI-3.4.1/2029-H2.md
+      record: evidence/AI/AI-3/AI-3.4/AI-3.4.1/2029-H2.md
       found: Every member still held its role through one of the two bundles, and the group settings read back as set, so no role was removed
     - date: 2030-03-19
       by: Owen Pritchard, Platform Team lead, with Priya Raman, ISSO
-      record: evidence/AI-3.4.1/2030-H1.md
+      record: evidence/AI/AI-3/AI-3.4/AI-3.4.1/2030-H1.md
       found: One engineer who moved to the Data Team in February still held the developer group role, which was removed under KSD-6114, and every other member held its role through one of the two bundles
 
 # AI-3.4.2. The patterns the Splunk detections watch for on these repositories, each by

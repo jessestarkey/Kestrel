@@ -38,6 +38,8 @@ import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'evidence'))
+import paths as EP  # noqa: E402
 PATHS = re.compile(r'\b((?:evidence|tools|infra|docs|threat-models)/[\w./*-]*[\w*])')
 ROUTES = ('existing', 'reopened', 'new', 'contested', 'closed')
 
@@ -60,7 +62,8 @@ def digest(path):
 
 
 def on_file(path):
-    return bool(path) and os.path.exists(os.path.join(ROOT, path))
+    """Whether a path is on file, reading a delivery's pre-nesting evidence path in today's layout."""
+    return bool(path) and os.path.exists(os.path.join(ROOT, EP.current(path)))
 
 
 reg = yaml.safe_load(open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'audits.yaml'), encoding='utf-8'))

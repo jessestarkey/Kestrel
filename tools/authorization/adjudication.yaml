@@ -61,7 +61,7 @@ decisions:
     requested_end: 2030-06-30
     reason: The ATO submission planned for 2029-06-16 slipped, because the SCA has not delivered the SAR or the RAR
     determined: 2030-01-08
-    decision_record: evidence/GV-5.7.4/decision-iatt-2028-ext.md
+    decision_record: evidence/GV/GV-5/GV-5.7/GV-5.7.4/decision-iatt-2028-ext.md
     result: Granted with a shorter end date and new conditions
     ends: 2030-05-31
     terms: tools/authorization/iatt.yaml
@@ -83,14 +83,14 @@ decisions:
     submitted: 2030-04-15
     submission: PKG-2030-01
     decided: 2030-05-31
-    decision_record: evidence/GV-5.7.2/decision-ato-pkg-2030-01.md
+    decision_record: evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-pkg-2030-01.md
     result: Deferred. No ATO is granted on PKG-2030-01 as submitted
-    completeness: { due: 2030-04-22, answered: 2030-05-06, complete: false, record: evidence/GV-5.7.4/decision-iatt-2028-ext2.md }
+    completeness: { due: 2030-04-22, answered: 2030-05-06, complete: false, record: evidence/GV/GV-5/GV-5.7/GV-5.7.4/decision-iatt-2028-ext2.md }
     addendum_due: 2030-07-31
     # The ISSM sent the addendum on 2030-07-31 through eMASS, with item 2 owed by the SCA.
     # The completeness answer falls within five working days of it, and the AO decides by
     # 2030-08-30 on a complete addendum. Each is recorded on the day it arrives.
-    addendum_sent: { date: 2030-07-31, record: evidence/GV-5.7.3/c11-package-addendum.md }
+    addendum_sent: { date: 2030-07-31, record: evidence/GV/GV-5/GV-5.7/GV-5.7.3/c11-package-addendum.md }
     expected: 2030-08-30
     # The AO decided on 2030-08-30, its expected date, as ATO-2030 below. This entry stays
     # as the record of the deferral on the package as submitted.
@@ -112,9 +112,9 @@ decisions:
     requested_by: Marcus Oyelaran, ISSM
     requested_end: 2030-08-31
     reason: The penetration test that R-1 of RAR-2029-01 makes a condition of any ATO cannot report before 2030-05-29, so the AO cannot decide by 2030-05-31
-    request_record: evidence/GV-5.7.4/request-iatt-2028-ext2.md
+    request_record: evidence/GV/GV-5/GV-5.7/GV-5.7.4/request-iatt-2028-ext2.md
     determined: 2030-05-06
-    decision_record: evidence/GV-5.7.4/decision-iatt-2028-ext2.md
+    decision_record: evidence/GV/GV-5/GV-5.7/GV-5.7.4/decision-iatt-2028-ext2.md
     result: Granted to the requested end date, with amended and new conditions
     ends: 2030-08-31
     terms: tools/authorization/iatt.yaml
@@ -133,10 +133,10 @@ decisions:
     status: determined
     submitted: 2030-04-15
     submission: PKG-2030-01
-    addendum_sent: { date: 2030-07-31, record: evidence/GV-5.7.3/c11-package-addendum.md }
-    completeness: { due: 2030-08-07, answered: 2030-08-30, complete: "Complete with exceptions", record: evidence/GV-5.7.2/decision-ato-2030.md }
+    addendum_sent: { date: 2030-07-31, record: evidence/GV/GV-5/GV-5.7/GV-5.7.3/c11-package-addendum.md }
+    completeness: { due: 2030-08-07, answered: 2030-08-30, complete: "Complete with exceptions", record: evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-2030.md }
     determined: 2030-08-30
-    decision_record: evidence/GV-5.7.2/decision-ato-2030.md
+    decision_record: evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-2030.md
     result: Authorized with conditions, ending 2031-08-31
     duration: One year, from 2030-08-30
     ends: 2031-08-31

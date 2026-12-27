@@ -134,7 +134,7 @@ Each point where KESTREL collects personal information gives notice there. Where
 
 ## Approval
 
-**Approved By:** The DoD component privacy office reviewed and signed DD Form 2930 for version 1.0, as recorded in the [delivery record](https://github.com/jessestarkey/Kestrel/blob/main/evidence/CO-4.2.1/delivery-component-privacy-office.md) (Notional). The program manager signed as the official accountable for KESTREL's privacy risk.
+**Approved By:** The DoD component privacy office reviewed and signed DD Form 2930 for version 1.0, as recorded in the [delivery record](https://github.com/jessestarkey/Kestrel/blob/main/evidence/CO/CO-4/CO-4.2/CO-4.2.1/delivery-component-privacy-office.md) (Notional). The program manager signed as the official accountable for KESTREL's privacy risk.
 
 **Approval Date:** 2028-06-12.
 

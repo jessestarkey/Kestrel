@@ -44,7 +44,7 @@ CASES = {
     'a penetration test control read Implemented before any test reported': status('CA-8', 'Implemented'),
     'a control read Implemented on a periodic activity that never ran a cycle': status('PM-11', 'Implemented'),
     'an Implemented row that links no evidence': PAGE.replace(row(IMPL), re.sub(r' Evidence: \[.*?\.( \||$)', r'\1', row(IMPL))),
-    'an Implemented row that links a missing record': PAGE.replace(row(IMPL), re.sub(r'/evidence/([A-Z]{2}-[\d.]+)/README', r'/evidence/\1.9/README', row(IMPL), count=1)),
+    'an Implemented row that links a missing record': PAGE.replace(row(IMPL), re.sub(r'/([A-Z]{2}-\d+\.\d+\.\d+)/README', r'/\1.9/README', row(IMPL), count=1)),
     'a held control that does not name its owner': PAGE.replace(row('AC-18(1)'), row('AC-18(1)').replace('(`NE-2.8`) as the outcome that holds it', '(NE-2.8)')),
     'an Implemented row written in future tense': PAGE.replace(row(IMPL), row(IMPL).replace(' | Implemented | ', ' | Implemented | KESTREL will do this. ', 1)),
     'a gap register that drops a named owner': PAGE.replace('| SA-5 | AI-5.8, AI-6.2 (Partial) | DI-6.1 |', '| SA-5 | AI-5.8, AI-6.2 (Partial) | None |'),
@@ -73,7 +73,7 @@ try:
     if DET:
         # A determination whose delivery is not filed.
         dets = copy.deepcopy(DETS)
-        dets['determinations'][0]['record'] = 'evidence/CO-2.3.2/delivery-never-filed.md'
+        dets['determinations'][0]['record'] = 'evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-never-filed.md'
         dpath = os.path.join(tmp, 'determinations.yaml')
         with open(dpath, 'w', encoding='utf-8') as f:
             yaml.safe_dump(dets, f, sort_keys=False)

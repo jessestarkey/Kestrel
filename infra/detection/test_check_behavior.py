@@ -12,9 +12,9 @@ with open(os.path.join(HERE, 'behavior.yaml'), encoding='utf-8', newline='') as 
     TEXT = f.read().replace('\r\n', '\n')
 
 CASES = {
-    'an approval without program counsel': ('    - { party: program counsel, record: evidence/DE-1.6.1/delivery-pso-monitoring-scope.md }\n', ''),
-    'an approval whose record is missing': ('    - { party: the privacy officer, record: evidence/DE-1.6.1/delivery-pso-monitoring-scope.md }\n',
-                                            '    - { party: the privacy officer, record: evidence/DE-1.6.1/delivery-privacy.md }\n'),
+    'an approval without program counsel': ('    - { party: program counsel, record: evidence/DE/DE-1/DE-1.6/DE-1.6.1/delivery-pso-monitoring-scope.md }\n', ''),
+    'an approval whose record is missing': ('    - { party: the privacy officer, record: evidence/DE/DE-1/DE-1.6/DE-1.6.1/delivery-pso-monitoring-scope.md }\n',
+                                            '    - { party: the privacy officer, record: evidence/DE/DE-1/DE-1.6/DE-1.6.1/delivery-privacy.md }\n'),
     'profiling before approval': ('  profiling: approved\n', '  profiling: requested\n'),
     'a person category the directory never writes': ('categories: [person, tier0, tier1]', 'categories: [person, tier0, tier1, partner]'),
     'a category left out with no watcher': ('  left_out: { categories: [break_glass], watched_by: Emergency Access }\n', '  left_out: { categories: [break_glass] }\n'),

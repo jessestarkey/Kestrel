@@ -42,7 +42,7 @@ SAMPLE = {
     'applied': [{'row': 2, 'applies_to': 'Detections', 'technique': 'removal-masking'},
                 {'row': 2, 'applies_to': 'Detection coordinates', 'technique': 'generalization'}],
     'basis': 'Person detections are removed and positions generalized, so no record describes a person',
-    'reid_test': 'evidence/DA-1.7.2/REL-2029-001.md', 'provenance': 'verified',
+    'reid_test': 'evidence/DA/DA-1/DA-1.7/DA-1.7.2/REL-2029-001.md', 'provenance': 'verified',
     'approvals': [{'role': 'Privacy officer', 'by': 'Mei Hartigan', 'date': '2029-03-01'},
                   {'role': 'Foreign disclosure officer', 'by': 'Victor Alvarado', 'date': '2029-03-02'}],
     'released': '2029-03-03',
@@ -51,7 +51,7 @@ GATE_CASES = {
     'a row that is never released': lambda m: m.update(rows=[2, 13]),
     'a technique left out': lambda m: m['applied'].pop(1),
     'no basis for disclosure': lambda m: m.pop('basis'),
-    'no re-identification test': lambda m: m.update(reid_test='evidence/DA-1.7.2/missing.md'),
+    'no re-identification test': lambda m: m.update(reid_test='evidence/DA/DA-1/DA-1.7/DA-1.7.2/missing.md'),
     'unverified provenance': lambda m: m.update(provenance='unverified'),
     'no foreign disclosure approval': lambda m: m['approvals'].pop(1),
     'an approval after release': lambda m: m['approvals'][0].update(date='2029-03-04'),
@@ -59,8 +59,8 @@ GATE_CASES = {
 
 tmp = tempfile.mkdtemp()
 try:
-    os.makedirs(os.path.join(tmp, 'evidence', 'DA-1.7.2'))
-    open(os.path.join(tmp, 'evidence', 'DA-1.7.2', 'REL-2029-001.md'), 'w').write('# Sample test\n')
+    os.makedirs(os.path.join(tmp, 'evidence', 'DA', 'DA-1', 'DA-1.7', 'DA-1.7.2'))
+    open(os.path.join(tmp, 'evidence', 'DA', 'DA-1', 'DA-1.7', 'DA-1.7.2', 'REL-2029-001.md'), 'w').write('# Sample test\n')
     failed = []
     if release.check(REL, LABELS, CATS):
         sys.exit('The committed tiers failed the check')

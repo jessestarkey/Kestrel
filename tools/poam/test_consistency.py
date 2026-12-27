@@ -29,7 +29,7 @@ done = [i['id'] for i in items if i['status'] == 'Completed']
 recs = C.records()
 expect('every open item is read as an open item', {r['id'][5:] for r in recs if r.get('open_item')} == set(opened))
 expect('no record is sent twice', len({r['id'] for r in recs}) == len(recs))
-expect('the last monthly review is read', any(r['id'].startswith('evidence/RK-1.8.2/') for r in recs) or not opened)
+expect('the last monthly review is read', any(r['id'].startswith('evidence/RK/RK-1/RK-1.8/RK-1.8.2/') for r in recs) or not opened)
 test = C.extra(recs)
 if opened:
     expect('a flag on an open item passes the task test', test({'subject': opened[0]}) is None)

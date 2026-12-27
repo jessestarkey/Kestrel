@@ -3,7 +3,7 @@
 #
 # This file stands in for the package checklist the ISSM keeps in eMASS. It has three parts:
 #   requirements  What the government AO requires in the package, as the AO's staff stated
-#                 it (evidence/GV-5.7.1/delivery-ao-package-requirements.md). Notional.
+#                 it (evidence/GV/GV-5/GV-5.7/GV-5.7.1/delivery-ao-package-requirements.md). Notional.
 #   submission    The path, the planned submission date, and the decision date it serves.
 #   artifacts     Each artifact the package holds, the requirements it answers, where it
 #                 comes from, and when it must be ready. Authorization Package Compilation
@@ -22,7 +22,7 @@
 #
 # NOTIONAL: KESTREL is fictional. The AO's requirements and the dates are invented.
 requirements:
-  received: evidence/GV-5.7.1/delivery-ao-package-requirements.md
+  received: evidence/GV/GV-5/GV-5.7/GV-5.7.1/delivery-ao-package-requirements.md
   lead_days: 14     # the package reaches the AO at least this many days before the decision
   items:
     - id: R1
@@ -54,7 +54,7 @@ requirements:
     - id: R14
       text: No artifact in the package has been superseded since it was packaged
     # Added by the AO's decision on IATT-2028-EXT, under What the ATO Package Must Hold,
-    # items 1, 2, and 9 (evidence/GV-5.7.4/decision-iatt-2028-ext.md). Its other items
+    # items 1, 2, and 9 (evidence/GV/GV-5/GV-5.7/GV-5.7.4/decision-iatt-2028-ext.md). Its other items
     # restate R3 to R14.
     - id: R15
       text: The SAR carries the condition 2 confirmations, and the package carries the SCA's condition 3 determinations
@@ -71,7 +71,7 @@ submission:
   status: submitted    # planned, packaged, or submitted
   submitted: 2030-04-15
   id: PKG-2030-01
-  manifest: evidence/GV-5.8.3/pkg-2030-01.yaml
+  manifest: evidence/GV/GV-5/GV-5.8/GV-5.8.3/pkg-2030-01.yaml
   # GV-5.8.4. What the package could not carry on the submission date. The attestation
   # names each one with the date it will be produced.
   known_gaps:
@@ -132,47 +132,47 @@ artifacts:
   - id: sar
     name: Security Assessment Report, with the SCA's AI testing results and the program's response
     answers: [R1, R3]
-    source: [evidence/RK-1.6.1/delivery-sar.md, evidence/RK-1.6.1/delivery-sar.yaml, evidence/RK-1.6.1/delivery-ai-testing-results.md,
-             evidence/RK-1.6.1/delivery-ai-testing-results.yaml, evidence/RK-1.6.2/response-sar-2029-01.md]
+    source: [evidence/RK/RK-1/RK-1.6/RK-1.6.1/delivery-sar.md, evidence/RK/RK-1/RK-1.6/RK-1.6.1/delivery-sar.yaml, evidence/RK/RK-1/RK-1.6/RK-1.6.1/delivery-ai-testing-results.md,
+             evidence/RK/RK-1/RK-1.6/RK-1.6.1/delivery-ai-testing-results.yaml, evidence/RK/RK-1/RK-1.6/RK-1.6.2/response-sar-2029-01.md]
     produced_by: RK-1.6
     ready_by: 2029-05-31
     packaged:
       date: 2030-04-10
       digests:
-        evidence/RK-1.6.1/delivery-sar.md: 5315fd1d69297a3ad6b5df85b922b8b3d741758b2c6bcaf8d854e01a7381eb62
-        evidence/RK-1.6.1/delivery-sar.yaml: 3d6d3c68bf79757efccb1368a838a65e482e8299d45ed02696d7d34187a76c61
-        evidence/RK-1.6.1/delivery-ai-testing-results.md: 5732015a88dc2fe62eedfeed7877ea2f31a4f71b6360edd5d201883aab6f1ccc
-        evidence/RK-1.6.1/delivery-ai-testing-results.yaml: e7a8b0a68960ba8b4b42b99814f37dbdf15e68bc2c2020ddfd4b123cdb130da9
-        evidence/RK-1.6.2/response-sar-2029-01.md: b6997765c73738cb86853d597dd8b155e264135b6800a0c2125c16b976018297
+        evidence/RK/RK-1/RK-1.6/RK-1.6.1/delivery-sar.md: 5315fd1d69297a3ad6b5df85b922b8b3d741758b2c6bcaf8d854e01a7381eb62
+        evidence/RK/RK-1/RK-1.6/RK-1.6.1/delivery-sar.yaml: 3d6d3c68bf79757efccb1368a838a65e482e8299d45ed02696d7d34187a76c61
+        evidence/RK/RK-1/RK-1.6/RK-1.6.1/delivery-ai-testing-results.md: 5732015a88dc2fe62eedfeed7877ea2f31a4f71b6360edd5d201883aab6f1ccc
+        evidence/RK/RK-1/RK-1.6/RK-1.6.1/delivery-ai-testing-results.yaml: e7a8b0a68960ba8b4b42b99814f37dbdf15e68bc2c2020ddfd4b123cdb130da9
+        evidence/RK/RK-1/RK-1.6/RK-1.6.2/response-sar-2029-01.md: b6997765c73738cb86853d597dd8b155e264135b6800a0c2125c16b976018297
   - id: conditions
     name: The SCA's condition 2 confirmations and condition 3 determinations, with the program's responses
     answers: [R1, R15]
-    source: [evidence/RK-1.5.3/delivery-condition-2-changed-controls.md, evidence/RK-1.5.3/delivery-condition-2-changed-controls.yaml,
-             evidence/RK-1.5.3/response-condition-2.md, evidence/CO-2.2.3/delivery-condition-3-quarterly-determinations.md,
-             evidence/CO-2.2.3/delivery-condition-3-quarterly-determinations.yaml, evidence/CO-2.2.3/response-condition-3.md]
+    source: [evidence/RK/RK-1/RK-1.5/RK-1.5.3/delivery-condition-2-changed-controls.md, evidence/RK/RK-1/RK-1.5/RK-1.5.3/delivery-condition-2-changed-controls.yaml,
+             evidence/RK/RK-1/RK-1.5/RK-1.5.3/response-condition-2.md, evidence/CO/CO-2/CO-2.2/CO-2.2.3/delivery-condition-3-quarterly-determinations.md,
+             evidence/CO/CO-2/CO-2.2/CO-2.2.3/delivery-condition-3-quarterly-determinations.yaml, evidence/CO/CO-2/CO-2.2/CO-2.2.3/response-condition-3.md]
     produced_by: RK-1.6
     ready_by: 2030-03-31
     packaged:
       date: 2030-04-10
       digests:
-        evidence/RK-1.5.3/delivery-condition-2-changed-controls.md: 745600f9783d2a3585cb6ea52b93d83d0120f6181be3ef41ba3b0235755685b5
-        evidence/RK-1.5.3/delivery-condition-2-changed-controls.yaml: 4b0aded5ec5b1a6830a186258a78258610c4e1125b35c909a921463babc55783
-        evidence/RK-1.5.3/response-condition-2.md: 998e86e35c0c1f4f00b80db62c89e0f118bd0e57921ac8fb87868ce28058bd51
-        evidence/CO-2.2.3/delivery-condition-3-quarterly-determinations.md: 6e220fa530106232e820c885144bc1f22d07f94dd410323558870414a971b2fa
-        evidence/CO-2.2.3/delivery-condition-3-quarterly-determinations.yaml: cee30c1940ae56b4f42274b9f4b1f24da238a4ecd8b9eca15535838a61d98ff0
-        evidence/CO-2.2.3/response-condition-3.md: e0eda00ec65df63c8a74aa48075c7b1a83f6c32236f93d165adb038df3739dfe
+        evidence/RK/RK-1/RK-1.5/RK-1.5.3/delivery-condition-2-changed-controls.md: 745600f9783d2a3585cb6ea52b93d83d0120f6181be3ef41ba3b0235755685b5
+        evidence/RK/RK-1/RK-1.5/RK-1.5.3/delivery-condition-2-changed-controls.yaml: 4b0aded5ec5b1a6830a186258a78258610c4e1125b35c909a921463babc55783
+        evidence/RK/RK-1/RK-1.5/RK-1.5.3/response-condition-2.md: 998e86e35c0c1f4f00b80db62c89e0f118bd0e57921ac8fb87868ce28058bd51
+        evidence/CO/CO-2/CO-2.2/CO-2.2.3/delivery-condition-3-quarterly-determinations.md: 6e220fa530106232e820c885144bc1f22d07f94dd410323558870414a971b2fa
+        evidence/CO/CO-2/CO-2.2/CO-2.2.3/delivery-condition-3-quarterly-determinations.yaml: cee30c1940ae56b4f42274b9f4b1f24da238a4ecd8b9eca15535838a61d98ff0
+        evidence/CO/CO-2/CO-2.2/CO-2.2.3/response-condition-3.md: e0eda00ec65df63c8a74aa48075c7b1a83f6c32236f93d165adb038df3739dfe
   - id: rar
     name: Risk Assessment Report, with the program's review response
     answers: [R1, R4]
-    source: [evidence/RK-1.7.1/delivery-rar.md, evidence/RK-1.7.1/delivery-rar.yaml, evidence/RK-1.7.2/response-rar-2029-01.md]
+    source: [evidence/RK/RK-1/RK-1.7/RK-1.7.1/delivery-rar.md, evidence/RK/RK-1/RK-1.7/RK-1.7.1/delivery-rar.yaml, evidence/RK/RK-1/RK-1.7/RK-1.7.2/response-rar-2029-01.md]
     produced_by: RK-1.7
     ready_by: 2029-06-09
     packaged:
       date: 2030-04-10
       digests:
-        evidence/RK-1.7.1/delivery-rar.md: 310a579a4a1e000f84ce72cb6d0110610b12c10512f3d87fe725831aac7964c8
-        evidence/RK-1.7.1/delivery-rar.yaml: 7952838827558af54ea97182a56ca143648522b54c27c80828afd9aeeab9fd8a
-        evidence/RK-1.7.2/response-rar-2029-01.md: e77f83bb2ede8bb92521c8dc3a5a8503a247fbfa142fec6eeb14d882b66547bc
+        evidence/RK/RK-1/RK-1.7/RK-1.7.1/delivery-rar.md: 310a579a4a1e000f84ce72cb6d0110610b12c10512f3d87fe725831aac7964c8
+        evidence/RK/RK-1/RK-1.7/RK-1.7.1/delivery-rar.yaml: 7952838827558af54ea97182a56ca143648522b54c27c80828afd9aeeab9fd8a
+        evidence/RK/RK-1/RK-1.7/RK-1.7.2/response-rar-2029-01.md: e77f83bb2ede8bb92521c8dc3a5a8503a247fbfa142fec6eeb14d882b66547bc
   - id: poam
     name: Plan of Action and Milestones
     answers: [R1, R5]
@@ -186,14 +186,14 @@ artifacts:
   - id: ccsd
     name: Categorization and Control Selection Document
     answers: [R1, R6]
-    source: [docs/02-ccsd.md, evidence/GV-5.8.1/ccsd-section-1-revision.md]
+    source: [docs/02-ccsd.md, evidence/GV/GV-5/GV-5.8/GV-5.8.1/ccsd-section-1-revision.md]
     produced_by: GV-5.4
     ready_by: 2029-06-15
     packaged:
       date: 2030-04-10
       digests:
         docs/02-ccsd.md: 65db74cc27a54bfaf385c8f7cda43aa665c40184e22f1cabcb3d7510c597bb2f
-        evidence/GV-5.8.1/ccsd-section-1-revision.md: 2a380eddf0b8524c297bd0c7817dd15906e1e7b1a0edee76723b1eab4a3f4668
+        evidence/GV/GV-5/GV-5.8/GV-5.8.1/ccsd-section-1-revision.md: 2a380eddf0b8524c297bd0c7817dd15906e1e7b1a0edee76723b1eab4a3f4668
   - id: sadd
     name: Security Architecture and Design Document
     answers: [R1]
@@ -288,20 +288,20 @@ artifacts:
   - id: attestation
     name: Package Accuracy Attestation
     answers: [R1, R12, R14]
-    source: [evidence/GV-5.8.4/attestation.md]
+    source: [evidence/GV/GV-5/GV-5.8/GV-5.8.4/attestation.md]
     produced_by: GV-5.8
     ready_by: 2029-06-15
     packaged:
       date: 2030-04-14
       digests:
-        evidence/GV-5.8.4/attestation.md: 65a6f26fc22845ae0a9362bcc6c8eceac03ce52df52e1988f7f981122ff81898
+        evidence/GV/GV-5/GV-5.8/GV-5.8.4/attestation.md: 65a6f26fc22845ae0a9362bcc6c8eceac03ce52df52e1988f7f981122ff81898
   - id: model-annex
     name: Model evidence annex
     answers: [R1, R13]
-    source: [evidence/GV-5.8.5/model-annex.md]
+    source: [evidence/GV/GV-5/GV-5.8/GV-5.8.5/model-annex.md]
     produced_by: AI-6.1
     ready_by: 2029-06-15
     packaged:
       date: 2030-04-10
       digests:
-        evidence/GV-5.8.5/model-annex.md: a4f06b5229908146cdc080170dea1fc5def6ea48f2c245f875e7d15dc4560a88
+        evidence/GV/GV-5/GV-5.8/GV-5.8.5/model-annex.md: a4f06b5229908146cdc080170dea1fc5def6ea48f2c245f875e7d15dc4560a88

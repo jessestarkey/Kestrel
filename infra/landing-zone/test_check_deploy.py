@@ -23,7 +23,7 @@ CASES = {
     'an apply with no protected environment': ('tpl', '  environment:\n    name: landing-zone/$ROOT\n', ''),
     'an apply that skips the reviewed plan': ('tpl', 'apply -input=false plan.tfplan', 'apply -input=false -auto-approve'),
     'a Tier 0 state account with no copy in Arizona': ('reg', '  tier0: { from: stkestreltier0state, ', '  tier0: { from: none, '),
-    'a state copy with no record filed': ('reg', '  record: evidence/RC-2.3.2/state-copy-and-arizona-rebuild-2030-07.md\n', '  record: evidence/RC-2.3.2/missing.md\n'),
+    'a state copy with no record filed': ('reg', '  record: evidence/RC/RC-2/RC-2.3/RC-2.3.2/state-copy-and-arizona-rebuild-2030-07.md\n', '  record: evidence/RC/RC-2/RC-2.3/RC-2.3.2/missing.md\n'),
 }
 
 failed = []

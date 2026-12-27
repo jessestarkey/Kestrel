@@ -99,7 +99,7 @@ federation:
       # on 2030-03-04, compared its fingerprint with the one the designated official sent, and
       # filed it here. The trust is still staged, so no Graph update was needed (Notional).
       signing_certificate: { sha256: NOTIONAL-PNB-SIGNING-2031, expires: 2031-04-30 }
-      source: evidence/ID-1.2.3/delivery-partner-b-metadata.md
+      source: evidence/ID/ID-1/ID-1.2/ID-1.2.3/delivery-partner-b-metadata.md
       status: staged
 
 # External people. Each is sponsored, bound to one certificate, limited to its

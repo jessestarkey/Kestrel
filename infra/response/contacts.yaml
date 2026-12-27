@@ -77,7 +77,7 @@ review:
 
 # Each review held. The first is due within one interval of the contacts being set.
 reviews:
-  # RS-1.4.2, the 2029-Q1 review (evidence/RS-1.4.2/2029-Q1.md). Each provider portal
+  # RS-1.4.2, the 2029-Q1 review (evidence/RS/RS-1/RS-1.4/RS-1.4.2/2029-Q1.md). Each provider portal
   # showed its listed contacts, and a person answered every test message.
   - date: 2029-03-24
     by: Marcus Oyelaran
@@ -96,7 +96,7 @@ reviews:
         kestrel-security-team@kestrel.mil: Priya Raman, 2029-03-24
       cssp-contact:
         kestrel-security-team@kestrel.mil: Priya Raman, 2029-03-24
-  # RS-1.4.2, the 2029-Q2 review (evidence/RS-1.4.2/2029-Q2.md).
+  # RS-1.4.2, the 2029-Q2 review (evidence/RS/RS-1/RS-1.4/RS-1.4.2/2029-Q2.md).
   - date: 2029-06-15
     by: Marcus Oyelaran
     answered:
@@ -114,7 +114,7 @@ reviews:
         kestrel-security-team@kestrel.mil: Kendra Voss, 2029-06-15
       cssp-contact:
         kestrel-security-team@kestrel.mil: Kendra Voss, 2029-06-15
-  # RS-1.4.2, the 2029-Q3 review (evidence/RS-1.4.2/2029-Q3.md). The Splunk advisory
+  # RS-1.4.2, the 2029-Q3 review (evidence/RS/RS-1/RS-1.4/RS-1.4.2/2029-Q3.md). The Splunk advisory
   # portal had dropped the role address in a portal migration, and the ISSM restored it
   # the same day before the test message went out.
   - date: 2029-09-12
@@ -134,7 +134,7 @@ reviews:
         kestrel-security-team@kestrel.mil: Tomás Herrera, 2029-09-12
       cssp-contact:
         kestrel-security-team@kestrel.mil: Tomás Herrera, 2029-09-12
-  # RS-1.4.2, the 2029-Q4 review (evidence/RS-1.4.2/2029-Q4.md).
+  # RS-1.4.2, the 2029-Q4 review (evidence/RS/RS-1/RS-1.4/RS-1.4.2/2029-Q4.md).
   - date: 2029-12-10
     by: Marcus Oyelaran
     answered:
@@ -152,7 +152,7 @@ reviews:
         kestrel-security-team@kestrel.mil: Priya Raman, 2029-12-10
       cssp-contact:
         kestrel-security-team@kestrel.mil: Priya Raman, 2029-12-10
-  # RS-1.4.2, the 2030-Q1 review (evidence/RS-1.4.2/2030-Q1.md).
+  # RS-1.4.2, the 2030-Q1 review (evidence/RS/RS-1/RS-1.4/RS-1.4.2/2030-Q1.md).
   - date: 2030-03-10
     by: Marcus Oyelaran
     answered:
@@ -170,7 +170,7 @@ reviews:
         kestrel-security-team@kestrel.mil: Kendra Voss, 2030-03-10
       cssp-contact:
         kestrel-security-team@kestrel.mil: Kendra Voss, 2030-03-10
-  # RS-1.4.2, the 2030-Q2 review (evidence/RS-1.4.2/2030-Q2.md). The CSSP's watch officer
+  # RS-1.4.2, the 2030-Q2 review (evidence/RS/RS-1/RS-1.4/RS-1.4.2/2030-Q2.md). The CSSP's watch officer
   # also confirmed the contact Tern Point's testers call for PT-2030-01.
   - date: 2030-06-08
     by: Marcus Oyelaran

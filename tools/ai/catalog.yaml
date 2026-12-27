@@ -226,7 +226,7 @@ suspension:
     - date: 2028-09-10
       entry: onnxruntime
       grounds: a confirmed critical or high CVE
-      worksheet: evidence/AI-1.4.3/drill-onnxruntime.md
+      worksheet: evidence/AI/AI-1/AI-1.4/AI-1.4.3/drill-onnxruntime.md
       result: The worksheet named both detection models, the two use cases on them, and the enforcement step. No model version is in the registry yet, so no AI-BOM was searched
 
 # AI-1.4.4. A team asks for a new component through Jira Service Management. The ML Team

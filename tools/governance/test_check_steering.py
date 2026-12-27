@@ -39,7 +39,7 @@ def awaiting(s, iid):
     the awaiting state builds one from the demo clock first."""
     it = item(s, iid)
     it.pop('ao_answer', None)
-    it.update(due=d(-30), awaiting_ao={'sent': d(-20), 'asks': d(60), 'record': 'evidence/GV-1.4.3/2030-07.md',
+    it.update(due=d(-30), awaiting_ao={'sent': d(-20), 'asks': d(60), 'record': 'evidence/GV/GV-1/GV-1.4/GV-1.4.3/2030-07.md',
                                        'awaits': 'The AO\'s concurrence with a later date', 'answer_due': d(1)})
     return it
 
@@ -69,7 +69,7 @@ CASES = {
     'an item past due with no request to the AO': (lambda s: awaiting(s, 'GOV-2029-024').pop('awaiting_ao'), 'GOV-2029-024: open past its due date'),
     'an AO answer window that has passed': (lambda s: awaiting(s, 'GOV-2029-024')['awaiting_ao'].update(answer_due=d(-1)), 'so record it'),
     'a request sent after the clock': (lambda s: awaiting(s, 'GOV-2029-025')['awaiting_ao'].update(sent=d(2), answer_due=d(10)), 'the date sent, on or before the clock'),
-    'a request record not on file': (lambda s: awaiting(s, 'GOV-2029-025')['awaiting_ao'].update(record='evidence/GV-1.4.3/no-such-record.md'), 'which exists'),
+    'a request record not on file': (lambda s: awaiting(s, 'GOV-2029-025')['awaiting_ao'].update(record='evidence/GV/GV-1/GV-1.4/GV-1.4.3/no-such-record.md'), 'which exists'),
     'a request asking for no later date': (lambda s: awaiting(s, 'GOV-2029-026')['awaiting_ao'].update(asks=item(s, 'GOV-2029-026')['due']), 'after the due date'),
     'a closed item awaiting the AO': (lambda s: item(s, 'GOV-2028-005').update(awaiting_ao=dict(awaiting(s, 'GOV-2029-024')['awaiting_ao'])), 'only an open item awaits the AO'),
 }

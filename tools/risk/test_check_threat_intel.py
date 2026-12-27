@@ -53,7 +53,7 @@ CASES = {
     # RK-2.3.1, sharing participation.
     'a membership that is no source': ('threat-intel.yaml', '    - id: dc3-dibcs\n      program:', '    - id: dc3\n      program:'),
     'a membership on an agreement never executed': ('threat-intel.yaml', '      agreement: C31\n', '      agreement: C99\n'),
-    'a membership with no delivery on file': ('threat-intel.yaml', 'delivery: evidence/RK-2.3.1/delivery-cssp-contribution.md', 'delivery: evidence/RK-2.3.1/missing.md'),
+    'a membership with no delivery on file': ('threat-intel.yaml', 'delivery: evidence/RK/RK-2/RK-2.3/RK-2.3.1/delivery-cssp-contribution.md', 'delivery: evidence/RK/RK-2/RK-2.3/RK-2.3.1/missing.md'),
     'a second path for contributions': ('threat-intel.yaml', '      direction: [receive]\n      receives: Sanitized', '      direction: [receive, contribute]\n      receives: Sanitized'),
     'a release decided below the ISSM': ('threat-intel.yaml', '    determination_by: ISSM\n', '    determination_by: Security Team\n'),
     'a red marking allowed out': ('threat-intel.yaml', '      TLP:AMBER: marking-definition--f88d31f6-486f-44da-b317-01333bde0b82\n',

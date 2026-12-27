@@ -2,7 +2,7 @@
 # RS-1.7.4, under IRP Section 8.
 #
 # The terms come from the CSSP service agreement's KESTREL annex
-# (evidence/RS-1.7.1/delivery-cssp.md). check.py tests them against the IRP's division
+# (evidence/RS/RS-1/RS-1.7/RS-1.7.1/delivery-cssp.md). check.py tests them against the IRP's division
 # table, Splunk's feed to the CSSP, and the provider register, so the plan, the feed, and
 # the agreement cannot drift apart.
 #
@@ -16,11 +16,11 @@ agreement:
   # The ISSM reviews the annex with the CSSP each year and on any change to KESTREL's
   # boundary, reporting obligations, or telemetry. RS-1.7.1.
   review: annual
-  # The first yearly review was held with the CSSP on 2029-05-16 (evidence/RS-1.7.1/2029.md).
+  # The first yearly review was held with the CSSP on 2029-05-16 (evidence/RS/RS-1/RS-1.7/RS-1.7.1/2029.md).
   reviewed: 2029-05-16
   # The 2030 review: the ISSM read the annex against IRP Section 8 and this record on
   # 2030-05-12 and sent the CSSP the review packet. reviewed keeps the last joint date
-  # until the CSSP concurs (evidence/RS-1.7.1/2030.md).
+  # until the CSSP concurs (evidence/RS/RS-1/RS-1.7/RS-1.7.1/2030.md).
   review_2030: { kestrel_side: 2030-05-12, sent_to_cssp: 2030-05-12, cssp_concurrence: pending }
   owner: Security Team (ISSM)
 

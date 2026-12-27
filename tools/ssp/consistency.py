@@ -35,6 +35,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'ai'))
 import review_assist as RA  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'evidence'))
+import paths as EP  # noqa: E402
 
 TASK = 'ssp-consistency'
 REGISTER = os.path.join(HERE, 'consistency.yaml')
@@ -76,7 +78,7 @@ def sources(cap, root=ROOT):
         if s:
             out.append({'id': f'sip/{o}', 'text': f"Tools: {', '.join(s.get('tools') or [])}. Team: {s.get('team', 'the capability team')}. "
                                                     f"Tailoring: {s.get('tailoring', '')}"})
-        for ev in sorted(glob.glob(os.path.join(root, 'evidence', f'{o}.*', 'README.md'))):
+        for ev in sorted(glob.glob(EP.outcome_pattern(o, 'README.md', evidence=os.path.join(root, 'evidence')))):
             for line in open(ev, encoding='utf-8'):
                 if '| Real' in line:
                     files |= {f for f in LINK.findall(line) if not f.endswith('.md') and os.path.isfile(os.path.join(root, f))}

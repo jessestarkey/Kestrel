@@ -15,7 +15,7 @@
 #
 # NOTIONAL: KESTREL is fictional. Methods follow NIST SP 800-88 Rev. 2's clear, purge, and
 # destroy, with the PSO's direction for classified content recorded as a Notional delivery
-# under evidence/RS-3.5.3.
+# under evidence/RS/RS-3/RS-3.5/RS-3.5.3.
 
 owner: Security Team (ISSM)
 # The likeliest ways a spill arrives, and the class each lands in first.

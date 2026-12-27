@@ -37,7 +37,7 @@ state_copy:
   method: Object replication of every state container, with blob versioning and a locked one-year immutability policy at the destination
   copied: 2030-07-10
   shown: 2030-07-12
-  record: evidence/RC-2.3.2/state-copy-and-arizona-rebuild-2030-07.md
+  record: evidence/RC/RC-2/RC-2.3/RC-2.3.2/state-copy-and-arizona-rebuild-2030-07.md
 
 # The roles the runner may grant, and the only ones. The management root gives the runner
 # Role Based Access Control Administrator at the KESTREL management group with a condition

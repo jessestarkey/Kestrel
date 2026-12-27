@@ -9,7 +9,7 @@ month: 2030-07
 reviewed: 2030-07-30
 reviewed_by: Priya Raman, ISSO, for the Security Team
 assets_found: 8
-compared_with: [infra/network/dns.yaml public_zone, infra/network/ppsm.yaml, Jira Service Management Assets, infra/inventory/queries/unsanctioned-subscriptions.kql, evidence/AP-3.5.1/delivery-pt-2030-01-report.md]
+compared_with: [infra/network/dns.yaml public_zone, infra/network/ppsm.yaml, Jira Service Management Assets, infra/inventory/queries/unsanctioned-subscriptions.kql, evidence/AP/AP-3/AP-3.5/AP-3.5.1/delivery-pt-2030-01-report.md]
 differences:
   - finding: none
     ticket: none

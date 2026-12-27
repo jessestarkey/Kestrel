@@ -48,7 +48,7 @@ CASES = {
     # (9)
     'a curriculum the procedures do not name': ('    title: Service Desk Identity Verification', '    title: Help Desk Basics'),
     'a reminder window the procedures do not state': ('  remind_days_before: [30, 7]', '  remind_days_before: [45, 7]'),
-    'a missing delivery record': ('  delivery: evidence/GV-2.3.1/delivery-enterprise-email.md', '  delivery: evidence/GV-2.3.1/delivery-email.md'),
+    'a missing delivery record': ('  delivery: evidence/GV/GV-2/GV-2.3/GV-2.3.1/delivery-enterprise-email.md', '  delivery: evidence/GV/GV-2/GV-2.3/GV-2.3.1/delivery-email.md'),
 }
 
 failed = []

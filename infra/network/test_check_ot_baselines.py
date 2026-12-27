@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CHECK = os.path.join(HERE, 'check_ot_baselines.py')
 ORIG = open(os.path.join(HERE, 'ot-baselines.yaml'), encoding='utf-8').read()
 CASES = {
-    'a delivery that does not exist': ('source: evidence/DI-3.5.1/delivery-hardening-guides.md\n', 'source: evidence/DI-3.5.1/delivery-missing.md\n'),
+    'a delivery that does not exist': ('source: evidence/DI/DI-3/DI-3.5/DI-3.5.1/delivery-hardening-guides.md\n', 'source: evidence/DI/DI-3/DI-3.5/DI-3.5.1/delivery-missing.md\n'),
     'a class with no baseline': ('  - class: Launch and recovery equipment\n    kind: vendor-guide\n', '  - class: Launch and recovery gear\n    kind: vendor-guide\n'),
     'an unknown kind': ('  - class: Aircraft\n    kind: vendor-guide\n', '  - class: Aircraft\n    kind: cis-benchmark\n'),
     'a guide with no revision': ('    guide: { title: Air Vehicle Security Configuration Guide, revision: C }\n', '    guide: { title: Air Vehicle Security Configuration Guide }\n'),

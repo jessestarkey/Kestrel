@@ -39,13 +39,13 @@ def figures(text):
     return ' '.join(text[text.index('## Metrics Against Thresholds'):text.index('## Conditions')].split())
 
 
-jan = open(os.path.join(ROOT, 'evidence', 'RK-1.8.2', 'summary-2030-01.md'), encoding='utf-8').read()
-if figures(draft) != figures(jan) and not os.path.exists(os.path.join(ROOT, 'evidence', 'RK-1.8.2', 'summary-2030-01-correction.md')):
+jan = open(os.path.join(ROOT, 'evidence', 'RK', 'RK-1', 'RK-1.8', 'RK-1.8.2', 'summary-2030-01.md'), encoding='utf-8').read()
+if figures(draft) != figures(jan) and not os.path.exists(os.path.join(ROOT, 'evidence', 'RK', 'RK-1', 'RK-1.8', 'RK-1.8.2', 'summary-2030-01-correction.md')):
     failed.append('the January draft no longer carries the figures the filed January summary does, and no correction is filed')
 if M.month('2030-12') != (dt.date(2030, 12, 1), dt.date(2030, 12, 31)):
     failed.append('December ends on the wrong day')
 
-filed = sorted(glob.glob(os.path.join(ROOT, 'evidence', 'RK-1.8.2', 'summary-*.md')))
+filed = sorted(glob.glob(os.path.join(ROOT, 'evidence', 'RK', 'RK-1', 'RK-1.8', 'RK-1.8.2', 'summary-*.md')))
 sent = [p for p in filed if not p.endswith('-correction.md')]
 latest = M.month(os.path.basename(sent[-1])[8:15])[1]
 errs, _ = M.check(os.path.join(ROOT, 'evidence'), max(clock, latest))
@@ -56,10 +56,11 @@ if errs:
 def case(name, change, at, rule):
     tmp = tempfile.mkdtemp()
     try:
-        os.makedirs(os.path.join(tmp, 'RK-1.8.2'))
+        folder = os.path.join(tmp, 'RK', 'RK-1', 'RK-1.8', 'RK-1.8.2')
+        os.makedirs(folder)
         for p in filed:
-            shutil.copy(p, os.path.join(tmp, 'RK-1.8.2'))
-        change(os.path.join(tmp, 'RK-1.8.2'))
+            shutil.copy(p, folder)
+        change(folder)
         errs, _ = M.check(tmp, at)
         ok = any(e.startswith(rule) for e in errs)
     finally:
@@ -100,7 +101,7 @@ def write_fix(name, text):
     return go
 
 
-fix_text = open(os.path.join(ROOT, 'evidence', 'RK-1.8.2', FIX), encoding='utf-8').read().replace('\r\n', '\n')
+fix_text = open(os.path.join(ROOT, 'evidence', 'RK', 'RK-1', 'RK-1.8', 'RK-1.8.2', FIX), encoding='utf-8').read().replace('\r\n', '\n')
 case('a correction filed before the summary it corrects', write_fix(FIX, fix_text.replace('| Filed | 2030-05-31', '| Filed | 2030-01-15')), latest, '(c)')
 case('a correction filed after the clock', write_fix(FIX, fix_text), dt.date(2030, 3, 1), '(c)')
 case('a correction that does not link its summary', write_fix(FIX, fix_text.replace('(summary-2030-01.md)', '(summary.md)')), latest, '(c)')

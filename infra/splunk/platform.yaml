@@ -160,7 +160,7 @@ integrity:
 # administrator's included. Ingest actions on the indexers clone each event to the S3
 # destination, so the indexed copy is unchanged. The pilot on the built grid confirmed
 # that ingest actions accept StorageGRID's endpoint and that its uploads meet Object
-# Lock's checksum rule (evidence/DE-3.3.1/delivery-storagegrid-pilot.md). The same copy
+# Lock's checksum rule (evidence/DE/DE-3/DE-3.3/DE-3.3.1/delivery-storagegrid-pilot.md). The same copy
 # is the archive tier under retention below, so it is written as one gzip-compressed
 # JSON object per line, partitioned by day and sourcetype, which a restore reads back.
 # NOTIONAL: the endpoint is invented.

@@ -11,7 +11,7 @@
 form: DD Form 2930
 version: '1.0'
 approved_by: The DoD component privacy office
-delivery: evidence/CO-4.2.1/delivery-component-privacy-office.md
+delivery: evidence/CO/CO-4/CO-4.2/CO-4.2.1/delivery-component-privacy-office.md
 
 # CO-4.2.1. What obliges an assessment. The criteria are written against the collection,
 # not only the system, since an unassessed collection is usually an addition to a system

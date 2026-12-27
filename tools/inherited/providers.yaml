@@ -222,7 +222,7 @@ open_items:
     owner: Platform Team, with the ISSM
     status: confirmed
     resolved: 2028-06-05
-    result: Azure Government support confirmed in writing that session hosts may run on dedicated hosts if built by code and then registered. Private Link for Azure Virtual Desktop is offered in both US Gov regions (notional, evidence/NE-2.7.4/delivery-avd-dedicated-hosts.md)
+    result: Azure Government support confirmed in writing that session hosts may run on dedicated hosts if built by code and then registered. Private Link for Azure Virtual Desktop is offered in both US Gov regions (notional, evidence/NE/NE-2/NE-2.7/NE-2.7.4/delivery-avd-dedicated-hosts.md)
 
   - id: avd-image
     provider: azure
@@ -264,7 +264,7 @@ open_items:
     owner: PMO ISSE
     status: confirmed
     resolved: 2030-02-20
-    result: Microsoft approved the application for the ML Prod and ML Dev/Test subscriptions, allowing violence to be annotated rather than blocked on prompts and completions for the analyst assistant and the mission-planning agent (notional, evidence/AI-8.9.1/delivery-modified-filtering-approval.md)
+    result: Microsoft approved the application for the ML Prod and ML Dev/Test subscriptions, allowing violence to be annotated rather than blocked on prompts and completions for the analyst assistant and the mission-planning agent (notional, evidence/AI/AI-8/AI-8.9/AI-8.9.1/delivery-modified-filtering-approval.md)
 
   - id: defender-ai
     provider: azure

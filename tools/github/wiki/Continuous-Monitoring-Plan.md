@@ -6,7 +6,7 @@ This plan sets what KESTREL monitors, how often each control is checked and asse
 
 **NIST Control Mapping:** CA-1 (partial), CA-7 (partial), CA-7(3) (partial), and PM-31 (partial), held through CO-2.1.
 
-> **The full plan.** This is version 2.0, the full Continuous Monitoring Plan. The government AO approved it on 2030-06-26 under condition C12 of the decision on IATT-2028-EXT2, in [`decision-c12-conmon-plan.md`](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.7.3/decision-c12-conmon-plan.md). It replaces the interim plan of 2027-11-27 and governs every metric, frequency, and report below.
+> **The full plan.** This is version 2.0, the full Continuous Monitoring Plan. The government AO approved it on 2030-06-26 under condition C12 of the decision on IATT-2028-EXT2, in [`decision-c12-conmon-plan.md`](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV/GV-5/GV-5.7/GV-5.7.3/decision-c12-conmon-plan.md). It replaces the interim plan of 2027-11-27 and governs every metric, frequency, and report below.
 
 > **The plan in force.** Version 2.0 is in force from 2030-07-01, so the July 2030 monthly summary is the first one it governs. Version 1.0 was the plan in force through 2030-06-30. Version 2.0 holds versions 1.1 to 1.4, the twelve changes in [`reviews.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/conmon/reviews.yaml), amendments A1 to A4, and the AO's own change CMR-2030-05.
 
@@ -214,7 +214,7 @@ Relaxing a frequency is as legitimate as tightening one. Each proposed change go
 
 **Reviewed By:** The ISSM, and the program manager as system owner.
 
-**Approved By:** The AO, as the full Continuous Monitoring Plan, version 2.0, under condition C12 of IATT-2028-EXT2, in [`decision-c12-conmon-plan.md`](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.7.3/decision-c12-conmon-plan.md). Decision [CCB-2027-206](Configuration-Control-Board-Decision-Log) records it. The AO approved version 1.0 as the interim plan on 2027-11-27, which [CCB-2027-049](Configuration-Control-Board-Decision-Log) records.
+**Approved By:** The AO, as the full Continuous Monitoring Plan, version 2.0, under condition C12 of IATT-2028-EXT2, in [`decision-c12-conmon-plan.md`](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV/GV-5/GV-5.7/GV-5.7.3/decision-c12-conmon-plan.md). Decision [CCB-2027-206](Configuration-Control-Board-Decision-Log) records it. The AO approved version 1.0 as the interim plan on 2027-11-27, which [CCB-2027-049](Configuration-Control-Board-Decision-Log) records.
 
 **Approval Date:** 2030-06-26, effective 2030-07-01.
 

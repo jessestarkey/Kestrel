@@ -29,7 +29,7 @@ CLOSED = {
     'opened': d(-62), 'milestones': [{'due': d(-43), 'action': 'Fix it', 'done': d(-45)}],
     'scheduled_completion': d(-32), 'status': 'Completed',
     'rebaselines': [{'date': d(-53), 'field': 'scheduled_completion', 'from': d(-48), 'to': d(-32), 'reason': 'A change freeze'}],
-    'closure': {'date': d(0), 'verified_by': 'Tomás Herrera', 'verifier_team': 'Security Team', 'method': 'test', 'evidence': 'evidence/DI-3.1.2/README.md'},
+    'closure': {'date': d(0), 'verified_by': 'Tomás Herrera', 'verifier_team': 'Security Team', 'method': 'test', 'evidence': 'evidence/DI/DI-3/DI-3.1/DI-3.1.2/README.md'},
 }
 
 

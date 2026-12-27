@@ -1,6 +1,6 @@
 """Write each letter's filed copy and the charter's register table from register.yaml. GV-1.3.2.
 
-Each letter is written on the Appointment Letter Template to evidence/GV-1.3.2/<id>.md,
+Each letter is written on the Appointment Letter Template to evidence/GV/GV-1/GV-1.3/GV-1.3.2/<id>.md,
 standing in for the signed copy. The Governance Program Charter's register table, between
 its markers, lists each current holder.
 
@@ -14,7 +14,7 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CHARTER = os.path.join(ROOT, 'tools', 'github', 'wiki', 'Governance-Program-Charter.md')
-OUT = os.path.join(ROOT, 'evidence', 'GV-1.3.2')
+OUT = os.path.join(ROOT, 'evidence', 'GV', 'GV-1', 'GV-1.3', 'GV-1.3.2')
 START, END = '<!-- appointments:start -->', '<!-- appointments:end -->'
 reg = yaml.safe_load(open(os.path.join(HERE, 'register.yaml'), encoding='utf-8'))
 officials = reg['officials'] | {'ISSM': next(l['holder'] for l in reg['letters'] if l['role'] == 'ISSM' and l['status'] == 'current')}
@@ -55,7 +55,7 @@ def letter(l):
 rows = ['| Role | Holder | Covers | Letter dated |', '|---|---|---|---|']
 for l in reg['letters']:
     if l['status'] == 'current':
-        rows.append(f"| {l['role']} | {l['holder']} | {l['covers'].split(',')[0]} | [{l['id']}](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-1.3.2/{l['id']}.md), {l['issued']} |")
+        rows.append(f"| {l['role']} | {l['holder']} | {l['covers'].split(',')[0]} | [{l['id']}](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV/GV-1/GV-1.3/GV-1.3.2/{l['id']}.md), {l['issued']} |")
 charter = open(CHARTER, encoding='utf-8').read()
 new_charter = re.sub(re.escape(START) + r'.*?' + re.escape(END), lambda _: START + '\n' + '\n'.join(rows) + '\n' + END, charter, flags=re.S)
 outputs = {os.path.join(OUT, f"{l['id']}.md"): letter(l) for l in reg['letters']}

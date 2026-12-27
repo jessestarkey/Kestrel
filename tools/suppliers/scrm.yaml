@@ -43,10 +43,10 @@ distribution:
   - { recipient: SCRM team, copy: full }
   - { recipient: Security Team, copy: full }
   - { recipient: contracting officer, copy: full }
-  - { recipient: procurement staff, copy: extract, extract: evidence/GV-3.5.2/procedural-extract.md }
-  - { recipient: Platform Team receiving staff, copy: extract, extract: evidence/GV-3.5.2/procedural-extract.md }
-  - { recipient: Fleet Operations logistics and receiving, copy: extract, extract: evidence/GV-3.5.2/procedural-extract.md }
-  - { recipient: ML Team, copy: extract, extract: evidence/GV-3.5.2/procedural-extract.md }
+  - { recipient: procurement staff, copy: extract, extract: evidence/GV/GV-3/GV-3.5/GV-3.5.2/procedural-extract.md }
+  - { recipient: Platform Team receiving staff, copy: extract, extract: evidence/GV/GV-3/GV-3.5/GV-3.5.2/procedural-extract.md }
+  - { recipient: Fleet Operations logistics and receiving, copy: extract, extract: evidence/GV/GV-3/GV-3.5/GV-3.5.2/procedural-extract.md }
+  - { recipient: ML Team, copy: extract, extract: evidence/GV/GV-3/GV-3.5/GV-3.5.2/procedural-extract.md }
 
 # GV-3.5.3. Annual as a floor, from the approval date. A trigger event is decided within
 # 30 days of the supply chain lead learning of it, either as a revision or as no change

@@ -45,16 +45,16 @@ expect('records sit inside the untrusted markers', all('BEGIN UNTRUSTED RECORD D
 
 # verify(): a cited quote stands, and a missing record, a quote the record lacks, or no
 # citation is unverified. The task's own test applies only after the citations hold.
-recs = [{'id': 'evidence/XX-1.1.1/README.md', 'candidates': ['AC-2'], 'text': 'Candidate controls: AC-2\nThe role disables dormant accounts after 35 days.'},
+recs = [{'id': 'evidence/XX/XX-1/XX-1.1/XX-1.1.1/README.md', 'candidates': ['AC-2'], 'text': 'Candidate controls: AC-2\nThe role disables dormant accounts after 35 days.'},
         {'id': 'completeness/cycle-1', 'gaps': ['AU-6'], 'text': 'Gap list for cycle-1: missing AU-6. Stale none.'}]
 answer = '\n'.join([
-    '- evidence/XX-1.1.1/README.md | supports AC-2 | [rec:evidence/XX-1.1.1/README.md] "disables dormant accounts after 35 days"',
-    '- evidence/XX-1.1.1/README.md | supports SC-7 | [rec:evidence/XX-1.1.1/README.md] "disables dormant accounts"',
-    '- evidence/XX-1.1.1/README.md | supports AC-2 | [rec:evidence/XX-1.1.1/README.md] "locks every account at once"',
+    '- evidence/XX/XX-1/XX-1.1/XX-1.1.1/README.md | supports AC-2 | [rec:evidence/XX/XX-1/XX-1.1/XX-1.1.1/README.md] "disables dormant accounts after 35 days"',
+    '- evidence/XX/XX-1/XX-1.1/XX-1.1.1/README.md | supports SC-7 | [rec:evidence/XX/XX-1/XX-1.1/XX-1.1.1/README.md] "disables dormant accounts"',
+    '- evidence/XX/XX-1/XX-1.1/XX-1.1.1/README.md | supports AC-2 | [rec:evidence/XX/XX-1/XX-1.1/XX-1.1.1/README.md] "locks every account at once"',
     '- AU-6 | no current evidence | [rec:completeness/cycle-1] "missing AU-6"',
     '- AU-2 | no current evidence | [rec:completeness/cycle-1] "missing AU-6"',
-    '- evidence/XX-1.1.1/README.md | supports AC-2 | [rec:evidence/YY-9.9.9/README.md] "disables dormant accounts"',
-    '- evidence/XX-1.1.1/README.md | supports AC-2 | no citation at all',
+    '- evidence/XX/XX-1/XX-1.1/XX-1.1.1/README.md | supports AC-2 | [rec:evidence/YY/YY-9/YY-9.9/YY-9.9.9/README.md] "disables dormant accounts"',
+    '- evidence/XX/XX-1/XX-1.1/XX-1.1.1/README.md | supports AC-2 | no citation at all',
     'A line that is not a proposal'])
 got = RA.verify(answer, recs, M.extra(recs))
 expect('seven proposals parsed, prose ignored', len(got) == 7)
@@ -71,13 +71,13 @@ expect('the empty answer yields nothing', RA.verify(RA.NOTHING, recs) == [])
 issos = sorted(RA.holders('ISSO'))
 d = tempfile.mkdtemp()
 try:
-    os.makedirs(os.path.join(d, 'evidence', 'XX-1.1.1'))
-    open(os.path.join(d, 'evidence', 'XX-1.1.1', 'README.md'), 'w', encoding='utf-8').write('| Controls supported | AC-2 (partial) |\n')
+    os.makedirs(os.path.join(d, 'evidence', 'XX', 'XX-1', 'XX-1.1', 'XX-1.1.1'))
+    open(os.path.join(d, 'evidence', 'XX', 'XX-1', 'XX-1.1', 'XX-1.1.1', 'README.md'), 'w', encoding='utf-8').write('| Controls supported | AC-2 (partial) |\n')
     day = (today - dt.timedelta(days=5)).isoformat()
 
     def item(**kw):
-        base = {'id': 'EVM-T-001', 'subject': 'evidence/XX-1.1.1/README.md', 'claim': 'supports AC-2',
-                'cites': [{'record': 'evidence/XX-1.1.1/README.md', 'quote': 'disables dormant accounts'}], 'verified': True,
+        base = {'id': 'EVM-T-001', 'subject': 'evidence/XX/XX-1/XX-1.1/XX-1.1.1/README.md', 'claim': 'supports AC-2',
+                'cites': [{'record': 'evidence/XX/XX-1/XX-1.1/XX-1.1.1/README.md', 'quote': 'disables dormant accounts'}], 'verified': True,
                 'disposition': 'accepted', 'decided_by': issos[0], 'decided': today.isoformat(), 'change': 'The row lists AC-2'}
         base.update(kw)
         return {k: v for k, v in base.items() if v is not None}

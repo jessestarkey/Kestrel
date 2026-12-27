@@ -13,14 +13,14 @@
 #
 # NOTIONAL: KESTREL is fictional. The record layout, the receiver's own flag values, and
 # every threshold stand in for the aircraft manufacturer's delivery
-# (evidence/NE-3.9.1/delivery-pnt-status-records.md) and KESTREL's starting values.
+# (evidence/NE/NE-3/NE-3.9/NE-3.9.1/delivery-pnt-status-records.md) and KESTREL's starting values.
 
 # Where the records travel. The station writes them on the same TLS syslog path as its
 # link health records, so they share that Splunk source and sourcetype, told apart by the
 # record field.
 source: station-link-health
 sourcetype: kestrel:station:link
-delivery: evidence/NE-3.9.1/delivery-pnt-status-records.md
+delivery: evidence/NE/NE-3/NE-3.9/NE-3.9.1/delivery-pnt-status-records.md
 records:
   pnt: One per aircraft every 60 seconds while it is on the datalink, and one at once when a console alarm fires
   pnt-time: One per station every 60 seconds, whether or not an aircraft flies

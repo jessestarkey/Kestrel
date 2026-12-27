@@ -24,7 +24,7 @@
 # NOTIONAL: KESTREL is fictional.
 # The data call that established each "not shown" standing, so a summary for an earlier
 # month reads those entries as they stood then.
-data_call: { date: 2030-03-14, record: evidence/GV-5.7.3/c4-test-traffic-data-call.md }
+data_call: { date: 2030-03-14, record: evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md }
 live_confirmation:
   due: 2030-03-31
   finding: SAR-2030-005
@@ -39,8 +39,8 @@ standings:
 
 # Each time the list goes to the AO.
 delivered:
-  - { date: 2030-01-31, to: The government AO, by: "Marcus Oyelaran, ISSM, with Ruth Castellanos, chief engineer", under: C6, record: evidence/GV-5.7.3/c6-open-board-conditions.md }
-  - { date: 2030-04-07, to: The government AO, by: "Marcus Oyelaran, ISSM, with Ruth Castellanos, chief engineer", under: C4, record: evidence/GV-5.7.3/c4-open-conditions-report.md }
+  - { date: 2030-01-31, to: The government AO, by: "Marcus Oyelaran, ISSM, with Ruth Castellanos, chief engineer", under: C6, record: evidence/GV/GV-5/GV-5.7/GV-5.7.3/c6-open-board-conditions.md }
+  - { date: 2030-04-07, to: The government AO, by: "Marcus Oyelaran, ISSM, with Ruth Castellanos, chief engineer", under: C4, record: evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-open-conditions-report.md }
 
 conditions:
   - key: 'f2037758'
@@ -48,7 +48,7 @@ conditions:
     component: "Entra Connect, for vendor accounts"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '10e0612b'
@@ -56,7 +56,7 @@ conditions:
     component: "Azure Policy and Defender for Key Vault"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '1bb2cb49'
@@ -74,7 +74,7 @@ conditions:
     component: "Single sign-on applications and the AD FS farm"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '01b6a390'
@@ -82,7 +82,7 @@ conditions:
     component: "AD FS audit logging and the vendor desktop pool flow to the PSM servers"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '982047eb'
@@ -90,7 +90,7 @@ conditions:
     component: "Mirrored Azure Policy definitions in Azure Government"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'be397201'
@@ -98,7 +98,7 @@ conditions:
     component: "Entra ID policies and certificate-based authentication in the DoD tenant, and domain controller LDAP signing"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '2a6a0a55'
@@ -120,7 +120,7 @@ conditions:
     component: "Ingest actions and the StorageGRID log bucket"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'c78b181e'
@@ -133,7 +133,7 @@ conditions:
     component: "CAC principal names and Entra Connect attribute sync"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'e015d6c1'
@@ -151,7 +151,7 @@ conditions:
     component: "Conditional access location enforcement for outside parties"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'b3cd11de'
@@ -159,7 +159,7 @@ conditions:
     component: "Edge partner mTLS and the StorageGRID custom root"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '2902b165'
@@ -167,7 +167,7 @@ conditions:
     component: "F33 site backhaul and each site's firewall conduit group"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'e48fd6a9'
@@ -175,7 +175,7 @@ conditions:
     component: "PostgreSQL long-term retention, paved road tokens, and the staleness diff"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '33fe0532'
@@ -183,7 +183,7 @@ conditions:
     component: "Backup coverage for BCG-001 to BCG-004 and the export flows to the backup server"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '670a30df'
@@ -201,7 +201,7 @@ conditions:
     component: "Container Insights, the drift job exports, service desk request types, and sweep tokens"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '265c68d1'
@@ -214,7 +214,7 @@ conditions:
     component: "ML training runner and ML Cloud Administrators scope"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'de2dc781'
@@ -222,7 +222,7 @@ conditions:
     component: "First ML training cluster"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'cb142153'
@@ -230,7 +230,7 @@ conditions:
     component: "ML training cluster node reuse"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'c2faabd4'
@@ -238,7 +238,7 @@ conditions:
     component: "Defender alert handling and storage key renewal in Azure Government"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'd3ea2c90'
@@ -246,7 +246,7 @@ conditions:
     component: "Service desk comment endpoint, SOAR advisory playbook, and the CSSP TAXII credential"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '36212ca7'
@@ -254,7 +254,7 @@ conditions:
     component: "Model withdrawal job"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: flight-safety-and-keys
     poam: POAM-2030-005
     note: "CCB-2027-209 named the model withdrawal job for exclusion from production until it is built. Every model stays out of operational use meanwhile"
@@ -268,7 +268,7 @@ conditions:
     component: "Azure Backup multi-user authorization and Resource Guard, and the backup dashboard"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'db8ac465'
@@ -276,7 +276,7 @@ conditions:
     component: "Veeam configuration backup, StorageGRID recovery package, and the PostgreSQL copy to Arizona"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'f99e8582'
@@ -289,7 +289,7 @@ conditions:
     component: "Badge office roster imports"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '8d725cb9'
@@ -297,7 +297,7 @@ conditions:
     component: "SOAR export and the triage playbooks"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '732fa77e'
@@ -305,7 +305,7 @@ conditions:
     component: "Time source logs and timestamp parsing"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '1773d092'
@@ -313,7 +313,7 @@ conditions:
     component: "Defender, Entra, and Azure security and support contacts"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'd4eff26f'
@@ -326,7 +326,7 @@ conditions:
     component: "security.txt on public hosts"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'b16f4a0f'
@@ -339,7 +339,7 @@ conditions:
     component: "Activity Log model deployment records and the model version detection"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'c3921055'
@@ -347,7 +347,7 @@ conditions:
     component: "lakeFS, CVAT single sign-on, and label baselines"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '167c21e5'
@@ -360,7 +360,7 @@ conditions:
     component: "Application gateway and content security policy"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '96a2b80f'
@@ -368,7 +368,7 @@ conditions:
     component: "Performer IDE analyzers"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '5c53e8df'
@@ -376,7 +376,7 @@ conditions:
     component: "Istio access logging and the Purview egress rule"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '96b30783'
@@ -394,7 +394,7 @@ conditions:
     component: "Resource Graph policy state export"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '0100ae1c'
@@ -402,7 +402,7 @@ conditions:
     component: "kube-bench delivery to the compliance status job"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '95fc6665'
@@ -410,7 +410,7 @@ conditions:
     component: "De-identification of the first training set"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '6d2e4fd8'
@@ -418,7 +418,7 @@ conditions:
     component: "Defender for Endpoint protection in the DoD tenant"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'd04b675e'
@@ -426,7 +426,7 @@ conditions:
     component: "Attack surface reduction rules and host firewall rules"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '11e2438a'
@@ -434,7 +434,7 @@ conditions:
     component: "Windows Server and RHEL guest integrity features"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '233c2e20'
@@ -447,7 +447,7 @@ conditions:
     component: "Training data poisoning screen and Presidio on the first corpora"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'fb7298eb'
@@ -455,7 +455,7 @@ conditions:
     component: "Training data template base images"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '802d90f6'
@@ -463,7 +463,7 @@ conditions:
     component: "ML Dev/Test workspace APIs"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     production: false
     why: "It exists only in ML Dev/Test, which never carries production traffic"
   - key: '4b21f974'
@@ -481,7 +481,7 @@ conditions:
     component: "Container Insights, Defender runtime alerts, and registry webhooks on the first cluster"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'b34097e2'
@@ -489,7 +489,7 @@ conditions:
     component: "Security Incidents queue and Defender XDR incident updates"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '416b43e6'
@@ -497,7 +497,7 @@ conditions:
     component: "Artifactory request log collection"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '7c83ab5c'
@@ -505,7 +505,7 @@ conditions:
     component: "Defender for Endpoint device groups and roles"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '18c2944f'
@@ -513,7 +513,7 @@ conditions:
     component: "Defender live response and file response"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'cbd4d4e8'
@@ -521,7 +521,7 @@ conditions:
     component: "Endpoint device, extension, and application control"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'b2fa8f95'
@@ -529,7 +529,7 @@ conditions:
     component: "Media intake station"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '087dc57a'
@@ -542,7 +542,7 @@ conditions:
     component: "GitLab audit events and ML group settings"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '1719deef'
@@ -550,7 +550,7 @@ conditions:
     component: "Alert triage service logging"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '22d67f68'
@@ -558,7 +558,7 @@ conditions:
     component: "Scan and test app registrations and the scanners"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'a1ec328e'
@@ -566,7 +566,7 @@ conditions:
     component: "Paved road front ends"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '0aa9344c'
@@ -574,7 +574,7 @@ conditions:
     component: "Findings run tokens, findings reader binding, KEV reach, HEC token, and team findings projects"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '138625da'
@@ -587,7 +587,7 @@ conditions:
     component: "Istio canary subsets and the rollback drill"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'dcb6bbd3'
@@ -600,7 +600,7 @@ conditions:
     component: "Eligibility attribute, ES384 bundle key, and the decision service"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '0f537b79'
@@ -608,7 +608,7 @@ conditions:
     component: "PSO eligibility extract and aggregation rules"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '174c2901'
@@ -616,7 +616,7 @@ conditions:
     component: "Edge gateway cipher logging and the Live Data Use Request type"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '1df1737c'
@@ -624,7 +624,7 @@ conditions:
     component: "Entra token protection and risk policies in the DoD tenant"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '6187166a'
@@ -632,7 +632,7 @@ conditions:
     component: "Pomerium sessions and SigninLogs matching"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'dbedb0a1'
@@ -640,7 +640,7 @@ conditions:
     component: "StorageGRID Object Lock buckets for evidence"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '8af1afb1'
@@ -648,7 +648,7 @@ conditions:
     component: "Purview labels, RMS redirect, and BYOK and DKE in the DoD tenant"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '96528f62'
@@ -656,7 +656,7 @@ conditions:
     component: "Forensic workstation"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'da7560d0'
@@ -664,7 +664,7 @@ conditions:
     component: "Insider risk Splunk role and the data security inputs"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '7319570d'
@@ -672,7 +672,7 @@ conditions:
     component: "Function app and gateway log exports and the WAF flood ceiling"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'd53f0b7a'
@@ -680,7 +680,7 @@ conditions:
     component: "Hub zone protection, ACI storm control, and PAN flood logging"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '83a12342'
@@ -688,7 +688,7 @@ conditions:
     component: "Dependency-Track vendor intake account"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '76f4495b'
@@ -696,7 +696,7 @@ conditions:
     component: "Operations line, pager, and runbook pre-approval"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'c0561475'
@@ -704,7 +704,7 @@ conditions:
     component: "Guardian central console and firmware"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'b024cf41'
@@ -717,7 +717,7 @@ conditions:
     component: "Paging service and JSM incident fields"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '77ec9ea8'
@@ -725,7 +725,7 @@ conditions:
     component: "SOAR containment playbooks"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'abf78f57'
@@ -733,7 +733,7 @@ conditions:
     component: "Spill exercise and account suspension"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '68f970ef'
@@ -741,7 +741,7 @@ conditions:
     component: "Circuits and the quarterly failover"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '3307369a'
@@ -754,7 +754,7 @@ conditions:
     component: "Alternate site standby in the yearly failover exercise"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '8069677e'
@@ -762,7 +762,7 @@ conditions:
     component: "ACI 802.1X port authentication and ISE posture"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '95386665'
@@ -770,7 +770,7 @@ conditions:
     component: "ISE, Bastille, and Corelight logging and Smart PCAP capture"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'b01a04d3'
@@ -778,7 +778,7 @@ conditions:
     component: "Spare aircraft RF survey, firmware, TEE attestation, and zeroization"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: flight-safety-and-keys
     poam: POAM-2030-005
     note: "CCB-2027-209 named the spare aircraft for exclusion from production until its TEE attestation and zeroization test passes"
@@ -787,7 +787,7 @@ conditions:
     component: "Defender for Resource Manager alerts and SOAR indicator events"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '13191937'
@@ -800,7 +800,7 @@ conditions:
     component: "Splunk ES STIX upload and IOC feed management"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '6de43212'
@@ -808,7 +808,7 @@ conditions:
     component: "Containment job, session revocation, and PIM for Groups removal"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '89a564a3'
@@ -816,7 +816,7 @@ conditions:
     component: "Active Directory containment marker and gMSA handling"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '32ed5e6c'
@@ -824,7 +824,7 @@ conditions:
     component: "Veeam Secure Restore"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'ed04f2ed'
@@ -832,7 +832,7 @@ conditions:
     component: "Log Analytics Entra risk table export and the Panorama indicator list"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '158ee2b9'
@@ -840,7 +840,7 @@ conditions:
     component: "Splunk ES asset and identity lookups and the detection pipeline"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '9f9f0707'
@@ -848,7 +848,7 @@ conditions:
     component: "Component privacy office appeal terms and the privacy record request type"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'e80cc994'
@@ -861,7 +861,7 @@ conditions:
     component: "AI robustness harness"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '6a61c5bb'
@@ -869,7 +869,7 @@ conditions:
     component: "Fuzz campaign job"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '5b882166'
@@ -877,7 +877,7 @@ conditions:
     component: "Assets model objects and the evaluation cluster"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '74435e4f'
@@ -885,7 +885,7 @@ conditions:
     component: "Retraining scan tickets and the integrity job schedule"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'd8f321d4'
@@ -893,7 +893,7 @@ conditions:
     component: "AI gateway token, refusal, and concurrency policies"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '22764136'
@@ -901,7 +901,7 @@ conditions:
     component: "OpenHands analyzer and GitLab agent tokens"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '637b92b2'
@@ -909,7 +909,7 @@ conditions:
     component: "Firewall quarantine tags and the ACI quarantine segments"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '9231c60e'
@@ -917,7 +917,7 @@ conditions:
     component: "Memory capture tools and live response in the US Gov tenant"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '202b0627'
@@ -925,7 +925,7 @@ conditions:
     component: "CyberArk session windows and Partner Nation B federation claims"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '97118fdd'
@@ -933,7 +933,7 @@ conditions:
     component: "Risk and authorization posture dashboards"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '91698873'
@@ -941,7 +941,7 @@ conditions:
     component: "eMASS package uploads"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'adfa3aab'
@@ -949,7 +949,7 @@ conditions:
     component: "CSSP contribution collection and playbook over F31"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'c6883ab1'
@@ -957,7 +957,7 @@ conditions:
     component: "Red team test identities"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     production: false
     why: "The identities exist only for red team tests and are disabled outside a test window"
   - key: '6f1bbb47'
@@ -965,7 +965,7 @@ conditions:
     component: "Network policy logging of instance metadata access"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '8a9c47f0'
@@ -973,7 +973,7 @@ conditions:
     component: "Authentication data model, PACS head end, and insider risk referrals"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'fe60ad1c'
@@ -981,7 +981,7 @@ conditions:
     component: "Behavior scoring"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'dd5d3e1d'
@@ -989,7 +989,7 @@ conditions:
     component: "AI kill switch operator role"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'e78212fb'
@@ -997,7 +997,7 @@ conditions:
     component: "AI gateway named value propagation"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '88da83ca'
@@ -1005,7 +1005,7 @@ conditions:
     component: "Fleet restoration, bench spare captures, and the station detection off switch"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: flight-safety-and-keys
     poam: POAM-2030-005
     note: "CCB-2027-209 named fleet restoration for exclusion from production until the aircraft manufacturer signs the restoration agreement. The captures and the off switch are confirmed"
@@ -1019,7 +1019,7 @@ conditions:
     component: "Prompt injection screening, or the SSP statement"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '8cc35114'
@@ -1027,7 +1027,7 @@ conditions:
     component: "API Management content validation and extraction thresholds"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'b509b916'
@@ -1035,7 +1035,7 @@ conditions:
     component: "AI Search filters and local authentication"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'fb75fc0d'
@@ -1048,7 +1048,7 @@ conditions:
     component: "AI evaluation and monitoring images"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'd204ea9c'
@@ -1056,7 +1056,7 @@ conditions:
     component: "AI gateway canary tagging and the canary and AI test registrations"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'd7ffd0bc'
@@ -1064,7 +1064,7 @@ conditions:
     component: "AI injection harness and named value propagation"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '5cc76eca'
@@ -1072,7 +1072,7 @@ conditions:
     component: "ML Dev/Test blue-green model serving"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     production: false
     why: "It exists only in ML Dev/Test, which never carries production traffic"
   - key: '4ee06309'
@@ -1080,7 +1080,7 @@ conditions:
     component: "AI gateway output guard service"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'b530f4b8'
@@ -1088,7 +1088,7 @@ conditions:
     component: "Consuming applications' handling of withheld responses"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '1c99dbf0'
@@ -1096,7 +1096,7 @@ conditions:
     component: "Presidio DoD ID recognition and the privacy baseline"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '37bd09fb'
@@ -1104,7 +1104,7 @@ conditions:
     component: "Mission-planning agent route and airspace check"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '10ddbba1'
@@ -1112,7 +1112,7 @@ conditions:
     component: "Team pipeline runners"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'ef0cc999'
@@ -1120,7 +1120,7 @@ conditions:
     component: "Agent ServiceAccounts and the AI gateway caller list"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'd35fda75'
@@ -1128,7 +1128,7 @@ conditions:
     component: "Guardian asset records and manufacturer exports"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '512a33cb'
@@ -1136,7 +1136,7 @@ conditions:
     component: "Onboard ONNX Runtime quantization"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: flight-safety-and-keys
     poam: POAM-2030-005
     note: "CCB-2027-209 named the onboard runtime for exclusion from production until static quantization is confirmed on it"
@@ -1145,7 +1145,7 @@ conditions:
     component: "Coding agent memory index"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'e1c65f72'
@@ -1153,7 +1153,7 @@ conditions:
     component: "ML reproduction, watermarking, and the inversion corrector"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'a24dfe76'
@@ -1166,7 +1166,7 @@ conditions:
     component: "Contrast RASP agents and TeamServer"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'f1fb039d'
@@ -1174,7 +1174,7 @@ conditions:
     component: "RASP monitor mode review"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'fd334230'
@@ -1182,7 +1182,7 @@ conditions:
     component: "Defender for Cloud Apps API in the DoD tenant"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '779ca69f'
@@ -1190,7 +1190,7 @@ conditions:
     component: "APM trace IDs and the metrics publisher role"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '8388439b'
@@ -1198,7 +1198,7 @@ conditions:
     component: "Canary secrets and Defender for Identity honeytokens"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'accaec64'
@@ -1206,7 +1206,7 @@ conditions:
     component: "ShadowPlex decoys, Panorama decoy tags, and StorageGRID refused requests"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'b94235ae'
@@ -1214,7 +1214,7 @@ conditions:
     component: "Decoy and canary paging and JSM fields"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '30b60739'
@@ -1222,7 +1222,7 @@ conditions:
     component: "AttackIQ and attack disruption in the DoD tenant"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'b837396e'
@@ -1230,7 +1230,7 @@ conditions:
     component: "Emulation host dc-emu-01 and its test accounts"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     production: false
     why: "The emulation host and its accounts run only adversary emulation tests, isolated from production"
   - key: '19cd1fcf'
@@ -1238,7 +1238,7 @@ conditions:
     component: "Windows add-on fields and the two new hunting rules"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: 'e027f3e1'
@@ -1246,7 +1246,7 @@ conditions:
     component: "Advanced hunting in the M365 DoD tenant"
     kind: confirm
     test_traffic: none
-    record: "evidence/GV-5.7.3/c4-test-traffic-data-call.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/c4-test-traffic-data-call.md"
     tier: mission-data
     poam: POAM-2030-006
   - key: '3377cd24'
@@ -1254,7 +1254,7 @@ conditions:
     component: "Dedicated Log Analytics cluster for the security workspace, and its key"
     kind: build
     test_traffic: none
-    record: "evidence/GV-5.7.3/asr-2030-03-f03-workspace-key.md"
+    record: "evidence/GV/GV-5/GV-5.7/GV-5.7.3/asr-2030-03-f03-workspace-key.md"
     tier: mission-data
     poam: POAM-2030-006
     note: "The cluster does not exist yet, so it carries no traffic. The security workspace it will serve keeps running under Microsoft-managed keys until the link"
@@ -1263,7 +1263,7 @@ conditions:
     component: "StorageGRID audit at the alternate site"
     kind: confirm
     test_traffic: none
-    record: "evidence/DI-3.3.3/storagegrid-audit-collection-2030-08.md"
+    record: "evidence/DI/DI-3/DI-3.3/DI-3.3.3/storagegrid-audit-collection-2030-08.md"
     tier: mission-data
     poam: POAM-2030-006
     note: "The alternate site's grid is not built, so it carries no traffic. The data center grid's audit fields closed the CCB-2027-133 condition"
@@ -1272,7 +1272,7 @@ conditions:
     component: "VDI host pools' rule to the heavy forwarders"
     kind: build
     test_traffic: none
-    record: "evidence/DI-5.2.1/vdi-session-hosts-2030-08.md"
+    record: "evidence/DI/DI-5/DI-5.2/DI-5.2.1/vdi-session-hosts-2030-08.md"
     tier: mission-data
     poam: POAM-2030-006
     note: "The rule is not built, so nothing crosses it. POAM-2030-041 carries the build with PT-2030-01-F02"

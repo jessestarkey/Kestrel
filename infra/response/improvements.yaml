@@ -111,7 +111,7 @@ items:
     due: 2030-01-31
     status: closed
     closed: 2030-01-30
-    closed_by: "The 2030 IRP review ruled that a report a partner released is partner data, so IRP Section 3's Partner nations row already sends the notice through the foreign disclosure officer, and the reporting register's partner row records the ruling (evidence/RS-4.1.3/2030.md)"
+    closed_by: "The 2030 IRP review ruled that a report a partner released is partner data, so IRP Section 3's Partner nations row already sends the notice through the foreign disclosure officer, and the reporting register's partner row records the ruling (evidence/RS/RS-4/RS-4.1/RS-4.1.3/2030.md)"
   - id: IMP-005
     source: exercise
     source_ref: FX-2030-1

@@ -30,6 +30,8 @@ STATE = os.path.join(HERE, 'state')
 REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.dirname(HERE))
 import saberlib as S
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'evidence'))
+import paths as EP  # noqa: E402
 
 OWNER, NAME = 'jessestarkey', 'Kestrel'
 GH = r'C:\Program Files\GitHub CLI\gh.exe' if os.name == 'nt' else 'gh'
@@ -789,17 +791,17 @@ def progress(status, keys, as_of=None):
         st = json.load(open(path, encoding='utf-8'))
         if key not in st['issues']:
             sys.exit(f'{key} is not loaded on the board')
-        evidence = os.path.join(REPO_ROOT, 'evidence', key, 'README.md')
+        evidence = EP.record(key, 'README.md')
         if status == 'Done' and '.' in key[3:] and key.count('.') == 2 and not os.path.exists(evidence):
-            sys.exit(f'{key} has no evidence record at evidence/{key}/README.md')
+            sys.exit(f'{key} has no evidence record at {EP.rel(key, "README.md")}')
         recs[key] = {'status': status, **({'as_of': as_of} if as_of else {})}
         json.dump(dict(sorted(recs.items())), open(PROGRESS, 'w', encoding='utf-8', newline='\n'), indent=1)
         graphql('mutation($p:ID!,$i:ID!,$f:ID!,$v:ProjectV2FieldValue!){updateProjectV2ItemFieldValue(input:{projectId:$p,itemId:$i,fieldId:$f,value:$v}){projectV2Item{id}}}',
                 p=pid, i=st['items'][key], f=sf['id'], v={'singleSelectOptionId': opt[status]})
         number = st['issues'][key]['number']
         if status == 'Done':
-            link = f'{BLOB}/evidence/{key}/README.md'
-            note_text = (f'Done as of {as_of}. Evidence: [evidence/{key}]({link})' if os.path.exists(evidence)
+            link = f'{BLOB}/{EP.rel(key, "README.md")}'
+            note_text = (f'Done as of {as_of}. Evidence: [{EP.rel(key)}]({link})' if os.path.exists(evidence)
                          else f'Done as of {as_of}. Every sub-task in this phase is closed with its evidence.')
             api('POST', f'{repo}/issues/{number}/comments', {'body': note_text})
             api('PATCH', f'{repo}/issues/{number}', {'state': 'closed', 'state_reason': 'completed'})

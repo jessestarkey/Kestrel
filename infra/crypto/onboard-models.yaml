@@ -11,13 +11,13 @@
 # key management plan, the AI/ML Security Plan, and the confidential computing evaluation.
 #
 # NOTIONAL: KESTREL is fictional. The enclave's behavior follows the manufacturer's
-# delivery, evidence/AI-8.12.1/delivery-onboard-tee.md, which stands in for the documents
+# delivery, evidence/AI/AI-8/AI-8.12/AI-8.12.1/delivery-onboard-tee.md, which stands in for the documents
 # the program holds.
 
 enclave:
   provider: The aircraft manufacturer
   what: The aircraft's onboard trusted execution environment, with its crypto module as the only holder of the model key
-  delivery: evidence/AI-8.12.1/delivery-onboard-tee.md
+  delivery: evidence/AI/AI-8/AI-8.12/AI-8.12.1/delivery-onboard-tee.md
   vendor_evaluation: The manufacturer's security evaluation of the enclave, cited with its scope in each extraction test report
 
 # AI-8.12.1. The models this applies to: every model in the model register hosted on the

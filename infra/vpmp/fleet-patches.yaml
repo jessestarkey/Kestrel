@@ -46,7 +46,7 @@ patches:
       by: The station manufacturer
       model: The KESTREL ground control station, hardware revision C
       configuration: The KESTREL station baseline the CMP sets, with the program PKI device certificate and the datalink terminal software in use
-      record: evidence/DI-4.8.5/delivery-station-validation.md
+      record: evidence/DI/DI-4/DI-4.8/DI-4.8.5/delivery-station-validation.md
     trial:
       device: spare-gcs-01
       simulator: true
@@ -60,7 +60,7 @@ patches:
     spare: loaded
     checks: { station-baseline: passed, datalink-test: passed, guardian-profile: passed }
     # POAM-2030-007. Tomas Herrera, ISSO, verified the load on every station against the
-    # station logs on 2030-06-11 (evidence/DI-4.8.5/verification-2030-06.md).
+    # station logs on 2030-06-11 (evidence/DI/DI-4/DI-4.8/DI-4.8.5/verification-2030-06.md).
 
 # Each semiannual baseline window, with the fixes it loaded and the post-window checks
 # Fleet Operations confirmed before it closed. A window with no fix still runs every check,
@@ -69,12 +69,12 @@ baseline_windows:
   - date: 2029-06-05
     fixes: [FP-2029-001]
     checks: { station-baseline: passed, datalink-test: passed, launch-self-test: passed, guardian-profile: passed }
-    record: evidence/DI-4.8.5/window-2029-06-05.md
+    record: evidence/DI/DI-4/DI-4.8/DI-4.8.5/window-2029-06-05.md
   - date: 2029-12-04
     fixes: []
     checks: { station-baseline: passed, datalink-test: passed, launch-self-test: passed, guardian-profile: passed }
-    record: evidence/DI-4.8.5/window-2029-12-04.md
+    record: evidence/DI/DI-4/DI-4.8/DI-4.8.5/window-2029-12-04.md
   - date: 2030-06-04
     fixes: []
     checks: { station-baseline: passed, datalink-test: passed, launch-self-test: passed, guardian-profile: passed }
-    record: evidence/DI-4.8.5/window-2030-06-04.md
+    record: evidence/DI/DI-4/DI-4.8/DI-4.8.5/window-2030-06-04.md

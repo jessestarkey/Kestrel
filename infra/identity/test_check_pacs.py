@@ -21,9 +21,9 @@ def expect(name, ok):
 
 
 CASES = {
-    'a site with no system': ('  - site: os2\n    name: Operating site 2\n    operator: the PSO\n    delivery: evidence/ID-1.10.1/delivery-pso-pacs.md\n', ''),
+    'a site with no system': ('  - site: os2\n    name: Operating site 2\n    operator: the PSO\n    delivery: evidence/ID/ID-1/ID-1.10/ID-1.10.1/delivery-pso-pacs.md\n', ''),
     'a system KESTREL runs itself': ("    operator: the parent organization's facility\n", '    operator: KESTREL Platform Team\n'),
-    'an operator with no delivery record': ('    delivery: evidence/ID-1.10.1/delivery-alternate-site-pacs.md\n', '    delivery: evidence/ID-1.10.1/delivery-facility.md\n'),
+    'an operator with no delivery record': ('    delivery: evidence/ID/ID-1/ID-1.10/ID-1.10.1/delivery-alternate-site-pacs.md\n', '    delivery: evidence/ID/ID-1/ID-1.10/ID-1.10.1/delivery-facility.md\n'),
     'an area granted by an unknown bundle': ('bundles: [data-engineer]', 'bundles: [media-clerk]'),
     'an area nothing grants': ('name: Media intake room, bundles: [data-engineer] }', 'name: Media intake room }'),
     'a Tier 0 area a bundle grants': ('name: Tier 0 cage and privileged access workstation room, tiers: [tier0] }', 'name: Tier 0 cage and privileged access workstation room, bundles: [platform-operator], tiers: [tier0] }'),

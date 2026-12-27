@@ -19,7 +19,7 @@ the PMO ISSE runs --export, which writes the same tables with the demo clock's d
 dated record the AO and the steering committee read without access to any register, and
 converts it to PDF for the steering committee's pack.
 
-Run from the repository root: python tools/ai/posture.py --export evidence/GV-4.4.4/<quarter>.md
+Run from the repository root: python tools/ai/posture.py --export evidence/GV/GV-4/GV-4.4/GV-4.4.4/<quarter>.md
 """
 import json, os, sys
 import yaml

@@ -56,7 +56,7 @@ def records(poam=POAM, root=ROOT):
             seen.add(rid)
             out.append({'id': rid, 'text': text, **kw})
 
-    reviews = sorted(glob.glob(os.path.join(root, 'evidence', 'RK-1.8.2', '[0-9]*.md')))
+    reviews = sorted(glob.glob(os.path.join(root, 'evidence', 'RK', 'RK-1', 'RK-1.8', 'RK-1.8.2', '[0-9]*.md')))
     risks = yaml.safe_load(open(os.path.join(root, 'tools', 'risk', 'register.yaml'), encoding='utf-8')).get('risks') or []
     # SAR-2030-003. The T&E registers, so a finding's due date and state are read beside
     # the item that carries it.

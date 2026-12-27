@@ -58,4 +58,4 @@ A recovery is never used to read data an approver could not otherwise read. Nor 
 
 ## Rehearsal
 
-Recovery is rehearsed each year at the alternate site, against real escrowed material rather than test keys. Each rehearsal recovers one key of every escrowed class, as the register's `rehearsed_by` field sets out. The backup rehearsal decrypts one copy of each job with the data center's KeyControl node switched off. The first rehearsal is due 2028-10-16, and each record is filed under `evidence/DA-3.5.4/` by year.
+Recovery is rehearsed each year at the alternate site, against real escrowed material rather than test keys. Each rehearsal recovers one key of every escrowed class, as the register's `rehearsed_by` field sets out. The backup rehearsal decrypts one copy of each job with the data center's KeyControl node switched off. The first rehearsal is due 2028-10-16, and each record is filed under `evidence/DA/DA-3/DA-3.5/DA-3.5.4/` by year.

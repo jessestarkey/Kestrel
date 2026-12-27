@@ -21,7 +21,7 @@ CASES = {
     'no bench sensor in Phase 2': ('    site: bench\n    phase: 2\n', '    site: bench\n    phase: 3\n'),
     'a bench management port no device holds': ('    management: bench-sw-01 Gi1/0/7\n', '    management: bench-sw-01 Gi1/0/9\n'),
     'a control application with no decoder': ('    - { application: kestrel-launch-control,', '    - { application: kestrel-launcher,'),
-    'a decoder source that is not filed': ('source: evidence/NE-2.11.2/delivery-command-icd.md', 'source: evidence/NE-2.11.2/delivery-icd.md'),
+    'a decoder source that is not filed': ('source: evidence/NE/NE-2/NE-2.11/NE-2.11.2/delivery-command-icd.md', 'source: evidence/NE/NE-2/NE-2.11/NE-2.11.2/delivery-icd.md'),
     'a class with no fingerprint': ('  Launch and recovery equipment:\n', '  Launch equipment:\n'),
     'an identity taken only from a record': ('    identity: { from: passive, how: The tail number in the telemetry preamble }', '    identity: { from: record, how: The fleet record }'),
     'firmware from nowhere': ('    firmware: { from: record, how: The appliance\'s version in the maintenance record }', '    firmware: { from: guess, how: Unknown }'),

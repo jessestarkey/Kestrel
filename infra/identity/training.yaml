@@ -27,12 +27,12 @@ records:
 
 # Reminders and their channel. The service desk sends each reminder through the parent
 # organization's or performer's enterprise email relay, as
-# evidence/GV-2.3.1/delivery-enterprise-email.md records. A reminder is a courtesy, so a
+# evidence/GV/GV-2/GV-2.3/GV-2.3.1/delivery-enterprise-email.md records. A reminder is a courtesy, so a
 # failed reminder never delays a suspension.
 notices:
   remind_days_before: [30, 7]
   channel: enterprise-email
-  delivery: evidence/GV-2.3.1/delivery-enterprise-email.md
+  delivery: evidence/GV/GV-2/GV-2.3/GV-2.3.1/delivery-enterprise-email.md
   label: training-reminder
 
 # The consequence of a lapse (GV-2.3.4). A lapsed course suspends the person's accounts
@@ -195,13 +195,13 @@ exercises:
       run_by: The parent organization's enterprise email
       inherited: true
       statuses: [government]
-      delivery: evidence/GV-2.3.2/delivery-parent-phishing.md
+      delivery: evidence/GV/GV-2/GV-2.3/GV-2.3.2/delivery-parent-phishing.md
     - id: phishing-performer
       kind: phishing
       run_by: The performer's enterprise email
       inherited: true
       statuses: [performer]
-      delivery: evidence/GV-2.3.2/delivery-performer-phishing.md
+      delivery: evidence/GV/GV-2/GV-2.3/GV-2.3.2/delivery-performer-phishing.md
     - id: pretext-reset
       kind: pretext
       run_by: Security Team (ISSM)

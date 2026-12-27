@@ -62,7 +62,7 @@ def records():
     """Every dated evidence record and cycle record, with the controls its README supports.
     A record still awaiting its date is skipped rather than failing the posture."""
     out = []
-    for path in sorted(glob.glob(os.path.join(ROOT, 'evidence', '*', 'README.md'))):
+    for path in sorted(glob.glob(os.path.join(ROOT, 'evidence', '*', '*', '*', '*', 'README.md'))):
         text = open(path, encoding='utf-8').read()
         m = re.search(r'^\| As of \| (\d{4}-\d{2}-\d{2})', text, re.M)
         c = re.search(r'^\| Controls supported \| (.+?) \|$', text, re.M)

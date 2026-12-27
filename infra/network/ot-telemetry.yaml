@@ -94,7 +94,7 @@ legacy:
   payload-workstation:
     connected: false
     format: fixed-width
-    source: evidence/DE-2.8.3/delivery-legacy-log-format.md
+    source: evidence/DE/DE-2/DE-2.8/DE-2.8.3/delivery-legacy-log-format.md
     # Column positions, counted from 0, as the vendor's format describes them.
     columns:
       time: [0, 14]

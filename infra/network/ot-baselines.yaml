@@ -15,7 +15,7 @@
 # invented and stand in for the manufacturer's documents, which the program holds.
 
 # DI-3.5.1. Where each guide and firmware list comes from.
-source: evidence/DI-3.5.1/delivery-hardening-guides.md
+source: evidence/DI/DI-3/DI-3.5/DI-3.5.1/delivery-hardening-guides.md
 
 # DI-3.5.1 and DI-3.5.2. One entry per OT device class. kind is vendor-guide, the
 # manufacturer's guide alone, vendor-guide-and-stig for a Windows-based station, network
@@ -84,7 +84,7 @@ compensating:
 # detection compares each device's reported version against it.
 firmware:
   recorded_in: Jira Service Management Assets, the Approved firmware attribute on each OT device model
-  signed_list: evidence/GV-3.4.1/delivery-manufacturer-provenance.md
+  signed_list: evidence/GV/GV-3/GV-3.4/GV-3.4.1/delivery-manufacturer-provenance.md
   changes: A new approved version is proved on the spares bench, then approved through CMP Section 2, before any fielded device takes it
   models:
     - { class: Aircraft, model: KUAS-200 air vehicle, approved: 4.2.1, patch_level: 4.2.1-p3 }

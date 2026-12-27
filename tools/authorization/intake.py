@@ -40,6 +40,8 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 REGISTER = os.path.join(HERE, 'deliveries.yaml')
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'evidence'))
+import paths as EP  # noqa: E402
 PATH = re.compile(r'\b((?:evidence|tools|infra|docs|threat-models)/[\w./*-]*[\w*])')
 
 
@@ -100,9 +102,9 @@ def check(reg, s):
                 continue
             for p in sorted(set(PATH.findall(open(os.path.join(root, f), encoding='utf-8').read()))):
                 p = p.rstrip('.')
-                repo = s.get('repo', root)
-                found = glob.glob(os.path.join(repo, p)) if '*' in p else os.path.exists(os.path.join(repo, p))
-                if not found and p not in named:
+                repo, now = s.get('repo', root), EP.current(p.rstrip('.'))
+                found = glob.glob(os.path.join(repo, now)) if '*' in now else os.path.exists(os.path.join(repo, now))
+                if not found and p not in named and now not in named:
                     errors.append(f'(3) {did}: cites {p}, which does not exist, with no response naming it')
         record = d.get('response_record')
         text = open(os.path.join(root, record), encoding='utf-8').read() if record and os.path.exists(os.path.join(root, record)) else None

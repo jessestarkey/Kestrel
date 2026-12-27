@@ -89,7 +89,7 @@ models:
     # of POAM-2028-004, a move the ISSM sent to the government AO under condition C8.
     # The government AO's ATO decision of 2030-08-30 granted 2030-10-31 for this gate under
     # condition A1, in Section 3.7, and no further date will be granted. A slip goes to the
-    # AO in writing before the date (evidence/GV-5.7.2/decision-ato-2030.md).
+    # AO in writing before the date (evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-2030.md).
     due: 2030-10-31
 
   - id: TM-003
@@ -108,7 +108,7 @@ models:
     # of POAM-2028-004, a move the ISSM sent to the government AO under condition C8.
     # The government AO's ATO decision of 2030-08-30 granted 2030-10-31 for this gate under
     # condition A1, in Section 3.7, and no further date will be granted. A slip goes to the
-    # AO in writing before the date (evidence/GV-5.7.2/decision-ato-2030.md).
+    # AO in writing before the date (evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-2030.md).
     due: 2030-10-31
 
   - id: TM-004
@@ -127,7 +127,7 @@ models:
     # of POAM-2028-004, a move the ISSM sent to the government AO under condition C8.
     # The government AO's ATO decision of 2030-08-30 granted 2030-10-31 for this gate under
     # condition A1, in Section 3.7, and no further date will be granted. A slip goes to the
-    # AO in writing before the date (evidence/GV-5.7.2/decision-ato-2030.md).
+    # AO in writing before the date (evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-2030.md).
     due: 2030-10-31
 
   - id: TM-005
@@ -378,7 +378,7 @@ models:
     # sent to the government AO under condition C8. The AO has not decided.
     # The government AO's ATO decision of 2030-08-30 granted 2030-10-16 for this gate under
     # condition A1, in Section 3.7, and no further date will be granted. A slip goes to the
-    # AO in writing before the date (evidence/GV-5.7.2/decision-ato-2030.md).
+    # AO in writing before the date (evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-2030.md).
     due: 2030-10-16
 
   - id: TM-013
@@ -400,7 +400,7 @@ models:
     # sent to the government AO under condition C8. The AO has not decided.
     # The government AO's ATO decision of 2030-08-30 granted 2030-10-16 for this gate under
     # condition A1, in Section 3.7, and no further date will be granted. A slip goes to the
-    # AO in writing before the date (evidence/GV-5.7.2/decision-ato-2030.md).
+    # AO in writing before the date (evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-2030.md).
     due: 2030-10-16
 
   - id: TM-014
@@ -422,7 +422,7 @@ models:
     # sent to the government AO under condition C8. The AO has not decided.
     # The government AO's ATO decision of 2030-08-30 granted 2030-10-16 for this gate under
     # condition A1, in Section 3.7, and no further date will be granted. A slip goes to the
-    # AO in writing before the date (evidence/GV-5.7.2/decision-ato-2030.md).
+    # AO in writing before the date (evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-2030.md).
     due: 2030-10-16
 
   - id: TM-015
@@ -444,7 +444,7 @@ models:
     # sent to the government AO under condition C8. The AO has not decided.
     # The government AO's ATO decision of 2030-08-30 granted 2030-10-16 for this gate under
     # condition A1, in Section 3.7, and no further date will be granted. A slip goes to the
-    # AO in writing before the date (evidence/GV-5.7.2/decision-ato-2030.md).
+    # AO in writing before the date (evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-2030.md).
     due: 2030-10-16
 
   - id: TM-016
@@ -466,7 +466,7 @@ models:
     # has not decided.
     # The government AO's ATO decision of 2030-08-30 granted 2030-10-16 for this gate under
     # condition A1, in Section 3.7, and no further date will be granted. A slip goes to the
-    # AO in writing before the date (evidence/GV-5.7.2/decision-ato-2030.md).
+    # AO in writing before the date (evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-2030.md).
     due: 2030-10-16
 
   - id: TM-017
@@ -488,7 +488,7 @@ models:
     # has not decided.
     # The government AO's ATO decision of 2030-08-30 granted 2030-10-16 for this gate under
     # condition A1, in Section 3.7, and no further date will be granted. A slip goes to the
-    # AO in writing before the date (evidence/GV-5.7.2/decision-ato-2030.md).
+    # AO in writing before the date (evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-2030.md).
     due: 2030-10-16
 
   - id: TM-018
@@ -510,5 +510,5 @@ models:
     # has not decided.
     # The government AO's ATO decision of 2030-08-30 granted 2030-10-16 for this gate under
     # condition A1, in Section 3.7, and no further date will be granted. A slip goes to the
-    # AO in writing before the date (evidence/GV-5.7.2/decision-ato-2030.md).
+    # AO in writing before the date (evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-2030.md).
     due: 2030-10-16

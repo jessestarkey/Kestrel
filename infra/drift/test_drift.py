@@ -1,7 +1,7 @@
 """Prove drift.py finds, rates, and routes each kind of departure. DI-4.3.1 to DI-4.6.1.
 
 The sample exports in fixtures/ hold one case of each kind. The STIG checklists are built
-at run time from the real checklist in evidence/DI-3.1.2, with two accepted rules turned
+at run time from the real checklist in evidence/DI/DI-3/DI-3.1/DI-3.1.2, with two accepted rules turned
 open in the latest scan. A second run with the first run's state proves a fixed finding
 is written once as resolved and a standing one keeps its first-seen time.
 Run from the repository root: python infra/drift/test_drift.py
@@ -26,7 +26,7 @@ def expect(name, ok):
 with tempfile.TemporaryDirectory() as tmp:
     ck = os.path.join(tmp, 'checklists')
     os.makedirs(ck)
-    accepted = json.load(open(os.path.join(ROOT, 'evidence', 'DI-3.1.2', 'dc-dns-01-rhel9-stig.cklb'), encoding='utf-8'))
+    accepted = json.load(open(os.path.join(ROOT, 'evidence', 'DI', 'DI-3', 'DI-3.1', 'DI-3.1.2', 'dc-dns-01-rhel9-stig.cklb'), encoding='utf-8'))
     json.dump(accepted, open(os.path.join(ck, 'dc-dns-01.accepted.cklb'), 'w', encoding='utf-8'))
     latest = json.loads(json.dumps(accepted))
     flipped = [r for r in latest['stigs'][0]['rules'] if r['status'] == 'not_a_finding'][:2]

@@ -76,7 +76,7 @@ overdue = []
 cycles = json.load(open(os.path.join(I.STATE, 'recurring.json'), encoding='utf-8'))
 for ck, c in cycles.items():
     key, cycle = ck.split('@')
-    if day(c['due']) < clock and not os.path.exists(os.path.join(ROOT, 'evidence', key, f'{cycle}.md')):
+    if day(c['due']) < clock and not os.path.exists(I.EP.record(key, f'{cycle}.md')):
         overdue.append(f"{ck} (due {c['due']}, issue #{c['number']})")
 
 

@@ -21,19 +21,19 @@ systems:
   - site: datacenter
     name: Mission data center
     operator: the PSO
-    delivery: evidence/ID-1.10.1/delivery-pso-pacs.md
+    delivery: evidence/ID/ID-1/ID-1.10/ID-1.10.1/delivery-pso-pacs.md
   - site: os1
     name: Operating site 1
     operator: the PSO
-    delivery: evidence/ID-1.10.1/delivery-pso-pacs.md
+    delivery: evidence/ID/ID-1/ID-1.10/ID-1.10.1/delivery-pso-pacs.md
   - site: os2
     name: Operating site 2
     operator: the PSO
-    delivery: evidence/ID-1.10.1/delivery-pso-pacs.md
+    delivery: evidence/ID/ID-1/ID-1.10/ID-1.10.1/delivery-pso-pacs.md
   - site: alternate-site
     name: Alternate site
     operator: the parent organization's facility
-    delivery: evidence/ID-1.10.1/delivery-alternate-site-pacs.md
+    delivery: evidence/ID/ID-1/ID-1.10/ID-1.10.1/delivery-alternate-site-pacs.md
 
 # The controlled areas KESTREL's roles reach, and what grants each. An area is granted by
 # an entitlement bundle or a privileged tier, never by a person's name, so a change of role
@@ -76,8 +76,8 @@ lifecycle:
   removal_within_hours: 4
   additions: next roster
   delivery:
-    - evidence/ID-1.10.2/delivery-pso-same-day-removal.md
-    - evidence/ID-1.10.2/delivery-alternate-site-terms.md
+    - evidence/ID/ID-1/ID-1.10/ID-1.10.2/delivery-pso-same-day-removal.md
+    - evidence/ID/ID-1/ID-1.10/ID-1.10.2/delivery-alternate-site-terms.md
 
 # ID-1.10.3. Physical and logical access correlation. The PSO's systems post each badge
 # transaction to Splunk, and a detection compares each sign-in at a console inside a
@@ -97,7 +97,7 @@ correlation:
   # Sites whose badge events KESTREL does not receive, and why.
   not_correlated:
     - { site: alternate-site, reason: "The facility's system sends no badge events under its agreement, so sign-ins at KPAW-ALT-01 are not compared with badges" }
-  delivery: evidence/ID-1.10.3/delivery-pso-badge-events.md
+  delivery: evidence/ID/ID-1/ID-1.10/ID-1.10.3/delivery-pso-badge-events.md
 
 # ID-1.10.4. Reconciliation. Each quarter every operator exports the badges holding a
 # KESTREL area, and pacs_reconcile.py compares the export with the roster the directory
@@ -114,8 +114,8 @@ reconciliation:
     extra-area: The badge holds a KESTREL area the person's roster row does not name
   close_within_days: 10
   delivery:
-    - evidence/ID-1.10.4/delivery-pso-assignment-export.md
-    - evidence/ID-1.10.2/delivery-alternate-site-terms.md
+    - evidence/ID/ID-1/ID-1.10/ID-1.10.4/delivery-pso-assignment-export.md
+    - evidence/ID/ID-1/ID-1.10/ID-1.10.2/delivery-alternate-site-terms.md
 # Each quarterly run, by ID: its date, the sites it covered, and each finding with its
 # removal request and the date it closed. The first run falls in the quarter after the
 # procedure is approved.

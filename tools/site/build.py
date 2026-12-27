@@ -18,6 +18,8 @@ Run from the repository root: python tools/site/build.py _site [--threat-model-r
 import glob, html, os, re, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'evidence'))
+import paths as EP  # noqa: E402
 ARGS = [a for a in sys.argv[1:]]
 TM_REPORTS = ARGS[ARGS.index('--threat-model-reports') + 1] if '--threat-model-reports' in ARGS else None
 if TM_REPORTS:
@@ -202,7 +204,7 @@ p0, p1 = date.fromisoformat(ph[cur]['start']), date.fromisoformat(ph[cur]['end']
 elapsed = max(0, min(100, 100 * (date.fromisoformat(clock) - p0).days / (p1 - p0).days))
 pct = 100 * done_phase / len(in_phase) if in_phase else 0
 recs = []
-for f in glob.glob(os.path.join(ROOT, 'evidence', '*', 'README.md')):
+for f in glob.glob(os.path.join(ROOT, 'evidence', '*', '*', '*', '*', 'README.md')):
     t = read(f)
     m, d, s = re.search(r'^# (\S+): (.+)$', t, re.M), re.search(r'\| As of \| (\d{4}-\d{2}-\d{2})', t), re.search(r'\| Story \| \[([^\]]+)\]', t)
     if m and d:
@@ -211,7 +213,7 @@ recs.sort(key=lambda r: (r[0], [int(x) if x.isdigit() else x for x in re.split(r
 latest = [r for r in recs if r[0] == recs[0][0]] if recs else []
 earlier = len(recs) - len(latest)
 items = ''.join(
-    f'<li><a href="{REPO_URL}/tree/main/evidence/{html.escape(d)}"><span class="rid">{html.escape(i)}</span>'
+    f'<li><a href="{REPO_URL}/tree/main/{html.escape(EP.rel(d))}"><span class="rid">{html.escape(i)}</span>'
     f'<span class="rt">{html.escape(t)}</span></a></li>' for _, i, t, _, d in sorted(latest, key=lambda r: r[1]))
 progress = f"""<section class="progress" aria-labelledby="progress-h">
 <h2 id="progress-h">Progress</h2>
@@ -388,7 +390,7 @@ open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8', newline='\n').write
 shutil.copy(os.path.join(ROOT, 'docs', 'assets', 'kestrel-mark.svg'), OUT)
 # Evidence reports that are web pages, such as an OpenSCAP report, are served from the site,
 # since GitHub shows large files only as raw text.
-reports = glob.glob(os.path.join(ROOT, 'evidence', '*', '*.html'))
+reports = glob.glob(os.path.join(ROOT, 'evidence', '*', '*', '*', '*', '*.html'))
 for r in reports:
     dest = os.path.join(OUT, 'evidence', os.path.basename(os.path.dirname(r)))
     os.makedirs(dest, exist_ok=True)

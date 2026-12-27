@@ -19,7 +19,7 @@ CASES = {
     'a class whose protocols are not watched': ('reg', '  Operating site services:\n    passive: [protocols]\n', '  Operating site services:\n    passive: []\n'),
     'an export on a schedule the zone model lacks': ('reg', '    window: maintenance-window\n', '    window: weekly\n'),
     'an export limit shorter than a week': ('reg', '    max_age_days: 8\n', '    max_age_days: 3\n'),
-    'an export source not filed': ('reg', '  exports_source: evidence/DI-4.7.1/delivery-configuration-exports.md\n', '  exports_source: evidence/DI-4.7.1/exports.md\n'),
+    'an export source not filed': ('reg', '  exports_source: evidence/DI/DI-4/DI-4.7/DI-4.7.1/delivery-configuration-exports.md\n', '  exports_source: evidence/DI/DI-4/DI-4.7/DI-4.7.1/exports.md\n'),
     'settings named with no export to carry them': ('reg', '    window_export: [firmware, settings]\n    settings:\n      maintenance_accounts: 1\n', '    window_export: [firmware]\n    settings:\n      maintenance_accounts: 1\n'),
     'a finding type the schema lacks': ('reg', '  event_type: configuration-drift\n', '  event_type: drift\n'),
     'automatic remediation': ('reg', '  automatic_remediation: false\n', '  automatic_remediation: true\n'),

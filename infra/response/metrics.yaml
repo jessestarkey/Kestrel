@@ -14,7 +14,7 @@
 #
 # NOTIONAL: the Jira Service Management field names are what the Security Incidents queue
 # would carry, and the acknowledgment times come from the paging service's incident API
-# (evidence/RS-2.5.4/delivery-paging-acknowledgments.md). Both are confirmed live.
+# (evidence/RS/RS-2/RS-2.5/RS-2.5.4/delivery-paging-acknowledgments.md). Both are confirmed live.
 
 # The moments, each a field the record carries and where it is set.
 moments:

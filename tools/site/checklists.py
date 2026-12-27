@@ -16,7 +16,7 @@ KEEP = ['group_id', 'rule_id', 'rule_version', 'rule_title', 'severity', 'status
         'comments', 'check_content', 'fix_text', 'discussion', 'ccis']
 
 checklists, used = [], set()
-for path in sorted(glob.glob(os.path.join(ROOT, 'evidence', '*', '*.cklb'))):
+for path in sorted(glob.glob(os.path.join(ROOT, 'evidence', '*', '*', '*', '*', '*.cklb'))):
     d = json.load(open(path, encoding='utf-8'))
     for s in d['stigs']:
         rules = [{k: r.get(k) for k in KEEP} for r in s['rules']]
@@ -27,6 +27,7 @@ for path in sorted(glob.glob(os.path.join(ROOT, 'evidence', '*', '*.cklb'))):
             'asset': d['target_data'].get('host_name'), 'fqdn': d['target_data'].get('fqdn'),
             'stig': s['stig_name'], 'stigId': s['stig_id'], 'version': s.get('version'), 'release': s.get('release_info'),
             'activity': os.path.basename(os.path.dirname(path)),
+            'record': os.path.relpath(os.path.join(os.path.dirname(path), 'README.md'), ROOT).replace(os.sep, '/'),
             'file': os.path.relpath(path, ROOT).replace(os.sep, '/'), 'rules': rules})
 
 data = {'checklists': checklists, 'cciSource': cci['source'],

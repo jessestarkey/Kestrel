@@ -221,7 +221,7 @@ hypotheses:
     priority: 12
     status: hunted
   # Drawn at the August 2030 cycle from TA-01, after EMU-2030-01's provider signed in with a
-  # password alone (evidence/DE-1.2.2/c28-provider-answer-2030-07.md).
+  # password alone (evidence/DE/DE-1/DE-1.2/DE-1.2.2/c28-provider-answer-2030-07.md).
   - id: HYP-015
     statement: An adversary holding a user's password would sign in with it alone, through a policy exclusion or an authentication method the tenant baseline does not allow
     area: identity

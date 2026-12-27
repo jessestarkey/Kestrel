@@ -30,19 +30,19 @@ determinations:
   - control: AC-2
     cycle: year-1-2029
     date: 2030-07-24
-    record: evidence/CO-2.3.2/delivery-sca-2030-07.md
+    record: evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-07.md
     weakness: The monthly vendor sponsor review has no cycle record since it was built on 2028-01-29
     tracked_by: [ASR-2030-03-F01, POAM-2030-038]
   - control: AC-3
     cycle: year-1-2029
     date: 2030-07-24
-    record: evidence/CO-2.3.2/delivery-sca-2030-07.md
+    record: evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-07.md
     weakness: The Confluence shared home still mounts without a credential
     tracked_by: [ASR-2030-01-F05, POAM-2029-001]
   - control: AC-6
     cycle: year-1-2029
     date: 2030-07-24
-    record: evidence/CO-2.3.2/delivery-sca-2030-07.md
+    record: evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-07.md
     # The SCA read the repository as of 2030-06-30. The route check was built on
     # 2030-07-17, and the SCA's 2030-Q3 privileged access cycle reads it.
     weakness: The route check ACC-2029-001 requires was not built, and the training platform roles stay over-scoped
@@ -50,45 +50,45 @@ determinations:
   - control: AC-6(5)
     cycle: year-1-2029
     date: 2030-07-24
-    record: evidence/CO-2.3.2/delivery-sca-2030-07.md
+    record: evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-07.md
     weakness: The ML runner holds Contributor on the whole ML Dev/Test subscription, and the ML Cloud Administrators can activate Contributor over the training cluster
     tracked_by: [POAM-2030-032]
     revises: quarterly-privileged-2030-Q2
   - control: AU-12
     cycle: year-1-2029
     date: 2030-07-24
-    record: evidence/CO-2.3.2/delivery-sca-2030-07.md
+    record: evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-07.md
     weakness: The StorageGRID audit source still reads waiting, so no access to the log archive or the data lake zones is collected
     tracked_by: [ASR-2030-03-F02, POAM-2030-039]
   - control: IA-3
     cycle: year-1-2029
     date: 2030-07-24
-    record: evidence/CO-2.3.2/delivery-sca-2030-07.md
+    record: evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-07.md
     weakness: The Confluence shared home admits any host that reaches its endpoint, the same weakness as AC-3
     tracked_by: [ASR-2030-01-F05, POAM-2029-001]
   - control: SC-8(1)
     cycle: year-1-sc-2029
     date: 2030-07-24
-    record: evidence/CO-2.3.2/delivery-sca-2030-07.md
+    record: evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-07.md
     weakness: The RHEL 9 SSH client and server lists fail four CAT I rules, with no deviation for the client and no AO acceptance for the server
     tracked_by: [POAM-2030-033, POAM-2030-036]
     revises: quarterly-keys-2030-Q2
   - control: SC-13
     cycle: year-1-sc-2029
     date: 2030-07-24
-    record: evidence/CO-2.3.2/delivery-sca-2030-07.md
+    record: evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-07.md
     weakness: The same CAT I results as SC-8(1), with thirteen inventory mitigations left open at the KMP review of 2030-02-26
     tracked_by: [POAM-2030-033, POAM-2030-036]
     revises: quarterly-keys-2030-Q2
   - control: SC-23
     cycle: year-1-sc-2029
     date: 2030-07-24
-    record: evidence/CO-2.3.2/delivery-sca-2030-07.md
+    record: evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-07.md
     weakness: Session cookies in seven applications are not bound to the device
     tracked_by: [ASR-2030-01-F04, POAM-2029-002, POAM-2030-027]
   - control: SC-28(1)
     cycle: year-1-sc-2029
     date: 2030-07-24
-    record: evidence/CO-2.3.2/delivery-sca-2030-07.md
+    record: evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-07.md
     weakness: RHEL 9 guest partitions are unencrypted under a deviation the AO has not accepted, and the security workspace stays under Microsoft-managed keys
     tracked_by: [POAM-2030-035, ASR-2030-03-F03, POAM-2030-040]

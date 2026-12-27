@@ -16,7 +16,7 @@
 #
 # NOTIONAL: KESTREL is fictional. The methods are recorded from the delivery below.
 
-delivery: evidence/RC-1.4.1/delivery-manufacturer-backup-tools.md
+delivery: evidence/RC/RC-1/RC-1.4/RC-1.4.1/delivery-manufacturer-backup-tools.md
 owner: Fleet Operations
 # The schedule name in infra/network/ot-zones.yaml. No capture or restore runs outside it,
 # except the emergency path in restoration.

@@ -18,7 +18,7 @@
 
 # The document the command set comes from, delivered under NE-2.11.2.
 source_document: The launch and recovery equipment manufacturer's command interface control document, revision C
-delivery: evidence/NE-2.11.2/delivery-command-icd.md
+delivery: evidence/NE/NE-2/NE-2.11/NE-2.11.2/delivery-command-icd.md
 
 # The parsed protocol. The parent application identifies a session by its open and
 # keepalive frame, and each command frame is identified as its own child application.

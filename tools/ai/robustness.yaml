@@ -266,7 +266,7 @@ abstention:
 # its disposition: a granted acceptance in tools/risk/acceptances.yaml, or a criterion
 # change the board approved. A shortfall is never adjusted in the report. NOTIONAL: the
 # first candidate, cloud-detection run 0012, trained on prior and synthetic data, and its
-# results and gate decision are filed under evidence/AI-5.8.2/cloud-detection-train-0012/.
+# results and gate decision are filed under evidence/AI/AI-5/AI-5.8/AI-5.8.2/cloud-detection-train-0012/.
 results:
   - model: cloud-detection
     run: cloud-detection-train-0012

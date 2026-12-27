@@ -17,7 +17,7 @@ The first milestone was not met when the item closed. The record of it was wrong
 | Any backup job | No. `infra/backup/jobs.yaml` held no GitLab or Artifactory job at that commit, or at any later commit before this work |
 | A locked destination | No. `infra/landing-zone/backup/main.tf` held only the Veeam and Confluence containers. The 2028-11-30 rebaseline itself records that no container existed for either product |
 | A restore test of either | No. No restore test record before 2030-03-12 restores either system, and the 2029-05 failover exercise measured only the alternate site's systems |
-| The closure's evidence | `evidence/RK-1.8.2/2029-02.md`, which lists the milestone as "Met on 2029-02-19" and points to no job, container, or restore |
+| The closure's evidence | `evidence/RK/RK-1/RK-1.8/RK-1.8.2/2029-02.md`, which lists the milestone as "Met on 2029-02-19" and points to no job, container, or restore |
 | The state copy | No. The state accounts are built by the bootstrap outside the code, and no record in the repository shows a copy in Arizona |
 
 The ISSO who verified the closure did so by review, against the monthly POA&M report. That report repeated the recorded milestone, so the review could not catch the error. No artifact the closure cited showed a backup of either system.

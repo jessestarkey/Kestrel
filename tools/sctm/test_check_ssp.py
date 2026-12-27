@@ -36,7 +36,7 @@ def outcome(d):
 
 
 def evidence(d):
-    req(d, 'ac-2')['links'].append({'href': 'https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID-9.9.9/README.md', 'rel': 'evidence'})
+    req(d, 'ac-2')['links'].append({'href': 'https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID/ID-9/ID-9.9/ID-9.9.9/README.md', 'rel': 'evidence'})
 
 
 CASES = {'a control missing from the SSP': drop, 'a different designation': designation, 'a different status': status,

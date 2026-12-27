@@ -40,7 +40,7 @@ CASES = {
     'a screening of an unfiled record': ('    - record: SIA-2026-0001', '    - record: SIA-2028-0099'),
     'a screening with no decision type': ('      decision: update', '      decision: maybe'),
     # (7)
-    'a missing delivery record': ('delivery: evidence/CO-4.2.1/delivery-component-privacy-office.md', 'delivery: evidence/CO-4.2.1/delivery.md'),
+    'a missing delivery record': ('delivery: evidence/CO/CO-4/CO-4.2/CO-4.2.1/delivery-component-privacy-office.md', 'delivery: evidence/CO/CO-4/CO-4.2/CO-4.2.1/delivery.md'),
 }
 
 failed = []

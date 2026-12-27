@@ -4,7 +4,7 @@ T1039,ATT&CK,uncovered,asserted,,,GAP-12,"Security Team, with the Platform Team"
 T1040,ATT&CK,partial,asserted,defender-endpoint,,,,,
 T1059,ATT&CK,covered,asserted,defender-endpoint; Container runtime threat,,,,,
 T1068,ATT&CK,partial,asserted,defender-endpoint; Exploit protection stopped a process,,,,,
-T1070,ATT&CK,covered,demonstrated,"Host audit log cleared; Change to a log store's retention, deletion, or export; Vault protection or logging changed; GitLab audit stream changed or silent",evidence/DE-1.2.1/BAS-0002.md,,,,
+T1070,ATT&CK,covered,demonstrated,"Host audit log cleared; Change to a log store's retention, deletion, or export; Vault protection or logging changed; GitLab audit stream changed or silent",evidence/DE/DE-1/DE-1.2/DE-1.2.1/BAS-0002.md,,,,
 T1078,ATT&CK,covered,asserted,entra-id-protection; defender-identity; Tier 0 account used outside a privileged access workstation; Secret read from outside KESTREL's networks,,,,,
 T1078.004,ATT&CK,covered,asserted,entra-id-protection; defender-resource-manager; Cloud resource changed by a person,,,,,
 T1083,ATT&CK,partial,asserted,defender-endpoint,,,,,

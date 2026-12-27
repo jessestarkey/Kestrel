@@ -14,7 +14,7 @@ CASES = {
     'an onboard model left out': ('  - id: onboard-detection\n', '  - id: onboard-tracking\n'),
     'proven on a fielded aircraft': ('    proven_on: spare-aircraft-01\n', '    proven_on: tail-007\n'),
     'proven late': ('    phase: 2\n    proven_on:', '    phase: 3\n    proven_on:'),
-    'an enclave delivery that does not exist': ('  delivery: evidence/AI-8.12.1/delivery-onboard-tee.md\n', '  delivery: evidence/AI-8.12.1/delivery-missing.md\n'),
+    'an enclave delivery that does not exist': ('  delivery: evidence/AI/AI-8/AI-8.12/AI-8.12.1/delivery-onboard-tee.md\n', '  delivery: evidence/AI/AI-8/AI-8.12/AI-8.12.1/delivery-missing.md\n'),
     'weights under a weaker cipher': ('  weights: Encrypted with AES-256-GCM', '  weights: Encrypted with AES-128-CBC'),
     'a card set that does not protect the keys': ('  card_set: datalink\n', '  card_set: issuing-ca\n'),
     'a module outside the FIPS inventory': ('  module: datalink-crypto\n', '  module: enclave-crypto\n'),

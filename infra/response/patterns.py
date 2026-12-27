@@ -53,7 +53,7 @@ def records(incidents=None, root=ROOT):
     held = [c for c in (ex.get('cycles') or []) + (ex.get('functional_cycles') or []) if c.get('held') not in (None, 'DATE-PENDING')]
     for c in held:
         text = 'Exercise\n' + dump(c) + 'Scenario packet\n' + dump(packets.get(c['packet'], {}))
-        for path in sorted(glob.glob(os.path.join(root, 'evidence', 'RS-1.3.*', '*.md'))):
+        for path in sorted(glob.glob(os.path.join(root, 'evidence', 'RS', 'RS-1', 'RS-1.3', 'RS-1.3.*', '*.md'))):
             body = open(path, encoding='utf-8').read()
             if c['id'] in body:
                 text += f"\nExercise record {os.path.relpath(path, root).replace(os.sep, '/')}\n{body}"

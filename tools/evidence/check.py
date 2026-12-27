@@ -11,6 +11,8 @@ The rules, from the CO-1.3 design and the SABER's CO-1.3 guidance:
   (4) Each cycle record names a closed cycle issue and a date on or before the clock.
   (5) The retention schedule sets its floor from the longest fixed period, cites a NARA
       authority for each class, and matches the evidence repository's locked period.
+  (6) Each activity folder sits under its own outcome, capability, and focus area folders
+      (evidence/RK/RK-1/RK-1.5/RK-1.5.3), and no other folder or file sits at those levels.
 
 With --manifest it prints, instead, the tags the filing job writes beside each record in
 the evidence repository: activity, outcome, controls, date, and assessment cycle.
@@ -65,7 +67,7 @@ def cycle(date):
 
 
 manifest = []
-records = {os.path.basename(os.path.dirname(p)): p for p in glob.glob(os.path.join(EVIDENCE, '*', 'README.md'))}
+records = {os.path.basename(os.path.dirname(p)): p for p in glob.glob(os.path.join(EVIDENCE, '*', '*', '*', '*', 'README.md'))}
 
 # (1) Records against the board.
 for a in sorted(activities):
@@ -127,6 +129,27 @@ for c in schedule['classes']:
 locked = re.search(r'^immutability_period_in_days\s*=\s*(\d+)', open(TFVARS, encoding='utf-8').read(), re.M)
 if not locked or int(locked.group(1)) != schedule['floor_days']:
     errors.append(f"retention: the evidence repository must lock artifacts for the schedule's floor, {schedule['floor_days']} days")
+
+# (6) Placement. Each level holds only the folders of the level below it, named with full IDs.
+LEVEL = ('focus area', 'capability', 'outcome', 'activity')
+
+
+def placed(base, depth=0, parent=None):
+    out = []
+    for name in sorted(os.listdir(base)):
+        path = os.path.join(base, name)
+        if depth == 0 and name == 'README.md':
+            continue
+        want = r'[A-Z]{2}' if depth == 0 else (rf'{re.escape(parent)}-\d+' if depth == 1 else rf'{re.escape(parent)}\.\d+')
+        rel = os.path.relpath(path, EVIDENCE).replace(os.sep, '/')
+        if not os.path.isdir(path) or not re.fullmatch(want, name):
+            out.append(f'evidence/{rel}: not a {LEVEL[depth]} folder of its parent')
+        elif depth < 3:
+            out += placed(path, depth + 1, name)
+    return out
+
+
+errors += placed(EVIDENCE)
 
 if errors:
     print('\n'.join(errors))

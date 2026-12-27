@@ -81,14 +81,14 @@ errs = I.check(REG, base())
 if errs:
     failed.append(f'the committed register: {errs}')
 
-SAR_Y = 'evidence/RK-1.6.1/delivery-sar.yaml'
-RAR_Y = 'evidence/RK-1.7.1/delivery-rar.yaml'
+SAR_Y = 'evidence/RK/RK-1/RK-1.6/RK-1.6.1/delivery-sar.yaml'
+RAR_Y = 'evidence/RK/RK-1/RK-1.7/RK-1.7.1/delivery-rar.yaml'
 nothing = lambda reg, s: None  # noqa: E731
 
 # (1)
 run('a delivery edited after intake', nothing, '(1)',
-    lambda root: open(os.path.join(root, 'evidence/RK-1.6.1/delivery-sar.md'), 'a', encoding='utf-8').write('\nAn edit.\n'))
-run('a delivery file missing', lambda reg, s: d(reg, 'SAR-2029-01')['files'].update({'evidence/RK-1.6.1/delivery-sar-2.md': 'x'}), '(1)')
+    lambda root: open(os.path.join(root, 'evidence/RK/RK-1/RK-1.6/RK-1.6.1/delivery-sar.md'), 'a', encoding='utf-8').write('\nAn edit.\n'))
+run('a delivery file missing', lambda reg, s: d(reg, 'SAR-2029-01')['files'].update({'evidence/RK/RK-1/RK-1.6/RK-1.6.1/delivery-sar-2.md': 'x'}), '(1)')
 # (2)
 run('a delivery date the delivery does not state', lambda reg, s: d(reg, 'RAR-2029-01').update(delivered=dt.date(2030, 3, 5), received=dt.date(2030, 3, 5)), '(2)')
 run('a delivery recorded after the clock', lambda reg, s: d(reg, 'SAR-2029-01').update(recorded=CLOCK + dt.timedelta(days=1)), '(2)')
@@ -102,7 +102,7 @@ run('a cited path that does not exist, with no response', rehash(SAR_Y), '(3)',
 run('a response with no record that shows it', lambda reg, s: d(reg, 'SAR-2029-01')['responses'][0].update(shown_by=[]), '(4)')
 run('a response dated before receipt', lambda reg, s: d(reg, 'SAR-2029-01')['responses'][0].update(sent=dt.date(2030, 2, 1)), '(4)')
 run('a response its record does not carry', lambda reg, s: d(reg, 'RAR-2029-01')['responses'][0].update(id='RAR-R9'), '(4)')
-run('a response record that does not exist', lambda reg, s: d(reg, 'CND-2-2030').update(response_record='evidence/RK-1.5.3/missing.md'), '(4)')
+run('a response record that does not exist', lambda reg, s: d(reg, 'CND-2-2030').update(response_record='evidence/RK/RK-1/RK-1.5/RK-1.5.3/missing.md'), '(4)')
 # (5)
 run('a recipient off the distribution list', lambda reg, s: reg['distribution'].remove('The government AO'), '(5)')
 # (6)

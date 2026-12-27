@@ -70,16 +70,16 @@ assets:
       - { id: PVA-2028-01, what: Remote code execution in the operating system's file sharing service, threat_ids: [95101, 95102] }
       - { id: PVA-2028-02, what: Privilege escalation through the conversion software's update listener, threat_ids: [95117] }
       - { id: PVA-2028-03, what: Weak SSH key exchange in the operating system's bundled server, threat_ids: [95130] }
-    flaws_source: evidence/DI-4.9.2/delivery-workstation-flaws.md
+    flaws_source: evidence/DI/DI-4/DI-4.9/DI-4.9.2/delivery-workstation-flaws.md
 
 # The pattern is validated on a spare station when no unpatchable asset is fielded. The
 # spare stands in the reserved zone on the bench firewall for one maintenance window, and
-# each control below is shown to hold. The record is filed under evidence/DI-4.9.1/.
+# each control below is shown to hold. The record is filed under evidence/DI/DI-4/DI-4.9/DI-4.9.1/.
 validation:
   device: spare-gcs-01
   firewall: bench-gsfw-01
   window: 2029-05-15
-  record: evidence/DI-4.9.1/pattern-validation.md
+  record: evidence/DI/DI-4/DI-4.9/DI-4.9.1/pattern-validation.md
   controls:
     - { control: segmentation, test: ot_validation.py matrix for the reserved zone, with C4 and C6 enabled on the bench copy only, result: passed }
     - { control: virtual-patching, test: The replay of each flaw's exploit capture from the bench test host, each reset by its pinned threat ID, result: passed }

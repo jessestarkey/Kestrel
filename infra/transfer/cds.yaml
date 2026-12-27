@@ -31,9 +31,9 @@ solution:
   requirement_registered: The PMO ISSE registered KESTREL's two flows with the provider when the IL6 feedback requirement was identified, before the DMZ design was fixed
   configuration: Two flows only, F12 low to high and F13 high to low, each between the transfer gateway and one named IL6 drop or release point, with no peer-to-peer or interactive use
   confirmations:
-    - { fact: The product's current Baseline List entry and version, by: the provider, from NCDSMO, record: evidence/NE-2.10.1/delivery-baseline-list.md }
-    - { fact: KESTREL's configuration meets the current Raise the Bar requirements, by: the provider, record: evidence/NE-2.10.1/delivery-baseline-list.md }
-    - { fact: The assessor's review of KESTREL's two flows as a configuration change, by: the provider, record: evidence/NE-2.10.6/delivery-reassessment.md }
+    - { fact: The product's current Baseline List entry and version, by: the provider, from NCDSMO, record: evidence/NE/NE-2/NE-2.10/NE-2.10.1/delivery-baseline-list.md }
+    - { fact: KESTREL's configuration meets the current Raise the Bar requirements, by: the provider, record: evidence/NE/NE-2/NE-2.10/NE-2.10.1/delivery-baseline-list.md }
+    - { fact: The assessor's review of KESTREL's two flows as a configuration change, by: the provider, record: evidence/NE/NE-2/NE-2.10/NE-2.10.6/delivery-reassessment.md }
 
 # NE-2.10.2. Every transfer starts as a request in the service desk's cross domain queue,
 # and the solution releases nothing a request has not authorized. The approver validates
@@ -129,8 +129,8 @@ audit:
 accreditation:
   owner: the provider
   provider_register: tools/inherited/providers.yaml
-  # The first reassessment was held on 2029-03-26 (evidence/NE-2.10.6/2029.md) and the
-  # second on 2030-03-25 (evidence/NE-2.10.6/2030.md), so the field the check reads as the
+  # The first reassessment was held on 2029-03-26 (evidence/NE/NE-2/NE-2.10/NE-2.10.6/2029.md) and the
+  # second on 2030-03-25 (evidence/NE/NE-2/NE-2.10/NE-2.10.6/2030.md), so the field the check reads as the
   # next one due now holds the 2031 date.
   kestrel_reassessment: { cadence: Periodic (Annual), team: Security Team (ISSM), held: [2029-03-26, 2030-03-25], first_due: 2031-03-31 }
   # SC-7(22). The gateway's interface sits alone in its own DMZ subnet, and the only rules

@@ -131,10 +131,10 @@ records:
     status: delivered
     assigned: 2028-12-30
     assessor: sca
-    coordination: evidence/CO-2.2.2/delivery-sca-assignment.md
+    coordination: evidence/CO/CO-2/CO-2.2/CO-2.2.2/delivery-sca-assignment.md
     reported_to_ao: 2029-06-18
     determination: 2030-02-13
-    delivery: evidence/RK-1.6.1/delivery-sar.md
+    delivery: evidence/RK/RK-1/RK-1.6/RK-1.6.1/delivery-sar.md
   # The first three-year cycle opened on 2029-07-01 as the calendar sets it. The ISSM asked
   # the SCA on 2029-06-28, at the 2029 assessment schedule review, to take each SCA cycle
   # on the calendar. The SCA named an assessor for each on 2029-12-27, and none yet
@@ -144,34 +144,34 @@ records:
     status: delivered
     assigned: 2029-06-28
     assessor: sca
-    coordination: Imogen Thrale, the SCA's data center and fleet assessor, named on 2029-12-27 in evidence/CO-2.2.2/delivery-sca-assessors-2030.md
+    coordination: Imogen Thrale, the SCA's data center and fleet assessor, named on 2029-12-27 in evidence/CO/CO-2/CO-2.2/CO-2.2.2/delivery-sca-assessors-2030.md
     determination: 2030-03-27
-    delivery: evidence/CO-2.2.3/delivery-condition-3-quarterly-determinations.md
+    delivery: evidence/CO/CO-2/CO-2.2/CO-2.2.3/delivery-condition-3-quarterly-determinations.md
     reported_to_ao: 2029-12-18
   - cycle: quarterly-privileged-2029-Q3
     status: delivered
     assigned: 2029-06-28
     assessor: sca
-    coordination: Anselm Varga, the SCA's cloud and identity assessor, named on 2029-12-27 in evidence/CO-2.2.2/delivery-sca-assessors-2030.md
+    coordination: Anselm Varga, the SCA's cloud and identity assessor, named on 2029-12-27 in evidence/CO/CO-2/CO-2.2/CO-2.2.2/delivery-sca-assessors-2030.md
     determination: 2030-03-27
-    delivery: evidence/CO-2.2.3/delivery-condition-3-quarterly-determinations.md
+    delivery: evidence/CO/CO-2/CO-2.2/CO-2.2.3/delivery-condition-3-quarterly-determinations.md
     reported_to_ao: 2029-12-18
   - cycle: quarterly-keys-2029-Q4
     status: delivered
     assigned: 2029-06-28
     assessor: sca
-    coordination: Imogen Thrale, the SCA's data center and fleet assessor, named on 2029-12-27 in evidence/CO-2.2.2/delivery-sca-assessors-2030.md
+    coordination: Imogen Thrale, the SCA's data center and fleet assessor, named on 2029-12-27 in evidence/CO/CO-2/CO-2.2/CO-2.2.2/delivery-sca-assessors-2030.md
     reported_to_ao: 2030-02-28
     determination: 2030-03-27
-    delivery: evidence/CO-2.2.3/delivery-condition-3-quarterly-determinations.md
+    delivery: evidence/CO/CO-2/CO-2.2/CO-2.2.3/delivery-condition-3-quarterly-determinations.md
   - cycle: quarterly-privileged-2029-Q4
     status: delivered
     assigned: 2029-06-28
     assessor: sca
-    coordination: Anselm Varga, the SCA's cloud and identity assessor, named on 2029-12-27 in evidence/CO-2.2.2/delivery-sca-assessors-2030.md
+    coordination: Anselm Varga, the SCA's cloud and identity assessor, named on 2029-12-27 in evidence/CO/CO-2/CO-2.2/CO-2.2.2/delivery-sca-assessors-2030.md
     reported_to_ao: 2030-02-28
     determination: 2030-03-27
-    delivery: evidence/CO-2.2.3/delivery-condition-3-quarterly-determinations.md
+    delivery: evidence/CO/CO-2/CO-2.2/CO-2.2.3/delivery-condition-3-quarterly-determinations.md
   # The SCA committed both year 1 family cycles for 2030-07-24, 24 days after their due
   # date, and reported the shortfall to the government AO itself on 2030-06-30 under
   # SAP-2029-01-R1. It delivered both on 2030-07-24, the date it committed, in SCA-2030-07.
@@ -180,22 +180,22 @@ records:
     status: delivered
     assigned: 2029-06-28
     assessor: sca
-    coordination: Anselm Varga, the SCA's cloud and identity assessor, named on 2029-12-27 in evidence/CO-2.2.2/delivery-sca-assessors-2030.md
-    committed: { date: 2030-07-24, by: sca, record: evidence/CO-2.3.2/delivery-sca-2030-06.md }
+    coordination: Anselm Varga, the SCA's cloud and identity assessor, named on 2029-12-27 in evidence/CO/CO-2/CO-2.2/CO-2.2.2/delivery-sca-assessors-2030.md
+    committed: { date: 2030-07-24, by: sca, record: evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-06.md }
     reported_to_ao: 2030-06-30
     determination: 2030-07-24
-    delivery: evidence/CO-2.3.2/delivery-sca-2030-07.md
+    delivery: evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-07.md
     controls: { assessed: 105, satisfied: 99, other_than_satisfied: 6 }
     other_than_satisfied: [{ control: AC-2 }, { control: AC-3 }, { control: AC-6 }, { control: AC-6(5) }, { control: AU-12 }, { control: IA-3 }]
   - cycle: year-1-sc-2029
     status: delivered
     assigned: 2029-06-28
     assessor: sca
-    coordination: Imogen Thrale, the SCA's data center and fleet assessor, named on 2029-12-27 in evidence/CO-2.2.2/delivery-sca-assessors-2030.md
-    committed: { date: 2030-07-24, by: sca, record: evidence/CO-2.3.2/delivery-sca-2030-06.md }
+    coordination: Imogen Thrale, the SCA's data center and fleet assessor, named on 2029-12-27 in evidence/CO/CO-2/CO-2.2/CO-2.2.2/delivery-sca-assessors-2030.md
+    committed: { date: 2030-07-24, by: sca, record: evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-06.md }
     reported_to_ao: 2030-06-30
     determination: 2030-07-24
-    delivery: evidence/CO-2.3.2/delivery-sca-2030-07.md
+    delivery: evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-07.md
     controls: { assessed: 31, satisfied: 27, other_than_satisfied: 4 }
     other_than_satisfied: [{ control: SC-8(1) }, { control: SC-13 }, { control: SC-23 }, { control: SC-28(1) }]
   # The 2029-Q4 key and privileged access cycles passed 30 days late on 2030-01-30. The
@@ -208,16 +208,16 @@ records:
     status: delivered
     assigned: 2029-12-27
     assessor: sca
-    coordination: Imogen Thrale, the SCA's data center and fleet assessor, named in evidence/CO-2.2.2/delivery-sca-assessors-2030.md
+    coordination: Imogen Thrale, the SCA's data center and fleet assessor, named in evidence/CO/CO-2/CO-2.2/CO-2.2.2/delivery-sca-assessors-2030.md
     determination: 2030-03-27
-    delivery: evidence/CO-2.2.3/delivery-condition-3-quarterly-determinations.md
+    delivery: evidence/CO/CO-2/CO-2.2/CO-2.2.3/delivery-condition-3-quarterly-determinations.md
   - cycle: quarterly-privileged-2030-Q1
     status: delivered
     assigned: 2029-12-27
     assessor: sca
-    coordination: Anselm Varga, the SCA's cloud and identity assessor, named in evidence/CO-2.2.2/delivery-sca-assessors-2030.md
+    coordination: Anselm Varga, the SCA's cloud and identity assessor, named in evidence/CO/CO-2/CO-2.2/CO-2.2.2/delivery-sca-assessors-2030.md
     determination: 2030-03-27
-    delivery: evidence/CO-2.2.3/delivery-condition-3-quarterly-determinations.md
+    delivery: evidence/CO/CO-2/CO-2.2/CO-2.2.3/delivery-condition-3-quarterly-determinations.md
   # The ISSOs' own quarterly self-assessment of the change tier. Its results inform the
   # SCA's year 2 assessment and are filed in the ISSOs' assessment workbook (Notional).
   - cycle: quarterly-change-2029-Q3
@@ -263,21 +263,21 @@ records:
     assessor: sca
     coordination: Imogen Thrale, the SCA's data center and fleet assessor, who held the 2030-Q1 cycle
     determination: 2030-06-30
-    delivery: evidence/CO-2.3.2/delivery-sca-2030-06.md
+    delivery: evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-06.md
     other_than_satisfied: [{ control: SC-23, poam: [POAM-2029-002, POAM-2030-027] }]
     # SCA-2030-07 revised this determination on 2030-07-24 to four Satisfied and three
     # Other Than Satisfied, reading it with the year 1 results.
-    revised: { date: 2030-07-24, record: evidence/CO-2.3.2/delivery-sca-2030-07.md, satisfied: 4, other_than_satisfied: 3 }
+    revised: { date: 2030-07-24, record: evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-07.md, satisfied: 4, other_than_satisfied: 3 }
   - cycle: quarterly-privileged-2030-Q2
     status: delivered
     assigned: 2030-03-27
     assessor: sca
     coordination: Anselm Varga, the SCA's cloud and identity assessor, who held the 2030-Q1 cycle
     determination: 2030-06-30
-    delivery: evidence/CO-2.3.2/delivery-sca-2030-06.md
+    delivery: evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-06.md
     # SCA-2030-07 revised this determination on 2030-07-24 to five Satisfied and one Other
     # Than Satisfied, reading it with the year 1 results.
-    revised: { date: 2030-07-24, record: evidence/CO-2.3.2/delivery-sca-2030-07.md, satisfied: 5, other_than_satisfied: 1 }
+    revised: { date: 2030-07-24, record: evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-07.md, satisfied: 5, other_than_satisfied: 1 }
   # The ISSM assigned the four cycles opening on 2030-07-01 at the 2030 assessor review on
   # 2030-06-26, and asked the SCA to take its three with the assessors who held 2030-Q1.
   # The SCA accepted all three on 2030-06-30 and named the year 2 assessor. None records a
@@ -291,28 +291,28 @@ records:
     status: assigned
     assigned: 2030-06-26
     assessor: sca
-    coordination: Imogen Thrale, the SCA's data center and fleet assessor, accepted by the SCA on 2030-06-30 in evidence/CO-2.3.2/delivery-sca-2030-06.md
+    coordination: Imogen Thrale, the SCA's data center and fleet assessor, accepted by the SCA on 2030-06-30 in evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-06.md
     terms: Examination of the quarter's records, and a live retry of the TPF-2030-001 cookie replay on any application whose measure is applied by then
-    schedule: { set: 2030-07-24, record: evidence/CO-2.3.2/delivery-sca-2030-07.md, evidence_request_by: 2030-08-28, fieldwork: 2030-09-08 to 2030-09-19, delivery: 2030-09-26 }
+    schedule: { set: 2030-07-24, record: evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-07.md, evidence_request_by: 2030-08-28, fieldwork: 2030-09-08 to 2030-09-19, delivery: 2030-09-26 }
     # The SCA sent the request on its date in SCA-2030-08. It adds five live samples of the
     # key tier confirmations under R1-1, which condition A6 of the ATO decision sets for
     # 2030-09-26. The SCA names the five by 2030-09-01.
-    evidence_request: { sent: 2030-08-28, late_days: 0, record: evidence/CO-2.3.2/delivery-sca-2030-08.md, samples_named_by: 2030-09-01 }
+    evidence_request: { sent: 2030-08-28, late_days: 0, record: evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-08.md, samples_named_by: 2030-09-01 }
   - cycle: quarterly-privileged-2030-Q3
     status: assigned
     assigned: 2030-06-26
     assessor: sca
-    coordination: Anselm Varga, the SCA's cloud and identity assessor, accepted by the SCA on 2030-06-30 in evidence/CO-2.3.2/delivery-sca-2030-06.md
+    coordination: Anselm Varga, the SCA's cloud and identity assessor, accepted by the SCA on 2030-06-30 in evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-06.md
     terms: Examination of the quarter's records, and a live break-glass observation booked through the ISSM
-    schedule: { set: 2030-07-24, record: evidence/CO-2.3.2/delivery-sca-2030-07.md, evidence_request_by: 2030-08-21, fieldwork: 2030-09-01 to 2030-09-12, observation: 2030-09-10, observation_booked_by: 2030-08-27, delivery: 2030-09-24 }
+    schedule: { set: 2030-07-24, record: evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-07.md, evidence_request_by: 2030-08-21, fieldwork: 2030-09-01 to 2030-09-12, observation: 2030-09-10, observation_booked_by: 2030-08-27, delivery: 2030-09-24 }
     # The SCA sent the request seven days late, in SCA-2030-08, and reports the miss to the AO
     # itself. Its fieldwork dates do not move.
-    evidence_request: { sent: 2030-08-28, late_days: 7, record: evidence/CO-2.3.2/delivery-sca-2030-08.md }
+    evidence_request: { sent: 2030-08-28, late_days: 7, record: evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-08.md }
   - cycle: year-2-2030
     status: assigned
     assigned: 2030-06-26
     assessor: sca
-    coordination: Rafaela Duquesne, the SCA's configuration and supply chain assessor, named and accepted by the SCA on 2030-06-30 in evidence/CO-2.3.2/delivery-sca-2030-06.md
+    coordination: Rafaela Duquesne, the SCA's configuration and supply chain assessor, named and accepted by the SCA on 2030-06-30 in evidence/CO/CO-2/CO-2.3/CO-2.3.2/delivery-sca-2030-06.md
     terms: CM, SI, RA, SA, SR, MA, and MP under SAP-2029-01-R1 until its re-approval, which the SCA sends the AO by 2030-12-23
 
 # RK-1.5.1 to RK-1.5.3. Each Security Assessment Plan the SCA writes, under the Security
@@ -323,7 +323,7 @@ records:
 plans:
   - id: SAP-2029-01
     authored_by: sca
-    delivery: evidence/RK-1.5.1/delivery-sca-assessment-plan.md
+    delivery: evidence/RK/RK-1/RK-1.5/RK-1.5.1/delivery-sca-assessment-plan.md
     delivered: 2028-12-15
     governs: [ato-2029]
     # RK-1.5.1. The scope is the SCTM's, never a second copy. sap-scope.yaml records the
@@ -367,8 +367,8 @@ plans:
       - id: SAP-2029-01-R1
         date: 2029-12-21
         trigger: annual
-        ref: evidence/RK-1.5.3/2029.md
-        delivery: evidence/RK-1.5.3/delivery-sca-annual-revision.md
+        ref: evidence/RK/RK-1/RK-1.5/RK-1.5.3/2029.md
+        delivery: evidence/RK/RK-1/RK-1.5/RK-1.5.3/delivery-sca-annual-revision.md
         summary: The annual revision for the cycles that open in 2030. It names the team for each cycle now, closes the missed quarterly cycles from records, and completes the ATO assessment's AI testing.
         changes:
           - Withdraw the term that waited on the ATO decision before naming assessors for post-ATO cycles
@@ -383,7 +383,7 @@ plans:
           sar_expected: 2030-02-15
           rar_expected: 2030-03-08
         review: { by: ["Marcus Oyelaran, ISSM", "Jordan Ellery, PMO ISSE"], date: 2029-12-21, against: The SCTM, as sap-scope.yaml records it }
-        approved: { by: The government AO, recommended_by: sca, date: 2029-12-23, decision: evidence/RK-1.5.3/decision-sap-2029-01-r1.md }
+        approved: { by: The government AO, recommended_by: sca, date: 2029-12-23, decision: evidence/RK/RK-1/RK-1.5/RK-1.5.3/decision-sap-2029-01-r1.md }
         # The AO's conditions. The ISSM reports any missed one in the next monthly summary.
         conditions:
           - { id: 1, owner: sca, due: 2029-12-31, met: 2029-12-27, action: Name the assessor for each SCA cycle that opens in 2030-Q1 and record each assignment before fieldwork opens }

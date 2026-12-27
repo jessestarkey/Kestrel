@@ -67,7 +67,7 @@ CASES = {
     # RK-1.5.1 to RK-1.5.3, the Security Assessment Plan.
     'no plan at all': (lambda d: d['reg'].update(plans=[]), 'no Security Assessment Plan'),
     'a plan by an assessor not independent': (lambda d: plan(d).update(authored_by='isso'), 'independent assessor'),
-    'a plan with no delivery on file': (lambda d: plan(d).update(delivery='evidence/RK-1.5.1/missing.md'), 'delivery record'),
+    'a plan with no delivery on file': (lambda d: plan(d).update(delivery='evidence/RK/RK-1/RK-1.5/RK-1.5.1/missing.md'), 'delivery record'),
     'a review without the PMO ISSE': (lambda d: plan(d)['review'].update(by=['Marcus Oyelaran, ISSM']), 'the PMO ISSE review'),
     'an approval by the ISSM': (lambda d: plan(d)['approval'].update(by='The ISSM'), "on its author's recommendation"),
     'a review before the delivery': (lambda d: plan(d).update(delivered=datetime.date(2028, 12, 20)), 'in that order'),

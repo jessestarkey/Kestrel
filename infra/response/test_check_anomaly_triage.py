@@ -15,7 +15,7 @@ CASES = {
     'the sensor detections left out': ('  - { file: infra/splunk/detections/network-intrusion.yaml, scope: it }\n', ''),
     'KESTREL triaging first': ('  by: The CSSP\n', '  by: The Security Team\n'),
     'no triage time': ('  within_minutes: 30\n', ''),
-    'a CSSP delivery that does not exist': ('  delivery: evidence/DE-1.7.3/delivery-cssp-anomaly-triage.md\n', '  delivery: evidence/DE-1.7.3/delivery-missing.md\n'),
+    'a CSSP delivery that does not exist': ('  delivery: evidence/DE/DE-1/DE-1.7/DE-1.7.3/delivery-cssp-anomaly-triage.md\n', '  delivery: evidence/DE/DE-1/DE-1.7/DE-1.7.3/delivery-missing.md\n'),
     'an adjudicator from no performer team': ('    team: Platform Team\n', '    team: Network Team\n'),
     'a ground segment adjudicator paged elsewhere': ('    reached_through: The fleet operations watch\n', '    reached_through: The Security Team queue\n'),
     'a sensor with no evidence at triage': ('    register: infra/network/ot-sensors.yaml\n', '    register: infra/network/ot-zones.yaml\n'),

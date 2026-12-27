@@ -105,8 +105,8 @@ if os.path.basename(mon['detection']) not in auto['human_only']['files']:
     errors.append(f"{mon['detection']}: is not in the human-only list")
 
 # (6) The manufacturer's delivery.
-if not os.path.exists(os.path.join(ROOT, 'evidence', 'NE-2.8.1', 'delivery-datalink-crypto.md')):
-    errors.append("the module manufacturer's delivery is not filed under evidence/NE-2.8.1")
+if not os.path.exists(os.path.join(ROOT, 'evidence', 'NE', 'NE-2', 'NE-2.8', 'NE-2.8.1', 'delivery-datalink-crypto.md')):
+    errors.append("the module manufacturer's delivery is not filed under evidence/NE/NE-2/NE-2.8/NE-2.8.1")
 
 if errors:
     print('\n'.join(errors))

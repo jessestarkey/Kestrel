@@ -53,7 +53,7 @@ attributes:
     carried_in: extensionAttribute9
     # The PSO sends an event for a suspension, a withdrawal, or a debriefing, and a full
     # extract each day. The PSO's feed is a new outside delivery (see
-    # evidence/DA-1.2.5/delivery-pso-access-feed.md).
+    # evidence/DA/DA-1/DA-1.2/DA-1.2.5/delivery-pso-access-feed.md).
     events: The PSO's suspension, withdrawal, and debriefing events
     withdraw_within_hours: 4
     reconcile: daily

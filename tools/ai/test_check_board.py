@@ -52,8 +52,8 @@ def sample():
         decision('AIRB-2027-003', 'AIUC-006', 'approved', path='desk', present=['pmo-isse'], threat_model={'due': ago(-90)}),
         decision('AIRB-2027-004', 'AIUC-007', 'rejected', basis='Its notes keep developer data with no retention limit',
                  route_back='Resubmit with the AISP Section 9 memory scope'),
-        decision('AIRB-2027-005', 'AIUC-001', 'conditions', threat_model={'due': ago(1), 'closed': ago(1), 'evidence': 'evidence/AI-1.7.1'},
-                 conditions=[{'text': 'Red team the cueing display', 'owner': 'ML Team lead', 'due': ago(1), 'closed': ago(1), 'evidence': 'evidence/AI-6.1.1'}]),
+        decision('AIRB-2027-005', 'AIUC-001', 'conditions', threat_model={'due': ago(1), 'closed': ago(1), 'evidence': 'evidence/AI/AI-1/AI-1.7/AI-1.7.1'},
+                 conditions=[{'text': 'Red team the cueing display', 'owner': 'ML Team lead', 'due': ago(1), 'closed': ago(1), 'evidence': 'evidence/AI/AI-6/AI-6.1/AI-6.1.1'}]),
         decision('AIRB-2027-006', 'AIUC-004', 'conditions', threat_model={'due': ago(-90)},
                  conditions=[{'text': 'Cite sources in every answer', 'owner': "Mission Team 1's mission lead", 'due': ago(2)}]),
     ]

@@ -43,7 +43,7 @@ techniques:
   T1040: { status: partial, by: [defender-endpoint], basis: asserted }
   T1059: { status: covered, by: [defender-endpoint, Container runtime threat], basis: asserted }
   T1068: { status: partial, by: [defender-endpoint, Exploit protection stopped a process], basis: asserted }
-  T1070: { status: covered, by: [Host audit log cleared, "Change to a log store's retention, deletion, or export", Vault protection or logging changed, GitLab audit stream changed or silent], basis: demonstrated, validated_by: evidence/DE-1.2.1/BAS-0002.md }
+  T1070: { status: covered, by: [Host audit log cleared, "Change to a log store's retention, deletion, or export", Vault protection or logging changed, GitLab audit stream changed or silent], basis: demonstrated, validated_by: evidence/DE/DE-1/DE-1.2/DE-1.2.1/BAS-0002.md }
   T1078: { status: covered, by: [entra-id-protection, defender-identity, Tier 0 account used outside a privileged access workstation, "Secret read from outside KESTREL's networks"], basis: asserted }
   T1078.004: { status: covered, by: [entra-id-protection, defender-resource-manager, Cloud resource changed by a person], basis: asserted }
   T1083: { status: partial, by: [defender-endpoint], basis: asserted }

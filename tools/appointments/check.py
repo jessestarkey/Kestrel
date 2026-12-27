@@ -20,7 +20,7 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REG = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'tools', 'appointments', 'register.yaml')
-LETTERS = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, 'evidence', 'GV-1.3.2')
+LETTERS = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, 'evidence', 'GV', 'GV-1', 'GV-1.3', 'GV-1.3.2')
 reg = yaml.safe_load(open(REG, encoding='utf-8'))
 clock = datetime.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
 charter = open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'Governance-Program-Charter.md'), encoding='utf-8').read()

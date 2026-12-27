@@ -13,7 +13,7 @@
 # the baselines, the device register, the telemetry schema, and the detections.
 #
 # NOTIONAL: KESTREL is fictional. The setting names stand in for the manufacturers'
-# export formats, which evidence/DI-4.7.1/delivery-configuration-exports.md records.
+# export formats, which evidence/DI/DI-4/DI-4.7/DI-4.7.1/delivery-configuration-exports.md records.
 
 # DI-4.7.1. The two capture paths. Neither sends anything to a device.
 capture:
@@ -24,7 +24,7 @@ capture:
     from: The manufacturer's configuration export, taken by Fleet Operations in each maintenance window and filed on the window's record
     window: maintenance-window
     max_age_days: 8
-  exports_source: evidence/DI-4.7.1/delivery-configuration-exports.md
+  exports_source: evidence/DI/DI-4/DI-4.7/DI-4.7.1/delivery-configuration-exports.md
 
 # DI-4.7.2. Where the findings go, and what is never done with them.
 findings:

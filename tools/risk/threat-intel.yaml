@@ -175,19 +175,19 @@ sharing:
       direction: [receive, contribute]
       receives: The TAXII 2.1 indicator collection the vetting playbook pulls
       contributes: The CSSP's TAXII 2.1 contribution collection, written by the Splunk SOAR contribution playbook
-      delivery: evidence/RK-2.3.1/delivery-cssp-contribution.md
+      delivery: evidence/RK/RK-2/RK-2.3/RK-2.3.1/delivery-cssp-contribution.md
     - id: dod-intelligence
       program: The DoD intelligence producers' sanitized releases
       agreement: The producers' handling terms, held by the cleared government point of contact
       direction: [receive]
       receives: Sanitized releases through the cleared point of contact and the CSSP
-      delivery: evidence/RK-2.3.1/delivery-dod-producers-handling.md
+      delivery: evidence/RK/RK-2/RK-2.3/RK-2.3.1/delivery-dod-producers-handling.md
     - id: dc3-dibcs
       program: DC3's DIB Cybersecurity program, through the performer
       agreement: The performer's DIB Cybersecurity framework agreement with DoD
       direction: [receive]
       receives: Indicators DC3 shares with the performer, which its security office passes to the analyst
-      delivery: evidence/RK-2.3.1/delivery-dc3-dibcs-participation.md
+      delivery: evidence/RK/RK-2/RK-2.3/RK-2.3.1/delivery-dc3-dibcs-participation.md
   declined:
     - program: A separate information sharing and analysis center, such as the National Defense ISAC
       why: KESTREL is a government program whose outbound sharing goes only through the CSSP, and the performer's own participation runs through DC3. A second membership would open a release path the ISSM does not control.

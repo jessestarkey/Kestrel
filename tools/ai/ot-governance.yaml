@@ -11,7 +11,7 @@
 #
 # NOTIONAL: KESTREL is fictional. Findings and determinations are invented to show the gate
 # working, and the safety-impact determination is a Notional delivery under
-# evidence/AI-1.8.2.
+# evidence/AI/AI-1/AI-1.8/AI-1.8.2.
 
 owner: Program Office (chief engineer)
 
@@ -69,7 +69,7 @@ assessments:
     registry: uncertified
     threat_model: threat-models/gate/TM-005-onboard-detection.json
     robustness: AIUC-001
-    safety: { determination: SSA-2029-01, delivery: evidence/AI-1.8.2/delivery-safety-determination-2029.md, risk: Medium, replaces: SSA-2028-01 }
+    safety: { determination: SSA-2029-01, delivery: evidence/AI/AI-1/AI-1.8/AI-1.8.2/delivery-safety-determination-2029.md, risk: Medium, replaces: SSA-2028-01 }
     findings:
       - { id: OTA-2028-001-F1, rating: Moderate, source: ai-improper-output-handling@onboard-detection-model, finding: "A wrong cue could lead an operator to a wrong payload decision, though the model cannot command the payload", treatment: The cue carries its confidence, and the operator confirms every track before acting on it }
       - { id: OTA-2028-001-F2, rating: Moderate, source: ai-model-exfiltration@onboard-detection-model, finding: Capture of an aircraft exposes the onboard model to extraction, treatment: "Stays with AI Threat Modeling's treatment of the same risk, since extraction does not change what the model can command" }
@@ -85,7 +85,7 @@ assessments:
     registry: "2024-11-20"
     threat_model: threat-models/gate/TM-009-mission-planning-agent.json
     robustness: AIUC-005
-    safety: { determination: SSA-2029-02, delivery: evidence/AI-1.8.2/delivery-safety-determination-2029.md, risk: Serious, replaces: SSA-2028-02 }
+    safety: { determination: SSA-2029-02, delivery: evidence/AI/AI-1/AI-1.8/AI-1.8.2/delivery-safety-determination-2029.md, risk: Serious, replaces: SSA-2028-02 }
     findings:
       - { id: OTA-2028-002-F1, rating: High, source: ai-overreliance-trust-exploitation@planning-agent-mt2-prod, finding: "An operator approving under workload could accept a draft that breaks an airspace constraint the agent misread",
           treatment: "The gate shows the plan's constraint checks before approval, and the board decides whether a second operator's approval is needed",

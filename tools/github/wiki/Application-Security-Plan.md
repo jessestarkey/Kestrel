@@ -627,7 +627,7 @@ Each item below is living data that the pipeline or a team consults, kept where 
 
 ## Periodic Review and Revision
 
-**Review Cadence:** Annually, as a floor. Each annual review is recorded in its own review record, the [2028 review](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-6.1.3/2028.md), the [2029 review](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-6.1.3/2029.md), and the [2030 review](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-6.1.3/2030.md), and the next falls a year after the latest.
+**Review Cadence:** Annually, as a floor. Each annual review is recorded in its own review record, the [2028 review](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP/AP-6/AP-6.1/AP-6.1.3/2028.md), the [2029 review](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP/AP-6/AP-6.1/AP-6.1.3/2029.md), and the [2030 review](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP/AP-6/AP-6.1/AP-6.1.3/2030.md), and the next falls a year after the latest.
 
 **Revision Triggers:**
 - A change to the coding standard, the approved languages, the hardening benchmarks, or the component catalog

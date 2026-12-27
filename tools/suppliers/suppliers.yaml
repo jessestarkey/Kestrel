@@ -320,7 +320,7 @@ suppliers:
         owner: Supply chain lead
         due: 2028-01-31
         state: met
-    # Contract C19, for the TeamServer and its agents (evidence/AP-5.9.1/delivery-contrast-award.md).
+    # Contract C19, for the TeamServer and its agents (evidence/AP/AP-5/AP-5.9/AP-5.9.1/delivery-contrast-award.md).
     awarded: 2029-06-08
     next_reassessment: 2030-12-03
     findings:
@@ -511,7 +511,7 @@ suppliers:
         due: 2030-07-31
         state: open
         jira: SCRM-28
-        # The provider answered on 2030-06-26, late on every count (evidence/DE-1.2.2/delivery-provider-2030-06.md).
+        # The provider answered on 2030-06-26, late on every count (evidence/DE/DE-1/DE-1.2/DE-1.2.2/delivery-provider-2030-06.md).
         # It holds a Conditional Level 2 (C3PAO) status posted in SPRS on 2030-06-24, scored 107 of 110,
         # with its closeout due 2030-12-21. It held KESTREL CUI with no valid status from 2030-06-20 to
         # 2030-06-24. The EMU-2030-01 log came 21 days late, and the report is promised by 2030-07-10.
@@ -521,10 +521,10 @@ suppliers:
           - { date: 2030-06-26, by: The provider, note: "Conditional CMMC Level 2 status and SPRS posting of 2030-06-24, and the EMU-2030-01 execution log. No final certificate, report, CUI certification, or PT-2029-01 answer" }
           - { date: 2030-06-28, by: Marcus Oyelaran, note: "The ISSM judged the Conditional status to meet DFARS 252.204-7021 until 2030-12-21, kept the stop on new CUI, and asked for the CUI certifications by 2030-07-15 and 2030-07-24" }
           - { date: 2030-07-24, by: The provider, note: "The EMU-2030-01 report of 2030-07-12, two days late, certification 1 for primary storage, and certification 2 for captured artifacts. The backup, log, and notes certifications and the PT-2029-01 answers are still owed" }
-          - { date: 2030-07-25, by: Marcus Oyelaran, note: "The ISSM moved the log and notes certification to 2030-08-07 on condition a copy comes first (evidence/DE-1.2.2/c28-provider-answer-2030-07.md)" }
+          - { date: 2030-07-25, by: Marcus Oyelaran, note: "The ISSM moved the log and notes certification to 2030-08-07 on condition a copy comes first (evidence/DE/DE-1/DE-1.2/DE-1.2.2/c28-provider-answer-2030-07.md)" }
           - { date: 2030-08-22, by: Marcus Oyelaran, note: "None of the log, notes, or backup certifications, nor the PT-2029-01 answers, was on file by its date, so the ISSM asked again for each" }
-          - { date: 2030-08-23, by: The provider, note: "The log, notes, and capture server copy, 16 days late, the backup expiry certification, two days late, and the PT-2029-01 answers, 14 days late. PT-2029-01 never ran, and the log and notes certification waits on the ISSM's receipt (evidence/DE-1.2.2/delivery-provider-2030-08.md)" }
-          - { date: 2030-08-30, by: Marcus Oyelaran, note: "The ISSM confirmed in writing that the drive arrived and all three files read, under condition A18. The final certificate and the log and notes certification are still owed (evidence/DE-1.2.2/c28-provider-answer-2030-08.md)" }
+          - { date: 2030-08-23, by: The provider, note: "The log, notes, and capture server copy, 16 days late, the backup expiry certification, two days late, and the PT-2029-01 answers, 14 days late. PT-2029-01 never ran, and the log and notes certification waits on the ISSM's receipt (evidence/DE/DE-1/DE-1.2/DE-1.2.2/delivery-provider-2030-08.md)" }
+          - { date: 2030-08-30, by: Marcus Oyelaran, note: "The ISSM confirmed in writing that the drive arrived and all three files read, under condition A18. The final certificate and the log and notes certification are still owed (evidence/DE/DE-1/DE-1.2/DE-1.2.2/c28-provider-answer-2030-08.md)" }
         # Escalated on 2030-07-31, when the due date passed with three things still owed.
         escalated: 2030-07-31
         decision: The supply chain lead took SCRM-28 to the steering committee on 2030-07-31. At its out-of-cycle meeting SC-2030-08 on 2030-08-02, under GOV-2030-032, the committee kept it open to 2030-12-21, the provider's closeout date, with the stop on new CUI in place. It places no new task order under C28 until a final certificate, every certification, and the PT-2029-01 answers are on file.
@@ -761,7 +761,7 @@ suppliers:
     checks: {sprs: 96, sprs_checked: 2029-07-09, exclusions_checked: 2029-07-09}
     assessments: [2029-07-11]
     decision: proceed
-    # Contract C17, for ShadowPlex on premises (evidence/DE-1.5.2/delivery-acalvio-award.md).
+    # Contract C17, for ShadowPlex on premises (evidence/DE/DE-1/DE-1.5/DE-1.5.2/delivery-acalvio-award.md).
     awarded: 2029-07-16
     next_reassessment: 2032-06-30
     findings:
@@ -787,7 +787,7 @@ suppliers:
     checks: {sprs: 96, sprs_checked: 2029-11-26, exclusions_checked: 2029-11-26}
     assessments: [2029-11-30]
     decision: proceed
-    # Contract C18, for the on-premises platform and its test points (evidence/DE-1.2.1/delivery-attackiq-award.md).
+    # Contract C18, for the on-premises platform and its test points (evidence/DE/DE-1/DE-1.2/DE-1.2.1/delivery-attackiq-award.md).
     awarded: 2029-12-03
     next_reassessment: 2032-11-30
     owner: Supply chain lead

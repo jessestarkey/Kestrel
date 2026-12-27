@@ -107,7 +107,7 @@ requests:
   holding_questions_to: PIA Trigger Criteria and Intake Process
   # Denied amendments may be appealed to the component privacy office, which KESTREL
   # cannot decide for. See the delivery record.
-  appeal: evidence/CO-4.1.3/delivery-component-privacy-office.md
+  appeal: evidence/CO/CO-4/CO-4.1/CO-4.1.3/delivery-component-privacy-office.md
   log:
     # A walk-through the privacy officer ran with IT Operations to prove the procedure,
     # before the request type opened to users. Notional.

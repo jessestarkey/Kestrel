@@ -344,7 +344,7 @@ acceptances:
     expires: 2030-12-18
     status: granted
     reviews:
-      - { date: 2030-08-30, by: AO, decision: continue, note: "Kept in force to 2030-12-18 on the same terms, for development and test use only with the production workload at zero replicas, by the ATO decision of 2030-08-30 (evidence/GV-5.7.2/decision-ato-2030.md)" }
+      - { date: 2030-08-30, by: AO, decision: continue, note: "Kept in force to 2030-12-18 on the same terms, for development and test use only with the production workload at zero replicas, by the ATO decision of 2030-08-30 (evidence/GV/GV-5/GV-5.7/GV-5.7.2/decision-ato-2030.md)" }
     extensions: []
     reopened: null
 

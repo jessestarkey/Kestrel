@@ -6,7 +6,7 @@
 # would: every frame is encrypted and authenticated, and the command uplink also refuses a
 # replayed frame. Keys are generated in the nShield HSMs under the datalink card set and
 # carried to the modules by key loader, so no key ever exists in the cloud. The module
-# manufacturer's delivery (evidence/NE-2.8.1/delivery-datalink-crypto.md) sets the
+# manufacturer's delivery (evidence/NE/NE-2/NE-2.8/NE-2.8.1/delivery-datalink-crypto.md) sets the
 # algorithms and frame protection below. check_datalinks.py holds this file to the zone
 # model, the module inventory, the KMP, the security world, and the link detections.
 #

@@ -22,14 +22,14 @@ parties:
   performer:
     group: performer_users
     egress_ranges: [192.0.2.0/27, 198.51.100.0/27]
-    delivery: evidence/ID-2.5.1/delivery-performer-device-feed.md
+    delivery: evidence/ID/ID-2/ID-2.5/ID-2.5.1/delivery-performer-device-feed.md
     agreement: KESTREL-ISA-2027-03
     posture: [managed by the performer, disk encrypted, supported operating system patched within 30 days, endpoint protection running and current]
     quarantine_within_minutes: 15
   parent-org:
     group: program_office_users
     egress_ranges: [203.0.113.0/27]
-    delivery: evidence/ID-2.5.1/delivery-parent-org-devices.md
+    delivery: evidence/ID/ID-2/ID-2.5/ID-2.5.1/delivery-parent-org-devices.md
     agreement: KESTREL-ISA-2027-04
     posture: [managed by the parent organization, disk encrypted, supported operating system patched within 30 days, endpoint protection running and current]
     quarantine_within_minutes: 15

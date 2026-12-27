@@ -13,7 +13,7 @@
 # and the Jira keys are invented.
 
 # The date the manufacturers' provenance evidence arrived. Its delivery record is
-# evidence/GV-3.4.1/delivery-manufacturer-provenance.md.
+# evidence/GV/GV-3/GV-3.4/GV-3.4.1/delivery-manufacturer-provenance.md.
 deliveries:
   manufacturer-provenance: 2028-05-12
 
@@ -207,7 +207,7 @@ inspections:
   - {id: INSP-2028-006, class: backup-repositories, event: baseline, by: Platform Team, date: 2028-05-12, result: pass}
   - {id: INSP-2028-007, class: rf-sensors, event: baseline, by: Platform Team, date: 2028-05-12, result: pass}
   - {id: INSP-2028-008, class: security-keys, event: baseline, by: Platform Team, date: 2028-05-12, result: pass}
-  # The first yearly rescan (evidence/GV-3.4.3/2029.md), held site by site in the rescan order.
+  # The first yearly rescan (evidence/GV/GV-3/GV-3.4/GV-3.4.3/2029.md), held site by site in the rescan order.
   - {id: INSP-2029-001, class: security-keys, event: rescan, by: Platform Team, date: 2029-05-02, result: pass}
   - {id: INSP-2029-002, class: rf-sensors, event: rescan, by: Platform Team, date: 2029-05-03, result: pass}
   - {id: INSP-2029-003, class: backup-repositories, event: rescan, by: Platform Team, date: 2029-05-03, result: pass}

@@ -74,7 +74,7 @@ monitoring:
 # The manufacturer fixes these settings, so Fleet Operations confirms and records them
 # rather than changing them.
 calibration:
-  source: evidence/NE-1.8.4/delivery-datalink-rf-settings.md
+  source: evidence/NE/NE-1/NE-1.8/NE-1.8.4/delivery-datalink-rf-settings.md
   radios:
     - component: Command and payload datalinks
       antenna: The manufacturer's ground data terminal antenna, as its settings document names

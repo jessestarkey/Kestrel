@@ -147,11 +147,11 @@ Every letter follows the [Appointment Letter Template](Appointment-Letter-Templa
 <!-- appointments:start -->
 | Role | Holder | Covers | Letter dated |
 |---|---|---|---|
-| ISSM | Marcus Oyelaran | The whole KESTREL boundary | [APPT-2026-001](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-1.3.2/APPT-2026-001.md), 2026-12-14 |
-| ISSO | Priya Raman | The IL5 cloud | [APPT-2027-001](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-1.3.2/APPT-2027-001.md), 2027-12-03 |
-| ISSO | Tomás Herrera | The mission data center and the alternate site | [APPT-2027-002](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-1.3.2/APPT-2027-002.md), 2027-12-03 |
-| ISSO | Kendra Voss | The UAS fleet | [APPT-2027-003](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-1.3.2/APPT-2027-003.md), 2027-12-03 |
-| Privacy officer | Mei Hartigan | The personal information KESTREL holds anywhere in its boundary | [APPT-2028-001](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-1.3.2/APPT-2028-001.md), 2028-12-13 |
+| ISSM | Marcus Oyelaran | The whole KESTREL boundary | [APPT-2026-001](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV/GV-1/GV-1.3/GV-1.3.2/APPT-2026-001.md), 2026-12-14 |
+| ISSO | Priya Raman | The IL5 cloud | [APPT-2027-001](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV/GV-1/GV-1.3/GV-1.3.2/APPT-2027-001.md), 2027-12-03 |
+| ISSO | Tomás Herrera | The mission data center and the alternate site | [APPT-2027-002](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV/GV-1/GV-1.3/GV-1.3.2/APPT-2027-002.md), 2027-12-03 |
+| ISSO | Kendra Voss | The UAS fleet | [APPT-2027-003](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV/GV-1/GV-1.3/GV-1.3.2/APPT-2027-003.md), 2027-12-03 |
+| Privacy officer | Mei Hartigan | The personal information KESTREL holds anywhere in its boundary | [APPT-2028-001](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV/GV-1/GV-1.3/GV-1.3.2/APPT-2028-001.md), 2028-12-13 |
 <!-- appointments:end -->
 
 ---

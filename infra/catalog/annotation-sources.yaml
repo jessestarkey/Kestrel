@@ -56,8 +56,8 @@ review:
   cadence: Periodic (Annual)
   owner: Data Team lead, with the ML Team lead
   reviews:
-    - { date: 2029-02-22, by: Data Team lead, record: evidence/AI-2.2.1/2029.md }
-    - { date: 2030-02-20, by: Data Team lead, with: ML Team lead, record: evidence/AI-2.2.1/2030.md }
+    - { date: 2029-02-22, by: Data Team lead, record: evidence/AI/AI-2/AI-2.2/AI-2.2.1/2029.md }
+    - { date: 2030-02-20, by: Data Team lead, with: ML Team lead, record: evidence/AI/AI-2/AI-2.2/AI-2.2.1/2030.md }
 
 # AI-2.2.2. Every annotation batch is audited before it may join a training snapshot. A
 # share of items is labeled twice by different annotators, and known-answer gold items are

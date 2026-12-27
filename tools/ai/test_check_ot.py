@@ -29,7 +29,7 @@ CASES = {
     'an OT-adjacent use case unassessed': ('ot.yaml', '  - id: OTA-2028-001\n    use_case: AIUC-001\n', '  - id: OTA-2028-001\n    use_case: AIUC-002\n'),
     'a threat model record that does not exist': ('ot.yaml', 'threat-models/gate/TM-009-mission-planning-agent.json', 'threat-models/gate/TM-099-planning.json'),
     'no robustness requirements': ('ot.yaml', '    robustness: AIUC-005\n', '    robustness: AIUC-099\n'),
-    'a safety determination with no delivery': ('ot.yaml', '    safety: { determination: SSA-2029-01, delivery: evidence/AI-1.8.2/delivery-safety-determination-2029.md,', '    safety: { determination: SSA-2029-01, delivery: evidence/AI-1.8.2/missing.md,'),
+    'a safety determination with no delivery': ('ot.yaml', '    safety: { determination: SSA-2029-01, delivery: evidence/AI/AI-1/AI-1.8/AI-1.8.2/delivery-safety-determination-2029.md,', '    safety: { determination: SSA-2029-01, delivery: evidence/AI/AI-1/AI-1.8/AI-1.8.2/missing.md,'),
     'a registry state the inventory does not show': ('ot.yaml', '    registry: uncertified\n', '    registry: KMOD-001-v1\n'),
     'a finding citing no known risk': ('ot.yaml', 'source: ai-indirect-prompt-injection@planning-agent-mt2-prod,', 'source: ai-made-up@planning-agent-mt2-prod,'),
     'a High finding never escalated': ('ot.yaml', '          escalated: { board: 2028-12-12, isso: 2028-12-12 } }', '          }'),

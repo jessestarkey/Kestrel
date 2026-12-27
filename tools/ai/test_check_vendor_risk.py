@@ -27,7 +27,7 @@ CASES = {
     'a posture review overdue': ('      next_due: 2030-12-07\n', '      next_due: 2030-01-31\n'),
     'a posture review more than a year out': ('      next_due: 2029-12-31\n', '      next_due: 2099-12-31\n'),
     'an attestation that does not cover the product': ('          covers_product: true\n          checked: The provider delivered', '          covers_product: false\n          checked: The provider delivered'),
-    'a pending attestation with no delivery': ('the list names Azure OpenAI\n          delivery: evidence/AI-8.3.3/delivery-soc2-scope.md\n', 'the list names Azure OpenAI\n          delivery: evidence/AI-8.3.3/missing.md\n'),
+    'a pending attestation with no delivery': ('the list names Azure OpenAI\n          delivery: evidence/AI/AI-8/AI-8.3/AI-8.3.3/delivery-soc2-scope.md\n', 'the list names Azure OpenAI\n          delivery: evidence/AI/AI-8/AI-8.3/AI-8.3.3/missing.md\n'),
     'a lapse that is no finding': ('      lapses: []\n      next_due: 2029-12-31\n', '      lapses: [AIVF-099]\n      next_due: 2029-12-31\n'),
     'a posture review missing the subprocessors': ('      subprocessors: Checked against', '      subprocessor_list: Checked against'),
     'a posture cadence other than annual': ('  cadence: Periodic (Annual)\n  reviewer: ISSM\n', '  cadence: Periodic (Triennial)\n  reviewer: ISSM\n'),
