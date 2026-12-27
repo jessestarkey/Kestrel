@@ -13,8 +13,8 @@ This page sets out how KESTREL keeps its authorization current between decisions
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Procedure Version | 1.1 |
-| Date | 2029-02-17 |
+| Procedure Version | 1.1.2 |
+| Date | 2030-08-30 |
 | Prepared By | Marcus Oyelaran, ISSM |
 | Agreed By | The government AO, for the interim authorization to test of 2028-02-04 |
 | Classification / Handling | CUI |
@@ -25,6 +25,8 @@ This page sets out how KESTREL keeps its authorization current between decisions
 |---|---|---|---|
 | 1.0 | 2028-03-01 | ISSM | Agreed the reauthorization triggers with the AO, and set the quarterly status report |
 | 1.1 | 2029-02-17 | ISSM | Added the authorization posture dashboard in Section 3 |
+| 1.1.1 | 2030-07-23 | ISSM | The first review since version 1.1, held on 2030-07-23 under POAM-2030-021. The triggers and the quarterly report still hold under IATT-2028-EXT2, so no text changed |
+| 1.1.2 | 2030-08-30 | ISSM | Recorded that ATO-2030 of 2030-08-30 ended the interim authorization to test, and that the posture in Section 3 now reads the conditions of ATO-2030. No criterion changed |
 
 ---
 
@@ -56,7 +58,7 @@ The ISSM and the AO agreed these criteria in advance, so nobody decides after th
 | A rise in any objective's categorization level | Categorization change | tools/authorization/check_categorization.py, which fails on a CCSD revision until the categorization is reassessed | Not applicable | Yes |
 | An authorization condition past its due date, or a POA&M item behind one scheduled to finish after it | Finding | tools/authorization/check.py, and the monthly POA&M review | Not applicable | No |
 | A slip of the payload processing workstation's replacement past 2028-12-31 | Elapsed interval | The Continuous Monitoring Plan's tailoring action 3 metric | 2028-12-31 | Yes |
-| The interim authorization to test reaching its end date | Elapsed interval | The ISSM, from the authorization record | 2030-08-31 | No |
+| The authorization reaching its end date | Elapsed interval | The ISSM, from the authorization record | 2031-08-31 | No |
 
 **Notification**
 
@@ -128,64 +130,68 @@ The report leads with exceptions. A condition off track, a trigger met, or a con
 
 | Condition | Owner | Due | POA&M item | Next milestone | Item completes | Margin in days | Standing |
 |---|---|---|---|---|---|---|---|
-| C1 | Platform Team | 2028-06-30 | POAM-2028-001 | None | 2028-06-30 | 0 | Closed |
-| C2 | Platform Team | 2030-07-31 | POAM-2028-002 | Copy each root's OpenTofu state to Arizona and show the copy, and file the record of the 2029-02-27 Arizona spoke rebuild, 2030-07-31 | 2030-07-31 | 0 | At risk |
-| C3 | Security Team | 2029-02-28 | POAM-2028-003 | None | 2029-02-28 | 0 | Closed |
-| C4 | Security Team | 2030-08-31 | None | None | Not applicable | Not applicable | On track |
-| C5 | Security Team | 2030-08-31 | None | None | Not applicable | Not applicable | On track |
-| C6 | Security Team | 2030-01-31 | None | None | Not applicable | Not applicable | Closed |
-| C7 | Security Team | 2030-04-15 | None | None | Not applicable | Not applicable | Closed |
-| C8 | Security Team | 2030-07-31 | None | None | Not applicable | Not applicable | On track |
-| C9 | Security Team | 2030-04-16 | None | None | Not applicable | Not applicable | Closed |
-| C10 | Security Team | 2030-01-18 | None | None | Not applicable | Not applicable | Closed |
-| C11 | Security Team | 2030-07-31 | None | None | Not applicable | Not applicable | On track |
-| C12 | Security Team | 2030-06-14 | None | None | Not applicable | Not applicable | Closed |
-| C13 | Security Team | 2030-07-17 | None | None | Not applicable | Not applicable | On track |
-| C14 | Security Team | 2030-07-15 | None | None | Not applicable | Not applicable | On track |
-| C15 | Security Team | 2030-08-31 | None | None | Not applicable | Not applicable | On track |
-| C16 | Security Team | 2030-07-17 | None | None | Not applicable | Not applicable | On track |
-| C17 | Security Team | 2030-06-14 | None | None | Not applicable | Not applicable | Closed |
-| C18 | Security Team | 2030-06-07 | None | None | Not applicable | Not applicable | Closed |
-| K1 | Security Team | 2030-07-10 | None | None | Not applicable | Not applicable | On track |
-| K2 | Security Team | 2030-07-10 | None | None | Not applicable | Not applicable | Closed |
-| K3 | Security Team | 2030-07-31 | None | None | Not applicable | Not applicable | On track |
+| A1 | Program Office | 2030-10-31 | POAM-2028-004 | Send the government AO, from Dana Whitfield, program manager, the executed contract action that funds the 240 modeling hours, or the named people with their hours and the work they drop, 2030-09-13 | 2030-10-31 | 0 | At risk |
+| A2 | Platform Team | 2030-09-30 | POAM-2028-005 | File the TM-001 re-run in the threat model register and its risk tracking, with each of the eleven findings' status and date, 2030-09-30 | 2030-09-30 | 0 | At risk |
+| A3 | Security Team | 2030-09-30 | None | None | Not applicable | Not applicable | On track |
+| A4 | Platform Team | 2030-09-30 | POAM-2030-027 | Put a measure in place that stops the TPF-2030-001 replay from outside the performer's confirmed egress range, and file its record, 2030-09-13 | 2030-09-30 | 0 | On track |
+| A5 | Security Team | 2030-09-30 | None | None | Not applicable | Not applicable | On track |
+| A6 | SCA | 2030-09-26 | None | None | Not applicable | Not applicable | On track |
+| A7 | Security Team | 2031-08-31 | None | None | Not applicable | Not applicable | On track |
+| A8 | Program Office | 2030-12-18 | POAM-2030-006 | Confirm on the live system each open condition on a mission data component, in the order tools/authorization/board-conditions.yaml ranks them, 2030-10-31 | 2030-12-18 | 0 | On track |
+| A9 | Security Team | 2030-12-31 | None | None | Not applicable | Not applicable | On track |
+| A10 | Security Team | 2030-10-31 | None | None | Not applicable | Not applicable | On track |
+| A11 | Platform Team | 2030-11-30 | None | None | Not applicable | Not applicable | On track |
+| A12 | Program Office | 2030-09-15 | None | None | Not applicable | Not applicable | On track |
+| A13 | Security Team | 2030-09-30 | None | None | Not applicable | Not applicable | On track |
+| A14 | Security Team | 2031-08-31 | None | None | Not applicable | Not applicable | On track |
+| A15 | Security Team | 2031-08-31 | None | None | Not applicable | Not applicable | On track |
+| A16 | Platform Team | 2030-12-31 | None | None | Not applicable | Not applicable | On track |
+| A17 | Security Team | 2030-09-30 | None | None | Not applicable | Not applicable | On track |
+| A18 | Security Team | 2030-10-31 | None | None | Not applicable | Not applicable | On track |
+| A19 | Security Team | 2030-11-30 | None | None | Not applicable | Not applicable | On track |
+| A20 | Program Office | 2031-07-15 | None | None | Not applicable | Not applicable | On track |
 
-**Controls touching the basis** (32 of the 368 controls KESTREL implements):
+**Controls touching the basis** (37 of the 368 controls KESTREL implements):
 
 | Control | SCTM | Open POA&M items | Open risks | What touches it |
 |---|---|---|---|---|
 | AC-3 | System-Specific, implemented | POAM-2029-001 | RISK-2028-005 RISK-2029-101 | open POA&M item, risk above tolerance |
-| AC-6 | System-Specific, implemented | POAM-2030-029 POAM-2030-032 | RISK-2029-101 RISK-2029-103 | open POA&M item, risk above tolerance |
+| AC-6 | System-Specific, implemented | POAM-2030-032 POAM-2030-037 | RISK-2029-101 RISK-2029-103 RISK-2030-014 | open POA&M item, risk above tolerance |
 | AC-6(5) | System-Specific, implemented | POAM-2030-032 | None | open POA&M item |
-| CA-1 | System-Specific, implemented | POAM-2030-019 POAM-2030-020 POAM-2030-021 | None | open POA&M item |
-| CA-2 | System-Specific, partially implemented | POAM-2030-010 | RISK-2030-008 RISK-2030-011 | open POA&M item, risk above tolerance |
-| CA-2(2) | System-Specific, partially implemented | POAM-2030-001 | RISK-2030-001 | open POA&M item, risk above tolerance |
-| CA-5 | System-Specific, implemented | POAM-2030-028 | RISK-2030-003 RISK-2030-012 | open POA&M item, risk above tolerance |
+| AU-12 | System-Specific, partially implemented | POAM-2030-043 | RISK-2030-016 | open POA&M item, risk above tolerance |
+| AU-6 | Hybrid, implemented | POAM-2030-043 | RISK-2030-016 | open POA&M item, risk above tolerance |
+| CA-2 | System-Specific, partially implemented | None | RISK-2030-008 RISK-2030-011 | risk above tolerance |
+| CA-2(2) | System-Specific, partially implemented | None | RISK-2030-001 | risk above tolerance |
+| CA-5 | System-Specific, implemented | POAM-2030-042 POAM-2030-044 POAM-2030-049 | RISK-2030-003 RISK-2030-012 | open POA&M item, risk above tolerance |
 | CA-7 | System-Specific, implemented | POAM-2030-018 | RISK-2028-011 | open POA&M item, risk above tolerance |
-| CA-8 | System-Specific, partially implemented | POAM-2030-001 | RISK-2030-001 RISK-2030-011 | open POA&M item, risk above tolerance |
-| CA-8(1) | System-Specific, partially implemented | POAM-2030-001 POAM-2030-026 | RISK-2030-001 | open POA&M item, risk above tolerance |
+| CA-8 | System-Specific, partially implemented | None | RISK-2030-001 RISK-2030-011 | risk above tolerance |
+| CA-8(1) | System-Specific, partially implemented | None | RISK-2030-001 | risk above tolerance |
 | CM-2(7) | System-Specific, partially implemented | None | None | no evidence record |
 | CM-3 | System-Specific, implemented | None | RISK-2028-011 | risk above tolerance |
 | CM-4(2) | System-Specific, implemented | POAM-2030-005 POAM-2030-006 | RISK-2028-011 RISK-2030-011 | open POA&M item, risk above tolerance |
-| CM-6 | System-Specific, implemented | POAM-2030-011 POAM-2030-023 | RISK-2030-009 | open POA&M item |
+| CM-6 | System-Specific, implemented | POAM-2030-023 POAM-2030-037 POAM-2030-045 POAM-2030-046 POAM-2030-047 POAM-2030-048 | RISK-2030-009 RISK-2030-014 | open POA&M item, risk above tolerance |
 | CM-7 | System-Specific, implemented | None | RISK-2029-102 | risk above tolerance |
-| CM-7(5) | System-Specific, implemented | POAM-2030-034 | None | open POA&M item |
-| CP-10 | System-Specific, implemented | POAM-2028-002 | RISK-2028-001 RISK-2030-004 | open POA&M item, risk above tolerance |
-| CP-7 | System-Specific, implemented | POAM-2028-002 | RISK-2028-001 | open POA&M item, risk above tolerance |
+| CM-7(5) | System-Specific, implemented | POAM-2030-034 POAM-2030-041 | RISK-2030-015 | open POA&M item, risk above tolerance |
+| CP-10 | System-Specific, implemented | None | RISK-2028-001 RISK-2030-004 | risk above tolerance |
+| CP-7 | System-Specific, implemented | None | RISK-2028-001 | risk above tolerance |
 | IA-3 | System-Specific, implemented | POAM-2029-001 | RISK-2028-005 | open POA&M item |
 | IA-5 | System-Specific, implemented | None | RISK-2029-103 | risk above tolerance |
-| PL-1 | System-Specific, implemented | POAM-2030-019 POAM-2030-020 POAM-2030-021 POAM-2030-022 | None | open POA&M item |
+| PL-1 | System-Specific, implemented | POAM-2030-022 POAM-2030-047 | None | open POA&M item |
 | PL-2 | System-Specific, implemented | None | RISK-2030-011 | risk above tolerance |
-| RA-3 | System-Specific, partially implemented | POAM-2028-004 POAM-2028-005 | RISK-2028-003 RISK-2028-004 RISK-2028-010 | open POA&M item, risk above tolerance |
+| RA-3 | System-Specific, partially implemented | POAM-2028-004 POAM-2028-005 POAM-2030-042 | RISK-2028-003 RISK-2028-004 RISK-2028-010 | open POA&M item, risk above tolerance |
 | RA-5 | System-Specific, implemented | POAM-2030-023 | None | open POA&M item |
+| RA-7 | System-Specific, implemented | POAM-2030-045 POAM-2030-046 POAM-2030-047 POAM-2030-048 POAM-2030-049 | None | open POA&M item |
 | RA-9 | System-Specific, implemented | POAM-2030-002 | RISK-2030-002 RISK-2030-012 | open POA&M item, risk above tolerance |
 | SA-11 | System-Specific, implemented | POAM-2030-002 POAM-2030-013 POAM-2030-014 POAM-2030-015 POAM-2030-016 | RISK-2028-010 RISK-2030-002 RISK-2030-003 RISK-2030-012 | open POA&M item, risk above tolerance |
-| SA-15 | System-Specific, partially implemented | POAM-2028-004 POAM-2028-005 | RISK-2028-003 RISK-2028-004 | open POA&M item, risk above tolerance |
-| SC-13 | System-Specific, partially implemented | POAM-2030-033 POAM-2030-036 | None | open POA&M item |
+| SA-15 | System-Specific, partially implemented | POAM-2028-004 POAM-2028-005 POAM-2030-042 | RISK-2028-003 RISK-2028-004 | open POA&M item, risk above tolerance |
+| SC-13 | System-Specific, partially implemented | POAM-2030-036 | None | open POA&M item |
 | SC-23 | System-Specific, implemented | POAM-2029-002 POAM-2030-027 | RISK-2028-006 RISK-2030-013 | open POA&M item, risk above tolerance |
-| SC-28(1) | System-Specific, implemented | POAM-2030-035 | None | open POA&M item |
-| SC-8(1) | System-Specific, partially implemented | POAM-2030-033 POAM-2030-036 | None | open POA&M item |
+| SC-28(1) | System-Specific, implemented | POAM-2030-035 POAM-2030-040 | None | open POA&M item |
+| SC-8(1) | System-Specific, partially implemented | POAM-2030-036 | None | open POA&M item |
 | SI-10 | System-Specific, implemented | POAM-2030-015 POAM-2030-016 POAM-2030-017 | RISK-2029-102 RISK-2030-003 | open POA&M item, risk above tolerance |
+| SI-3 | System-Specific, implemented | POAM-2030-041 | RISK-2030-015 | open POA&M item, risk above tolerance |
+| SI-4 | Hybrid, implemented | POAM-2030-037 POAM-2030-043 | RISK-2030-014 RISK-2030-016 | open POA&M item, risk above tolerance |
+| SI-4(2) | System-Specific, implemented | POAM-2030-041 | RISK-2030-015 | open POA&M item, risk above tolerance |
 <!-- posture:end -->
 
 ---

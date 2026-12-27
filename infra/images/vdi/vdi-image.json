@@ -18,6 +18,11 @@
     "url": "https://artifactory.kestrel.mil/artifactory/microsoft/LGPO.zip",
     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
   },
+  "endpoint_package": {
+    "_comment": "PT-2030-01-F02. The Defender for Endpoint VDI onboarding scripts for the DoD tenant and the Splunk universal forwarder, packaged by the Platform Team.",
+    "url": "https://artifactory.kestrel.mil/artifactory/kestrel-endpoint/vdi-endpoint-2030.08.zip",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
   "gpos": [
     "DoD Windows 11 v2r4/GPOs",
     "DoD Microsoft Defender Antivirus STIG v2r6/GPOs",

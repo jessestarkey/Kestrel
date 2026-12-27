@@ -111,6 +111,63 @@ deliveries:
     files:
       - { path: evidence/CO-3.2.3/delivery-followup-cri-2030-014.md, sha256: b0e9cb726b0b1213eed779a9f6bc9ef7d2aeffa6f9b23e07c0a2fa39a5188c02 }
       - { path: evidence/CO-3.2.3/delivery-followup-cri-2030-014.yaml, sha256: dd6195ca7fec4cb9aed1b5815e043421e6df086a3e183d6d4b8b5f98fb3de40e }
+  - id: SCA-2030-07
+    activity: CO-2.3.2
+    party: The SCA
+    delivered: 2030-07-24
+    files:
+      - { path: evidence/CO-2.3.2/delivery-sca-2030-07.md, sha256: 3635b93f1908e7945f2ab81776503486558ed6e3b8a6ceed1050b12f7bb1407d }
+      - { path: evidence/CO-2.3.2/delivery-sca-2030-07.yaml, sha256: 244dda1aac73d097de1b13f489287520cca4b4c8c62a65b103e46697e3491412 }
+    # The routing of the delivery's three new findings, in the annual review format. F03's
+    # RHEL 9 guest partitions stay under POAM-2030-035, which the SCA names, and the new
+    # item holds the security workspace's dedicated cluster under CCB-2027-211.
+    findings:
+      - { id: ASR-2030-03-F01, route: new, poam: [POAM-2030-038] }
+      - { id: ASR-2030-03-F02, route: new, poam: [POAM-2030-039] }
+      - { id: ASR-2030-03-F03, route: new, poam: [POAM-2030-040, POAM-2030-035] }
+  # The SCA's August answers, with the reissued RAR, which tools/authorization/deliveries.yaml
+  # registers as RAR-2029-01-R1. The SCA retired ASR-2030-02-F01, ASR-2030-03-F01, and
+  # ASR-2030-03-F02, accepted the board's decision on ASR-2030-03-F03 with the finding open,
+  # and declined POAM-2028-005's closure as ASR-2030-04-F01. The three new findings route
+  # below, F01 to the item the program opened and the item the AO reopened under A2, and
+  # F02 and F03 to the items lane Y opens.
+  - id: SCA-2030-08
+    activity: CO-2.3.2
+    party: The SCA
+    delivered: 2030-08-28
+    files:
+      - { path: evidence/CO-2.3.2/delivery-sca-2030-08.md, sha256: a49ba621b2efed576b284333c4b70560bdcb0b26d1e8dc5d51491f3e5ca7aff2 }
+      - { path: evidence/CO-2.3.2/delivery-sca-2030-08.yaml, sha256: fde764fb159742ecd3d25d9836ce6d3067c5a88fb9c5c6c88dd87dada67a1491 }
+    findings:
+      - { id: ASR-2030-04-F01, route: new, poam: [POAM-2030-042, POAM-2028-005] }
+      - { id: ASR-2030-04-F02, route: new, poam: [POAM-2030-043] }
+      - { id: ASR-2030-04-F03, route: new, poam: [POAM-2030-044] }
+    retired:
+      - { id: ASR-2030-02-F01, date: 2030-08-28, poam: POAM-2030-028 }
+      - { id: ASR-2030-03-F01, date: 2030-08-28, poam: POAM-2030-038 }
+      - { id: ASR-2030-03-F02, date: 2030-08-28, poam: POAM-2030-039 }
+    recorded: { date: 2030-08-30, record: evidence/CO-2.3.3/sca-2030-08-recorded.md }
+  - id: IA-2030-02-DRAFT
+    activity: CO-3.1.2
+    party: Internal review office
+    delivered: 2030-08-21
+    files:
+      - { path: evidence/CO-3.1.2/delivery-ia-2030-02-draft.md, sha256: 96b68ae3131df69508f01083c589cbdaa92370be0e0e2b0f4f34f307a9b41b3c }
+      - { path: evidence/CO-3.1.2/delivery-ia-2030-02-draft.yaml, sha256: 57a9ef4202e05a2cf019a2136f08a03d5f7926991d328cc8853ca009c8285313 }
+  - id: IA-2030-02-REPORT
+    activity: CO-3.1.2
+    party: Internal review office
+    delivered: 2030-08-28
+    files:
+      - { path: evidence/CO-3.1.2/delivery-ia-2030-02-report.md, sha256: 74601b234f9e665d409496df3b941e4d4612fb476332fc9034d6346d81132637 }
+      - { path: evidence/CO-3.1.2/delivery-ia-2030-02-report.yaml, sha256: a438586fa0b7f293444d7d22c7dcfe990f2ce862dcc793143a4c9e10f19cd733 }
+  - id: IA-2030-01-FOLLOWUP-2
+    activity: CO-3.1.3
+    party: Internal review office
+    delivered: 2030-08-27
+    files:
+      - { path: evidence/CO-3.1.3/delivery-ia-followup-2030-08.md, sha256: 6cfa2b5e55faf64b42e7de5694cff440bb40bcf51f61fc3c8603f1851d7e432d }
+      - { path: evidence/CO-3.1.3/delivery-ia-followup-2030-08.yaml, sha256: 7fed0356f998aa528180961eab8ac715513cee331cba788d4446fe2412fd7a8d }
 
 # Paths a delivery cites that the program answers rather than files itself. Each names
 # the response that answers it and what the record shows.
@@ -204,7 +261,12 @@ internal_audit:
       fieldwork: { opens: 2030-07-08, closes: 2030-08-14, planned_opening: 2030-07-01 }
       draft_report_due: 2030-08-21
       point_of_contact: { due: 2030-07-01, sent: 2030-06-30, named: Tomás Herrera, role: ISSO, named_by: Dana Whitfield, record: evidence/CO-3.1.2/ia-2030-02-notice-response.md }
-      evidence_requested: { due: 2030-07-03, items: [E1, E2, E3, E4, E5, E6, E7, E8], status: planned }
+      # The report of 2030-08-28 records E1 and E3 not received and E2 received only as each
+      # register's decision. The draft of 2030-08-21 asks again for E1 and E3 by 2030-09-12,
+      # which POAM-2030-048 carries.
+      evidence_requested: { due: 2030-07-03, items: [E1, E2, E3, E4, E5, E6, E7, E8], status: partly furnished, not_received: [E1, E3], asked_again: { items: [E1, E3], due: 2030-09-12 } }
+      draft_report: { delivery: IA-2030-02-DRAFT, due: 2030-08-21, sent: 2030-08-21, fact_corrections_due: 2030-08-27 }
+      final_report: { delivery: IA-2030-02-REPORT, due: 2030-08-31, sent: 2030-08-28 }
       walkthroughs: { week_of: 2030-07-08, with: [ISSM, PMO ISSE, Platform Team lead] }
       questions:
         - { id: HW-001 renewals, answered: 2030-06-30, record: evidence/CO-3.1.2/ia-2030-02-notice-response.md }
@@ -247,6 +309,34 @@ internal_audit:
           - { id: R3, due: 2030-07-31, status: open, poam: POAM-2030-019 }
           - { id: R4, due: 2030-07-31, status: open, poam: POAM-2030-019 }
           - { id: R5, due: 2030-07-15, status: open, poam: POAM-2030-020 }
+      # The office's second follow-up, of 2030-08-27, read the records through 2030-08-26. It
+      # finds IA-2030-01-01 partly resolved and still open, and moves its rating from High to
+      # Low. The finding's two remaining items, the policy check and R2, are due 2030-09-15
+      # on POAM-2030-018, and the office re-verifies within 30 days of a reported closure.
+      later_followups:
+        - delivery: IA-2030-01-FOLLOWUP-2
+          verified: 2030-08-27
+          results:
+            - { id: IA-2030-01-01, result: partly resolved, poam: POAM-2030-018, rating_before: High, rating_after: Low, rating_changed: 2030-08-27 }
+          remaining:
+            - { item: The policy check fails an AO-reserved document version with no AO decision, due: 2030-09-15, poam: POAM-2030-018 }
+            - { item: R2 answered from the page history and the wrong record corrected, due: 2030-09-15, poam: POAM-2030-018 }
+          ao_told_of_rating: { how: "The August monthly summary, through the program manager", sent: 2030-08-31, record: evidence/RK-1.8.2/summary-2030-08.md }
+          recorded: { date: 2030-08-30, record: evidence/CO-3.1.3/ia-followup-2030-08-recorded.md }
+    # IA-2030-02, exception, waiver, and risk acceptance handling, reported 2030-08-28. The
+    # program manager sent the management responses on 2030-08-30, ahead of their due date,
+    # and opened a POA&M item for each finding then, as for IA-2030-01.
+    - engagement: IA-2030-02
+      delivery: IA-2030-02-REPORT
+      report_date: 2030-08-28
+      responses: { due: 2030-09-12, sent: 2030-08-30, record: evidence/CO-3.1.3/management-responses-ia-2030-02.md }
+      findings:
+        - { id: IA-2030-02-01, rating: Moderate, jira: AUD-106, due: 2030-11-30, poam: POAM-2030-045 }
+        - { id: IA-2030-02-02, rating: Moderate, jira: AUD-107, due: 2030-10-31, poam: POAM-2030-046 }
+        - { id: IA-2030-02-03, rating: Moderate, jira: AUD-108, due: 2030-11-30, poam: POAM-2030-047 }
+        - { id: IA-2030-02-04, rating: Moderate, jira: AUD-109, due: 2030-10-31, poam: POAM-2030-048 }
+        - { id: IA-2030-02-05, rating: Low, jira: AUD-110, due: 2030-10-31, poam: POAM-2030-049 }
+      recorded: { date: 2030-08-30, record: evidence/CO-3.1.2/ia-2030-02-recorded.md }
 
 # CO-3.2. External audits and inspections: intake, evidence, and findings.
 external_audits:

@@ -21,10 +21,13 @@ The rules, from the DI-2.1 design and CMP Section 1:
   (6) The landing-zone runner is protected, and its identity reads exactly the pipeline
       roots' state passphrases and the GitLab token of the pipeline integrity guard, which
       runs first in every pipeline on whichever runner takes it.
+  (7) Both state backends are copied to US Gov Arizona, each into its own account apart
+      from its source, with the passphrases held there. The copy was made and shown on
+      or before the demo clock, and its record is filed. POAM-2028-002.
 
 Run from the repository root: python infra/landing-zone/check_deploy.py [deploy.yaml] [template]
 """
-import glob, os, re, sys
+import datetime as dt, glob, json, os, re, sys
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -149,8 +152,28 @@ have = {g['name'] for g in (ident or {}).get('vault_grants', []) if g.get('role'
 if have != want:
     errors.append(f'the runner identity reads {sorted(have)}, not exactly the pipeline roots\' passphrases and the guard\'s token {sorted(want)}')
 
+# (7) The Arizona state copy.
+ROOT = os.path.dirname(INFRA)
+clock = dt.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
+sc = reg.get('state_copy') or {}
+if sc.get('region') != 'usgovarizona':
+    errors.append('the state copy is not in US Gov Arizona')
+for kind in ('pipeline', 'tier0'):
+    src, dst = (reg.get('backend') or {}).get(kind) or {}, sc.get(kind) or {}
+    if dst.get('from') != src.get('storage_account'):
+        errors.append(f'the {kind} state account has no copy in Arizona')
+    if not dst.get('storage_account') or dst.get('storage_account') == src.get('storage_account') or not dst.get('passphrases'):
+        errors.append(f'the {kind} state copy needs its own account and its passphrases in Arizona')
+for k in ('copied', 'shown'):
+    d = sc.get(k)
+    if not isinstance(d, dt.date) or d > clock:
+        errors.append(f'the state copy has no {k} date on or before the demo clock')
+if not str(sc.get('record', '')).startswith('evidence/') or not os.path.exists(os.path.join(ROOT, str(sc.get('record', '')))):
+    errors.append('the state copy has no record filed in the evidence repository')
+
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
 print(f"{len(listed)} Azure roots: {len(pipeline_roots)} applied by the pipeline after a second approval, "
-      f"{len(listed) - len(pipeline_roots)} from privileged access workstations, and the runner may grant only {len(delegate)} data-plane roles")
+      f"{len(listed) - len(pipeline_roots)} from privileged access workstations, and the runner may grant only {len(delegate)} data-plane roles. "
+      f"Both state backends are copied to US Gov Arizona, shown {sc['shown']}")

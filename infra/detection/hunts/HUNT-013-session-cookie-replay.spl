@@ -1,0 +1,10 @@
+``` HUNT-013, for HYP-014. DE-1.4.2, under CMP Section 11.
+    Lists every application session used from more than one client address within its life,
+    with each address, the user, and the applications it reached, then the edge's record of
+    the same addresses. The analyst traces each row to the user's own device or to a
+    deconflicted test block. Run over 30 days. ```
+index=app sourcetype="kestrel:app" class=authorization earliest=-30d
+| stats dc(client_ip) AS addresses values(client_ip) AS client_ips values(app) AS apps min(_time) AS first max(_time) AS last BY session_hash user
+| where addresses > 1
+| join type=left client_ips [search index=edge earliest=-30d | stats count AS edge_requests BY clientIp_s | rename clientIp_s AS client_ips]
+| table user session_hash apps client_ips edge_requests first last

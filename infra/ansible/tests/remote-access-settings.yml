@@ -20,13 +20,20 @@
     - name: SSH is limited to the CNSA 1.0 algorithms in KMP Section 1
       ansible.builtin.assert:
         that:
-          - "'cipher@SSH = AES-256-GCM AES-256-CTR' in pmod"
-          - "'mac@SSH = HMAC-SHA2-512' in pmod"
+          - "'cipher@openssh-server = AES-256-GCM AES-256-CTR' in pmod"
+          - "'mac@openssh-server = HMAC-SHA2-512' in pmod"
+          - "'cipher@SSH' not in pmod and 'mac@SSH' not in pmod"
           - "'group@SSH = SECP384R1 FFDHE-4096 FFDHE-8192' in pmod"
           - remote_access_hardening_crypto_policy == 'FIPS:KESTREL-CNSA'
           - remote_access_hardening_expected_ciphers | select('search', '128') | list | length == 0
           - remote_access_hardening_expected_macs | select('search', 'sha2-256|sha1|md5') | list | length == 0
           - remote_access_hardening_allowed_kex | select('search', 'nistp256|nistp521|group14|group1-|exchange|25519') | list | length == 0
+
+    - name: The SSH client lists are exactly the STIG's FIPS lists, POAM-2030-033
+      ansible.builtin.assert:
+        that:
+          - remote_access_hardening_expected_client_ciphers | sort == ['aes128-ctr', 'aes128-gcm@openssh.com', 'aes256-ctr', 'aes256-gcm@openssh.com']
+          - remote_access_hardening_expected_client_macs | sort == ['hmac-sha2-256', 'hmac-sha2-256-etm@openssh.com', 'hmac-sha2-512', 'hmac-sha2-512-etm@openssh.com']
 
     - name: Sign-in takes keys only, and SFTP transfers are logged with their files
       ansible.builtin.assert:

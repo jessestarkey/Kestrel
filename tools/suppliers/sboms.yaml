@@ -156,8 +156,10 @@ pending_records:
     supplier: attackiq
     contract: C18
     product: AttackIQ Enterprise, on premises, and its test point agent
-    status: requested
-    due: 2030-06-30
+    # The SBOM did not arrive by 2030-06-30, so it is supplier register finding SCRM-29.
+    status: gap
+    finding: SCRM-29
+    monitoring: The platform and one test point are fielded. Until the SBOM arrives, each AttackIQ release enters Artifactory only after its hash matches the signed release notes, and the supply chain lead reviews each AttackIQ advisory by hand. The vulnerability monitor also scans the platform host weekly.
   blancco:
     supplier: blancco
     contract: C30

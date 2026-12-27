@@ -97,6 +97,11 @@
             "required": true,
             "type": "id-list"
           },
+          "route": {
+            "max_length": 4000,
+            "required": false,
+            "type": "text"
+          },
           "sources": {
             "max_items": 50,
             "pattern": "^RPT-[0-9]{8}$",

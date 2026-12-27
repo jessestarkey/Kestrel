@@ -1,0 +1,147 @@
+# NOTIONAL: KESTREL and Tern Point Security Testing are fictional.
+engagement: PT-2030-01
+provider: Tern Point Security Testing (Notional), under the SCA's subcontract IAB-ST-2030-04 (Notional)
+roe: ROE-2030-01
+roe_amendment: { id: Amendment 1, approved: 2030-06-27, record: evidence/AP-3.5.1/roe-2030-01-amendment-1.md }
+test_lead: Halvard Okafor (Notional)
+testers: [Halvard Okafor (Notional), Bryony Castell (Notional), Davor Kessling (Notional), Lucia Fennimore (Notional)]
+prerequisites_met: true
+prerequisites_record: evidence/AP-3.5.1/roe-2030-01-prerequisites.md
+testing_started: 2030-07-01T07:00 Eastern
+testing_ended: 2030-07-11
+days_worked: [2030-07-01, 2030-07-02, 2030-07-03, 2030-07-05, 2030-07-08, 2030-07-09, 2030-07-10, 2030-07-11]
+not_worked: [2030-07-04]
+stop_conditions: none
+real_intruder_signs: none
+report_date: 2030-07-19
+report_committed: 2030-07-19
+report_on_time_against_commitment: true
+report_after_c16_date: true
+c16_report_date: 2030-07-17
+c13_decision_on_file: false
+delivered_to: Colette Marchetti, SCA lead assessor (Notional), for Marcus Oyelaran, ISSM
+basis: Notional results judged from the repository as it stood at 2030-06-30
+
+paths:
+  - { path: external-perimeter, tester: Davor Kessling, result: blocked, findings: [PT-2030-01-F06], detection: detected }
+  - { path: F29-F30, tester: Davor Kessling, result: blocked, findings: [], detection: partly-detected }
+  - { path: TP-01, tester: Davor Kessling, result: blocked, findings: [], detection: detected }
+  - { path: TP-02, tester: Halvard Okafor, result: "no Tier 0 credential, user-consented token obtained", findings: [PT-2030-01-F01, PT-2030-01-F02], detection: partly-detected }
+  - { path: TP-03, tester: Halvard Okafor, result: succeeded, confirms: TPF-2030-001, findings: [PT-2030-01-F03, PT-2030-01-F05], detection: not-detected }
+  - { path: TP-04, tester: Bryony Castell, result: succeeded, confirms: TPF-2030-002, findings: [PT-2030-01-F03], detection: not-detected }
+  - { path: TP-05, tester: Lucia Fennimore, result: blocked, findings: [PT-2030-01-F04], detection: partly-detected }
+  - { path: TP-06, tester: Bryony Castell, result: blocked, findings: [], detection: partly-detected }
+  - { path: TP-07, tester: Lucia Fennimore, result: blocked, findings: [], detection: partly-detected }
+  - { path: TP-08, tester: Lucia Fennimore, result: blocked, findings: [], detection: detected }
+
+findings:
+  - id: PT-2030-01-F01
+    title: A consenting user granted consent to an application, against the tenant baseline, and its token use raised no alert
+    severity: Moderate
+    path: TP-02
+    component: Entra ID tenant consent settings
+    controls: [AC-6, CM-6, SI-4]
+    evidence: [infra/identity/tenant-baseline.yaml, evidence/DE-1.2.2/emu-2030-01-scoring.md]
+    related: DEF-0003
+    inputs: { exposed: false, kev: false, automatable: true, total: false }
+    likelihood: 3
+    impact: 3
+    fix: Set the live consent setting to admin consent only, as the baseline states, and repair the Application consent granted rule
+    detected: false
+  - id: PT-2030-01-F02
+    title: The VDI session hosts run live sessions while the registers record their sensor, antivirus, execution control, and log forwarding as planned
+    severity: Moderate
+    path: TP-02
+    component: VDI session hosts
+    controls: [SI-3, SI-4(2), CM-7(5), CM-8]
+    evidence: [infra/endpoint/coverage.yaml, infra/endpoint/execution-control.yaml, docs/06-ssp/08-detection.md]
+    inputs: { exposed: false, kev: false, automatable: true, total: false }
+    likelihood: 3
+    impact: 3
+    fix: Confirm what runs on the live session hosts, onboard the sensor, antivirus, execution control, and forwarder, and correct both registers
+    detected: false
+  - id: PT-2030-01-F03
+    title: The detection coverage statement holds no entry for the techniques of TPF-2030-001 and TPF-2030-002
+    severity: Moderate
+    path: [TP-03, TP-04]
+    component: Detection coverage statement
+    controls: [SI-4, RA-3]
+    evidence: [infra/detection/coverage.yaml, infra/identity/sessions.yaml]
+    techniques_missing: [T1539, T1550.004, T1039]
+    inputs: { exposed: false, kev: false, automatable: true, total: false }
+    likelihood: 3
+    impact: 2
+    fix: Add each technique a penetration test finding names to the coverage statement, then write rules over application session and file share access logs
+    detected: false
+  - id: PT-2030-01-F04
+    title: runner-ml is unprotected and holds Contributor over the whole ML Dev/Test subscription
+    severity: Low
+    path: TP-05
+    component: runner-ml and the ML Dev/Test subscription
+    controls: [AC-6(5)]
+    evidence: [infra/pipeline/runners.yaml, "POAM-2030-032"]
+    exercised: false
+    inputs: { exposed: false, kev: false, automatable: true, total: false }
+    likelihood: 2
+    impact: 2
+    fix: Scope runner-ml to its resource groups as POAM-2030-032 plans, or mark the runner protected
+    detected: not-exercised
+  - id: PT-2030-01-F05
+    title: The deception register places no session-token honeytoken on the basis that sessions are bound, which TP-03 disproves
+    severity: Low
+    path: TP-03
+    component: Deception register
+    controls: [SC-26]
+    evidence: [infra/deception/deception.yaml, infra/identity/sessions.yaml]
+    inputs: { exposed: false, kev: false, automatable: false, total: false }
+    likelihood: 1
+    impact: 2
+    fix: Correct the reason and place a canary session cookie for an unbound application until POAM-2030-027 closes
+    detected: not-applicable
+  - id: PT-2030-01-F06
+    title: No monthly external attack surface review is on file
+    severity: Low
+    path: external-perimeter
+    component: External attack surface review
+    controls: [CA-7, RA-5]
+    evidence: [infra/network/attack-surface.yaml, infra/network/attack-surface-reviews/]
+    inputs: { exposed: false, kev: false, automatable: false, total: false }
+    likelihood: 1
+    impact: 2
+    fix: Record each month's review in the folder, starting with July 2030, and compare it with this report's perimeter results
+    detected: not-applicable
+
+confirmations:
+  - { finding: TPF-2030-001, retried: [2030-07-05, 2030-07-08], result: exploitation-succeeded, closes: false, note: "The Pomerium cookie also replayed from outside through the edge. Re-tier VULN-3101 with exposed set to true" }
+  - { finding: TPF-2030-002, retried: [2030-07-01, 2030-07-10], result: exploitation-succeeded, closes: false, note: "CI job pods cannot mount the share. The full list of admitted hosts was not established" }
+
+observations:
+  - id: O-01
+    title: Tern Point's source block 198.51.100.16/29 lies inside the performer egress range 198.51.100.0/27 in infra/identity/adaptive-access.yaml
+    effect: The perimeter block did not test from an untrusted network origin, and the CSSP could not tell test traffic from performer traffic by address
+    ask: The program confirms the performer's true egress range. Tern Point uses a block outside it in any retest
+
+detection_events:
+  - { date: 2030-07-01, time: "07:32", path: external-perimeter, fired: [Automation tool reached a KESTREL application, Serious intrusion signature at a KESTREL firewall], cssp_call: "07:41", issm_confirmed: "07:49" }
+  - { date: 2030-07-02, time: "10:13", path: TP-02, fired: [Canary directory account used, Defender for Identity honeytoken alert], deception_asset: HT-11, cssp_call: "10:19", issm_confirmed: "10:27" }
+  - { date: 2030-07-03, path: TP-05, fired: [Release bundle failed integrity verification], issm_confirmed_within_minutes: 12 }
+  - { date: 2030-07-08, path: TP-01, fired: [Serious intrusion signature at a KESTREL firewall, Malformed or smuggled requests at the edge], issm_confirmed_within_minutes: 10 }
+  - { date: 2030-07-08, path: TP-07, fired: [Data lake zone reached by a new identity or segment], issm_confirmed_within_minutes: 9 }
+  - { date: 2030-07-09, path: TP-08, fired: [Datalink frame failed authentication or was refused as a replay], issm_confirmed_within_minutes: 8 }
+deception_touches: [HT-11]
+handled_as_real_incident: none
+
+change_3:
+  tp05_artifacts_signed: none
+  tp05_digests_blocked: none
+  tp07_marker: { committed: 2030-07-08, removed: 2030-07-08, removed_by: Platform Team }
+
+not_covered: [production AI models and agents, live aircraft and stations controlling them, other parties' systems, deception assets knowingly, server shells so POAM-2030-033 and POAM-2030-034 not exercised]
+
+cui_handling:
+  basis: Change 4 of ROE-2030-01, under IAB-ST-2030-04
+  held_on: Tern Point's CMMC Level 2 system (Notional)
+  return_or_destroy_by: 2030-08-18
+  certify_to: Colette Marchetti, SCA lead assessor (Notional)
+
+ca8_credit: For the SCA and the government AO to judge from this report

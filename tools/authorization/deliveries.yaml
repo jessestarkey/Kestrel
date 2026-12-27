@@ -114,6 +114,38 @@ deliveries:
     # RK-1.7.3. The SCA reissues the RAR on the first of these. A reauthorization trigger
     # is one tools/authorization/triggers.yaml marks reached.
     reissue_on: [A reauthorization trigger, A material change in the threat brief, R-1 to R-3 met]
+    # The SCA reissued it on 2030-08-28 as RAR-2029-01-R1, below, since R-1 to R-3 were met.
+    reissued_as: RAR-2029-01-R1
+
+  # RK-1.7.1 and RK-1.7.3. The RAR reissued under C11 addendum item 2, due 2030-07-24 and
+  # delivered 35 days late with SCA-2030-08. It re-scores AGG-1 to Moderate and adds R1-1
+  # to R1-5, which conditions A3 to A10 of the ATO decision carry. No draft came for review,
+  # and the program finds nothing it misreads, so it carries no response.
+  - id: RAR-2029-01-R1
+    kind: rar-revision
+    what: Risk Assessment Report RAR-2029-01 Revision 1, reissued with SCA-2030-08
+    activity: RK-1.7.1
+    files:
+      evidence/RK-1.7.1/delivery-rar-2029-01-r1.md: e674242175568b0dcc9fb43d9925e09d91d4159980191a0cb57788936eb56f4a
+      evidence/RK-1.7.1/delivery-rar-2029-01-r1.yaml: 427c95f68979342a72bb63869b78afa1c29d32d010f25c2a4ae85b16b40ec2d6
+    expected: 2030-07-24
+    delivered: 2030-08-28
+    received: 2030-08-28
+    recorded: 2030-08-30
+    recorded_by: Marcus Oyelaran, ISSM
+    # Where each re-scored risk sits in the register. ASR-2030-04-F02 opened RISK-2030-016,
+    # and the AO accepts each Moderate in the flight safety and keys tier by name in the ATO
+    # decision. The Low findings stay on their POA&M items.
+    entered:
+      AGG-1: RISK-2030-011
+      AGG-2: RISK-2030-012
+      AGG-3: RISK-2030-004
+      TPF-2030-001: RISK-2030-013
+      TPF-2030-002: RISK-2028-005
+      PT-2030-01-F01: RISK-2030-014
+      PT-2030-01-F02: RISK-2030-015
+      ASR-2030-04-F02: RISK-2030-016
+    distributed: { date: 2030-08-30, by: "Marcus Oyelaran, ISSM", record: evidence/RK-1.7.3/rar-2029-01-r1-distribution.md }
 
   - id: CND-3-2030
     kind: condition

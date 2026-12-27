@@ -15,8 +15,8 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AISP Version | 1.13.1 |
-| Date | 2029-12-11 |
+| AISP Version | 1.14 |
+| Date | 2030-08-27 |
 | Prepared By | ML Team lead, with the mission teams for their use cases and the PMO ISSE for Section 3 |
 | Reviewed By | Marcus Oyelaran, ISSM, and the AI/ML Governance Review Board |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -46,6 +46,7 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | 1.12 | 2029-05-22 | ML Team lead, with the PMO ISSE | Added inference privacy to Section 1, injection testing to Section 3, and retraining integrity to Section 6. Added certification, output checks, marking, drift, and abuse monitoring to Section 7, and rewrote disposal in Section 8 |
 | 1.13 | 2029-06-22 | ML Team lead, with the PMO ISSE | Added the release risk score, the referral limit, and retest triggers to Section 3, and data poisoning sweeps and training reproduction to Section 6. Added model optimization review, watermarking, and embedding inversion testing to Section 7, agent memory scopes to Section 9, and corrected the pruning toolkit in the appendix |
 | 1.13.1 | 2029-12-11 | ML Team lead, with the PMO ISSE | The annual review AISP-R-2029-2, with no change needed. Row added on 2030-06-11 under CCB-2027-204 |
+| 1.14 | 2030-08-27 | ML Team lead, with the ISSM | Moved the red team's scoping and reporting from the PMO ISSE to the ISSM in Section 3, under POAM-2030-026 and CCB-2027-213 |
 
 ---
 
@@ -350,7 +351,7 @@ Onboard models cannot be scanned on an aircraft, so they are tested on a spare a
 **Tooling sources.** KESTREL looks to two government sources before choosing a community tool. They are the Joint Engineering and Test Enterprise Portal (JETEP) and the CDAO Joint AI Test Infrastructure Capability (JATIC). A result from a tool the model's own vendor maintains is confirmed with a second tool. PyRIT comes from Microsoft, which also provides the foundation model, so garak confirms its findings there. The Security Implementation Plan names the tools.
 
 
-**Red teaming.** *Traces to AI-5.7.1 and AI-5.7.2.* An independent AI red team attacks every approved use case and every foundation model change in combination, rather than one model at a time. The penetration testing provider runs it under contract C28, whose clause KC-85 requires a written scope for each exercise. The PMO ISSE scopes each exercise, and the red team reports to the PMO ISSE, with no part in building or operating any model. Its limit is knowledge, since it sees the models only through what the ML Team discloses. The [red team record](https://github.com/jessestarkey/Kestrel/blob/main/tools/pentest/red-team.yaml) holds the scope, the rules, and the findings, and a check holds it to this section.
+**Red teaming.** *Traces to AI-5.7.1 and AI-5.7.2.* An independent AI red team attacks every approved use case and every foundation model change in combination, rather than one model at a time. The penetration testing provider runs it under contract C28, whose clause KC-85 requires a written scope for each exercise. The ISSM scopes each exercise, and the red team reports to the ISSM, with no part in building or operating any model. The PMO ISSE, who wrote the AI design, therefore never scopes a check on it. Its limit is knowledge, since it sees the models only through what the ML Team discloses. The [red team record](https://github.com/jessestarkey/Kestrel/blob/main/tools/pentest/red-team.yaml) holds the scope, the rules, and the findings, and a check holds it to this section.
 
 **Exercise scope.** Each exercise names the use cases, the model versions they run, the retrieval corpora, the tools, and the mission harms it tries to produce. It attacks every test class the requirements register routed to the red team, along with the adaptive multi-turn, cross-use-case, and aircraft attacks the pipeline leaves to it. For the two agents, the rules add four techniques, each aimed at the mechanism it tests:
 

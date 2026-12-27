@@ -20,7 +20,9 @@ execution_control_wdac_scan_paths:
   privileged_access_workstations: [C:\Program Files\CyberArk]
   cyberark_pvwa: [C:\CyberArk, C:\Program Files (x86)\CyberArk]
   cyberark_vaults: [D:\Program Files (x86)\PrivateArk]
-  veeam_backup_servers: [C:\Program Files\Veeam]
+  # The Veeam console's shared components, which the 2030 audit review found running
+  # outside the main path. CHG-2030-0072, POAM-2030-034.
+  veeam_backup_servers: [C:\Program Files\Veeam, C:\Program Files\Common Files\Veeam]
   configmgr_site_servers: [C:\Program Files\Microsoft Configuration Manager]
   certificate_authorities: [C:\Program Files\nCipher]
   domain_controllers: []
@@ -38,6 +40,9 @@ execution_control_fapolicyd_trust:
   splunk_cluster_manager: [/opt/splunk/bin]
   splunk_deployment_server: [/opt/splunk/bin]
   splunk_heavy_forwarders: [/opt/splunk/bin]
+  # The Veeam transport on the hardened repositories, installed outside the RPM database,
+  # which the 2030 audit review found. CHG-2030-0074, POAM-2030-034.
+  veeam_hardened_repositories: [/opt/veeam/transport]
 
 # DI-5.1.2 and DI-5.1.4. Windows policy values, each the registry value behind its Group
 # Policy or policy CSP setting.

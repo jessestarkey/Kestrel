@@ -79,8 +79,11 @@ honeytokens:
 
 # Kinds the design names that are not placed, each with its reason.
 not_placed:
+  # The Security Team corrected this reason on 2030-07-26 for PT-2030-01-F05. The earlier
+  # reason held that every session is bound to its device and CAC, which TP-03 disproved
+  # for the applications listed unbound in infra/identity/sessions.yaml.
   - kind: session-token
-    reason: KESTREL's sessions are bound to the signing device and the CAC, so a planted session token cannot look usable to an intruder, and one that does not look usable draws nobody
+    reason: Seven applications issue bearer cookies that sessions.yaml lists unbound, so a planted cookie would look usable. None is placed yet because no deception detection raises its use, and that detection comes first under GAP-12
 
 # DE-1.5.2. Decoy hosts, one in each data center segment, and a decoy dataset in each data
 # lake zone. Each decoy answers inbound only. The hub firewalls deny every decoy address

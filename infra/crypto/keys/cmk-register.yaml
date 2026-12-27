@@ -247,4 +247,4 @@ exempt:
   app-gateway: Holds only its configuration and the edge certificate, which stays in the DMZ vault
   api-management: Holds only its configuration and API definitions, which are code under change control
   spoke-vaults: Is the key store itself, protected by Key Vault's HSMs
-  security-workspace: The private link scope holds only its configuration. The workspace behind it uses Microsoft-managed keys, an open item in KMP Section 2
+  security-workspace: The private link scope holds only its configuration. The workspace behind it uses Microsoft-managed keys until it is linked to a dedicated cluster under a security-workspace key, which CCB-2027-211 decided and KMP Section 2 records, by 2030-10-31

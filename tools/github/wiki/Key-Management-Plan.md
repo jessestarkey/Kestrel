@@ -15,8 +15,8 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| KMP Version | 1.12.1 |
-| Date | 2030-06-11 |
+| KMP Version | 1.12.3 |
+| Date | 2030-08-12 |
 | Prepared By | The Platform Team's Tier 0 administrators, with Fleet Operations for the datalink key procedures, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -55,6 +55,8 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | 1.11 | 2028-12-31 | KESTREL Tier 0 administrators, with the PMO ISSE | Re-dated the replacement of the five uses with no named module in Section 1 to 2029-02-15, with POAM-2028-003's rebaseline under GOV-2028-018 |
 | 1.12 | 2029-10-31 | KESTREL Tier 0 administrators, with the PMO ISSE | Updated the CNSA 2.0 transition milestones in Section 1 |
 | 1.12.1 | 2030-06-11 | KESTREL Tier 0 administrators, with the PMO ISSE | Correction under CCB-2027-204. The board approved version 1.12 of 2029-10-31 after the fact, with its CNSA 2.0 transition milestones and no change to the text |
+| 1.12.2 | 2030-07-28 | KESTREL Tier 0 administrators, with the PMO ISSE | Section 1 states that the SSH client keeps the FIPS policy's lists, and PQC-2 moves to 2030-12-31 after the missed-milestone review of 2030-07-02, under CCB-2027-208 |
+| 1.12.3 | 2030-08-12 | KESTREL Tier 0 administrators, with the ISSM | Recorded the board's choice of a dedicated cluster under a `security-workspace` key in Section 2, answering ASR-2030-03-F03, under CCB-2027-211 |
 
 ---
 
@@ -96,7 +98,7 @@ Key exchange uses P-384, and certificates sign with ECDSA on P-384 or RSA-3072 o
 
 Two services fall short of this table, and the cryptographic inventory records both. Application Gateway always offers TLS_AES_128_GCM_SHA256 under TLS 1.3, and the provider does not let KESTREL remove it or choose the key exchange groups. The partner API stays at TLS 1.2 with the CNSA suites until each partner confirms TLS 1.3. Every other edge application takes TLS 1.3 only. Splunk's listeners accept only the two TLS 1.2 suites above, on P-384.
 
-**SSH and RDP.** Every RHEL 9 server runs the STIG's FIPS crypto policy narrowed by a KESTREL module, as `FIPS:KESTREL-CNSA`. SSH therefore offers only AES-256 in GCM or CTR mode, SHA-512 MACs, ECDH on P-384 or the 4096-bit and 8192-bit Diffie-Hellman groups, and a P-384 host key. Those lists are narrower than the ones RHEL-09-255065 and RHEL-09-255075 compare against, so the STIG tailoring records three deviations, and the [`remote_access_hardening`](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/remote_access_hardening) role verifies the generated lists on every run. SSH takes keys only, never passwords. Windows servers accept RDP only with Network Level Authentication over TLS, under a certificate from the `KESTRELWorkloadTLS` profile. Schannel's default suites still include AES-128 and P-256, which the cryptographic inventory records as mitigation M12 until the suite and curve order policies are set.
+**SSH and RDP.** Every RHEL 9 server runs the STIG's FIPS crypto policy narrowed by a KESTREL module, as `FIPS:KESTREL-CNSA`. The SSH server therefore offers only AES-256 in GCM or CTR mode, SHA-512 MACs, ECDH on P-384 or the 4096-bit and 8192-bit Diffie-Hellman groups, and a P-384 host key. The SSH client keeps the FIPS policy's own cipher and MAC lists, which RHEL-09-255064 and RHEL-09-255070 require, so a session between KESTREL hosts still negotiates the server's narrower lists. Those lists are narrower than the ones RHEL-09-255065 and RHEL-09-255075 compare against, so the STIG tailoring records three deviations, and the [`remote_access_hardening`](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/remote_access_hardening) role verifies the generated lists on every run. SSH takes keys only, never passwords. Windows servers accept RDP only with Network Level Authentication over TLS, under a certificate from the `KESTRELWorkloadTLS` profile. Schannel's default suites still include AES-128 and P-256, which the cryptographic inventory records as mitigation M12 until the suite and curve order policies are set.
 
 **Enforcement.** The cryptographic baseline initiative in Azure Policy denies storage that accepts plain HTTP, storage and SQL below TLS 1.2, and Key Vault keys below RSA-3072 or on any curve but P-384. Conftest checks each OpenTofu plan against the same rules before it applies.
 
@@ -128,11 +130,11 @@ The category deadlines are NSA's CNSA 2.0 timeline, which the PMO ISSE confirms 
 | Milestone | By | What it means |
 |---|---|---|
 | PQC-1 | 2029-03-31 | Every supplier gating a step has answered the readiness questions |
-| PQC-2 | 2030-06-30 | Every software and firmware signing key has moved, six months before the 2030 deadline |
+| PQC-2 | 2030-12-31 | Every software and firmware signing key has moved, by the 2030 deadline |
 | PQC-3 | 2030-12-31 | The ML-DSA-87 root and issuing authorities are in service, and the network equipment uses CNSA 2.0 exclusively |
 | PQC-4 | 2033-12-31 | Every use uses CNSA 2.0 exclusively, or is isolated and carried as a mitigation with an AO waiver |
 
-A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/check_transition.py) in the Validate infrastructure workflow fails when an inventory entry has no step, or a target falls after its deadline. It also fails when a gate names no known provider item or supplier, or a milestone or mitigation review passes on the clock. A missed milestone revises this section. The 2029 review moved PQC-2 from 2029-12-31 to 2030-06-30, since Key Vault offers no CNSA 2.0 signing key and the aircraft's LMS verifiers have not arrived. The PMO ISSE reviews the plan each year with the inventory, next by 2030-11-03.
+A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/check_transition.py) in the Validate infrastructure workflow fails when an inventory entry has no step, or a target falls after its deadline. It also fails when a gate names no known provider item or supplier, or a milestone or mitigation review passes on the clock. A missed milestone revises this section. The 2029 review moved PQC-2 from 2029-12-31 to 2030-06-30, since Key Vault offers no CNSA 2.0 signing key and the aircraft's LMS verifiers have not arrived. The missed-milestone review on 2030-07-02 moved it again to 2030-12-31, the deadline itself, for the same two reasons. The PMO ISSE reviews the plan each year with the inventory, next by 2030-11-03.
 
 Every contract signed from 2027-01-01 requires CNSA 2.0 support, or an NSA-approved exception or AO waiver.
 
@@ -198,7 +200,7 @@ The SADD allows the `platform-managed` tier only for synthetic or sanitized dev/
 
 | Service | Constraint | Decision |
 |---|---|---|
-| Security workspace | A customer-managed key needs a dedicated cluster, billed at 100 GB a day or more | Open, for the board, as the open item below sets out |
+| Security workspace | A customer-managed key needs a dedicated cluster, billed at 100 GB a day or more | A dedicated cluster under a `security-workspace` key, decided in CCB-2027-211, to be linked by 2030-10-31 |
 | Application Gateway, API Management | Hold only configuration, the edge certificate, and API definitions | No key needed |
 | Spoke vaults | Are the key store itself | No key needed |
 | Entra ID and Defender for Cloud | The provider holds identity and posture data under its own keys | Inherited. Their logs reach KESTREL's own stores, which take customer-managed keys |
@@ -221,7 +223,7 @@ A customer-managed key must be available in the second IL5 region, so recovery n
 
 Confidential computing would also keep data from the cloud operator while a workload processes it. The [confidential computing evaluation](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/confidential-computing.yaml) finds no workload that needs it today. The provider's IL5 personnel are screened, every workload runs on dedicated hosts, and every store sits under a key from the HSMs. A vendor or partner agreement, a direction from the government AO, a move off dedicated hosts, or a new kind of data reopens the evaluation. Any confidential deployment must then verify guest attestation before the workload receives a key, release keys only to approved images, and measure its performance cost first.
 
-**Open item: the security workspace.** The Log Analytics workspace holds every cloud security log, encrypted under Microsoft-managed keys. A customer-managed key needs a dedicated cluster, which bills a commitment tier of at least 100 GB a day, held for 31 days before it can drop. The 2028-Q1 internal connection review found the gap. The Configuration Control Board decides between a dedicated cluster under a `security-workspace` key and a recorded exemption with its reasoning. Until then, the key register exempts only the private link scope in front of the workspace, which holds no data.
+**The security workspace's key.** The Log Analytics workspace holds every cloud security log. A customer-managed key needs a dedicated cluster, which bills a commitment tier of at least 100 GB a day, held for 31 days before it can drop. The workspace takes about 185 GB a day of planned cloud volume, so the cluster adds little cost. The Configuration Control Board therefore chose a dedicated cluster under a `security-workspace` key in CCB-2027-211, on 2030-08-12, after the item had waited since 2028-01-14. The Tier 0 administrators confirm the cluster and its key in Azure Government, then build and link it by 2030-10-31. Data ingested before the link stays under Microsoft-managed keys until its retention ends. Until the link, the key register exempts only the private link scope in front of the workspace, which holds no data.
 
 
 **Vault tiers.**

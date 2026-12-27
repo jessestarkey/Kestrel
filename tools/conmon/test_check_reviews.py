@@ -11,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 CLOCK = datetime.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
 REG = yaml.safe_load(open(os.path.join(HERE, 'reviews.yaml'), encoding='utf-8'))
 ago = lambda n: (CLOCK - datetime.timedelta(days=n)).isoformat()
-ch = lambda r, i=0: r['reviews'][-1]['changes'][i]
+ch = lambda r, i=0: next(x for x in reversed(r['reviews']) if x.get('changes'))['changes'][i]
 ANALYSIS = {'results': 'Six months of metrics', 'proposed': []}
 
 
@@ -26,9 +26,9 @@ CASES = [
     ('the real record passes', None, None),
     ('an approved change with the AO decision passes', None, lambda r: ch(r).update(decision='approved', ao_decision='CCB-2028-001', decided=ago(0))),
     ('analyses every six months after the full plan pass', None, analyses(150, 20)),
-    ('a stale review fails', 'is not within', lambda r: r['reviews'][-1].update(date=ago(400))),
+    ('a stale review fails', 'is not within', lambda r: r.update(reviews=[dict(r['reviews'][-1], date=ago(400))])),
     ('a review that skipped metrics fails', 'Section 1 holds', lambda r: r['reviews'][-1].update(metrics_read=30)),
-    ('a plan version the history lacks fails', 'does not hold', lambda r: r['reviews'][-1].update(plan_version='2.0')),
+    ('a plan version the history lacks fails', 'does not hold', lambda r: r['reviews'][-1].update(plan_version='9.9')),
     ('a review by someone else fails', "must be the ISSM's", lambda r: r['reviews'][-1].update(by='Jordan Ellery, PMO ISSE')),
     ('a change to a section the plan lacks fails', 'needs a section', lambda r: ch(r).update(section='9. Nowhere')),
     ('an unknown decision fails', 'decision must be', lambda r: ch(r).update(decision='maybe')),

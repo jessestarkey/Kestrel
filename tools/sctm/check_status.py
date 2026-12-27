@@ -13,6 +13,10 @@ the matrix page itself, so a row edited by hand is caught as well as a build tha
       the next SADD revision.
   (4) An Implemented row describes what the system does, so its narrative carries no
       future tense (ASR-2030-01-F10).
+  (5) Every standing Other Than Satisfied determination in determinations.yaml rests on a
+      delivery filed in the repository, names what tracks it, and appears in its row with
+      each of those items, so Implemented is never read as a determination (SCA-2030-07,
+      observation O-1).
 
 Run from the repository root: python tools/sctm/check_status.py [sctm.md]
 """
@@ -22,6 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import operating  # noqa: E402
+import yaml  # noqa: E402
 from dispositions import HELD_BY  # noqa: E402
 
 path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'docs', '05-sctm', 'index.md')
@@ -59,6 +64,18 @@ held = text.split('**Owners named outside the SADD', 1)[1].split('\n---', 1)[0] 
 for cid, (o, _, _) in HELD_BY.items():
     if cid in rows and not re.search(rf'^\| {re.escape(cid)} \|[^\n]*\| {re.escape(o)} \|', held, re.M):
         errors.append(f'{cid}: the gap register must list it as held by {o}, for the next SADD revision')
+
+# (5) Standing determinations.
+DET = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'determinations.yaml')
+for d in (yaml.safe_load(open(DET, encoding='utf-8')) or {}).get('determinations') or []:
+    cid = d.get('control')
+    if not str(d.get('record', '')).startswith('evidence/') or not os.path.exists(os.path.join(ROOT, d['record'])):
+        errors.append(f"{cid}: its determination must rest on the SCA's delivery, filed under evidence/")
+    if not d.get('tracked_by') or not d.get('weakness') or not d.get('cycle') or not d.get('date'):
+        errors.append(f'{cid}: its determination needs its cycle, date, weakness, and what tracks it')
+    n = (rows.get(cid) or {}).get('narrative', '')
+    if cid in rows and ('**Assessment:** The SCA determined it Other Than Satisfied' not in n or any(x not in n for x in d.get('tracked_by') or [])):
+        errors.append(f'{cid}: the SCA holds it Other Than Satisfied, so its row must carry the determination and each item that tracks it')
 
 if not rows:
     errors.append('the matrix has no rows')

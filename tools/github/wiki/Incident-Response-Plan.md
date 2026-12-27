@@ -17,8 +17,8 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| IRP Version | 1.15 |
-| Date | 2029-10-22 |
+| IRP Version | 1.15.1 |
+| Date | 2030-07-28 |
 | Prepared By | KESTREL ISSM, with Fleet Operations, the ML Team, the CSSP, the PSO, and program counsel |
 | Approved By | Configuration Control Board, chaired by the chief engineer, for the interim IRP |
 | Source SADD Version | 1.0 |
@@ -47,6 +47,7 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | 1.13 | 2029-04-05 | KESTREL ISSM | Added insider threat cases to Section 2, sharing during an active incident to Section 3, and the functional exercise to Section 7 |
 | 1.14 | 2029-06-22 | KESTREL ISSM | Added the review of patterns across incidents and exercises to Section 7 |
 | 1.15 | 2029-10-22 | KESTREL ISSM | Added deception triggers and the drafted incident timeline to Section 2, and the response metrics dashboard to Section 7 |
+| 1.15.1 | 2030-07-28 | KESTREL ISSM | Restated the Approval section with the board decision for each version through 1.15, answering IA-2030-01-05, under CCB-2027-208. No other text changed. The annual review of 2030-01-30 read version 1.15 |
 
 **Handling.** This plan would help an adversary who obtained it, since it names who acts, how fast, and through which channels. It is marked CUI and kept in a restricted space in KESTREL's Confluence, readable only by the circulation list under Approval and editable only by the ISSM and the ISSOs. Printed copies are not made. Confluence's audit log records every view and change, and a copy exported for the CSSP travels only over the encrypted channel in its service agreement.
 
@@ -496,11 +497,31 @@ Each runbook is versioned against the IRP version it was last reviewed with, and
 
 ## Approval
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved Sections 1, 2, 3, 6, and 8 as the interim IRP in [CCB-2027-088](Configuration-Control-Board-Decision-Log). The full plan comes to the board in Phase 2 as version 2.0. The CSSP confirmed the split in Section 8 on 2028-02-02, before the approval.
+**Approved By:** The Configuration Control Board, chaired by the chief engineer. It approved Sections 1, 2, 3, 6, and 8 as the interim IRP, version 1.0, in [CCB-2027-088](Configuration-Control-Board-Decision-Log). The CSSP confirmed the split in Section 8 on 2028-02-02, before that approval. The board then approved each later version as a change to the plan, and the table below names the decision for each.
+
+| Version | Decision |
+|---|---|
+| 1.1 | [CCB-2027-109](Configuration-Control-Board-Decision-Log) |
+| 1.2 | [CCB-2027-116](Configuration-Control-Board-Decision-Log) |
+| 1.3 | [CCB-2027-120](Configuration-Control-Board-Decision-Log) |
+| 1.4 | [CCB-2027-133](Configuration-Control-Board-Decision-Log) |
+| 1.5 | [CCB-2027-134](Configuration-Control-Board-Decision-Log) |
+| 1.6 | [CCB-2027-138](Configuration-Control-Board-Decision-Log) |
+| 1.7 | [CCB-2027-145](Configuration-Control-Board-Decision-Log) |
+| 1.8 | [CCB-2027-147](Configuration-Control-Board-Decision-Log) |
+| 1.9 | [CCB-2027-152](Configuration-Control-Board-Decision-Log), [CCB-2027-154](Configuration-Control-Board-Decision-Log) |
+| 1.10 | [CCB-2027-155](Configuration-Control-Board-Decision-Log), [CCB-2027-156](Configuration-Control-Board-Decision-Log) |
+| 1.11 | [CCB-2027-159](Configuration-Control-Board-Decision-Log) |
+| 1.12 | [CCB-2027-166](Configuration-Control-Board-Decision-Log) |
+| 1.13 | [CCB-2027-174](Configuration-Control-Board-Decision-Log), [CCB-2027-175](Configuration-Control-Board-Decision-Log) |
+| 1.14 | [CCB-2027-188](Configuration-Control-Board-Decision-Log) |
+| 1.15 | [CCB-2027-190](Configuration-Control-Board-Decision-Log) |
+
+Version 1.15 is the plan in force. Its Sections 4, 5, and 7 entered the plan through these decisions. No decision has approved the whole plan as one document, so the plan has no version 2.0. This restatement answers IA-2030-01-05 under POAM-2030-022, and [CCB-2027-208](Configuration-Control-Board-Decision-Log) records it.
 
 **Circulated To:** the Security Team, the Platform Team, IT Operations, the Data Team, the ML Team, Fleet Operations, every team lead, the PSO, the privacy officer, the foreign disclosure officer, program counsel, and the CSSP.
 
-**Approval Date:** 2028-02-03, for the interim IRP.
+**Approval Date:** 2028-02-03, for the interim IRP, and 2029-10-22 for version 1.15.
 
 ---
 

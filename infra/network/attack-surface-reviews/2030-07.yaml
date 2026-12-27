@@ -1,0 +1,15 @@
+# The July 2030 attack surface review. NE-3.7.1 and NE-3.7.2, under infra/network/attack-surface.yaml.
+#
+# The first review on file, held after PT-2030-01-F06 found none. Besides the usual
+# comparisons, it compares what the services found with PT-2030-01's perimeter results.
+# Tenable and GitGuardian found the access point address, 203.0.113.10, and the seven names
+# the public zone points at it. Tern Point's block found only the edge and VDI broker
+# listeners answering on that address. The two agree, so the month has no difference.
+month: 2030-07
+reviewed: 2030-07-30
+reviewed_by: Priya Raman, ISSO, for the Security Team
+assets_found: 8
+compared_with: [infra/network/dns.yaml public_zone, infra/network/ppsm.yaml, Jira Service Management Assets, infra/inventory/queries/unsanctioned-subscriptions.kql, evidence/AP-3.5.1/delivery-pt-2030-01-report.md]
+differences:
+  - finding: none
+    ticket: none

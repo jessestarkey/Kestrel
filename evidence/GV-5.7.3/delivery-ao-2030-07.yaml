@@ -1,0 +1,53 @@
+# Notional system. KESTREL is fictional. The government AO's decisions of 2030-07-01.
+decided_by: the government AO
+decision_date: 2030-07-01
+received: 2030-06-27
+record: ao-2030-07.md
+decisions:
+  - id: AO-2030-07-D1
+    matter: C13 request to move the PT-2030-01 report from 2030-07-17 to 2030-07-19
+    request_record: evidence/AP-3.5.1/c13-request-pt-2030-01.md
+    result: granted_with_conditions
+    cause_accepted: Tern Point returned its signed rules on 2030-06-26, after the window opened
+    party_responsible: Tern Point Security Testing (Notional), under subcontract IAB-ST-2030-04
+    report_due_old: 2030-07-17
+    report_due_new: 2030-07-19
+    further_move_allowed: false
+    effects:
+      C16: { status: Open, report_due: 2030-07-19 }
+      POAM-2030-001: { milestone_5: 2030-07-19, milestone_6: 2030-07-31 }
+      C11_addendum_due: 2030-07-31
+      C11_item_2_rar_reissue_due: 2030-07-24
+      C11_critical_high_closure_due: 2030-07-31
+      C13: { status: Open, first_step: answered, remaining_step_due: 2030-07-17 }
+      iatt_end: 2030-08-31
+      ato_decision_by: 2030-08-30
+    note: In the flight safety and keys tier a High risk is never carried, so a Critical or High finding there closes or its component is excluded
+  - id: AO-2030-07-D2
+    matter: Amendment 1 to ROE-2030-01, sent under C16
+    amendment_record: evidence/AP-3.5.1/roe-2030-01-amendment-1.md
+    result: no_objection_with_conditions
+    held_from: 2030-06-27
+    testing_may_run_from: 2030-07-01
+    changes:
+      - { no: 1, view: no_objection }
+      - { no: 2, view: no_objection }
+      - { no: 3, view: no_objection }
+      - { no: 4, view: no_objection }
+      - { no: 5, view: decided_under_D1 }
+    noted_record:
+      what: Pentest register said the 2030-06-16 CSSP notice carried tester addresses
+      corrected: 2030-06-26
+      counted_as_inaccurate_report_to_ao: false
+conditions:
+  - { id: T1, decision: D1, condition: "Report of PT-2030-01 reaches the AO by 2030-07-19, the same day it reaches the lead assessor and the ISSM. No further move", owner: "Marcus Oyelaran, ISSM, with Colette Marchetti, SCA lead assessor (Notional)", due: 2030-07-19 }
+  - { id: T2, decision: D1, condition: "Ask Tern Point to name expected Critical or High findings at each daily check-in, tell the AO in writing within one working day, and route to the owning team that day", owner: "Marcus Oyelaran, ISSM", due: "2030-07-11, and one working day after each notice" }
+  - { id: T3, decision: D1, condition: "Send the AO a closure plan for each Critical or High finding, with owner and closure date or Risk Acceptance Process date", owner: "Marcus Oyelaran, ISSM", due: 2030-07-22 }
+  - { id: T4, decision: D1, condition: "Send the AO each Critical or High finding that cannot close by 2030-07-31, with the acceptance request or the component proposed for exclusion", owner: "Marcus Oyelaran, ISSM", due: 2030-07-26 }
+  - { id: T5, decision: D2, condition: "File the SCA's written concurrence with Amendment 1. If the SCA objects to a change, testing under it stops until the AO hears from the ISSM", owner: "Marcus Oyelaran, ISSM, with Colette Marchetti, SCA lead assessor (Notional)", due: 2030-07-03 }
+  - { id: T6, decision: D2, condition: "Report states untested far sides of interconnections under change 1 and the marker or blocked digest outcome of TP-05 and TP-07 under change 3. File Tern Point's return or destroy certificate under change 4", owner: "Marcus Oyelaran, ISSM", due: "2030-07-19 for the report, 30 days after the report for the certificate" }
+not_decided:
+  - ATO on PKG-2030-01
+  - The addendum under C11
+  - Whether PT-2030-01 counts toward CA-8 and CA-8(1)
+  - Any other date in C11, C13, C14, C15, or POAM-2030-001

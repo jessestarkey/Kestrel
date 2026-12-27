@@ -1,0 +1,57 @@
+# The seventh external party access review instance, opened 2030-07-04 and closed 2030-07-17. ID-1.9.4 and
+# ID-1.9.5, under AMP Section 6.
+#
+# NOTIONAL: KESTREL is fictional, so every account, decision, and ticket below is invented.
+campaign: external-parties
+instance: 2030-Q3
+opened: 2030-07-04
+closed: 2030-07-17
+# No vendor account existed when the instance opened, so the vendor_users scope held no
+# one for Fleet Operations' operations lead to review (evidence/ID-1.2.6).
+decisions:
+  - subject: cssp.analyst01@kestrel.mil
+    entitlement: cssp-analyst
+    reviewer: priya.raman@kestrel.mil
+    decision: keep
+    justification: "Named in the CSSP agreement as an analyst on the KESTREL account"
+  - subject: pentest.tester01@kestrel.mil
+    entitlement: penetration-tester
+    reviewer: kendra.voss@kestrel.mil
+    decision: revoke
+    justification: "PT-2030-01 ended with its cleanup check on 2030-07-11"
+  - subject: pentest.tester02@kestrel.mil
+    entitlement: penetration-tester
+    reviewer: kendra.voss@kestrel.mil
+    decision: revoke
+    justification: "PT-2030-01 ended with its cleanup check on 2030-07-11"
+  - subject: pentest.tester03@kestrel.mil
+    entitlement: penetration-tester
+    reviewer: kendra.voss@kestrel.mil
+    decision: revoke
+    justification: "PT-2030-01 ended with its cleanup check on 2030-07-11"
+  - subject: pentest.tester04@kestrel.mil
+    entitlement: penetration-tester
+    reviewer: kendra.voss@kestrel.mil
+    decision: revoke
+    justification: "PT-2030-01 ended with its cleanup check on 2030-07-11"
+removals:
+  - subject: pentest.tester01@kestrel.mil
+    entitlement: penetration-tester
+    ticket: KSD-6115
+    applied: 2030-07-18
+    verified: true
+  - subject: pentest.tester02@kestrel.mil
+    entitlement: penetration-tester
+    ticket: KSD-6116
+    applied: 2030-07-18
+    verified: true
+  - subject: pentest.tester03@kestrel.mil
+    entitlement: penetration-tester
+    ticket: KSD-6117
+    applied: 2030-07-18
+    verified: true
+  - subject: pentest.tester04@kestrel.mil
+    entitlement: penetration-tester
+    ticket: KSD-6118
+    applied: 2030-07-18
+    verified: true

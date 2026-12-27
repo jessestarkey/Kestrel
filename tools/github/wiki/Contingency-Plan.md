@@ -17,8 +17,8 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CP Version | 1.6.1 |
-| Date | 2030-06-11 |
+| CP Version | 1.6.2 |
+| Date | 2030-07-14 |
 | Prepared By | Platform Team lead, with Fleet Operations for the fleet and ground segment sections and each team for its restoration order |
 | Reviewed By | ISSM |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -49,6 +49,7 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | 1.5 | 2029-12-31 | Platform Team lead, with Fleet Operations | Moved the open strategy and retention gaps' due dates in Section 1, and brought the failover exercise and tabletop schedules in Section 5 up to date |
 | 1.6 | 2030-05-12 | Platform Team lead, with the ISSM | Recorded backup coverage baseline 2.2 and the restore tests of 2030-Q1 and 2030-Q2 in Section 1, with SG-003 accepted under ACC-2029-004. Moved RG-001 to 2030-07-31 in Section 4, and the 2030 full-scale exercise to November in Section 5, under CCB-2027-202 |
 | 1.6.1 | 2030-06-11 | Platform Team lead, with the ISSM | Correction under CCB-2027-204. The board approved version 1.5 of 2029-12-31 after the fact. Its moved gap dates stand only as version 1.6 later set them |
+| 1.6.2 | 2030-07-14 | Platform Team | Correction under CCB-2027-207. The board approved version 1.6 of 2030-05-12 after the fact, with backup coverage baseline 2.2 and no change to the text |
 
 **Handling.** *Traces to RC-4.1.1.* This plan would help an adversary who obtained it, since it names the critical assets, the restoration order, and who acts during a disruption. It is marked CUI and kept in a restricted space in KESTREL's Confluence, readable only by the holders under Approval. Only the Platform Team lead, Fleet Operations' operations lead for the fleet sections, and the ISSM can edit it. The printed copies are kept locked at each site, and a superseded printed copy is destroyed when its replacement arrives. Confluence's audit log records every view and change.
 

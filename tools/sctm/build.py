@@ -226,6 +226,22 @@ for _c, (_o, _acts, _why) in HELD_BY.items():
             EVIDENCE.setdefault(_c, []).append(_a)
 RECORD = operating.Record()
 
+# The SCA's standing Other Than Satisfied determinations (determinations.yaml). A row shows
+# its determination beside its status, since the status is not an assessment result
+# (SCA-2030-07, observation O-1).
+import yaml  # noqa: E402
+DETERMINED = {d['control']: d for d in (yaml.safe_load(open(os.path.join(ROOT, 'tools', 'sctm', 'determinations.yaml'), encoding='utf-8')) or {}).get('determinations') or []}
+
+
+def determination(c):
+    """The sentence a row carries for its standing Other Than Satisfied determination."""
+    d = DETERMINED.get(c)
+    if not d:
+        return ''
+    revised = f", revising the Satisfied result of {d['revises']}" if d.get('revises') else ''
+    return (f"**Assessment:** The SCA determined it Other Than Satisfied on {d['date']} in {d['cycle']}{revised}. "
+            f"{sentence(d['weakness'])}. Tracked by {', '.join(d['tracked_by'])}.")
+
 _status_path = os.path.join(ROOT, 'tools', 'ssp', 'status.json')
 BOARD = json.load(open(_status_path, encoding='utf-8'))['status'] if os.path.exists(_status_path) else {}
 
@@ -318,6 +334,8 @@ def narrative(row):
         parts.append('Its outcomes are built, but it is not yet shown in operation. ' + ' '.join(sentence(g) + '.' for g in operating_gaps(row)))
     if row['tailoring']:
         parts.append(tailoring_note(row['tailoring']))
+    if determination(c) and d != 'Removed':
+        parts.append(determination(c))
     oids = [o for o in (owners(row) if row['claim'] else []) if o in OUTCOME]
     if oids:
         # The SSP narrates by capability, so each outcome links to its capability's section.
@@ -463,13 +481,20 @@ def main():
           '- **Designation** is System-Specific when KESTREL implements the whole control, Inherited when a provider does, and Hybrid when both do.',
           "- **Implementation Status** comes from the project board, through the SSP's status snapshot, and from the operating record. A control is Planned until its outcomes' work starts reaching Done, and Partially implemented once some has. It is Implemented only when every outcome that holds it is done and its operating record shows it running: an evidence record supports it, each periodic activity behind that evidence has completed a cycle, and any record the control itself needs exists, such as a reported penetration test or restore-tested backups. A Hybrid control's status is KESTREL's own part, since the provider's part is already in place.",
           "- **Narrative** says how KESTREL meets the control, naming the products and where they run, in future tense until the work is built. It then gives any provider's part and any CCSD tailoring. Its last sentence links to the part of the [SSP](../06-ssp/index.md) that tells the whole story, and each linked entry closes with its [Security Implementation Plan](../04-sip/index.md) record.",
-          '- **Evidence** for every row links the activity records that support it, one per activity under `evidence/<activity-id>/`, which the program evidence repository keeps under Compliance Evidence Collection and Retention (`CO-1.3`). A check holds each record to the controls its outcome claims in the SADD.', '',
+          '- **Evidence** for every row links the activity records that support it, one per activity under `evidence/<activity-id>/`, which the program evidence repository keeps under Compliance Evidence Collection and Retention (`CO-1.3`). A check holds each record to the controls its outcome claims in the SADD.',
+          "- **Assessment** appears in a row's narrative when the SCA's latest determination of the control is Other Than Satisfied, with the weakness and the items that track it. Implementation Status is not a determination, so a row can read Implemented while an open weakness holds its determination. A row with no Assessment sentence has no standing Other Than Satisfied result, which does not mean the SCA found it Satisfied.", '',
           '---', '', '## Summary', '', '| Designation | Controls |', '|---|---|']
     for d in ['System-Specific', 'Hybrid', 'Inherited', 'Not applicable', 'Unassigned']:
         L.append(f'| {d} | {counts.get(d, 0)} |')
     L += [f'| **Total** | **{len(in_set)}** |', '',
           f'The SADD claims {sum(1 for r in in_set if r["claim"])} of these controls. It also claims {len(beyond)} controls outside the set, listed at the end.', '',
-          '---', '', '## Gaps for the SADD\'s Gap Register', '',
+          '---', '', '## Assessment Determinations', '',
+          f"The SCA's latest determinations hold {len(DETERMINED)} controls Other Than Satisfied. Each row below names its cycle, the weakness, and the items that track it. "
+          'The SCA changes a determination, and the program records it from the delivery in `tools/sctm/determinations.yaml`.', '',
+          '| Control | Cycle | Determined | Implementation Status | Tracked By |', '|---|---|---|---|---|']
+    L += [f"| {d['control']} | {d['cycle']} | {d['date']} | {next((impl_status(r) for r in matrix if r['control'] == d['control']), 'Not in the set')} | {', '.join(d['tracked_by'])} |"
+          for d in DETERMINED.values()] or ['| None | | | | |']
+    L += ['', '---', '', '## Gaps for the SADD\'s Gap Register', '',
           'These rows go to the SADD\'s gap register (Section 9) for disposition.', '',
           f'**Held but unclaimed ({len(gaps_met)}).** An outcome already does this, or is where it belongs, but its mapping does not claim the control. Each needs a claim added to the outcome, or a recorded reason it stays unclaimed.', '',
           ]

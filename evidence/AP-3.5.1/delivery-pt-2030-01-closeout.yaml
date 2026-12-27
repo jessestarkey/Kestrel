@@ -1,0 +1,81 @@
+# NOTIONAL: KESTREL and Tern Point Security Testing are fictional.
+engagement: PT-2030-01
+provider: Tern Point Security Testing (Notional), under the SCA's subcontract IAB-ST-2030-04 (Notional)
+written_by: Halvard Okafor (Notional), engagement lead and test lead
+delivered: 2030-08-22
+delivered_to: Colette Marchetti, SCA lead assessor (Notional), for Marcus Oyelaran, ISSM
+basis: The repository's records as they stood on 2030-08-22, read without retesting
+
+t6_change_1:
+  asked: 2030-07-22
+  answered: 2030-08-22
+  source: infra/network/access-point.yaml boundary_flows
+  issm_list: [F11, F31, F14, F15, F38, F40, F44, F28, F29, F30]
+  issm_list_complete: false
+  confirmed_from_issm_list: [F11, F14, F15, F29, F30, F31, F38, F40, F44]
+  missing_from_issm_list: [F7, F12, F13, F17, F37]
+  far_side_untested: [F7, F11, F12, F13, F14, F15, F17, F29, F30, F31, F37, F38, F40, F44]
+  far_side_tested: []
+  kestrel_side_untested: [F11, F12, F13]
+  kestrel_side_note: F11 was not exercised as an outbound path. No path in ROE-2030-01 reached the cross domain transfer gateway, so F12 and F13 went untested on both sides
+  not_a_network_interconnection:
+    - { flow: F28, note: "Exempt in access-point.yaml. Neither side was in any path, so neither side was tested" }
+  not_listed: { flows: [F19, F20, F33], reason: "Flows between KESTREL's own sites over carrier transport" }
+
+change_4_certificate:
+  due: 2030-08-18
+  asked: [2030-08-12, 2030-08-19]
+  delivered: 2030-08-22
+  late: true
+  days_late: 4
+  cause: Tern Point's records custodian scheduled destruction against the wrong close date. The fault is Tern Point's
+  advance_notice_of_delay: false
+  action: destroyed
+  returned: []
+  destruction_completed: 2030-08-21
+  items:
+    - { material: "Draft and final report and structured copy", action: destroyed, method: "cryptographic erase", date: "2030-08-21" }
+    - { material: "Working notes and screenshots", action: destroyed, method: "cryptographic erase and NIST SP 800-88 purge of four laptops", date: "2030-08-20 to 2030-08-21" }
+    - { material: "Tool output, captured traffic, and TP-08 captured frames", action: destroyed, method: "cryptographic erase", date: "2030-08-21" }
+    - { material: "TP-03 session cookies and TP-02 consented token data", action: destroyed, method: "cryptographic erase", date: "2030-08-21" }
+    - { material: "ROE-2030-01, Amendment 1, and signed rules", action: destroyed, method: "cryptographic erase and cross-cut shredding", date: "2030-08-21" }
+    - { material: "Two encrypted TP-08 bench drives", action: destroyed, method: "physical destruction", date: "2030-08-20" }
+  retained: Invoice and timesheets only, holding no KESTREL CUI
+  witnessed_by: Wenna Draycott (Notional), records custodian
+  confirmed_by: Ansel Morrow (Notional), facility security officer, 2030-08-21
+  certified_by: Halvard Okafor (Notional), 2030-08-22
+  retest_note: Tern Point holds nothing for PT-2030-02. The program furnishes the report again under that engagement's rules
+
+fix_review:
+  retested: false
+  all_findings_open: true
+  findings:
+    - { id: PT-2030-01-F03, program_claim: "Techniques added to coverage.yaml under GAP-12 on 2030-07-26", view: partly-agree, open_part: "GAP-12 rules not built, due 2030-10-31", close_on: retest }
+    - { id: PT-2030-01-F05, program_claim: "Deception register reason corrected on 2030-07-26", view: partly-agree, open_part: "No canary session cookie placed. It waits on a GAP-12 detection", close_on: retest }
+    - { id: PT-2030-01-F06, program_claim: "July attack surface review filed 2030-07-30", view: agree-for-july, open_part: "Monthly reviews must continue. Closure on a records check of reviews through November", close_on: retest }
+    - { id: PT-2030-01-F01, program_claim: none, view: not-fixed, note: "POAM-2030-037 after the missed 2030-08-02 deadline" }
+    - { id: PT-2030-01-F02, program_claim: none, view: not-fixed, note: "Due 2030-09-17" }
+    - { id: PT-2030-01-F04, program_claim: none, view: not-fixed, note: "Joined POAM-2030-032" }
+  ratings_note: Program rates F03 Low and F05 and F06 Very Low from Tern Point's inputs. Tern Point raises no objection
+  tpf_2030_001_retier: agree
+  o_01_answer: accepted
+  o_01_open: Performer confirmation of its egress range not found in the records
+
+retest_scope_request:
+  engagement: PT-2030-02
+  registered_kind: external
+  registered_areas: [Outside paths]
+  issue: Four PT-2030-01 findings and TPF-2030-002 need inside paths to retest
+  needs_inside_paths: [PT-2030-01-F01, PT-2030-01-F02, PT-2030-01-F03, PT-2030-01-F04, TPF-2030-002]
+  partly_outside: [PT-2030-01-F05, TPF-2030-001]
+  outside_only_ok: [PT-2030-01-F06]
+  ask: Add the inside paths and test accounts to PT-2030-02's rules, or name another engagement for them
+  decided_by: Marcus Oyelaran, ISSM, with the SCA
+  due: When PT-2030-02's rules go to Tern Point
+  source_block: Outside 198.51.100.0/27 and 192.0.2.0/27, named at scheduling and held by tools/pentest/check.py
+
+could_not_judge:
+  - Live state of the tenant consent setting, the VDI session hosts, and runner-ml since 2030-07-11
+  - Whether the performer confirmed its egress range
+  - The 2030-08-27 August review cited in the findings record, which postdates this closeout
+  - Notional records the repository describes but does not hold

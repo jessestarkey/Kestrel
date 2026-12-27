@@ -4,7 +4,8 @@ Ongoing Authorization Section 3.
 The posture answers one question between decisions: does each condition of the
 authorization, and each control the decision rested on, still hold? It reads what the
 Compliance focus area's monitoring already produces and recomputes none of it:
-  conditions  each condition in iatt.yaml, with the POA&M item it rests on, that item's
+  conditions  each condition of the authorization in force, from ato.yaml since the ATO
+              decision of 2030-08-30 and from iatt.yaml before it, with the POA&M item it rests on, that item's
               next milestone and scheduled completion, and the margin in days between the
               item's completion and the condition's due date
   controls    each control the decision rested on, which is every SCTM control KESTREL
@@ -79,16 +80,28 @@ def records():
 
 
 def sources():
-    return dict(iatt=y('tools', 'authorization', 'iatt.yaml'), poam=y('tools', 'poam', 'poam.yaml').get('items') or [],
+    ato = os.path.join(ROOT, 'tools', 'authorization', 'ato.yaml')
+    return dict(iatt=y('tools', 'authorization', 'iatt.yaml'), ato=y('tools', 'authorization', 'ato.yaml') if os.path.exists(ato) else None,
+                poam=y('tools', 'poam', 'poam.yaml').get('items') or [],
                 register=y('tools', 'risk', 'register.yaml'), appetite=y('tools', 'risk', 'appetite.yaml'),
                 findings=y('infra', 'compliance', 'findings.yaml').get('findings') or [],
                 sctm=sctm_status(), records=records(), cadence=conmon())
 
 
+def authorization(s):
+    """The record of the authorization in force: the ATO once decided, the interim one before."""
+    return s.get('ato') or s['iatt']
+
+
+def decided(s):
+    a = authorization(s)['decision']
+    return a.get('decided') or a['ato_decision']
+
+
 def conditions(s):
     items = {i['id']: i for i in s['poam']}
     out = []
-    for c in s['iatt'].get('conditions') or []:
+    for c in authorization(s).get('conditions') or []:
         item = items.get(c.get('poam'))
         nxt = next((m for m in item['milestones'] if not m.get('done')), None) if item else None
         margin = (day(c['due']) - day(item['scheduled_completion'])).days if item and day(c.get('due')) else None
@@ -108,7 +121,7 @@ def conditions(s):
 
 def controls(s):
     """Each control the decision rested on, with what touches it."""
-    ato = s['iatt']['decision']['ato_decision']
+    ato = decided(s)
     tiers = s['appetite']['tiers']
     open_items = collections.defaultdict(list)
     for i in s['poam']:
@@ -185,7 +198,7 @@ def write(text, conds, ctls):
 def check(s, dash):
     errors = []
     items = {i['id']: i for i in s['poam']}
-    for c in s['iatt'].get('conditions') or []:
+    for c in authorization(s).get('conditions') or []:
         # (1)
         if not c.get('owner') or not c.get('due'):
             errors.append(f"(1) condition {c['id']} needs an owner and a due date")

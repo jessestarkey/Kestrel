@@ -27,7 +27,7 @@ CASES = {
     'an endpoint window past what advanced hunting keeps': (H, 'queries: infra/endpoint/queries, max_window_days: 30 }', 'queries: infra/endpoint/queries, max_window_days: 90 }'),
     'a query folder that does not exist': (H, 'queries: infra/detection/hunts, max_window_days', 'queries: infra/detection/hunt-queries, max_window_days'),
     'an endpoint finding kept from Endpoint Response': (H, '    endpoint: [Endpoint Response, Incident Response Plan]\n', '    endpoint: [Incident Response Plan]\n'),
-    'a next hunt with no date': (H, '  next_due: 2030-07-27\n', '  next_due: DATE-PENDING-X\n'),
+    'a next hunt with no date': (H, '  next_due: 2030-09-24\n', '  next_due: DATE-PENDING-X\n'),
     # (2) Hypotheses.
     'a hypothesis nothing would refute': (H, "    refuted_by: Every station session in 30 days matches a learned Guardian link and a permitted conduit rule\n", ''),
     'a hypothesis drawn from an untracked actor': (H, '    drawn_from: [TA-02]\n', '    drawn_from: [TA-99]\n'),

@@ -20,6 +20,8 @@ The interim authorization to test is entered as determined, pointing to its reco
 
 The package went to the AO on 2030-04-15, and the government AO deferred the ATO decision on 2030-05-31. [Its decision](decision-ato-pkg-2030-01.md) is filed here unchanged, with its YAML beside it. The log now holds a deferred state, with the addendum due 2030-07-31 and the decision expected by 2030-08-30. The check fails a deferral with no record, or an addendum due after that date.
 
+The government AO decided on 2030-08-30, as ATO-2030, and authorized KESTREL to operate with conditions to 2031-08-31. [Its decision](decision-ato-2030.md) is filed here unchanged, with its YAML beside it, and [the record of its entry](ato-2030-recorded.md) shows where each term went. The log holds ATO-2030 as determined, with its terms in a new authorization record. A check holds that record to the decision, to the log, and to the end of the interim authorization the decision closed.
+
 ## Artifacts
 
 | Artifact | Kind |
@@ -28,6 +30,8 @@ The package went to the AO on 2030-04-15, and the government AO deferred the ATO
 | [The check and page writer](https://github.com/jessestarkey/Kestrel/blob/main/tools/authorization/package.py), with [its test](https://github.com/jessestarkey/Kestrel/blob/main/tools/authorization/test_package.py) | Real, in this repository |
 | [The Authorization to Operate page](https://github.com/jessestarkey/Kestrel/wiki/Authorization-to-Operate), Section 2 | Real, in this repository |
 | [The AO's decision of 2030-05-31 on ATO-2029](decision-ato-pkg-2030-01.md), as delivered | Real, in this repository |
+| [The AO's ATO decision of 2030-08-30, ATO-2030](decision-ato-2030.md), as delivered, and [its entry](ato-2030-recorded.md) | Real, in this repository |
+| [The authorization record](https://github.com/jessestarkey/Kestrel/blob/main/tools/authorization/ato.yaml), with [its check](https://github.com/jessestarkey/Kestrel/blob/main/tools/authorization/check_ato.py) and [its test](https://github.com/jessestarkey/Kestrel/blob/main/tools/authorization/test_check_ato.py) | Real, in this repository |
 | The AO's review and decision in eMASS | Notional, after submission |
 
 ## How It Was Verified

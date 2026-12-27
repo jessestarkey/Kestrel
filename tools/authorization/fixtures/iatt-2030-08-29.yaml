@@ -1,0 +1,658 @@
+# KESTREL's interim authorization to test (IATT). GV-5.7.4.
+#
+# This file stands in for the AO's decision in eMASS. It states what the test may touch,
+# over which connections, with which data, for how long, and on what conditions, and
+# check.py holds the record to those terms. GV-5.7.3 tracks each condition to closure,
+# reading the POA&M in tools/poam/poam.yaml rather than keeping a second list. An open
+# condition's plan lists the steps that meet it, each with its owner and date.
+decision:
+  type: Interim authorization to test
+  authorizing_official: The government AO
+  requested: 2028-02-03
+  requested_by: Marcus Oyelaran, ISSM
+  granted: 2028-02-04
+  # The decision as granted ended on 2029-06-30. The government AO extended it to
+  # 2030-05-31 on 2030-01-08, under IATT-2028-EXT, and to 2030-08-31 on 2030-05-06, under
+  # IATT-2028-EXT2 below. The AO expects EXT2 to be the last extension, and weighs a further
+  # one only for a shortfall from a party outside the program, on a request by 2030-07-17.
+  ends: 2030-08-31
+  ends_when: The ATO decision, the end date, or the AO's notice that a condition has lapsed, whichever comes first
+  # A second reporting breach, or a second inaccurate report to the AO, ends the
+  # authorization on the AO's notice. The decision on ATO-2029, ruling 3, set this term
+  # when it recorded C8's breach.
+  ends_on_notice: A second breach of a reporting condition, or a second inaccurate report to the AO
+  basis: [CCSD 1.1, SADD 1.0, SSP 0.91, SCTM 0.81, Continuous Monitoring Plan 1.0, Incident Response Plan 1.0, POA&M]
+  # The ATO decision was due 2029-06-30 as granted, then 2030-05-31. The government AO
+  # deferred it on 2030-05-31 on package PKG-2030-01, recorded as ATO-2029 in the
+  # adjudication log, and decides it by 2030-08-30 on a complete addendum due 2030-07-31.
+  ato_decision: 2030-08-30
+  ato_deferred: { decided: 2030-05-31, decision: ATO-2029, addendum_due: 2030-07-31, record: evidence/GV-5.7.2/decision-ato-pkg-2030-01.md }
+
+# Each extension the government AO decided, from the adjudication log. A request that is
+# still under review extends nothing, so only a determined decision appears here.
+extended_by:
+  - id: IATT-2028-EXT
+    requested: 2029-06-18
+    requested_end: 2030-06-30
+    determined: 2030-01-08
+    from_end: 2029-06-30
+    to_end: 2030-05-31
+    record: evidence/GV-5.7.4/decision-iatt-2028-ext.md
+    scope_changed: false
+  - id: IATT-2028-EXT2
+    requested: 2030-04-15
+    requested_end: 2030-08-31
+    determined: 2030-05-06
+    from_end: 2030-05-31
+    to_end: 2030-08-31
+    record: evidence/GV-5.7.4/decision-iatt-2028-ext2.md
+    # The scope, data, exclusions, and delegation stand. The connections gain F29 and F30.
+    scope_changed: false
+
+# Each period KESTREL tested with no authorization in force. The authorization ended on
+# 2029-06-30 by its own terms, and the AO decided the extension request only on
+# 2030-01-08. The AO ratified the period as a lapse, not as a continuous authorization,
+# and condition C10 records it here.
+lapses:
+  - from: 2029-07-01
+    to: 2030-01-07
+    reason: The authorization ended on 2029-06-30 while the ISSM's extension request of 2029-06-18 went undecided
+    ratified_by: IATT-2028-EXT
+    ratified: 2030-01-08
+    basis: Testing stayed within the original scope and conditions on the program's monthly and quarterly records
+    recorded: 2030-01-15
+    recorded_by: Marcus Oyelaran, ISSM
+
+scope:
+  covers: Building and integration testing of KESTREL's cloud, data center, and pipeline, and integration testing with spare aircraft and the simulator.
+  excludes: Fielded aircraft, live missions, partner releases, and any product released to the IL6 enclave or to partners.
+  # Flows that reach an aircraft or a ground control station run only with the spare
+  # aircraft and the simulator, never with a fielded aircraft.
+  limited_to_test_assets: [F1, F2, F3, F6, F34]
+  test_assets: [spare aircraft, the simulator]
+
+connections:
+  - { flow: F11, purpose: Security telemetry and incident reports to the CSSP }
+  - { flow: F31, purpose: Threat indicators and directives from the CSSP }
+  - { flow: F14, purpose: Performer source code pushes and pulls through the access point }
+  - { flow: F15, purpose: Performer remote desktop sessions through the access point }
+  - { flow: F38, purpose: Program Office approvals through the access point }
+  - { flow: F40, purpose: Service desk tickets and access requests through the access point }
+  - { flow: F44, purpose: Documentation platform sessions through the access point }
+  - { flow: F28, purpose: Government-furnished prior collection admitted for training }
+  # The connections of 2028-02-04 never named F29 or F30, though the test used both from
+  # 2028 under agreements signed on 2027-12-30. IATT-2028-EXT2 added them on 2030-05-06,
+  # limited to the allow-listed classes the SADD names, and ratified their earlier use.
+  - { flow: F29, purpose: "Outbound allow-listed classes the SADD names, including the Microsoft 365 DoD tenant, PKI revocation, the time reference, the threat feed, and the paging service", added_by: IATT-2028-EXT2, earlier_use_ratified: true }
+  - { flow: F30, purpose: "Outbound allow-listed classes the SADD names, including package sources through the mirror", added_by: IATT-2028-EXT2, earlier_use_ratified: true }
+
+# Flows the test may not use, each with the reason. A flow that is neither connected nor
+# excluded stays inside the boundary.
+excluded:
+  - { flow: F7, reason: No analyst or partner sessions before the ATO }
+  - { flow: F13, reason: Nothing is received from the IL6 enclave before the ATO }
+  - { flow: F17, reason: The CSSP's VDI access waits for its host pool to be built. Its own subnet, condition C1, is in place }
+
+data:
+  - The government-furnished prior collection the AO admits over F28, recorded with its provenance
+  - Synthetic data built for testing
+
+# The AO's standing delegation of risk acceptance, which the SIP places in this decision.
+# It was not recorded at the grant, so the AO added it on approving the risk appetite
+# statement, and the ATO decision carries it forward. The ceiling is the highest rating
+# the delegate may accept in each column of the acceptance ladder. RK-1.2.2.
+delegations:
+  - id: risk-acceptance
+    role: PMO ISSE
+    authority: Accept residual risk on the AO's behalf, within the ceiling
+    ceiling: { flight-safety-and-keys: Very Low, elsewhere: Low }
+    granted: 2028-03-01
+    carried_forward_by: The ATO decision
+
+conditions:
+  - id: C1
+    condition: Give the CSSP's VDI pool its own subnet and firewall rule before its analysts get interactive access
+    owner: Platform Team
+    due: 2028-06-30
+    poam: POAM-2028-001
+    status: Closed
+    # POAM-2028-001 was verified complete on 2028-06-16, and CCB-2027-116 approved the split.
+    closed: 2028-06-30
+  - id: C2
+    condition: Put each root's state copy in US Gov Arizona and record a spoke rebuild there. File how the 2029 closure was verified, by 2030-06-14
+    owner: Platform Team
+    # First due 2028-12-31. The government AO moved C2 to 2029-02-28 on 2028-12-11,
+    # accepting the steering committee's recommendation GOV-2028-015, with two terms: no
+    # further move, and each monthly report showing POAM-2028-002's milestones against
+    # this date. The condition text then read: put the rebuild prerequisites in US Gov
+    # Arizona and show a spoke can be rebuilt there before the ATO package is submitted.
+    # C2 closed on 2029-02-28 on POAM-2028-002's closure, which SAR-2030-004 found rested on
+    # backups that were not in place. The item reopened on 2030-04-15. The AO's decision of
+    # 2030-05-31 on ATO-2029, ruling 7, reopened C2 from that day, due 2030-07-31 in the
+    # package addendum, and did not treat the false closure as a breach by the program.
+    due: 2030-07-31
+    poam: POAM-2028-002
+    status: Open
+    reopened: { from: 2030-04-15, decided: 2030-05-31, by: ATO-2029, closure_withdrawn: 2029-02-28, due_was: 2029-02-28, record: evidence/GV-5.7.2/decision-ato-pkg-2030-01.md }
+    plan:
+      - { action: "File how the 2029 closure was verified against a backup baseline that contradicted it", owner: Security Team, due: 2030-06-14, status: done, done: 2030-06-12, record: evidence/GV-5.7.3/c2-closure-verification.md }
+      - { action: "If 2030-07-31 cannot be met, send the AO the reason and a date", owner: Security Team, due: 2030-06-14, status: done, done: 2030-06-12, record: evidence/GV-5.7.3/c2-closure-verification.md, note: The Platform Team lead confirmed on 2030-06-12 that 2030-07-31 holds, so no request was needed }
+      - { action: "Copy each root's OpenTofu state to US Gov Arizona and file the record of a spoke rebuild there, POAM-2028-002 milestone 4", owner: Platform Team, due: 2030-07-31, status: done, done: 2030-07-25, record: evidence/RC-2.3.2/state-copy-and-arizona-rebuild-2030-07.md, note: "Both state backends replicate to Arizona, and mt1-devtest was rebuilt there from the copy on 2030-07-23. The addendum cites the record as item 6" }
+      - { action: "Send the AO the record that C2 is met, as item 6 of the addendum under C11", owner: Security Team, due: 2030-07-31, status: done, done: 2030-07-31, record: evidence/GV-5.7.3/c11-package-addendum.md }
+    # The decision on ATO-2029 put C2 in the addendum, so the AO judges it there. Kendra Voss
+    # verified POAM-2028-002 Completed on 2030-07-29. C2 still closes only on the AO's answer,
+    # since the AO found the 2029 closure rested on a record that did not hold.
+    awaiting_ao: { sent: 2030-07-31, record: evidence/GV-5.7.3/c11-package-addendum.md, awaits: "The AO's reading of item 6 of the addendum, with the completeness answer and the ATO decision", answer_due: 2030-08-31 }
+  - id: C3
+    condition: Name a validated module for every use in the cryptographic inventory before the ATO package is submitted
+    owner: Security Team
+    # The government AO moved C3 from 2028-12-31 to 2029-02-28 on 2028-12-18, accepting
+    # the steering committee's recommendation GOV-2028-018, which the ISSM sent on 2028-12-14.
+    # The AO set the same two terms as for C2 on the move. No further move will be granted,
+    # and each monthly report shows POAM-2028-003's milestones against this date.
+    due: 2029-02-28
+    poam: POAM-2028-003
+    status: Closed
+    # POAM-2028-003 was verified complete on 2029-02-28, after the 2029-02-24 patch window
+    # gave every remaining use a validated module.
+    closed: 2029-02-28
+  # C4 and C5 were due 2029-06-30, with the condition text as first granted. From
+  # 2029-07-01 to 2030-01-07 the record treated both as carried by the pending request
+  # IATT-2028-EXT, which the AO ruled a pending request cannot do. The AO's decision of
+  # 2030-01-08 carried both forward to 2030-05-31. The decision of 2030-05-06 on
+  # IATT-2028-EXT2 re-termed both and moved each to 2030-08-31. C4's second sentence read:
+  # any condition still open on 2030-03-31 goes to the AO with its component and test
+  # traffic standing by 2030-04-07.
+  - id: C4
+    condition: Close each of the board's open conditions to confirm a design on a live system before that component carries test traffic. Each monthly summary reports the standing from the open board conditions register
+    owner: Security Team
+    named: Security Team, with Ruth Castellanos, chief engineer
+    due: 2030-08-31
+    poam: null
+    set_by: IATT-2028-EXT
+    amended_by: [{ by: IATT-2028-EXT2, due_was: 2030-05-31 }]
+    status: Open
+    plan:
+      - { action: "Establish the test traffic standing of each condition the open board conditions list shows as not shown, with each owning team", owner: Security Team, due: 2030-03-15, status: done, done: 2030-03-14, record: evidence/GV-5.7.3/c4-test-traffic-data-call.md }
+      - { action: "Send the AO every board condition still open on 2030-03-31, with its component and test traffic standing, from the open board conditions list", owner: Security Team, due: 2030-04-07, status: done, done: 2030-04-07, record: evidence/GV-5.7.3/c4-open-conditions-report.md }
+      - { action: "Report each open board condition's standing from the register in each monthly summary, June to August 2030", owner: Security Team, due: 2030-08-31, status: open }
+  - id: C5
+    condition: Send the AO the monthly continuous monitoring summary, with the POA&M and these conditions, and file each summary as its own eMASS record. Each summary states which components carry test traffic and that none has an open live confirmation. A correction to a sent summary is filed as its own dated record, and the summary as sent is kept unchanged
+    owner: Security Team
+    named: Marcus Oyelaran, ISSM
+    due: 2030-08-31
+    poam: null
+    set_by: IATT-2028-EXT
+    amended_by: [{ by: IATT-2028-EXT2, due_was: 2030-05-31 }]
+    status: Open
+    # Each summary is filed at evidence/RK-1.8.2/summary-YYYY-MM.md, January to July so far,
+    # and each correction beside it as summary-YYYY-MM-correction.md with its own date.
+    # monthly_summary.py --check fails any month that has ended without a filed summary,
+    # and a correction that is not dated after the summary it corrects.
+    plan:
+      - { action: "File the monthly summary for each of February to May 2030 beside that month's POA&M review, on or before the month's last day", owner: Security Team, due: 2030-05-31, status: done, done: 2030-05-31, record: evidence/RK-1.8.2/summary-2030-05.md }
+      - { action: "From the July 2030 summary, state in each row of a condition whose work is under way where that work stands, answering the AO's comment CM-2030-06-03", owner: Security Team, due: 2030-07-31, status: done, done: 2030-07-31, record: evidence/RK-1.8.2/summary-2030-07.md }
+      - { action: "File the monthly summary for each of June to August 2030 on or before the month's last day, and any correction beside the summary it corrects", owner: Security Team, due: 2030-08-31, status: open }
+  - id: C6
+    condition: Deliver a list of every open board condition at 2030-01-31, with the component each names and whether it carries test traffic. Any component carrying test traffic with an open confirmation stops that traffic the day it is found and is reported to the AO that day
+    owner: Security Team
+    named: Marcus Oyelaran, ISSM, with Ruth Castellanos, chief engineer
+    due: 2030-01-31
+    poam: null
+    set_by: IATT-2028-EXT
+    status: Closed
+    # The list is the open board conditions register, tools/authorization/board-conditions.yaml,
+    # sent to the AO on 2030-01-31. It found no component the records show carrying test
+    # traffic with an open confirmation. Its stop and report term continues under C4.
+    closed: 2030-01-31
+    evidence: evidence/GV-5.7.3/c6-open-board-conditions.md
+  - id: C7
+    condition: Submit the complete ATO package through eMASS, holding every item the decision lists, at least 14 days before the ATO decision
+    owner: Security Team
+    named: Marcus Oyelaran, ISSM
+    due: 2030-04-15
+    poam: null
+    set_by: IATT-2028-EXT
+    status: Closed
+    # The package went to the AO through eMASS on 2030-04-15 as PKG-2030-01, holding the ten
+    # items the decision lists. The CCSD revision waits on the AO's approval, and the
+    # penetration test report is a known gap the attestation discloses. The AO's staff
+    # answer on completeness is not yet recorded.
+    closed: 2030-04-15
+    evidence: evidence/GV-5.8.3/README.md
+    plan:
+      - { action: "Revise CCSD Section 1 to list the DNS threat feed and the paging service, and send the revision to the AO for approval", owner: Program Office, due: 2030-03-31, status: done, done: 2030-03-27, record: evidence/GV-5.8.1/ccsd-section-1-revision.md }
+      - { action: "Compile the package once the SAR and the RAR arrive, with the open board conditions list on the submission date", owner: Security Team, due: 2030-04-10, status: done, done: 2030-04-10, record: evidence/GV-5.8.1/README.md }
+      - { action: "Sign the Package Accuracy Attestation after the last artifact is packaged", owner: Program Office, due: 2030-04-14, status: done, done: 2030-04-14, record: evidence/GV-5.8.4/attestation.md }
+      - { action: "Submit the package through eMASS", owner: Security Team, due: 2030-04-15, status: done, done: 2030-04-15, record: evidence/GV-5.8.3/README.md }
+  - id: C8
+    condition: Fund and close POAM-2028-004 and POAM-2028-005 by 2030-07-31. Dana Whitfield sends the named people and hours by 2030-06-14
+    owner: Security Team
+    named: Security Team for POAM-2028-004, Platform Team for POAM-2028-005
+    # Set on 2030-01-08, due 2030-05-31, as: report any slip of POAM-2028-004 or
+    # POAM-2028-005 to the AO in writing before the milestone's date, and move neither item's
+    # milestones or completion past 2030-05-31 without the AO's written decision. The
+    # decision of 2030-05-06 on IATT-2028-EXT2 moved the limit and the due date to
+    # 2030-08-31. The decision of 2030-05-31 on ATO-2029, ruling 3, recorded the breach
+    # below, chose a funded date over a risk acceptance, and re-termed C8 as above. Any
+    # finding of POAM-2028-005 still open on 2030-07-31 may go to the Risk Acceptance
+    # Process as its own entry, and if either item misses 2030-07-31, the products or
+    # findings still open are excluded from production scope in any ATO.
+    due: 2030-07-31
+    poam: null
+    set_by: IATT-2028-EXT
+    amended_by: [{ by: IATT-2028-EXT2, due_was: 2030-05-31 }, { by: ATO-2029, due_was: 2030-08-31 }]
+    status: Open
+    breaches:
+      - date: 2030-05-31
+        found_by: The government AO
+        term: Report any slip to the AO in writing before the milestone's date
+        what: Both items missed their 2030-05-15 milestones, and the ISSM reported both on 2030-05-31, sixteen days after the date. The same record withdrew the report of 2030-03-26, which said four of the seven platform models had cleared their gates when none had
+        consequence: The authorization did not end, since both items are Medium in the mission data tier and no test traffic rests on them. A second breach ends it on the AO's notice, and C18 tells the program
+        record: evidence/GV-5.7.2/decision-ato-pkg-2030-01.md
+    # The check holds each item to the later of the limit and its completion on the
+    # decision date, or to the date the latest AO decision for that item allows.
+    watch:
+      since: 2030-01-08
+      limit: 2030-07-31
+      items:
+        - { poam: POAM-2028-004, completion_at_decision: 2030-06-15 }
+        - { poam: POAM-2028-005, completion_at_decision: 2030-03-31 }
+      ao_decisions:
+        - { poam: POAM-2028-004, date: 2030-05-06, by: IATT-2028-EXT2, allows: 2030-06-15, decision: "The completion of 2030-06-15 confirmed, on the ISSM's request of 2030-02-12", record: evidence/GV-5.7.4/decision-iatt-2028-ext2.md, superseded: 2030-05-31 }
+        - { poam: POAM-2028-004, date: 2030-05-31, by: ATO-2029, allows: 2030-07-31, decision: "Funded date of 2030-07-31 chosen, with no risk acceptance", record: evidence/GV-5.7.2/decision-ato-pkg-2030-01.md }
+        - { poam: POAM-2028-005, date: 2030-05-31, by: ATO-2029, allows: 2030-07-31, decision: "Funded date of 2030-07-31 chosen, with no risk acceptance", record: evidence/GV-5.7.2/decision-ato-pkg-2030-01.md }
+      # Each slip of a watched item after the decision, reported in writing before the
+      # date it moved, with the rebaseline that recorded it. The two 2030-05-15 slips were
+      # recorded as corrections and reported late, which is the breach above.
+      reports:
+        - { poam: POAM-2028-005, field: milestone 3, from: 2030-03-15, reported: 2030-03-13, record: evidence/GV-5.7.3/c8-slip-reports.md }
+        - { poam: POAM-2028-005, field: scheduled_completion, from: 2030-03-31, reported: 2030-03-13, record: evidence/GV-5.7.3/c8-slip-reports.md }
+        # Withdrawn on 2030-05-31 as inaccurate. It was sent before the date it moved.
+        - { poam: POAM-2028-004, field: milestone 1, from: 2030-03-29, reported: 2030-03-26, record: evidence/GV-5.7.3/c8-slip-reports.md, withdrawn: 2030-05-31 }
+        - { poam: POAM-2028-004, field: milestone 1, from: 2030-05-15, reported: 2030-05-31, record: evidence/GV-5.7.3/c8-slip-reports.md, late: true }
+        - { poam: POAM-2028-005, field: milestone 3, from: 2030-05-15, reported: 2030-05-31, record: evidence/GV-5.7.3/c8-slip-reports.md, late: true }
+        # The 240 modeling hours rest on a contract that ended on 2029-04-30. The ISSM reported
+        # the slip on 2030-07-03, the day the program manager found no contract action.
+        - { poam: POAM-2028-004, field: milestone 3, from: 2030-07-31, reported: 2030-07-03, record: evidence/GV-5.7.3/c8-slip-reports.md }
+        - { poam: POAM-2028-004, field: milestone 4, from: 2030-07-31, reported: 2030-07-03, record: evidence/GV-5.7.3/c8-slip-reports.md }
+        - { poam: POAM-2028-004, field: scheduled_completion, from: 2030-07-31, reported: 2030-07-03, record: evidence/GV-5.7.3/c8-slip-reports.md }
+      # The dates the program asked the AO to allow. Neither stands as decided until the AO
+      # answers in writing, and the check lets the item carry them only while C8 awaits it.
+      requests:
+        - { poam: POAM-2028-004, sent: 2030-07-03, asks: 2030-10-31, record: evidence/GV-5.7.3/c8-slip-reports.md }
+    # The step to report any slip before the milestone's date, due 2030-05-31, was not
+    # kept for either 2030-05-15 milestone. The breach above records it.
+    plan:
+      - { action: "Ask the AO in writing to confirm that POAM-2028-004 may keep its 2030-06-15 completion, or pull the completion in to 2030-05-31", owner: Security Team, due: 2030-02-14, status: done, done: 2030-02-12, record: evidence/GV-5.7.3/c8-slip-reports.md, note: The AO confirmed 2030-06-15 on 2030-05-06 and superseded it on 2030-05-31 }
+      - { action: "Ask the AO to choose between a funded date and a risk acceptance for both items", owner: Security Team, due: 2030-06-14, status: done, done: 2030-05-31, record: evidence/GV-5.7.3/c8-slip-reports.md, note: The AO chose the funded date of 2030-07-31 the same day }
+      - { action: "Send the AO the named people and hours that fund each item to 2030-07-31, from Dana Whitfield, program manager", owner: Program Office, due: 2030-06-14, status: done, done: 2030-06-12, record: evidence/GV-5.7.3/c8-funding-record.md }
+      - { action: "Send the AO the contract threat modeler's name and the contract action funding 240 hours to 2030-07-31, or the people who will do the work with their hours, answering CM-2030-06-02", owner: Program Office, due: 2030-07-03, status: done, done: 2030-07-03, record: evidence/GV-5.7.3/c8-funding-record-correction.md, note: "No contract action funds the 240 hours. GOV-2028-017 funded the modeler only to 2029-04-30, so the record of 2030-06-12 was wrong on that entry" }
+      - { action: "Ask the contracting officer for a contract modification that funds the 240 modeling hours", owner: Program Office, due: 2030-07-03, status: done, done: 2030-07-03, record: evidence/GV-5.7.3/c8-funding-record-correction.md }
+      - { action: "Report to the AO in writing, before 2030-07-31, that the ten products of POAM-2028-004 cannot be modeled by that date, with the cause and the date the program asks for", owner: Security Team, due: 2030-07-31, status: done, done: 2030-07-03, record: evidence/GV-5.7.3/c8-slip-reports.md }
+      - { action: "Confirm the interfaces of the ten products with the funded hours, so modeling starts on the day the contract modification is awarded", owner: Platform Team, due: 2030-07-31, status: done, done: 2030-07-24, record: evidence/GV-5.7.3/c8-funded-work-2030-07.md }
+      - { action: "Fix the eleven findings of POAM-2028-005, or take each still open to the Risk Acceptance Process as its own entry", owner: Platform Team, due: 2030-07-31, status: done, done: 2030-07-30, record: evidence/GV-5.7.3/c8-funded-work-2030-07.md }
+    # POAM-2028-005 closed on 2030-07-31. POAM-2028-004's modeling rests on the 240 hours no
+    # contract funds, so its dates moved on 2030-07-03 only as a request to the AO. Ruling 3
+    # keeps the ten products out of production scope in any ATO until each clears its gate.
+    awaiting_ao: { sent: 2030-07-03, record: evidence/GV-5.7.3/c8-slip-reports.md, awaits: "The AO's written decision on POAM-2028-004's new dates, asked for on 2030-07-03, and its reading of the corrected funding record", answer_due: 2030-08-31 }
+  - id: C9
+    condition: If the SAR slips past 2030-02-15 or the RAR past 2030-03-08, send the AO the new date and its effect on 2030-04-15 within five working days of learning of it. A further extension request reaches the AO by 2030-04-16
+    owner: Security Team
+    named: Marcus Oyelaran, ISSM
+    due: 2030-04-16
+    poam: null
+    set_by: IATT-2028-EXT
+    status: Closed
+    # Neither report slipped. The penetration test the SAR and the RAR both ask for in the
+    # package could not reach it, so the ISSM reported that slip under this condition's
+    # term and sent the further extension request on 2030-04-15.
+    closed: 2030-04-15
+    evidence: evidence/GV-5.7.3/c9-penetration-test-slip.md
+    plan:
+      - { action: "If the SCA has not delivered the SAR by 2030-02-15, send the AO the new date and its effect on the package", owner: Security Team, due: 2030-02-22, status: done, done: 2030-02-13, note: The SCA delivered the SAR on 2030-02-13, so no slip report was needed }
+      - { action: "If the SCA has not delivered the RAR by 2030-03-08, send the AO the new date and its effect on the package", owner: Security Team, due: 2030-03-15, status: done, done: 2030-03-06, note: The SCA delivered the RAR on 2030-03-06, so no slip report was needed }
+      - { action: "Send the AO the penetration test's new date and its effect on the package within five working days of learning it cannot reach the package", owner: Security Team, due: 2030-03-13, status: done, done: 2030-03-13, record: evidence/GV-5.7.3/c9-penetration-test-slip.md }
+      - { action: "If the package cannot reach the AO by 2030-04-15 with what the AO needs to decide, send a further extension request, at least 45 days before the end it would extend", owner: Security Team, due: 2030-04-16, status: done, done: 2030-04-15, record: evidence/GV-5.7.4/request-iatt-2028-ext2.md }
+  - id: C10
+    condition: Record in the authorization record that the authorization ended on 2029-06-30 and that the AO ratified 2029-07-01 to 2030-01-07 in this decision. Stop the check treating a pending request as carrying a condition past its due date
+    owner: Security Team
+    named: Marcus Oyelaran, ISSM
+    due: 2030-01-18
+    poam: null
+    set_by: IATT-2028-EXT
+    status: Closed
+    # The lapses block above records the period, and check.py no longer exempts a
+    # condition named by a pending request.
+    closed: 2030-01-15
+    evidence: evidence/GV-5.7.4/c10-lapse-record.md
+  - id: C11
+    condition: Send the AO a package addendum that closes each completeness shortfall and holds the ten items the decision on ATO-2029 lists, with a reissued RAR and a reissued Package Accuracy Attestation
+    owner: Security Team
+    named: Marcus Oyelaran, ISSM, with Jordan Ellery, PMO ISSE
+    # Set on 2030-05-06 by IATT-2028-EXT2, which found PKG-2030-01 incomplete on four
+    # shortfalls. The decision on ATO-2029 listed the ten items the addendum holds. The
+    # addendum adds to PKG-2030-01 rather than replacing it.
+    due: 2030-07-31
+    poam: null
+    set_by: IATT-2028-EXT2
+    amended_by: [{ by: ATO-2029 }]
+    status: Open
+    plan:
+      - { action: "Item 7: send the full Continuous Monitoring Plan for the AO's decision under C12", owner: Security Team, due: 2030-06-14, status: done, done: 2030-06-12, record: evidence/GV-5.7.3/c12-conmon-plan-package.md, note: "The AO approved version 2.0 on 2030-06-26, and the addendum carries that decision as item 7 with K3's metric standing" }
+      # The SCA found the two records of this step disagree on its date, 2030-06-24 or 2030-06-26
+      # (ASR-2030-02-F01). POAM-2030-028 carries the fresh re-verification, due 2030-07-15
+      # (evidence/CO-2.2.3/poam-2030-028-verification-correction.md).
+      - { action: "Item 5: re-verify the restore tests of the source repository, the artifact registry, and the mission data lake under POAM-2030-028", owner: Security Team, due: 2030-06-28, status: done, done: 2030-06-24, record: evidence/GV-5.7.3/c11-item-5-restore-reverification.md }
+      - { action: "Item 4: correct the SCTM under POAM-2030-008 and POAM-2030-030, with every Implemented row resting on a filed record", owner: Security Team, due: 2030-06-30, status: done, done: 2030-06-27, record: evidence/GV-5.9.2/sctm-corrections-2030-06.md }
+      - { action: "Enter CCSD revision 1.2, which the AO approved on 2030-05-06, in the CCSD with a categorization reassessment, and rebase the SCTM on it", owner: Program Office, due: 2030-06-30, status: done, done: 2030-06-29, record: evidence/GV-5.5.3/2030.md }
+      - { action: "Item 9: report the re-verification of every POA&M closure since 2028-01-01 under C14", owner: Security Team, due: 2030-07-15, status: done, done: 2030-07-15, record: evidence/GV-5.7.3/c14-mismatch-report.md }
+      # The AO moved the report date to 2030-07-19 under T1 (AO-2030-07-D1).
+      - { action: "Item 1: receive the report of the hands-on penetration test of production under C16", owner: Security Team, due: 2030-07-19, status: done, done: 2030-07-19, record: evidence/GV-5.7.3/t-conditions-notices.md }
+      # The reissue is the SCA's, and SCA-2030-07 of 2030-07-24 did not carry it. The program's
+      # part is the request and the C13 notice, and the addendum lists the item as owed.
+      - { action: "Item 2: ask the SCA for RAR-2029-01 reissued on that test and on the live confirmations, and send the AO the request under C13 if it cannot reach the addendum", owner: Security Team, due: 2030-07-24, status: done, done: 2030-07-17, record: evidence/GV-5.7.3/c13-request-rar-reissue.md }
+      - { action: "Item 3: close each of the 26 flight safety and keys confirmations under POAM-2030-005, or name each component to exclude from production", owner: Program Office, due: 2030-07-31, status: done, done: 2030-07-31, record: evidence/GV-5.7.3/c11-package-addendum.md }
+      - { action: "Item 6: meet C2", owner: Platform Team, due: 2030-07-31, status: done, done: 2030-07-31, record: evidence/GV-5.7.3/c11-package-addendum.md }
+      - { action: "Item 8: file a current STIG checklist and a credentialed ACAS result for each built asset in the flight safety and keys tier under POAM-2030-023, with the rest of the estate planned by date", owner: Security Team, due: 2030-07-31, status: done, done: 2030-07-31, record: evidence/GV-5.7.3/c11-package-addendum.md }
+      - { action: "Item 1: close each Critical or High finding of the hands-on test, or take it to the AO", owner: Security Team, due: 2030-07-31, status: done, done: 2030-07-22, record: evidence/GV-5.7.3/t-conditions-notices.md, note: The report rates no finding Critical or High }
+      - { action: "Item 7: send each version 2.0 metric's standing under K3", owner: Security Team, due: 2030-07-31, status: done, done: 2030-07-24, record: evidence/GV-5.7.3/k3-metric-standing.md }
+      - { action: "Item 10: sign the reissued Package Accuracy Attestation after the last addendum artifact is packaged", owner: Program Office, due: 2030-07-31, status: done, done: 2030-07-31, record: evidence/GV-5.7.3/c11-attestation-reissued.md }
+      - { action: "Send the addendum to the AO through eMASS", owner: Security Team, due: 2030-07-31, status: done, done: 2030-07-31, record: evidence/GV-5.7.3/c11-package-addendum.md }
+    awaiting_ao: { sent: 2030-07-31, record: evidence/GV-5.7.3/c11-package-addendum.md, awaits: "The AO staff's answer on the addendum's completeness, due within five working days, and the ATO decision the AO commits to by 2030-08-30", answer_due: 2030-08-31 }
+  - id: C12
+    condition: Send the AO the full Continuous Monitoring Plan, versions 1.1 to 1.4 and the eight proposed changes, for decision. Until the AO decides, version 1.0 is the plan in force, and the plan page says so
+    owner: Security Team
+    named: Marcus Oyelaran, ISSM
+    # Answers internal audit finding IA-2030-01-01, which reached the AO on 2030-05-02.
+    due: 2030-06-14
+    poam: null
+    set_by: IATT-2028-EXT2
+    answers: IA-2030-01-01
+    # Both steps were done by 2030-06-12. The AO decided the full plan on 2030-06-26, the
+    # ninth working day after receipt, approving version 2.0 from 2030-07-01 with changes and
+    # conditions K1 to K3. The decision found the program met both steps on time and records
+    # no breach, since the open item was the AO's own decision. It reached the ISSM through
+    # eMASS on 2030-06-30.
+    status: Closed
+    closed: 2030-06-26
+    evidence: evidence/GV-5.7.3/decision-c12-conmon-plan.md
+    plan:
+      - { action: "State on the Continuous Monitoring Plan page that version 1.0 is the plan in force until the AO decides", owner: Security Team, due: 2030-06-14, status: done, done: 2030-06-10, record: tools/github/wiki/Continuous-Monitoring-Plan.md }
+      - { action: "Send the AO the full plan, versions 1.1 to 1.4 and the eight proposed changes, for decision", owner: Security Team, due: 2030-06-14, status: done, done: 2030-06-12, record: evidence/GV-5.7.3/c12-conmon-plan-package.md }
+  - id: C13
+    condition: If the addendum cannot reach the AO by 2030-07-31, send a request that names the cause and the party responsible
+    owner: Security Team
+    named: Marcus Oyelaran, ISSM
+    # The decision on ATO-2029 adds that a hands-on test report that cannot reach the AO by
+    # 2030-07-17 is sent under this condition that day. The AO granted the first request on
+    # 2030-07-01 with T1 to T4 (AO-2030-07-D1), which answered the first step. The second
+    # request, of 2030-07-17, names the SCA's three working days for the RAR's reissue.
+    due: 2030-07-17
+    poam: null
+    set_by: IATT-2028-EXT2
+    status: Open
+    plan:
+      - { action: "Send the AO the request to move the PT-2030-01 report to 2030-07-19, naming Tern Point's amended window as the cause", owner: Security Team, due: 2030-07-17, status: done, done: 2030-06-27, record: evidence/AP-3.5.1/c13-request-pt-2030-01.md }
+      - { action: "If the addendum or the hands-on test report cannot reach the AO on its date, send a request naming the cause and the party responsible", owner: Security Team, due: 2030-07-17, status: done, done: 2030-07-17, record: evidence/GV-5.7.3/c13-request-rar-reissue.md }
+    answered: [{ request: 2030-06-27, by: AO-2030-07-D1, decided: 2030-07-01, record: evidence/GV-5.7.3/delivery-ao-2030-07.md }]
+    awaiting_ao: { sent: 2030-07-17, record: evidence/GV-5.7.3/c13-request-rar-reissue.md, awaits: "The AO's answer to the request of 2030-07-17 on item 2 of the addendum, the RAR's reissue by the SCA", answer_due: 2030-08-31 }
+  - id: C14
+    condition: Have an ISSO outside the work re-verify every POA&M closure since 2028-01-01 against its milestones and source records, and report each mismatch to the AO
+    owner: Security Team
+    named: Marcus Oyelaran, ISSM
+    due: 2030-07-15
+    poam: null
+    set_by: ATO-2029
+    # The three ISSOs re-verified the twenty closures by 2030-07-10, and Tomás Herrera filed the
+    # one account on 2030-07-14. The ISSM sent the AO the five mismatches on 2030-07-15.
+    status: Closed
+    closed: 2030-07-15
+    evidence: evidence/GV-5.7.3/c14-mismatch-report.md
+    plan:
+      - { action: "Name the ISSO for each closure, from outside the team that did the work and the ISSO who first verified it", owner: Security Team, due: 2030-06-14, status: done, done: 2030-06-12, record: evidence/GV-5.7.3/c14-reverifier-assignments.md }
+      - { action: "Re-verify each closure since 2028-01-01 against its milestones and source records", owner: Security Team, due: 2030-07-10, status: done, done: 2030-07-10, record: evidence/CO-2.2.3/c14-reverification-account.md }
+      - { action: "Report each mismatch to the AO in writing", owner: Security Team, due: 2030-07-15, status: done, done: 2030-07-15, record: evidence/GV-5.7.3/c14-mismatch-report.md }
+  - id: C15
+    condition: Report any slip of the 13 items in ruling 8 in writing before the milestone's date. No date moves without the AO's written decision
+    owner: Security Team
+    named: Each item's owner, through Marcus Oyelaran, ISSM
+    # The 13 items complete after the interim authorization ends. The decision on
+    # ATO-2029, ruling 8, carries each one with its dates, which the AO decisions below
+    # record, and watches each from the day after the decision as C8 watches its two.
+    due: 2030-08-31
+    poam: null
+    set_by: ATO-2029
+    status: Open
+    watch:
+      since: 2030-06-01
+      limit: 2030-08-31
+      items:
+        - { poam: POAM-2028-002, completion_at_decision: 2030-10-31 }
+        - { poam: POAM-2029-001, completion_at_decision: 2030-10-31 }
+        - { poam: POAM-2029-002, completion_at_decision: 2030-09-30 }
+        - { poam: POAM-2030-002, completion_at_decision: 2030-12-18 }
+        - { poam: POAM-2030-005, completion_at_decision: 2030-10-31 }
+        - { poam: POAM-2030-006, completion_at_decision: 2030-12-18 }
+        - { poam: POAM-2030-013, completion_at_decision: 2030-10-31 }
+        - { poam: POAM-2030-014, completion_at_decision: 2030-11-27 }
+        - { poam: POAM-2030-015, completion_at_decision: 2030-11-27 }
+        - { poam: POAM-2030-016, completion_at_decision: 2030-11-27 }
+        - { poam: POAM-2030-017, completion_at_decision: 2030-11-27 }
+        - { poam: POAM-2030-027, completion_at_decision: 2030-09-30 }
+        - { poam: POAM-2030-032, completion_at_decision: 2030-09-30 }
+      ao_decisions:
+        - { poam: POAM-2028-002, date: 2030-05-31, by: ATO-2029, allows: 2030-10-31, decision: "Milestone 4 moves to 2030-07-31 under C2, and nothing else in the item may pass 2030-10-31", record: evidence/GV-5.7.2/decision-ato-pkg-2030-01.md }
+        - { poam: POAM-2029-001, date: 2030-05-31, by: ATO-2029, allows: 2030-10-31, decision: "Carried on its compensating measures", record: evidence/GV-5.7.2/decision-ato-pkg-2030-01.md }
+        - { poam: POAM-2029-002, date: 2030-05-31, by: ATO-2029, allows: 2030-09-30, decision: "Carried on its compensating measures", record: evidence/GV-5.7.2/decision-ato-pkg-2030-01.md }
+        - { poam: POAM-2030-002, date: 2030-05-31, by: ATO-2029, allows: 2030-12-18, decision: "Carried. No AI use case enters operational use until certified", record: evidence/GV-5.7.2/decision-ato-pkg-2030-01.md }
+        - { poam: POAM-2030-005, date: 2030-05-31, by: ATO-2029, allows: 2030-10-31, decision: "Each confirmation closes before its component carries production traffic", record: evidence/GV-5.7.2/decision-ato-pkg-2030-01.md }
+        - { poam: POAM-2030-006, date: 2030-05-31, by: ATO-2029, allows: 2030-12-18, decision: "Carried as an ATO condition. Each confirmation closes before its component carries production traffic", record: evidence/GV-5.7.2/decision-ato-pkg-2030-01.md }
+        - { poam: POAM-2030-013, date: 2030-05-31, by: ATO-2029, allows: 2030-10-31, decision: "Carried. No AI use case enters operational use until certified", record: evidence/GV-5.7.2/decision-ato-pkg-2030-01.md }
+        - { poam: POAM-2030-014, date: 2030-05-31, by: ATO-2029, allows: 2030-11-27, decision: "Carried. No AI use case enters operational use until certified", record: evidence/GV-5.7.2/decision-ato-pkg-2030-01.md }
+        - { poam: POAM-2030-015, date: 2030-05-31, by: ATO-2029, allows: 2030-11-27, decision: "Carried. No AI use case enters operational use until certified", record: evidence/GV-5.7.2/decision-ato-pkg-2030-01.md }
+        - { poam: POAM-2030-016, date: 2030-05-31, by: ATO-2029, allows: 2030-11-27, decision: "Carried. No AI use case enters operational use until certified", record: evidence/GV-5.7.2/decision-ato-pkg-2030-01.md }
+        - { poam: POAM-2030-017, date: 2030-05-31, by: ATO-2029, allows: 2030-11-27, decision: "Carried. No agent enters operational use until certified", record: evidence/GV-5.7.2/decision-ato-pkg-2030-01.md }
+        - { poam: POAM-2030-027, date: 2030-05-31, by: ATO-2029, allows: 2030-09-30, decision: "Carried on its compensating measures", record: evidence/GV-5.7.2/decision-ato-pkg-2030-01.md }
+        - { poam: POAM-2030-032, date: 2030-05-31, by: ATO-2029, allows: 2030-09-30, decision: "Carried to 2030-09-30, and no further move will be granted", record: evidence/GV-5.7.2/decision-ato-pkg-2030-01.md }
+      reports: []
+    plan:
+      # The ISSM read the 13 items on 2030-07-24 for the three milestones due 2030-07-31.
+      - { action: "Ask each owner of a milestone due by 2030-07-31 to confirm it or report its slip, and send any slip to the AO before its date", owner: Security Team, due: 2030-07-31, status: done, done: 2030-07-24, record: evidence/GV-5.7.3/c15-slip-reports.md }
+      - { action: "Report any slip of the 13 items to the AO in writing before the milestone's date", owner: Security Team, due: 2030-08-31, status: open }
+  - id: C16
+    condition: Send the AO the rules of engagement and window for the hands-on penetration test, then its report
+    owner: Security Team
+    named: Marcus Oyelaran, ISSM, with the SCA, Colette Marchetti
+    # PT-ASR-2030-01 does not count toward CA-8 for 2030, the decision on ATO-2029, ruling
+    # 4. The hands-on test covers TP-01 to TP-08 against the running production environment
+    # and the external perimeter. POAM-2030-001 carries its dates as milestones, and each
+    # Critical or High finding is closed or accepted by 2030-07-31 under C11.
+    # The government AO moved the report date from 2030-07-17 to 2030-07-19 on 2030-07-01, on
+    # the C13 request of 2030-06-27 (AO-2030-07-D1), and the report reached the AO that day.
+    due: 2030-07-19
+    interim_due: 2030-06-14
+    poam: null
+    set_by: ATO-2029
+    amended_by: [{ by: AO-2030-07-D1, due_was: 2030-07-17 }]
+    status: Closed
+    closed: 2030-07-19
+    evidence: evidence/GV-5.7.3/t-conditions-notices.md
+    plan:
+      - { action: "Send the AO the rules of engagement and window for PT-2030-01", owner: Security Team, due: 2030-06-14, status: done, done: 2030-06-12, record: evidence/GV-5.7.3/c16-rules-of-engagement-to-ao.md }
+      - { action: "Send the AO amendment 1 to ROE-2030-01, with the window of 2030-07-01 to 2030-07-11 that Tern Point set in signing", owner: Security Team, due: 2030-06-28, status: done, done: 2030-06-27, record: evidence/AP-3.5.1/roe-2030-01-amendment-1.md }
+      - { action: "Send the AO the report of PT-2030-01", owner: Security Team, due: 2030-07-19, status: done, done: 2030-07-19, record: evidence/GV-5.7.3/t-conditions-notices.md }
+  - id: C17
+    condition: Restore the March and April 2030 summaries as sent, and file each correction beside them with its own date
+    owner: Security Team
+    named: Marcus Oyelaran, ISSM
+    due: 2030-06-14
+    poam: null
+    set_by: ATO-2029
+    status: Closed
+    # The March and April summaries stand as sent on 2030-03-31 and 2030-04-30. Each
+    # correction was filed beside its summary on 2030-05-31, with one for February too.
+    closed: 2030-05-31
+    evidence: evidence/RK-1.8.2/summary-2030-04-correction.md
+  - id: C18
+    condition: Tell the program manager and each team lead in writing that a second reporting breach ends the interim authorization to test
+    owner: Security Team
+    named: Marcus Oyelaran, ISSM
+    due: 2030-06-07
+    poam: null
+    set_by: ATO-2029
+    status: Closed
+    # The ISSM sent the notice on 2030-06-05 to the program manager and the seven team leads
+    # the scoring training lists, and each acknowledged it in writing by 2030-06-07.
+    closed: 2030-06-07
+    evidence: evidence/GV-5.7.3/c18-second-breach-notice.md
+    plan:
+      - { action: "Send Dana Whitfield and each team lead the term in writing, and file the notice", owner: Security Team, due: 2030-06-07, status: done, done: 2030-06-05, record: evidence/GV-5.7.3/c18-second-breach-notice.md }
+  # K1 to K3 are the conditions of the AO's decision of 2030-06-26 on the full Continuous
+  # Monitoring Plan, which closed C12. They sit here with the other conditions so the
+  # monthly summary and the page report them, and each falls due within the authorization.
+  - id: K1
+    condition: Publish version 2.0 on the plan page, holding the accepted changes and amendments A1 to A4 and CMR-2030-05. Update Document Control, the Approval section, and the opening note to this decision
+    owner: Security Team
+    named: Marcus Oyelaran, ISSM
+    # Version 1.0 stays in force through 2030-06-30 and version 2.0 takes effect on
+    # 2030-07-01. The decision governs until the page carries version 2.0.
+    due: 2030-07-10
+    poam: null
+    set_by: C12
+    decided: 2030-06-26
+    record: evidence/GV-5.7.3/decision-c12-conmon-plan.md
+    # Version 2.0 was published on the plan page on 2030-07-08, with its version and history
+    # rows and the opening note citing the decision (CCB-2027-206 records it).
+    status: Closed
+    closed: 2030-07-08
+    evidence: evidence/GV-5.7.3/k1-conmon-plan-2.0.md
+    plan:
+      - { action: "Write version 2.0 from version 1.4 with the twelve accepted changes, A1 to A4, and CMR-2030-05, and publish it with Document Control, Approval, and the opening note citing the decision", owner: Security Team, due: 2030-07-10, status: done, done: 2030-07-08, record: evidence/GV-5.7.3/k1-conmon-plan-2.0.md }
+  - id: K2
+    condition: Record each decision in tools/conmon/reviews.yaml with its date. Correct the 2030 review's result, which says two changes follow when four are listed
+    owner: Security Team
+    named: Marcus Oyelaran, ISSM
+    due: 2030-07-10
+    poam: null
+    set_by: C12
+    decided: 2030-06-26
+    record: evidence/GV-5.7.3/decision-c12-conmon-plan.md
+    status: Closed
+    # The ISSM recorded all thirteen decisions with their amendments and the corrected
+    # count on 2030-06-30, the day the decision reached the program.
+    closed: 2030-06-30
+    evidence: evidence/GV-5.7.3/c12-decision-recorded.md
+    plan:
+      - { action: "Record each change's decision, amendment, and date in reviews.yaml, with CMR-2030-05 as the AO added it, and correct the 2030 review's count", owner: Security Team, due: 2030-07-10, status: done, done: 2030-06-30, record: evidence/GV-5.7.3/c12-decision-recorded.md }
+  - id: K3
+    condition: Send, with the addendum as item 7, each version 2.0 metric's standing. Name each metric whose producing tool has filed no live result, with the date it will report, tied to POAM-2030-023 where it applies
+    owner: Security Team
+    named: Marcus Oyelaran, ISSM, with Jordan Ellery, PMO ISSE
+    due: 2030-07-31
+    poam: null
+    set_by: C12
+    decided: 2030-06-26
+    record: evidence/GV-5.7.3/decision-c12-conmon-plan.md
+    # The standing of all 41 metrics went with the addendum on 2030-07-31.
+    status: Closed
+    closed: 2030-07-31
+    evidence: evidence/GV-5.7.3/k3-metric-standing.md
+    plan:
+      - { action: "Read each version 2.0 metric against its producing tool's filed results, and list each with no live result and the date it will report", owner: Security Team, due: 2030-07-24, status: done, done: 2030-07-24, record: evidence/GV-5.7.3/k3-metric-standing.md }
+      - { action: "Send the metric standing with the addendum as item 7", owner: Security Team, due: 2030-07-31, status: done, done: 2030-07-31, record: evidence/GV-5.7.3/c11-package-addendum.md }
+  # T1 to T6 are the conditions of the AO's decisions of 2030-07-01 on the C13 request and
+  # Amendment 1 to ROE-2030-01 (evidence/GV-5.7.3/delivery-ao-2030-07.md). The Security
+  # Team's penetration test records hold the work, and the notices record collects them.
+  - id: T1
+    condition: The report of PT-2030-01 reaches the AO through eMASS by 2030-07-19, on the same day it reaches the lead assessor and the ISSM. This date does not move again, and a later report is a slip of C16
+    owner: Security Team
+    named: Marcus Oyelaran, ISSM, with Colette Marchetti, the SCA's lead assessor
+    due: 2030-07-19
+    poam: null
+    set_by: AO-2030-07-D1
+    decided: 2030-07-01
+    record: evidence/GV-5.7.3/delivery-ao-2030-07.md
+    status: Closed
+    closed: 2030-07-19
+    evidence: evidence/GV-5.7.3/t-conditions-notices.md
+    plan:
+      - { action: "Send the AO the report of PT-2030-01 through eMASS on the day it reaches the lead assessor and the ISSM", owner: Security Team, due: 2030-07-19, status: done, done: 2030-07-19, record: evidence/GV-5.7.3/t-conditions-notices.md }
+  - id: T2
+    condition: Through the lead assessor, ask Tern Point to name at each daily check-in any finding it expects to rate Critical or High. Tell the AO in writing within one working day of each such notice, and route it to the owning team that day
+    owner: Security Team
+    named: Marcus Oyelaran, ISSM
+    due: 2030-07-11
+    poam: null
+    set_by: AO-2030-07-D1
+    decided: 2030-07-01
+    record: evidence/GV-5.7.3/delivery-ao-2030-07.md
+    # Tern Point named no expected Critical or High finding at any of the eight check-ins.
+    status: Closed
+    closed: 2030-07-11
+    evidence: evidence/GV-5.7.3/t-conditions-notices.md
+    plan:
+      - { action: "Ask Tern Point through the lead assessor to name any expected Critical or High finding at each daily check-in", owner: Security Team, due: 2030-07-11, status: done, done: 2030-07-01, record: evidence/GV-5.7.3/t-conditions-notices.md }
+      - { action: "Tell the AO in writing within one working day of each notice, and route each to its owning team that day", owner: Security Team, due: 2030-07-11, status: done, done: 2030-07-11, record: evidence/GV-5.7.3/t-conditions-notices.md, note: No check-in named one, so no notice was owed }
+  - id: T3
+    condition: Within one working day of the report, send the AO a closure plan for each Critical or High finding. Name its owner and a closure date by 2030-07-31, or the date it goes to the Risk Acceptance Process
+    owner: Security Team
+    named: Marcus Oyelaran, ISSM
+    due: 2030-07-22
+    poam: null
+    set_by: AO-2030-07-D1
+    decided: 2030-07-01
+    record: evidence/GV-5.7.3/delivery-ao-2030-07.md
+    status: Closed
+    closed: 2030-07-22
+    evidence: evidence/GV-5.7.3/t-conditions-notices.md
+    plan:
+      - { action: "Send the AO the closure plan for each Critical or High finding, or a dated statement that the report rates none", owner: Security Team, due: 2030-07-22, status: done, done: 2030-07-22, record: evidence/GV-5.7.3/t-conditions-notices.md }
+  - id: T4
+    condition: Send the AO in writing by 2030-07-26 any Critical or High finding that cannot close by 2030-07-31, with the risk acceptance request or the component the program proposes to exclude
+    owner: Security Team
+    named: Marcus Oyelaran, ISSM
+    due: 2030-07-26
+    poam: null
+    set_by: AO-2030-07-D1
+    decided: 2030-07-01
+    record: evidence/GV-5.7.3/delivery-ao-2030-07.md
+    status: Closed
+    closed: 2030-07-26
+    evidence: evidence/GV-5.7.3/t-conditions-notices.md
+    plan:
+      - { action: "Send the AO each Critical or High finding that cannot close by 2030-07-31, or a dated statement that none exists", owner: Security Team, due: 2030-07-26, status: done, done: 2030-07-26, record: evidence/GV-5.7.3/t-conditions-notices.md }
+  - id: T5
+    condition: File the SCA's written concurrence with Amendment 1. If the SCA objects to a change, testing under that change stops until the AO hears from the ISSM
+    owner: Security Team
+    named: Marcus Oyelaran, ISSM, with Colette Marchetti, the SCA's lead assessor
+    due: 2030-07-03
+    poam: null
+    set_by: AO-2030-07-D2
+    decided: 2030-07-01
+    record: evidence/GV-5.7.3/delivery-ao-2030-07.md
+    # The SCA neither concurred nor objected in writing by 2030-07-03, and its delivery of
+    # 2030-07-24 is silent on the amendment. The ISSM told the AO on 2030-07-03.
+    status: Open
+    plan:
+      - { action: "Ask the SCA, through the lead assessor, for written concurrence with Amendment 1", owner: Security Team, due: 2030-07-03, status: done, done: 2030-07-01, record: evidence/GV-5.7.3/t-conditions-notices.md }
+      - { action: "Tell the AO in writing that the SCA's concurrence is not on file by its date, and that no objection has been received", owner: Security Team, due: 2030-07-03, status: done, done: 2030-07-03, record: evidence/GV-5.7.3/t-conditions-notices.md }
+    awaiting_ao: { sent: 2030-07-03, record: evidence/GV-5.7.3/t-conditions-notices.md, awaits: "The AO's direction on testing under Amendment 1 while the SCA's written concurrence is not on file", answer_due: 2030-08-31 }
+  - id: T6
+    condition: The report states each interconnection whose far side was not tested, and whether each TP-05 and TP-07 success reached only the marker or a blocked digest. File Tern Point's return or destroy certificate when it arrives
+    owner: Security Team
+    named: Marcus Oyelaran, ISSM
+    # Due 2030-07-19 for the report, and 30 days after it for the certificate.
+    due: 2030-08-18
+    poam: null
+    set_by: AO-2030-07-D2
+    decided: 2030-07-01
+    record: evidence/GV-5.7.3/delivery-ao-2030-07.md
+    # Tern Point committed to certify by 2030-08-18. No certificate reached the program by
+    # then, so the ISSM told the AO that day and keeps asking through the lead assessor.
+    status: Open
+    plan:
+      - { action: "Confirm the report states each untested far side under change 1 and each TP-05 and TP-07 result under change 3", owner: Security Team, due: 2030-07-19, status: done, done: 2030-07-19, record: evidence/GV-5.7.3/t-conditions-notices.md }
+      - { action: "Ask Tern Point, through the lead assessor, for its return or destroy certificate by 2030-08-18", owner: Security Team, due: 2030-08-18, status: done, done: 2030-08-12, record: evidence/GV-5.7.3/t-conditions-notices.md }
+      - { action: "Tell the AO in writing if the certificate has not arrived by 2030-08-18", owner: Security Team, due: 2030-08-18, status: done, done: 2030-08-18, record: evidence/GV-5.7.3/t-conditions-notices.md }
+    awaiting_ao: { sent: 2030-08-18, record: evidence/GV-5.7.3/t-conditions-notices.md, awaits: "The AO's direction on the certificate Tern Point owed by 2030-08-18, which the program files when it arrives", answer_due: 2030-08-31 }

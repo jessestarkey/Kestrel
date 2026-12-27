@@ -127,6 +127,52 @@ quarters:
       - { system: Model serving, kind: sample, procedure: Rebuilding model serving from code and the registry }
       - { system: Mission team applications and databases, kind: full, procedure: Restoring Mission Team 1's prod spoke }
       - { system: Training and experimentation, kind: sample, procedure: Restoring the training zone's snapshots from their locked versions }
+  # The strategy review on 2030-07-09 (RC-3.2.1) set the four quarters from 2030-Q3 to
+  # 2031-Q2. Every system is now in place, so each quarter samples each objective. Every
+  # 4h system and every export is restored once in the year, and Mission Team 2's prod
+  # spoke takes the full restore in 2031-Q2.
+  - quarter: 2030-Q3
+    opens: 2030-07-01
+    samples:
+      - { system: Identity provider and directory, kind: full, procedure: Restoring the directory forest }
+      - { system: Firewall rule base, kind: sample, procedure: Restoring Panorama and the rule base }
+      - { system: Data center DNS, kind: sample, procedure: Restoring the Infoblox Grid }
+      - { system: Documentation platform, kind: sample, procedure: Restoring Confluence's database and shared home }
+      - { system: Data center fabric controller, kind: sample, procedure: Importing the fabric's configuration export }
+      - { system: Dev/test spokes, kind: sample, procedure: Rebuilding a dev/test spoke from code }
+  - quarter: 2030-Q4
+    opens: 2030-10-01
+    samples:
+      - { system: PKI and HSMs, kind: sample, procedure: Restoring an issuing authority }
+      - { system: Privileged access platform, kind: sample, procedure: Restoring the CyberArk vault }
+      - { system: Evidence store, kind: sample, procedure: Restoring an evidence container version }
+      - { system: Backup key manager, kind: sample, procedure: Restoring KeyControl from its sealed backup }
+      - { system: Ground segment configuration, kind: sample, procedure: Restoring a station's configuration to the spare, performer: Fleet Operations }
+      - { system: Configuration manager site, kind: sample, procedure: Recovering the Configuration Manager site from its backup }
+      - { system: Edge services, kind: sample, procedure: Rebuilding the DMZ edge from code }
+      - { system: Vulnerability scanners, kind: sample, procedure: Restoring a Security Center host }
+  - quarter: 2031-Q1
+    opens: 2031-01-01
+    samples:
+      - { system: Source repository and CI/CD pipeline, kind: sample, procedure: Restoring GitLab and its runners }
+      - { system: Spoke Key Vaults, kind: sample, procedure: Recovering a deleted key and secret }
+      - { system: Vulnerability monitor, kind: sample, procedure: Restoring Dependency-Track's database }
+      - { system: Backup repository, kind: sample, procedure: Restoring a hardened repository from the alternate site's copy }
+      - { system: Documentation platform shared home, kind: sample, procedure: Restoring the shared home from its locked versions }
+      - { system: Automation platform, kind: sample, procedure: Restoring the automation platform database from its dump }
+      - { system: Mission data lake, kind: sample, procedure: Restoring a data lake zone from its object-locked copy }
+      - { system: Training and experimentation, kind: sample, procedure: Restoring the training zone's snapshots from their locked versions }
+  - quarter: 2031-Q2
+    opens: 2031-04-01
+    samples:
+      - { system: Artifact and model registry, kind: full, procedure: Restoring Artifactory and verifying every signature }
+      - { system: Service desk platform, kind: sample, procedure: Restoring Jira's database and shared home }
+      - { system: Mission team applications and databases, kind: full, procedure: Restoring Mission Team 2's prod spoke }
+      - { system: Security monitoring platform, kind: sample, procedure: Restoring Splunk's configuration and knowledge objects }
+      - { system: Data center application hosts, kind: sample, procedure: Restoring a data center application host }
+      - { system: IT/OT staging servers, kind: sample, procedure: Restoring an IT/OT staging server }
+      - { system: Model serving, kind: sample, procedure: Rebuilding model serving from code and the registry }
+      - { system: Dev/test spokes, kind: sample, procedure: Rebuilding a dev/test spoke from code }
 # The yearly full restores, by kind: the identity provider, one mission team's prod spoke,
 # alternating between the two teams each year, and the registry with every model, signed
 # release, and baseline verified against its signature.

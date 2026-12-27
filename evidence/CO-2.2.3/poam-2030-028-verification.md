@@ -40,3 +40,5 @@ ASR-2030-01-F07 found that five closures cited monthly review records that were 
 Both closures rest on source records dated before them. Neither monthly record existed on its closure date, which is the weakness ASR-2030-01-F07 named. The ISSM sent the SCA each record's path and filing date, with this record, on 2030-06-26.
 
 This record does not decide whether the SCA accepts either closure, and the program does not count either as accepted until the SCA says so. The re-verification of every closure since 2028-01-01 under condition C14 is separate work, due 2030-07-15.
+
+Superseded on 2030-07-14: [the C14 account](c14-reverification-account.md) supersedes this record on who re-verified POAM-2030-004 and POAM-2030-011, and when. This record is otherwise kept as written.

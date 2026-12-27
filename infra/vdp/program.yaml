@@ -80,8 +80,9 @@ security_txt:
   # government AO decides the ATO package due 2030-04-15.
   due: 2030-09-30
   # The Platform Team renewed security.txt on 2029-08-24, a week before its 2029-08-31
-  # expiry, changing only its Expires date.
-  renewed: 2029-08-24
+  # expiry, changing only its Expires date. It renewed the file again on 2030-08-24, a
+  # week before the 2030-08-31 expiry, to expire on 2031-08-31.
+  renewed: 2030-08-24
 
 # Every report DC3 has relayed. Each has an id, DC3's reference, the host, when DC3
 # relayed it, when the Security Team validated it, its severity, its disposition, the

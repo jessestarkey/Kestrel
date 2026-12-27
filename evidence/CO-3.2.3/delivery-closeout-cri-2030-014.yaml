@@ -1,0 +1,77 @@
+# Notional. Structured facts of the closeout review of cyber readiness inspection
+# CRI-2030-014, for the program to record through CO-3.2.3.
+inspection_id: CRI-2030-014
+delivery: CRI-2030-014-CLOSEOUT
+date: 2030-08-27
+team_lead: Lt Col Adaeze Brennan (notional)
+to: Dana Whitfield
+copy: [Marcus Oyelaran, the government AO]
+answers:
+  - evidence/DI-5.4.1/stig-and-acas-2030-07.md
+  - evidence/CO-3.2.3/response-followup-cri-2030-014.md
+overall_result: Marginal
+overall_result_changed: false
+next_evidence_due: 2030-09-30
+findings:
+  - id: CRI-2030-014-F01
+    severity: CAT II
+    status: closed
+    date: 2030-05-24
+    reason: Closed on the results report, with no change
+  - id: CRI-2030-014-F02
+    severity: CAT II
+    status: open
+    date: 2030-08-27
+    previous_due: 2030-07-31
+    due: 2030-09-30
+    poam: [POAM-2030-023, POAM-2030-034, POAM-2030-035, POAM-2030-036]
+    reason: The export gives per-asset counts with no rule results. Six keys tier checklists and the APIC, StorageGRID, NIOS, and Palo Alto checklists are still partial, which contradicts the export. The APIC audit and the ISSM's StorageGRID acceptance are asserted but not filed. Three Tier 0 workstations are absent.
+    conditions_met:
+      - The four deviation CAT I rules are on the POA&M as POAM-2030-035 and POAM-2030-036
+      - Every open CAT I and CAT II count in the export maps to POAM-2030-033 to POAM-2030-036
+    accepted_toward_closure: [POAM-2030-033, POAM-2030-034, POAM-2030-035, POAM-2030-036]
+    poam_2030_033_closure_accepted: { date: 2030-08-24, evidence: evidence/DI-5.4.1/rhel-ssh-client-rescan-2030-08.md }
+    partial_checklists:
+      - evidence/DI-3.1.2/dc-ca-01-windows-server-2022-stig.cklb
+      - evidence/DI-3.1.2/dc-ca-02-windows-server-2022-stig.cklb
+      - evidence/DI-3.1.2/dc-vault-01-windows-server-2022-stig.cklb
+      - evidence/DI-3.1.2/alt-vault-01-windows-server-2022-stig.cklb
+      - evidence/DI-3.3.3/dc-kc-01-gpos-srg.cklb
+      - evidence/DI-3.3.3/alt-kc-01-gpos-srg.cklb
+      - evidence/DI-3.3.3/dc-sg-admin-01-gpos-srg.cklb
+      - evidence/NE-1.2.1/dc-apic-01-aci-ndm-stig.cklb
+      - evidence/NE-1.2.1/dc-nios-gm-01-nios-stig.cklb
+      - evidence/NE-1.2.1/dc-panorama-01-pa-ndm-stig.cklb
+      - evidence/NE-1.2.1/vm-hub-fw-01-pa-ndm-stig.cklb
+    missing_assets: [kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    closure_requires:
+      - A full checklist for each built asset, or a STIG Manager export listing each rule and its status for each asset
+      - Each partial checklist the filing cites replaced, with no unreviewed row
+      - The APIC credentialed audit result and the ISSM's signed acceptance of the StorageGRID alternative, both filed
+      - The three privileged access workstations added, or their coverage baseline named in writing with its results filed
+      - Any further CAT I or CAT II result entered on the POA&M
+    record_corrections:
+      - POAM-2030-023 closed on 2030-07-31 before the team decided. Reopen it or open a successor while F02 stays open
+      - tools/compliance/audits.yaml shows F02 open only to 2030-07-31. Record the new due date of 2030-09-30
+    note_for_ao: Item 8 of the C11 addendum reads Met on keys tier checklists, and six of those eight are partial. The team makes no judgment on the addendum
+  - id: CRI-2030-014-F03
+    severity: CAT II
+    status: retired with a note
+    date: 2030-06-30
+    reason: Retirement stands. The register holds 73 entries, current through 2030-08-14
+    remark: No record of the SEC key comparison with the Service Desk export promised by 2030-07-31
+  - id: CRI-2030-014-F04
+    severity: CAT III
+    status: retired with a note
+    date: 2030-06-30
+    reason: Retirement stands, since the four controls were checked against their records directly
+    remark: The completeness report output promised by 2030-07-31 was not received. The team's run of 2030-08-27 still stops on cycle records with no closed cycle issue, including five June records
+  - id: CRI-2030-014-F05
+    severity: CAT III
+    status: retired
+    date: 2030-06-30
+    reason: Retirement stands. The date remark is resolved at 2030-05-28, as CMP version 1.18 and CCB-2027-203 show
+could_not_judge:
+  - Every checklist, export, scan count, and IAVM notice is Notional
+  - The APIC scan and the StorageGRID read left no record to inspect
+  - Whether the government AO accepts POAM-2030-035 and POAM-2030-036

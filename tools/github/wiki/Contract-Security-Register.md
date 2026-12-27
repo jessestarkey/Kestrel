@@ -149,5 +149,5 @@ Each party below holds KESTREL's CUI on its own systems. Before any CUI was shar
 | The datalink firmware house | C26 | The datalink interface control documents | 2030-03-26 | 2030-03-26 to 2033-03-26 | 2030-03-26 | 2028-05-12 | 2028-05-12 |
 | Payload Vendor A | C27 | Payload interface control documents and the processing pipeline's integration specifications | 2029-10-30 | 2029-10-30 to 2032-10-30 | 2030-01-20 | 2027-02-03 | 2027-03-08 |
 | Payload Vendor B | C27 | Payload interface control documents and the processing pipeline's integration specifications | 2027-12-08 | 2027-12-08 to 2030-12-08 | 2030-01-20 | 2027-12-09 | 2027-12-10 |
-| Payload Vendor B's sensor firmware house | C27 | The sensor interface control documents | 2027-08-30 | 2027-08-30 to 2030-08-30 | 2030-02-06 | 2028-05-12 | 2028-05-12 |
+| Payload Vendor B's sensor firmware house | C27 | The sensor interface control documents | 2030-08-12 | 2027-08-30 to 2030-08-30 | 2030-02-06 | 2028-05-12 | 2028-05-12 |
 | The penetration testing provider | C28 | Test findings, rules of engagement, and the architecture extracts each test needs | 2030-06-24 | 2030-06-24 to 2030-12-21 | 2030-04-08 | 2027-10-04 | 2027-11-08 |

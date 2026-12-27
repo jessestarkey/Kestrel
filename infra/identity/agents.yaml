@@ -126,11 +126,17 @@ providers:
     catalog: { source: contracts, path: infra/agent-tools/contracts.yaml }
     data_access: [report-reader, request-reader, area-reader, draft-writer]
     trust_terms: Built and released by Mission Team 2 under the action contracts, each class under its own managed identity, and every call signed by the gateway
-    catalog_sha256: 5098a984c520538b43a258b1b17b216bbe501209aa3c3c9efe826369d32715c2
+    # The hash approved on 2029-05-21 and renewed on 2030-03-25 was 5098a984. The catalog
+    # changed on 2030-07-17, when submit_draft gained the optional route parameter the route
+    # check reads. The same reviewers read the new catalog in full, its scan found nothing,
+    # and they re-approved it that day with no change to the expiry.
+    catalog_sha256: 9c6f695b90fb4ff809f92d81f4ef048abb0d8f747f3ca8deef2faf9f9391a96f
     reviewed_by: Tomás Herrera, ISSO, with Simone Achterberg, Mission Team 2 lead
     approved: 2029-05-21
-    # Re-approved on 2030-03-25, when its declared catalog still hashed to the value above.
+    # Re-approved on 2030-03-25, when its declared catalog still hashed to the value then
+    # recorded.
     renewed: 2030-03-25
+    catalog_rereviewed: 2030-07-17
     expires: 2031-03-25
     status: approved
   - id: openhands-actions
@@ -262,10 +268,14 @@ composition:
       - { what: The plan release gate lets only an operator approve a draft, and never the agent's identity, file: infra/policy/ot-actuation/plan_release.rego }
       - { what: The gateway refuses a draft citing an area or request the session never read from its tools, file: infra/agent-tools/gateway.py }
       - { what: The tool-call policy refuses any action outside the operator's task, file: infra/policy/agent-tools/tool_call.rego }
+      - { what: The gateway refuses a flight plan whose route leaves the cited operating areas or enters restricted or no-fly airspace, file: infra/agent-tools/route_check.py }
     # The design also names a deterministic check that holds each plan's route to the
-    # approved areas and airspace. It is not built yet, so the acceptance lists it as a
-    # condition rather than a measure in place.
-    conditions: [A deterministic route check against the approved areas and airspace before release]
+    # approved areas and airspace. ACC-2029-001 listed it as a condition. It was built on
+    # 2030-07-17 under POAM-2030-029 and is now the fourth measure above, so the condition
+    # is met. The acceptance stays refused until the ML Team resubmits it, which waits on
+    # POAM-2030-014 and POAM-2030-016.
+    conditions: []
+    condition_met: { condition: A deterministic route check against the approved areas and airspace before release, built: 2030-07-17, record: evidence/AI-8.7.1/poam-2030-029-route-check.md }
     reviewed_by: Tomás Herrera, ISSO, with Jordan Ellery, PMO ISSE
     reviewed: 2029-05-21
     # Re-reviewed with no change on 2030-03-25. The agent stays undeployed until the

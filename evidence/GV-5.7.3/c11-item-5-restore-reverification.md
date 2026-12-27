@@ -52,3 +52,5 @@ The ISSM sent the SCA each record's path and date on 2030-06-24, as POAM-2030-02
 ## Result
 
 Both closures stand on their source records, so item 5 of the addendum is met. Whether ASR-2030-01-F07 still holds for these two closures is the SCA's to decide.
+
+Superseded on 2030-07-14: [the C14 account](../CO-2.2.3/c14-reverification-account.md) supersedes this record on who re-verified POAM-2030-004 and POAM-2030-011, and when. This record is otherwise kept as written.

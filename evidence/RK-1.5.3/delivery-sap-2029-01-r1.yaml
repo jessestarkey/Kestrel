@@ -1,0 +1,30 @@
+# SAP-2029-01-R1, re-furnished copy. Notional: KESTREL is fictional, and so is the assessor.
+plan: SAP-2029-01-R1
+copy_kind: re-furnished copy of the approved plan, not a new version
+cover_note: sap-2029-01-r1-cover.md
+cover_date: 2030-08-28
+full_text: sap-2029-01-r1.md
+requested_by: "Marcus Oyelaran, ISSM"
+version: Revision 1, the annual revision
+base_plan: { id: SAP-2029-01, delivered: 2028-12-15, reviewed: 2028-12-17, approved: 2028-12-18 }
+revision: { delivered: 2029-12-21, reviewed: 2029-12-21, approved: 2029-12-23, approved_by: The government AO, decision: evidence/RK-1.5.3/decision-sap-2029-01-r1.md }
+reapproval_due: 2030-12-23
+approval_dates_changed: false
+scope:
+  source: tools/compliance/sap-scope.yaml
+  recorded: 2029-12-21
+  implemented: 368
+  inherited: 49
+  local_procedures: [SR-11(3), SA-9(5)]
+environments: [cloud, data-center, alternate-site, fleet, ai-models]
+team_roles: [Lead assessor, Cloud and identity assessor, Data center and fleet assessor, AI assessor]
+reports_to: The government AO
+phases:
+  - { name: examine and interview, opens: 2029-01-02, ends: 2029-04-29 }
+  - { name: test, opens: 2029-04-30, ends: 2029-05-31 }
+  - { name: AI testing completing ato-2029, opens: 2030-01-07, ends: 2030-01-25 }
+ao_conditions:
+  - { id: 1, owner: sca, due: 2029-12-31 }
+  - { id: 2, owner: sca, due: 2030-01-15 }
+  - { id: 3, owner: sca, due: 2030-03-31 }
+  - { id: 4, owner: issm, due: 2029-12-31 }

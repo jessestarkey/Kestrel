@@ -39,6 +39,13 @@ The rules:
       breached, what happened, and the AO's record of it, which exists. Where the
       decision ends on the AO's notice at a second breach, the record holds no second
       breach while the authorization stands.
+  (12) An open condition past its due date passes only while it awaits the AO. That
+      state holds when every step of its plan is done, it names what the AO is to answer,
+      the date the program sent it, on or before the clock and the condition's due date,
+      and the record sent, which exists. The AO's answer falls due on or after the date
+      sent and by the authorization's end, and the state lapses once that date passes. A
+      watched item may then carry the date the program asked the AO to allow, where the
+      watch records that request in writing, sent before the date it would move.
 
 Run from the repository root:
     python tools/authorization/check.py [path-to-record] [path-to-adjudication-log]
@@ -148,7 +155,26 @@ for c in rec['conditions']:
     # (6)
     if c.get('carried_by'):
         errors.append(f"{cid}: names {c['carried_by']} as carrying it, but a pending request carries no condition past its date")
-    if c['status'] == 'Open' and day(c['due']) < clock:
+    # (12) The state a condition holds once the program has done every step and sent the
+    # AO what the condition asks, while the AO's answer is still within its window.
+    aw, waiting = c.get('awaiting_ao'), False
+    if aw:
+        steps = c.get('plan') or []
+        sent = day(aw['sent']) if aw.get('sent') else None
+        answer = day(aw['answer_due']) if aw.get('answer_due') else None
+        if c['status'] != 'Open' or not steps or any(s.get('status') != 'done' for s in steps):
+            errors.append(f'{cid}: awaiting the AO needs an open condition with every plan step done')
+        elif not sent or sent > clock or sent > day(c['due']) or not aw.get('awaits') or not aw.get('record') \
+                or not os.path.exists(os.path.join(ROOT, aw['record'])):
+            errors.append(f"{cid}: awaiting the AO needs what the AO is to answer, the date sent, on or before the clock "
+                          f"and {c['due']}, and the record sent, which exists")
+        elif not answer or answer < sent or answer > day(d['ends']):
+            errors.append(f"{cid}: awaiting the AO needs the date the AO's answer falls due, after it was sent and by {d['ends']}")
+        elif answer < clock:
+            errors.append(f"{cid}: awaiting the AO since {aw['sent']}, but the answer fell due on {aw['answer_due']}, so record it")
+        else:
+            waiting = True
+    if c['status'] == 'Open' and day(c['due']) < clock and not waiting:
         errors.append(f'{cid}: past due with no closure')
     if c['status'] == 'Closed' and (not c.get('closed') or day(c['closed']) > clock or (item and item['status'] != 'Completed')):
         errors.append(f'{cid}: a closed condition needs its closing date, on or before the clock, and a completed POA&M item')
@@ -184,6 +210,16 @@ for c in rec['conditions']:
             if late and x['poam'] not in decided and it['status'] != 'Completed':
                 errors.append(f"{cid}: {x['poam']} has a date after {ceiling} with no AO decision recorded")
             dec = decided.get(x['poam'])
+            # (12) While the condition awaits the AO, a written request for this item lets it
+            # carry the date asked for, and no later one.
+            req = [r for r in w.get('requests') or [] if r.get('poam') == x['poam']]
+            for r in req:
+                if not r.get('sent') or day(r['sent']) > clock or not r.get('asks') or not r.get('record') \
+                        or not os.path.exists(os.path.join(ROOT, r['record'])):
+                    errors.append(f"{cid}: the request on {x['poam']} needs the date sent, on or before the clock, the date it asks for, and its record")
+            req = [r for r in req if r.get('asks')]
+            if dec and req and waiting:
+                dec = dict(dec, allows=max(day(r['asks']) for r in req))
             if dec and it['status'] != 'Completed':
                 allows = day(dec['allows']) if dec.get('allows') else None
                 past = [m['due'] for m in it['milestones'] if not m.get('done') and (not allows or day(m['due']) > allows)]
@@ -219,9 +255,10 @@ if errors:
     print('\n'.join(errors))
     sys.exit(1)
 open_ = sum(c['status'] == 'Open' for c in rec['conditions'])
+awaiting = sum(c['status'] == 'Open' and bool(c.get('awaiting_ao')) for c in rec['conditions'])
 print(f"Interim authorization to test: granted {d['granted']}, ends {d['ends']}, {len(connected)} connections and "
       f"{len(excluded)} exclusions, {len(limited)} aircraft flows limited to the test assets, "
-      f"{open_} of {len(rec['conditions'])} conditions open, none past due"
+      f"{open_} of {len(rec['conditions'])} conditions open, {awaiting} of them awaiting the AO, none past due otherwise"
       + (f", {len(exts)} extensions and {len(lapses)} lapse recorded" if exts else '')
       + (f", the ATO decision deferred on {df['decided']} to {d['ato_decision']}" if df else '')
       + (f", {len(breaches)} breach recorded" if breaches else ''))

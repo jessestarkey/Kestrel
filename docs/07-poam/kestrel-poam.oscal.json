@@ -3,8 +3,8 @@
     "uuid": "8c25d1b6-3ff4-5c2c-b74a-8b0689ca7ad8",
     "metadata": {
       "title": "KESTREL Plan of Action and Milestones",
-      "last-modified": "2030-06-30T00:00:00Z",
-      "version": "2030-06-30",
+      "last-modified": "2030-08-31T00:00:00Z",
+      "version": "2030-08-31",
       "oscal-version": "1.1.2",
       "remarks": "Notional. Built from tools/poam/poam.yaml by tools/poam/oscal.py."
     },
@@ -511,7 +511,7 @@
       {
         "uuid": "07c3e746-4169-5b26-a2a2-13ddc2811981",
         "title": "POAM-2030-032: how the weakness was found",
-        "description": "Found by review from Continuous monitoring, AI-3.1.2 2030-Q1 review, the runner-ml and ML Cloud Administrators findings in infra/pipeline/training.yaml.",
+        "description": "Found by review from Continuous monitoring, AI-3.1.2 2030-Q1 review, the runner-ml and ML Cloud Administrators findings in infra/pipeline/training.yaml, with PT-2030-01-F04.",
         "methods": [
           "EXAMINE"
         ],
@@ -567,6 +567,162 @@
           "finding"
         ],
         "collected": "2030-06-30T00:00:00Z"
+      },
+      {
+        "uuid": "6ce6a5ba-8618-5282-8f95-3716717f79ed",
+        "title": "POAM-2030-037: how the weakness was found",
+        "description": "Found by test from Penetration test, PT-2030-01-F01, Tern Point's report of 2030-07-19, ticket VULN-3103.",
+        "methods": [
+          "TEST"
+        ],
+        "types": [
+          "finding"
+        ],
+        "collected": "2030-08-02T00:00:00Z"
+      },
+      {
+        "uuid": "9fb481a2-71f5-5d2e-bf44-bb5796a9c061",
+        "title": "POAM-2030-038: how the weakness was found",
+        "description": "Found by review from SAR, ASR-2030-03-F01, SCA-2030-07 of 2030-07-24.",
+        "methods": [
+          "EXAMINE"
+        ],
+        "types": [
+          "finding"
+        ],
+        "collected": "2030-08-01T00:00:00Z"
+      },
+      {
+        "uuid": "8e7e8fd8-d8e4-518e-b4a2-117da22bd558",
+        "title": "POAM-2030-039: how the weakness was found",
+        "description": "Found by review from SAR, ASR-2030-03-F02, SCA-2030-07 of 2030-07-24.",
+        "methods": [
+          "EXAMINE"
+        ],
+        "types": [
+          "finding"
+        ],
+        "collected": "2030-08-01T00:00:00Z"
+      },
+      {
+        "uuid": "394bd474-b60d-5865-af2c-5be7103978a0",
+        "title": "POAM-2030-040: how the weakness was found",
+        "description": "Found by review from SAR, ASR-2030-03-F03, SCA-2030-07 of 2030-07-24.",
+        "methods": [
+          "EXAMINE"
+        ],
+        "types": [
+          "finding"
+        ],
+        "collected": "2030-08-12T00:00:00Z"
+      },
+      {
+        "uuid": "35840bdb-a8ee-5143-8a06-eed6f7f2c93f",
+        "title": "POAM-2030-041: how the weakness was found",
+        "description": "Found by test from Penetration test, PT-2030-01-F02, Tern Point's report of 2030-07-19, ticket VULN-3104.",
+        "methods": [
+          "TEST"
+        ],
+        "types": [
+          "finding"
+        ],
+        "collected": "2030-08-02T00:00:00Z"
+      },
+      {
+        "uuid": "aa8ee539-b27c-53ab-9481-c4f358adff24",
+        "title": "POAM-2030-042: how the weakness was found",
+        "description": "Found by review from SAR, ASR-2030-04-F01, SCA-2030-08 of 2030-08-28.",
+        "methods": [
+          "EXAMINE"
+        ],
+        "types": [
+          "finding"
+        ],
+        "collected": "2030-08-30T00:00:00Z"
+      },
+      {
+        "uuid": "db2bff9e-2228-5a53-9a20-0917a97de0ec",
+        "title": "POAM-2030-043: how the weakness was found",
+        "description": "Found by review from SAR, ASR-2030-04-F02, SCA-2030-08 of 2030-08-28.",
+        "methods": [
+          "EXAMINE"
+        ],
+        "types": [
+          "finding"
+        ],
+        "collected": "2030-08-29T00:00:00Z"
+      },
+      {
+        "uuid": "1ca7a237-ab97-5743-acfa-dc47d93fc876",
+        "title": "POAM-2030-044: how the weakness was found",
+        "description": "Found by review from SAR, ASR-2030-04-F03, SCA-2030-08 of 2030-08-28.",
+        "methods": [
+          "EXAMINE"
+        ],
+        "types": [
+          "finding"
+        ],
+        "collected": "2030-08-29T00:00:00Z"
+      },
+      {
+        "uuid": "1df69f33-dc9b-52fe-93ee-4448c5d6c7ec",
+        "title": "POAM-2030-045: how the weakness was found",
+        "description": "Found by review from Audit, IA-2030-02-01, internal audit IA-2030-02.",
+        "methods": [
+          "EXAMINE"
+        ],
+        "types": [
+          "finding"
+        ],
+        "collected": "2030-08-30T00:00:00Z"
+      },
+      {
+        "uuid": "8a6315f8-fc97-5c07-b4c4-7675291a6d81",
+        "title": "POAM-2030-046: how the weakness was found",
+        "description": "Found by review from Audit, IA-2030-02-02, internal audit IA-2030-02.",
+        "methods": [
+          "EXAMINE"
+        ],
+        "types": [
+          "finding"
+        ],
+        "collected": "2030-08-30T00:00:00Z"
+      },
+      {
+        "uuid": "2f67399d-1b5c-5304-868b-646ff6ca3b67",
+        "title": "POAM-2030-047: how the weakness was found",
+        "description": "Found by review from Audit, IA-2030-02-03, internal audit IA-2030-02.",
+        "methods": [
+          "EXAMINE"
+        ],
+        "types": [
+          "finding"
+        ],
+        "collected": "2030-08-30T00:00:00Z"
+      },
+      {
+        "uuid": "9474b53e-e85b-5833-898a-46547841b32d",
+        "title": "POAM-2030-048: how the weakness was found",
+        "description": "Found by review from Audit, IA-2030-02-04, internal audit IA-2030-02.",
+        "methods": [
+          "EXAMINE"
+        ],
+        "types": [
+          "finding"
+        ],
+        "collected": "2030-08-30T00:00:00Z"
+      },
+      {
+        "uuid": "cebb6cbd-31e7-5133-9558-3c62426b38ce",
+        "title": "POAM-2030-049: how the weakness was found",
+        "description": "Found by review from Audit, IA-2030-02-05, internal audit IA-2030-02.",
+        "methods": [
+          "EXAMINE"
+        ],
+        "types": [
+          "finding"
+        ],
+        "collected": "2030-08-30T00:00:00Z"
       }
     ],
     "risks": [
@@ -634,12 +790,12 @@
         "title": "POAM-2028-002",
         "description": "US Gov Arizona lacks the GitLab and Artifactory backups, a circuit path to a hub, and a copy of the OpenTofu state, so the cloud spokes could not be rebuilt there",
         "statement": "Affects CP-7, CP-10. Severity High on the VPMP's scale. Owner: Platform Team.",
-        "status": "open",
+        "status": "closed",
         "deadline": "2030-07-31T00:00:00Z",
         "remediations": [
           {
             "uuid": "db02b917-b2bd-5531-9cd8-b02516477968",
-            "lifecycle": "planned",
+            "lifecycle": "completed",
             "title": "POAM-2028-002 remediation",
             "description": "Platform Team, for the GitLab and Artifactory backups and the state copy, and the circuit carriers for an Arizona path",
             "tasks": [
@@ -676,7 +832,7 @@
               {
                 "uuid": "e9862880-337d-523b-8f2a-0908b33d0013",
                 "type": "milestone",
-                "title": "Copy each root's OpenTofu state to Arizona and show the copy, and file the record of the 2029-02-27 Arizona spoke rebuild",
+                "title": "Copy each root's OpenTofu state to Arizona and show the copy, and file the record of a spoke rebuilt in Arizona from the copy",
                 "timing": {
                   "on-date": {
                     "date": "2030-07-31T00:00:00Z"
@@ -806,6 +962,18 @@
               "title": "Correction of scheduled_completion",
               "start": "2030-05-31T00:00:00Z",
               "description": "Moved from 2030-10-31 to 2030-07-31. Milestone 4 ends the item, so the completion moves with it under the same ruling."
+            },
+            {
+              "uuid": "6221bb07-745b-51b3-9ec1-d059d555cc9d",
+              "title": "Correction of milestone 4",
+              "start": "2030-07-25T00:00:00Z",
+              "description": "Moved from file the record of the 2029-02-27 Arizona spoke rebuild to file the record of a spoke rebuilt in Arizona from the copy. No record of the 2029-02-27 rebuild exists to file, as the reconciliation found. The Platform Team rebuilt the Mission Team 1 Dev/Test spoke in Arizona from the copied state on 2030-07-23 instead, which is the rebuild condition C2 asks for."
+            },
+            {
+              "uuid": "e3342443-e137-5f2c-b404-6ffdd29d0814",
+              "title": "Correction of milestone 3",
+              "start": "2030-08-29T00:00:00Z",
+              "description": "Moved from done 2029-02-27 to not met, with milestone 4 the rebuild of record. ASR-2030-04-F03 found milestone 3 still marked done with no record behind it, which the reconciliation and the correction of 2030-07-25 had both found. The false done date stays visible here, and POAM-2030-044 carries the finding."
             }
           ]
         }
@@ -911,7 +1079,7 @@
         "description": "Ten products in the threat model register passed or will pass their model due dates unmodeled, so they run without a reviewed design gate",
         "statement": "Affects SA-15, RA-3. Severity Medium on the VPMP's scale. Owner: Security Team.",
         "status": "open",
-        "deadline": "2030-07-31T00:00:00Z",
+        "deadline": "2030-10-31T00:00:00Z",
         "remediations": [
           {
             "uuid": "fb297c54-2b4f-50f2-864e-213b149c2382",
@@ -942,7 +1110,7 @@
               {
                 "uuid": "1f34680e-4746-5ad4-9025-754554f9d479",
                 "type": "milestone",
-                "title": "Model the seven platform products due 2028-04-30 and review their gates, TM-012 to TM-018",
+                "title": "Confirm the interfaces of the ten products with the funded hours, so modeling starts on the day the contract modification is awarded",
                 "timing": {
                   "on-date": {
                     "date": "2030-07-31T00:00:00Z"
@@ -952,10 +1120,30 @@
               {
                 "uuid": "a5eca147-0f5d-5a2b-bb92-eef262d9c4c2",
                 "type": "milestone",
+                "title": "Send the government AO, from Dana Whitfield, program manager, the executed contract action that funds the 240 modeling hours, or the named people with their hours and the work they drop",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-13T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "08cae8b2-c8e9-576a-9b6b-4d4058d38138",
+                "type": "milestone",
+                "title": "Model the seven platform products due 2028-04-30 and review their gates, TM-012 to TM-018",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-10-16T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "3708a1d0-4963-543a-b1dd-e09131fc0975",
+                "type": "milestone",
                 "title": "Model GitLab, Artifactory, and Dependency-Track and review their gates, TM-002 to TM-004",
                 "timing": {
                   "on-date": {
-                    "date": "2030-07-31T00:00:00Z"
+                    "date": "2030-10-31T00:00:00Z"
                   }
                 }
               }
@@ -1102,6 +1290,24 @@
               "description": "Moved from 2030-03-29 to 2030-05-15. Four of the seven platform models ran on the register's engine and cleared their gates by 2030-03-26 (Notional), but TM-016 to TM-018 did not, the item's ninth slip. The PMO ISSE's review time in March went to the SAR's findings and the package. The new date keeps the milestone inside condition C8's limit of 2030-05-31, and the ISSM reported the slip to the government AO in writing the same day, before the milestone's date, as C8 requires."
             },
             {
+              "uuid": "ef80f5d6-11d0-56d2-bdd9-f5d05420c8a4",
+              "title": "Rebaseline of milestone 3",
+              "start": "2030-07-03T00:00:00Z",
+              "description": "Moved from 2030-07-31 to 2030-10-16. The 240 modeling hours rest on the contract threat modeler, whom GOV-2028-017 funded only to 2029-04-30, and no later contract action funds them. Dana Whitfield found this on 2030-07-03 and asked the contracting officer for a contract modification that day. The new date assumes an award by 2030-08-30 and six weeks of modeling. It stands only on the AO's written decision under C8, which the ISSM asked for in writing on 2030-07-03."
+            },
+            {
+              "uuid": "6db550fb-fe21-5983-a03b-8087ed31412b",
+              "title": "Rebaseline of milestone 4",
+              "start": "2030-07-03T00:00:00Z",
+              "description": "Moved from 2030-07-31 to 2030-10-31. The three remaining models follow the seven platform models on the same unfunded hours. The ISSM reported the move to the government AO in writing on 2030-07-03, before the milestone's date, and the date stands only on the AO's written decision."
+            },
+            {
+              "uuid": "cc66dca2-16ce-5052-8c6d-6bc5bf230190",
+              "title": "Rebaseline of scheduled_completion",
+              "start": "2030-07-03T00:00:00Z",
+              "description": "Moved from 2030-07-31 to 2030-10-31. The last modeling milestone ends the item. Under ruling 3 of the decision on ATO-2029, the ten products stay out of production scope in any ATO until each clears its gate, whatever the AO decides on the date."
+            },
+            {
               "uuid": "9172c5cb-883d-5d56-b80b-cbb8dc137290",
               "title": "Correction of milestones",
               "start": "2030-05-31T00:00:00Z",
@@ -1118,6 +1324,18 @@
               "title": "Correction of milestones",
               "start": "2030-05-31T00:00:00Z",
               "description": "Moved from three milestones, the AO's choice open to four milestones, the AO's choice done 2030-05-31 and the funding record due 2030-06-14. Under ruling 3 of the government AO's decision of 2030-05-31 on ATO-2029 (evidence/GV-5.7.2/decision-ato-pkg-2030-01.md), the AO recorded a breach of C8 and chose the funded date of 2030-07-31, not a risk acceptance. That supersedes the confirmation of 2030-06-15 the AO gave on 2030-05-06. The program manager sends the named people and hours by 2030-06-14, and any product still unmodeled on 2030-07-31 is excluded from production scope in any ATO until it closes."
+            },
+            {
+              "uuid": "6f1bcd61-02d9-5091-8a6b-4bc36f06e5b6",
+              "title": "Correction of milestones",
+              "start": "2030-07-24T00:00:00Z",
+              "description": "Moved from four milestones to five milestones, with the interface confirmations done 2030-07-24. The funded hours of Owen Pritchard and Lena Marsh confirmed the interfaces of all ten products by 2030-07-24, in evidence/GV-5.7.3/c8-funded-work-2030-07.md. The milestone records that funded work apart from the modeling, which waits on the contract modification."
+            },
+            {
+              "uuid": "4020bc67-7635-5ff8-b24e-ad1a7a9f29f4",
+              "title": "Correction of milestones",
+              "start": "2030-08-30T00:00:00Z",
+              "description": "Moved from five milestones to six milestones, with the funding record due 2030-09-13. Under Section 5 of the government AO's ATO decision of 2030-08-30 (evidence/GV-5.7.2/decision-ato-2030.md), the AO granted the gate dates of 2030-10-16 and 2030-10-31 under condition A1. The first of A1's conditions is the executed contract action, or the named people, by 2030-09-13, so it takes its own milestone. No gate date moves without the AO's written decision, and no further date will be granted."
             }
           ]
         }
@@ -1128,7 +1346,7 @@
         "description": "Eighteen accepted findings from the Confluence threat model passed their due dates with no recorded fix. PLAT-1201 to PLAT-1217 passed on 2028-03-31, and PLAT-1218 (Confluence's file logs need a log shipper) and PLAT-1220 (the first IRP tabletop with a Confluence scenario) on 2028-09-30",
         "statement": "Affects SA-15, RA-3. Severity Medium on the VPMP's scale. Owner: Platform Team.",
         "status": "open",
-        "deadline": "2030-07-31T00:00:00Z",
+        "deadline": "2030-09-30T00:00:00Z",
         "remediations": [
           {
             "uuid": "8e962e7c-c27c-5cf8-afd8-afc711fc4831",
@@ -1183,6 +1401,36 @@
                 "timing": {
                   "on-date": {
                     "date": "2030-07-31T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "31bed926-cc6d-542b-9245-33bd1d4937f7",
+                "type": "milestone",
+                "title": "File the TM-001 re-run in the threat model register and its risk tracking, with each of the eleven findings' status and date",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-30T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "d93037b9-b7a5-5857-880c-085d5ca422d8",
+                "type": "milestone",
+                "title": "Add the Confluence file log source and its shipper as code, with a dated sample in Splunk",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-30T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "9c02011b-07de-506d-bdd5-2aec546e808a",
+                "type": "milestone",
+                "title": "Have an ISSO outside the work verify the closure against those records, and take any finding still open to the Risk Acceptance Process as its own entry",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-30T00:00:00Z"
                   }
                 }
               }
@@ -1291,6 +1539,30 @@
               "title": "Correction of milestones",
               "start": "2030-05-31T00:00:00Z",
               "description": "Moved from four milestones, the AO's choice open to five milestones, the AO's choice done 2030-05-31 and the funding record due 2030-06-14. Under ruling 3 of the government AO's decision of 2030-05-31 on ATO-2029 (evidence/GV-5.7.2/decision-ato-pkg-2030-01.md), the AO recorded a breach of C8 and chose the funded date of 2030-07-31, not a risk acceptance. The program manager sends the named people and hours by 2030-06-14. A finding still open on 2030-07-31 may go to the Risk Acceptance Process as its own entry, but may not carry the item past that date, and it is excluded from production scope in any ATO until it closes."
+            },
+            {
+              "uuid": "c2995599-69fb-55a6-a498-1cc09c457692",
+              "title": "Correction of status",
+              "start": "2030-08-30T00:00:00Z",
+              "description": "Moved from Completed, closed 2030-07-31 to Delayed, reopened. The SCA declined the closure on 2030-08-28 as ASR-2030-04-F01 (evidence/CO-2.3.2/delivery-sca-2030-08.md), since the model re-run and the log shipper it cites appear in no register. Under Section 5 and condition A2 of the government AO's ATO decision of 2030-08-30 (evidence/GV-5.7.2/decision-ato-2030.md), the Platform Team reopens the item by 2030-09-06 and answers the finding by 2030-09-30."
+            },
+            {
+              "uuid": "892c02bc-6dec-5a11-bb3e-e80d4923d398",
+              "title": "Correction of milestone 5",
+              "start": "2030-08-30T00:00:00Z",
+              "description": "Moved from done 2030-07-30 to done 2030-07-30, not supported by the register. The done date stays as the funded work record gives it, so the earlier entry stays visible. ASR-2030-04-F01 finds that the TM-001 entry in threat-models/register.yaml shows its last review on 2030-07-01, and that no Confluence file log source exists in infra/splunk/sources.yaml. Milestones 6 to 8 carry the records the finding asks for."
+            },
+            {
+              "uuid": "c78063d4-65f8-54d0-a200-6260a02c7fce",
+              "title": "Correction of milestones",
+              "start": "2030-08-30T00:00:00Z",
+              "description": "Moved from five milestones to eight milestones, the three new ones due 2030-09-30. The three new milestones are the SCA's recommended corrective action for ASR-2030-04-F01, which condition A2 adopts. A finding still open on 2030-09-30 goes to the Risk Acceptance Process as its own entry, as the decision states."
+            },
+            {
+              "uuid": "ae1ea687-f4b4-5952-a836-3eb5b0fc49b1",
+              "title": "Correction of scheduled_completion",
+              "start": "2030-08-30T00:00:00Z",
+              "description": "Moved from 2030-07-31 to 2030-09-30. The item reopened, so it takes the date A2 sets for answering ASR-2030-04-F01."
             }
           ]
         }
@@ -1569,12 +1841,12 @@
         "title": "POAM-2030-001",
         "description": "No penetration test has reported, since PT-2029-01 passed its window and report date with no delivery and external test PT-2029-02 never ran",
         "statement": "Affects CA-8, CA-8(1), CA-2(2). Severity High on the VPMP's scale. Owner: Security Team.",
-        "status": "open",
+        "status": "closed",
         "deadline": "2030-07-31T00:00:00Z",
         "remediations": [
           {
             "uuid": "c0da208f-b465-529e-b243-67df54d3b16b",
-            "lifecycle": "planned",
+            "lifecycle": "completed",
             "title": "POAM-2030-001 remediation",
             "description": "Marcus Oyelaran, ISSM, with the contracting officer for contract C28, and the SCA for a test under its annual security review",
             "tasks": [
@@ -1624,7 +1896,7 @@
                 "title": "Send the government AO the report of PT-2030-01",
                 "timing": {
                   "on-date": {
-                    "date": "2030-07-17T00:00:00Z"
+                    "date": "2030-07-19T00:00:00Z"
                   }
                 }
               },
@@ -1653,6 +1925,12 @@
               "title": "Rebaseline of milestone 2",
               "start": "2030-03-13T00:00:00Z",
               "description": "Moved from 2030-04-15 to 2030-05-29. Contract C28's provider gave no answer by 2030-03-06, so the ISSM took the full test into the SCA's annual security review. Its tester, Tern Point (Notional), works within the review's fieldwork of 2030-04-01 to 2030-05-15, so no report can reach the package on 2030-04-15. The ISSM reported the slip to the government AO on 2030-03-13 under the reporting term of condition C9."
+            },
+            {
+              "uuid": "106e3d68-1607-5c90-b1e1-bcbc30289c7a",
+              "title": "Rebaseline of milestone 5",
+              "start": "2030-07-01T00:00:00Z",
+              "description": "Moved from 2030-07-17 to 2030-07-19. The government AO granted the C13 request on 2030-07-01 under condition T1 and moved this milestone to 2030-07-19, which the AO says does not move again. The AO's decision is the basis, and the ISSM sent the request on 2030-06-27, before the date."
             },
             {
               "uuid": "7371737f-07b3-5de1-9a46-e9a31338bfae",
@@ -2106,12 +2384,12 @@
         "title": "POAM-2030-010",
         "description": "The ATO assessment slipped more than eight months, every SCA calendar cycle since 2029-07-01 went unassessed until 2030-Q1, and Annual Security Review is not built",
         "statement": "Affects CA-2. Severity Medium on the VPMP's scale. Owner: Security Team.",
-        "status": "open",
+        "status": "closed",
         "deadline": "2030-07-31T00:00:00Z",
         "remediations": [
           {
             "uuid": "b0b10347-5d6a-5320-adce-4bdc11a350bd",
-            "lifecycle": "planned",
+            "lifecycle": "completed",
             "title": "POAM-2030-010 remediation",
             "description": "Marcus Oyelaran, ISSM, with the SCA, Colette Marchetti, who holds each cycle to its calendar date",
             "tasks": [
@@ -2191,12 +2469,12 @@
         "title": "POAM-2030-011",
         "description": "Waiver HW-001 lapsed from 2029-09-30 to 2029-12-31, its second lapse, so the weekly node benchmark stayed suspended for that quarter",
         "statement": "Affects CM-6. Severity Low on the VPMP's scale. Owner: Platform Team.",
-        "status": "open",
+        "status": "closed",
         "deadline": "2030-07-31T00:00:00Z",
         "remediations": [
           {
             "uuid": "36851586-91b2-5962-b6b4-eb1eb1c54955",
-            "lifecycle": "planned",
+            "lifecycle": "completed",
             "title": "POAM-2030-011 remediation",
             "description": "Owen Pritchard, Platform Team lead",
             "tasks": [
@@ -2479,9 +2757,9 @@
         "uuid": "61109f33-6888-5945-931d-2632968671ea",
         "title": "POAM-2030-018",
         "description": "The AO has approved only version 1.0 of the Continuous Monitoring Plan, as the interim plan. Versions 1.1 to 1.4 and a 2030 Section 3 paragraph are in use, and eight proposed changes wait on the AO",
-        "statement": "Affects CA-7. Severity High on the VPMP's scale. Owner: Security Team.",
+        "statement": "Affects CA-7. Severity Low on the VPMP's scale. Owner: Security Team.",
         "status": "open",
-        "deadline": "2030-07-31T00:00:00Z",
+        "deadline": "2030-09-15T00:00:00Z",
         "remediations": [
           {
             "uuid": "3a91afe7-c204-57ac-b4ac-5f2095569980",
@@ -2512,7 +2790,7 @@
               {
                 "uuid": "c5d5cb12-d706-5780-96ce-61f2a989abe7",
                 "type": "milestone",
-                "title": "Extend the policy check so the current version of an AO-reserved document must cite an AO decision of that version",
+                "title": "Record the AO's decision on the full plan, start the six-monthly trend analysis on the plan in force, and report the plan's status in each monthly summary until it is approved",
                 "timing": {
                   "on-date": {
                     "date": "2030-07-31T00:00:00Z"
@@ -2522,10 +2800,20 @@
               {
                 "uuid": "d4aa33e7-707f-5a8e-97e1-d456cba121fe",
                 "type": "milestone",
-                "title": "Record the AO's decision on the full plan, start the six-monthly trend analysis on the plan in force, and report the plan's status in each monthly summary until it is approved",
+                "title": "Extend the policy check so the current version of an AO-reserved document must cite an AO decision of that version",
                 "timing": {
                   "on-date": {
-                    "date": "2030-07-31T00:00:00Z"
+                    "date": "2030-09-15T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "dbce96a3-5b79-5599-b043-1a12637fdc0c",
+                "type": "milestone",
+                "title": "Answer the office's request R2 on the date of the ConMon 1.4.1 row from the page history, and correct the wrong record",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-15T00:00:00Z"
                   }
                 }
               }
@@ -2542,6 +2830,18 @@
             {
               "uuid": "d5e37583-fa00-5195-bd5c-a65fefcb0bda",
               "title": "Rebaseline of milestone 3",
+              "start": "2030-07-29T00:00:00Z",
+              "description": "Moved from 2030-07-31 to 2030-09-15. The check change is written against version 2.0's Document Control, which reached the plan page on 2030-07-08, but the Security Team spent July on the addendum and the C14 re-verification. The change and its test go to the board with the next policy check release. No authorization condition rests on this milestone, and the ISSM reported the slip to the AO in writing that day under C15."
+            },
+            {
+              "uuid": "720dc1e7-bd42-5707-8555-063f0e3f8360",
+              "title": "Rebaseline of scheduled_completion",
+              "start": "2030-07-29T00:00:00Z",
+              "description": "Moved from 2030-07-31 to 2030-09-15. Milestone 3 now ends the item, so its completion moves with it, and the item is Delayed."
+            },
+            {
+              "uuid": "e238432e-24f1-53ba-905f-cf32270af7a9",
+              "title": "Rebaseline of milestone 3",
               "start": "2030-06-27T00:00:00Z",
               "description": "Moved from 2030-06-30 to 2030-07-31. The extended check would fail the Continuous Monitoring Plan page on the day it lands, since version 1.4 cites no AO decision and the AO has not yet decided the full plan sent on 2030-06-12. The check is built with the AO's decision so it reads a real decision rather than an exemption. The completion date holds."
             },
@@ -2550,6 +2850,24 @@
               "title": "Correction of source",
               "start": "2030-05-31T00:00:00Z",
               "description": "Moved from IA-2030-01-01, internal audit IA-2030-01 to the same, with ASR-2030-01-F03. The annual security review found the same unapproved plan as ASR-2030-01-F03, so the finding joins this item rather than opening a second."
+            },
+            {
+              "uuid": "a12d0e56-2296-5245-b3a1-891f619897f7",
+              "title": "Correction of milestones",
+              "start": "2030-07-29T00:00:00Z",
+              "description": "Moved from milestone 3, the policy check, before milestone 4 to milestone 4 before milestone 3. Milestones run in date order, and the policy check milestone now falls after the decision milestone."
+            },
+            {
+              "uuid": "626a0088-671c-5714-a44b-7ac1a030138d",
+              "title": "Correction of severity",
+              "start": "2030-08-30T00:00:00Z",
+              "description": "Moved from High to Low. The internal review office moved IA-2030-01-01 from High to Low on 2030-08-27, since version 2.0 is approved and in force, so no authorization process runs on an unapproved procedure. The item takes the finding's rating."
+            },
+            {
+              "uuid": "a95c8ab0-55bb-5ea3-9374-2f754c9e99c5",
+              "title": "Correction of milestones",
+              "start": "2030-08-30T00:00:00Z",
+              "description": "Moved from four milestones to five milestones, with R2 due 2030-09-15. The office's follow-up of 2030-08-27 lists R2 as remaining, owed by Marcus Oyelaran, ISSM, by 2030-09-15. R2 was due 2030-07-31 and was not answered, so it takes its own milestone."
             }
           ]
         }
@@ -2559,12 +2877,12 @@
         "title": "POAM-2030-019",
         "description": "Version and content changes to the ASP, KMP, AMP, CP, VPMP, and POA&M procedure took effect with no recorded approval, and three decisions do not match the page versions they approve",
         "statement": "Affects PL-1, CA-1. Severity Medium on the VPMP's scale. Owner: Program Office.",
-        "status": "open",
+        "status": "closed",
         "deadline": "2030-08-31T00:00:00Z",
         "remediations": [
           {
             "uuid": "cce1492e-b2c4-591c-b985-e7e44ffa90f1",
-            "lifecycle": "planned",
+            "lifecycle": "completed",
             "title": "POAM-2030-019 remediation",
             "description": "Ruth Castellanos, chief engineer, as board chair, with each document's owner, and Marcus Oyelaran, ISSM, for the monthly reconciliation",
             "tasks": [
@@ -2642,12 +2960,12 @@
         "title": "POAM-2030-020",
         "description": "Six no-change annual reviews left no version history row, three of them have no review record, and the policy check accepts a review_due entry in place of a row",
         "statement": "Affects PL-1, CA-1. Severity Medium on the VPMP's scale. Owner: Security Team.",
-        "status": "open",
+        "status": "closed",
         "deadline": "2030-07-31T00:00:00Z",
         "remediations": [
           {
             "uuid": "ca374316-1e1e-5402-84fe-ba5a14b7f637",
-            "lifecycle": "planned",
+            "lifecycle": "completed",
             "title": "POAM-2030-020 remediation",
             "description": "Marcus Oyelaran, ISSM, with each document's owner",
             "tasks": [
@@ -2695,12 +3013,12 @@
         "title": "POAM-2030-021",
         "description": "Nine governing pages sit outside the document register, five with no review shown, and the register names a logging procedures document that is CMP Section 15",
         "statement": "Affects PL-1, CA-1. Severity Medium on the VPMP's scale. Owner: Security Team.",
-        "status": "open",
+        "status": "closed",
         "deadline": "2030-07-31T00:00:00Z",
         "remediations": [
           {
             "uuid": "2d1594da-be21-586d-9a74-f1a04351ded8",
-            "lifecycle": "planned",
+            "lifecycle": "completed",
             "title": "POAM-2030-021 remediation",
             "description": "Marcus Oyelaran, ISSM, as approver of procedures, with Jordan Ellery, PMO ISSE, for the register and the SCTM wording",
             "tasks": [
@@ -2759,7 +3077,7 @@
         "description": "The System Security Policy lists four review triggers where the charter sets six, the IRP's Approval section records only its 2028 interim approval, and the Compliance Program Plan's Approval reads Pending for every section",
         "statement": "Affects PL-1. Severity Low on the VPMP's scale. Owner: Program Office.",
         "status": "open",
-        "deadline": "2030-08-31T00:00:00Z",
+        "deadline": "2030-10-31T00:00:00Z",
         "remediations": [
           {
             "uuid": "c9f20dc7-e4e6-5364-bb31-4d53350b5c8c",
@@ -2790,10 +3108,20 @@
               {
                 "uuid": "422a258d-e187-5ef0-aa6d-44c39d10e24f",
                 "type": "milestone",
+                "title": "Land changes S4-1 to S4-5 and CP-1 to CP-5 in a new Compliance Program Plan version whose history row cites both decisions, before either approval lapses on 2030-10-01",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-30T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "6ffc3fc8-9eb3-5964-bff8-a7a512e84a86",
+                "type": "milestone",
                 "title": "Record each Compliance Program Plan section's approval as its authority gives it, starting with Section 4",
                 "timing": {
                   "on-date": {
-                    "date": "2030-08-31T00:00:00Z"
+                    "date": "2030-10-31T00:00:00Z"
                   }
                 }
               }
@@ -2804,7 +3132,29 @@
           {
             "observation-uuid": "b858a9a5-9a44-51d5-9fb1-580782932575"
           }
-        ]
+        ],
+        "risk-log": {
+          "entries": [
+            {
+              "uuid": "3e3a5091-7367-580c-bf03-ce9b29c6729f",
+              "title": "Rebaseline of milestone 3",
+              "start": "2030-08-28T00:00:00Z",
+              "description": "Moved from 2030-08-31 to 2030-10-31. Sections 2 to 4 wait on their outside authorities, the government AO and the parent organization's head of internal review, who have not answered"
+            },
+            {
+              "uuid": "ce3faeda-e326-5821-88df-a05282914b15",
+              "title": "Rebaseline of scheduled_completion",
+              "start": "2030-08-28T00:00:00Z",
+              "description": "Moved from 2030-08-31 to 2030-10-31. The last milestone moved, for the same reason"
+            },
+            {
+              "uuid": "b05b30f9-88e4-5655-848d-d6036ea62d60",
+              "title": "Correction of milestones",
+              "start": "2030-08-30T00:00:00Z",
+              "description": "Moved from three milestones to four milestones, with the changes due 2030-09-30. Both approvals came with changes due 2030-09-30, and each lapses on 2030-10-01 if they have not landed. The changes take their own milestone before the approvals are recorded as final. The rebaseline of 2030-08-28 says neither authority had answered, but the head of internal review had answered Section 4 on 2030-08-27, as the corrected approval record now states."
+            }
+          ]
+        }
       },
       {
         "uuid": "98346716-7aa6-5fb8-b1a9-48b918c6b6c1",
@@ -2812,7 +3162,7 @@
         "description": "No built asset has a current STIG checklist or credentialed ACAS result on record, so the inspection could not sample one asset against its checklist",
         "statement": "Affects CM-6, RA-5. Severity Medium on the VPMP's scale. Owner: Security Team.",
         "status": "open",
-        "deadline": "2030-07-31T00:00:00Z",
+        "deadline": "2030-09-30T00:00:00Z",
         "remediations": [
           {
             "uuid": "beea64c8-102d-5f81-840d-5c9200e4622c",
@@ -2859,6 +3209,56 @@
                     "date": "2030-07-31T00:00:00Z"
                   }
                 }
+              },
+              {
+                "uuid": "58c8e99e-e9d5-51d5-b525-9b8b40f36039",
+                "type": "milestone",
+                "title": "File a full checklist for each built asset, or a STIG Manager export that lists each rule and its status for each asset",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-30T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "da4799db-51f7-59c5-8fcc-cfa743652eff",
+                "type": "milestone",
+                "title": "Replace each partial checklist the July filing cites, starting with the eight keys tier checklists, so no cited file holds an unreviewed row",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-30T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "59d5cca8-0e0f-5478-9aa5-701cd429bad4",
+                "type": "milestone",
+                "title": "File the APIC credentialed audit result and the ISSM's signed acceptance of the StorageGRID alternative",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-30T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "4af7d820-0349-5735-8276-304aaa1bfd6f",
+                "type": "milestone",
+                "title": "Add kpaw-dc-01, kpaw-dc-02, and kpaw-alt-01 to the filing, or name in writing the coverage baseline that holds their results and file those results",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-30T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "c63de6ae-bfe0-54b4-af71-e9b07aa86b72",
+                "type": "milestone",
+                "title": "Enter any further CAT I or CAT II result on the POA&M, and send the closure evidence to the inspection team lead",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-30T00:00:00Z"
+                  }
+                }
               }
             ]
           }
@@ -2875,6 +3275,36 @@
               "title": "Correction of milestones",
               "start": "2030-06-30T00:00:00Z",
               "description": "Moved from One checklist and one scan result for each built asset class to A full checklist and a credentialed result for each built asset, with the class filing of 2030-06-27 as the first step. The corrective action of CRI-2030-014-F02 asks for each built asset. The program narrowed it to each class when it opened this item, and the inspection team lead never agreed to that change."
+            },
+            {
+              "uuid": "c82ef5ba-7011-5a36-8d61-19426b07e28d",
+              "title": "Correction of status",
+              "start": "2030-08-28T00:00:00Z",
+              "description": "Moved from Completed, closed 2030-07-31 to Delayed, reopened. The item closed before the inspection team lead decided on its evidence. On 2030-08-27 the team lead kept CRI-2030-014-F02 open, so the item reopens while the finding stays open."
+            },
+            {
+              "uuid": "263695b9-56b2-53d0-876b-8382f7ba13c3",
+              "title": "Correction of milestone 2",
+              "start": "2030-08-28T00:00:00Z",
+              "description": "Moved from done 2030-07-29, met to done 2030-07-29 as filed, and not accepted. The export gives counts and no rule results, and six keys tier checklists hold about ten rows with the rest unreviewed. The done date records the filing only, and milestones 5 and 6 carry the work."
+            },
+            {
+              "uuid": "be0218a4-6ad3-5e96-ba93-3e9d2e2e1ecd",
+              "title": "Correction of milestone 3",
+              "start": "2030-08-28T00:00:00Z",
+              "description": "Moved from done 2030-07-26, met to done 2030-07-26 as asserted, and not on file. The filing asserts the APIC audit and the ISSM's written StorageGRID acceptance, but neither record is in the repository. Milestone 7 files both."
+            },
+            {
+              "uuid": "be4c0d98-6a14-598b-b3c2-1ce31d7732f0",
+              "title": "Correction of milestones",
+              "start": "2030-08-28T00:00:00Z",
+              "description": "Moved from four milestones to nine milestones. Milestones 5 to 9 are the five steps the team lead set to close F02, and the earlier four stay as they were recorded."
+            },
+            {
+              "uuid": "a9239433-4db7-51a3-9f8e-bca5ad2d902f",
+              "title": "Correction of scheduled_completion",
+              "start": "2030-08-28T00:00:00Z",
+              "description": "Moved from 2030-07-31 to 2030-09-30. The item reopened, so it takes the team lead's new due date for CRI-2030-014-F02."
             }
           ]
         }
@@ -2980,12 +3410,12 @@
         "title": "POAM-2030-026",
         "description": "The penetration testing records disagree on who scoped PT-2029-01 and when the ISSM approved its rules, and the AI red team is scoped by and reports to the PMO ISSE",
         "statement": "Affects CA-8(1). Severity Low on the VPMP's scale. Owner: Security Team.",
-        "status": "open",
+        "status": "closed",
         "deadline": "2030-07-31T00:00:00Z",
         "remediations": [
           {
             "uuid": "9776423e-ed05-5aa9-824f-b13bde9874df",
-            "lifecycle": "planned",
+            "lifecycle": "completed",
             "title": "POAM-2030-026 remediation",
             "description": "Marcus Oyelaran, ISSM, with Jordan Ellery, PMO ISSE, for the red team's scoping",
             "tasks": [
@@ -3045,7 +3475,17 @@
               {
                 "uuid": "fb5c0f58-4269-5adc-bbd3-7b0d32ee5651",
                 "type": "milestone",
-                "title": "Apply the chosen measure to each application and have the tester who found TPF-2030-001 retry the replay, or take an application's residual risk to the Risk Acceptance Process",
+                "title": "Put a measure in place that stops the TPF-2030-001 replay from outside the performer's confirmed egress range, and file its record",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-13T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "cb25e761-f376-58bc-afb6-5931588302a5",
+                "type": "milestone",
+                "title": "Fix GitLab, Artifactory, and Pomerium with a retried replay that fails, apply the chosen measure to Jira, Dependency-Track, and Splunk, or take either's residual risk to the Risk Acceptance Process",
                 "timing": {
                   "on-date": {
                     "date": "2030-09-30T00:00:00Z"
@@ -3059,19 +3499,35 @@
           {
             "observation-uuid": "e0d4e101-a0a4-588a-9be6-9e381b3b2a64"
           }
-        ]
+        ],
+        "risk-log": {
+          "entries": [
+            {
+              "uuid": "00bf601c-fcea-581d-8de3-0ef1b47c9d49",
+              "title": "Correction of milestones",
+              "start": "2030-08-30T00:00:00Z",
+              "description": "Moved from two milestones to three milestones. Condition A4 of ATO-2030 sets a measure that stops the replay from outside the performer's range by 2030-09-13, ahead of the fix. Milestone 2 carries it."
+            },
+            {
+              "uuid": "9143e7a1-c405-5851-b60b-b18b972fd466",
+              "title": "Correction of milestone 3",
+              "start": "2030-08-30T00:00:00Z",
+              "description": "Moved from Apply the chosen measure to each application and have the tester who found TPF-2030-001 retry the replay, or take an application's residual risk to the Risk Acceptance Process to Fix GitLab, Artifactory, and Pomerium with a failed retried replay, and treat Jira, Dependency-Track, and Splunk as before. Condition A4 holds GitLab, Artifactory, and Pomerium to a fix with a retried replay that fails, so the Risk Acceptance Process stays open only to the other three."
+            }
+          ]
+        }
       },
       {
         "uuid": "c71828c7-bc29-5722-8db6-e9e7fe14dc07",
         "title": "POAM-2030-028",
         "description": "Five closures cited monthly review records that were not on file. Unquoted commas split the source references of POAM-2028-001 to POAM-2028-005 into extra keys, and the POA&M check tested milestones for the split but not sources",
         "statement": "Affects CA-5. Severity Medium on the VPMP's scale. Owner: Security Team.",
-        "status": "open",
+        "status": "closed",
         "deadline": "2030-07-15T00:00:00Z",
         "remediations": [
           {
             "uuid": "8754efde-ad1b-5c8d-a7fd-1d43adfc69ec",
-            "lifecycle": "planned",
+            "lifecycle": "completed",
             "title": "POAM-2030-028 remediation",
             "description": "Marcus Oyelaran, ISSM, with an ISSO from outside the work for each verification",
             "tasks": [
@@ -3159,12 +3615,12 @@
         "title": "POAM-2030-029",
         "description": "The coding agent and the mission-planning agent hold untrusted input, sensitive data, and outbound reach and have production namespaces, while ACC-2029-001 and ACC-2029-002 stay requested and the agent check passes a requested acceptance",
         "statement": "Affects AC-6. Severity Medium on the VPMP's scale. Owner: Platform Team.",
-        "status": "open",
+        "status": "closed",
         "deadline": "2030-07-31T00:00:00Z",
         "remediations": [
           {
             "uuid": "999c6b10-07db-54d3-9f4b-5e902db9179e",
-            "lifecycle": "planned",
+            "lifecycle": "completed",
             "title": "POAM-2030-029 remediation",
             "description": "The Platform Team and Mission Team 2's mission lead, with Marcus Oyelaran, ISSM, for the AO request",
             "tasks": [
@@ -3330,19 +3786,29 @@
           {
             "observation-uuid": "07c3e746-4169-5b26-a2a2-13ddc2811981"
           }
-        ]
+        ],
+        "risk-log": {
+          "entries": [
+            {
+              "uuid": "4edbd989-0074-5457-85c6-e63b19084873",
+              "title": "Correction of source",
+              "start": "2030-07-22T00:00:00Z",
+              "description": "Moved from AI-3.1.2 2030-Q1 review, the runner-ml and ML Cloud Administrators findings in infra/pipeline/training.yaml to the same, with PT-2030-01-F04. Tern Point's report of 2030-07-19 records the runner-ml role as finding F04 and names this item, so the finding joins it rather than opening a second."
+            }
+          ]
+        }
       },
       {
         "uuid": "98b8c47a-bc05-577d-b5c4-dabb80fcd61b",
         "title": "POAM-2030-033",
         "description": "The RHEL 9 SSH client offers ciphers and MACs outside the FIPS-approved list on dc-rfs-01, and no deviation covers it, since CCB-2027-098 names only the server rules",
         "statement": "Affects SC-8(1), SC-13. Severity High on the VPMP's scale. Owner: Platform Team.",
-        "status": "open",
+        "status": "closed",
         "deadline": "2030-08-31T00:00:00Z",
         "remediations": [
           {
             "uuid": "8ed65a2e-fcf2-513b-8f5d-2ff3a22a7c86",
-            "lifecycle": "planned",
+            "lifecycle": "completed",
             "title": "POAM-2030-033 remediation",
             "description": "Owen Pritchard, Platform Team lead, with the RHEL baseline role under CMP Section 2",
             "tasks": [
@@ -3424,7 +3890,7 @@
         "description": "Every on-premises RHEL 9 guest leaves its own partitions unencrypted and relies on its KVM host's LUKS2 volume, so RHEL-09-231190 stays open under a board deviation the AO has not accepted",
         "statement": "Affects SC-28(1). Severity High on the VPMP's scale. Owner: Platform Team.",
         "status": "open",
-        "deadline": "2030-09-30T00:00:00Z",
+        "deadline": "2030-12-31T00:00:00Z",
         "remediations": [
           {
             "uuid": "a5a24d2f-a3be-52c3-abf5-16c7e7419a7f",
@@ -3451,6 +3917,26 @@
                     "date": "2030-09-30T00:00:00Z"
                   }
                 }
+              },
+              {
+                "uuid": "3699e162-4721-535c-bafb-a24c43a61749",
+                "type": "milestone",
+                "title": "Show the AO that every copy of a guest image or volume outside its host, backups included, is encrypted, or else apply the rule as written to every guest",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-10-31T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "fde4b137-f97d-5fd3-b979-ef32ac2a9d7c",
+                "type": "milestone",
+                "title": "Encrypt the partitions of each RHEL 9 guest in the flight safety and keys tier, the key import hosts included, under a change record, and rescan",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-12-31T00:00:00Z"
+                  }
+                }
               }
             ]
           }
@@ -3459,7 +3945,23 @@
           {
             "observation-uuid": "ec9cb2a0-a491-51ce-bfd6-1a2d0cd69618"
           }
-        ]
+        ],
+        "risk-log": {
+          "entries": [
+            {
+              "uuid": "fdadfbd6-9c97-5964-a49d-4251074c97be",
+              "title": "Correction of milestones",
+              "start": "2030-08-30T00:00:00Z",
+              "description": "Moved from two milestones to four milestones. The government AO accepted the rule with a shorter term and two dated terms of its own. Milestones 3 and 4 carry those terms, and the third term applies the rule as written if milestone 3 is not shown."
+            },
+            {
+              "uuid": "a9e26fd8-2b5d-5dab-af17-980ce077cce5",
+              "title": "Correction of scheduled_completion",
+              "start": "2030-08-30T00:00:00Z",
+              "description": "Moved from 2030-09-30 to 2030-12-31. The AO's second term falls due 2030-12-31, so the item takes that date. The date moves on the AO's own term, not on a slip."
+            }
+          ]
+        }
       },
       {
         "uuid": "aee1e333-7f20-5d3a-bb15-664290c3c0b8",
@@ -3488,7 +3990,7 @@
               {
                 "uuid": "7d8d99a6-dad3-5310-bf45-8972c9da48ba",
                 "type": "milestone",
-                "title": "Record the AO's acceptance against each rule in each RHEL 9 checklist, or apply the rules as written under a change record and rescan",
+                "title": "Enter the three acceptances with the ISSM's scores, record each against its rule in every RHEL 9 checklist, and confirm the baseline role verifies the narrowed lists on every run",
                 "timing": {
                   "on-date": {
                     "date": "2030-09-30T00:00:00Z"
@@ -3501,6 +4003,671 @@
         "related-observations": [
           {
             "observation-uuid": "e50e823c-4495-58b9-9423-9e82196e5cd9"
+          }
+        ],
+        "risk-log": {
+          "entries": [
+            {
+              "uuid": "98a79bfa-8ca7-572f-8e42-b91d9405a224",
+              "title": "Correction of milestone 2",
+              "start": "2030-08-30T00:00:00Z",
+              "description": "Moved from Record the AO's acceptance against each rule in each RHEL 9 checklist, or apply the rules as written under a change record and rescan to Enter the three acceptances, record them in every RHEL 9 checklist, and confirm the role verifies the lists. The government AO accepted all three rules to 2031-08-31 in ATO-2030, Section 6, on the baseline role verifying the narrowed policy and lists on every run. Condition A16 sets 2030-09-30 for the entries."
+            }
+          ]
+        }
+      },
+      {
+        "uuid": "db6498c8-1b41-592b-b81e-1483d70b3a71",
+        "title": "POAM-2030-037",
+        "description": "A user could grant a test application delegated mail and file read, and its token use raised no alert. The live tenant holds a consent setting the Entra root does not",
+        "statement": "Affects AC-6, CM-6, SI-4. Severity Medium on the VPMP's scale. Owner: Platform Team.",
+        "status": "open",
+        "deadline": "2030-09-30T00:00:00Z",
+        "remediations": [
+          {
+            "uuid": "5a56154f-3831-5477-95b1-47eb3308a1d0",
+            "lifecycle": "planned",
+            "title": "POAM-2030-037 remediation",
+            "description": "Owen Pritchard, Platform Team lead, with the Tier 0 administrators for the live tenant comparison and the Security Team for the consent alert",
+            "tasks": [
+              {
+                "uuid": "5b547bbd-6a3b-57b8-9575-1f90ceece381",
+                "type": "milestone",
+                "title": "Compare every live conditional access policy, exclusion, authentication method, and the user consent setting with the Entra root, and remove what the code does not hold",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-15T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "89d17584-6e48-53d4-89b2-a8d4196e9795",
+                "type": "milestone",
+                "title": "Confirm that a user consent grant and a password sign-in are each refused, and close the CCB-2027-100 board condition on that record",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-30T00:00:00Z"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "6ce6a5ba-8618-5282-8f95-3716717f79ed"
+          }
+        ]
+      },
+      {
+        "uuid": "06eb8df8-abe4-5603-93bc-5d528242ee4f",
+        "title": "POAM-2030-038",
+        "description": "The monthly vendor access review had no cycle record from its build on 2028-01-29, since no vendor account ever existed and no one filed the empty result",
+        "statement": "Affects AC-2. Severity Low on the VPMP's scale. Owner: Fleet Operations.",
+        "status": "closed",
+        "deadline": "2030-09-30T00:00:00Z",
+        "remediations": [
+          {
+            "uuid": "85d3c471-4493-541b-b96a-c3f9c8ef308a",
+            "lifecycle": "completed",
+            "title": "POAM-2030-038 remediation",
+            "description": "Fleet Operations' operations lead, as vendor sponsor, with IT Operations for the group exports",
+            "tasks": [
+              {
+                "uuid": "b567325e-18a5-5849-89f6-caf73668fc5c",
+                "type": "milestone",
+                "title": "File a dated statement for each month from 2029-07 to 2030-06 that no vendor account existed",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-08-31T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "bbe65495-58ac-5d5e-bd55-1efdf3cee16f",
+                "type": "milestone",
+                "title": "File the July and August 2030 vendor access reviews",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-08-31T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "1fdaf8b4-0322-5252-a7b9-2599256c7bc3",
+                "type": "milestone",
+                "title": "Send the SCA the filing for its 2030-Q3 cycle, and close the item once the SCA retires the finding",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-30T00:00:00Z"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "9fb481a2-71f5-5d2e-bf44-bb5796a9c061"
+          }
+        ]
+      },
+      {
+        "uuid": "efed9925-4bd4-51f8-9994-5bfc0f12107d",
+        "title": "POAM-2030-039",
+        "description": "The StorageGRID audit log reached no Splunk index, and the board conditions still read as though the data center grid were not built",
+        "statement": "Affects AU-12. Severity Medium on the VPMP's scale. Owner: Security Team.",
+        "status": "closed",
+        "deadline": "2030-09-30T00:00:00Z",
+        "remediations": [
+          {
+            "uuid": "de56e5d8-838d-54c3-9c83-961709410444",
+            "lifecycle": "completed",
+            "title": "POAM-2030-039 remediation",
+            "description": "The Logging Administrators, with Owen Pritchard, Platform Team lead, for the admin node and the rule base change",
+            "tasks": [
+              {
+                "uuid": "33fa0827-ba38-5d87-b8cf-e9543edd5250",
+                "type": "milestone",
+                "title": "Connect the object store source on listener 6520, with the syslog service and the forwarders' host firewall widened to 6514 to 6520 under CCB-2027-211",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-08-31T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "5a145c93-b278-54df-9d82-9d29455fb616",
+                "type": "milestone",
+                "title": "File a dated record of StorageGRID audit events in Splunk",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-08-31T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "16cedb4a-c447-5903-8f52-5cb330387943",
+                "type": "milestone",
+                "title": "Have the board record the data center grid as built, and close or re-date conditions 2, 52, and 79 against it",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-08-31T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "1c447532-c6c9-54fa-92e1-28f7ae28497b",
+                "type": "milestone",
+                "title": "Send the SCA the records for its 2030-Q3 cycle, and close the item once the SCA retires the finding",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-30T00:00:00Z"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "8e7e8fd8-d8e4-518e-b4a2-117da22bd558"
+          }
+        ]
+      },
+      {
+        "uuid": "a38c1c55-2a4e-5e56-a3cd-06a121bda6ee",
+        "title": "POAM-2030-040",
+        "description": "The security workspace holds every cloud security log under Microsoft-managed keys, since the key decision waited 30 months for the board",
+        "statement": "Affects SC-28(1). Severity Low on the VPMP's scale. Owner: Platform Team.",
+        "status": "open",
+        "deadline": "2030-10-31T00:00:00Z",
+        "remediations": [
+          {
+            "uuid": "04dae456-6b25-5afb-bc24-68fa4c028b54",
+            "lifecycle": "planned",
+            "title": "POAM-2030-040 remediation",
+            "description": "The Tier 0 administrators, with Marcus Oyelaran, ISSM, for the key register",
+            "tasks": [
+              {
+                "uuid": "64fbc7cf-a708-57d4-adc6-cabfea15d3b8",
+                "type": "milestone",
+                "title": "Confirm Azure Government offers a dedicated cluster with a customer-managed key, and the commitment tier's terms",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-15T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "347cdc18-16c7-5a92-93e3-11d7ac127689",
+                "type": "milestone",
+                "title": "Build the cluster and the security-workspace key in OpenTofu, and link the security workspace to it",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-10-15T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "bc969574-250e-56a6-9ee7-8af91467e81d",
+                "type": "milestone",
+                "title": "Confirm new records are encrypted under the key, and record the link in the key register",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-10-31T00:00:00Z"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "394bd474-b60d-5865-af2c-5be7103978a0"
+          }
+        ],
+        "risk-log": {
+          "entries": [
+            {
+              "uuid": "11cfbecd-2b71-5a6d-b517-05ccd273fe86",
+              "title": "Correction of milestones",
+              "start": "2030-08-30T00:00:00Z",
+              "description": "Moved from two milestones, due 2030-09-30 and 2030-10-31 to three milestones, due 2030-09-15, 2030-10-15, and 2030-10-31. The SCA's observation O-5 in SCA-2030-08 found that the F03 record dates three steps 2030-09-15, 2030-10-15, and 2030-10-31, while this item dated two. The board set the three steps as its condition on CCB-2027-211, so the item takes the board's dates rather than the record taking the item's."
+            }
+          ]
+        }
+      },
+      {
+        "uuid": "bbd286ce-6ebc-583a-8c1a-a2acd3db291b",
+        "title": "POAM-2030-041",
+        "description": "The VDI session hosts ran live sessions with no host alert, and their host logs still reach no Splunk index, since no rule admits them to the forwarders",
+        "statement": "Affects SI-3, SI-4(2), CM-7(5). Severity Medium on the VPMP's scale. Owner: Platform Team.",
+        "status": "open",
+        "deadline": "2030-09-17T00:00:00Z",
+        "remediations": [
+          {
+            "uuid": "feadb358-7fde-5951-a928-e72a4d15fe96",
+            "lifecycle": "planned",
+            "title": "POAM-2030-041 remediation",
+            "description": "Owen Pritchard, Platform Team lead, for the image and the rule base, with the Logging Administrators for the forwarders",
+            "tasks": [
+              {
+                "uuid": "00b82d06-d9d1-5b62-b5a8-a16d06fd45da",
+                "type": "milestone",
+                "title": "Put the Defender sensor, antivirus, App Control audit policy, and the forwarder on the session hosts through the image, and rebuild the pilot hosts",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-08-31T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "566d1ca0-2617-519d-9858-c4d6cb02cb97",
+                "type": "milestone",
+                "title": "Add the host pools' rule to the forwarders under CCB-2027-215, and confirm the session hosts' logs reach Splunk",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-17T00:00:00Z"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "35840bdb-a8ee-5143-8a06-eed6f7f2c93f"
+          }
+        ]
+      },
+      {
+        "uuid": "3c7032c2-0230-5dd2-83d1-3e627d772704",
+        "title": "POAM-2030-042",
+        "description": "POAM-2028-005's closure of 2030-07-31 rests on a model re-run and a log shipper the repository does not show, and the addendum and the attestation told the AO it closed",
+        "statement": "Affects SA-15, RA-3, CA-5. Severity Medium on the VPMP's scale. Owner: Platform Team.",
+        "status": "open",
+        "deadline": "2030-09-30T00:00:00Z",
+        "remediations": [
+          {
+            "uuid": "e5b6fbda-dd6c-549b-8d6a-a8cac7c84c9b",
+            "lifecycle": "planned",
+            "title": "POAM-2030-042 remediation",
+            "description": "Owen Pritchard, Platform Team lead, with Jordan Ellery, PMO ISSE, for the threat model register and the attestation",
+            "tasks": [
+              {
+                "uuid": "bc34431d-e482-53ed-b598-1a16425d70cb",
+                "type": "milestone",
+                "title": "Reopen POAM-2028-005 with the milestones that answer the finding, as condition A2 requires",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-06T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "9aae55e1-3c9c-51dd-b99c-e90e9b528875",
+                "type": "milestone",
+                "title": "Reissue the Package Accuracy Attestation with POAM-2028-005 and item 8 stated as they stand, under condition A12",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-15T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "713fd2aa-3127-5b67-8637-8aa44b2fb4bd",
+                "type": "milestone",
+                "title": "Have an ISSO outside the work verify POAM-2028-005's closure against the register, the risk tracking, and the Splunk sample, and send the SCA the records",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-30T00:00:00Z"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "aa8ee539-b27c-53ab-9481-c4f358adff24"
+          }
+        ]
+      },
+      {
+        "uuid": "bad59cdf-9c7d-59e9-9a70-b260ca17e6ef",
+        "title": "POAM-2030-043",
+        "description": "The forwarders' host firewall opened only 6514 until 2030-08-12, so five syslog listeners were closed, and no record states what reached Splunk before then",
+        "statement": "Affects AU-12, AU-6, SI-4. Severity Medium on the VPMP's scale. Owner: Security Team.",
+        "status": "open",
+        "deadline": "2030-09-30T00:00:00Z",
+        "remediations": [
+          {
+            "uuid": "6f88bc01-a0f3-5ab5-b1a6-b3265357f135",
+            "lifecycle": "planned",
+            "title": "POAM-2030-043 remediation",
+            "description": "The Logging Administrators, with the Platform Team for the forwarders' host firewall history and each detection's owner for its re-run",
+            "tasks": [
+              {
+                "uuid": "461e16f3-2b99-5b77-b019-f784dfd869e6",
+                "type": "milestone",
+                "title": "State from each index's earliest event by source type what reached Splunk from Infoblox, Redfish, the APIC, the CyberArk vault, and ISE, and since when",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-13T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "9f31942a-8a5d-50db-9bdc-09e7f79fb874",
+                "type": "milestone",
+                "title": "Re-run each detection that reads those five sources against a test event, and file each result",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-27T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "8e64548e-d3e0-5de7-8ec7-a754590e5b98",
+                "type": "milestone",
+                "title": "Open an item for any source that never arrived, tell the SCA which determinations relied on it, and send the SCA the records",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-30T00:00:00Z"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "db2bff9e-2228-5a53-9a20-0917a97de0ec"
+          }
+        ]
+      },
+      {
+        "uuid": "1b0ff220-7db7-5266-aaeb-d92feb2b2cc4",
+        "title": "POAM-2030-044",
+        "description": "POAM-2028-002 kept milestone 3, the 2029-02-27 Arizona spoke rebuild, marked done after the reconciliation found no record of it",
+        "statement": "Affects CA-5. Severity Low on the VPMP's scale. Owner: Platform Team.",
+        "status": "open",
+        "deadline": "2030-11-30T00:00:00Z",
+        "remediations": [
+          {
+            "uuid": "05ce533c-0438-5a57-b8bf-4115d33b0dac",
+            "lifecycle": "planned",
+            "title": "POAM-2030-044 remediation",
+            "description": "Owen Pritchard, Platform Team lead, with Marcus Oyelaran, ISSM, for the correction and the November failover exercise",
+            "tasks": [
+              {
+                "uuid": "d8c81530-19c3-5fdf-8c2d-1f6e9a53ad12",
+                "type": "milestone",
+                "title": "Correct milestone 3 of POAM-2028-002 to not met, name milestone 4 as the rebuild of record, and keep the false entry in its corrections",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-30T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "91b96ee7-4ccf-5e8d-a842-c54b3942d8d2",
+                "type": "milestone",
+                "title": "Send the SCA the correction for its 2030-Q3 cycle, and keep the item open until the SCA retires the finding",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-30T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "06e7e7ea-f1ca-5039-b25c-2c933e2a46bd",
+                "type": "milestone",
+                "title": "In the November failover exercise, show a cloud spoke running in US Gov Arizona with US Gov Virginia unreachable, and file the record",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-11-30T00:00:00Z"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "1ca7a237-ab97-5743-acfa-dc47d93fc876"
+          }
+        ],
+        "risk-log": {
+          "entries": [
+            {
+              "uuid": "cab9cdc0-c265-5b0b-bc2f-8f8ef8cf336e",
+              "title": "Correction of milestones",
+              "start": "2030-08-30T00:00:00Z",
+              "description": "Moved from two milestones to three milestones. Condition A11 of ATO-2030 adds the exercise SCA observation O-7 recommends, since the Arizona rebuild read the hub's outputs from the copied state and built no hub."
+            },
+            {
+              "uuid": "fb49ffb3-feb0-5c30-9d44-5814b7935c9f",
+              "title": "Correction of scheduled_completion",
+              "start": "2030-08-30T00:00:00Z",
+              "description": "Moved from 2030-09-30 to 2030-11-30. Milestone 3 ends the item, so the completion takes its date under the AO's condition."
+            }
+          ]
+        }
+      },
+      {
+        "uuid": "8a6f0881-06b0-5a2d-8646-28e3c6daf6b3",
+        "title": "POAM-2030-045",
+        "description": "HW-001 was renewed four times without the steering committee, and the exception register counts no renewal",
+        "statement": "Affects CM-6, RA-7. Severity Medium on the VPMP's scale. Owner: Security Team.",
+        "status": "open",
+        "deadline": "2030-11-30T00:00:00Z",
+        "remediations": [
+          {
+            "uuid": "b5fca085-a985-57aa-9941-039aeadc7a3b",
+            "lifecycle": "planned",
+            "title": "POAM-2030-045 remediation",
+            "description": "Marcus Oyelaran, ISSM, with Jordan Ellery, PMO ISSE, for the index",
+            "tasks": [
+              {
+                "uuid": "a4132eb3-67d5-5eb1-bd74-c73278f990a8",
+                "type": "milestone",
+                "title": "Have the exception index count each renewal, so it reports four for HW-001",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-10-31T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "3d3a2e25-18b5-55b3-a75e-876903af3a6a",
+                "type": "milestone",
+                "title": "Take HW-001's next renewal to the steering committee before it is made, and show the signal and the true age in the 2030-Q3 trend report",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-11-30T00:00:00Z"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "1df69f33-dc9b-52fe-93ee-4448c5d6c7ec"
+          }
+        ]
+      },
+      {
+        "uuid": "63ecb722-6cd3-5f6a-a724-e11d620f1095",
+        "title": "POAM-2030-046",
+        "description": "Seven dated departures from rules sit outside the exception index, and the board decision on the renewal count and the ASD index entry, committed for 2030-07-31, was not made",
+        "statement": "Affects CM-6, RA-7. Severity Medium on the VPMP's scale. Owner: Program Office.",
+        "status": "open",
+        "deadline": "2030-10-31T00:00:00Z",
+        "remediations": [
+          {
+            "uuid": "bd2337f3-c855-5216-b8a4-8828916e5827",
+            "lifecycle": "planned",
+            "title": "POAM-2030-046 remediation",
+            "description": "Jordan Ellery, PMO ISSE, with Marcus Oyelaran, ISSM",
+            "tasks": [
+              {
+                "uuid": "7c8c7d23-abd3-51b1-bb36-7357b287bcbd",
+                "type": "milestone",
+                "title": "List the ASD deviations and the other dated departures on the exception register page",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-30T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "3b21ba4a-57be-5cdf-a59a-c72dd655a932",
+                "type": "milestone",
+                "title": "Have the exception check fail a broken copy that hides a dated entry under a new key, and repeat the office's search of S4 with nothing unindexed",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-10-31T00:00:00Z"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "8a6315f8-fc97-5c07-b4c4-7675291a6d81"
+          }
+        ]
+      },
+      {
+        "uuid": "ddb615e8-52d3-5f90-949a-b7f16f5d3eb1",
+        "title": "POAM-2030-047",
+        "description": "Tool register exceptions skip the ISSM's score and the acceptance ladder, since the Governance Program Charter and the Application Security Plan state two approval paths",
+        "statement": "Affects CM-6, RA-7, PL-1. Severity Medium on the VPMP's scale. Owner: Security Team.",
+        "status": "open",
+        "deadline": "2030-11-30T00:00:00Z",
+        "remediations": [
+          {
+            "uuid": "62dfbbb3-7bf8-5392-89b5-9c652d5c5351",
+            "lifecycle": "planned",
+            "title": "POAM-2030-047 remediation",
+            "description": "Marcus Oyelaran, ISSM, with Jordan Ellery, PMO ISSE, and Ruth Castellanos, chief engineer, as board chair",
+            "tasks": [
+              {
+                "uuid": "134d74de-b2ab-5bee-b9f3-106cecb9de72",
+                "type": "milestone",
+                "title": "Send the government AO every board deviation of a CAT I rule in force, each with the ISSM's score, under condition A19",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-10-31T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "af554153-f00d-5f10-8f0e-c907ae00670e",
+                "type": "milestone",
+                "title": "State one approval path the same way in both documents through Policy Lifecycle Management, and give every exception decided after the change an ISSM score and a ladder-named approver",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-11-30T00:00:00Z"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "2f67399d-1b5c-5304-868b-646ff6ca3b67"
+          }
+        ]
+      },
+      {
+        "uuid": "cf34f537-f7ec-5370-b123-efcadc546c14",
+        "title": "POAM-2030-048",
+        "description": "No Policy Exception request and no 30-day expiry notice is on file for any exception in force",
+        "statement": "Affects CM-6, RA-7. Severity Medium on the VPMP's scale. Owner: Security Team.",
+        "status": "open",
+        "deadline": "2030-10-31T00:00:00Z",
+        "remediations": [
+          {
+            "uuid": "a207cc65-079f-5d48-8b3a-1b934d7e9843",
+            "lifecycle": "planned",
+            "title": "POAM-2030-048 remediation",
+            "description": "Marcus Oyelaran, ISSM, with the Service Desk for the requests",
+            "tasks": [
+              {
+                "uuid": "8ad4e3c0-f2f2-516b-b262-08da63e6d71e",
+                "type": "milestone",
+                "title": "Send the office evidence items E1 and E3, or state that none exists",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-12T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "78c70feb-b142-54d3-8bfc-daa87440fb61",
+                "type": "milestone",
+                "title": "File a request for each exception in force, and a dated notice for each term ending from 2030-11-01 to 2031-01-31",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-10-31T00:00:00Z"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "9474b53e-e85b-5833-898a-46547841b32d"
+          }
+        ]
+      },
+      {
+        "uuid": "2d621143-2aeb-5b7d-9ee4-79fe0f7b3cbb",
+        "title": "POAM-2030-049",
+        "description": "ACC-2028-006's lapse on 2030-03-31 was recorded only on 2030-05-31, so the risk ran uncovered for two months with no record",
+        "statement": "Affects RA-7, CA-5. Severity Low on the VPMP's scale. Owner: Program Office.",
+        "status": "open",
+        "deadline": "2030-10-31T00:00:00Z",
+        "remediations": [
+          {
+            "uuid": "88b3e91d-62ca-56c4-83c7-a634999d2fef",
+            "lifecycle": "planned",
+            "title": "POAM-2030-049 remediation",
+            "description": "Jordan Ellery, PMO ISSE, with Marcus Oyelaran, ISSM",
+            "tasks": [
+              {
+                "uuid": "15f0492c-6d42-5f86-801d-edbec337f978",
+                "type": "milestone",
+                "title": "Enter each acceptance event from 2030-09-01 on its own date in the acceptance events log",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-09-30T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "7d18d42c-633c-596e-8de9-99d4fb978ec2",
+                "type": "milestone",
+                "title": "Mark any acceptance expiring from 2030-09-01 to 2030-10-31 expired on the next day, and send the office the log",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-10-31T00:00:00Z"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "cebb6cbd-31e7-5133-9558-3c62426b38ce"
           }
         ]
       }
@@ -4594,6 +5761,294 @@
         "related-risks": [
           {
             "risk-uuid": "aee1e333-7f20-5d3a-bb15-664290c3c0b8"
+          }
+        ]
+      },
+      {
+        "uuid": "bf4fee73-b271-5f28-9404-66003aef70d6",
+        "title": "POAM-2030-037",
+        "description": "A user could grant a test application delegated mail and file read, and its token use raised no alert. The live tenant holds a consent setting the Entra root does not",
+        "props": [
+          {
+            "name": "POAM-ID",
+            "value": "POAM-2030-037"
+          },
+          {
+            "name": "risk-register-entry",
+            "ns": "https://github.com/jessestarkey/Kestrel/ns/risk-register",
+            "value": "RISK-2030-014"
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "6ce6a5ba-8618-5282-8f95-3716717f79ed"
+          }
+        ],
+        "related-risks": [
+          {
+            "risk-uuid": "db6498c8-1b41-592b-b81e-1483d70b3a71"
+          }
+        ]
+      },
+      {
+        "uuid": "dff8566b-7229-5acd-b093-1ef19ee88325",
+        "title": "POAM-2030-038",
+        "description": "The monthly vendor access review had no cycle record from its build on 2028-01-29, since no vendor account ever existed and no one filed the empty result",
+        "props": [
+          {
+            "name": "POAM-ID",
+            "value": "POAM-2030-038"
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "9fb481a2-71f5-5d2e-bf44-bb5796a9c061"
+          }
+        ],
+        "related-risks": [
+          {
+            "risk-uuid": "06eb8df8-abe4-5603-93bc-5d528242ee4f"
+          }
+        ]
+      },
+      {
+        "uuid": "9efe9909-5cb0-5563-a8e7-25c3f2e1cf08",
+        "title": "POAM-2030-039",
+        "description": "The StorageGRID audit log reached no Splunk index, and the board conditions still read as though the data center grid were not built",
+        "props": [
+          {
+            "name": "POAM-ID",
+            "value": "POAM-2030-039"
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "8e7e8fd8-d8e4-518e-b4a2-117da22bd558"
+          }
+        ],
+        "related-risks": [
+          {
+            "risk-uuid": "efed9925-4bd4-51f8-9994-5bfc0f12107d"
+          }
+        ]
+      },
+      {
+        "uuid": "df10f156-21bd-57e4-ac27-9ed45c0d88db",
+        "title": "POAM-2030-040",
+        "description": "The security workspace holds every cloud security log under Microsoft-managed keys, since the key decision waited 30 months for the board",
+        "props": [
+          {
+            "name": "POAM-ID",
+            "value": "POAM-2030-040"
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "394bd474-b60d-5865-af2c-5be7103978a0"
+          }
+        ],
+        "related-risks": [
+          {
+            "risk-uuid": "a38c1c55-2a4e-5e56-a3cd-06a121bda6ee"
+          }
+        ]
+      },
+      {
+        "uuid": "197d1746-5f75-564b-bcca-8496371ac891",
+        "title": "POAM-2030-041",
+        "description": "The VDI session hosts ran live sessions with no host alert, and their host logs still reach no Splunk index, since no rule admits them to the forwarders",
+        "props": [
+          {
+            "name": "POAM-ID",
+            "value": "POAM-2030-041"
+          },
+          {
+            "name": "risk-register-entry",
+            "ns": "https://github.com/jessestarkey/Kestrel/ns/risk-register",
+            "value": "RISK-2030-015"
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "35840bdb-a8ee-5143-8a06-eed6f7f2c93f"
+          }
+        ],
+        "related-risks": [
+          {
+            "risk-uuid": "bbd286ce-6ebc-583a-8c1a-a2acd3db291b"
+          }
+        ]
+      },
+      {
+        "uuid": "ed9a3f66-84cb-5f9e-9ac3-05168b7ecbf5",
+        "title": "POAM-2030-042",
+        "description": "POAM-2028-005's closure of 2030-07-31 rests on a model re-run and a log shipper the repository does not show, and the addendum and the attestation told the AO it closed",
+        "props": [
+          {
+            "name": "POAM-ID",
+            "value": "POAM-2030-042"
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "aa8ee539-b27c-53ab-9481-c4f358adff24"
+          }
+        ],
+        "related-risks": [
+          {
+            "risk-uuid": "3c7032c2-0230-5dd2-83d1-3e627d772704"
+          }
+        ]
+      },
+      {
+        "uuid": "9afaa9d2-7e2b-50cf-a3f8-d27f12dcada2",
+        "title": "POAM-2030-043",
+        "description": "The forwarders' host firewall opened only 6514 until 2030-08-12, so five syslog listeners were closed, and no record states what reached Splunk before then",
+        "props": [
+          {
+            "name": "POAM-ID",
+            "value": "POAM-2030-043"
+          },
+          {
+            "name": "risk-register-entry",
+            "ns": "https://github.com/jessestarkey/Kestrel/ns/risk-register",
+            "value": "RISK-2030-016"
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "db2bff9e-2228-5a53-9a20-0917a97de0ec"
+          }
+        ],
+        "related-risks": [
+          {
+            "risk-uuid": "bad59cdf-9c7d-59e9-9a70-b260ca17e6ef"
+          }
+        ]
+      },
+      {
+        "uuid": "c1d6f76c-8f1f-503e-b4f5-5b3fb6006a93",
+        "title": "POAM-2030-044",
+        "description": "POAM-2028-002 kept milestone 3, the 2029-02-27 Arizona spoke rebuild, marked done after the reconciliation found no record of it",
+        "props": [
+          {
+            "name": "POAM-ID",
+            "value": "POAM-2030-044"
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "1ca7a237-ab97-5743-acfa-dc47d93fc876"
+          }
+        ],
+        "related-risks": [
+          {
+            "risk-uuid": "1b0ff220-7db7-5266-aaeb-d92feb2b2cc4"
+          }
+        ]
+      },
+      {
+        "uuid": "c6b5a794-1266-5ba2-9a22-b41b62729f54",
+        "title": "POAM-2030-045",
+        "description": "HW-001 was renewed four times without the steering committee, and the exception register counts no renewal",
+        "props": [
+          {
+            "name": "POAM-ID",
+            "value": "POAM-2030-045"
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "1df69f33-dc9b-52fe-93ee-4448c5d6c7ec"
+          }
+        ],
+        "related-risks": [
+          {
+            "risk-uuid": "8a6f0881-06b0-5a2d-8646-28e3c6daf6b3"
+          }
+        ]
+      },
+      {
+        "uuid": "29ee2161-945d-5bbf-865b-3b9930752cb2",
+        "title": "POAM-2030-046",
+        "description": "Seven dated departures from rules sit outside the exception index, and the board decision on the renewal count and the ASD index entry, committed for 2030-07-31, was not made",
+        "props": [
+          {
+            "name": "POAM-ID",
+            "value": "POAM-2030-046"
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "8a6315f8-fc97-5c07-b4c4-7675291a6d81"
+          }
+        ],
+        "related-risks": [
+          {
+            "risk-uuid": "63ecb722-6cd3-5f6a-a724-e11d620f1095"
+          }
+        ]
+      },
+      {
+        "uuid": "21b16553-d8e1-5585-958c-b5f22f1ab7e7",
+        "title": "POAM-2030-047",
+        "description": "Tool register exceptions skip the ISSM's score and the acceptance ladder, since the Governance Program Charter and the Application Security Plan state two approval paths",
+        "props": [
+          {
+            "name": "POAM-ID",
+            "value": "POAM-2030-047"
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "2f67399d-1b5c-5304-868b-646ff6ca3b67"
+          }
+        ],
+        "related-risks": [
+          {
+            "risk-uuid": "ddb615e8-52d3-5f90-949a-b7f16f5d3eb1"
+          }
+        ]
+      },
+      {
+        "uuid": "faacdd01-aea4-5c39-978d-73768cfe866b",
+        "title": "POAM-2030-048",
+        "description": "No Policy Exception request and no 30-day expiry notice is on file for any exception in force",
+        "props": [
+          {
+            "name": "POAM-ID",
+            "value": "POAM-2030-048"
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "9474b53e-e85b-5833-898a-46547841b32d"
+          }
+        ],
+        "related-risks": [
+          {
+            "risk-uuid": "cf34f537-f7ec-5370-b123-efcadc546c14"
+          }
+        ]
+      },
+      {
+        "uuid": "abd60b45-a6f3-5b5d-8058-1ddfafc81c10",
+        "title": "POAM-2030-049",
+        "description": "ACC-2028-006's lapse on 2030-03-31 was recorded only on 2030-05-31, so the risk ran uncovered for two months with no record",
+        "props": [
+          {
+            "name": "POAM-ID",
+            "value": "POAM-2030-049"
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "cebb6cbd-31e7-5133-9558-3c62426b38ce"
+          }
+        ],
+        "related-risks": [
+          {
+            "risk-uuid": "2d621143-2aeb-5b7d-9ee4-79fe0f7b3cbb"
           }
         ]
       }

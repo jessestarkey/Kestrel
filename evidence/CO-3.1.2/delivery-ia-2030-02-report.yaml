@@ -1,0 +1,116 @@
+# IA-2030-02 final report, under CO-3.1.2, with the findings CO-3.1.3 tracks.
+# NOTIONAL: KESTREL is fictional, and the internal review office and its people are invented.
+record: ia-2030-02-report.md
+activities: [CO-3.1.2, CO-3.1.3]
+engagement: IA-2030-02
+area: Exception, waiver, and risk acceptance handling
+notice: 2030-06-18
+fieldwork_start: 2030-07-08
+fieldwork_end: 2030-08-14
+record_cutoff: 2030-08-14
+draft_report: 2030-08-21
+draft_record: ia-2030-02-draft.md
+report_date: 2030-08-28
+report_due: 2030-08-31
+management_responses_due: 2030-09-12
+management_responses_received_by_report_date: none
+responses_attached: As an addendum when each arrives
+high_finding_to_ao: not required, no High finding
+lead_auditor: Margit Szalai, chief of the internal review office (notional)
+issued_to: ["Dana Whitfield, program manager", "Harriet Ndiaye, head of internal review (notional)"]
+point_of_contact: Tomás Herrera, ISSO
+result: Four Moderate findings and one Low finding
+findings_changed_since_draft: false
+samples:
+  S1: {population: exceptions in the 13 tool registers and the policy register, tested: 2, items: [HW-001, TX-1]}
+  S2: {population: terms of HW-001, tested: 5, decisions: [CCB-2027-015, CCB-2027-130, CCB-2027-178, CCB-2027-194, CCB-2027-199], note: "The notice named four. The office found the first term under CCB-2027-015"}
+  S3: {population: risk acceptances, tested: 10, met: 9, not_met: [ACC-2028-006]}
+  S4: {population: dated departures outside the index, tested: 7, items: [APSC-DV-000010, APSC-DV-000580, APSC-DV-003000, APSC-DV-003030, "runner-ml grant in infra/pipeline/training.yaml", "ML Cloud Administrators eligibility in infra/pipeline/training.yaml", "kube-bench KICS suppression in infra/policy/iac/baseline.yaml"]}
+  S5: {population: quarterly trend reports, tested: 5, quarters: [2029-Q2, 2029-Q3, 2029-Q4, 2030-Q1, 2030-Q2], on_time: 5, design_signals_shown: 0}
+criteria_results:
+  C1: not shown
+  C2: not met
+  C3: met, with one observation
+  C4: not shown
+  C5: not met
+  C6: not met
+  C7: met for cadence, not met for content
+  C8: met in nine of ten
+  C9: met
+findings:
+  - id: IA-2030-02-01
+    title: HW-001 was renewed four times without the steering committee, and the register counts no renewal
+    type: practice
+    rating: Moderate
+    criteria: [C5, C7]
+    owner: Marcus Oyelaran, ISSM, with Jordan Ellery, PMO ISSE, for the index
+    due: 2030-11-30
+    hw001_renewals_found: 4
+    hw001_renewals_in_register: 0
+    hw001_renewals_program_stated: 3
+    asd_renewals_found: 2
+    committee_decisions_on_renewals: 0
+    evidence: [tools/github/wiki/Configuration-Control-Board-Decision-Log.md, tools/exceptions/register.yaml, evidence/GV-1.4.3/, evidence/GV-2.2.3/2030-Q2.md, infra/policy/asd-stig/mapping.yaml]
+    closure_test: The index reports four renewals for HW-001, a committee decision precedes its next renewal, and the 2030-Q3 trend report shows the signal and the true age
+    status: open
+  - id: IA-2030-02-02
+    title: Dated departures from rules sit outside the exception index
+    type: practice
+    rating: Moderate
+    criteria: [C6]
+    owner: Jordan Ellery, PMO ISSE, with Marcus Oyelaran, ISSM
+    due: 2030-10-31
+    entries_outside_index: 7
+    missed_commitment: {what: "Board decision on the renewal count and the ASD index entry", committed_in: evidence/CO-3.1.2/ia-2030-02-notice-response.md, due: 2030-07-31, done: false}
+    evidence: [infra/policy/asd-stig/mapping.yaml, infra/pipeline/training.yaml, infra/policy/iac/baseline.yaml, tools/exceptions/register.yaml, tools/exceptions/check.py]
+    closure_test: The register page lists the ASD deviations, the check fails a broken copy that hides a dated entry under a new key, and a new search of S4 finds nothing unindexed
+    status: open
+  - id: IA-2030-02-03
+    title: Tool register exceptions skip the ISSM's score and the acceptance ladder
+    type: practice
+    routed_to: GV-2.1, for the conflict between Governance Program Charter Section 5 and ASP Section 3
+    rating: Moderate
+    criteria: [C2]
+    owner: Marcus Oyelaran, ISSM, with Jordan Ellery, PMO ISSE, and Ruth Castellanos, chief engineer, as board chair
+    due: 2030-11-30
+    evidence: [infra/policy/hardening/waivers.yaml, evidence/AP-2.16.2/, tools/github/wiki/Application-Security-Plan.md, tools/github/wiki/Governance-Program-Charter.md]
+    closure_test: One approval path stated the same way in both documents, and an ISSM score and a ladder-named approver on every exception decided after the change
+    status: open
+  - id: IA-2030-02-04
+    title: No Policy Exception request or 30-day expiry notice is on file
+    type: practice
+    rating: Moderate
+    criteria: [C1, C4]
+    owner: Marcus Oyelaran, ISSM
+    due: 2030-10-31
+    evidence_not_received: [E1, E3]
+    evidence: [tools/compliance/audits.yaml, tools/exceptions/register.yaml, infra/policy/hardening/waivers.yaml]
+    closure_test: A request on file for each exception in force, and a dated notice for each term ending from 2030-11-01 to 2031-01-31
+    status: open
+  - id: IA-2030-02-05
+    title: ACC-2028-006's lapse was recorded two months after it happened
+    type: practice
+    rating: Low
+    criteria: [C8]
+    owner: Jordan Ellery, PMO ISSE, with Marcus Oyelaran, ISSM
+    due: 2030-10-31
+    lapse: {expired: 2030-03-31, marked_expired: 2030-05-31, poam: POAM-2030-031, uncovered_from: 2030-04-01, uncovered_to: 2030-05-30}
+    related: ASR-2030-01-F15
+    evidence: [tools/risk/acceptances.yaml, tools/risk/acceptance-events.yaml, tools/poam/poam.yaml]
+    closure_test: Each acceptance event from 2030-09-01 entered on its own date, and any acceptance expiring in the window marked expired the next day
+    status: open
+observations:
+  - HW-001's first term ran 366 days, and max_days 365 differs from the check's calendar year
+  - ACC-2029-001 and ACC-2029-002 waited 375 days for a decision, which the procedure allows
+  - The register's comment on renewals differs from the charter, while the check applies the charter's rule
+  - The audit charter attaches responses to the final report, while both engagements issued the final report first
+scope_limitations:
+  - {item: E1, what: Service Desk Policy Exception requests, status: not received}
+  - {item: E2, what: ISSM risk scores, status: received only as each register's decision}
+  - {item: E3, what: 30-day expiry notices, status: not received}
+  - {item: E6, what: board papers, status: Notional, decision log entries relied on}
+not_repeated: {finding: ASR-2030-01-F13, sca_disposition: "Revision 1, Low, due 2030-07-31", record: evidence/CO-2.3.2/delivery-sca-2030-06.md}
+tracking:
+  system: Jira, one record per finding under CO-3.1.3
+  overdue_rule: A finding not verified closed by its due date goes to the POA&M, opened by the ISSM within 10 business days
+  verification_window_days: 30

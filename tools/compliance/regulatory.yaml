@@ -391,6 +391,19 @@ watch:
         The supply chain lead reported no award and no contract modification since the last sitting, so no clause changed.
         None of these is a trigger, so the mapping was not re-run.
       rerun: false
+    - date: 2030-07-10
+      checked:
+        - DoD CIO and DoD component issuances
+        - CNSS issuances
+        - OMB memoranda
+        - DISA's Cloud Computing SRG releases
+        - The performer's contract file and every modification to it
+        - The subcontract terms Contract Security Requirements maintains
+      found: >-
+        No instrument KESTREL is bound by was revised in the quarter, and no new instrument reaches the program.
+        The supply chain lead reported no award and no contract modification since the last sitting, so no clause changed.
+        The AO's deferral of the ATO on 2030-05-31 is a decision under the existing instruments, not a new one, so none of these is a trigger and the mapping was not re-run.
+      rerun: false
 
 # The inventory and mapping as last run. The annual run of 2029-12-14 found no instrument
 # added or removed and no holding changed, so the 13 instruments stand.

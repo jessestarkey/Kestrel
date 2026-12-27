@@ -24,7 +24,8 @@ review:
   with: The Contingency Plan's owner, the Platform Team lead
   approver: ISSM
   # The 2029 review kept every rating and the mission-critical count (evidence/RS-2.4.1/2029.md).
-  last_review: 2029-07-30
+  # The 2030 review on 2030-07-28 kept them again (evidence/RS-2.4.1/2030.md).
+  last_review: 2030-07-28
 
 # How few assets belong in the top level. A rating that would push mission-critical past
 # this needs the ISSM's approval and a change to this number, so the top level keeps

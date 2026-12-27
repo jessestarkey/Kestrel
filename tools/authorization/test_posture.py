@@ -32,7 +32,7 @@ expect('the committed records pass', P.check(base, dash) == [])
 s = fresh()
 s['poam'].append({'id': 'POAM-2099-901', 'controls': ['SC-13'], 'status': 'Ongoing', 'severity': 'Low', 'owner': 'Kendra Voss',
                   'scheduled_completion': '2099-03-31', 'milestones': [{'action': 'Finish', 'due': '2099-03-31'}]})
-s['iatt']['conditions'].append({'id': 'C99', 'condition': 'A test condition', 'owner': 'Security Team', 'due': '2099-02-28',
+s['ato']['conditions'].append({'id': 'C99', 'condition': 'A test condition', 'owner': 'Security Team', 'due': '2099-02-28',
                                 'poam': 'POAM-2099-901', 'status': 'Open'})
 c99 = next(c for c in P.conditions(s) if c['id'] == 'C99')
 expect('an item finishing after its condition is due puts the condition at risk', c99['standing'] == 'At risk' and c99['margin_days'] == -31)
@@ -60,10 +60,11 @@ def case(name, change, rule, patch=None):
     expect(f'rejected: {name}', any(e.startswith(rule) for e in errs))
 
 
-case('a condition with no owner', lambda s: s['iatt']['conditions'][0].pop('owner'), '(1)')
-case('a condition resting on an item the POA&M lacks', lambda s: s['iatt']['conditions'][1].update(poam='POAM-2099-999'), '(1)')
+case('a condition with no owner', lambda s: s['ato']['conditions'][0].pop('owner'), '(1)')
+case('a condition resting on an item the POA&M lacks', lambda s: s['ato']['conditions'][1].update(poam='POAM-2099-999'), '(1)')
+# Every condition of the ATO is open, so the case closes A1, whose POAM-2028-004 is not complete.
 case('a closed condition whose item is not complete',
-     lambda s: next(i for i in s['poam'] if i['id'] == s['iatt']['conditions'][0]['poam']).update(status='Ongoing'), '(1)')
+     lambda s: s['ato']['conditions'][0].update(status='Closed', closed='2030-08-30'), '(1)')
 
 
 def mislabel(old):
@@ -76,8 +77,8 @@ def mislabel(old):
     return wrong
 
 
-# Every condition with an item has closed, so the case rests open condition C4 on delayed POAM-2028-004.
-case('a delayed condition shown on track', lambda s: next(c for c in s['iatt']['conditions'] if c['id'] == 'C4').update(poam='POAM-2028-004'), '(2)', mislabel)
+# The case rests open condition A8 on delayed POAM-2028-004.
+case('a delayed condition shown on track', lambda s: next(c for c in s['ato']['conditions'] if c['id'] == 'A8').update(poam='POAM-2028-004'), '(2)', mislabel)
 case('a dashboard that does not read the controls lookup',
      lambda s: s.__setitem__('dash', {'readers': ['admin'], 'rows': [[{'search': '| inputlookup kestrel_authorization_conditions'}]]}), '(4)')
 case('a dashboard open to every reader',

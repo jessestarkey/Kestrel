@@ -216,6 +216,7 @@ not_exceptions:
   - { file: infra/network/device-baselines.yaml, path: "classes[].deviations", why: Board-approved tailoring of each network device class's baseline }
   - { file: infra/identity/maintenance-windows.yaml, path: extension, why: "The rules for extending a fleet maintenance window past its schedule, ID-4.5.5, not an exception to any control" }
   - { file: infra/network/access-point.yaml, path: management.exceptions, why: "Rules the design permits outside the management path, each a pipeline or scanner identity with no interactive session" }
+  - { file: tools/authorization/ato.yaml, path: rhel_deviations, why: "The AO's rulings on four RHEL 9 deviations in ATO-2030. Condition A16 enters each one in the risk acceptances with the ISSM's score" }
   - { file: infra/network/remote-access.yaml, path: split_tunneling.exceptions, why: "The design rule for split tunneling, empty because no tunnel is offered" }
   - { file: infra/splunk/network.yaml, path: exceptions, why: "Segments the silent-segment detection does not expect traffic from, a detection setting rather than a departure from a requirement" }
   - { file: infra/identity/roles.yaml, path: security_exceptions, why: "Named write roles in the role design, held to the role catalog's rules" }

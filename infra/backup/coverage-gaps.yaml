@@ -47,7 +47,10 @@ gaps:
     # Moved from 2030-03-31 on 2030-03-05 at the February gap review (RC-1.7.2). The
     # Platform Team's engineers are on SAR-2030-004's twelve backups until 2030-04-30,
     # so the nightly dump that closes RG-001 waits for the platform cluster's next slot.
-    due: 2030-07-31
+    # Moved from 2030-07-31 on 2030-07-07 at the June gap review (RC-1.7.2). The Tier 0
+    # administrators' July change slots went to condition C2's state copy and rebuild and
+    # to POAM-2030-033, so the dump job waits for the September slot.
+    due: 2030-09-30
 
   - id: BCG-004
     kind: retention
@@ -69,4 +72,5 @@ gaps:
     # closes RG-001 closes this gap too, since it keeps a monthly copy for a year. It
     # shares RG-001's date.
     # Moved with BCG-003, on the same date and for the same reason.
-    due: 2030-07-31
+    # Moved with BCG-003 on 2030-07-07, for the same reason and to the same date.
+    due: 2030-09-30

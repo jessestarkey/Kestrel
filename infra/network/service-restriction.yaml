@@ -112,7 +112,7 @@ asset_types:
       - { name: DNS, on the resolvers only, ports: [tcp/53, udp/53] }
       - { name: NTP, on the time servers only, ports: [udp/123] }
       - { name: Splunk receiving and management over TLS, on the Splunk tier only, ports: [tcp/9997, tcp/8089, tcp/9887] }
-      - { name: Syslog over TLS, on the forwarders only, ports: [tcp/6514] }
+      - { name: Syslog over TLS, on the forwarders only, one port for each source class, ports: [tcp/6514-6520] }
       - { name: PostgreSQL over TLS, on the database servers only, ports: [tcp/5432] }
       - { name: Veeam Data Mover, on the hardened repositories only, ports: [tcp/6162, tcp/2500-3300] }
     enforced_by: [firewalld, rule-base, data-center-fabric]

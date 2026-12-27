@@ -1,0 +1,140 @@
+# SCA-2030-08. Notional: KESTREL is fictional, and so is the assessor.
+id: SCA-2030-08
+party: The Independent Assessment Branch (notional), the SCA
+lead_assessor: Colette Marchetti (notional)
+assessors: [Anselm Varga (notional), Imogen Thrale (notional)]
+record_date: 2030-08-28
+delivered_to: [The government AO, "Marcus Oyelaran, ISSM"]
+basis: The repository as it stands on 2030-08-28, by examination of records only
+also_delivered:
+  - rar-2029-01-r1.md
+  - sap-2029-01-r1.md
+  - sap-2029-01-r1-cover.md
+
+items:
+  - item: 1
+    subject: RAR-2029-01 reissued, C11 addendum item 2
+    result: delivered
+    date: 2030-08-28
+    due: 2030-07-24
+    days_late: 35
+    record: rar-2029-01-r1.md
+    reason: "AGG-1 falls to 2 x 5 Moderate on PT-2030-01 and the key tier confirmations, and the aggregate is Moderate under stated scope limits"
+  - item: 2
+    subject: ASR-2030-02-F01
+    result: retired
+    date: 2030-08-28
+    reason: "All six terms met, term 4 in substance. Tomás Herrera re-verified neither closure and disclosed his 2030-04-30 verification of POAM-2030-004. His 2030-07-29 verification of POAM-2030-011 is a later, separate closure"
+    terms:
+      - { term: 1, met: true }
+      - { term: 2, met: true }
+      - { term: 3, met: true }
+      - { term: 4, met: in substance }
+      - { term: 5, met: true }
+      - { term: 6, met: true }
+  - item: 3
+    subject: ASR-2030-03-F01
+    result: retired
+    date: 2030-08-28
+    poam: POAM-2030-038
+    reason: "Dated monthly statements for 2029-07 to 2030-06 and the July and August reviews are filed"
+    record: evidence/ID-1.2.6/vendor-reviews-2029-07-to-2030-08.md
+  - item: 3
+    subject: ASR-2030-03-F02
+    result: retired
+    date: 2030-08-28
+    poam: POAM-2030-039
+    reason: "The StorageGRID source is connected with a dated sample in Splunk, and CCB-2027-214 records the grid built"
+    record: evidence/DI-3.3.3/storagegrid-audit-collection-2030-08.md
+  - item: 3
+    subject: ASR-2030-03-F03
+    result: decision accepted, finding open
+    date: 2030-08-28
+    poam: POAM-2030-040
+    due: 2030-10-31
+    reason: "CCB-2027-211 chose a dedicated cluster under a security-workspace key. The finding closes when the link is shown"
+  - item: 4
+    subject: Written concurrence with Amendment 1 to ROE-2030-01 under T5
+    result: concur
+    date: 2030-08-28
+    effective_from: 2030-06-27
+    due: 2030-07-03
+    requests: [2030-07-01, 2030-07-11, 2030-07-25]
+    changes_concurred: [1, 2, 3, 4, 5]
+    objections: none
+    reason: "Each change narrows the test to what KESTREL can authorize or makes two terms workable together"
+    tern_point_certificate_received: false
+  - item: 5
+    subject: Closures sent for acceptance
+    closures:
+      - { id: POAM-2028-002, result: accepted, reason: "State copy and Arizona rebuild recorded. Milestone 3 raised as ASR-2030-04-F03" }
+      - { id: POAM-2028-005, result: declined, reason: "The model re-run and the log shipper the closure cites appear in no register", finding: ASR-2030-04-F01 }
+      - { id: POAM-2030-001, result: accepted, reason: "PT-2030-01 reported 2030-07-19 with no Critical or High finding" }
+      - { id: POAM-2030-011, result: accepted, reason: "The dated kube-bench extract holds every pool in every week of 2030, verified against the store" }
+      - { id: POAM-2030-023, result: accepted, reason: "Each built asset has full results, and each open CAT I or CAT II rule is on the POA&M", note: "CRI-2030-014-F02 stays the inspection team lead's to retire" }
+      - { id: POAM-2030-026, result: accepted, reason: "The ISSM scopes the red team from 2030-07-29 and the red team check holds it" }
+      - { id: POAM-2030-028, result: accepted on the branch's own examination, reason: "The verifier filed the account the closure rests on, so the branch relies on its own reading of the three source records" }
+      - { id: POAM-2030-029, result: accepted, reason: "The deterministic route check is built and tested", note: "AC-6 stays Other Than Satisfied on POAM-2030-032" }
+      - { id: POAM-2030-033, result: accepted, reason: "Both rules closed on all 33 RHEL 9 hosts on 2030-08-20", note: "SC-8(1) and SC-13 still rest on POAM-2030-036" }
+  - item: 6
+    subject: Recommendation on the ATO decision planned for 2030-08-30
+    result: authorize with conditions
+    term: one year
+    prerequisite: "The AO decides how ruling 3 applies to the ten unmodeled POAM-2028-004 products"
+    if_ruling_3_kept_as_written: "A further interim authorization to test ending 2030-10-31"
+    exclude:
+      - Every AI use case and both agents
+      - The model withdrawal job
+      - The spare aircraft
+      - Fleet restoration
+      - The onboard runtime
+      - Confluence, until ASR-2030-04-F01 is answered
+    conditions:
+      - { id: A-1, condition: "The AO's decision on ruling 3 for the ten products, with each gate review dated", owner: The government AO, due: before the ATO takes effect }
+      - { id: A-2, condition: "R1-1 to R1-4 of RAR-2029-01 Revision 1", owner: as that report names, due: "2030-09-26 to 2030-10-31" }
+      - { id: A-3, condition: "PT-2030-01-F01 and F02 fixed and retested in PT-2030-02", owner: "Owen Pritchard, Platform Team lead", due: 2030-12-31 }
+      - { id: A-4, condition: "ASR-2030-04-F01 to F03 answered", owner: as each finding names, due: 2030-09-30 }
+      - { id: A-5, condition: "Mission data tier open live confirmations closed or each component excluded", owner: "Ruth Castellanos, chief engineer", due: 2030-12-18 }
+      - { id: A-6, condition: "R-4 and R-6 of RAR-2029-01 as standing terms", owner: "Ingrid Solberg and Marcus Oyelaran", due: standing }
+
+ca8_reading:
+  counts_toward: [CA-8, CA-8(1)]
+  scope: Internal paths TP-01 to TP-08
+  does_not_count: "The external perimeter block as a test from an untrusted origin, under observation O-01"
+  recommendation: "Re-run the perimeter block in PT-2030-02 from an address outside every trusted range"
+
+new_findings:
+  - id: ASR-2030-04-F01
+    title: "POAM-2028-005's closure rests on records the repository does not show"
+    controls: [SA-15, RA-3, CA-5]
+    severity: Medium
+    owner: "Platform Team, with Jordan Ellery, PMO ISSE"
+    route: Reopen POAM-2028-005
+    due: 2030-09-30
+  - id: ASR-2030-04-F02
+    title: "Five syslog listeners were closed at the forwarders' host firewall, and no record states what was lost"
+    controls: [AU-12, AU-6, SI-4]
+    severity: Medium
+    owner: "Security Team, Logging Administrators, with the Platform Team"
+    route: New POA&M item
+    due: 2030-09-30
+    listeners: { 6515: Infoblox, 6516: Redfish, 6517: APIC, 6518: CyberArk vault, 6519: ISE }
+  - id: ASR-2030-04-F03
+    title: "POAM-2028-002 still marks a milestone done that has no record"
+    controls: [CA-5]
+    severity: Low
+    owner: "Platform Team, with Marcus Oyelaran, ISSM"
+    route: A correction on POAM-2028-002
+    due: 2030-09-30
+
+evidence_requests_2030_q3:
+  - { cycle: quarterly-privileged-2030-Q3, due: 2030-08-21, sent: 2030-08-28, late_days: 7 }
+  - { cycle: quarterly-keys-2030-Q3, due: 2030-08-28, sent: 2030-08-28, late_days: 0, includes: "Window records for five key tier confirmations named by 2030-09-01" }
+
+branch_misses:
+  - "RAR reissue due 2030-07-24, not answered or reported as a slip"
+  - "T5 concurrence due 2030-07-03, given 2030-08-28"
+  - "C14 account read 32 working days after 2030-07-15, against ten promised"
+  - "Privileged access evidence request due 2030-08-21, sent 2030-08-28"
+
+observations: [O-1, O-2, O-3, O-4, O-5, O-6, O-7, O-8]

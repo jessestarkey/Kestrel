@@ -63,7 +63,9 @@ run() {
 run harden-vdi.ps1 KESTREL-HARDEN-OK \
   "GpoPackageUrl=$(get .gpo_package.url)" "GpoPackageSha256=$(get .gpo_package.sha256)" \
   "LgpoUrl=$(get .lgpo.url)" "LgpoSha256=$(get .lgpo.sha256)" \
-  "Gpos=$(get '.gpos | join(";")')" "ImageVersion=$version"
+  "Gpos=$(get '.gpos | join(";")')" \
+  "EndpointPackageUrl=$(get .endpoint_package.url)" "EndpointPackageSha256=$(get .endpoint_package.sha256)" \
+  "ImageVersion=$version"
 
 run generalize-vdi.ps1 KESTREL-GENERALIZE-OK "BuildAccount=$account"
 

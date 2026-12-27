@@ -7,7 +7,14 @@
 | Executes | DA-3.9: Certificate Lifecycle and Revocation, under the [Key Management Plan](Key-Management-Plan), Section 4 |
 | Owner | Platform Team (Tier 0 administrators) |
 | Reviewed by | ISSM |
-| Version | 1.0, approved with the KMP |
+| Version | 1.0.1, reviewed with no change on 2030-07-22, from 1.0, approved with the KMP |
+
+### Version History
+
+| Version | Date | Author | Description of Changes |
+|---|---|---|---|
+| 1.0 | 2028-03-01 | Platform Team (Tier 0 administrators) | First issue, approved by the Configuration Control Board with KMP 1.0 in CCB-2027-092 |
+| 1.0.1 | 2030-07-28 | Platform Team (Tier 0 administrators), with the ISSM | The first review, of 2030-07-22 under POAM-2030-021, read against revocation.yaml and the revocations made under it, with no step needing change. Approved in CCB-2027-208 |
 
 ## Purpose
 

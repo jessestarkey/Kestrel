@@ -26,7 +26,7 @@ CASES = {
                                               '    - { criterion: shared-supplier, subject: Red Hat, finding: SCRM-19 }\n    - { criterion: shared-supplier, subject: JFrog, finding: SCRM-19 }\n'),
     'a concentration left unrecorded': ('    - { criterion: single-source, subject: PKI and HSMs, finding: SCRM-22 }\n', ''),
     'a country of concern unrecorded': ('source: Entrust\'s own manufacturing, country: United Kingdom }', 'source: Entrust\'s own manufacturing, country: China }'),
-    'an open finding past its target': ('    target: 2030-06-30\n', '    target: 2028-01-31\n'),
+    'an open finding past its target': ('    target: 2030-12-31\n', '    target: 2028-01-31\n'),
     'a closure outside the list': ('    closure: compensating control\n    closed: 2028-12-30\n  - id: SCRM-19\n',
                                    '    closure: overtaken by events\n    closed: 2028-12-30\n  - id: SCRM-19\n'),
     'a keys risk carried without treatment': ('    ccsd_rows: [1]\n', '    ccsd_rows: [6]\n'),

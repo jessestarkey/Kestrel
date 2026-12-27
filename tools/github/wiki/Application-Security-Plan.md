@@ -15,8 +15,8 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 1.27.1 |
-| Date | 2030-06-11 |
+| ASP Version | 1.28 |
+| Date | 2030-08-27 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -59,6 +59,8 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 1.26 | 2029-09-24 | PMO ISSE, with the Platform Team | Added application performance telemetry to Section 3 |
 | 1.27 | 2030-05-12 | PMO ISSE, with the Platform Team | Added the waiver review rule, which holds each waiver's next review 30 days before it expires, answering SAR-2030-010, under CCB-2027-202 |
 | 1.27.1 | 2030-06-11 | PMO ISSE | Correction under CCB-2027-204. The board approved version 1.25.1 of 2029-07-12 after the fact, with no change to the text |
+| 1.27.2 | 2030-07-14 | PMO ISSE | Correction under CCB-2027-207. The board approved version 1.27 of 2030-05-12 after the fact, with its waiver review rule and no change to the text |
+| 1.28 | 2030-08-27 | PMO ISSE | The 2030 annual review. Section 7 names each engagement's provider in its test record and keeps a tester's source addresses outside every trusted egress range, after PT-2030-01's observation O-01, and the Periodic Review names the 2030 record, under CCB-2027-213 |
 
 ---
 
@@ -530,11 +532,11 @@ Every block and every attack that reached its sink goes to Splunk as a security 
 
 **NIST Control Mapping:** CA-8 (full), CA-8(1) (partial), SA-11(5) (partial).
 
-**Provider and independence.** The penetration testing provider tests under contract C28, whose clause KC-84 requires rules of engagement for each test. The provider designs, builds, and operates no part of KESTREL. Its testers report to the ISSM, who scopes each engagement, so the PMO ISSE never scopes a check on the design they wrote. Testers are enrolled as outside defenders under AMP Section 1, and they hold the engagement's group only for its window.
+**Provider and independence.** Each engagement names its provider in the test record. The penetration testing provider tests under contract C28, whose clause KC-84 requires rules of engagement for each test. The SCA's tester may test instead under the SCA's own subcontract, as Tern Point did for PT-2030-01. No provider designs, builds, or operates any part of KESTREL. Its testers report to the ISSM, who scopes each engagement, so the PMO ISSE never scopes a check on the design they wrote. Testers are enrolled as outside defenders under AMP Section 1, and they hold the engagement's group only for its window.
 
 **Schedule.** All of KESTREL is tested at least once a year, and the paths reachable from outside every six months. The annual cadence is a floor. A new spoke or segment, a new or changed interconnection, a new external API, a change to how people or workloads authenticate, or a major mission release schedules a test of what changed. That test runs before the change is fielded, or within 30 days after when the AO accepts the schedule. Each engagement's window and report due date are recorded in the test record below, which is the schedule of record.
 
-**Rules of engagement.** Every engagement's rules include production, credential theft and reuse, privilege escalation toward Tier 0, and the key integrations. Those are the interconnections, the cross domain transfer paths, the Entra ID and Active Directory trust, and the pipeline. Testers also try again the vendor split and the Dev/Test to production deny that the segmentation probe checks. Denial of service, changes to mission data, and testing of live aircraft are forbidden. Fleet systems are tested only on a spare ground control station and spare datalink equipment on the bench, or on the simulator. The tester stops and calls the ISSM on reaching mission data in the clear, on any sign of a real intruder, or on any effect on operations. The CSSP is told of each window five days ahead.
+**Rules of engagement.** Every engagement's rules include production, credential theft and reuse, privilege escalation toward Tier 0, and the key integrations. Those are the interconnections, the cross domain transfer paths, the Entra ID and Active Directory trust, and the pipeline. Testers also try again the vendor split and the Dev/Test to production deny that the segmentation probe checks. Denial of service, changes to mission data, and testing of live aircraft are forbidden. Fleet systems are tested only on a spare ground control station and spare datalink equipment on the bench, or on the simulator. The tester stops and calls the ISSM on reaching mission data in the clear, on any sign of a real intruder, or on any effect on operations. The CSSP is told of each window five days ahead. A tester's source addresses lie outside every party's trusted egress range, so the test comes from an untrusted origin and the CSSP can tell it from that party's traffic.
 
 **Findings.** *Traces to AP-3.5.2.* Each finding enters the VPMP's remediation path, as a vulnerability disclosure finding does. The tester rates the VPMP's four inputs for what the finding gave them, and the tier and deadline follow from the VPMP's decision model. The finding is then ranked with every other vulnerability under the Risk Management Program Charter's Section 5. The report also rates each finding on the charter's Section 1 scale, and one rated Moderate or above enters the risk register. A finding that misses its deadline becomes a POA&M item with the source Penetration test. A proposed fix is validated by repeating the technique that produced the finding, not by reading the fix against the finding's description. The record says whether the fix removed the one instance or the pattern behind it.
 
@@ -625,7 +627,7 @@ Each item below is living data that the pipeline or a team consults, kept where 
 
 ## Periodic Review and Revision
 
-**Review Cadence:** Annually, as a floor. Each annual review is recorded in its own review record, the [2028 review](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-6.1.3/2028.md) and the [2029 review](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-6.1.3/2029.md), and the next falls a year after the latest.
+**Review Cadence:** Annually, as a floor. Each annual review is recorded in its own review record, the [2028 review](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-6.1.3/2028.md), the [2029 review](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-6.1.3/2029.md), and the [2030 review](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-6.1.3/2030.md), and the next falls a year after the latest.
 
 **Revision Triggers:**
 - A change to the coding standard, the approved languages, the hardening benchmarks, or the component catalog

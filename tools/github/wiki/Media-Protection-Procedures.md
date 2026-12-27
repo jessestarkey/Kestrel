@@ -17,12 +17,12 @@ These procedures set which removable media KESTREL permits, how each kind is mar
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Procedure Version | 1.1.1 |
-| Date | 2030-06-11 |
+| Procedure Version | 1.1.2 |
+| Date | 2030-07-28 |
 | Prepared By | Fleet Operations, with the Data Team for government media and IT Operations for drives leaving service |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
-| Source SIP Version | 1.0 |
+| Source SIP Version | 1.4 |
 | Classification / Handling | CUI |
 
 ### Version History
@@ -32,6 +32,7 @@ These procedures set which removable media KESTREL permits, how each kind is mar
 | 1.0 | 2028-05-12 | Fleet Operations | Initial procedures, approved by the Configuration Control Board in decision CCB-2027-104. Sets the three permitted classes, their marking, and their handling and transport (DA-1.8.1 and DA-1.8.2) |
 | 1.1 | 2028-07-18 | Fleet Operations, with IT Operations | Added Section 3, sanitization and destruction for seven media types |
 | 1.1.1 | 2030-06-11 | Fleet Operations, with IT Operations | Correction under CCB-2027-204. The no-change review of 2029-07-16 has no record made at the time, so it is not counted. The owners redo the review by 2030-07-31 |
+| 1.1.2 | 2030-07-28 | Fleet Operations, with IT Operations | The annual review of 2030-07-23, redone with its own record under POAM-2030-020. No step changed. The Source SIP Version now reads 1.4. Approved in CCB-2027-208 |
 
 ---
 

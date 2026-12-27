@@ -54,9 +54,24 @@ app_control:
     - { class: RHEL servers, method: rhel, status: in-place }
     - { class: Payload vendor hosts, method: rhel, status: in-place, note: "The vendor software is trusted by path only once it is profiled under DI-5.4.7, so until then its executions show in the audit records" }
     - { class: KVM hosts, method: rhel, status: in-place }
-    - { class: VDI session hosts, method: windows, status: planned, note: The policy is built into the session host build with the host pools. No session host runs before then }
+    # PT-2030-01-F02. The pilot session hosts ran before the policy, so image 2030.08.1
+    # carries it in audit mode, like every other class until POAM-2030-034 enforces.
+    - { class: VDI session hosts, method: windows, status: in-place, note: "Applied in audit mode by harden-vdi.ps1 from image 2030.08.1, on every session host since 2030-08-14" }
     - { class: AKS nodes, method: none, reason: "Microsoft manages the node image, and admission control decides what runs: Gatekeeper and Ratify admit only signed images from the program's registries (AP-2.19)" }
   exception_path: A team opens a request in Jira Service Management, the Security Team reviews the publisher and what the program does, and the Platform Team adds its path or publisher to the execution_control role through a merge request
+  # POAM-2030-034, milestone 1. Before any class moves to enforce, the Platform Team read
+  # each class's audit events from the start of Phase 2 in Splunk and added the allow
+  # rules they showed, under one change record per class. Every other event was a
+  # Microsoft-signed or RPM-trusted file the base policy already allows.
+  audit_review:
+    read: 2030-07-15 to 2030-07-24
+    by: Owen Pritchard, Platform Team lead, with Fleet Operations for the Windows hosts
+    classes:
+      - { class: Tier 0 Windows servers and workstations, events: "3076, 1,412 in all", added: "C:\\Program Files\\Common Files\\Veeam on the backup server", change: CHG-2030-0072 }
+      - { class: Tier 0 RHEL servers, events: "fapolicyd deny records, 3 in all", added: none, change: CHG-2030-0073 }
+      - { class: RHEL servers, events: "fapolicyd deny records, 218 in all", added: /opt/veeam/transport on the hardened repositories, change: CHG-2030-0074 }
+      - { class: Payload vendor hosts, events: "fapolicyd deny records, 96 in all", added: "none, since the vendor software waits on its DI-5.4.7 profile", change: CHG-2030-0075 }
+      - { class: KVM hosts, events: "fapolicyd deny records, 7 in all", added: none, change: CHG-2030-0076 }
 
 # DI-5.1.2. Removable media and peripherals.
 device_control:

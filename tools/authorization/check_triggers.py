@@ -84,7 +84,11 @@ m = re.search(r'Approved on (\d{4}-\d{2}-\d{2})', action(6))
 if m:
     a = day(m.group(1))
     want['tailoring-action-6'] = a.replace(year=a.year + 1)
-want['authorization-end'] = day(iatt['decision']['ends'])
+# The authorization in force sets the end date: ATO-2030 once it exists, else the interim
+# authorization to test.
+ato_path = os.path.join(HERE, 'ato.yaml')
+ato = yaml.safe_load(open(ato_path, encoding='utf-8')) if os.path.exists(ato_path) else None
+want['authorization-end'] = day((ato or iatt)['decision']['ends'])
 if len(want) < 3:
     errors.append('the CCSD no longer gives the dates for tailoring actions 3 and 6')
 for cid, d in want.items():

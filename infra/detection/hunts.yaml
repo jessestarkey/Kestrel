@@ -27,7 +27,7 @@ program:
   # The ISSM reviews every hunt's closure, and the Security Team lead approves each
   # conversion's merge request as the detection code owner.
   closure_review: ISSM
-  next_due: 2030-07-27
+  next_due: 2030-09-24
   # Where hunts run. The enterprise layer is Splunk Enterprise Security over every source
   # in infra/splunk/sources.yaml. The endpoint layer is Defender XDR advanced hunting,
   # which keeps 30 days of raw endpoint data, so an endpoint hunt's window is at most 30
@@ -157,6 +157,19 @@ hypotheses:
     miss: 4
     priority: 16
     status: hunted
+  # Drawn at the July 2030 cycle from GAP-12, which PT-2030-01-F03 opened.
+  - id: HYP-014
+    statement: An adversary holding a stolen application session cookie would replay it from a second client address while its user's own session stayed live, with no new sign-in behind it
+    area: identity
+    layer: enterprise
+    techniques: [T1539, T1550.004]
+    drawn_from: [GAP-12]
+    telemetry: { sources: [applications, edge] }
+    refuted_by: Every application session in 30 days was used from one client address at a time, or each second address traces to the same user's own device on a KESTREL egress address
+    consequence: 4
+    miss: 4
+    priority: 16
+    status: hunted
   - id: HYP-007
     statement: An adversary persisting on a Windows server would add a Run or RunOnce registry value from a process other than the configuration management agent or a signed installer
     area: data-center
@@ -206,6 +219,20 @@ hypotheses:
     consequence: 4
     miss: 3
     priority: 12
+    status: hunted
+  # Drawn at the August 2030 cycle from TA-01, after EMU-2030-01's provider signed in with a
+  # password alone (evidence/DE-1.2.2/c28-provider-answer-2030-07.md).
+  - id: HYP-015
+    statement: An adversary holding a user's password would sign in with it alone, through a policy exclusion or an authentication method the tenant baseline does not allow
+    area: identity
+    layer: enterprise
+    techniques: [T1078]
+    drawn_from: [TA-01]
+    telemetry: { sources: [azure-control-plane, identity-risk] }
+    refuted_by: Every successful interactive sign-in in 120 days satisfied a certificate-based authentication strength, or came from a break-glass account under its own procedure
+    consequence: 5
+    miss: 2
+    priority: 10
     status: hunted
   - id: HYP-008
     statement: An adversary collecting design data would read large volumes from a data lake zone through an identity that has read the zone before, staying under the bulk read threshold each day
@@ -399,3 +426,27 @@ hunts:
     conversion: { kind: none }
     status: closed
     closed: 2030-06-28
+  - id: HUNT-013
+    hypothesis: HYP-014
+    layer: enterprise
+    performed: 2030-07-28
+    by: Security Team, with the Platform Team
+    window_days: 30
+    queries: [infra/detection/hunts/HUNT-013-session-cookie-replay.spl]
+    searched: { sources: [applications, edge] }
+    result: signal
+    summary: Every session used from two client addresses at once was one of Tern Point's TP-03 replays from its deconflicted block, matched to the CSSP notice. The pattern is repeatable over records KESTREL already keeps, so GAP-12's rule can raise it.
+    conversion: { kind: pending }
+    status: open
+  - id: HUNT-014
+    hypothesis: HYP-015
+    layer: enterprise
+    performed: 2030-08-26
+    by: Security Team, with the Tier 0 administrators
+    window_days: 120
+    queries: [infra/detection/hunts/HUNT-014-password-only-sign-in.spl]
+    searched: { sources: [azure-control-plane, identity-risk] }
+    result: signal
+    summary: The only successful sign-ins with a password alone were the EMU-2030-01 engineer's, on 2030-05-07 and 2030-05-08, during the campaign. No rule raised them, and a rule over the sign-in's authentication details can.
+    conversion: { kind: pending }
+    status: open

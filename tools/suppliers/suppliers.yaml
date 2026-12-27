@@ -273,10 +273,15 @@ suppliers:
     # Reassessed 2029-08-14: the questionnaire answered again with no ownership change. Each
     # release in the year came with its CycloneDX SBOM, the SPRS score is unchanged, and no
     # exclusion was found.
-    assessments: [2027-08-16, 2028-08-15, 2029-08-14]
+    # Reassessed 2030-08-13: the questionnaire answered again with no ownership change. Each
+    # release in the year came with its CycloneDX SBOM, the SPRS score is unchanged, and no
+    # exclusion was found. PT-2030-01 replayed a Pomerium cookie through the edge, which is
+    # the program's own session configuration (TPF-2030-001), not a supplier finding.
+    assessments: [2027-08-16, 2028-08-15, 2029-08-14, 2030-08-13]
     rechecks:
       - {assessment: 2028-08-15, sprs: 88, sprs_checked: 2028-08-14, exclusions_checked: 2028-08-14}
       - {assessment: 2029-08-14, sprs: 88, sprs_checked: 2029-08-13, exclusions_checked: 2029-08-13}
+      - {assessment: 2030-08-13, sprs: 88, sprs_checked: 2030-08-12, exclusions_checked: 2030-08-12}
     decision: conditions
     conditions:
       - what: Deliver a CycloneDX SBOM with each release, as the contract requires
@@ -284,7 +289,7 @@ suppliers:
         due: 2027-11-30
         state: met
     awarded: 2027-09-20
-    next_reassessment: 2030-08-14
+    next_reassessment: 2031-08-13
     findings: []
 
   contrast:
@@ -515,6 +520,14 @@ suppliers:
         progress:
           - { date: 2030-06-26, by: The provider, note: "Conditional CMMC Level 2 status and SPRS posting of 2030-06-24, and the EMU-2030-01 execution log. No final certificate, report, CUI certification, or PT-2029-01 answer" }
           - { date: 2030-06-28, by: Marcus Oyelaran, note: "The ISSM judged the Conditional status to meet DFARS 252.204-7021 until 2030-12-21, kept the stop on new CUI, and asked for the CUI certifications by 2030-07-15 and 2030-07-24" }
+          - { date: 2030-07-24, by: The provider, note: "The EMU-2030-01 report of 2030-07-12, two days late, certification 1 for primary storage, and certification 2 for captured artifacts. The backup, log, and notes certifications and the PT-2029-01 answers are still owed" }
+          - { date: 2030-07-25, by: Marcus Oyelaran, note: "The ISSM moved the log and notes certification to 2030-08-07 on condition a copy comes first (evidence/DE-1.2.2/c28-provider-answer-2030-07.md)" }
+          - { date: 2030-08-22, by: Marcus Oyelaran, note: "None of the log, notes, or backup certifications, nor the PT-2029-01 answers, was on file by its date, so the ISSM asked again for each" }
+          - { date: 2030-08-23, by: The provider, note: "The log, notes, and capture server copy, 16 days late, the backup expiry certification, two days late, and the PT-2029-01 answers, 14 days late. PT-2029-01 never ran, and the log and notes certification waits on the ISSM's receipt (evidence/DE-1.2.2/delivery-provider-2030-08.md)" }
+          - { date: 2030-08-30, by: Marcus Oyelaran, note: "The ISSM confirmed in writing that the drive arrived and all three files read, under condition A18. The final certificate and the log and notes certification are still owed (evidence/DE-1.2.2/c28-provider-answer-2030-08.md)" }
+        # Escalated on 2030-07-31, when the due date passed with three things still owed.
+        escalated: 2030-07-31
+        decision: The supply chain lead took SCRM-28 to the steering committee on 2030-07-31. At its out-of-cycle meeting SC-2030-08 on 2030-08-02, under GOV-2030-032, the committee kept it open to 2030-12-21, the provider's closeout date, with the stop on new CUI in place. It places no new task order under C28 until a final certificate, every certification, and the PT-2029-01 answers are on file.
 
   trellix:
     name: Trellix
@@ -567,10 +580,15 @@ suppliers:
     foci: Headquartered in the United States since 2022, with engineering in Australia. Recorded as a tiering input and referred to the PSO.
     evidence: [SOC 2 Type II report, ISO/IEC 27001 certificate]
     checks: {sprs: 100, sprs_checked: 2027-07-30, exclusions_checked: 2027-07-30}
-    assessments: [2027-08-02]
+    # Reassessed 2030-07-30, within three years of the first: the questionnaire answered again
+    # with no ownership change, the SOC 2 Type II report renewed, the SPRS score unchanged,
+    # and no exclusion found.
+    assessments: [2027-08-02, 2030-07-30]
+    rechecks:
+      - {assessment: 2030-07-30, sprs: 100, sprs_checked: 2030-07-29, exclusions_checked: 2030-07-29}
     decision: proceed
     awarded: 2027-09-06
-    next_reassessment: 2030-08-01
+    next_reassessment: 2033-07-29
     findings: []
 
   splunk:
@@ -657,10 +675,16 @@ suppliers:
     foci: Wholly owned by Mitsubishi Electric of Japan since January 2026. Recorded as a tiering input and referred to the PSO, who decides with DCSA whether mitigation is needed.
     evidence: [SOC 2 Type II report]
     checks: {sprs: 96, sprs_checked: 2027-07-02, exclusions_checked: 2027-07-02}
-    assessments: [2027-07-06]
+    # Reassessed 2030-07-03: the questionnaire answered again, with Mitsubishi Electric still
+    # the parent and no further change. The PSO confirmed the 2029 review still stands, the
+    # SPRS score is unchanged, and no exclusion was found. The sensors stay passive, with no
+    # outbound connection.
+    assessments: [2027-07-06, 2030-07-03]
+    rechecks:
+      - {assessment: 2030-07-03, sprs: 96, sprs_checked: 2030-07-02, exclusions_checked: 2030-07-02}
     decision: proceed
     awarded: 2027-08-16
-    next_reassessment: 2030-07-05
+    next_reassessment: 2033-07-02
     findings:
       - id: SCRM-15
         severity: Moderate
@@ -683,10 +707,14 @@ suppliers:
     foci: None reported
     evidence: [SOC 2 Type II report]
     checks: {sprs: 100, sprs_checked: 2027-07-06, exclusions_checked: 2027-07-06}
-    assessments: [2027-07-08]
+    # Reassessed 2030-07-07: the questionnaire answered again with no ownership change, the
+    # SOC 2 Type II report renewed, the SPRS score unchanged, and no exclusion found.
+    assessments: [2027-07-08, 2030-07-07]
+    rechecks:
+      - {assessment: 2030-07-07, sprs: 100, sprs_checked: 2030-07-06, exclusions_checked: 2030-07-06}
     decision: proceed
     awarded: 2027-08-16
-    next_reassessment: 2030-07-07
+    next_reassessment: 2033-07-06
     findings: []
 
   veeam:
@@ -763,7 +791,15 @@ suppliers:
     awarded: 2029-12-03
     next_reassessment: 2032-11-30
     owner: Supply chain lead
-    findings: []
+    findings:
+      - id: SCRM-29
+        severity: Low
+        summary: AttackIQ sent no SBOM for AttackIQ Enterprise or its test point agent by the 2030-06-30 date KC-10 set.
+        owner: Supply chain lead
+        due: 2030-10-31
+        state: open
+        jira: SCRM-29
+        decision: The supply chain lead recorded the shortfall on 2030-07-01 and asked the contracting officer to request the SBOM under C18. The platform and one test point are fielded, so the tightened monitoring in sboms.yaml applies until it arrives. An SBOM still missing on 2030-10-31 goes to the steering committee.
 
   bastille:
     name: Bastille
@@ -842,10 +878,14 @@ suppliers:
     foci: None reported
     evidence: [SOC 2 Type II report]
     checks: {sprs: 103, sprs_checked: 2027-08-20, exclusions_checked: 2027-08-20}
-    assessments: [2027-08-23]
+    # Reassessed 2030-08-20: the questionnaire answered again with no ownership change, the
+    # SPRS score unchanged, and no exclusion found. Its reach into KESTREL stays none.
+    assessments: [2027-08-23, 2030-08-20]
+    rechecks:
+      - {assessment: 2030-08-20, sprs: 103, sprs_checked: 2030-08-19, exclusions_checked: 2030-08-19}
     decision: proceed
     awarded: 2027-09-27
-    next_reassessment: 2030-08-22
+    next_reassessment: 2033-08-19
     findings: []
 
   gitguardian:
@@ -857,10 +897,14 @@ suppliers:
     foci: Headquartered in France. Recorded as a tiering input and referred to the PSO.
     evidence: [SOC 2 Type II report]
     checks: {sprs: 86, sprs_checked: 2027-08-20, exclusions_checked: 2027-08-20}
-    assessments: [2027-08-23]
+    # Reassessed 2030-08-20: the questionnaire answered again with no ownership change, the
+    # SPRS score unchanged, and no exclusion found. Its reach into KESTREL stays none.
+    assessments: [2027-08-23, 2030-08-20]
+    rechecks:
+      - {assessment: 2030-08-20, sprs: 86, sprs_checked: 2030-08-19, exclusions_checked: 2030-08-19}
     decision: proceed
     awarded: 2027-09-27
-    next_reassessment: 2030-08-22
+    next_reassessment: 2033-08-19
     findings: []
 
   blancco:

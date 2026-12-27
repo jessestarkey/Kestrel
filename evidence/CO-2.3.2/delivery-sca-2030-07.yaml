@@ -1,0 +1,1224 @@
+# SCA-2030-07. Notional: KESTREL is fictional, and so is the assessor organization.
+record: SCA-2030-07
+notional: true
+party: The Independent Assessment Branch (notional), the SCA
+lead_assessor: Colette Marchetti
+date: '2030-07-24'
+records_read_through: '2030-06-30'
+checks_run: '2030-07-14'
+delivered_to:
+- The government AO
+- Marcus Oyelaran, ISSM
+sctm_version_read: '0.103'
+completeness_run:
+  date: '2030-07-14'
+  tool: tools/evidence/completeness.py
+  year-1-2029:
+    missing: 0
+    stale: 0
+    current: 105
+  year-1-sc-2029:
+    missing: 0
+    stale: 0
+    current: 31
+  stale_records:
+  - ID-1.2.6
+cycles:
+- cycle: year-1-2029
+  assessor: Anselm Varga
+  calendar_due: '2030-06-30'
+  committed: '2030-07-24'
+  delivered: '2030-07-24'
+  days_late: 24
+  within_slip_threshold: true
+  reported_to_ao: '2030-06-30'
+  method: examination
+  controls: 105
+  satisfied: 99
+  other_than_satisfied: 6
+  determinations:
+  - control: AC-1
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/GV-1.1.2/README.md
+    - evidence/ID-5.1.1/README.md
+    - evidence/ID-5.1.2/README.md
+  - control: AC-2
+    designation: System-Specific
+    determination: Other Than Satisfied
+    basis: The monthly vendor sponsor review has no cycle record since it was built on 2028-01-29, and the completeness report lists ID-1.2.6 as stale
+    evidence:
+    - evidence/ID-1.2.6/README.md
+    - infra/identity/external-trust.yaml
+    finding: ASR-2030-03-F01 (new)
+  - control: AC-2(1)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-1.1.5/README.md
+    - evidence/ID-1.8.1/README.md
+    - infra/identity/check_enrollment.py
+  - control: AC-2(2)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-4.5.3/README.md
+    - evidence/ID-4.5.6/README.md
+    - evidence/ID-4.6.1/README.md
+    - infra/identity/check_break_glass.py
+  - control: AC-2(3)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-1.8.2/README.md
+    - evidence/ID-1.8.3/2030-06.md
+    - evidence/ID-3.2.6/2030-H1.md
+    - infra/identity/check_hygiene.py
+  - control: AC-2(4)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DE-2.1.4/README.md
+    - infra/identity/check_tiering_monitor.py
+  - control: AC-2(5)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-2.6.5/README.md
+    - infra/identity/check_sessions.py
+  - control: AC-2(11)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-2.5.1/README.md
+    - evidence/ID-2.5.2/README.md
+    - infra/identity/check_adaptive_access.py
+  - control: AC-2(12)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DA-1.5.2/2029.md
+    - evidence/DE-1.6.1/README.md
+    - evidence/DE-1.6.2/README.md
+  - control: AC-2(13)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/RS-3.2.2/README.md
+  - control: AC-3
+    designation: System-Specific
+    determination: Other Than Satisfied
+    basis: The Confluence shared home still mounts without a credential, and milestone 2 is due 2030-09-30
+    evidence:
+    - tools/poam/poam.yaml
+    finding: ASR-2030-01-F05, POAM-2029-001
+  - control: AC-3(14)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/CO-4.1.3/README.md
+  - control: AC-4
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/AI-8.7.2/README.md
+    - evidence/AP-2.17.1/README.md
+    - evidence/AP-2.17.2/README.md
+    - infra/network/check_flows.py
+  - control: AC-4(4)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/NE-2.4.8/README.md
+    - infra/network/check_decryption.py
+  - control: AC-5
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/AP-4.3.2/README.md
+    - evidence/DA-3.6.1/README.md
+  - control: AC-6
+    designation: System-Specific
+    determination: Other Than Satisfied
+    basis: The route check that ACC-2029-001 requires is not built, and the training platform roles stay over-scoped
+    evidence:
+    - infra/pipeline/training.yaml
+    finding: ASR-2030-01-F09, POAM-2030-029, POAM-2030-032
+  - control: AC-6(1)
+    designation: System-Specific
+    determination: Satisfied
+    basis: Shared with the 2030-Q2 privileged access cycle
+    evidence:
+    - evidence/DA-3.10.1/README.md
+    - evidence/DA-3.10.2/README.md
+    - evidence/DI-1.4.1/README.md
+    - infra/identity/check_roles.py
+  - control: AC-6(2)
+    designation: System-Specific
+    determination: Satisfied
+    basis: Shared with the 2030-Q2 privileged access cycle
+    evidence:
+    - evidence/ID-4.2.3/README.md
+    - evidence/ID-4.2.4/README.md
+    - infra/identity/check_privileged.py
+  - control: AC-6(3)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-4.2.2/README.md
+    - evidence/ID-4.2.4/README.md
+    - infra/identity/check_privileged.py
+  - control: AC-6(5)
+    designation: System-Specific
+    determination: Other Than Satisfied
+    revised: true
+    basis: runner-ml holds Contributor on the whole ML Dev/Test subscription, and the ML Cloud Administrators can activate Contributor over the training cluster. The item opened on 2030-05-31
+    evidence:
+    - evidence/AI-3.1.2/2030-Q1.md
+    finding: POAM-2030-032. Revises the 2030-Q2 result, see Section 5
+  - control: AC-6(7)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-1.9.1/2030.md
+    - evidence/ID-1.9.2/README.md
+    - evidence/ID-1.9.3/README.md
+    - infra/identity/check_access_reviews.py
+  - control: AC-6(9)
+    designation: System-Specific
+    determination: Satisfied
+    basis: Shared with the 2030-Q2 privileged access cycle
+    evidence:
+    - evidence/DA-3.6.2/README.md
+    - infra/identity/check_privileged.py
+  - control: AC-6(10)
+    designation: System-Specific
+    determination: Satisfied
+    basis: Shared with the 2030-Q2 privileged access cycle
+    evidence:
+    - evidence/ID-4.1.3/README.md
+    - infra/identity/check_break_glass.py
+  - control: AC-7
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-2.1.8/README.md
+    - infra/identity/check_authentication.py
+  - control: AC-8
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-2.1.7/README.md
+    - infra/identity/check_authentication.py
+  - control: AC-10
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-2.6.8/README.md
+    - infra/identity/check_sessions.py
+  - control: AC-11
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-2.6.7/README.md
+    - infra/identity/check_sessions.py
+  - control: AC-11(1)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-2.6.7/README.md
+    - infra/identity/check_sessions.py
+  - control: AC-12
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-2.6.1/README.md
+    - evidence/ID-2.6.3/README.md
+    - evidence/ID-2.6.4/README.md
+    - infra/identity/check_sessions.py
+  - control: AC-14
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-2.4.5/2030.md
+  - control: AC-17
+    designation: System-Specific
+    determination: Satisfied
+    basis: Shared with ASR-2030-01
+    evidence:
+    - evidence/NE-2.7.4/README.md
+    - evidence/NE-2.7.5/README.md
+    - infra/network/check_remote_access.py
+  - control: AC-17(1)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-4.7.3/README.md
+    - evidence/NE-2.7.6/README.md
+    - infra/network/check_remote_access.py
+  - control: AC-17(2)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DA-2.3.2/README.md
+    - evidence/NE-2.7.3/README.md
+    - infra/network/check_remote_access.py
+  - control: AC-17(3)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/NE-2.13.3/README.md
+    - evidence/NE-2.7.1/README.md
+    - infra/network/check_remote_access.py
+  - control: AC-17(4)
+    designation: System-Specific
+    determination: Satisfied
+    basis: Accepted under POAM-2030-008 in SCA-2030-06. The re-tagged record carries its dated revision line
+    evidence:
+    - evidence/ID-4.4.3/README.md
+    - infra/network/check_remote_access.py
+  - control: AC-18
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/NE-1.8.1/README.md
+    - infra/network/check_wireless.py
+  - control: AC-18(1)
+    designation: System-Specific
+    determination: Satisfied
+    basis: Accepted under POAM-2030-008 in SCA-2030-06
+    evidence:
+    - evidence/NE-2.8.1/README.md
+    - evidence/NE-2.8.2/README.md
+    - infra/network/check_datalinks.py
+  - control: AC-18(3)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/NE-1.8.1/README.md
+    - infra/network/check_wireless.py
+  - control: AC-18(5)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/NE-1.8.4/README.md
+    - infra/network/check_wireless.py
+  - control: AC-20
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DI-4.1.1/README.md
+    - infra/identity/check_adaptive_access.py
+  - control: AC-20(1)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DI-4.1.1/README.md
+  - control: AC-20(2)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DI-4.1.1/README.md
+  - control: AC-21
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DA-1.2.6/README.md
+  - control: AC-22
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DA-1.7.3/README.md
+  - control: AU-1
+    designation: System-Specific
+    determination: Satisfied
+    basis: The CMP annual reviews of 2029 and 2030 read Section 15, the logging procedures (evidence/DI-6.1.3/2030.md). See observation O-2
+    evidence:
+    - evidence/DE-2.1.6/README.md
+    - evidence/GV-1.1.2/README.md
+  - control: AU-2
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DE-1.8.1/README.md
+    - infra/splunk/check.py
+  - control: AU-3
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DE-2.4.5/README.md
+    - infra/splunk/check.py
+  - control: AU-3(1)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DE-2.4.5/README.md
+    - infra/splunk/check.py
+  - control: AU-3(3)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DE-2.4.5/README.md
+    - infra/splunk/check.py
+  - control: AU-4
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DE-3.2.1/README.md
+    - infra/splunk/check.py
+  - control: AU-5
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DE-3.3.3/README.md
+    - infra/splunk/check.py
+  - control: AU-5(1)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DE-3.3.3/README.md
+    - infra/splunk/check.py
+  - control: AU-5(2)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DE-3.3.3/README.md
+    - infra/splunk/check.py
+  - control: AU-6
+    designation: Hybrid
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DE-1.8.1/README.md
+    - evidence/DE-1.8.2/README.md
+    - evidence/DE-3.1.3/README.md
+  - control: AU-6(1)
+    designation: System-Specific
+    determination: Satisfied
+    basis: Shared with ASR-2030-01
+    evidence:
+    - evidence/DE-3.1.3/README.md
+    - evidence/DE-3.1.6/README.md
+  - control: AU-6(3)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DE-3.1.2/README.md
+    - evidence/DE-3.1.3/README.md
+  - control: AU-6(5)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DE-3.1.3/README.md
+  - control: AU-6(6)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-1.10.3/README.md
+    - infra/identity/check_pacs.py
+  - control: AU-7
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DE-3.1.1/README.md
+    - evidence/DE-3.1.5/README.md
+  - control: AU-7(1)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DE-3.1.1/README.md
+    - evidence/DE-3.1.5/README.md
+  - control: AU-8
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DE-3.4.4/README.md
+    - infra/network/check_time.py
+  - control: AU-9
+    designation: System-Specific
+    determination: Satisfied
+    basis: The pilot of 2028-05-19 refused a delete and a retention change by the grid root account. See F02 on the open board conditions
+    evidence:
+    - evidence/DE-3.3.1/README.md
+  - control: AU-9(2)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The archive sits on StorageGRID, a system apart from the indexers, with the CSSP copy beside it
+    evidence:
+    - evidence/DE-3.3.1/README.md
+  - control: AU-9(3)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/AI-4.16.1/README.md
+    - evidence/AP-4.3.1/README.md
+    - evidence/DA-1.3.2/README.md
+  - control: AU-9(4)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DE-3.3.2/README.md
+  - control: AU-10
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-3.3.6/README.md
+    - evidence/RS-2.3.3/README.md
+    - evidence/RS-2.3.4/2029.md
+  - control: AU-11
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DE-3.2.2/README.md
+    - evidence/DE-3.2.4/2029.md
+    - infra/splunk/check.py
+  - control: AU-12
+    designation: System-Specific
+    determination: Other Than Satisfied
+    basis: The StorageGRID grid has run since 2028-05-19, and its audit source still reads waiting. No access to the log archive or the data lake zones is collected
+    evidence:
+    - infra/splunk/sources.yaml
+    - evidence/DE-3.3.1/delivery-storagegrid-pilot.md
+    - evidence/DE-1.4.2/2030-01.md
+    finding: ASR-2030-03-F02 (new)
+  - control: AU-12(1)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DE-3.1.2/README.md
+    - evidence/DE-3.4.5/README.md
+  - control: AU-12(3)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/RS-2.2.2/README.md
+  - control: IA-1
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/GV-1.1.2/README.md
+    - evidence/ID-5.1.1/README.md
+    - evidence/ID-5.1.2/README.md
+  - control: IA-2
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-1.3.1/README.md
+    - evidence/ID-1.3.2/README.md
+    - infra/identity/check_sso.py
+  - control: IA-2(1)
+    designation: System-Specific
+    determination: Satisfied
+    basis: Shared with the 2030-Q2 privileged access cycle
+    evidence:
+    - evidence/ID-2.1.1/README.md
+    - evidence/ID-2.1.2/README.md
+    - evidence/ID-2.1.4/README.md
+    - infra/identity/check_authentication.py
+  - control: IA-2(2)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-2.1.1/README.md
+    - evidence/ID-2.1.2/README.md
+    - evidence/ID-2.1.4/README.md
+    - infra/identity/check_authentication.py
+  - control: IA-2(5)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-4.4.2/README.md
+    - infra/identity/check_privileged.py
+  - control: IA-2(8)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-2.1.1/README.md
+    - infra/identity/check_authentication.py
+  - control: IA-2(12)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-2.1.1/README.md
+    - infra/identity/check_credentials.py
+  - control: IA-3
+    designation: System-Specific
+    determination: Other Than Satisfied
+    basis: The same open weakness as AC-3, since the share admits any host that reaches its endpoint
+    evidence:
+    - evidence/ID-3.7.2/README.md
+    finding: ASR-2030-01-F05, POAM-2029-001
+  - control: IA-4
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-1.1.3/README.md
+    - evidence/ID-1.8.4/2030-Q2.md
+    - infra/identity/check_hygiene.py
+  - control: IA-4(4)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-1.1.4/README.md
+    - infra/identity/check_enrollment.py
+  - control: IA-5
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DI-3.2.5/README.md
+    - evidence/ID-1.5.4/2030-H1.md
+    - evidence/ID-2.2.1/README.md
+    - infra/identity/check_secrets.py
+  - control: IA-5(1)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-2.1.5/README.md
+    - infra/identity/check_authentication.py
+  - control: IA-5(2)
+    designation: Hybrid
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-2.2.3/README.md
+    - evidence/ID-2.2.4/README.md
+    - evidence/ID-3.2.3/README.md
+    - infra/identity/check_credentials.py
+  - control: IA-5(6)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/AI-4.19.1/README.md
+    - evidence/AI-8.3.2/README.md
+    - evidence/AP-2.1.5/README.md
+    - infra/identity/check_secrets.py
+  - control: IA-6
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-2.1.8/README.md
+    - infra/identity/check_authentication.py
+  - control: IA-7
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DA-3.4.3/README.md
+  - control: IA-8
+    designation: System-Specific
+    determination: Satisfied
+    basis: Accepted under POAM-2030-008 in SCA-2030-06
+    evidence:
+    - evidence/ID-1.2.1/README.md
+    - evidence/ID-1.2.3/README.md
+    - infra/identity/check_external_trust.py
+  - control: IA-8(1)
+    designation: System-Specific
+    determination: Satisfied
+    basis: Accepted under POAM-2030-008 in SCA-2030-06
+    evidence:
+    - evidence/ID-1.2.1/README.md
+    - evidence/ID-1.2.2/README.md
+    - infra/identity/check_external_trust.py
+  - control: IA-8(2)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-1.2.1/README.md
+    - evidence/ID-1.2.3/README.md
+    - infra/identity/check_federation.py
+  - control: IA-8(4)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-1.2.3/README.md
+    - infra/identity/check_federation.py
+  - control: IA-11
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-2.6.2/README.md
+    - evidence/ID-2.6.5/README.md
+    - infra/identity/check_sessions.py
+  - control: IA-12
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-1.1.1/README.md
+    - evidence/ID-1.1.2/README.md
+    - evidence/ID-1.1.3/README.md
+    - infra/identity/check_enrollment.py
+  - control: IA-12(2)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-1.1.2/README.md
+    - infra/identity/check_enrollment.py
+  - control: IA-12(3)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-1.1.2/README.md
+    - infra/identity/check_enrollment.py
+  - control: IA-12(5)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-1.1.7/README.md
+    - infra/identity/check_enrollment.py
+  - control: PE-2
+    designation: Hybrid
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-1.10.1/README.md
+    - evidence/ID-1.10.2/README.md
+    - evidence/ID-1.10.4/2030-Q2.md
+    - infra/identity/check_pacs.py
+  - control: PE-3
+    designation: Hybrid
+    determination: Satisfied
+    basis: KESTREL's part is the identity link. The badge correlation is Phase 3 work and is not judged
+    evidence:
+    - evidence/ID-1.10.1/README.md
+    - infra/identity/check_pacs.py
+  - control: PS-7
+    designation: Hybrid
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-4.7.1/README.md
+    - evidence/ID-4.7.2/README.md
+    - evidence/ID-4.7.3/README.md
+    - infra/identity/check_vendor_support.py
+  - control: PT-1
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/CO-4.1.1/README.md
+    - evidence/CO-4.1.2/README.md
+    - evidence/CO-4.1.4/2029.md
+  - control: PT-2
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/AI-1.2.1/README.md
+    - evidence/AI-1.2.3/README.md
+    - evidence/CO-4.2.2/README.md
+  - control: PT-3
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/AI-1.2.1/README.md
+    - evidence/CO-4.2.2/README.md
+    - evidence/CO-4.2.3/README.md
+  - control: PT-5
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/CO-4.2.4/README.md
+  - control: PT-5(2)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/CO-4.2.4/README.md
+  - control: PT-7
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/CO-4.2.2/README.md
+  - control: PT-7(2)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/CO-4.1.1/README.md
+- cycle: year-1-sc-2029
+  assessor: Imogen Thrale
+  calendar_due: '2030-06-30'
+  committed: '2030-07-24'
+  delivered: '2030-07-24'
+  days_late: 24
+  within_slip_threshold: true
+  reported_to_ao: '2030-06-30'
+  method: examination
+  controls: 31
+  satisfied: 27
+  other_than_satisfied: 4
+  determinations:
+  - control: SC-1
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DA-3.13.1/README.md
+    - evidence/DA-3.13.2/README.md
+    - evidence/GV-1.1.2/README.md
+  - control: SC-2
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/ID-4.2.1/README.md
+    - evidence/ID-4.2.2/README.md
+    - evidence/NE-2.13.3/README.md
+    - infra/identity/check_roles.py
+  - control: SC-3
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DI-5.3.4/README.md
+  - control: SC-4
+    designation: Hybrid
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/AI-4.1.2/README.md
+    - infra/crypto/check_confidential.py
+  - control: SC-5
+    designation: Hybrid
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/AI-8.2.1/README.md
+    - evidence/AI-8.2.2/README.md
+    - evidence/NE-2.5.2/README.md
+    - infra/network/check_ddos.py
+  - control: SC-7
+    designation: Hybrid
+    determination: Satisfied
+    basis: Shared with ASR-2030-01, with the segmentation check passing again
+    evidence:
+    - evidence/NE-1.4.1/README.md
+    - evidence/NE-1.4.3/README.md
+    - evidence/NE-1.6.1/README.md
+    - infra/network/check_segments.py
+  - control: SC-7(3)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/NE-2.4.1/README.md
+    - evidence/NE-2.4.2/README.md
+    - evidence/NE-2.4.3/README.md
+    - infra/network/check_access_point.py
+  - control: SC-7(4)
+    designation: Hybrid
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/NE-2.1.1/README.md
+    - evidence/NE-2.1.2/README.md
+    - evidence/NE-2.1.3/README.md
+    - infra/network/check_ppsm.py
+  - control: SC-7(5)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/AI-4.3.1/README.md
+    - evidence/AI-4.3.2/README.md
+    - evidence/AP-2.17.1/README.md
+    - infra/network/check_rulebase.py
+  - control: SC-7(7)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/NE-2.7.7/README.md
+    - infra/network/check_remote_access.py
+  - control: SC-7(8)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/NE-2.13.2/README.md
+    - evidence/NE-2.4.7/README.md
+    - evidence/NE-3.3.2/README.md
+    - infra/network/check_decryption.py
+  - control: SC-7(18)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/NE-2.11.1/README.md
+    - infra/network/check_service_firewalls.py
+  - control: SC-7(21)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DA-3.11.1/README.md
+    - evidence/DA-3.11.2/README.md
+    - evidence/NE-1.4.2/README.md
+    - infra/network/check_segments.py
+  - control: SC-7(24)
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DA-1.5.3/README.md
+    - infra/crypto/check_label_encryption.py
+  - control: SC-8
+    designation: System-Specific
+    determination: Satisfied
+    basis: Shared with the 2030-Q2 key cycle
+    evidence:
+    - evidence/DA-2.2.2/README.md
+    - evidence/DA-2.2.3/README.md
+    - evidence/DA-2.3.1/README.md
+    - infra/crypto/check_tls.py
+  - control: SC-8(1)
+    designation: System-Specific
+    determination: Other Than Satisfied
+    revised: true
+    basis: The RHEL 9 SSH client and server lists fail four CAT I rules, with no deviation for the client and no AO acceptance for the server
+    evidence:
+    - evidence/DI-3.1.2/dc-rfs-01-rhel9-stig.cklb
+    finding: POAM-2030-033, POAM-2030-036. Revises the 2030-Q2 result
+  - control: SC-10
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/NE-2.7.9/README.md
+    - infra/network/check_remote_access.py
+  - control: SC-12
+    designation: System-Specific
+    determination: Satisfied
+    basis: Shared with the 2030-Q2 key cycle, with the key tier review of 2030-04-08
+    evidence:
+    - evidence/DA-2.5.1/2030.md
+    - evidence/DA-2.5.2/2030.md
+    - evidence/DA-3.3.1/README.md
+    - infra/crypto/check_transition.py
+  - control: SC-12(1)
+    designation: System-Specific
+    determination: Satisfied
+    basis: Shared with the 2030-Q2 key cycle
+    evidence:
+    - evidence/DA-3.5.4/2029.md
+  - control: SC-13
+    designation: System-Specific
+    determination: Other Than Satisfied
+    revised: true
+    basis: The same CAT I results as SC-8(1). The KMP review of 2030-02-26 also left thirteen inventory mitigations open
+    evidence:
+    - evidence/DA-3.13.3/2030.md
+    finding: POAM-2030-033, POAM-2030-036. Revises the 2030-Q2 result
+  - control: SC-15
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DI-5.1.4/README.md
+  - control: SC-17
+    designation: Hybrid
+    determination: Satisfied
+    basis: Shared with the 2030-Q2 key cycle
+    evidence:
+    - evidence/DA-3.7.1/README.md
+    - evidence/DA-3.7.2/README.md
+    - evidence/DA-3.8.1/README.md
+    - infra/identity/check_credentials.py
+  - control: SC-18
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DI-5.1.1/README.md
+    - evidence/DI-5.1.3/README.md
+  - control: SC-20
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/NE-3.3.3/README.md
+    - infra/network/check_dns.py
+  - control: SC-21
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/NE-3.3.4/README.md
+    - infra/network/check_dns.py
+  - control: SC-22
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/NE-3.3.1/README.md
+    - evidence/NE-3.4.3/README.md
+    - infra/network/check_dns.py
+  - control: SC-23
+    designation: System-Specific
+    determination: Other Than Satisfied
+    basis: Session cookies in seven applications are not bound to the device, as in 2030-Q2
+    evidence:
+    - POAM-2029-002, POAM-2030-027
+    finding: ASR-2030-01-F04
+  - control: SC-24
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DI-3.1.5/README.md
+  - control: SC-28
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/DA-2.4.1/README.md
+    - evidence/DA-2.4.3/README.md
+    - infra/crypto/check_label_encryption.py
+  - control: SC-28(1)
+    designation: System-Specific
+    determination: Other Than Satisfied
+    basis: RHEL 9 guest partitions are unencrypted under a deviation the AO has not accepted. The security workspace stays under Microsoft-managed keys with no decision since 2028-01-14
+    evidence:
+    - tools/github/wiki/Key-Management-Plan.md
+    - infra/crypto/keys/cmk-register.yaml
+    finding: POAM-2030-035, ASR-2030-03-F03 (new)
+  - control: SC-39
+    designation: System-Specific
+    determination: Satisfied
+    basis: The record shows the setting or event, and no open item or contrary record bears on it
+    evidence:
+    - evidence/AI-3.1.1/README.md
+    - evidence/AI-4.1.1/README.md
+    - evidence/AI-7.3.1/README.md
+    - infra/identity/check_workloads.py
+revised_2030_q2_determinations:
+- cycle: quarterly-privileged-2030-Q2
+  control: AC-6(5)
+  from: Satisfied
+  to: Other Than Satisfied
+  effective: '2030-07-24'
+  reason: POAM-2030-032 opened 2030-05-31 and was missed
+- cycle: quarterly-keys-2030-Q2
+  control: SC-8(1)
+  from: Satisfied
+  to: Other Than Satisfied
+  effective: '2030-07-24'
+  reason: POAM-2030-033 opened 2030-06-29 and POAM-2030-036 opened 2030-06-30, both CAT I
+- cycle: quarterly-keys-2030-Q2
+  control: SC-13
+  from: Satisfied
+  to: Other Than Satisfied
+  effective: '2030-07-24'
+  reason: POAM-2030-033 and POAM-2030-036, both CAT I
+q2_results_after_revision:
+  quarterly-privileged-2030-Q2:
+    satisfied: 5
+    other_than_satisfied: 1
+  quarterly-keys-2030-Q2:
+    satisfied: 4
+    other_than_satisfied: 3
+  still_delivered: '2030-06-30'
+  poam_2030_010_milestone_3: stays met
+tracked_weaknesses:
+- controls:
+  - AC-3
+  - IA-3
+  items:
+  - POAM-2029-001
+- controls:
+  - AC-6
+  items:
+  - POAM-2030-029
+  - POAM-2030-032
+- controls:
+  - AC-6(5)
+  items:
+  - POAM-2030-032
+- controls:
+  - SC-8(1)
+  - SC-13
+  items:
+  - POAM-2030-033
+  - POAM-2030-036
+- controls:
+  - SC-23
+  items:
+  - POAM-2029-002
+  - POAM-2030-027
+- controls:
+  - SC-28(1)
+  items:
+  - POAM-2030-035
+new_findings:
+- id: ASR-2030-03-F01
+  title: The monthly vendor access review has no cycle record
+  controls:
+  - AC-2
+  severity: Low
+  basis: gap the program records admit
+  owner: Fleet Operations, as vendor sponsor, with IT Operations
+  route: new POA&M item
+  due: '2030-09-30'
+  evidence:
+  - evidence/ID-1.2.6/README.md
+  - infra/identity/external-trust.yaml
+  - infra/identity/access-reviews/external-parties-2030-Q2.yaml
+  corrective_action: File a dated record of each monthly review from 2029-07-01, or a dated statement for each month that no vendor account existed, then file the July and August 2030 reviews
+- id: ASR-2030-03-F02
+  title: The StorageGRID audit is not collected, and its records disagree on whether the grid is built
+  controls:
+  - AU-12
+  related_controls:
+  - AU-9
+  severity: Medium
+  basis: contradicting records and a gap the program records admit
+  owner: Security Team, Logging Administrators, with the Platform Team
+  route: new POA&M item
+  due: '2030-08-31'
+  evidence:
+  - infra/splunk/sources.yaml
+  - evidence/DE-3.3.1/delivery-storagegrid-pilot.md
+  - evidence/DE-1.4.2/2030-01.md
+  - tools/github/wiki/Open-Board-Conditions.md
+  board_conditions:
+  - 2
+  - 52
+  - 79
+  corrective_action: Connect the object store source and file a dated record of StorageGRID audit events in Splunk, record the data center grid as built, and close or re-date conditions 2, 52, and 79
+- id: ASR-2030-03-F03
+  title: The security workspace keys have waited 30 months for a board decision
+  controls:
+  - SC-28(1)
+  severity: Low
+  basis: missed decision the program records admit
+  owner: Platform Team, Tier 0 administrators, with the ISSM
+  route: new POA&M item or a recorded exemption
+  due: '2030-10-31'
+  evidence:
+  - tools/github/wiki/Key-Management-Plan.md
+  - infra/crypto/keys/cmk-register.yaml
+  open_since: '2028-01-14'
+  corrective_action: Have the board decide between a dedicated cluster under a security-workspace key and a recorded exemption, and record it in the KMP and key register
+asr_2030_02_f01:
+  status: open, not retired
+  due: '2030-07-15'
+  answered_parts:
+  - weakness names the unsupported closures, by the correction of 2030-06-30
+  retire_when:
+  - One dated C14 account naming who re-verified POAM-2030-004 and POAM-2030-011 and when, filed by 2030-07-15
+  - Each ISSO's own re-verification record, dated on the day of the work
+  - A dated supersession line on evidence/GV-5.7.3/c11-item-5-restore-reverification.md and evidence/CO-2.2.3/poam-2030-028-verification.md
+  - Tomás Herrera's dated confirmation of the closure, stating he verified neither closure
+  - POAM-2030-028 milestones match the single account and tools/poam/check.py passes
+  - POAM-2030-011 re-verification records its reopening under ASR-2030-01-F13 Revision 1
+  branch_reads_within: ten working days after the ISSM sends the paths
+forward_schedule:
+- cycle: quarterly-privileged-2030-Q3
+  assessor: Anselm Varga
+  opens: '2030-07-01'
+  due: '2030-09-30'
+  evidence_request_by: '2030-08-21'
+  fieldwork:
+    start: '2030-09-01'
+    end: '2030-09-12'
+  live_element: break-glass observation 2030-09-10, booked through the ISSM by 2030-08-27
+  delivery: '2030-09-24'
+- cycle: quarterly-keys-2030-Q3
+  assessor: Imogen Thrale
+  opens: '2030-07-01'
+  due: '2030-09-30'
+  evidence_request_by: '2030-08-28'
+  fieldwork:
+    start: '2030-09-08'
+    end: '2030-09-19'
+  live_element: TPF-2030-001 cookie replay retry on each application whose measure is applied by 2030-09-15
+  delivery: '2030-09-26'
+  also_asks: CNSA 2.0 status, PQC-2
+schedule_change_notice_by: '2030-08-31'
+branch_misses:
+- The 2030-Q2 determinations missed open POA&M items on AC-6(5), SC-8(1), and SC-13
+- The year 1 family cycles are 24 days late against the calendar
+observations:
+- id: O-1
+  text: The SCTM marks AC-3, IA-3, AC-6, AC-6(5), SC-23, and SC-28(1) Implemented while open POA&M items hold each Other Than Satisfied
+- id: O-2
+  text: AU-1 is marked Partially implemented on DE-2.1.6, though the DI-6.1.3 CMP reviews of 2029 and 2030 read Section 15. SC-8(1) and SC-13 carry similar flags covered by DA-3.13.3
+- id: O-3
+  text: The branch ran completeness.py for both cycles and it completed. The output may go to the inspection team under CRI-2030-014-F04

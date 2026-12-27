@@ -6,6 +6,11 @@
     src: /etc/crypto-policies/back-ends/opensshserver.config
   register: remote_access_hardening_backend
 
+- name: Read the OpenSSH client back end the crypto policy generated
+  ansible.builtin.slurp:
+    src: /etc/crypto-policies/back-ends/openssh.config
+  register: remote_access_hardening_client_backend
+
 - name: Read the settings sshd is running with
   ansible.builtin.command:
     argv: [/usr/sbin/sshd, -T]
@@ -30,3 +35,14 @@
       - "'hostkeyalgorithms ecdsa-sha2-nistp384' in effective"
       - "'subsystem sftp internal-sftp -f authpriv -l info' in effective"
     fail_msg: "{{ inventory_hostname }} offers SSH settings outside KMP Section 1 or DA-2.3.2"
+
+- name: Check the client lists match the STIG's FIPS lists exactly
+  vars:
+    client: "{{ remote_access_hardening_client_backend.content | b64decode }}"
+    ciphers: "{{ client | regex_search('(?im)^Ciphers\\s+(\\S+)', '\\1') | first | split(',') }}"
+    macs: "{{ client | regex_search('(?im)^MACs\\s+(\\S+)', '\\1') | first | split(',') }}"
+  ansible.builtin.assert:
+    that:
+      - ciphers | sort == remote_access_hardening_expected_client_ciphers | sort
+      - macs | sort == remote_access_hardening_expected_client_macs | sort
+    fail_msg: "{{ inventory_hostname }} has SSH client lists that differ from RHEL-09-255064 or RHEL-09-255070"

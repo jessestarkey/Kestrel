@@ -1,0 +1,367 @@
+# KESTREL's authorization to operate (ATO). GV-5.7.2 and GV-5.7.3.
+#
+# This file stands in for the AO's ATO decision in eMASS, as iatt.yaml did for the interim
+# authorization to test that this decision ended. It states the term, the production
+# scope and its exclusions, the hold point, the risk the AO accepts by name, the rulings
+# that came with the decision, and each condition with the steps that meet it.
+# check_ato.py holds the record to those terms. The decision itself is filed unchanged at
+# evidence/GV-5.7.2/decision-ato-2030.md with its YAML beside it, and this record never
+# adds to, softens, or re-dates what the AO decided.
+#
+# A condition's due is the last date the AO set for it, and dates lists each date the
+# decision names. A standing term runs to the authorization's end. A plan step is open or
+# done, and a step done records its date and record. Each date after the demo clock is a
+# planned step, not a result.
+#
+# NOTIONAL: KESTREL is fictional, and so is the decision.
+decision:
+  id: ATO-2030
+  type: Authorization to operate
+  authorizing_official: The government AO
+  package: PKG-2030-01
+  addendum: { sent: 2030-07-31, record: evidence/GV-5.7.3/c11-package-addendum.md }
+  decided: 2030-08-30
+  effective: 2030-08-30
+  ends: 2031-08-31
+  result: Authorize with conditions
+  # One year, as the SCA recommended, rather than the usual three, because of the
+  # inaccurate reports iatt.yaml records under inaccurate_reports.
+  term_reason: The inaccurate reports to the AO, which also set hold point H1 and standing term A14
+  ends_on_notice: A further inaccurate report to the AO under A14, or a miss under A1
+  record: evidence/GV-5.7.2/decision-ato-2030.md
+  received: { date: 2030-08-30, by: "Marcus Oyelaran, ISSM", recorded: 2030-08-30, record: evidence/GV-5.7.2/ato-2030-recorded.md }
+  ended: { decision: IATT-2028-EXT2, date: 2030-08-30 }
+  further_iatt: refused
+  sca_recommendation: { result: "Authorize with conditions for one year, after the AO decides ruling 3", alternative: "A further IATT to 2030-10-31, which the AO declined", record: evidence/CO-2.3.2/delivery-sca-2030-08.md }
+  # The PMO ISSE's standing delegation, carried forward from iatt.yaml with its ceiling.
+  delegation: { id: risk-acceptance, role: PMO ISSE, ceiling: { flight-safety-and-keys: Very Low, elsewhere: Low } }
+  basis: [CCSD 1.2, SADD 1.0, SSP 0.112 until SSP 1.0 under A13, SCTM 0.103, Continuous Monitoring Plan 2.0, POA&M]
+  reauthorization: { package_due: 2031-07-15, decision_by: 2031-08-29 }
+  # Under this authorization the AO answers any request for a decision within 15 working
+  # days, or tells the ISSM in writing on that day why it cannot.
+  ao_answer_working_days: 15
+
+scope:
+  covers: KESTREL as the SSP describes it, across the cloud, the data center, the alternate site, the pipeline, and the fleet
+  # Every mission data tier component carries production traffic only once its own live
+  # confirmations close under POAM-2030-006, which A8 carries.
+  mission_data_rule: A8
+
+# Each component or use kept out of production scope, with what releases it.
+exclusions:
+  - { id: E1, what: Every AI use case in operational use, until: It holds a Certification to Field record, condition: A15, status: in force }
+  - { id: E2, what: The mission-planning agent and the coding agent in production, until: "ACC-2029-001 is accepted, and for the coding agent POAM-2030-017 closes and the agent check fails a requested acceptance", condition: A15, status: in force }
+  - { id: E3, what: The model withdrawal job, until: Its CCB-2027-209 condition closes, condition: A3, status: in force }
+  - { id: E4, what: The spare aircraft as a production asset. It stays a test asset, until: Its CCB-2027-209 condition closes, condition: A3, status: in force }
+  - { id: E5, what: Fleet restoration, until: Its CCB-2027-209 condition closes, condition: A3, status: in force }
+  - { id: E6, what: The onboard runtime, until: Its CCB-2027-209 condition closes, condition: A3, status: in force }
+  - { id: E7, what: "Confluence for production content. It keeps its present test and engineering use", until: A2 is met, condition: A2, status: in force }
+  - { id: E8, what: Flows F12 and F13 to and from the IL6 enclave through the cross domain solution, until: "The KESTREL side of the cross domain interface is tested under A9 and the AO releases them in writing", condition: A9, status: in force }
+  - { id: E9, what: Flow F7 for analyst and partner sessions, until: "Each component the flow reaches has its live confirmations closed under A8, and partner onboarding begins", condition: A8, status: in force }
+
+# Production use held in one tier until the AO releases it in writing.
+hold_points:
+  - id: H1
+    what: No fielded aircraft, live mission, or release signed for a fielded system runs under this authorization
+    tier: Flight safety and keys
+    # The tier's components keep operating with the spare aircraft and the simulator only.
+    meanwhile: The spare aircraft and the simulator only, as under the interim authorization
+    release: The AO's written release on the ISSM's request once A3, A4, A5, and A6 are met
+    release_needs: [A3, A4, A5, A6]
+    answer_within: 10 working days of the request
+    failed_sample: H1 stays, and the AO reads AGG-1 as High for the tier
+    condition: A7
+    requested: null
+    released: null
+    status: in force
+
+# The connections the decision adds to those the interim authorization named, and the
+# flows it excludes. F12 and F37 both cross the boundary in infra/network/access-point.yaml.
+connections:
+  carried: [F11, F14, F15, F28, F29, F30, F31, F38, F40, F44]
+  added:
+    - { flow: F37, purpose: Vendor support sessions, earlier_use: ratified, on: "The ISSM's filing of its interconnection record and its use since 2028", condition: A17, due: 2030-09-30 }
+  excluded: [{ flow: F7, by: E9 }, { flow: F12, by: E8 }, { flow: F13, by: E8 }]
+
+# The risk the AO accepts, each by name and only to its date. register names the entry in
+# tools/risk/register.yaml that holds it.
+accepted_risk:
+  aggregate: Moderate, for the scope with exclusions E1 to E9 and hold H1
+  named:
+    - { risk: AGG-1, register: RISK-2030-011, score: 2 x 5, rating: Moderate, tier: Flight safety and keys, accepted_to: 2030-12-31, note: Only with H1 in place until released, basis: RAR-2029-01 Revision 1 Section 5.1 }
+    - { risk: TPF-2030-001, register: RISK-2030-013, score: 3 x 4, rating: Moderate, tier: Flight safety and keys, accepted_to: 2030-09-30, condition: A4 }
+    - { risk: ASR-2030-04-F02, register: RISK-2030-016, score: 3 x 4, rating: Moderate, tier: Flight safety and keys, accepted_to: 2030-09-30, condition: A5 }
+    - { risk: RISK-2028-003, register: RISK-2028-003, score: 3 x 3, rating: Moderate, tier: Mission data, accepted_to: 2030-10-31, condition: A1 }
+    - { risk: PT-2030-01-F01, register: RISK-2030-014, score: 3 x 3, rating: Moderate, tier: Mission data, accepted_to: 2030-12-31, condition: A9 }
+    - { risk: PT-2030-01-F02, register: RISK-2030-015, score: 3 x 3, rating: Moderate, tier: Mission data, accepted_to: 2030-12-31, condition: A9 }
+  not_accepted: [AGG-2, RISK-2028-010, RISK-2029-101, RISK-2029-102]
+  not_accepted_reason: Avoided by exclusions E1 and E2
+  carried: AGG-3 Low at 1 x 4, and every other open register entry at its current score on its POA&M dates
+  # If any accepted risk returns to High, the ISSM tells the AO within one working day.
+  high_report_working_days: 1
+
+# The AO's rulings on items 2 to 9 of its decision, and where the program records each.
+rulings:
+  - { item: 1a, matter: Ruling 3 and the ten products with no threat model, ruling: "Amended. The ten stay in production scope under A1, to the gate dates threat-models/register.yaml carries", recorded: threat-models/register.yaml }
+  - { item: 2, matter: The addendum under C11, ruling: "Complete with exceptions. Item 8 not met, carried as A3. Item 10 reissued under A12", recorded: tools/authorization/iatt.yaml }
+  - { item: 3, matter: C8 and the request for 2030-10-31, ruling: "C8 not met. The request granted with conditions under A1, and POAM-2028-005 reopened under A2", recorded: tools/poam/poam.yaml }
+  - { item: 4, matter: The four RHEL 9 deviations, ruling: "All four accepted, RHEL-09-231190 to 2031-02-28 with three terms and the other three to 2031-08-31. A16 enters them", recorded: tools/authorization/ato.yaml }
+  - { item: 5, matter: GOV-2029-024 to GOV-2029-026, ruling: "Concurrence with 2030-10-31, with three conditions", recorded: tools/governance/steering.yaml }
+  - { item: 6, matter: CA-8 and CA-8(1) for PT-2030-01, ruling: "CA-8(1) credited. CA-8 credited in part for 2030, for TP-01 to TP-08 and flows F29 and F30. PT-2030-02 completes the 2030 test under A9", recorded: tools/sctm/determinations.yaml }
+  - { item: 7, matter: The conditions awaiting the AO, ruling: "C2, C11, C13, T5, and T6 met, C8 not met, and C4, C5, and C15 carried as A8, A15, and A14. The move of POAM-2030-018 to 2030-09-15 accepted", recorded: tools/authorization/iatt.yaml }
+  - { item: 8, matter: Compliance Program Plan Sections 2 and 3, ruling: "Approved with changes CP-1 to CP-5, effective 2030-08-30. The changes land by 2030-09-30, or the approval lapses on 2030-10-01", recorded: tools/github/wiki/Compliance-Program-Plan.md }
+  - { item: 9, matter: ACC-2029-002, ruling: "Extended to 2030-12-18 for development and test only. ACC-2029-001 stays refused", recorded: tools/risk/acceptances.yaml }
+  - { item: 9, matter: The second inaccurate report, ruling: "The C8 funding record of 2030-06-12 is the second, and item 8 of the addendum a further one. No notice, since this decision ends the interim authorization", recorded: tools/authorization/iatt.yaml }
+
+# The four CAT I deviations the ISSM sent on 2030-07-28, as the AO decided them. A16 enters
+# each in tools/risk/acceptances.yaml with the ISSM's score and records it in each RHEL 9
+# checklist by 2030-09-30. Until then SC-8(1) and SC-13 rest on POAM-2030-036.
+rhel_deviations:
+  - { rule: RHEL-09-215105, poam: POAM-2030-036, ruling: Accepted, expires: 2031-08-31, entered: null }
+  - { rule: RHEL-09-255065, poam: POAM-2030-036, ruling: Accepted, expires: 2031-08-31, entered: null }
+  - { rule: RHEL-09-255075, poam: POAM-2030-036, ruling: Accepted, expires: 2031-08-31, entered: null }
+  - rule: RHEL-09-231190
+    poam: POAM-2030-035
+    ruling: Accepted with conditions
+    expires: 2031-02-28
+    entered: null
+    terms:
+      - { term: "Every guest image or volume copy outside its host, including backups, shown encrypted", due: 2030-10-31 }
+      - { term: "Every RHEL 9 guest in the flight safety and keys tier, including the key import hosts, encrypts its own partitions", due: 2030-12-31 }
+      - { term: The rule applies as written to every guest if the first term is not shown, due: 2030-10-31 }
+
+conditions:
+  - id: A1
+    condition: Fund the ten models by contract action or named staff, and review each gate by its date in Section 3.7. A miss ends the acceptance of RISK-2028-003, and the authorization ends on the AO's notice
+    owner: Program Office
+    named: "Dana Whitfield, program manager, for funding. Security Team for POAM-2028-004. Jordan Ellery, PMO ISSE, for the gates"
+    dates: [2030-09-13, 2030-10-16, 2030-10-31]
+    due: 2030-10-31
+    poam: POAM-2028-004
+    status: Open
+    plan:
+      - { action: "Send the AO the executed contract action that funds the 240 modeling hours, or the named people with their hours and the work they drop", owner: Program Office, due: 2030-09-13, status: open }
+      - { action: "Review the gates of TM-012 to TM-018 and file each model, snapshot, and decision in the threat model register", owner: Program Office, due: 2030-10-16, status: open }
+      - { action: "Review the gates of TM-002 to TM-004 and file each model, snapshot, and decision in the threat model register", owner: Program Office, due: 2030-10-31, status: open }
+      - { action: "Send the AO in writing any slip of a gate before its date, since no gate date moves without the AO's written decision", owner: Security Team, due: 2030-10-31, status: open }
+  - id: A2
+    condition: Reopen POAM-2028-005, and answer ASR-2030-04-F01 with the TM-001 re-run, the Confluence file log source as code with a dated sample, and verification by an ISSO outside the work. Confluence stays under E7 until then
+    owner: Platform Team
+    named: "Owen Pritchard, Platform Team lead, with Jordan Ellery, PMO ISSE"
+    dates: [2030-09-06, 2030-09-30]
+    due: 2030-09-30
+    poam: POAM-2028-005
+    status: Open
+    plan:
+      - { action: Reopen POAM-2028-005 with the milestones that answer ASR-2030-04-F01, owner: Platform Team, due: 2030-09-06, status: done, done: 2030-08-30, record: evidence/GV-5.7.2/ato-2030-recorded.md }
+      - { action: "File the TM-001 re-run in the threat model register and its risk tracking, with each of the eleven findings' status and date", owner: Program Office, due: 2030-09-30, status: open }
+      - { action: "Add the Confluence file log source and its shipper as code, with a dated sample in Splunk", owner: Platform Team, due: 2030-09-30, status: open }
+      - { action: "Have an ISSO outside the work verify the closure against those records, and take any finding still open to the Risk Acceptance Process as its own entry", owner: Security Team, due: 2030-09-30, status: open }
+  - id: A3
+    condition: Meet item 8 and CRI-2030-014-F02 on the inspection team lead's five steps. Reopen POAM-2030-023 or open a successor
+    owner: Security Team
+    named: "Marcus Oyelaran, ISSM, with the Platform Team"
+    dates: [2030-09-06, 2030-09-30]
+    due: 2030-09-30
+    # POAM-2030-023 closed on 2030-07-31. The condition names its item once the ISSM
+    # reopens it or opens a successor, the first step below.
+    poam: null
+    status: Open
+    plan:
+      - { action: Reopen POAM-2030-023 or open a successor with the inspection team lead's five steps as its milestones, owner: Security Team, due: 2030-09-06, status: open }
+      - { action: "File a full checklist and a credentialed ACAS result for each keys tier asset, with the APIC audit, the StorageGRID acceptance, and the three Tier 0 workstations", owner: Security Team, due: 2030-09-30, status: open }
+  - id: A4
+    condition: Put a measure in place that stops the TPF-2030-001 replay from outside the performer's confirmed range, then fix it for GitLab, Artifactory, and Pomerium, with a retried replay that fails
+    owner: Platform Team
+    named: "Owen Pritchard, Platform Team lead"
+    dates: [2030-09-13, 2030-09-30]
+    due: 2030-09-30
+    poam: POAM-2030-027
+    status: Open
+    plan:
+      - { action: "Put in place the measure that stops the replay from outside the performer's confirmed range", owner: Platform Team, due: 2030-09-13, status: open }
+      - { action: "Fix the replay for GitLab, Artifactory, and Pomerium, and file a retried replay that fails", owner: Platform Team, due: 2030-09-30, status: open }
+  - id: A5
+    condition: Answer ASR-2030-04-F02 and R1-3 from Splunk's own index history, and re-run each detection that reads the five sources. If the CyberArk vault records never reached Splunk, tell the AO within one working day
+    owner: Security Team
+    named: "Marcus Oyelaran, ISSM, with the Logging Administrators"
+    dates: [2030-09-30]
+    due: 2030-09-30
+    poam: null
+    status: Open
+    plan:
+      - { action: "State from each index's earliest event by source type what reached Splunk from each of the five listeners, and since when", owner: Security Team, due: 2030-09-30, status: open }
+      - { action: "Re-run each detection that reads those records against a test event, and tell the AO within one working day if the vault records never arrived", owner: Security Team, due: 2030-09-30, status: open }
+  - id: A6
+    condition: Sample five of the 22 key tier confirmations on the live system under R1-1. A failed sample keeps H1 in place
+    owner: SCA
+    named: "Colette Marchetti, the SCA's lead assessor (notional), with Imogen Thrale (notional)"
+    dates: [2030-09-26]
+    due: 2030-09-26
+    poam: null
+    status: Open
+    plan:
+      - { action: "Furnish the window records of the five confirmations the SCA names, and book each live sample with its owning team", owner: Security Team, due: 2030-09-26, status: open }
+      - { action: Sample the five confirmations on the live system in quarterly-keys-2030-Q3, owner: SCA, due: 2030-09-26, status: open }
+  - id: A7
+    condition: Hold point H1 stays in place until the AO releases it in writing, on the ISSM's request once A3 to A6 are met
+    owner: Security Team
+    named: "The government AO, on Marcus Oyelaran's request"
+    dates: [Ten working days after the request]
+    due: 2031-08-31
+    standing: true
+    poam: null
+    status: Open
+    plan:
+      - { action: "Tell every team lead in writing that no fielded aircraft, live mission, or fielded release runs until the AO releases H1", owner: Security Team, due: 2030-09-06, status: done, done: 2030-08-30, record: evidence/GV-5.7.2/ato-2030-recorded.md }
+      - { action: "Ask the AO in writing to release H1 once A3, A4, A5, and A6 are met, with the record of each", owner: Security Team, due: 2031-08-31, status: open }
+  - id: A8
+    condition: Close the mission data tier's live confirmations under POAM-2030-006. Each component carries production traffic only once its own confirmations close
+    owner: Program Office
+    named: "Ruth Castellanos, chief engineer, with the Security Team"
+    dates: [2030-12-18]
+    due: 2030-12-18
+    poam: POAM-2030-006
+    status: Open
+    plan:
+      - { action: "Confirm on the live system each open mission data condition, in the order the open board conditions register ranks them", owner: Program Office, due: 2030-10-31, status: open }
+      - { action: "Close each remaining mission data condition in the decision log, or have the board record why the design changed", owner: Program Office, due: 2030-12-18, status: open }
+      - { action: "Report each open board condition's standing from the register in each monthly summary", owner: Security Team, due: 2030-12-18, status: open }
+  - id: A9
+    condition: Send the AO the PT-2030-02 rules, with inside retest paths, a perimeter block outside every trusted range, and the KESTREL side of the cross domain interface. Fix PT-2030-01-F01 and F02, and report the retests
+    owner: Security Team
+    named: "Marcus Oyelaran, ISSM, with the SCA, for the rules and report. Owen Pritchard for the fixes"
+    dates: [2030-11-13, 2030-12-31]
+    due: 2030-12-31
+    poam: null
+    status: Open
+    plan:
+      - { action: "Send the AO the PT-2030-02 rules with the SCA, with inside retest paths and test accounts, a perimeter block outside every trusted range, and the KESTREL side of the cross domain interface", owner: Security Team, due: 2030-11-13, status: open }
+      - { action: Fix PT-2030-01-F01 under POAM-2030-037 and F02 under POAM-2030-041, owner: Platform Team, due: 2030-12-31, status: open }
+      - { action: Send the AO the PT-2030-02 report with each retest, owner: Security Team, due: 2030-12-31, status: open }
+  - id: A10
+    condition: Cover the session replay and share mount techniques under R1-4, shown by a replay that raises an alert
+    owner: Security Team
+    named: Security Team
+    dates: [2030-10-31]
+    due: 2030-10-31
+    poam: null
+    status: Open
+    plan:
+      - { action: "Add both techniques to the coverage statement and the detections, and file a replay that raises an alert", owner: Security Team, due: 2030-10-31, status: open }
+  - id: A11
+    condition: Correct POAM-2028-002 milestone 3 under ASR-2030-04-F03. In the November exercise, show a spoke running with US Gov Virginia unreachable
+    owner: Platform Team
+    named: "Platform Team, with Marcus Oyelaran, ISSM"
+    dates: [2030-09-30, 2030-11-30]
+    due: 2030-11-30
+    poam: null
+    status: Open
+    plan:
+      - { action: "Record a correction on POAM-2028-002 milestone 3 that marks it not met and points to milestone 4", owner: Platform Team, due: 2030-09-30, status: open }
+      - { action: Show a spoke running with US Gov Virginia unreachable in the November failover exercise, owner: Platform Team, due: 2030-11-30, status: open }
+  - id: A12
+    condition: Reissue the Package Accuracy Attestation with item 8 and POAM-2028-005 stated as they stand
+    owner: Program Office
+    named: "Jordan Ellery, PMO ISSE, countersigned by Dana Whitfield"
+    dates: [2030-09-15]
+    due: 2030-09-15
+    poam: null
+    status: Open
+    plan:
+      - { action: "Reissue the attestation with item 8 and POAM-2028-005 stated as they stand, each cited record read before signing", owner: Program Office, due: 2030-09-15, status: open }
+  - id: A13
+    condition: Issue SSP version 1.0 for the authorized system, with this decision's scope, exclusions, connections, and conditions
+    owner: Security Team
+    named: "Marcus Oyelaran, ISSM, with Jordan Ellery, PMO ISSE"
+    dates: [2030-09-30]
+    due: 2030-09-30
+    poam: null
+    status: Open
+    plan:
+      - { action: "State in the SSP's authorization sections that ATO-2030 is in force, with its exclusions and hold, and that the interim authorization ended", owner: Security Team, due: 2030-09-30, status: done, done: 2030-08-30, record: evidence/GV-5.7.2/ato-2030-recorded.md }
+      - { action: "Issue SSP version 1.0, describing KESTREL as built, with this decision's scope, exclusions, connections, and conditions", owner: Security Team, due: 2030-09-30, status: open }
+  - id: A14
+    condition: Standing term. Every statement to the AO that an item is met or closed cites a dated verification by a person outside the work, and the cited record is read before sending. Report any slip of an AO-set date before the date. A further inaccurate report is grounds to end this authorization on notice
+    owner: Security Team
+    named: "Marcus Oyelaran, ISSM"
+    dates: [Standing to 2031-08-31]
+    due: 2031-08-31
+    standing: true
+    poam: null
+    status: Open
+    plan:
+      - { action: "Tell the program manager and each team lead in writing that a further inaccurate report can end the authorization, and how a met or closed statement is verified", owner: Security Team, due: 2030-09-06, status: done, done: 2030-08-30, record: evidence/GV-5.7.2/ato-2030-recorded.md }
+      - { action: "Report any slip of an AO-set date in writing before the date, and cite a dated outside verification in every met or closed statement", owner: Security Team, due: 2031-08-31, status: open }
+  - id: A15
+    condition: Standing terms R-4 and R-6. No AI use case in operational use without Certification to Field, and no agent beyond its acceptance. File each monthly summary by the month's last day, with any correction filed beside it
+    owner: Security Team
+    named: "Ingrid Solberg, ML lead, for R-4. Marcus Oyelaran, ISSM, for R-6"
+    dates: [Standing to 2031-08-31]
+    due: 2031-08-31
+    standing: true
+    poam: null
+    status: Open
+    plan:
+      - { action: File the August 2030 monthly summary by 2030-08-31, owner: Security Team, due: 2030-08-31, status: done, done: 2030-08-31, record: evidence/RK-1.8.2/summary-2030-08.md }
+      - { action: "File each later monthly summary by the month's last day, with any correction beside it", owner: Security Team, due: 2031-08-31, status: open }
+      - { action: "Keep every AI use case out of operational use until it holds a Certification to Field record, and each agent within its acceptance", owner: ML Team, due: 2031-08-31, status: open }
+  - id: A16
+    condition: Enter the four RHEL 9 acceptances with the ISSM's scores, record them in each checklist, and meet the RHEL-09-231190 terms
+    owner: Platform Team
+    named: "Owen Pritchard, Platform Team lead, with Marcus Oyelaran, ISSM"
+    dates: [2030-09-30, 2030-10-31, 2030-12-31]
+    due: 2030-12-31
+    poam: null
+    status: Open
+    plan:
+      - { action: "Enter each of the four acceptances in the risk acceptance register with the ISSM's score and expiry, and record it against its rule in every RHEL 9 checklist", owner: Security Team, due: 2030-09-30, status: open }
+      - { action: "Show that every guest image or volume copy outside its host, including backups, is encrypted", owner: Platform Team, due: 2030-10-31, status: open }
+      - { action: "Encrypt the partitions of every RHEL 9 guest in the flight safety and keys tier, including the key import hosts", owner: Platform Team, due: 2030-12-31, status: open }
+  - id: A17
+    condition: File the F37 interconnection record and its use since 2028. File Tern Point's certificate and its full list of fourteen flows
+    owner: Security Team
+    named: "Marcus Oyelaran, ISSM"
+    dates: [2030-09-06, 2030-09-30]
+    due: 2030-09-30
+    poam: null
+    status: Open
+    plan:
+      - { action: "File Tern Point's return or destroy certificate of 2030-08-22 and its list of fourteen untested far sides", owner: Security Team, due: 2030-09-06, status: open }
+      - { action: File the F37 interconnection record and its vendor support use since 2028, owner: Security Team, due: 2030-09-30, status: open }
+  - id: A18
+    condition: Confirm receipt of the C28 copy. Confirm the firmware house's read-only state, then file its C3PAO result or destruction certificate. Name a provider route for RT-2029-01
+    owner: Security Team
+    named: "Marcus Oyelaran, ISSM, with the supply chain lead. Ingrid Solberg for RT-2029-01"
+    dates: [2030-09-04, 2030-09-06, 2030-09-30, 2030-10-31]
+    due: 2030-10-31
+    poam: null
+    status: Open
+    plan:
+      - { action: "Confirm in writing through Payload Vendor B the firmware house's read-only state", owner: Security Team, due: 2030-09-04, status: open }
+      - { action: "Confirm receipt of the C28 provider's copy of the EMU-2030-01 log and notes, or state what is unreadable", owner: Security Team, due: 2030-09-06, status: open }
+      - { action: "File the firmware house's C3PAO result or its destruction certificate", owner: Security Team, due: 2030-09-30, status: open }
+      - { action: Name a provider route for the AI red team RT-2029-01, owner: ML Team, due: 2030-10-31, status: open }
+  - id: A19
+    condition: Send the AO every board deviation of a CAT I rule in force, with the ISSM's score, and settle one approval path for tool register exceptions under IA-2030-02-03
+    owner: Security Team
+    named: "Marcus Oyelaran, ISSM, with Jordan Ellery, PMO ISSE"
+    dates: [2030-10-31, 2030-11-30]
+    due: 2030-11-30
+    # POAM-2030-047 holds IA-2030-02-03 and carries both steps as its milestones.
+    poam: null
+    status: Open
+    plan:
+      - { action: "Send the AO every board deviation of a CAT I rule in force, each with the ISSM's score", owner: Security Team, due: 2030-10-31, status: open }
+      - { action: Settle one approval path for tool register exceptions through Policy Lifecycle Management and amend the losing document, owner: Program Office, due: 2030-11-30, status: open }
+  - id: A20
+    condition: Re-score RISK-2030-011 to 2 x 5 and RISK-2030-001 on the RAR's reading. Send the reauthorization package with the year-2-2030 SCA report
+    owner: Program Office
+    named: "Jordan Ellery, PMO ISSE, with each risk owner, for the register. Marcus Oyelaran, ISSM, for the package"
+    dates: [2030-09-15, 2031-07-15]
+    due: 2031-07-15
+    poam: null
+    status: Open
+    plan:
+      - { action: "Re-score RISK-2030-011 to 2 x 5 and RISK-2030-001 to 1 x 5 in the risk register, each by its owner", owner: Program Office, due: 2030-09-15, status: done, done: 2030-08-30, record: tools/risk/register.yaml }
+      - { action: Send the reauthorization package with the year-2-2030 SCA report, owner: Security Team, due: 2031-07-15, status: open }

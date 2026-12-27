@@ -15,7 +15,9 @@
 # live in iatt.yaml, so this log points there rather than copying them, and package.py
 # and check.py hold the two in step. The ATO package went to the AO on 2030-04-15 as
 # PKG-2030-01. The AO granted IATT-2028-EXT2 on 2030-05-06 and deferred the ATO decision
-# on 2030-05-31, to a decision by 2030-08-30 on an addendum due 2030-07-31.
+# on 2030-05-31, to a decision by 2030-08-30 on an addendum due 2030-07-31. The AO decided
+# it on 2030-08-30 as ATO-2030, whose terms live in ato.yaml, and check_ato.py holds the
+# two in step.
 #
 # An RFI looks like this:
 #   - id: RFI-2029-001
@@ -85,7 +87,14 @@ decisions:
     result: Deferred. No ATO is granted on PKG-2030-01 as submitted
     completeness: { due: 2030-04-22, answered: 2030-05-06, complete: false, record: evidence/GV-5.7.4/decision-iatt-2028-ext2.md }
     addendum_due: 2030-07-31
+    # The ISSM sent the addendum on 2030-07-31 through eMASS, with item 2 owed by the SCA.
+    # The completeness answer falls within five working days of it, and the AO decides by
+    # 2030-08-30 on a complete addendum. Each is recorded on the day it arrives.
+    addendum_sent: { date: 2030-07-31, record: evidence/GV-5.7.3/c11-package-addendum.md }
     expected: 2030-08-30
+    # The AO decided on 2030-08-30, its expected date, as ATO-2030 below. This entry stays
+    # as the record of the deferral on the package as submitted.
+    decided_as: { decision: ATO-2030, date: 2030-08-30 }
     # Terms an ATO granted on the addendum will carry, as the decision states them.
     terms_expected:
       - Every AI use case is excluded from operational use until it holds a Certification to Field record
@@ -110,5 +119,33 @@ decisions:
     ends: 2030-08-31
     terms: tools/authorization/iatt.yaml
     inherited_accepted: []
+    residual_risk: []
+    rfis: []
+  # The ATO decision on PKG-2030-01 and its addendum of 2030-07-31. The government AO
+  # authorized KESTREL with conditions A1 to A20 for one year, with exclusions E1 to E9 and
+  # hold point H1, and the decision ended IATT-2028-EXT2 the same day. The terms live in
+  # ato.yaml. The AO's staff owed the addendum's completeness answer by 2030-08-07 and gave
+  # it only with this decision, its second miss of that term, which the decision reports.
+  - id: ATO-2030
+    type: Authorization to operate
+    package: tools/authorization/package.yaml
+    record: tools/authorization/ato.yaml
+    status: determined
+    submitted: 2030-04-15
+    submission: PKG-2030-01
+    addendum_sent: { date: 2030-07-31, record: evidence/GV-5.7.3/c11-package-addendum.md }
+    completeness: { due: 2030-08-07, answered: 2030-08-30, complete: "Complete with exceptions", record: evidence/GV-5.7.2/decision-ato-2030.md }
+    determined: 2030-08-30
+    decision_record: evidence/GV-5.7.2/decision-ato-2030.md
+    result: Authorized with conditions, ending 2031-08-31
+    duration: One year, from 2030-08-30
+    ends: 2031-08-31
+    terms: tools/authorization/ato.yaml
+    # The decision accepts no provider's assessment results by name. Change CP-2 asks the
+    # Compliance Program Plan to name the record where each such acceptance is filed.
+    inherited_accepted: []
+    # The AO accepts six risks by name as terms of the decision, recorded in ato.yaml under
+    # accepted_risk, not as entries of the Risk Acceptance Process. The four RHEL 9
+    # acceptances enter that process under A16 by 2030-09-30.
     residual_risk: []
     rfis: []

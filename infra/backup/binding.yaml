@@ -49,7 +49,10 @@ mechanisms:
     # 2028-12-31 at the December coverage gap review, since none has been planned yet.
     # Moved from 2029-06-30 at the June gap review on 2029-07-06, since no stateful
     # machine is planned yet. The December gap review rechecks it each year.
-    due: 2030-06-30
+    # Moved from 2030-06-30 on 2030-07-07 at the June gap review (RC-1.7.2), a week late,
+    # since the date passed while the June review waited for its window. No stateful
+    # cloud machine is planned yet, so nothing needs the vault.
+    due: 2031-06-30
   rebuilt-from-code:
     how: Configuration only, rebuilt from the source repository, which the 4h policy protects
     status: enforced

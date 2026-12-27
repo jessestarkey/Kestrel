@@ -33,10 +33,13 @@ review:
     - { date: 2030-06-12, covered: 15, partial: 44, uncovered: 11 }
     # Out of cycle, for T1566.001, which EMU-2030-01's scoring showed missing from the list.
     - { date: 2030-06-30, covered: 15, partial: 45, uncovered: 11 }
+    # Out of cycle, for T1539, T1550.004, and T1039, which PT-2030-01-F03 showed missing.
+    - { date: 2030-07-26, covered: 15, partial: 45, uncovered: 14 }
 
 techniques:
   # MITRE ATT&CK
   T1005: { status: partial, by: [defender-endpoint], basis: asserted }
+  T1039: { status: uncovered, by: [], basis: asserted, until: The GAP-12 rule over file share access logs, named_by: "PT-2030-01-F03, TPF-2030-002" }
   T1040: { status: partial, by: [defender-endpoint], basis: asserted }
   T1059: { status: covered, by: [defender-endpoint, Container runtime threat], basis: asserted }
   T1068: { status: partial, by: [defender-endpoint, Exploit protection stopped a process], basis: asserted }
@@ -54,7 +57,9 @@ techniques:
   T1498: { status: covered, by: [Flood from outside at the hub firewalls, Application flood ceiling reached at the edge], basis: asserted }
   T1499: { status: partial, by: [Application flood ceiling reached at the edge, API caller throttled or over quota repeatedly], basis: asserted }
   T1530: { status: covered, by: [defender-data-services, Large blob download by one identity], basis: asserted }
+  T1539: { status: uncovered, by: [], basis: asserted, until: The GAP-12 rules over application session records, named_by: "PT-2030-01-F03, TPF-2030-001" }
   T1550.001: { status: partial, by: [entra-id-protection, Application consent granted], basis: asserted }
+  T1550.004: { status: uncovered, by: [], basis: asserted, until: The GAP-12 rules over application session records, named_by: "PT-2030-01-F03, TPF-2030-001" }
   T1552: { status: covered, by: [Secret found on a machine or in storage, "Secret exposed in a job log, ticket, or page", Secret found in a container image], basis: asserted }
   T1552.001: { status: covered, by: [Secret found on a machine or in storage, Secret push protection skipped], basis: asserted }
   T1552.004: { status: partial, by: [Secret found in a container image, "Key backup, restore, or release attempted"], basis: asserted }
@@ -141,7 +146,10 @@ gaps:
     # Moved again from 2030-03-31 at the coverage review on 2030-03-13. The Security Team
     # chose the trim, the flow log source's allowed intra-spoke records, and the Platform
     # Team makes the trim and adds the new source in one change under CMP Section 2.
-    due: 2030-07-31
+    # Moved again from 2030-07-31 at the weekly detection review on 2030-07-29. The
+    # Platform Team's change was not made by the due date, since PT-2030-01's window held
+    # every production change from 2030-07-01 to 2030-07-11.
+    due: 2030-10-31
     status: open
   - id: GAP-02
     techniques: [AML.T0056, AML.T0062, AML.T0065, AML.T0068, AML.T0069]
@@ -162,7 +170,9 @@ gaps:
     # Moved from 2029-12-31 at the coverage review on 2029-12-14, since the inherited
     # control check that gates Defender for AI Services still waits on Microsoft.
     # Moved again from 2030-06-30 at the coverage review on 2030-06-12, for the same reason.
-    due: 2030-08-31
+    # Moved again from 2030-08-31 at the weekly detection review on 2030-08-26, since the
+    # inherited control check still waits on Microsoft.
+    due: 2030-11-30
     status: open
   - id: GAP-04
     techniques: [AML.T0037, AML.T0051.002, AML.T0053, AML.T0066, AML.T0073, AML.T0080]
@@ -219,7 +229,9 @@ gaps:
     opened: 2029-09-24
     # Moved from 2030-06-30 at the coverage review on 2030-06-12. The rules need session
     # records from a fielded assistant or agent, and no AI use case is in operational use.
-    due: 2030-08-31
+    # Moved again from 2030-08-31 at the weekly detection review on 2030-08-26, since no AI
+    # use case was in operational use by then.
+    due: 2030-12-31
     status: open
   - id: GAP-10
     techniques: [AML.T0067, AML.T0074, AML.T0092, AML.T0094, AML.T0126]
@@ -229,7 +241,9 @@ gaps:
     opened: 2029-09-24
     # Moved from 2030-06-30 at the coverage review on 2030-06-12. The rules need session
     # records from a fielded assistant or agent, and no AI use case is in operational use.
-    due: 2030-08-31
+    # Moved again from 2030-08-31 at the weekly detection review on 2030-08-26, since no AI
+    # use case was in operational use by then.
+    due: 2030-12-31
     status: open
   - id: GAP-11
     techniques: [AML.T0077]
@@ -239,5 +253,19 @@ gaps:
     opened: 2029-09-24
     # Moved from 2030-06-30 at the coverage review on 2030-06-12. The rules need session
     # records from a fielded assistant or agent, and no AI use case is in operational use.
-    due: 2030-08-31
+    # Moved again from 2030-08-31 at the weekly detection review on 2030-08-26, since no AI
+    # use case was in operational use by then.
+    due: 2030-12-31
+    status: open
+  # PT-2030-01-F03. Tern Point replayed unbound application cookies and mounted the
+  # Confluence shared home, and nothing raised either (TPF-2030-001 and TPF-2030-002).
+  # Condition A10 of ATO-2030 holds the rules to 2030-10-31, shown by a replay and a mount
+  # that each raise an alert, under R1-4 of RAR-2029-01 Revision 1.
+  - id: GAP-12
+    techniques: [T1039, T1539, T1550.004]
+    owner: Security Team, with the Platform Team
+    closure: custom-rule
+    plan: "Rules over the application session records, raising one session cookie used from two client addresses or two devices within its life. A rule over the file share access logs raises a mount of the Confluence shared home by any host outside its cluster."
+    opened: 2030-07-26
+    due: 2030-10-31
     status: open

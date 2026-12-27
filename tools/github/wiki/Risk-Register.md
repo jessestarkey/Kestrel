@@ -15,8 +15,8 @@ This procedure sets how KESTREL receives every risk into one register, assigns i
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Procedure Version | 1.2 |
-| Date | 2029-02-17 |
+| Procedure Version | 1.2.1 |
+| Date | 2030-07-28 |
 | Prepared By | Marcus Oyelaran, ISSM |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -31,6 +31,7 @@ This procedure sets how KESTREL receives every risk into one register, assigns i
 | 1.0 | 2028-09-29 | KESTREL ISSM | Approved by the board |
 | 1.1 | 2028-09-29 | KESTREL ISSM | A design risk from a threat model carries an architecture block, replacing the separate architecture risk register |
 | 1.2 | 2029-02-17 | KESTREL ISSM | Added the links to the POA&M and SCTM in Section 4 and the risk posture dashboard in Section 5 |
+| 1.2.1 | 2030-07-28 | KESTREL ISSM | The first review since version 1.2, held on 2030-07-21 under POAM-2030-021, with no step needing change. Approved in CCB-2027-208 |
 
 ---
 
@@ -75,14 +76,14 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 **The report.** Each review reports the population's shape to the steering committee and the ISSM, rather than a list of open entries. The steering committee also sees the report at each monthly meeting. The report shows aging by rating band, the load on each owner, and every entry above its tolerance tier's carried bands with how it is held.
 
 <!-- report:start -->
-**Open entries by rating and age** (as of 2030-06-28):
+**Open entries by rating and age** (as of 2030-08-30):
 
 | Rating | Under 90 days | 90 to 179 days | 180 days or more |
 |---|---|---|---|
 | Very High | 0 | 0 | 0 |
-| High | 0 | 1 | 0 |
-| Moderate | 1 | 5 | 7 |
-| Low | 0 | 2 | 3 |
+| High | 0 | 0 | 0 |
+| Moderate | 3 | 6 | 7 |
+| Low | 0 | 3 | 3 |
 | Very Low | 0 | 0 | 0 |
 
 **Open entries by owner:**
@@ -91,8 +92,8 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 |---|---|---|---|---|
 | Ingrid Solberg | 4 | 0 | 0 | Moderate |
 | Jordan Ellery | 1 | 0 | 0 | Moderate |
-| Marcus Oyelaran | 4 | 0 | 0 | High |
-| Owen Pritchard | 8 | 0 | 0 | Moderate |
+| Marcus Oyelaran | 5 | 0 | 0 | Moderate |
+| Owen Pritchard | 10 | 0 | 0 | Moderate |
 | Ruth Castellanos | 2 | 0 | 0 | Moderate |
 
 **Above tolerance:**
@@ -106,13 +107,16 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 | RISK-2029-101 | Moderate | Mission data | Treated |
 | RISK-2029-102 | Moderate | Mission data | Treated |
 | RISK-2029-103 | Moderate | Mission data | Treated |
-| RISK-2030-001 | Moderate | Flight safety and keys | Treated |
+| RISK-2030-001 | Low | Flight safety and keys | Treated |
 | RISK-2030-002 | Moderate | Flight safety and keys | Treated |
 | RISK-2030-003 | Moderate | Flight safety and keys | Treated |
 | RISK-2030-008 | Moderate | Mission data | Treated |
-| RISK-2030-011 | High | Flight safety and keys | Treated |
+| RISK-2030-011 | Moderate | Flight safety and keys | Treated |
 | RISK-2030-012 | Moderate | Flight safety and keys | Treated |
-| RISK-2030-013 | Moderate | Mission data | Treated |
+| RISK-2030-013 | Moderate | Flight safety and keys | Treated |
+| RISK-2030-014 | Moderate | Mission data | Treated |
+| RISK-2030-015 | Moderate | Mission data | Treated |
+| RISK-2030-016 | Moderate | Flight safety and keys | Treated |
 <!-- report:end -->
 
 ## 4. Integration with the POA&M and the SCTM
@@ -129,38 +133,43 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 | Control | SCTM designation and status | Open risks | Open POA&M items |
 |---|---|---|---|
 | AC-3 | System-Specific, implemented | RISK-2028-005, RISK-2029-101 | POAM-2029-001 |
-| AC-6 | System-Specific, implemented | RISK-2029-101, RISK-2029-103 | POAM-2030-029, POAM-2030-032 |
+| AC-6 | System-Specific, implemented | RISK-2029-101, RISK-2029-103, RISK-2030-014 | POAM-2030-032, POAM-2030-037 |
 | AC-6(5) | System-Specific, implemented | None | POAM-2030-032 |
-| CA-1 | System-Specific, implemented | None | POAM-2030-019, POAM-2030-020, POAM-2030-021 |
-| CA-2 | System-Specific, partially implemented | RISK-2030-008, RISK-2030-011 | POAM-2030-010 |
-| CA-2(2) | System-Specific, partially implemented | RISK-2030-001 | POAM-2030-001 |
-| CA-5 | System-Specific, implemented | RISK-2030-003, RISK-2030-012 | POAM-2030-028 |
+| AU-12 | System-Specific, partially implemented | RISK-2030-016 | POAM-2030-043 |
+| AU-6 | Hybrid, implemented | RISK-2030-016 | POAM-2030-043 |
+| CA-2 | System-Specific, partially implemented | RISK-2030-008, RISK-2030-011 | None |
+| CA-2(2) | System-Specific, partially implemented | RISK-2030-001 | None |
+| CA-5 | System-Specific, implemented | RISK-2030-003, RISK-2030-012 | POAM-2030-042, POAM-2030-044, POAM-2030-049 |
 | CA-7 | System-Specific, implemented | RISK-2028-011 | POAM-2030-018 |
-| CA-8 | System-Specific, partially implemented | RISK-2030-001, RISK-2030-011 | POAM-2030-001 |
-| CA-8(1) | System-Specific, partially implemented | RISK-2030-001 | POAM-2030-001, POAM-2030-026 |
+| CA-8 | System-Specific, partially implemented | RISK-2030-001, RISK-2030-011 | None |
+| CA-8(1) | System-Specific, partially implemented | RISK-2030-001 | None |
 | CM-3 | System-Specific, implemented | RISK-2028-011 | None |
 | CM-4(2) | System-Specific, implemented | RISK-2028-011, RISK-2030-011 | POAM-2030-005, POAM-2030-006 |
-| CM-6 | System-Specific, implemented | RISK-2030-009 | POAM-2030-011, POAM-2030-023 |
+| CM-6 | System-Specific, implemented | RISK-2030-009, RISK-2030-014 | POAM-2030-023, POAM-2030-037, POAM-2030-045, POAM-2030-046, POAM-2030-047, POAM-2030-048 |
 | CM-7 | System-Specific, implemented | RISK-2029-102 | None |
-| CM-7(5) | System-Specific, implemented | None | POAM-2030-034 |
-| CP-10 | System-Specific, implemented | RISK-2028-001, RISK-2030-004 | POAM-2028-002 |
-| CP-7 | System-Specific, implemented | RISK-2028-001 | POAM-2028-002 |
+| CM-7(5) | System-Specific, implemented | RISK-2030-015 | POAM-2030-034, POAM-2030-041 |
+| CP-10 | System-Specific, implemented | RISK-2028-001, RISK-2030-004 | None |
+| CP-7 | System-Specific, implemented | RISK-2028-001 | None |
 | CP-9 | System-Specific, implemented | RISK-2030-004 | None |
 | IA-2 | System-Specific, implemented | RISK-2028-006 | None |
 | IA-3 | System-Specific, implemented | RISK-2028-005 | POAM-2029-001 |
 | IA-5 | System-Specific, implemented | RISK-2029-103 | None |
-| PL-1 | System-Specific, implemented | None | POAM-2030-019, POAM-2030-020, POAM-2030-021, POAM-2030-022 |
+| PL-1 | System-Specific, implemented | None | POAM-2030-022, POAM-2030-047 |
 | PL-2 | System-Specific, implemented | RISK-2030-011 | None |
-| RA-3 | System-Specific, partially implemented | RISK-2028-003, RISK-2028-004, RISK-2028-010 | POAM-2028-004, POAM-2028-005 |
+| RA-3 | System-Specific, partially implemented | RISK-2028-003, RISK-2028-004, RISK-2028-010 | POAM-2028-004, POAM-2028-005, POAM-2030-042 |
 | RA-5 | System-Specific, implemented | None | POAM-2030-023 |
+| RA-7 | System-Specific, implemented | None | POAM-2030-045, POAM-2030-046, POAM-2030-047, POAM-2030-048, POAM-2030-049 |
 | RA-9 | System-Specific, implemented | RISK-2030-002, RISK-2030-012 | POAM-2030-002 |
 | SA-11 | System-Specific, implemented | RISK-2028-010, RISK-2030-002, RISK-2030-003, RISK-2030-012 | POAM-2030-002, POAM-2030-013, POAM-2030-014, POAM-2030-015, POAM-2030-016 |
-| SA-15 | System-Specific, partially implemented | RISK-2028-003, RISK-2028-004 | POAM-2028-004, POAM-2028-005 |
-| SC-13 | System-Specific, partially implemented | None | POAM-2030-033, POAM-2030-036 |
+| SA-15 | System-Specific, partially implemented | RISK-2028-003, RISK-2028-004 | POAM-2028-004, POAM-2028-005, POAM-2030-042 |
+| SC-13 | System-Specific, partially implemented | None | POAM-2030-036 |
 | SC-23 | System-Specific, implemented | RISK-2028-006, RISK-2030-013 | POAM-2029-002, POAM-2030-027 |
-| SC-28(1) | System-Specific, implemented | None | POAM-2030-035 |
-| SC-8(1) | System-Specific, partially implemented | None | POAM-2030-033, POAM-2030-036 |
+| SC-28(1) | System-Specific, implemented | None | POAM-2030-035, POAM-2030-040 |
+| SC-8(1) | System-Specific, partially implemented | None | POAM-2030-036 |
 | SI-10 | System-Specific, implemented | RISK-2029-102, RISK-2030-003 | POAM-2030-015, POAM-2030-016, POAM-2030-017 |
+| SI-3 | System-Specific, implemented | RISK-2030-015 | POAM-2030-041 |
+| SI-4 | Hybrid, implemented | RISK-2030-014, RISK-2030-016 | POAM-2030-037, POAM-2030-043 |
+| SI-4(2) | System-Specific, implemented | RISK-2030-015 | POAM-2030-041 |
 <!-- risk-controls:end -->
 
 ---
@@ -182,7 +191,7 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 |---|---|---|---|---|---|---|---|---|
 | RISK-2028-001 | US Gov Arizona lacks the GitLab and Artifactory backups, a circuit path, and the OpenTofu state, so a loss of the primary region could not be recovered within the contingency plan's objectives | poam, POAM-2028-002 | 2 x 4, Moderate | mitigate | Owen Pritchard, Platform Team lead | POAM-2028-002 | 2030-09-30 | treating |
 | RISK-2028-002 | Six cryptographic uses name no validated module, so a weak implementation could protect CUI without KESTREL knowing | poam, POAM-2028-003 | 2 x 3, Low | mitigate | Kendra Voss, ISSO, for the Security Team | POAM-2028-003 | 2029-03-31 | closed |
-| RISK-2028-003 | Ten products run without a reviewed threat model, so a design flaw in any of them could reach production unexamined | poam, POAM-2028-004 | 3 x 3, Moderate | mitigate | Jordan Ellery, PMO ISSE | POAM-2028-004 | 2030-09-30 | treating |
+| RISK-2028-003 | Ten products run without a reviewed threat model, so a design flaw in any of them could reach production unexamined | poam, POAM-2028-004 | 3 x 3, Moderate | mitigate | Jordan Ellery, PMO ISSE | POAM-2028-004 | 2030-09-13 | treating |
 | RISK-2028-004 | Eighteen accepted Confluence threat model findings passed their due dates with no recorded fix, so the controls they called for may still be missing | threat-model, TM-001 | 2 x 3, Low | mitigate | Owen Pritchard, Platform Team lead | POAM-2028-005 | 2030-09-30 | treating |
 | RISK-2028-005 | A host that reaches the Confluence shared home's private endpoint can mount the NFS share without authenticating | architecture-risk, TM-001 stkestrelconfhomeva | 2 x 3, Low | mitigate | Owen Pritchard, Platform Team lead | POAM-2029-001 | 2030-09-30 | treating |
 | RISK-2028-006 | Confluence's session cookie is not bound to the device that signed in, so a stolen cookie works from another host until the session ends | architecture-risk, TM-001 entra-id | 2 x 3, Low | mitigate | Owen Pritchard, Platform Team lead | POAM-2029-002 | 2030-09-30 | treating |
@@ -196,7 +205,7 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 | RISK-2029-103 | A Model Context Protocol server holding the agent's token for every tool would let one compromised server reach systems no single tool needs | emerging-technology, ETA-2029-002 E2 | 2 x 4, Moderate | avoid | Ruth Castellanos, Chief engineer | None | 2030-09-30 | treating |
 | RISK-2029-104 | Command traffic over a commercial low earth orbit terminal would cross a ground segment outside DoD control | emerging-technology, ETA-2029-003 E1 | 2 x 5, Moderate | avoid | Ruth Castellanos, Chief engineer | None | 2029-06-30 | closed |
 | RISK-2029-105 | A commercial low earth orbit terminal whose provider updates its firmware over the air would put aircraft equipment outside KESTREL's configuration control | emerging-technology, ETA-2029-003 E2 | 3 x 5, High | avoid | Ruth Castellanos, Chief engineer | None | 2029-06-30 | closed |
-| RISK-2030-001 | Exploitable paths to Tier 0, the pipeline signing path, and the ground segment could exist that no penetration tester has tried | assessment, SAR-2029-01 SAR-2030-001, scored in RAR-2029-01 | 2 x 5, Moderate | mitigate | Marcus Oyelaran, ISSM | POAM-2030-001 | 2030-09-30 | treating |
+| RISK-2030-001 | Exploitable paths to Tier 0, the pipeline signing path, and the ground segment could exist that no penetration tester has tried | assessment, SAR-2029-01 SAR-2030-001, scored in RAR-2029-01 | 1 x 5, Low | mitigate | Marcus Oyelaran, ISSM | POAM-2030-001 | 2030-09-30 | treating |
 | RISK-2030-002 | An AI model's behavior under evasion, poisoning, or injection is untested, so a use case could reach operational use without evidence it is safe to field | assessment, SAR-2029-01 SAR-2030-002, scored in RAR-2029-01 | 2 x 5, Moderate | mitigate | Ingrid Solberg, ML Team lead | POAM-2030-002 | 2030-09-30 | treating |
 | RISK-2030-003 | Open jailbreak and injection findings, among them a multi-turn route that left the approved area, could let planted text steer a plan an operator then approves | assessment, SAR-2029-01 SAR-2030-003, scored in RAR-2029-01 | 2 x 5, Moderate | mitigate | Marcus Oyelaran, ISSM | POAM-2030-003, POAM-2030-013, POAM-2030-014, POAM-2030-015, POAM-2030-016, POAM-2030-017 | 2030-09-30 | treating |
 | RISK-2030-004 | The source repository, the artifact registry, the mission data lake, and nine other systems have no restorable copy, so corruption or deletion could stop every rebuild and release | assessment, SAR-2029-01 SAR-2030-004, scored in RAR-2029-01 with AGG-3 | 1 x 4, Low | mitigate | Owen Pritchard, Platform Team lead | POAM-2030-004 | 2030-09-30 | treating |
@@ -206,9 +215,12 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 | RISK-2030-008 | Controls left unassessed for two quarters and more could decay with no assessor seeing it | assessment, SAR-2029-01 SAR-2030-009, scored in RAR-2029-01 | 3 x 3, Moderate | mitigate | Marcus Oyelaran, ISSM | POAM-2030-010 | 2030-09-30 | treating |
 | RISK-2030-009 | A quarter with no node benchmark could let AKS nodes drift from the CIS AKS Benchmark unseen | assessment, SAR-2029-01 SAR-2030-010, scored in RAR-2029-01 | 2 x 3, Low | mitigate | Owen Pritchard, Platform Team lead | POAM-2030-011 | 2030-09-30 | treating |
 | RISK-2030-010 | An unauthorized setting change outside the AI and endpoint estates has no system-wide owner to respond to it | assessment, SAR-2029-01 SAR-2030-011, scored in RAR-2029-01 | 2 x 3, Low | mitigate | Jordan Ellery, PMO ISSE | POAM-2030-012 | 2030-06-30 | closed |
-| RISK-2030-011 | Nobody has shown that the controls built as code work on the live system, including those around the release signing path and the ground segment, which TA-01 targets | assessment, RAR-2029-01 AGG-1, from SAR-2030-001, SAR-2030-005, SAR-2030-007, and SAR-2030-009 | 3 x 5, High | avoid | Marcus Oyelaran, ISSM | None | 2030-09-30 | treating |
+| RISK-2030-011 | Nobody has shown that the controls built as code work on the live system, including those around the release signing path and the ground segment, which TA-01 targets | assessment, RAR-2029-01 AGG-1, from SAR-2030-001, SAR-2030-005, SAR-2030-007, and SAR-2030-009 | 2 x 5, Moderate | avoid | Marcus Oyelaran, ISSM | None | 2030-09-26 | treating |
 | RISK-2030-012 | AI use cases are not shown safe to field, with no robustness result, open T&E findings, an undetected answer-changing injection, and two agents waiting on AO acceptances | assessment, RAR-2029-01 AGG-2, from SAR-2030-002, SAR-2030-003, RISK-2028-010, and observation O-3 | 2 x 5, Moderate | avoid | Ingrid Solberg, ML Team lead | None | 2030-09-30 | treating |
-| RISK-2030-013 | A session cookie copied from a user's VDI browser replays from another host in seven applications. A foothold on one VDI session could then act as that user in the pipeline and the documentation platform for up to eight hours | penetration-test, TPF-2030-001, PT-ASR-2030-01, reported in ASR-2030-01-F04 | 3 x 3, Moderate | mitigate | Owen Pritchard, Platform Team lead | POAM-2030-027 | 2030-10-31 | treating |
+| RISK-2030-013 | A session cookie copied from a user's VDI browser replays from another host in seven applications. A foothold on one VDI session could then act as that user in the pipeline and the documentation platform for up to eight hours | penetration-test, TPF-2030-001, PT-ASR-2030-01, reported in ASR-2030-01-F04 | 3 x 4, Moderate | mitigate | Owen Pritchard, Platform Team lead | POAM-2030-027 | 2030-09-30 | treating |
+| RISK-2030-014 | A user could consent to an outside application that then reads their mail and files with no alert, since the live tenant holds a consent setting the Entra root does not | penetration-test, PT-2030-01-F01, PT-2030-01, Tern Point's report of 2030-07-19 | 3 x 3, Moderate | mitigate | Owen Pritchard, Platform Team lead | POAM-2030-037 | 2030-10-31 | treating |
+| RISK-2030-015 | An attacker on a VDI session host could harvest credentials with no host alert, since the session hosts' logs reach no Splunk index | penetration-test, PT-2030-01-F02, PT-2030-01, Tern Point's report of 2030-07-19 | 3 x 3, Moderate | mitigate | Owen Pritchard, Platform Team lead | POAM-2030-041 | 2030-10-31 | treating |
+| RISK-2030-016 | Five syslog listeners, among them the CyberArk vault's, were closed at the forwarders' host firewall, so privileged session detections may have run on records that never reached Splunk | assessment, ASR-2030-04-F02, SCA-2030-08 of 2030-08-28, scored in RAR-2029-01 Revision 1 | 3 x 4, Moderate | mitigate | Marcus Oyelaran, ISSM | POAM-2030-043 | 2030-09-30 | treating |
 <!-- register:end -->
 
 ---

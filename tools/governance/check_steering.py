@@ -11,7 +11,12 @@ The rules:
       outcome, and an item resolved into an accepted risk names a real acceptance.
   (4) Meetings run in date order, none after the demo clock, and each met quorum.
   (5) Each meeting carries forward every item still open when it met, and no other.
-  (6) No open item is past its due date on the demo clock.
+  (6) No open item is past its due date on the demo clock, unless it awaits the AO. An
+      item awaits the AO while its request for a later date is on file: the request names
+      the date it asks for, after the item's due date, what the AO is to answer, and its
+      record, which exists. It was sent on or before the clock, and the AO's answer falls
+      due on or after the day it was sent and has not passed. The due date stands until the
+      AO answers, since the committee may not move a date that bears on the authorization.
   (7) Every escalation another register sends here has an item: each supplier finding
       with an escalation date, each AI/ML Governance Review Board escalation, and each
       risk register entry escalated to the steering committee.
@@ -148,10 +153,35 @@ for mt in meetings:
     for x in sorted(got - expect):
         errors.append(f"{mt['id']}: carries {x}, which was not open when it met")
 
-# (6) Nothing open past due.
+# (6) Nothing open past due, unless the item awaits the AO's answer on a later date.
+def awaiting(it):
+    """True while the item's request to the AO is on file and its answer window is open."""
+    aw = it.get('awaiting_ao')
+    if not aw:
+        return False
+    sent, asks, answer = day(aw.get('sent')), day(aw.get('asks')), day(aw.get('answer_due'))
+    due = day(it.get('due'))
+    if not sent or sent > clock or not aw.get('awaits') or not aw.get('record') \
+            or not os.path.exists(os.path.join(ROOT, str(aw['record']))):
+        errors.append(f"{it['id']}: awaiting the AO needs what the AO is to answer, the date sent, on or before the clock, "
+                      'and the record sent, which exists')
+    elif not asks or not due or asks <= due:
+        errors.append(f"{it['id']}: awaiting the AO needs the date the request asks for, after the due date of {it.get('due')}")
+    elif not answer or answer < sent:
+        errors.append(f"{it['id']}: awaiting the AO needs the date the AO's answer falls due, on or after the date sent")
+    elif answer < clock:
+        errors.append(f"{it['id']}: awaiting the AO since {aw['sent']}, but the answer fell due on {aw['answer_due']}, so record it")
+    else:
+        return True
+    return False
+
+
 for it in items:
     d = day(it.get('due'))
-    if it.get('status') == 'open' and d and d < clock:
+    if it.get('awaiting_ao') and it.get('status') != 'open':
+        errors.append(f"{it['id']}: only an open item awaits the AO")
+    waits = it.get('status') == 'open' and awaiting(it)
+    if it.get('status') == 'open' and d and d < clock and not waits:
         errors.append(f"{it['id']}: open past its due date of {d}")
 
 # (7) Every escalation has an item.
@@ -173,4 +203,5 @@ if errors:
     print('\n'.join(errors))
     sys.exit(1)
 print(f"{len(items)} steering committee items across {len(meetings)} meetings, "
-      f"{sum(it['status'] == 'open' for it in items)} open, every escalation tracked")
+      f"{sum(it['status'] == 'open' for it in items)} open, "
+      f"{sum(it['status'] == 'open' and bool(it.get('awaiting_ao')) for it in items)} of them awaiting the AO, every escalation tracked")

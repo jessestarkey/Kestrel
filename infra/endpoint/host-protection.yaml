@@ -84,7 +84,10 @@ firewall:
     splunk_cluster_manager: { os: rhel, asset_type: rhel-server, ports: [tcp/22, tcp/8089] }
     splunk_indexers: { os: rhel, asset_type: rhel-server, ports: [tcp/22, tcp/9997, tcp/8089, tcp/9887] }
     splunk_deployment_server: { os: rhel, asset_type: rhel-server, ports: [tcp/22, tcp/8089] }
-    splunk_heavy_forwarders: { os: rhel, asset_type: rhel-server, ports: [tcp/22, tcp/9997, tcp/8089, tcp/6514] }
+    # The forwarders listen on one port per syslog source class in infra/splunk/sources.yaml,
+    # the range the rule base's kestrel-syslog-tls service carries. Corrected on 2030-08-12
+    # under CCB-2027-211 from tcp/6514 alone, which left the other listeners closed at the host (ASR-2030-03-F02).
+    splunk_heavy_forwarders: { os: rhel, asset_type: rhel-server, ports: [tcp/22, tcp/9997, tcp/8089, tcp/6514-6520] }
     domain_controllers: { os: windows, asset_type: domain-controller, ports: [tcp/88, udp/88, tcp/389, tcp/636, tcp/3269, tcp/53, udp/53, tcp/445, tcp/135, tcp/49152-65535, udp/123, tcp/5986, tcp/3389] }
     adfs_servers: { os: windows, asset_type: windows-server, ports: [tcp/443, tcp/5986, tcp/3389] }
     directory_sync_servers: { os: windows, asset_type: windows-server, ports: [tcp/5986, tcp/3389] }

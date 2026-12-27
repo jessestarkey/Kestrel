@@ -1,0 +1,46 @@
+# Notional. KESTREL is fictional. Structured facts from the sensor firmware house's answer.
+party: "Payload Vendor B's sensor firmware house"
+company: Halvorsen Ridge Embedded Systems (notional)
+responder: {name: Teodora Lindqvist, role: contracts lead, notional: true}
+contract: C27
+delivered: 2030-08-28
+delivered_to: "Marcus Oyelaran, ISSM, through Payload Vendor B and the C27 contracting officer"
+answers_request: 2030-07-30
+request_received: 2030-08-04
+result: partial
+sprs:
+  type: NIST SP 800-171 basic self-assessment
+  score: 108
+  max: 110
+  date: 2030-08-12
+c3pao_assessment:
+  held_start: 2030-08-25
+  held_end: 2030-08-27
+  outbrief: 2030-08-27
+  outbrief_is_result: false
+  not_met: ["3.1.20", "3.10.6"]
+  expected_status: Conditional Level 2 (C3PAO)
+  result_posted: false
+  result_expected_by: 2030-09-25
+cmmc_current:
+  level: 2
+  certified: 2027-08-30
+  expires: 2030-08-30
+  renewed: false
+status_gap:
+  start: 2030-08-30
+  end: open
+  cui_held: true
+cui_held:
+  holds: The sensor interface control documents
+  location: one access-controlled engineering enclave in CMMC scope
+  access_before_stop: four named firmware engineers and the security officer
+  access_from_2030-08-30: security officer only, read-only, for custody and audit
+commitments:
+  - {what: Accept no new KESTREL CUI, from: 2030-08-30, owner: Teodora Lindqvist}
+  - {what: Set existing copies read-only and pause KESTREL work that needs them, from: 2030-08-30, owner: Teodora Lindqvist}
+  - {what: Send the C3PAO result to the ISSM through Payload Vendor B, due: within two business days of posting, owner: Teodora Lindqvist}
+  - {what: Return or destroy every copy and certify in writing if no status is posted by 2030-09-25, due: 2030-09-30, owner: Teodora Lindqvist}
+  - {what: Return or destroy sooner on the program's instruction and certify in writing, due: within ten business days of the instruction, owner: Teodora Lindqvist}
+  - {what: Close 3.1.20 and 3.10.6 and request C3PAO closeout verification, due: within 180 days of the Conditional status date, owner: Teodora Lindqvist}
+late_reason: The earliest C3PAO slot was 2030-08-25, and the house did not warn Payload Vendor B of the timing.

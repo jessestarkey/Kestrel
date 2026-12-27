@@ -1,7 +1,10 @@
 # KESTREL's CNSA 1.0 limits for SSH, applied on top of the STIG's FIPS policy as
 # {{ remote_access_hardening_crypto_policy }}. DA-2.3.2, under KMP Section 1.
 # Managed by Ansible from the remote_access_hardening role. Do not edit on the host.
-cipher@SSH = {{ remote_access_hardening_ssh_ciphers | join(' ') }}
-mac@SSH = {{ remote_access_hardening_ssh_macs | join(' ') }}
+# The cipher and MAC limits apply to the OpenSSH server only. The client keeps the FIPS
+# policy's own lists, which RHEL-09-255064 and RHEL-09-255070 compare against, and every
+# KESTREL server it reaches still offers only the narrowed lists (POAM-2030-033).
+cipher@openssh-server = {{ remote_access_hardening_ssh_ciphers | join(' ') }}
+mac@openssh-server = {{ remote_access_hardening_ssh_macs | join(' ') }}
 group@SSH = {{ remote_access_hardening_ssh_groups | join(' ') }}
 sign@SSH = {{ remote_access_hardening_ssh_signatures | join(' ') }}

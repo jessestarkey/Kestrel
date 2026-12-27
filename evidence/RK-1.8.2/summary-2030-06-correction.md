@@ -32,3 +32,13 @@ The AO's comments of 2030-06-26 made no decision, and they ask for three answers
 ## Effect on the Determination
 
 The determination's account of what the ISSM sent in June stands. The summary was right about the records the ISSM held when it was filed, and it was not right about the month's end. Every other figure in the summary stands, including the overdue milestones, the open items by severity, and the test traffic standing.
+
+## Second Correction, Filed 2030-07-31
+
+The ISSM filed this second correction on 2030-07-31, with the July summary, under the same eMASS record. It corrects one sentence of the June summary, which the C14 re-verification showed to be wrong.
+
+| Section | As sent | What the records show | Record |
+|---|---|---|---|
+| Determination | Kendra Voss and Priya Raman re-verified the closures of POAM-2030-004 and POAM-2030-011 on 2030-06-24, and both closures held | POAM-2030-004's closure held. POAM-2030-011's closure did not, since the SCA's Revision 1 of ASR-2030-01-F13 on 2030-06-30 kept the benchmark part, and the item reopened that day. The C14 report of 2030-07-15 names the same mismatch | `evidence/GV-5.7.3/c14-mismatch-report.md`, POAM-2030-011 in `tools/poam/poam.yaml` |
+
+POAM-2030-011 closed again on 2030-07-30, verified by Tomás Herrera on the dated benchmark extract (`evidence/DI-3.2.4/poam-2030-011-verification-2030-07.md`). Every other statement of the June summary and of the first correction stands.

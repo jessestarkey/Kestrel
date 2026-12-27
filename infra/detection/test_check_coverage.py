@@ -44,7 +44,7 @@ CASES = {
                                          '  - id: GAP-06\n    techniques: [AML.T0070, AML.T0071]\n    owner: The vendor\n'), False),
     'a new-product gap naming a service that is on': (('    product: defender-ai\n', '    product: defender-containers\n'), False),
     'an acceptance with no risk register entry': (('    closure: telemetry-source\n', '    closure: acceptance\n    risk: RISK-2099-999\n'), False),
-    'an open gap already past due': (('    due: 2030-07-31\n', '    due: 2001-01-01\n'), False),
+    'an open gap already past due': (('    due: 2030-11-30\n', '    due: 2001-01-01\n'), False),
     'a closed gap whose technique is still uncovered': (('  AML.T0040: { status: partial, by: [AI gateway calls from unadmitted principals or a team throttled across principals], basis: asserted }',
                                                          '  AML.T0040: { status: uncovered, by: [], basis: asserted, until: GAP-08 }'), False),
 }

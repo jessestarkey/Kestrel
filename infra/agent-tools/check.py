@@ -18,6 +18,9 @@ The rules:
   (6) Every agent the logging register says can act has mediation paths listed, each
       with what mediates it. The planning agent's records come from the gateway, and the
       coding agent's sandbox policy splits commands at a lone ampersand and a newline.
+  (7) The route check names only kinds a task submits, flight plans among them, and reads
+      a text parameter of submit_draft. Its operating and restrictive kinds split every
+      kind an approved area response can carry, and the gateway runs it. ACC-2029-001.
 
 A root argument points the check at a copy of the repository, for the tests.
 Run from the repository root: python infra/agent-tools/check.py [root]
@@ -122,6 +125,22 @@ sandbox = open(p('infra', 'policy', 'coding-agent', 'sandbox.rego'), encoding='u
 split = re.search(r'regex\.split\(`([^`]*)`', sandbox)
 if not split or '|&|' not in split.group(1) + '|' or r'\n' not in split.group(1):
     errors.append('(6) the coding agent policy does not split a command at a lone ampersand and a newline')
+
+# (7)
+rc = c.get('route_check') or {}
+kinds = {k for t in tasks.values() for k in t.get('submit_kinds') or []}
+area_kinds = set(((actions.get('get_approved_areas') or {}).get('response', {}).get('areas', {}).get('items', {}).get('kind') or {}).get('values') or [])
+op, rs = set(rc.get('operating_kinds') or []), set(rc.get('restrictive_kinds') or [])
+if 'flight-plan' not in (rc.get('applies_to') or []) or set(rc.get('applies_to') or []) - kinds:
+    errors.append('(7) the route check must apply to flight plans, and only to kinds a task submits')
+if ((actions.get('submit_draft') or {}).get('params', {}).get(rc.get('param')) or {}).get('type') != 'text':
+    errors.append('(7) the route check reads no text parameter of submit_draft')
+if not op or not rs or op & rs or op | rs != area_kinds:
+    errors.append(f'(7) the operating and restrictive kinds must split the area kinds {sorted(area_kinds)}')
+if not 2 <= (rc.get('max_waypoints') or 0) <= 1000:
+    errors.append('(7) the route check allows between 2 and 1,000 waypoints')
+if 'route_check.check(' not in open(p('infra', 'agent-tools', 'gateway.py'), encoding='utf-8').read():
+    errors.append('(7) the gateway does not run the route check')
 
 if errors:
     print('\n'.join(errors))

@@ -1,0 +1,13 @@
+# The August 2030 attack surface review. NE-3.7.1 and NE-3.7.2, under infra/network/attack-surface.yaml.
+#
+# The services found the same access point address and seven names as in July. The
+# unsanctioned subscription query returned no subscription outside the inventory, so the
+# month has no difference.
+month: 2030-08
+reviewed: 2030-08-27
+reviewed_by: Priya Raman, ISSO, for the Security Team
+assets_found: 8
+compared_with: [infra/network/dns.yaml public_zone, infra/network/ppsm.yaml, Jira Service Management Assets, infra/inventory/queries/unsanctioned-subscriptions.kql]
+differences:
+  - finding: none
+    ticket: none

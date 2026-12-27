@@ -37,8 +37,17 @@ The rules:
       date. A review recorded is no later than the clock, and the next falls within a
       year of it. A review due date before the clock fails, and one within the notice
       period is reported.
+  (10) Reviews shown (POAM-2030-020). A document whose register entry sets its own
+      review_due names the review it follows as reviewed, and its page's version history
+      shows that review, by a row of that date or a row that names the date. A listed
+      procedure with a review recorded shows it the same way.
+  (11) Version rows and the decision log (POAM-2030-019). On every page the Configuration
+      Control Board approves, each history row dated on or after 2030-05-12 cites a board
+      decision. Each decision cited is in the log, dated no later than the row. A row whose
+      decisions are only Recorded or Deferred has no approval yet, so a row of that date or
+      later must cite an Approved decision that names its version.
 
-Run from the repository root: python tools/policy/check.py [framework.yaml] [sctm.md]
+Run from the repository root: python tools/policy/check.py [framework.yaml] [sctm.md] [decision-log.md]
 """
 import datetime as dt, json, os, re, sys
 import yaml
@@ -49,6 +58,7 @@ WIKI = os.path.join(ROOT, 'tools', 'github', 'wiki')
 fw = yaml.safe_load(open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'framework.yaml'), encoding='utf-8'))
 sctm = open(sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, 'docs', '05-sctm', 'index.md'), encoding='utf-8').read()
 clock = dt.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
+log_text = open(sys.argv[3] if len(sys.argv) > 3 else os.path.join(WIKI, 'Configuration-Control-Board-Decision-Log.md'), encoding='utf-8').read().replace('\r\n', '\n')
 errors = []
 
 
@@ -170,6 +180,60 @@ for step in dr.get('coordination') or []:
     if step not in sec1:
         errors.append(f'the charter\'s Section 1 does not state the coordination step "{step}"')
 
+# The board's decisions, for rule (11): each ID's meeting date, decision, and text.
+CCB = re.compile(r'CCB-\d{4}-\d{3}')
+VERSION_ROWS_FROM = dt.date(2030, 5, 12)
+decisions = {}
+for line in log_text.split('\n## Decisions', 1)[-1].split('\n## ', 1)[0].splitlines():
+    c = [x.strip() for x in line.strip().strip('|').split('|')]
+    if len(c) >= 6 and CCB.fullmatch(c[0]):
+        decisions[c[0]] = (dt.date.fromisoformat(c[1]), c[4], c[2] + ' ' + c[5])
+
+
+def history(t):
+    """Each (version, date, description) row of a page's Version History."""
+    if '### Version History' not in t:
+        return []
+    return re.findall(r'^\| ([0-9][^|\n]*?) \| (\d{4}-\d{2}-\d{2}|DATE-PENDING) \| [^|\n]*\| ([^\n]*?) \|$',
+                      t.split('### Version History', 1)[-1], re.M)
+
+
+def shows_review(rows, when):
+    """(10) A row dated on the review, or naming its date."""
+    w = str(when)
+    return any(r[1] == w or w in r[2] for r in rows)
+
+
+def names_version(text, v):
+    return re.search(r'(?<![\d.])' + re.escape(v) + r'(?!\.?\d)', text) is not None
+
+
+checked_pages = set()
+
+
+def version_rows(name, page, rows):
+    """(11) Each recent row on a board-approved page cites a decision that approves it."""
+    if page in checked_pages:
+        return
+    checked_pages.add(page)
+    recent = [(v.strip(), when, desc) for v, when, desc in rows if when != 'DATE-PENDING' and day(when) >= VERSION_ROWS_FROM]
+    for v, when, desc in recent:
+        ids = sorted(set(CCB.findall(desc)))
+        if not ids:
+            errors.append(f'{name}: version {v} of {when} cites no board decision')
+            continue
+        known = [i for i in ids if i in decisions]
+        for i in ids:
+            if i not in decisions:
+                errors.append(f'{name}: version {v} of {when} cites {i}, which is not in the decision log')
+            elif decisions[i][0] > day(when):
+                errors.append(f'{name}: version {v} of {when} cites {i}, which met later, on {decisions[i][0]}')
+        if known and not any(decisions[i][1] == 'Approved' for i in known):
+            later = [CCB.findall(dsc) for v2, w2, dsc in recent if day(w2) >= day(when)]
+            if not any(decisions.get(i, (None, None))[1] == 'Approved' and names_version(decisions[i][2], v) for ids2 in later for i in ids2):
+                errors.append(f'{name}: version {v} of {when} rests on {", ".join(known)}, which records it without approving it')
+
+
 # (7) Publication, and the review dates it shows.
 if {'version', 'date', 'approving authority', 'version history'} - set(pub.get('carries') or []) or not pub.get('publishers'):
     errors.append('lifecycle: publication must name its publishers and carry the version, date, approving authority, and history')
@@ -209,6 +273,13 @@ for k, d in docs.items():
     if d['tier'] == 'standard' and not any(w in a for w in want):
         errors.append(f'{k}: is approved by "{a}", not the authority its tier names')
     review(k, day(when), d.get('review_due'))
+    rows = history(t)
+    if d.get('review_due') and not d.get('reviewed'):
+        errors.append(f'{k}: sets its own review_due but names no review it follows')
+    elif d.get('reviewed') and not shows_review(rows, d['reviewed']):
+        errors.append(f'{k}: its review of {d["reviewed"]} has no row in its version history')
+    if d['tier'] == 'standard' and 'Configuration Control Board' in a and not d.get('approved_by_ao'):
+        version_rows(k, d['page'], rows)
 
 # (9) Procedure lists.
 listed = {d.get('page') for d in docs.values() if d.get('page')}
@@ -230,6 +301,12 @@ for k, d in docs.items():
                 errors.append(f'{k}, {name}: names wiki page {pg}, which does not exist')
             elif p.get('version') and str(p['version']) not in open(path, encoding='utf-8').read():
                 errors.append(f"{k}, {name}: its page does not show version {p['version']}")
+        if p.get('reviewed') and pg and os.path.exists(os.path.join(WIKI, pg + '.md')):
+            prows = history(open(os.path.join(WIKI, pg + '.md'), encoding='utf-8').read().replace('\r\n', '\n'))
+            if not shows_review(prows, p['reviewed']):
+                errors.append(f"{k}, {name}: its review of {p['reviewed']} has no row in its version history")
+        if pg and 'Configuration Control Board' in str(p.get('approver')) and os.path.exists(os.path.join(WIKI, pg + '.md')):
+            version_rows(f'{k}, {name}', pg, history(open(os.path.join(WIKI, pg + '.md'), encoding='utf-8').read().replace('\r\n', '\n')))
         if p.get('reviewed'):
             if day(p['reviewed']) > clock:
                 errors.append(f'{k}, {name}: its review is dated after the clock')

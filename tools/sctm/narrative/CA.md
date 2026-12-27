@@ -46,11 +46,11 @@ Risk monitoring covers accepted risks as well as open findings. Accepted design 
 
 ## CA-8
 
-Independent penetration testers test all of KESTREL each year, and the paths reachable from outside every six months, starting in Phase 2. They also test after a major change. Fleet systems are tested on spares or the simulator, and each finding becomes a POA&M item retested before it closes.
+Independent penetration testers test all of KESTREL each year, and the paths reachable from outside every six months, starting in Phase 2. They also test after a major change. Fleet systems are tested on spares or the simulator, and each finding becomes a POA&M item retested before it closes. The government AO's ATO decision of 2030-08-30 credits PT-2030-01 toward CA-8 in part for 2030, for internal paths TP-01 to TP-08 and flows F29 and F30. The perimeter block from an untrusted origin does not count, so PT-2030-02 completes the 2030 test under condition A9.
 
 ## CA-8(1)
 
-The penetration testing provider is independent of the performer, under its own contract and rules of engagement. The ISSM scopes each test, so the people who designed a control do not scope its check.
+The penetration testing provider is independent of the performer, under its own contract and rules of engagement. The ISSM scopes each test, so the people who designed a control do not scope its check. The government AO's ATO decision of 2030-08-30 credits PT-2030-01, run by Tern Point under the SCA's subcontract, toward CA-8(1).
 
 ## CA-9
 

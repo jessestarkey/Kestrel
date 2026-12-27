@@ -43,17 +43,23 @@ waves:
 # The KMP review on 2030-02-26 moved backup-encryption's symmetric step from 2029-12-31 to
 # 2030-12-31. Veeam still asks its key manager for SHA-1 OAEP only, and has named no
 # release that offers SHA-384 OAEP (Notional).
+# The PMO ISSE's missed-milestone review on 2030-07-02 moved the seven steps and PQC-2 that
+# were due 2030-06-30 to 2030-12-31, the signing and networking deadline. Key Vault still
+# offers no ML-DSA-87 or LMS key, the LMS verifiers and Entrust's ML-DSA-87 root have not
+# arrived, and Palo Alto has not released ML-KEM in IKEv2 (Notional). Both symmetric steps
+# due 2030-06-30 moved to 2030-12-31 with them. PQC-2 therefore no longer leaves the six
+# months' margin it was first set with.
 # One step per inventory entry. gate is what the step waits on: a provider item in
 # tools/inherited/providers.yaml, a supplier in tools/suppliers/suppliers.yaml, an outside
 # service with no KESTREL contract, or the program itself. hybrid is true where a hybrid
 # key exchange bridges the move, under IETF RFC 10024.
 steps:
-  - { entry: release-signing, category: signing, wave: 1, target: 2030-06-30, gate: { provider: keyvault-pqc-signing }, hybrid: false, to: ML-DSA-87 or LMS }
-  - { entry: devtest-signing, category: signing, wave: 1, target: 2030-06-30, gate: { provider: keyvault-pqc-signing }, hybrid: false, to: ML-DSA-87 or LMS }
-  - { entry: fleet-signing, category: signing, wave: 1, target: 2030-06-30, gate: { supplier: aircraft-manufacturer }, hybrid: false, to: LMS, which the aircraft's verifiers can check in firmware }
-  - { entry: pipeline-template-signing, category: signing, wave: 1, target: 2030-06-30, gate: { supplier: entrust }, hybrid: false, to: ML-DSA-87 or LMS }
-  - { entry: pki-root, category: niche, wave: 2, target: 2030-06-30, gate: { supplier: entrust }, hybrid: false, to: An ML-DSA-87 root beside the RSA-4096 root, cross-signed until every relying party trusts it }
-  - { entry: provenance-ledger, category: custom-legacy, wave: 2, target: 2030-06-30, gate: { supplier: entrust }, hybrid: false, to: ML-DSA-87, re-signing the chain's head under the new key }
+  - { entry: release-signing, category: signing, wave: 1, target: 2030-12-31, gate: { provider: keyvault-pqc-signing }, hybrid: false, to: ML-DSA-87 or LMS }
+  - { entry: devtest-signing, category: signing, wave: 1, target: 2030-12-31, gate: { provider: keyvault-pqc-signing }, hybrid: false, to: ML-DSA-87 or LMS }
+  - { entry: fleet-signing, category: signing, wave: 1, target: 2030-12-31, gate: { supplier: aircraft-manufacturer }, hybrid: false, to: LMS, which the aircraft's verifiers can check in firmware }
+  - { entry: pipeline-template-signing, category: signing, wave: 1, target: 2030-12-31, gate: { supplier: entrust }, hybrid: false, to: ML-DSA-87 or LMS }
+  - { entry: pki-root, category: niche, wave: 2, target: 2030-12-31, gate: { supplier: entrust }, hybrid: false, to: An ML-DSA-87 root beside the RSA-4096 root, cross-signed until every relying party trusts it }
+  - { entry: provenance-ledger, category: custom-legacy, wave: 2, target: 2030-12-31, gate: { supplier: entrust }, hybrid: false, to: ML-DSA-87, re-signing the chain's head under the new key }
   - { entry: pki-issuing, category: niche, wave: 2, target: 2030-12-31, gate: { supplier: entrust }, hybrid: false, to: ML-DSA-87 issuing authorities under the new root }
   - { entry: customer-managed-keys, category: web-cloud, wave: 2, target: 2031-06-30, gate: { provider: keyvault-pqc-signing }, hybrid: false, to: ML-KEM-1024 or AES key wrap of customer keys }
   - { entry: backup-encryption, category: custom-legacy, wave: 2, target: 2031-06-30, gate: { supplier: veeam }, hybrid: false, to: ML-KEM-1024 key wrap with SHA-384 OAEP in the interim }
@@ -61,7 +67,7 @@ steps:
   - { entry: mesh-ca, category: web-cloud, wave: 2, target: 2031-12-31, gate: { provider: istio-addon }, hybrid: true, to: An ML-DSA-87 intermediate, with hybrid ML-KEM-1024 key exchange in the mesh }
   - { entry: cac-credentials, category: niche, wave: 2, target: 2033-12-31, gate: { provider: dod-pki-cnsa2 }, hybrid: false, to: CNSA 2.0 credentials when DoD PKI issues them }
   - { entry: datalinks, category: niche, wave: 3, target: 2031-12-31, gate: { supplier: aircraft-manufacturer }, hybrid: true, to: ML-KEM-1024 key establishment in the datalink crypto modules }
-  - { entry: ipsec-circuits, category: networking, wave: 4, target: 2030-06-30, gate: { supplier: palo-alto }, hybrid: true, to: ML-KEM-1024 in IKEv2, alongside the P-384 exchange }
+  - { entry: ipsec-circuits, category: networking, wave: 4, target: 2030-12-31, gate: { supplier: palo-alto }, hybrid: true, to: ML-KEM-1024 in IKEv2, alongside the P-384 exchange }
   - { entry: tls-inspection, category: networking, wave: 4, target: 2030-12-31, gate: { supplier: palo-alto }, hybrid: true, to: Hybrid ML-KEM-1024 on the KESTREL-facing leg, and whatever each outside service offers beyond it }
   - { entry: syslog-senders, category: networking, wave: 4, target: 2030-12-31, gate: { supplier: palo-alto }, hybrid: true, to: TLS 1.3 with hybrid ML-KEM-1024, once Infoblox ships it too }
   - { entry: dnssec, category: networking, wave: 4, target: 2030-12-31, gate: { supplier: infoblox }, hybrid: false, to: A post-quantum DNSSEC algorithm once the IETF standardizes one }
@@ -78,16 +84,16 @@ steps:
 # KMP Section 1's AES-256 and SHA-384 floor up to it. mitigation names the inventory's
 # record of the gap.
 symmetric:
-  - { entry: edge-tls-analysts, mitigation: M1, from: TLS_AES_128_GCM_SHA256, to: TLS_AES_256_GCM_SHA384 only, target: 2030-06-30, gate: { provider: appgw-tls13-suites } }
+  - { entry: edge-tls-analysts, mitigation: M1, from: TLS_AES_128_GCM_SHA256, to: TLS_AES_256_GCM_SHA384 only, target: 2030-12-31, gate: { provider: appgw-tls13-suites } }
   - { entry: windows-rdp, mitigation: M12, from: AES-128 suites and P-256, to: KMP Section 1's suites on P-384, target: 2029-03-31, gate: { program: Platform Team }, done: 2029-03-24 }
   - { entry: backup-encryption, mitigation: M11, from: RSA-OAEP with SHA-1, to: RSA-OAEP with SHA-384, target: 2030-12-31, gate: { supplier: veeam } }
-  - { entry: tls-inspection, mitigation: M13, from: AES-128-GCM and SHA-256 suites, to: AES-256-GCM with SHA-384 only, target: 2030-06-30, gate: { program: Platform Team } }
+  - { entry: tls-inspection, mitigation: M13, from: AES-128-GCM and SHA-256 suites, to: AES-256-GCM with SHA-384 only, target: 2030-12-31, gate: { program: Platform Team } }
 
 # Plan milestones. Each is reviewed on its date, and a missed one revises the KMP.
 milestones:
   # The last of the nine gating suppliers, Veeam, answered on 2029-03-27 (Notional).
   - { id: PQC-1, by: 2029-03-31, what: Every supplier gating a step has answered the post-quantum readiness questions in the SCRM Plan, done: 2029-03-27 }
-  - { id: PQC-2, by: 2030-06-30, what: Every software and firmware signing key has moved, six months before the 2030 deadline }
+  - { id: PQC-2, by: 2030-12-31, what: Every software and firmware signing key has moved, by the 2030 deadline }
   - { id: PQC-3, by: 2030-12-31, what: The ML-DSA-87 root and issuing authorities are in service, and the network equipment uses CNSA 2.0 exclusively }
   - { id: PQC-4, by: 2033-12-31, what: Every use in the inventory uses CNSA 2.0 exclusively, or is isolated and carried as a mitigation with an AO waiver }
 

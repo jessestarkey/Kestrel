@@ -2,7 +2,7 @@
 
 # KESTREL Authorization to Operate
 
-This page sets out how KESTREL submits its ATO package and tracks the government AO's review to a decision. It carries out the design decisions for the Authorization to Operate (ATO) Process (`GV-5.7`) in the [Governance section of the SADD](https://github.com/jessestarkey/Kestrel/blob/main/docs/03-sadd/11-governance.md). The interim authorization to test is recorded on its [own page](Interim-Authorization-to-Test), and its conditions are tracked there.
+This page sets out how KESTREL submits its ATO package and tracks the government AO's review to a decision. It carries out the design decisions for the Authorization to Operate (ATO) Process (`GV-5.7`) in the [Governance section of the SADD](https://github.com/jessestarkey/Kestrel/blob/main/docs/03-sadd/11-governance.md). The authorization to operate is recorded in the [authorization record](https://github.com/jessestarkey/Kestrel/blob/main/tools/authorization/ato.yaml), which holds its conditions. The interim authorization to test, which this decision ended, stays recorded on its [own page](Interim-Authorization-to-Test).
 
 **NIST Control Mapping:** CA-6 (partial) and PM-10 (partial), held through GV-5.7.
 
@@ -13,8 +13,10 @@ This page sets out how KESTREL submits its ATO package and tracks the government
 | ATO assessment | 2029-01-02 to 2029-05-31, by the SCA, with its AI testing from 2030-01-07 to 2030-01-25. The SAR came on 2030-02-13 and the RAR on 2030-03-06 |
 | Submission | 2030-04-15, through eMASS, by Marcus Oyelaran, ISSM, as PKG-2030-01, meeting condition C7 of the AO's decision on IATT-2028-EXT. The first planned date, 2029-06-16, passed without a submission, since the SCA had not delivered the SAR or the RAR |
 | Completeness | Not complete, the AO's staff answered on 2030-05-06 in the decision on IATT-2028-EXT2, ten working days after the 2030-04-22 due date. Four shortfalls: R-1 and R3, the penetration test, item 6 and R2, the SCTM rows, R-2, the restore tests, and R-3, the live confirmations |
-| Status | Deferred on 2030-05-31 as ATO-2029, with no ATO granted or denied. [The decision](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.7.2/decision-ato-pkg-2030-01.md) |
-| Decision expected | By 2030-08-30, on a complete addendum due 2030-07-31 under condition C11. The interim authorization to test runs to 2030-08-31 meanwhile |
+| Status | **Authorized with conditions** on 2030-08-30 as ATO-2030, ending 2031-08-31. [The decision](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.7.2/decision-ato-2030.md). The AO had deferred the package as submitted on 2030-05-31 as ATO-2029. [That decision](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.7.2/decision-ato-pkg-2030-01.md) |
+| Addendum | Sent 2030-07-31 under condition C11, found complete with exceptions in the decision of 2030-08-30 |
+| Interim authorization to test | Ended on 2030-08-30 by ATO-2030. The AO refused a further interim authorization |
+| Reauthorization | Package due 2031-07-15, with the year-2-2030 SCA report under A20, for a decision by 2031-08-29 |
 
 ---
 
@@ -96,6 +98,15 @@ The addendum reaches the AO by 2030-07-31 and adds to PKG-2030-01 rather than re
 
 An ATO granted on the addendum will exclude every AI use case from operational use until it holds a Certification to Field record. It will also carry R-4 and R-6 of the RAR as terms, and carry POAM-2030-006 as a condition.
 
+**The decision of 2030-08-30.** The government AO authorized KESTREL to operate with conditions for one year, to 2031-08-31, as ATO-2030. The term is short because of the inaccurate reports the AO found under the interim authorization. The AO accepts a Moderate aggregate risk only for the scope with exclusions E1 to E9 and hold point H1.
+
+| Term | What it holds | Where it is recorded |
+|---|---|---|
+| Exclusions E1 to E9 | Every AI use case in operational use, both agents in production, and the model withdrawal job. The spare aircraft as a production asset, fleet restoration, and the onboard runtime. Confluence for production content, flows F12 and F13, and flow F7 for analyst and partner sessions | `ato.yaml`, exclusions |
+| Hold point H1 | No fielded aircraft, live mission, or fielded release runs until the AO releases it in writing, on the ISSM's request once A3 to A6 are met | `ato.yaml`, hold points |
+| Accepted risk | AGG-1, TPF-2030-001, ASR-2030-04-F02, RISK-2028-003, and PT-2030-01-F01 and F02, each Moderate and each only to its date | `ato.yaml`, accepted risk, and the risk register |
+| Conditions A1 to A20 | Each with its owner and dates. A7, A14, and A15 are standing terms to 2031-08-31 | `ato.yaml`, conditions, held by `check_ato.py` |
+
 <!-- adjudication:start -->
 | Decision | Type | Status | Submitted | Determined or expected | Ends | RFIs, open of total |
 |---|---|---|---|---|---|---|
@@ -103,4 +114,5 @@ An ATO granted on the addendum will exclude every AI use case from operational u
 | IATT-2028-EXT | Extension of the interim authorization to test | Determined | 2029-06-18 | 2030-01-08 | 2030-05-31 | 0 of 0 |
 | ATO-2029 | Authorization to operate | Deferred | 2030-04-15 | Deferred 2030-05-31, expected 2030-08-30 | Set by the decision | 0 of 0 |
 | IATT-2028-EXT2 | Further extension of the interim authorization to test | Determined | 2030-04-15 | 2030-05-06 | 2030-08-31 | 0 of 0 |
+| ATO-2030 | Authorization to operate | Determined | 2030-04-15 | 2030-08-30 | 2031-08-31 | 0 of 0 |
 <!-- adjudication:end -->

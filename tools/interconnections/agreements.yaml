@@ -87,7 +87,10 @@ agreements:
     # AO granted the extension only to 2030-05-31, and IATT-2028-EXT2 of 2030-04-15 asks for
     # 2030-08-31. F7 opens only once the ATO is granted and this MOA is signed, so the
     # Program Office keeps the date, which still falls after the expected ATO decision.
-    needed_by: 2030-06-30
+    # The date passed on 2030-06-30 with the MOA unsigned, and the Program Office moved it on
+    # 2030-07-02, two days late, to 2030-12-31. The ATO decision is due by 2030-08-30, and
+    # F7 stays shut until both it and the MOA are in place, so the gate holds meanwhile.
+    needed_by: 2030-12-31
     owner: Program Office, with the foreign disclosure officer
     gate: The partner's root certificate stays out of the edge's trust store, so no one from Partner Nation A can sign in, until the MOA is signed.
 
@@ -120,7 +123,10 @@ agreements:
     # AO granted the extension only to 2030-05-31, and IATT-2028-EXT2 of 2030-04-15 asks for
     # 2030-08-31. F7 opens only once the ATO is granted and this MOA is signed, so the
     # Program Office keeps the date, which still falls after the expected ATO decision.
-    needed_by: 2030-06-30
+    # The date passed on 2030-06-30 with the MOA unsigned, and the Program Office moved it on
+    # 2030-07-02, two days late, to 2030-12-31. The ATO decision is due by 2030-08-30, and
+    # F7 stays shut until both it and the MOA are in place, so the gate holds meanwhile.
+    needed_by: 2030-12-31
     owner: Program Office, with the foreign disclosure officer
     gate: The partner's root certificate stays out of the edge's trust store, so no one from Partner Nation B can sign in, until the MOA is signed.
 

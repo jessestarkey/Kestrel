@@ -22,7 +22,7 @@ models:
     model: models/modular-apps-repo/confluence
     gate:
       reviewer: Jordan Ellery
-      date: 2029-07-02
+      date: 2030-07-01
       snapshot: gate/TM-001-confluence.json
       decision: returned
       note: >
@@ -63,6 +63,14 @@ models:
         after ACC-2028-001 and ACC-2028-002 expired on 2029-06-30 with their second extensions
         still before the AO. The two findings are open again and tracked as POAM-2029-001 and
         POAM-2029-002. Confluence keeps running under the IATT while they are fixed.
+        Reviewed again on 2030-07-01, a year after the return of 2029-07-02. The staleness diff
+        from that review's commit finds one change to its facts, flow F49, weighing under the
+        threshold. It adds the shared home backup job's egress for its copies and its run
+        summaries, which the model already holds as that job's links to the immutable store and
+        the HTTP Event Collector. The PMO ISSE read the model against today's sources, and the
+        run's findings and dispositions stand. The same two findings stay open under
+        POAM-2029-001 and POAM-2029-002, so the gate stays returned. The re-run of the model
+        that POAM-2028-005 calls for is that item's own work.
       open: [missing-authentication@pe-stkestrelconfhomeva>file-share@pe-stkestrelconfhomeva@stkestrelconfhomeva, missing-token-binding@entra-id]
 
   - id: TM-002
@@ -79,7 +87,10 @@ models:
     # Re-dated to 2030-05-31 at its 2029-06-25 rebaseline, its eighth, behind the seven
     # platform models still. Re-dated to 2030-07-31 on 2030-05-31 with the milestones
     # of POAM-2028-004, a move the ISSM sent to the government AO under condition C8.
-    due: 2030-07-31
+    # The government AO's ATO decision of 2030-08-30 granted 2030-10-31 for this gate under
+    # condition A1, in Section 3.7, and no further date will be granted. A slip goes to the
+    # AO in writing before the date (evidence/GV-5.7.2/decision-ato-2030.md).
+    due: 2030-10-31
 
   - id: TM-003
     application: Artifactory
@@ -95,7 +106,10 @@ models:
     # Re-dated to 2030-05-31 at its 2029-06-25 rebaseline, its eighth, behind the seven
     # platform models still. Re-dated to 2030-07-31 on 2030-05-31 with the milestones
     # of POAM-2028-004, a move the ISSM sent to the government AO under condition C8.
-    due: 2030-07-31
+    # The government AO's ATO decision of 2030-08-30 granted 2030-10-31 for this gate under
+    # condition A1, in Section 3.7, and no further date will be granted. A slip goes to the
+    # AO in writing before the date (evidence/GV-5.7.2/decision-ato-2030.md).
+    due: 2030-10-31
 
   - id: TM-004
     application: Dependency-Track
@@ -111,7 +125,10 @@ models:
     # Re-dated to 2030-05-31 at its 2029-06-25 rebaseline, its eighth, behind the seven
     # platform models still. Re-dated to 2030-07-31 on 2030-05-31 with the milestones
     # of POAM-2028-004, a move the ISSM sent to the government AO under condition C8.
-    due: 2030-07-31
+    # The government AO's ATO decision of 2030-08-30 granted 2030-10-31 for this gate under
+    # condition A1, in Section 3.7, and no further date will be granted. A slip goes to the
+    # AO in writing before the date (evidence/GV-5.7.2/decision-ato-2030.md).
+    due: 2030-10-31
 
   - id: TM-005
     application: Onboard detection
@@ -121,7 +138,7 @@ models:
     model: models/modular-apps-repo/onboard-detection
     gate:
       reviewer: Jordan Ellery
-      date: 2029-07-26
+      date: 2030-07-22
       snapshot: gate/TM-005-onboard-detection.json
       decision: returned
       note: >
@@ -140,6 +157,10 @@ models:
         from that gate's commit finds no change to its facts. The PMO ISSE read the model
         against today's sources, and the run's findings and dispositions stand. The same three
         findings stay open, so the gate stays returned.
+        Reviewed again on 2030-07-22, a year after the review of 2029-07-26. The staleness diff
+        from that review's commit finds no change to its facts. The PMO ISSE read the model
+        against today's sources, and the run's findings and dispositions stand. The same three
+        findings stay open, so the gate stays returned.
       open:
         - ai-inference-data-reconstruction@onboard-detection-model
         - ai-model-exfiltration@onboard-detection-model
@@ -153,7 +174,7 @@ models:
     model: models/modular-apps-repo/cloud-detection
     gate:
       reviewer: Jordan Ellery
-      date: 2029-07-26
+      date: 2030-07-22
       snapshot: gate/TM-006-cloud-detection.json
       decision: cleared
       note: >
@@ -168,6 +189,10 @@ models:
         from that gate's commit finds one change to its facts, merged with its model
         updated. The PMO ISSE read the model against today's sources, and the run's findings and
         dispositions stand. The gate stays cleared.
+        Reviewed again on 2030-07-22, a year after the review of 2029-07-26. The staleness diff
+        from that review's commit finds no change to its facts. The PMO ISSE read the model
+        against today's sources, and the run's findings and dispositions stand. The gate stays
+        cleared.
       open: []
 
   - id: TM-007
@@ -178,7 +203,7 @@ models:
     model: models/modular-apps-repo/imagery-sanitizing
     gate:
       reviewer: Jordan Ellery
-      date: 2029-07-26
+      date: 2030-07-23
       snapshot: gate/TM-007-imagery-sanitizing.json
       decision: returned
       note: >
@@ -195,6 +220,10 @@ models:
         from that gate's commit finds no change to its facts. The PMO ISSE read the model
         against today's sources, and the run's findings and dispositions stand. The same three
         findings stay open, so the gate stays returned.
+        Reviewed again on 2030-07-23, a year after the review of 2029-07-26. The staleness diff
+        from that review's commit finds no change to its facts. The PMO ISSE read the model
+        against today's sources, and the run's findings and dispositions stand. The same three
+        findings stay open, so the gate stays returned.
       open:
         - ai-adversarial-evasion@sanitizing-pipeline
         - ai-overreliance-trust-exploitation@sanitizing-pipeline
@@ -208,7 +237,7 @@ models:
     model: models/modular-apps-repo/analyst-assistant
     gate:
       reviewer: Jordan Ellery
-      date: 2029-07-26
+      date: 2030-07-23
       snapshot: gate/TM-008-analyst-assistant.json
       decision: cleared
       note: >
@@ -223,6 +252,10 @@ models:
         from that gate's commit finds four changes to its facts, each merged with its model
         updated. The PMO ISSE read the model against today's sources, and the run's findings and
         dispositions stand. The gate stays cleared.
+        Reviewed again on 2030-07-23, a year after the review of 2029-07-26. The staleness diff
+        from that review's commit finds no change to its facts. The PMO ISSE read the model
+        against today's sources, and the run's findings and dispositions stand. The gate stays
+        cleared.
       open: []
 
   - id: TM-009
@@ -233,7 +266,7 @@ models:
     model: models/modular-apps-repo/mission-planning-agent
     gate:
       reviewer: Jordan Ellery
-      date: 2029-07-26
+      date: 2030-07-24
       snapshot: gate/TM-009-mission-planning-agent.json
       decision: returned
       note: >
@@ -250,6 +283,14 @@ models:
         from that gate's commit finds three changes to its facts, each merged with its model
         updated. The PMO ISSE read the model against today's sources, and the run's findings and
         dispositions stand. The same three findings stay open, so the gate stays returned.
+        Reviewed again on 2030-07-24, a year after the review of 2029-07-26. The staleness diff
+        from that review's commit finds no change to its facts. Since then the gateway has
+        gained the deterministic route check, built on 2030-07-17 under POAM-2030-029, which
+        refuses a flight plan whose route leaves its cited operating areas or enters restricted
+        airspace. That adds a layer the model does not yet hold, and it enters the model at its
+        next run. The PMO ISSE read the model against today's sources, and the run's findings
+        and dispositions stand. None of the three open findings rests on the route, so they stay
+        open, and the gate stays returned.
       open:
         - ai-ot-actuation-boundary-gap@operator-approval-queue
         - ai-ot-actuation-boundary-gap@planning-agent-mt2-prod
@@ -263,7 +304,7 @@ models:
     model: models/modular-apps-repo/alert-triage
     gate:
       reviewer: Jordan Ellery
-      date: 2029-07-26
+      date: 2030-07-25
       snapshot: gate/TM-010-alert-triage.json
       decision: cleared
       note: >
@@ -276,6 +317,12 @@ models:
         from that gate's commit finds one change to its facts, merged with its model
         updated. The PMO ISSE read the model against today's sources, and the run's findings and
         dispositions stand. The gate stays cleared.
+        Reviewed again on 2030-07-25, a year after the review of 2029-07-26. The staleness diff
+        from that review's commit finds one change to its facts, use case AIUC-006, which weighs
+        at the threshold with the model untouched. The change records the fallback exercise of
+        2030-03-20 and changes no tool, data, or reach of the assistant. The PMO ISSE read the
+        model against today's sources, and the run's findings and dispositions stand. The gate
+        stays cleared.
       open: []
 
   - id: TM-011
@@ -286,7 +333,7 @@ models:
     model: models/modular-apps-repo/coding-agent
     gate:
       reviewer: Jordan Ellery
-      date: 2029-07-26
+      date: 2030-07-25
       snapshot: gate/TM-011-coding-agent.json
       decision: cleared
       note: >
@@ -303,6 +350,13 @@ models:
         updated. The PMO ISSE read the model against today's sources, and the run's findings and
         dispositions stand. The gate stays cleared. The board's condition to update the model
         once AIUC-007's wider scope is decided stays open.
+        Reviewed again on 2030-07-25, a year after the review of 2029-07-26. The staleness diff
+        from that review's commit finds one change to its facts, use case AIUC-007, which weighs
+        at the threshold with the model untouched. The change records the assistants' fallback
+        exercises of 2030-03-20 and changes no tool, data, or reach of the agent. The PMO ISSE
+        read the model against today's sources, and the run's findings and dispositions stand.
+        The gate stays cleared. The board's condition to update the model once AIUC-007's wider
+        scope is decided stays open.
       open: []
 
   - id: TM-012
@@ -322,7 +376,10 @@ models:
     # no model or gate snapshot reached this register, so the entry stays pending. Re-dated
     # to 2030-07-31 on 2030-05-31 with the milestones of POAM-2028-004, a move the ISSM
     # sent to the government AO under condition C8. The AO has not decided.
-    due: 2030-07-31
+    # The government AO's ATO decision of 2030-08-30 granted 2030-10-16 for this gate under
+    # condition A1, in Section 3.7, and no further date will be granted. A slip goes to the
+    # AO in writing before the date (evidence/GV-5.7.2/decision-ato-2030.md).
+    due: 2030-10-16
 
   - id: TM-013
     application: Splunk Enterprise, Enterprise Security, and SOAR
@@ -341,7 +398,10 @@ models:
     # no model or gate snapshot reached this register, so the entry stays pending. Re-dated
     # to 2030-07-31 on 2030-05-31 with the milestones of POAM-2028-004, a move the ISSM
     # sent to the government AO under condition C8. The AO has not decided.
-    due: 2030-07-31
+    # The government AO's ATO decision of 2030-08-30 granted 2030-10-16 for this gate under
+    # condition A1, in Section 3.7, and no further date will be granted. A slip goes to the
+    # AO in writing before the date (evidence/GV-5.7.2/decision-ato-2030.md).
+    due: 2030-10-16
 
   - id: TM-014
     application: Privileged Access Manager
@@ -360,7 +420,10 @@ models:
     # no model or gate snapshot reached this register, so the entry stays pending. Re-dated
     # to 2030-07-31 on 2030-05-31 with the milestones of POAM-2028-004, a move the ISSM
     # sent to the government AO under condition C8. The AO has not decided.
-    due: 2030-07-31
+    # The government AO's ATO decision of 2030-08-30 granted 2030-10-16 for this gate under
+    # condition A1, in Section 3.7, and no further date will be granted. A slip goes to the
+    # AO in writing before the date (evidence/GV-5.7.2/decision-ato-2030.md).
+    due: 2030-10-16
 
   - id: TM-015
     application: Keyfactor Command
@@ -379,7 +442,10 @@ models:
     # no model or gate snapshot reached this register, so the entry stays pending. Re-dated
     # to 2030-07-31 on 2030-05-31 with the milestones of POAM-2028-004, a move the ISSM
     # sent to the government AO under condition C8. The AO has not decided.
-    due: 2030-07-31
+    # The government AO's ATO decision of 2030-08-30 granted 2030-10-16 for this gate under
+    # condition A1, in Section 3.7, and no further date will be granted. A slip goes to the
+    # AO in writing before the date (evidence/GV-5.7.2/decision-ato-2030.md).
+    due: 2030-10-16
 
   - id: TM-016
     application: Panorama
@@ -398,7 +464,10 @@ models:
     # 2030-05-31 with the milestones of POAM-2028-004, since its gate was not cleared by
     # 2030-05-15. The ISSM sent the move to the government AO under condition C8, and the AO
     # has not decided.
-    due: 2030-07-31
+    # The government AO's ATO decision of 2030-08-30 granted 2030-10-16 for this gate under
+    # condition A1, in Section 3.7, and no further date will be granted. A slip goes to the
+    # AO in writing before the date (evidence/GV-5.7.2/decision-ato-2030.md).
+    due: 2030-10-16
 
   - id: TM-017
     application: Pomerium Enterprise
@@ -417,7 +486,10 @@ models:
     # 2030-05-31 with the milestones of POAM-2028-004, since its gate was not cleared by
     # 2030-05-15. The ISSM sent the move to the government AO under condition C8, and the AO
     # has not decided.
-    due: 2030-07-31
+    # The government AO's ATO decision of 2030-08-30 granted 2030-10-16 for this gate under
+    # condition A1, in Section 3.7, and no further date will be granted. A slip goes to the
+    # AO in writing before the date (evidence/GV-5.7.2/decision-ato-2030.md).
+    due: 2030-10-16
 
   - id: TM-018
     application: Ansible Automation Platform
@@ -436,4 +508,7 @@ models:
     # 2030-05-31 with the milestones of POAM-2028-004, since its gate was not cleared by
     # 2030-05-15. The ISSM sent the move to the government AO under condition C8, and the AO
     # has not decided.
-    due: 2030-07-31
+    # The government AO's ATO decision of 2030-08-30 granted 2030-10-16 for this gate under
+    # condition A1, in Section 3.7, and no further date will be granted. A slip goes to the
+    # AO in writing before the date (evidence/GV-5.7.2/decision-ato-2030.md).
+    due: 2030-10-16

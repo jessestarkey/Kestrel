@@ -30,6 +30,7 @@ A new Security Assessment Plan wiki page sets out the authoring, review, and rev
 | [The check](https://github.com/jessestarkey/Kestrel/blob/main/tools/compliance/check_assessments.py), with [its test](https://github.com/jessestarkey/Kestrel/blob/main/tools/compliance/test_check_assessments.py) | Real, in this repository |
 | [The Security Assessment Plan page](https://github.com/jessestarkey/Kestrel/wiki/Security-Assessment-Plan), Section 1 | Real, in this repository |
 | [The SCA's plan](delivery-sca-assessment-plan.md) | Notional delivery |
+| [The full text of SAP-2029-01-R1](../RK-1.5.3/delivery-sap-2029-01-r1.md), re-furnished by the SCA on 2030-08-28 with [its cover note](../RK-1.5.3/delivery-sap-2029-01-r1-cover.md). It is a copy of the approved plan and changes no approval date | Notional delivery |
 | SAP-2029-01 in eMASS | Notional, would exist in a live system |
 
 ## How It Was Verified

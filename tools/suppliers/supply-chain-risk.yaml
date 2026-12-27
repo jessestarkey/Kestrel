@@ -639,7 +639,11 @@ findings:
     # The spare stations are held. C26 had no modification by 2029-09-30, so the escrow
     # clause waits for the next one, which the contracting officer plans with the 2030
     # production block. Re-targeted from 2029-09-30 on 2029-09-28 by the supply chain lead.
-    target: 2030-06-30
+    # The 2030 block's modification was not signed by 2030-06-30, so the escrow clause still
+    # waits for it. The supply chain lead re-targeted the finding on 2030-07-01, one day after
+    # the target passed, to the contracting officer's planned signature by year end. The
+    # spare stations at each site still hold the risk at Low meanwhile.
+    target: 2030-12-31
     state: open
   - id: SCRM-22
     source: { kind: dependency-map, ref: single-source PKI and HSMs }

@@ -3372,7 +3372,8 @@
  "AP-6.1.3@2030": {
   "number": 2207,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVGlGc",
-  "due": "2030-07-17"
+  "due": "2030-07-17",
+  "closed": "2030-07-15"
  },
  "CO-2.1.2@2030": {
   "number": 2208,
@@ -3898,12 +3899,14 @@
  "RK-3.2.2@2030": {
   "number": 2296,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVGq3A",
-  "due": "2030-08-04"
+  "due": "2030-08-04",
+  "closed": "2030-07-24"
  },
  "RC-1.5.2@2030": {
   "number": 2297,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVGq8Y",
-  "due": "2030-08-04"
+  "due": "2030-08-04",
+  "closed": "2030-07-23"
  },
  "RC-1.7.2@2029-07": {
   "number": 2298,
@@ -3944,7 +3947,8 @@
  "RC-3.2.1@2030": {
   "number": 2304,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVGres",
-  "due": "2030-08-04"
+  "due": "2030-08-04",
+  "closed": "2030-07-09"
  },
  "RC-3.2.2@2029-Q4": {
   "number": 2305,
@@ -4093,7 +4097,8 @@
  "RS-2.4.1@2030": {
   "number": 2329,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVGthM",
-  "due": "2030-08-04"
+  "due": "2030-08-04",
+  "closed": "2030-07-28"
  },
  "RC-4.1.3@2030": {
   "number": 2330,
@@ -4263,7 +4268,8 @@
  "AP-2.10.2@2030": {
   "number": 2359,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVGvuY",
-  "due": "2030-08-31"
+  "due": "2030-08-31",
+  "closed": "2030-08-27"
  },
  "AP-5.1.2@2029-Q4": {
   "number": 2360,
@@ -4817,7 +4823,7 @@
  "RC-3.3.1@2030": {
   "number": 2455,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVG2ws",
-  "due": "2030-06-30"
+  "due": "2030-11-30"
  },
  "RC-3.3.2@2030-H1": {
   "number": 2456,
@@ -4959,7 +4965,8 @@
  "AI-5.7.1@2030": {
   "number": 2481,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVG4H0",
-  "due": "2030-08-31"
+  "due": "2030-08-31",
+  "closed": "2030-08-02"
  },
  "ID-1.10.4@2030-Q1": {
   "number": 2482,
@@ -5024,12 +5031,14 @@
  "DE-1.8.7@2030-07": {
   "number": 2492,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVG4oU",
-  "due": "2030-07-31"
+  "due": "2030-07-31",
+  "closed": "2030-07-28"
  },
  "DE-1.8.7@2030-08": {
   "number": 2493,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVG4rY",
-  "due": "2030-08-31"
+  "due": "2030-08-31",
+  "closed": "2030-08-26"
  },
  "DE-1.8.7@2030-09": {
   "number": 2494,
@@ -5090,12 +5099,14 @@
  "DE-1.4.2@2030-07": {
   "number": 2504,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVG5YY",
-  "due": "2030-07-31"
+  "due": "2030-07-31",
+  "closed": "2030-07-28"
  },
  "DE-1.4.2@2030-08": {
   "number": 2505,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVG5c4",
-  "due": "2030-08-31"
+  "due": "2030-08-31",
+  "closed": "2030-08-26"
  },
  "DE-1.4.2@2030-09": {
   "number": 2506,
@@ -5164,7 +5175,8 @@
  "AP-2.3.2@2030-Q3": {
   "number": 2518,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVSpu8",
-  "due": "2030-08-16"
+  "due": "2030-08-16",
+  "closed": "2030-08-13"
  },
  "AP-2.8.3@2030-H2": {
   "number": 2519,
@@ -5190,7 +5202,8 @@
  "GV-5.12.3@2030-Q3": {
   "number": 2523,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVSqHs",
-  "due": "2030-07-07"
+  "due": "2030-07-07",
+  "closed": "2030-07-06"
  },
  "NE-2.2.4@2030-Q2": {
   "number": 2524,
@@ -5201,7 +5214,8 @@
  "NE-2.2.4@2030-Q3": {
   "number": 2525,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVSqRw",
-  "due": "2030-07-20"
+  "due": "2030-07-20",
+  "closed": "2030-07-16"
  },
  "ID-4.6.5@2030-Q2": {
   "number": 2526,
@@ -5289,7 +5303,8 @@
  "DI-1.1.5@2030-Q3": {
   "number": 2540,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVSrp8",
-  "due": "2030-08-01"
+  "due": "2030-08-01",
+  "closed": "2030-07-24"
  },
  "AP-2.15.2@2030-Q2": {
   "number": 2541,
@@ -5664,7 +5679,8 @@
  "GV-4.5.3@2030-Q2": {
   "number": 2607,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVSwdw",
-  "due": "2030-07-15"
+  "due": "2030-07-15",
+  "closed": "2030-07-10"
  },
  "RC-1.6.3@2030-02": {
   "number": 2608,
@@ -5715,7 +5731,8 @@
  "AP-5.11.3@2030-Q2": {
   "number": 2616,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVSxAU",
-  "due": "2030-07-31"
+  "due": "2030-07-31",
+  "closed": "2030-07-28"
  },
  "RS-1.4.2@2030-Q2": {
   "number": 2617,
@@ -5862,7 +5879,8 @@
  "NE-1.5.6@2030-H2": {
   "number": 2641,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVSyiI",
-  "due": "2030-08-31"
+  "due": "2030-08-31",
+  "closed": "2030-08-21"
  },
  "GV-4.7.3@2031": {
   "number": 2642,
@@ -5919,7 +5937,8 @@
  "ID-1.9.4@2030-Q3": {
   "number": 2651,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVSzBg",
-  "due": "2030-07-31"
+  "due": "2030-07-31",
+  "closed": "2030-07-17"
  },
  "ID-1.9.5@2030-Q2": {
   "number": 2652,
@@ -5930,7 +5949,8 @@
  "ID-1.9.5@2030-Q3": {
   "number": 2653,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVSzIA",
-  "due": "2030-07-31"
+  "due": "2030-07-31",
+  "closed": "2030-07-24"
  },
  "ID-1.9.6@2030-Q2": {
   "number": 2654,
@@ -5941,7 +5961,8 @@
  "ID-1.9.6@2030-Q3": {
   "number": 2655,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVSzO4",
-  "due": "2030-07-31"
+  "due": "2030-07-31",
+  "closed": "2030-07-24"
  },
  "DA-1.6.3@2030-Q2": {
   "number": 2656,
@@ -6026,7 +6047,8 @@
  "CO-1.1.3@2030-Q2": {
   "number": 2671,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVS0IM",
-  "due": "2030-07-15"
+  "due": "2030-07-15",
+  "closed": "2030-07-10"
  },
  "CO-2.2.3@2030-Q2": {
   "number": 2672,
@@ -6195,7 +6217,8 @@
  "AI-9.7.2@2030-Q3": {
   "number": 2700,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVS1ls",
-  "due": "2030-07-31"
+  "due": "2030-07-31",
+  "closed": "2030-07-08"
  },
  "DE-1.2.5@2031": {
   "number": 2701,
@@ -6215,7 +6238,8 @@
  "RK-1.8.2@2030-07": {
   "number": 2704,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVZSGE",
-  "due": "2030-07-31"
+  "due": "2030-07-31",
+  "closed": "2030-07-30"
  },
  "GV-4.1.3@2030-Q3": {
   "number": 2705,
@@ -6225,7 +6249,8 @@
  "GV-1.5.3@2030-07": {
   "number": 2706,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVZSMc",
-  "due": "2030-07-31"
+  "due": "2030-07-31",
+  "closed": "2030-07-30"
  },
  "AP-2.15.2@2030-Q3": {
   "number": 2707,
@@ -6275,7 +6300,8 @@
  "AP-4.1.3@2030-06": {
   "number": 2716,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVZSrY",
-  "due": "2030-07-08"
+  "due": "2030-07-08",
+  "closed": "2030-07-03"
  },
  "RC-3.1.2@2031": {
   "number": 2717,
@@ -6315,7 +6341,8 @@
  "AI-4.6.2@2030-06": {
   "number": 2724,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVZTHg",
-  "due": "2030-07-08"
+  "due": "2030-07-08",
+  "closed": "2030-07-03"
  },
  "AI-4.8.2@2030-Q3": {
   "number": 2725,
@@ -6325,7 +6352,8 @@
  "RC-1.7.2@2030-06": {
   "number": 2726,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVZTNQ",
-  "due": "2030-07-08"
+  "due": "2030-07-08",
+  "closed": "2030-07-07"
  },
  "RC-3.2.2@2030-Q3": {
   "number": 2727,
@@ -6350,12 +6378,14 @@
  "AP-5.2.2@2030-06": {
   "number": 2731,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVZTak",
-  "due": "2030-07-08"
+  "due": "2030-07-08",
+  "closed": "2030-07-03"
  },
  "AP-5.4.1@2030-06": {
   "number": 2732,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVZTdM",
-  "due": "2030-07-08"
+  "due": "2030-07-08",
+  "closed": "2030-07-02"
  },
  "AP-5.4.2@2030-Q3": {
   "number": 2733,
@@ -6365,7 +6395,8 @@
  "RC-1.6.3@2030-07": {
   "number": 2734,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVZTiU",
-  "due": "2030-07-31"
+  "due": "2030-07-31",
+  "closed": "2030-07-30"
  },
  "RS-1.4.2@2030-Q3": {
   "number": 2735,
@@ -6385,12 +6416,14 @@
  "GV-1.4.3@2030-07": {
   "number": 2738,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVZTvM",
-  "due": "2030-07-31"
+  "due": "2030-07-31",
+  "closed": "2030-07-28"
  },
  "RK-3.1.2@2030-07": {
   "number": 2739,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVZTyI",
-  "due": "2030-07-31"
+  "due": "2030-07-31",
+  "closed": "2030-07-29"
  },
  "RK-3.1.3@2030-Q3": {
   "number": 2740,
@@ -6400,7 +6433,8 @@
  "ID-5.2.1@2030-07": {
   "number": 2741,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVZT6E",
-  "due": "2030-07-31"
+  "due": "2030-07-31",
+  "closed": "2030-07-29"
  },
  "DE-2.2.6@2030-Q3": {
   "number": 2742,
@@ -6435,7 +6469,8 @@
  "AP-5.6.3@2030-07": {
   "number": 2748,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVZUQo",
-  "due": "2030-07-31"
+  "due": "2030-07-31",
+  "closed": "2030-07-29"
  },
  "DA-1.6.3@2030-Q3": {
   "number": 2749,
@@ -6480,7 +6515,8 @@
  "ID-1.8.3@2030-07": {
   "number": 2757,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVZUsQ",
-  "due": "2030-07-31"
+  "due": "2030-07-31",
+  "closed": "2030-07-30"
  },
  "ID-1.8.4@2030-Q3": {
   "number": 2758,
@@ -6490,7 +6526,8 @@
  "AI-7.1.1@2030-07": {
   "number": 2759,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVZU4k",
-  "due": "2030-07-31"
+  "due": "2030-07-31",
+  "closed": "2030-07-29"
  },
  "AI-7.3.2@2030-Q3": {
   "number": 2760,
@@ -6525,7 +6562,8 @@
  "AI-9.7.1@2030-07": {
   "number": 2766,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVZVTo",
-  "due": "2030-07-31"
+  "due": "2030-07-31",
+  "closed": "2030-07-01"
  },
  "AI-9.8.1@2031": {
   "number": 2767,
@@ -6540,7 +6578,8 @@
  "RK-1.8.4@2030-07": {
   "number": 2769,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhVZVdI",
-  "due": "2030-07-31"
+  "due": "2030-07-31",
+  "closed": "2030-07-28"
  },
  "RK-1.9.1@2030-H2": {
   "number": 2770,

@@ -1,22 +1,21 @@
 id,owner,due,status,poam,item_status,next_milestone,next_due,item_completion,margin_days,standing
-C1,Platform Team,2028-06-30,Closed,POAM-2028-001,Completed,,,2028-06-30,0,Closed
-C2,Platform Team,2030-07-31,Open,POAM-2028-002,Delayed,"Copy each root's OpenTofu state to Arizona and show the copy, and file the record of the 2029-02-27 Arizona spoke rebuild",2030-07-31,2030-07-31,0,At risk
-C3,Security Team,2029-02-28,Closed,POAM-2028-003,Completed,,,2029-02-28,0,Closed
-C4,Security Team,2030-08-31,Open,,,,,,,On track
-C5,Security Team,2030-08-31,Open,,,,,,,On track
-C6,Security Team,2030-01-31,Closed,,,,,,,Closed
-C7,Security Team,2030-04-15,Closed,,,,,,,Closed
-C8,Security Team,2030-07-31,Open,,,,,,,On track
-C9,Security Team,2030-04-16,Closed,,,,,,,Closed
-C10,Security Team,2030-01-18,Closed,,,,,,,Closed
-C11,Security Team,2030-07-31,Open,,,,,,,On track
-C12,Security Team,2030-06-14,Closed,,,,,,,Closed
-C13,Security Team,2030-07-17,Open,,,,,,,On track
-C14,Security Team,2030-07-15,Open,,,,,,,On track
-C15,Security Team,2030-08-31,Open,,,,,,,On track
-C16,Security Team,2030-07-17,Open,,,,,,,On track
-C17,Security Team,2030-06-14,Closed,,,,,,,Closed
-C18,Security Team,2030-06-07,Closed,,,,,,,Closed
-K1,Security Team,2030-07-10,Open,,,,,,,On track
-K2,Security Team,2030-07-10,Closed,,,,,,,Closed
-K3,Security Team,2030-07-31,Open,,,,,,,On track
+A1,Program Office,2030-10-31,Open,POAM-2028-004,Delayed,"Send the government AO, from Dana Whitfield, program manager, the executed contract action that funds the 240 modeling hours, or the named people with their hours and the work they drop",2030-09-13,2030-10-31,0,At risk
+A2,Platform Team,2030-09-30,Open,POAM-2028-005,Delayed,"File the TM-001 re-run in the threat model register and its risk tracking, with each of the eleven findings' status and date",2030-09-30,2030-09-30,0,At risk
+A3,Security Team,2030-09-30,Open,,,,,,,On track
+A4,Platform Team,2030-09-30,Open,POAM-2030-027,Ongoing,"Put a measure in place that stops the TPF-2030-001 replay from outside the performer's confirmed egress range, and file its record",2030-09-13,2030-09-30,0,On track
+A5,Security Team,2030-09-30,Open,,,,,,,On track
+A6,SCA,2030-09-26,Open,,,,,,,On track
+A7,Security Team,2031-08-31,Open,,,,,,,On track
+A8,Program Office,2030-12-18,Open,POAM-2030-006,Ongoing,"Confirm on the live system each open condition on a mission data component, in the order tools/authorization/board-conditions.yaml ranks them",2030-10-31,2030-12-18,0,On track
+A9,Security Team,2030-12-31,Open,,,,,,,On track
+A10,Security Team,2030-10-31,Open,,,,,,,On track
+A11,Platform Team,2030-11-30,Open,,,,,,,On track
+A12,Program Office,2030-09-15,Open,,,,,,,On track
+A13,Security Team,2030-09-30,Open,,,,,,,On track
+A14,Security Team,2031-08-31,Open,,,,,,,On track
+A15,Security Team,2031-08-31,Open,,,,,,,On track
+A16,Platform Team,2030-12-31,Open,,,,,,,On track
+A17,Security Team,2030-09-30,Open,,,,,,,On track
+A18,Security Team,2030-10-31,Open,,,,,,,On track
+A19,Security Team,2030-11-30,Open,,,,,,,On track
+A20,Program Office,2031-07-15,Open,,,,,,,On track

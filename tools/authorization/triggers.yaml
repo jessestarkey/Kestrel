@@ -186,15 +186,16 @@ criteria:
     reached: On 2028-10-16 the ISSM and the PMO ISSE reviewed the action with the 2028-Q3 break-glass test. Every custodian and alternate still holds the role, every seal and custody log in both safes was intact, and the government AO was notified that the action stays approved. The next review falls on 2029-10-16.
   - id: authorization-end
     kind: elapsed interval
-    text: The interim authorization to test reaching its end date
+    text: The authorization reaching its end date
     response: Reauthorization
     detected_by: The ISSM, from the authorization record
-    source: The interim authorization to test, which ends at the ATO decision
+    source: ATO-2030, which ends on 2031-08-31
     intake: false
     # Due 2029-06-30, the end as granted, then 2030-05-31 under IATT-2028-EXT, until the AO
-    # extended the authorization again under IATT-2028-EXT2.
-    due: 2030-08-31
-    reached: The first end date, 2029-06-30, passed with the ATO submission slipped, because the SCA had not delivered the SAR or the RAR. The ISSM had asked on 2029-06-18 to extend the authorization to 2030-06-30, as IATT-2028-EXT. The government AO granted it on 2030-01-08 to 2030-05-31, and ratified 2029-07-01 to 2030-01-07 as a lapse. From that decision on, an extension request reaches the AO at least 45 days before the end it would extend. If the AO has not decided by an end date, the ISSM stops new test traffic that day. The second end date, 2030-05-31, did not pass with the authorization lapsed. The ISSM sent IATT-2028-EXT2 on 2030-04-15, 46 days before it, and the government AO granted it on 2030-05-06 to 2030-08-31, which it expects to be the last extension. The AO deferred the ATO decision on 2030-05-31 to 2030-08-30.
+    # extended the authorization again under IATT-2028-EXT2. ATO-2030 replaced the interim
+    # authorization on 2030-08-30 and ends on 2031-08-31.
+    due: 2031-08-31
+    reached: The first end date, 2029-06-30, passed with the ATO submission slipped, because the SCA had not delivered the SAR or the RAR. The ISSM had asked on 2029-06-18 to extend the authorization to 2030-06-30, as IATT-2028-EXT. The government AO granted it on 2030-01-08 to 2030-05-31, and ratified 2029-07-01 to 2030-01-07 as a lapse. From that decision on, an extension request reaches the AO at least 45 days before the end it would extend. If the AO has not decided by an end date, the ISSM stops new test traffic that day. The second end date, 2030-05-31, did not pass with the authorization lapsed. The ISSM sent IATT-2028-EXT2 on 2030-04-15, 46 days before it, and the government AO granted it on 2030-05-06 to 2030-08-31, which it expects to be the last extension. The AO deferred the ATO decision on 2030-05-31 to 2030-08-30. The government AO decided it on 2030-08-30 as ATO-2030, which ended the interim authorization the day before this date and refused a further one. KESTREL is authorized to 2031-08-31, and its reauthorization package is due 2031-07-15 under condition A20.
 
   # Changes that need nothing beyond their own record.
   - id: application-release

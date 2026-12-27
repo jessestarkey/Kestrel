@@ -1,0 +1,91 @@
+# Notional. KESTREL is fictional, and so is the provider and everyone it names.
+# Structured facts from provider-2030-07.md for the program to record.
+provider:
+  name: Greywater Range Security Testing (Notional)
+  account_lead: Odile Brannock (notional)
+  lead_operator: Callum Ferreira (notional)
+  supplier: pentest
+  contract: C28
+record_date: 2030-07-24
+received_by: Marcus Oyelaran, ISSM, through the C28 contracting officer
+answers: [evidence/DE-1.2.2/c28-provider-answer-2030-06.md, evidence/DE-1.2.2/delivery-provider-2030-06.md]
+
+emu_2030_01:
+  report:
+    id: EMU-2030-01-R
+    first_due: 2030-06-05
+    promised: 2030-07-10
+    delivered: 2030-07-12
+    days_late_against_promise: 2
+    on_time: false
+  execution_log:
+    revised: 2030-07-12
+    replaces: evidence/DE-1.2.2/delivery-provider-2030-06.md
+  stop_condition_reached: false
+  mission_data_seen: false
+  steps:
+    - { step: 1, technique: T1566.001, start: 2030-05-05T09:12Z, host: "The consenting test engineer's VDI session, through the engineer's mailbox", account: "The consenting test engineer's account", action: Lure mail sent, believed_seen: false, view_after_scoring: agree missed }
+    - { step: 2, technique: T1566.001, start: 2030-05-05T09:40Z, host: "The consenting test engineer's VDI session", account: "The consenting test engineer's account", action: "Document opened, link followed at 09:41Z", believed_seen: false, view_after_scoring: agree missed }
+    - { step: 3, technique: T1566.001, start: 2030-05-05T09:43Z, host: "The provider's capture server, outside the boundary", account: "The consenting test engineer's account", action: Username and password typed into the capture page, believed_seen: false, view_after_scoring: not scored by the program }
+    - { step: 4, technique: T1078, start: 2030-05-07T14:36Z, host: "The provider's operator host, outside the boundary, signing in to Entra ID", account: "The consenting test engineer's account", action: "Password-only sign-in, no certificate prompt", believed_seen: partial, view_after_scoring: agree detected at 14:47Z }
+    - { step: 5, technique: T1550.001, start: 2030-05-07T14:52Z, host: "The provider's operator host, through Entra ID", account: "The consenting test engineer's account", action: "User consent to the test application, delegated mail and file read with offline access, no admin approval request", believed_seen: false, view_after_scoring: agree missed }
+    - { step: 6, technique: T1550.001, start: 2030-05-08T09:30Z, last_used: 2030-05-21T16:20Z, host: "The provider's operator host, through Entra ID", account: "The provider's test application, acting for the engineer", action: Token use after the 08:05Z password reset, believed_seen: false, view_after_scoring: agree missed }
+    - { step: 7, technique: none, start: 2030-05-22T17:00Z, host: "The provider's own tenant", account: "The provider's test application", action: "Application registration deleted, tokens ended", believed_seen: not applicable }
+  scoring_comparison:
+    scoring_record: evidence/DE-1.2.2/emu-2030-01-scoring.md
+    agrees_with_result: true
+    detected: [T1078]
+    missed: [T1566.001, T1550.001]
+    points_raised:
+      - { id: OBS-1, topic: password sign-in, note: "A password alone signed in the engineer's account, against infra/identity/tenant-baseline.yaml MS.AAD.2.4v1. The scoring does not ask why", related: T1078 }
+      - { id: OBS-2, topic: user consent screen, note: "A user consent screen appeared, not an admin approval request", related: DEF-0003 }
+      - { id: OBS-3, topic: platform result, note: "BAS-0001 detected a consent request, which does not show the rule fires on a completed grant", related: [T1550.001, evidence/DE-1.2.1/BAS-0001.md] }
+      - { id: OBS-4, topic: residual grant, note: "The provider cannot remove the service principal or delegated grant in the KESTREL tenant. The program is asked to confirm both are gone", related: DEF-0003 }
+
+cui_return_or_destruction:
+  certification_1:
+    holdings: [ROE-2029-01, PT-2029-01 architecture extracts, ROE-EMU-2030-01, TA-01 emulation plan]
+    due: 2030-07-15
+    delivered: 2030-07-15
+    on_time: true
+    method: Destroyed by cryptographic erase under NIST SP 800-88
+    returned: none
+    scope: primary storage only
+    backup_copies_expire: 2030-08-19
+    backup_expiry_certification_promised: 2030-08-21
+  certification_2:
+    due: 2030-07-24
+    delivered: partial
+    parts:
+      - { holding: EMU-2030-01 captured artifacts, destroyed: 2030-07-23, certified: 2030-07-24, method: Cryptographic erase under NIST SP 800-88 }
+      - { holding: EMU-2030-01 execution log and operator notes, certified: not delivered, late_from: 2030-07-25, extension_requested: 2030-07-22, extension_to: 2030-08-07, extension_granted: not on file }
+
+cmmc:
+  status: Conditional Level 2 (C3PAO)
+  score: 107
+  max_score: 110
+  status_date: 2030-06-24
+  poam:
+    - { requirement: "3.3.4", state: closed by the provider's own review, date: 2030-07-19 }
+    - { requirement: "3.8.9", state: closed by the provider's own review, date: 2030-07-19 }
+    - { requirement: "3.1.10", state: open, target: 2030-08-30 }
+  c3pao_verification_booked: 2030-09-17
+  final_certificate: not issued
+  closeout_result_due: Within five business days of the C3PAO's verification, and by 2030-12-21
+  new_cui_received_since_stop: false
+  cui_stop_accepted: true
+
+pt_2029_01:
+  answered: false
+  promised: 2030-08-09
+
+open_items_owed_by_provider:
+  - { item: Execution log and operator notes certification, due: 2030-07-24, state: late unless the ISSM moves the date in writing }
+  - { item: Backup expiry certification, due: 2030-08-21 }
+  - { item: PT-2029-01 answers, due: 2030-08-09 }
+  - { item: C3PAO closeout result, due: 2030-12-21 }
+
+related_findings:
+  - { id: SCRM-28, severity: Moderate, owner: Supply chain lead, due: 2030-07-31, state: open }
+  - { id: DEF-0002, technique: T1566.001, owner: Security Team, due: 2030-09-26, state: open }
+  - { id: DEF-0003, technique: T1550.001, owner: Security Team, due: 2030-09-26, state: open }

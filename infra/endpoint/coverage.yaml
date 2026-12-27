@@ -125,8 +125,12 @@ classes:
   - name: VDI session hosts
     tier: tier2
     os: windows
-    antimalware: { engine: real_time, tamper: block, status: planned, note: The image carries the Defender Antivirus STIG, and the engine starts with the first host pool }
-    sensor: { method: onboarding script in the session host build, mode: block, status: planned, note: The host pools are not built yet }
+    # PT-2030-01-F02. The register said the host pools were not built, but the pilot
+    # session hosts ran from 2030-05 without the sensor. Image 2030.08.1 onboards each host
+    # at first boot and starts the engine, and every pilot host was rebuilt from it on
+    # 2030-08-14. The forwarder is in the image and sends once its flow is in the rule base.
+    antimalware: { engine: real_time, tamper: block, note: "Started by harden-vdi.ps1 in image 2030.08.1, with the Defender Antivirus STIG applied" }
+    sensor: { method: "onboarding script at first boot, from the image's endpoint package", mode: block, note: "Onboarded from image 2030.08.1 on 2030-08-14, as a non-persistent machine" }
     scanner: general
     boot: { method: Trusted Launch, status: in-place, verify: { file: infra/landing-zone/vdi-images/main.tf, text: "trusted_launch_enabled = true" }, note: The pilot session host confirmed Trusted Launch on the VDI spoke's dedicated hosts (evidence/DI-5.4.10). Attestation alerts wait on Defender for Cloud, which CCB-2027-075 holds }
 

@@ -77,3 +77,4 @@ events:
   - {"acceptance": "ACC-2029-002", "action": "granted", "date": "2030-05-31", "by": "AO", "detail": "rated Moderate, expires 2030-12-18", "source": "trail"}
   - {"acceptance": "ACC-2028-006", "action": "reviewed", "date": "2030-06-25", "by": "PMO ISSE", "detail": "continue", "source": "trail"}
   - {"acceptance": "ACC-2029-004", "action": "reviewed", "date": "2030-06-25", "by": "PMO ISSE", "detail": "continue", "source": "trail"}
+  - {"acceptance": "ACC-2029-002", "action": "reviewed", "date": "2030-08-30", "by": "AO", "detail": "continue", "source": "trail"}

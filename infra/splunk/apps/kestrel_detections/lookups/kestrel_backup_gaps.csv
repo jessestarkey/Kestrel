@@ -1,6 +1,6 @@
 id,kind,objective,asset,disposition,owner,due
-BCG-003,retention,4h,Documentation platform,bind,Platform Team,2030-07-31
-BCG-004,retention,4h,Vulnerability monitor,bind,Platform Team,2030-07-31
+BCG-003,retention,4h,Documentation platform,bind,Platform Team,2030-09-30
+BCG-004,retention,4h,Vulnerability monitor,bind,Platform Team,2030-09-30
 SG-003,strategy,4h,Entra ID directory objects,accept,Security Team (ISSM),2031-01-28
-RG-001,redundancy,4h,Documentation platform,protect,Platform Team,2030-07-31
-RG-001,redundancy,4h,Vulnerability monitor,protect,Platform Team,2030-07-31
+RG-001,redundancy,4h,Documentation platform,protect,Platform Team,2030-09-30
+RG-001,redundancy,4h,Vulnerability monitor,protect,Platform Team,2030-09-30

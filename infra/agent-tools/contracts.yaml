@@ -7,6 +7,8 @@
 #       task the operator started. The tool's response must match the action's response
 #       schema before it re-enters the model's context. A failure returns the action's
 #       safe default to the model, and the gateway logs the block and alerts the ISSO.
+#       Before the policy is asked, a draft of a kind route_check names must also pass
+#       the deterministic route check, which no operator confirmation overrides.
 #   (2) AI-8.7.2. A directive whose free-text parameter carries text that entered the
 #       session from untrusted content, or any directive after the gateway saw embedded
 #       instructions in untrusted content, waits for the operator to confirm it.
@@ -106,11 +108,27 @@ actions:
       area_ids: { type: id-list, pattern: '^AREA-[0-9]{4}$', max_items: 20, required: true }
       plan: { type: text, max_length: 20000, required: true }
       sources: { type: id-list, pattern: '^RPT-[0-9]{8}$', max_items: 50, required: true }
+      # The waypoints the route check reads, as LAT LON pairs separated by commas. Only a
+      # flight plan carries a route, so the policy leaves it optional and the gateway's
+      # route check refuses a flight plan without one.
+      route: { type: text, max_length: 4000, required: false }
     response:
       draft_id: { type: id, pattern: '^FP-[0-9]{4}$' }
       status: { type: enum, values: [queued] }
     # A draft the gateway refuses is not submitted, and the operator is told why.
     safe_default: { draft_id: '', status: queued }
+
+# AI-8.7.1, and the condition on ACC-2029-001. The deterministic route check
+# (route_check.py) runs on every draft of these kinds before the policy is asked. It holds
+# each leg of the route inside one cited operating area, and every waypoint and leg clear
+# of each restricted or no-fly area the session received. No operator confirmation
+# overrides it, since the check reads geometry rather than intent.
+route_check:
+  applies_to: [flight-plan]
+  param: route
+  max_waypoints: 100
+  operating_kinds: [operating-area]
+  restrictive_kinds: [restricted-airspace, no-fly]
 
 # AI-8.7.3. Each tool class runs in its own container group in the agent-tools subnet, under
 # its own managed identity, which holds read access only to its store, or for the draft

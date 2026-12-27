@@ -11,13 +11,13 @@ SRC = {'transition.yaml': os.path.join(HERE, 'transition.yaml'),
        'kmp.md': os.path.join(ROOT, 'tools', 'github', 'wiki', 'Key-Management-Plan.md')}
 CASES = {
     'an inventory entry with no step': ('transition.yaml', '  - { entry: dnssec,', '  - { entry: dnssec-old,'),
-    'a target after its category deadline': ('transition.yaml', '{ entry: ipsec-circuits, category: networking, wave: 4, target: 2030-06-30,', '{ entry: ipsec-circuits, category: networking, wave: 4, target: 2032-06-30,'),
+    'a target after its category deadline': ('transition.yaml', '{ entry: ipsec-circuits, category: networking, wave: 4, target: 2030-12-31,', '{ entry: ipsec-circuits, category: networking, wave: 4, target: 2032-06-30,'),
     'a signing key outside the signing category': ('transition.yaml', '{ entry: devtest-signing, category: signing,', '{ entry: devtest-signing, category: web-cloud,'),
     'a gate no register knows': ('transition.yaml', 'gate: { supplier: infoblox }', 'gate: { supplier: bluecat }'),
     'a symmetric step under another entry mitigation': ('transition.yaml', '{ entry: windows-rdp, mitigation: M12,', '{ entry: windows-rdp, mitigation: M1,'),
     'a wave starting before the one ahead of it': ('transition.yaml', 'under them", starts: 2029-04-01 }', 'under them", starts: 2028-12-01 }'),
-    'a target before its wave starts': ('transition.yaml', '{ entry: fleet-signing, category: signing, wave: 1, target: 2030-06-30,', '{ entry: fleet-signing, category: signing, wave: 1, target: 2028-12-31,'),
-    'long-lived data moved after short-lived data': ('transition.yaml', '{ entry: pki-root, category: niche, wave: 2, target: 2030-06-30,', '{ entry: pki-root, category: niche, wave: 2, target: 2031-06-30,'),
+    'a target before its wave starts': ('transition.yaml', '{ entry: fleet-signing, category: signing, wave: 1, target: 2030-12-31,', '{ entry: fleet-signing, category: signing, wave: 1, target: 2028-12-31,'),
+    'long-lived data moved after short-lived data': ('transition.yaml', '{ entry: pki-root, category: niche, wave: 2, target: 2030-12-31,', '{ entry: pki-root, category: niche, wave: 2, target: 2031-06-30,'),
     'a milestone that passed undone': ('transition.yaml', '{ id: PQC-3, by: 2030-12-31,', '{ id: PQC-3, by: 2000-12-31,'),
     'a KMP missing a milestone': ('kmp.md', 'PQC-3', 'PQC-three'),
 }

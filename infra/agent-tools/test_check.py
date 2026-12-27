@@ -11,7 +11,7 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 FILES = ['infra/agent-tools/contracts.yaml', 'infra/agent-tools/check.py', 'infra/agent-tools/gateway.py', 'infra/agent-tools/catalog.py',
-         'infra/agent-tools/session_guard.py',
+         'infra/agent-tools/session_guard.py', 'infra/agent-tools/route_check.py',
          'infra/agent-tools/executor.py', 'infra/agent-tools/render.py', 'infra/policy/agent-tools/data.json',
          'infra/policy/coding-agent/sandbox.rego', 'infra/network/flows.yaml', 'infra/crypto/keys/cmk-register.yaml',
          'infra/landing-zone/agent-tools/main.tf', 'infra/logging/coverage.yaml']
@@ -57,6 +57,12 @@ CASES = {
     'a tool identity that signs': (contracts(lambda c: c['integrity'].update(signer='id-mt2-tool-draft-writer')), '(5)'),
     'an agent with no mediation paths': (contracts(lambda c: c.update(paths=[x for x in c['paths'] if x['agent'] != 'coding-agent'])), '(6)'),
     'a coding agent policy that misses a lone ampersand': (text('infra/policy/coding-agent/sandbox.rego', '|&|', '|'), '(6)'),
+    'no route check on flight plans': (contracts(lambda c: c['route_check'].update(applies_to=[])), '(7)'),
+    'a route check on a kind no task submits': (contracts(lambda c: c['route_check'].update(applies_to=['flight-plan', 'strike-plan'])), '(7)'),
+    'a route check reading no parameter': (contracts(lambda c: c['route_check'].update(param='waypoints')), '(7)'),
+    'a no-fly kind the check treats as neither': (contracts(lambda c: c['route_check'].update(restrictive_kinds=['restricted-airspace'])), '(7)'),
+    'a no-fly kind the check treats as operating': (contracts(lambda c: c['route_check'].update(operating_kinds=['operating-area', 'no-fly'])), '(7)'),
+    'a gateway that skips the route check': (text('infra/agent-tools/gateway.py', 'route_check.check(', 'route_check.parse('), '(7)'),
 }
 
 

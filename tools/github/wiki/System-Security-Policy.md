@@ -137,14 +137,14 @@ Each standard also lists the runbooks and procedures beneath it that carry their
 | Procedure | Under | Owner | Approver | Review due |
 |---|---|---|---|---|
 | [Break-Glass Account Retrieval](Break-Glass-Account-Retrieval) | [Account Management Plan (AMP)](Account-Management-Plan) | Platform Team (Tier 0 administrators) | The ISSM | 2031-06-26 |
-| [Risk Acceptance Process](Risk-Acceptance-Process) | [Risk Management Program Charter](Risk-Management-Program-Charter) | PMO ISSE, with the ISSM | The Configuration Control Board | 2030-07-31 |
-| [Risk Register procedure](Risk-Register) | [Risk Management Program Charter](Risk-Management-Program-Charter) | ISSM | The Configuration Control Board | 2030-07-31 |
+| [Risk Acceptance Process](Risk-Acceptance-Process) | [Risk Management Program Charter](Risk-Management-Program-Charter) | PMO ISSE, with the ISSM | The Configuration Control Board | 2031-07-21 |
+| [Risk Register procedure](Risk-Register) | [Risk Management Program Charter](Risk-Management-Program-Charter) | ISSM | The Configuration Control Board | 2031-07-21 |
 | [POA&M procedure](Plan-of-Action-and-Milestones) | [Risk Management Program Charter](Risk-Management-Program-Charter) | ISSM | The Configuration Control Board | 2031-05-12 |
 | [HSM Security World Ceremony](HSM-Security-World-Ceremony) | [Key Management Plan (KMP)](Key-Management-Plan) | Platform Team (Tier 0 administrators) | The ISSM | 2031-06-26 |
-| [Key Escrow and Recovery](Key-Escrow-and-Recovery) | [Key Management Plan (KMP)](Key-Management-Plan) | Platform Team (Tier 0 administrators) | The Configuration Control Board | 2030-07-31 |
-| [Certificate Revocation](Certificate-Revocation) | [Key Management Plan (KMP)](Key-Management-Plan) | Platform Team (Tier 0 administrators) | The Configuration Control Board, with the KMP | 2030-07-31 |
-| [Ongoing Authorization](Ongoing-Authorization) | [Continuous Monitoring Plan (ConMon)](Continuous-Monitoring-Plan) | ISSM | The ISSM, as agreed with the AO | 2030-07-31 |
-| [Compliance Program Plan](Compliance-Program-Plan) | [Continuous Monitoring Plan (ConMon)](Continuous-Monitoring-Plan) | PMO ISSE, with the ISSM | Each section's own authority | 2030-07-31 |
+| [Key Escrow and Recovery](Key-Escrow-and-Recovery) | [Key Management Plan (KMP)](Key-Management-Plan) | Platform Team (Tier 0 administrators) | The Configuration Control Board | 2031-07-22 |
+| [Certificate Revocation](Certificate-Revocation) | [Key Management Plan (KMP)](Key-Management-Plan) | Platform Team (Tier 0 administrators) | The Configuration Control Board, with the KMP | 2031-07-22 |
+| [Ongoing Authorization](Ongoing-Authorization) | [Continuous Monitoring Plan (ConMon)](Continuous-Monitoring-Plan) | ISSM | The ISSM, as agreed with the AO | 2031-07-23 |
+| [Compliance Program Plan](Compliance-Program-Plan) | [Continuous Monitoring Plan (ConMon)](Continuous-Monitoring-Plan) | PMO ISSE, with the ISSM | Each section's own authority | 2031-07-24 |
 
 ---
 

@@ -787,8 +787,9 @@ directives:
     cves: [CVE-2030-49183, CVE-2030-49184]
     compliance_date: 2030-07-16
     assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
-    status: open
-    reported: [2030-06-13]
+    status: compliant
+    compliant_on: 2030-07-14
+    reported: [2030-06-13, 2030-07-14]
   - id: 2030-B-0004
     kind: IAVB
     title: Privilege escalation or remote access flaw in the RHEL 9 OpenSSH package
@@ -797,5 +798,38 @@ directives:
     cves: [CVE-2030-49186]
     compliance_date: 2030-07-30
     assets: [dc-dns-01, dc-dns-02, alt-dns-01, dc-app-01, dc-app-02, dc-kvm-01, dc-kvm-02, dc-kvm-03, dc-kvm-04, alt-kvm-01, alt-kvm-02, dc-vhr-01, alt-vhr-01, dc-acas-01, dc-acas-t0-01, dmz-stage-01, dmz-stage-02, dc-imagebuild-01, dc-emu-01, dc-rfs-01, alt-rfs-01, dc-aapdb-01, dc-splunk-sh-01, dc-splunk-es-01, dc-splunk-cm-01, dc-splunk-idx-01, dc-splunk-idx-02, dc-splunk-idx-03, dc-splunk-ds-01, dc-splunk-hf-01, dc-splunk-hf-02, alt-splunk-hf-01, alt-splunk-hf-02]
+    status: compliant
+    compliant_on: 2030-07-21
+    reported: [2030-06-19, 2030-07-21]
+  - id: 2030-A-0008
+    kind: IAVA
+    title: Remote code execution fixed in the July 2030 Windows cumulative update
+    received: 2030-07-10
+    ticket: SEC-3068
+    cves: [CVE-2030-49195, CVE-2030-49196]
+    compliance_date: 2030-08-13
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
+    status: compliant
+    compliant_on: 2030-07-28
+    reported: [2030-07-11, 2030-07-28]
+  - id: 2030-T-0004
+    kind: IAVT
+    title: Weakness in a video conferencing appliance, which KESTREL does not run
+    received: 2030-07-22
+    ticket: SEC-3069
+    cves: [CVE-2030-49201]
+    compliance_date: 2030-09-05
+    assets: []
+    status: not applicable
+    reported: [2030-07-23]
+    # ACAS and the inventory found no instance of the product.
+  - id: 2030-A-0009
+    kind: IAVA
+    title: Privilege escalation fixed in the August 2030 Windows cumulative update
+    received: 2030-08-14
+    ticket: SEC-3070
+    cves: [CVE-2030-49208]
+    compliance_date: 2030-09-17
+    assets: [dc-pvwa-01, dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-sync-01, alt-sync-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, kpaw-dc-01, kpaw-dc-02, kpaw-alt-01]
     status: open
-    reported: [2030-06-19]
+    reported: [2030-08-15]

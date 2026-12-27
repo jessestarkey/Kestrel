@@ -19,7 +19,7 @@ CASES = {
     'an intake trigger that needs nothing': ('    text: A new spoke\n    response: Notification\n', '    text: A new spoke\n    response: None\n'),
     'a tailoring action 3 date the CCSD does not give': ('    intake: true\n    due: 2028-12-31\n', '    intake: true\n    due: 2029-03-31\n'),
     'a tailoring action 6 date off its anniversary': ('    due: 2028-10-16\n', '    due: 2028-12-16\n'),
-    'an end date the authorization does not give': ('    due: 2030-08-31\n', '    due: 2030-09-30\n'),
+    'an end date the authorization does not give': ('    due: 2031-08-31\n', '    due: 2030-09-30\n'),
     'a passed date with no record': ('    due: 2028-10-16\n', '    due: 2027-10-16\n'),
     'an agreement with no basis': ('  basis: The interim authorization to test of 2028-02-04, as extended by IATT-2028-EXT, carried forward by the ATO decision\n', '  basis: ""\n'),
     'a review more than a year out': ('  next_review: 2031-01-08\n', '  next_review: 2031-07-04\n'),

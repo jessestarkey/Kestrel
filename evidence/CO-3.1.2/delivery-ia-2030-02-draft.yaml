@@ -1,0 +1,20 @@
+# IA-2030-02 draft report for management response, under CO-3.1.2.
+# NOTIONAL: KESTREL is fictional, and the internal review office and its people are invented.
+record: ia-2030-02-draft.md
+engagement: IA-2030-02
+draft_date: 2030-08-21
+draft_due: 2030-08-21
+on_time: true
+record_cutoff: 2030-08-14
+sent_by: Margit Szalai, chief of the internal review office (notional)
+sent_to: Dana Whitfield, program manager
+management_responses_due: 2030-09-12
+fact_corrections_due: 2030-08-27
+evidence_requested_again: {items: [E1, E3], due: 2030-09-12}
+final_report_planned: 2030-08-28
+findings:
+  - {id: IA-2030-02-01, rating: Moderate, owner: "Marcus Oyelaran, ISSM", due: 2030-11-30}
+  - {id: IA-2030-02-02, rating: Moderate, owner: "Jordan Ellery, PMO ISSE", due: 2030-10-31}
+  - {id: IA-2030-02-03, rating: Moderate, owner: "Marcus Oyelaran, ISSM", due: 2030-11-30}
+  - {id: IA-2030-02-04, rating: Moderate, owner: "Marcus Oyelaran, ISSM", due: 2030-10-31}
+  - {id: IA-2030-02-05, rating: Low, owner: "Jordan Ellery, PMO ISSE", due: 2030-10-31}

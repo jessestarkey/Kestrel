@@ -52,3 +52,21 @@ The AO did not end the authorization, since both items are Medium in the mission
 ## How It Is Checked
 
 The authorization record lists each report under C8's watch. Its check fails any rebaseline of a watched item made on or after 2030-01-08 that has no report, or whose report came after the rebaseline or on or after the old date. It also fails any date past the limit with no AO decision recorded, and any date past the one the latest AO decision allows. It fails a second breach while the authorization stands.
+
+## Reports After the Decision on ATO-2029
+
+The decision of 2030-05-31 re-termed C8 to fund and close both items by 2030-07-31. The ISSM keeps sending each slip in writing before its date, and this section records each report from that decision on.
+
+| Date | Item | What it reports |
+|---|---|---|
+| 2030-07-03 | POAM-2028-004 | Milestones 3 and 4 and the completion cannot meet 2030-07-31, since no contract funds the 240 modeling hours. The program asks the AO to allow 2030-10-16 and 2030-10-31 |
+
+### 2030-07-03: POAM-2028-004's Modeling Milestones
+
+The program manager found on 2030-07-03 that no contract action funds the 240 hours her record of 2030-06-12 gave the contract threat modeler. Her correction is filed beside that record as [c8-funding-record-correction.md](c8-funding-record-correction.md). Without those hours, none of the ten models can be rebuilt by 2030-07-31.
+
+The ISSM sent this report the same day, 28 days before the milestones' date. It asks the AO in writing to allow 2030-10-16 for the seven platform models and 2030-10-31 for GitLab, Artifactory, and Dependency-Track. Those dates assume the contract modification the program manager requested is awarded by 2030-08-30.
+
+The POA&M records the three moves as rebaselines dated 2030-07-03, each stating that it stands only on the AO's written decision. Until the AO answers, ruling 3 applies as written. The ten products stay out of production scope in any ATO until each clears its gate.
+
+POAM-2028-005 is funded in full by named staff, and it does not slip. Its eleven findings are due 2030-07-31 as the AO chose.

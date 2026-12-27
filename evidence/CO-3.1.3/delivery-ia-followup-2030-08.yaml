@@ -1,0 +1,49 @@
+# Internal review office follow-up of August 2030, under CO-3.1.3 and CO-3.1.1.
+# NOTIONAL: KESTREL is fictional, and the internal review office and its people are invented.
+record: ia-followup-2030-08.md
+date: 2030-08-27
+records_read_through: 2030-08-26
+verified_by: Margit Szalai, chief of the internal review office (notional)
+sent_to: Dana Whitfield, program manager
+ia_2030_01_01:
+  engagement: IA-2030-01
+  result: partly resolved
+  status: open
+  closed: false
+  program_reported_closure: false
+  poam: POAM-2030-018
+  rating_before: High
+  rating_after: Low
+  rating_changed: 2030-08-27
+  rating_reason: Version 2.0 is approved and in force, so no authorization process runs on an unapproved procedure
+  ao_to_be_told_of_rating: With the next monthly summary, through the program manager
+  closure_conditions:
+    - {condition: AO decision on the full plan, met: true, date: 2030-06-26, record: evidence/GV-5.7.3/decision-c12-conmon-plan.md}
+    - {condition: Page moved to the approved version, met: true, date: 2030-07-08, record: tools/github/wiki/Continuous-Monitoring-Plan.md}
+    - {condition: Each later revision traced to an AO decision, met: true}
+    - {condition: Extended policy check in place, met: false, moved: [{from: 2030-06-30, to: 2030-07-31}, {from: 2030-07-31, to: 2030-09-15}]}
+    - {condition: "R2, the date of the ConMon 1.4.1 row", met: false, was_due: 2030-07-31}
+  remaining:
+    - {item: Policy check fails an AO-reserved document version with no AO decision, with its test, owner: "Jordan Ellery, PMO ISSE, with the Security Team", due: 2030-09-15}
+    - {item: R2 answered from the page history and the wrong record corrected, owner: "Marcus Oyelaran, ISSM", due: 2030-09-15}
+  reverify: Within 30 days of the program reporting closure
+compliance_program_plan_section_4:
+  section: 4. Internal Audit Program
+  plan_version_read: 0.2.2
+  requested: 2030-08-03
+  requested_by: Jordan Ellery, PMO ISSE
+  decided_by: Harriet Ndiaye, head of internal review (notional)
+  decision: approved with changes
+  decided: 2030-08-27
+  effective: 2030-08-27
+  interim_rule: Where the present text and the internal audit charter differ, the charter governs
+  changes:
+    - {id: S4-1, passage: What it audits, change: "Use the charter's Section 4 scope, every governing document in and outside the register, with its records"}
+    - {id: S4-2, passage: The schedule, change: Apply the two-year rule to every governing document}
+    - {id: S4-3, passage: The schedule, change: "Order by the charter's Section 7 likelihood and impact score, with the remediation ranking and ConMon cadence as inputs"}
+    - {id: S4-4, passage: Findings, change: "State draft, response within 15 business days of the draft, then final report, the four finding types, and the interview rule"}
+    - {id: S4-5, passage: Review of the charter, change: "Name the charter version, approver, and review date, and add the 30-day review triggers"}
+  changes_due: 2030-09-30
+  confirmation: Within 10 business days of receipt of the new text
+  lapses_if_not_made: 2030-10-01
+  approval_table_entry: Approved 2030-08-27, with changes, by the head of internal review

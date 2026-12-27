@@ -17,8 +17,9 @@
 # boundary, by the PMO ISSE with the Security Team lead.
 reviewed: 2028-09-28
 # The first annual review (AP-2.10.2), on 2029-08-28, kept all six criteria unchanged.
-annual_review: 2029-08-28
-next_review: 2030-08-31
+# The second annual review, on 2030-08-27, kept all six again (evidence/AP-2.10.2/2030.md).
+annual_review: 2030-08-27
+next_review: 2031-08-31
 
 criteria:
   - id: AR-1

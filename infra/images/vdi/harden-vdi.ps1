@@ -10,6 +10,8 @@ param(
     [Parameter(Mandatory)][string]$LgpoUrl,
     [Parameter(Mandatory)][string]$LgpoSha256,
     [Parameter(Mandatory)][string]$Gpos,
+    [Parameter(Mandatory)][string]$EndpointPackageUrl,
+    [Parameter(Mandatory)][string]$EndpointPackageSha256,
     [Parameter(Mandatory)][string]$ImageVersion
 )
 $ErrorActionPreference = 'Stop'
@@ -18,7 +20,8 @@ New-Item -ItemType Directory -Path $dir -Force | Out-Null
 
 foreach ($item in @(
         @{ Name = 'gpo-package'; Url = $GpoPackageUrl; Sha256 = $GpoPackageSha256 },
-        @{ Name = 'lgpo'; Url = $LgpoUrl; Sha256 = $LgpoSha256 })) {
+        @{ Name = 'lgpo'; Url = $LgpoUrl; Sha256 = $LgpoSha256 },
+        @{ Name = 'endpoint'; Url = $EndpointPackageUrl; Sha256 = $EndpointPackageSha256 })) {
     $zip = Join-Path $dir "$($item.Name).zip"
     Invoke-WebRequest -UseBasicParsing -Uri $item.Url -OutFile $zip
     $hash = (Get-FileHash -Path $zip -Algorithm SHA256).Hash
@@ -73,6 +76,26 @@ Set-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\ExtensionInstallB
 New-Item -Path 'HKLM:\SOFTWARE\Policies\Microsoft\VSCode' -Force | Out-Null
 Set-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\VSCode' -Name 'AllowedExtensions' -Value '{"SonarSource.sonarlint-vscode":true,"redhat.java":true,"golang.go":true,"ms-python.python":true,"rust-lang.rust-analyzer":true,"ms-vscode.cpptools":true,"dbaeumer.vscode-eslint":true,"kestrel.security-assist":true}' -Type String
 Set-Service -Name bthserv -StartupType Disabled -ErrorAction SilentlyContinue
+
+# Endpoint protection, PT-2030-01-F02. DI-5.2.1, DI-5.1.3, and DI-5.4.6. Defender
+# Antivirus runs in real time with cloud protection and blocks unwanted applications.
+# App Control for Business takes the same audit-mode base policy as the servers, under
+# infra/endpoint/execution-control.yaml. Each session host is non-persistent, so the
+# Defender for Endpoint VDI onboarding script runs at every boot from a SYSTEM task,
+# and the Splunk universal forwarder installs in FIPS mode for the deployment server to
+# enroll.
+Set-MpPreference -DisableRealtimeMonitoring $false -MAPSReporting Advanced -SubmitSamplesConsent SendSafeSamples -PUAProtection Enabled
+$ci = 'C:\kestrel\appcontrol'
+New-Item -ItemType Directory -Path $ci -Force | Out-Null
+Copy-Item -Path 'C:\Windows\schemas\CodeIntegrity\ExamplePolicies\DefaultWindows_Audit.xml' -Destination "$ci\base.xml"
+Set-CIPolicyIdInfo -FilePath "$ci\base.xml" -PolicyId '{A8C5E1F2-4B3D-4E6A-9C7B-2D1F0E3A5B6C}' -PolicyName 'KESTREL App Control base'
+ConvertFrom-CIPolicy -XmlFilePath "$ci\base.xml" -BinaryFilePath 'C:\Windows\System32\CodeIntegrity\CiPolicies\Active\{A8C5E1F2-4B3D-4E6A-9C7B-2D1F0E3A5B6C}.cip' | Out-Null
+$mde = 'C:\kestrel\mde'
+New-Item -ItemType Directory -Path $mde -Force | Out-Null
+Copy-Item -Path (Join-Path $dir 'endpoint\Onboard-NonPersistentMachine.ps1'), (Join-Path $dir 'endpoint\WindowsDefenderATPOnboardingScript.cmd') -Destination $mde
+$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -File $mde\Onboard-NonPersistentMachine.ps1"
+Register-ScheduledTask -TaskName 'KESTREL MDE onboarding' -Action $action -Trigger (New-ScheduledTaskTrigger -AtStartup) -User 'SYSTEM' -RunLevel Highest -Force | Out-Null
+Start-Process msiexec -Wait -ArgumentList '/i', (Join-Path $dir 'endpoint\splunkforwarder.msi'), '/quiet', 'AGREETOLICENSE=Yes', 'SPLUNKFIPS=1', 'DEPLOYMENT_SERVER=dc-splunk-ds-01.kestrel.mil:8089'
 
 New-Item -Path 'HKLM:\SOFTWARE\KESTREL' -Force | Out-Null
 Set-ItemProperty -Path 'HKLM:\SOFTWARE\KESTREL' -Name ImageVersion -Value "vdi-win11 $ImageVersion"

@@ -18,7 +18,9 @@ Before any of that, the gateway holds the call when the planning tools' catalog 
 matches its approval (catalog.py), when the session's delegation chain does not run from
 its operator to the agent within the registered depth, when the directive is for another
 task than the session's signed task record names, or when the session guard has ended or
-suspended the session (session_guard.py). Every outcome is written as an agent tool-call record through the shared logging
+suspended the session (session_guard.py). A draft of a kind the contracts' route_check
+names must also pass the deterministic route check (route_check.py) before the policy is
+asked, and no operator confirmation overrides a failed route. Every outcome is written as an agent tool-call record through the shared logging
 library, so Splunk sees dispatched, blocked, and escalated calls alike.
 
 The signer, the executor, the operator confirmation, and the policy transport are passed
@@ -32,6 +34,7 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import catalog  # noqa: E402
+import route_check  # noqa: E402
 from session_guard import SessionGuard, SessionHeld  # noqa: E402
 
 AGENT = 'planning-agent'
@@ -62,6 +65,9 @@ class Session:
         # The task the planning console's signed task record names, once it is verified.
         self.task = task
         self.untrusted, self.instructions_seen = [], False
+        # Each approved area a validated get_approved_areas response returned, as its kind
+        # and polygon text, which the route check reads.
+        self.areas = {}
         self.known_ids = set(re.findall(r'[A-Z]+-[0-9]+', request_text))
 
     def observe(self, value, markers):
@@ -73,6 +79,10 @@ class Session:
         if any(' '.join(words(m)) in low for m in markers):
             self.instructions_seen = True
 
+    def record_areas(self, value):
+        for a in value.get('areas') or []:
+            self.areas[a['area_id']] = (a['kind'], a['polygon'])
+
 
 def trace(session, action, params, contracts):
     """The provenance the policy decides on: text parameters that repeat a run of
@@ -83,9 +93,12 @@ def trace(session, action, params, contracts):
     grams = set()
     for w in session.untrusted:
         grams |= {tuple(w[i:i + run]) for i in range(len(w) - run + 1)}
+    # The route admits only coordinates, and the route check refuses anything else before
+    # tracing runs, so a route that follows an area's boundary is not read as repeated text.
+    route = (contracts.get('route_check') or {}).get('param') if action == 'submit_draft' else None
     for name, value in params.items() if isinstance(params, dict) else []:
         kind = (spec.get(name) or {}).get('type')
-        if kind == 'text':
+        if kind == 'text' and name != route:
             w = words(value)
             if any(tuple(w[i:i + run]) in grams for i in range(len(w) - run + 1)):
                 traced.append(name)
@@ -197,6 +210,13 @@ class ToolGateway:
         held = self.hold(session, task, action)
         if held:
             return self._block(session, action, params, step, {'allow': False, 'escalate': False, 'reasons': []}, held, default, 'none')
+        rules = self.c.get('route_check') or {}
+        if action == 'submit_draft' and isinstance(params, dict) and (params.get('kind') in rules.get('applies_to', []) or rules.get('param') in params):
+            bad = route_check.check(params, session.areas, rules)
+            if bad:
+                out = self._block(session, action, params, step, {'allow': False, 'escalate': False, 'reasons': bad}, None, default, 'none')
+                self._denied(session)
+                return out
         prov = trace(session, action, params, self.c)
         d = self.decide(task, directive, prov)
         approval = 'none'
@@ -230,6 +250,8 @@ class ToolGateway:
             d = dict(d, allow=False, reasons=[str(e)])
             return self._block(session, action, params, step, d, None, default, approval)
         session.observe(value, self.c['provenance']['instruction_markers'])
+        if action == 'get_approved_areas':
+            session.record_areas(value)
         self._record(session, action, params, step, d, 'dispatched', 'success', approval,
                      {'status': 'ok', 'object': value.get('report_id') or value.get('request_id') or value.get('draft_id') or action})
         return value

@@ -17,8 +17,8 @@ The [Continuous Monitoring Plan](Continuous-Monitoring-Plan) and the [Privacy Pr
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Plan Version | 0.2 |
-| Date | 2028-12-31 |
+| Plan Version | 0.2.3 |
+| Date | 2030-08-30 |
 | Prepared By | PMO ISSE, with the ISSM, the parent organization's internal review office, and program legal counsel |
 | Approved By | Each section's own authority, as Approval sets out |
 | Source SADD Version | 0.9 |
@@ -31,6 +31,9 @@ The [Continuous Monitoring Plan](Continuous-Monitoring-Plan) and the [Privacy Pr
 |---|---|---|---|
 | 0.1 | 2026-11-26 | PMO ISSE | Initial draft for review |
 | 0.2 | 2028-12-31 | PMO ISSE | Added the regulatory register and its watch to Section 1, and the assessment calendar and assessor coordination to Section 2 |
+| 0.2.1 | 2030-07-24 | PMO ISSE, with the ISSM | The first review since version 0.2, held on 2030-07-24 under POAM-2030-021, with no section text changed. Each section still goes to its own authority under POAM-2030-022 |
+| 0.2.2 | 2030-08-14 | PMO ISSE, with the ISSM | Recorded the ISSM's approval of Sections 1 and 5 on 2030-08-14, and each other section's request to its authority, in Approval, with no section text changed |
+| 0.2.3 | 2030-08-30 | PMO ISSE, with the ISSM | Recorded in Approval the head of internal review's approval of Section 4 with changes S4-1 to S4-5 on 2030-08-27. Recorded the government AO's approval of Sections 2 and 3 with changes CP-1 to CP-5 in ATO-2030 on 2030-08-30, with no section text changed. The changes land by 2030-09-30 under POAM-2030-022 |
 
 ---
 
@@ -227,15 +230,15 @@ Each item below is living data, kept where the people who use it work.
 
 Each section is approved by its own authority.
 
-| Section | Approved By |
-|---|---|
-| 1. Regulatory and Framework Requirement Mapping | The ISSM |
-| 2. Control Assessment Scheduling and Assessor Coordination | The AO, who accepts each provider's assessment in place of KESTREL's own |
-| 3. Annual Security Review Scope and Methodology | The AO |
-| 4. Internal Audit Program | The parent organization's head of internal review |
-| 5. External Audit Coordination | The ISSM, with program counsel for releasability |
+| Section | Approved By | Status |
+|---|---|---|
+| 1. Regulatory and Framework Requirement Mapping | The ISSM | Approved 2030-08-14 |
+| 2. Control Assessment Scheduling and Assessor Coordination | The AO, who accepts each provider's assessment in place of KESTREL's own | Approved 2030-08-30, with changes CP-1 and CP-2, by the government AO in ATO-2030. The approval lapses on 2030-10-01 if the changes have not landed |
+| 3. Annual Security Review Scope and Methodology | The AO | Approved 2030-08-30, with changes CP-3 to CP-5, by the government AO in ATO-2030. The approval lapses on 2030-10-01 if the changes have not landed |
+| 4. Internal Audit Program | The parent organization's head of internal review | Approved 2030-08-27, with changes, by the head of internal review. Changes S4-1 to S4-5 are due 2030-09-30, and the approval lapses on 2030-10-01 if they have not landed |
+| 5. External Audit Coordination | The ISSM, with program counsel for releasability | Approved 2030-08-14, with program counsel's releasability review of 2030-08-12 |
 
-**Status:** Pending. Each section is reviewed by its authority before it takes effect.
+**Status:** Sections 1 and 5 are approved and in effect. Sections 2 to 4 are approved with changes, and each change lands by 2030-09-30 in a new version whose history row cites its decision. Until then, where a section's text differs from a change, the change governs. For Section 4, the internal audit charter governs where the text differs from it. If the changes have not landed, each approval lapses on 2030-10-01 and its section returns to Pending. The [approval record](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-2.1.4/compliance-program-plan-approvals-2030-08.md) holds each request and answer.
 
 **Circulated To:** the SCA, the ISSOs, the internal review office, the supply chain lead, program counsel, the foreign disclosure officer, and the team leads whose processes are audited.
 

@@ -12,8 +12,10 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 STRAT = open(os.path.join(HERE, 'restore-testing.yaml'), encoding='utf-8').read()
 script = os.path.join(HERE, 'check_restore_tests.py')
+# Each case replaces every copy of its text. A system sampled in more than one strategy
+# year appears that many times, so the last field says how many copies the case expects.
 STRATEGY_CASES = {
-    'a sample the baseline lacks': ('{ system: Evidence store, kind', '{ system: Evidence archive, kind', 'not a protected system'),
+    'a sample the baseline lacks': ('{ system: Evidence store, kind', '{ system: Evidence archive, kind', 'not a protected system', 2),
     # 2030-Q1 has not opened and holds one 7d sample, so the case drops it.
     'a quarter with no 7d sample': ("      - { system: Configuration manager site, kind: sample, procedure: Recovering the Configuration Manager site from its backup }\n"
                                     "      - { system: Dev/test spokes, kind: sample, procedure: Rebuilding a dev/test spoke from code }\n",
@@ -23,12 +25,12 @@ STRATEGY_CASES = {
     'a sample from before its system was in place': ("      - { system: Data center fabric controller, kind: sample, procedure: Importing the fabric's configuration export }\n  # On 2030-01-09",
                                                      "      - { system: Data center fabric controller, kind: sample, procedure: Importing the fabric's configuration export }\n      - { system: Artifact and model registry, kind: sample, procedure: Restoring Artifactory and verifying every signature }\n  # On 2030-01-09",
                                                      'which is not yet in place'),
-    'a 4h system never restored': ('      - { system: Spoke Key Vaults, kind: sample, procedure: Recovering a deleted key and secret }\n', '', 'Spoke Key Vaults: is at the 4h objective'),
-    'an export never restored': ('      - { system: Automation platform, kind: sample, procedure: Restoring the automation platform database from its dump }\n', '', 'aap-database export is never restored'),
-    'a yearly full restore dropped': ('{ system: Artifact and model registry, kind: full,', '{ system: Artifact and model registry, kind: sample,', 'yearly full restore'),
-    'a fleet capture without Fleet Operations': ("to the spare, performer: Fleet Operations }", "to the spare }", 'only from 2029-01-01'),
+    'a 4h system never restored': ('      - { system: Spoke Key Vaults, kind: sample, procedure: Recovering a deleted key and secret }\n', '', 'Spoke Key Vaults: is at the 4h objective', 2),
+    'an export never restored': ('      - { system: Automation platform, kind: sample, procedure: Restoring the automation platform database from its dump }\n', '', 'aap-database export is never restored', 2),
+    'a yearly full restore dropped': ('{ system: Artifact and model registry, kind: full,', '{ system: Artifact and model registry, kind: sample,', 'yearly full restore', 2),
+    'a fleet capture without Fleet Operations': ("to the spare, performer: Fleet Operations }", "to the spare }", 'only from 2029-01-01', 2),
     'a skipped quarter': ('    opens: 2029-07-01\n', '    opens: 2029-10-01\n', 'does not follow'),
-    'a sample with no procedure': ('procedure: Restoring an evidence container version }', 'procedure: "" }', 'no written procedure'),
+    'a sample with no procedure': ('procedure: Restoring an evidence container version }', 'procedure: "" }', 'no written procedure', 2),
     'no isolated environment': ('environment:\n  on_premises:', 'environment_old:\n  on_premises:', 'states no environment'),
 }
 failed = []
@@ -49,8 +51,8 @@ def run(strategy=None, records=None, measurements=None):
         return subprocess.run(args, capture_output=True, text=True, env=env)
 
 
-for name, (old, new, expect) in STRATEGY_CASES.items():
-    assert STRAT.count(old) == 1, f'{name}: the case no longer matches restore-testing.yaml'
+for name, (old, new, expect, *copies) in STRATEGY_CASES.items():
+    assert STRAT.count(old) == (copies[0] if copies else 1), f'{name}: the case no longer matches restore-testing.yaml'
     r = run(strategy=STRAT.replace(old, new))
     ok = r.returncode != 0 and expect in r.stdout
     failed += [] if ok else [name]

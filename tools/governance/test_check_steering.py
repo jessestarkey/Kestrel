@@ -32,6 +32,18 @@ def item(s, iid):
     return next(i for i in s['items'] if i['id'] == iid)
 
 
+def awaiting(s, iid):
+    """The item as it stood while its request for a later date waited on the AO.
+
+    The AO answered the committed log's last such requests on 2030-08-30, so each case on
+    the awaiting state builds one from the demo clock first."""
+    it = item(s, iid)
+    it.pop('ao_answer', None)
+    it.update(due=d(-30), awaiting_ao={'sent': d(-20), 'asks': d(60), 'record': 'evidence/GV-1.4.3/2030-07.md',
+                                       'awaits': 'The AO\'s concurrence with a later date', 'answer_due': d(1)})
+    return it
+
+
 def second_meeting(s, carried):
     s['meetings'].append({'id': f"SC-2028-{len(s['meetings']) + 1:02d}", 'date': d(-1), 'present': list(s['meetings'][0]['present']),
                           'carried': carried})
@@ -54,6 +66,12 @@ CASES = {
     'a closed item carried': (lambda s: second_meeting(s, ['GOV-2028-001', 'GOV-2028-002', 'GOV-2028-003', 'GOV-2028-004', 'GOV-2028-007']), 'not open when it met'),
     'an open item past due': (lambda s: item(s, 'GOV-2028-008').update(due='2000-01-31'), 'open past its due date'),
     'a supplier escalation with no item': (lambda s: item(s, 'GOV-2028-004')['source'].update(ref='SCRM-99'), 'SCRM-16: escalated'),
+    'an item past due with no request to the AO': (lambda s: awaiting(s, 'GOV-2029-024').pop('awaiting_ao'), 'GOV-2029-024: open past its due date'),
+    'an AO answer window that has passed': (lambda s: awaiting(s, 'GOV-2029-024')['awaiting_ao'].update(answer_due=d(-1)), 'so record it'),
+    'a request sent after the clock': (lambda s: awaiting(s, 'GOV-2029-025')['awaiting_ao'].update(sent=d(2), answer_due=d(10)), 'the date sent, on or before the clock'),
+    'a request record not on file': (lambda s: awaiting(s, 'GOV-2029-025')['awaiting_ao'].update(record='evidence/GV-1.4.3/no-such-record.md'), 'which exists'),
+    'a request asking for no later date': (lambda s: awaiting(s, 'GOV-2029-026')['awaiting_ao'].update(asks=item(s, 'GOV-2029-026')['due']), 'after the due date'),
+    'a closed item awaiting the AO': (lambda s: item(s, 'GOV-2028-005').update(awaiting_ao=dict(awaiting(s, 'GOV-2029-024')['awaiting_ao'])), 'only an open item awaits the AO'),
 }
 
 

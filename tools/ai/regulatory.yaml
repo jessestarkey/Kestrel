@@ -281,3 +281,11 @@ watch:
         The content filtering configuration built under AI-8.9 changes how the gateway screens prompts and completions, not any use case's criteria.
         No use case became agentic, gained a path to a flight, took in personal data, or moved model source, so the mapping was not re-run.
       rerun: false
+    - date: 2030-07-10
+      checked: [DoD CIO AI and cybersecurity issuances, the DoD Chief Digital and AI Office, NIST AI publications, OMB AI memoranda, OWASP GenAI Security Project releases]
+      found: >-
+        No instrument KESTREL is bound by was revised, and no new instrument reaches the program this quarter.
+        AIUC-007's wider scope is still undecided under CCB-2027-187, so its criteria stand as the mapping holds them until the board decides.
+        The government AO's decision of 2030-05-31 keeps every use case out of operational use, which changes when each may enter use, not its criteria.
+        No use case became agentic, gained a path to a flight, took in personal data, or moved model source, so the mapping was not re-run.
+      rerun: false

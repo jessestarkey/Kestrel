@@ -302,6 +302,9 @@ acceptances:
     # approved area, and INJF-2029-002 is open. The ML Team may resubmit once the route check
     # is built and POAM-2030-014 and POAM-2030-016 are closed, and the AO decides a
     # resubmission within 15 working days. The agent stays at zero replicas in production.
+    # The route check that ends_when names was built on 2030-07-17 under POAM-2030-029
+    # (infra/agent-tools/route_check.py). The refusal stands, and the ML Team resubmits only
+    # once POAM-2030-014 and POAM-2030-016 are closed.
     decided: 2030-05-31
     expires: null
     status: refused
@@ -328,17 +331,20 @@ acceptances:
       - The service namespace reaches only the workloads, the private endpoints, and the AI gateway, never the internet
       - The sandbox holds no credential, and the service performs clone and push for the developer
       - Nothing the agent pushes merges before a person in the team approves it, and only the protected release runner reaches a prod spoke
-    ends_when: The ATO decision, if it comes before the expiry. Otherwise no planned change retires it, since the agent's purpose needs all three legs, and each annual review asks whether a leg can be split.
+    ends_when: "The expiry of 2030-12-18. The ATO decision of 2030-08-30 kept it in force to that date for development and test only, so no planned change retires it before then, since the agent's purpose needs all three legs."
     requested: 2029-05-21
     granted_by: AO
     # Accepted on 2030-05-31 by the government AO's decision of 2030-05-31 on ATO-2029, ruling 6, for development and test
     # use only, rated Moderate at 2 x 4 in the mission data tier. The production workload
     # stays at zero replicas until POAM-2030-017 closes and the agent check fails a
-    # requested acceptance, under POAM-2030-029.
+    # requested acceptance, under POAM-2030-029. The acceptance would have ended at the ATO
+    # decision, so the AO's ATO decision of 2030-08-30, Section 11.2, kept it to 2030-12-18
+    # on the same terms. Exclusion E2 keeps the agent out of production.
     decided: 2030-05-31
     expires: 2030-12-18
     status: granted
-    reviews: []
+    reviews:
+      - { date: 2030-08-30, by: AO, decision: continue, note: "Kept in force to 2030-12-18 on the same terms, for development and test use only with the production workload at zero replicas, by the ATO decision of 2030-08-30 (evidence/GV-5.7.2/decision-ato-2030.md)" }
     extensions: []
     reopened: null
 

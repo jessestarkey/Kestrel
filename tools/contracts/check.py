@@ -24,6 +24,9 @@ The rules:
       holds a current CMMC Level 2 certificate affirmed within the year, and was verified
       before any CUI was shared. A holder that recertified held its first certificate,
       first_certified, before the first share.
+      A holder whose certificate lapsed passes only while the government AO's ruling on the
+      gap stands: new CUI stopped and the copies made read-only within a day of the lapse,
+      and the clock not past the ruling's return_or_destroy_by date.
 
 Run from the repository root: python tools/contracts/check.py [contracts.yaml] [clauses.yaml]
 """
@@ -189,8 +192,16 @@ for h in rec.get('cui_holders', []):
     if not h.get('sprs_assessment') or years_after(day(h['sprs_assessment']), 3) < clock:
         errors.append(f'{who}: needs an SPRS assessment within three years')
     cm = h.get('cmmc') or {}
+    gap, ruling = h.get('status_gap') or {}, h.get('ao_ruling') or {}
+    lapse_ok = bool(cm.get('expires') and gap.get('start') and gap.get('read_only') and h.get('cui_stopped')
+                    and ruling.get('return_or_destroy_by'))
+    if lapse_ok:
+        grace = day(cm['expires']) + dt.timedelta(days=1)
+        lapse_ok = (day(h['cui_stopped']) <= grace and day(gap['read_only']) <= grace
+                    and clock <= day(ruling['return_or_destroy_by']))
     if cm.get('level', 0) < 2 or not cm.get('expires') or day(cm['expires']) < clock:
-        errors.append(f'{who}: needs a current CMMC Level 2 certificate')
+        if not lapse_ok:
+            errors.append(f'{who}: needs a current CMMC Level 2 certificate')
     elif years_after(day(cm['certified']), 3) < day(cm['expires']):
         errors.append(f'{who}: a CMMC certificate runs three years at most')
     if not cm.get('affirmed') or years_after(day(cm['affirmed']), 1) < clock:

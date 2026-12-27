@@ -1,0 +1,34 @@
+asset,stig,rules,not_a_finding,not_applicable,open_cat_i,open_cat_ii,RHEL-09-255064,RHEL-09-255070,open_items,reviewed_by,accepted_on
+dc-dns-01,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Priya Raman,2030-08-20
+dc-dns-02,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Priya Raman,2030-08-20
+alt-dns-01,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Kendra Voss,2030-08-20
+dc-app-01,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Priya Raman,2030-08-20
+dc-app-02,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Priya Raman,2030-08-20
+dc-kvm-01,RHEL 9 STIG V2R10,445,420,21,3,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036,Priya Raman,2030-08-20
+dc-kvm-02,RHEL 9 STIG V2R10,445,420,21,3,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036,Priya Raman,2030-08-20
+dc-kvm-03,RHEL 9 STIG V2R10,445,420,21,3,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036,Priya Raman,2030-08-20
+dc-kvm-04,RHEL 9 STIG V2R10,445,420,21,3,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036,Priya Raman,2030-08-20
+alt-kvm-01,RHEL 9 STIG V2R10,445,420,21,3,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036,Kendra Voss,2030-08-20
+alt-kvm-02,RHEL 9 STIG V2R10,445,420,21,3,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036,Kendra Voss,2030-08-20
+dc-vhr-01,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Priya Raman,2030-08-20
+alt-vhr-01,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Kendra Voss,2030-08-20
+dc-acas-01,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Priya Raman,2030-08-20
+dc-acas-t0-01,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Priya Raman,2030-08-20
+dmz-stage-01,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Priya Raman,2030-08-20
+dmz-stage-02,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Priya Raman,2030-08-20
+dc-imagebuild-01,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Priya Raman,2030-08-20
+dc-emu-01,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Priya Raman,2030-08-20
+dc-rfs-01,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Priya Raman,2030-08-20
+alt-rfs-01,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Kendra Voss,2030-08-20
+dc-aapdb-01,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Priya Raman,2030-08-20
+dc-splunk-sh-01,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Priya Raman,2030-08-20
+dc-splunk-es-01,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Priya Raman,2030-08-20
+dc-splunk-cm-01,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Priya Raman,2030-08-20
+dc-splunk-idx-01,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Priya Raman,2030-08-20
+dc-splunk-idx-02,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Priya Raman,2030-08-20
+dc-splunk-idx-03,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Priya Raman,2030-08-20
+dc-splunk-ds-01,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Priya Raman,2030-08-20
+dc-splunk-hf-01,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Priya Raman,2030-08-20
+dc-splunk-hf-02,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Priya Raman,2030-08-20
+alt-splunk-hf-01,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Kendra Voss,2030-08-20
+alt-splunk-hf-02,RHEL 9 STIG V2R10,445,419,21,4,1,not_a_finding,not_a_finding,POAM-2030-034 POAM-2030-036 POAM-2030-035,Kendra Voss,2030-08-20

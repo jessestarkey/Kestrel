@@ -1,0 +1,59 @@
+# RAR-2029-01 Revision 1. Notional: KESTREL is fictional, and so is the assessor.
+id: RAR-2029-01-R1
+reissues: RAR-2029-01
+reissues_record: evidence/RK-1.7.1/delivery-rar.md
+party: The Independent Assessment Branch (notional), the SCA
+lead_assessor: Colette Marchetti (notional)
+delivered: 2030-08-28
+item: C11 addendum item 2
+item_due: 2030-07-24
+days_late: 35
+c13_request: evidence/GV-5.7.3/c13-request-rar-reissue.md
+aggregate: Moderate
+aggregate_before: High
+aggregate_holds_only_if:
+  - Every AI use case and both agents stay out of operational use
+  - The model withdrawal job, the spare aircraft, fleet restoration, and the onboard runtime stay out of production
+  - The AO decides how ruling 3 applies to the ten unmodeled POAM-2028-004 products
+combined_risks:
+  - { id: AGG-1, before: "3 x 5 = 15 High", now: "2 x 5 = 10 Moderate", tier: Flight safety and keys, requires: AO treatment or acceptance }
+  - { id: AGG-2, before: "2 x 5 = 10 Moderate", now: "2 x 5 = 10 Moderate", tier: Flight safety and keys, requires: AO treatment or acceptance }
+  - { id: AGG-3, before: "3 x 4 = 12 Moderate", now: "1 x 4 = 4 Low", tier: Mission data, requires: carried }
+first_report_conditions:
+  - { id: R-1, standing: met, record: evidence/AP-3.5.1/delivery-pt-2030-01-report.md }
+  - { id: R-2, standing: met, record: evidence/RC-2.3.2/state-copy-and-arizona-rebuild-2030-07.md }
+  - { id: R-3, standing: "met in the flight safety and keys tier with four exclusions, mission data tier on POAM-2030-006", record: evidence/GV-5.7.3/c4-flight-safety-confirmations-2030-07.md }
+  - { id: R-4, standing: standing term }
+  - { id: R-5, standing: met }
+  - { id: R-6, standing: standing term }
+risks_scored:
+  - { ref: TPF-2030-001, register: RISK-2030-013, poam: POAM-2030-027, score: "3 x 4 = 12", rating: Moderate, tier: Flight safety and keys, note: "Impact raised from 3 to 4 for the release path" }
+  - { ref: TPF-2030-002, register: RISK-2028-005, poam: POAM-2029-001, score: "2 x 3 = 6", rating: Low, tier: Mission data }
+  - { ref: PT-2030-01-F01, register: RISK-2030-014, poam: POAM-2030-037, score: "3 x 3 = 9", rating: Moderate, tier: Mission data }
+  - { ref: PT-2030-01-F02, register: RISK-2030-015, poam: POAM-2030-041, score: "3 x 3 = 9", rating: Moderate, tier: Mission data }
+  - { ref: PT-2030-01-F03, score: "3 x 2 = 6", rating: Low, tier: Mission data }
+  - { ref: PT-2030-01-F04, poam: POAM-2030-032, score: "2 x 2 = 4", rating: Low, tier: Mission data }
+  - { ref: PT-2030-01-F05, score: "1 x 2 = 2", rating: Low, tier: Mission data }
+  - { ref: PT-2030-01-F06, score: "1 x 2 = 2", rating: Low, tier: Mission data }
+  - { ref: ASR-2030-04-F01, score: "2 x 3 = 6", rating: Low, tier: Mission data }
+  - { ref: ASR-2030-04-F02, score: "3 x 4 = 12", rating: Moderate, tier: Flight safety and keys }
+  - { ref: ASR-2030-04-F03, score: "1 x 2 = 2", rating: Low, tier: Analytic availability and development }
+register_notes:
+  - { id: RISK-2030-011, note: "Re-score from 3 x 5 High to 2 x 5 Moderate on this revision" }
+  - { id: RISK-2030-001, note: "Branch reads PT-2030-01 as meeting R-1 and scores 1 x 5 = 5 Low for the paths tested" }
+  - { id: RISK-2028-003, note: "Unchanged at 3 x 3 Moderate, and bears on scope under ruling 3" }
+moderate_in_flight_safety_and_keys_needing_ao:
+  - AGG-1
+  - AGG-2
+  - RISK-2028-010
+  - RISK-2029-101
+  - RISK-2029-102
+  - TPF-2030-001
+  - ASR-2030-04-F02
+recommended_conditions:
+  - { id: R1-1, condition: "Sample five of the 22 key tier confirmations on the live system, and return AGG-1 to High for the AO's reading if any fails", owner: "Colette Marchetti, with Imogen Thrale", due: 2030-09-26 }
+  - { id: R1-2, condition: "Fix TPF-2030-001 for GitLab, Artifactory, and Pomerium, and retry the replay", owner: "Owen Pritchard, Platform Team lead", due: 2030-09-30 }
+  - { id: R1-3, condition: "State from Splunk's index history what reached Splunk from the five closed listeners and since when, and re-run each detection that reads them", owner: "Marcus Oyelaran, ISSM, with the Logging Administrators", due: 2030-09-30 }
+  - { id: R1-4, condition: "Cover the session replay and share mount techniques, shown by a replay that raises an alert", owner: Security Team, due: 2030-10-31 }
+  - { id: R1-5, condition: "The AO decides how ruling 3 applies to the ten unmodeled products", owner: The government AO, due: before the ATO decision }
+standing_terms: [R-4, R-6]

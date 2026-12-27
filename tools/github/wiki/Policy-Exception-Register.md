@@ -95,6 +95,7 @@ These lists look like exception registers but hold something else, so the common
 | `infra/network/device-baselines.yaml` | `classes[].deviations` | Board-approved tailoring of each network device class's baseline |
 | `infra/identity/maintenance-windows.yaml` | `extension` | The rules for extending a fleet maintenance window past its schedule, ID-4.5.5, not an exception to any control |
 | `infra/network/access-point.yaml` | `management.exceptions` | Rules the design permits outside the management path, each a pipeline or scanner identity with no interactive session |
+| `tools/authorization/ato.yaml` | `rhel_deviations` | The AO's rulings on four RHEL 9 deviations in ATO-2030. Condition A16 enters each one in the risk acceptances with the ISSM's score |
 | `infra/network/remote-access.yaml` | `split_tunneling.exceptions` | The design rule for split tunneling, empty because no tunnel is offered |
 | `infra/splunk/network.yaml` | `exceptions` | Segments the silent-segment detection does not expect traffic from, a detection setting rather than a departure from a requirement |
 | `infra/identity/roles.yaml` | `security_exceptions` | Named write roles in the role design, held to the role catalog's rules |

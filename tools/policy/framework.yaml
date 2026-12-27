@@ -147,12 +147,12 @@ documents:
     locations: all
     populations: [government, performer]
     # POAM-2030-021. The procedures beneath the charter. The risk register procedure's
-    # version 1.2 passed a year on 2030-02-17 with no review, so its first review is
-    # scheduled with the others by 2030-07-31.
+    # version 1.2 passed a year on 2030-02-17 with no review, so its first review was held
+    # with the others on 2030-07-21, and CCB-2027-208 recorded both.
     procedure_list:
-      - { page: Risk-Acceptance-Process, title: Risk Acceptance Process, owner: "PMO ISSE, with the ISSM", approver: The Configuration Control Board, version: '1.0', review_due: 2030-07-31 }
-      - { page: Risk-Register, title: Risk Register procedure, owner: ISSM, approver: The Configuration Control Board, version: '1.2', review_due: 2030-07-31 }
-      - { page: Plan-of-Action-and-Milestones, title: POA&M procedure, owner: ISSM, approver: The Configuration Control Board, version: '1.3', review_due: 2031-05-12 }
+      - { page: Risk-Acceptance-Process, title: Risk Acceptance Process, owner: "PMO ISSE, with the ISSM", approver: The Configuration Control Board, version: '1.0.1', reviewed: 2030-07-21, review_due: 2031-07-21 }
+      - { page: Risk-Register, title: Risk Register procedure, owner: ISSM, approver: The Configuration Control Board, version: '1.2.1', reviewed: 2030-07-21, review_due: 2031-07-21 }
+      - { page: Plan-of-Action-and-Milestones, title: POA&M procedure, owner: ISSM, approver: The Configuration Control Board, version: '1.3.1', review_due: 2031-05-12 }
   asp:
     title: Application Security Plan (ASP)
     tier: standard
@@ -181,9 +181,10 @@ documents:
     locations: all
     populations: all
     # The Data Team lead reported a yearly review on 2029-11-20, but no record made at the
-    # time shows it. CCB-2027-204 does not count it, and under POAM-2030-020 the lead redoes
-    # the review by 2030-07-31.
-    review_due: 2030-07-31
+    # time shows it, so CCB-2027-204 did not count it. Under POAM-2030-020 the lead redid the
+    # review on 2030-07-24 with its own record, and CCB-2027-208 approved version 1.9.2.
+    reviewed: 2030-07-24
+    review_due: 2031-07-24
   kmp:
     title: Key Management Plan (KMP)
     tier: standard
@@ -196,8 +197,8 @@ documents:
     # its review date. A runbook with no review yet has its first one scheduled.
     procedure_list:
       - { page: HSM-Security-World-Ceremony, title: HSM Security World Ceremony, owner: Platform Team (Tier 0 administrators), approver: The ISSM, version: '1.0.1', reviewed: 2030-06-26, review_due: 2031-06-26 }
-      - { page: Key-Escrow-and-Recovery, title: Key Escrow and Recovery, owner: Platform Team (Tier 0 administrators), approver: The Configuration Control Board, version: '1.0', review_due: 2030-07-31 }
-      - { page: Certificate-Revocation, title: Certificate Revocation, owner: Platform Team (Tier 0 administrators), approver: "The Configuration Control Board, with the KMP", version: '1.0', review_due: 2030-07-31 }
+      - { page: Key-Escrow-and-Recovery, title: Key Escrow and Recovery, owner: Platform Team (Tier 0 administrators), approver: The Configuration Control Board, version: '1.0.1', reviewed: 2030-07-22, review_due: 2031-07-22 }
+      - { page: Certificate-Revocation, title: Certificate Revocation, owner: Platform Team (Tier 0 administrators), approver: "The Configuration Control Board, with the KMP", version: '1.0.1', reviewed: 2030-07-22, review_due: 2031-07-22 }
   irp:
     title: Incident Response Plan (IRP)
     tier: standard
@@ -206,6 +207,11 @@ documents:
     owner: ISSM
     locations: all
     populations: all
+    # The ISSM's annual review of 2030-01-30 read version 1.15 (infra/response/irp-reviews.yaml).
+    # Version 1.15.1 of 2030-07-28 restated only the Approval section, so the next review
+    # still falls a year after that review.
+    reviewed: 2030-01-30
+    review_due: 2031-01-30
   cp:
     title: Contingency Plan (CP)
     tier: standard
@@ -231,11 +237,15 @@ documents:
     approved_by_ao: true
     locations: all
     populations: [government, performer, cssp]
+    # The AO approved version 2.0 on 2030-06-26, effective 2030-07-01, and the decision sets
+    # the next yearly review on or before 2031-06-10, a year after the 2030 review.
+    reviewed: 2030-06-10
+    review_due: 2031-06-10
     # POAM-2030-021. The pages beneath the plan. Both passed a year with no review before
-    # the list read them, so each first review is scheduled by 2030-07-31.
+    # the list read them, so each first review was held in July 2030.
     procedure_list:
-      - { page: Ongoing-Authorization, title: Ongoing Authorization, owner: ISSM, approver: "The ISSM, as agreed with the AO", version: '1.1', review_due: 2030-07-31 }
-      - { page: Compliance-Program-Plan, title: Compliance Program Plan, owner: "PMO ISSE, with the ISSM", approver: Each section's own authority, version: '0.2', review_due: 2030-07-31 }
+      - { page: Ongoing-Authorization, title: Ongoing Authorization, owner: ISSM, approver: "The ISSM, as agreed with the AO", version: '1.1.2', reviewed: 2030-07-23, review_due: 2031-07-23 }
+      - { page: Compliance-Program-Plan, title: Compliance Program Plan, owner: "PMO ISSE, with the ISSM", approver: Each section's own authority, version: '0.2.3', reviewed: 2030-07-24, review_due: 2031-07-24 }
   privacy:
     title: Privacy Program Charter and Policy
     tier: standard
@@ -270,9 +280,11 @@ documents:
     locations: all
     populations: [government, performer, vendor]
     # Fleet Operations and IT Operations reported a yearly review on 2029-07-16, but no record
-    # made at the time shows it. CCB-2027-204 does not count it, and under POAM-2030-020 the
-    # owners redo the review by 2030-07-31.
-    review_due: 2030-07-31
+    # made at the time shows it, so CCB-2027-204 did not count it. Under POAM-2030-020 the
+    # owners redid the review on 2030-07-23 with its own record, and CCB-2027-208 approved
+    # version 1.1.2.
+    reviewed: 2030-07-23
+    review_due: 2031-07-23
   training:
     title: Security Awareness and Training Procedures
     tier: procedure

@@ -27,6 +27,7 @@ The check holds three conditions. First, the plan was delivered, reviewed, and a
 | [The check](https://github.com/jessestarkey/Kestrel/blob/main/tools/compliance/check_assessments.py), with [its test](https://github.com/jessestarkey/Kestrel/blob/main/tools/compliance/test_check_assessments.py) | Real, in this repository |
 | [The Security Assessment Plan page](https://github.com/jessestarkey/Kestrel/wiki/Security-Assessment-Plan), Section 2 | Real, in this repository |
 | The AO's approval of SAP-2029-01 in eMASS | Notional, would exist in a live system |
+| [The full text of SAP-2029-01-R1](../RK-1.5.3/delivery-sap-2029-01-r1.md), re-furnished by the SCA on 2030-08-28 with [its cover note](../RK-1.5.3/delivery-sap-2029-01-r1-cover.md). It is a copy of the approved plan and changes no approval date | Notional delivery |
 
 ## How It Was Verified
 

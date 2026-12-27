@@ -62,6 +62,10 @@ CLOCK_LINE = '"as_of": "' + json.load(open(os.path.join(ROOT, 'tools', 'clock.js
 # TM-011's last gate review, read from the register so the case survives each re-review.
 _TM011 = open(os.path.join(ROOT, 'threat-models', 'register.yaml'), encoding='utf-8').read().split('  - id: TM-011', 1)[1]
 TM011_REVIEWED = datetime.date.fromisoformat(_TM011.split('      date: ', 1)[1][:10])
+# TM-001's last gate review, read the same way, so the age case follows each re-review.
+_TM001 = open(os.path.join(ROOT, 'threat-models', 'register.yaml'), encoding='utf-8').read().split('  - id: TM-001', 1)[1]
+TM001_REVIEWED = datetime.date.fromisoformat(_TM001.split('      date: ', 1)[1][:10])
+TM001_STALE = str(TM001_REVIEWED + datetime.timedelta(days=366))
 AGREEMENT = ('agreements:\n', 'agreements:\n  wiki-mirror:\n    party: A partner wiki host\n    flows: []\n    rules: []\n'
              '    information: A mirror of the Documentation platform for partner readers\n    interfaces: TLS from Confluence\n    status: draft\n')
 CONFLUENCE_EGRESS = ('          - { to: private-endpoints, ports: [nfs] }\n          - { to: recovery-keys, ports: [ssl] }\n', '          - { to: private-endpoints, ports: [nfs] }\n          - { to: recovery-keys, ports: [ssl] }\n          - { to: mt1-prod, ports: [app] }\n')
@@ -80,7 +84,7 @@ DIFF_CASES = {
 }
 # name: (edits to the one tree, expect exit 1, text expected)
 CHECK_CASES = {
-    'a model past its interval': ([('tools/clock.json', CLOCK_LINE, '"as_of": "2030-07-20"')], True, 'RE-REVIEW TM-001 Confluence, owned by Platform Team: last reviewed at its design gate on 2029-07-02'),
+    'a model past its interval': ([('tools/clock.json', CLOCK_LINE, f'"as_of": "{TM001_STALE}"')], True, f'RE-REVIEW TM-001 Confluence, owned by Platform Team: last reviewed at its design gate on {TM001_REVIEWED}'),
     "Lane E's shape, reviewed recently": (['coding-agent'], False, f'TM-011 Coding agent: reviewed {TM011_REVIEWED}, next review due {TM011_REVIEWED + datetime.timedelta(days=365)}'),
     'a register application not configured': ([('tools/threat-models/staleness.yaml', '  Pomerium Enterprise:\n    terms: [Identity-aware access proxy]\n', '')], True, 'staleness.yaml does not say how to find its changes'),
     'a term that matches nothing': ([('tools/threat-models/staleness.yaml', 'terms: [Coding agent]', 'terms: [Code assistant]')], True, "its term 'Code assistant' matches nothing"),

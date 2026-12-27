@@ -21,6 +21,24 @@ backend:
   pipeline: { resource_group: rg-plat-prod-state, storage_account: stkestreltofustate }
   tier0: { resource_group: rg-plat-prod-state-tier0, storage_account: stkestreltier0state }
 
+# The copy of every root's state in US Gov Arizona, so a spoke can be rebuilt there when
+# US Gov Virginia is lost. POAM-2028-002 and the IATT's condition C2. Object replication
+# copies each state container into its own account in the recovery resource group, where
+# versioning and a locked one-year immutability policy keep every version. Like the
+# source accounts, both are made in the bootstrap build. Each pipeline root's passphrase
+# is also a secret in Platform Prod's recovery vault in Arizona. The Tier 0 passphrases
+# stay in CyberArk's KESTREL-Tier0State safe, whose vault replicates to the alternate
+# site. copied is the day replication first completed, and shown is the day a Tier 0
+# administrator listed and decrypted each root's copy in Arizona.
+state_copy:
+  region: usgovarizona
+  pipeline: { from: stkestreltofustate, resource_group: rg-plat-recovery-state, storage_account: stkestrelaztofustate, passphrases: kv-kdr-plat-prod }
+  tier0: { from: stkestreltier0state, resource_group: rg-plat-recovery-state-tier0, storage_account: stkestrelaztier0state, passphrases: KESTREL-Tier0State }
+  method: Object replication of every state container, with blob versioning and a locked one-year immutability policy at the destination
+  copied: 2030-07-10
+  shown: 2030-07-12
+  record: evidence/RC-2.3.2/state-copy-and-arizona-rebuild-2030-07.md
+
 # The roles the runner may grant, and the only ones. The management root gives the runner
 # Role Based Access Control Administrator at the KESTREL management group with a condition
 # limiting it to these, so it can wire a resource's data-plane access but can never grant

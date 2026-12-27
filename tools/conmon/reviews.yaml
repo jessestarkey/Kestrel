@@ -149,6 +149,17 @@ reviews:
         decision: approved
         ao_decision: evidence/GV-5.7.3/decision-c12-conmon-plan.md
         decided: 2030-06-26
+  # Condition K1 of the AO's decision of 2030-06-26. The ISSM read the 41 metrics of
+  # version 2.0 against their producing outcomes before publishing it on 2030-07-08. This
+  # read proposes nothing, and the next yearly review stays due by 2031-06-10.
+  - date: 2030-07-08
+    by: Marcus Oyelaran, ISSM
+    with: Jordan Ellery, PMO ISSE
+    plan_version: '2.0'
+    metrics_read: 41
+    trigger: The AO's approval of the full plan, published under condition K1
+    result: Version 2.0 holds the twelve changes, amendments A1 to A4, and CMR-2030-05, and each of its 41 metrics names a producing outcome in the SIP. The read checked the plan text only. Each metric's standing goes to the AO with the addendum under condition K3.
+    changes: []
 
 # The AO approved the full plan as version 2.0 on 2030-06-26, effective 2030-07-01. Under
 # amendment A4 the first six-monthly analysis is due 2030-12-31, six months from the

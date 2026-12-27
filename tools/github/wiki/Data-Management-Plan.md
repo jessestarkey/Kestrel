@@ -15,12 +15,12 @@ This plan sets what data KESTREL holds, how each kind is labeled and protected, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| DMP Version | 1.9.1 |
-| Date | 2030-06-11 |
+| DMP Version | 1.9.2 |
+| Date | 2030-07-28 |
 | Prepared By | Data Team lead, with the intelligence mission leads for retention and the privacy officer for personal information |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
-| Source SIP Version | 1.2 |
+| Source SIP Version | 1.4 |
 | Classification / Handling | CUI |
 
 ### Version History
@@ -39,6 +39,7 @@ This plan sets what data KESTREL holds, how each kind is labeled and protected, 
 | 1.8 | 2028-11-06 | Data Team lead | Added the decision service, enforcement paths, attribute feeds, and movement rules to Section 1, and test data and live data use to Section 5 |
 | 1.9 | 2028-11-24 | Data Team lead | Rewrote insider risk in Section 3, added partner rights protection to Section 4 and encryption by label to Section 5, and the DLP rule set to the Appendix |
 | 1.9.1 | 2030-06-11 | Data Team lead | Correction under CCB-2027-204. The no-change review of 2029-11-20 has no record made at the time, so it is not counted. The Data Team lead redoes the review by 2030-07-31 |
+| 1.9.2 | 2030-07-28 | Data Team lead, with the privacy officer | The annual review of 2030-07-24, redone with its own record under POAM-2030-020. No rule changed. The Source SIP Version now reads 1.4. Approved in CCB-2027-208 |
 
 ---
 

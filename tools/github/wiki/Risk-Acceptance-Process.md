@@ -15,8 +15,8 @@ This procedure sets how KESTREL decides to carry a residual risk rather than fix
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Procedure Version | 1.0 |
-| Date | 2028-03-27 |
+| Procedure Version | 1.0.1 |
+| Date | 2030-07-28 |
 | Prepared By | PMO ISSE, with the ISSM |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -28,6 +28,7 @@ This procedure sets how KESTREL decides to carry a residual risk rather than fix
 | Version | Date | Author | Description of Changes |
 |---|---|---|---|
 | 1.0 | 2028-03-27 | PMO ISSE | Initial procedure, approved by the Configuration Control Board in decision CCB-2027-099. Records the first three acceptances, which clear the Confluence threat model's design gate |
+| 1.0.1 | 2030-07-28 | PMO ISSE, with the ISSM | The first review, of 2030-07-21, under POAM-2030-021. No step changed, and the review noted that the re-review has no escalate outcome. Approved in CCB-2027-208 |
 
 ---
 
@@ -117,7 +118,7 @@ Generated from the register. The authority is the role that made the latest deci
 | ACC-2028-005 | A Windows vulnerability published after 25H2's end of support on 2028-10-11 gets no fix for the privileged access workstations, so an administrator's workstation could stay exposed until the new baseline reaches it. | Other, DI-2.3.3 refresh forecast | Platform Team | Low (2 x 3) | The PMO ISSE | 2028-10-06 | 2029-02-28 | 1 | 2029-02-26, close | Closed |
 | ACC-2028-006 | The provider discloses nothing about the foundation and embedding models' training corpora, so a bias or a planted behavior in them could reach an analyst's answer or an agent's draft without KESTREL knowing its source. | Supply chain finding, AIVF-001 | ML Team | Low (2 x 3) | The PMO ISSE | 2029-03-16 | 2030-12-18 | 2 | 2030-06-25, continue | Granted |
 | ACC-2029-001 | A report an adversary shaped could steer the mission-planning agent's draft toward an unintended area or route, since the agent reads untrusted reports, holds CUI, and drafts plans that can task an aircraft. | Other, ID-3.3.9 capability composition review, planning-agent | Mission Team 2 | Low (1 x 4) | The government AO | 2030-05-31 | None | 0 | None yet | Refused |
-| ACC-2029-002 | Third-party code or issue text could steer the coding agent to push KESTREL source or a weakness out through a merge request, since it reads untrusted text, holds source code, and pushes to GitLab. | Other, ID-3.3.9 capability composition review, coding-agent | Platform Team | Moderate (2 x 4) | The government AO | 2030-05-31 | 2030-12-18 | 0 | None yet | Granted |
+| ACC-2029-002 | Third-party code or issue text could steer the coding agent to push KESTREL source or a weakness out through a merge request, since it reads untrusted text, holds source code, and pushes to GitLab. | Other, ID-3.3.9 capability composition review, coding-agent | Platform Team | Moderate (2 x 4) | The government AO | 2030-05-31 | 2030-12-18 | 0 | 2030-08-30, continue | Granted |
 | ACC-2029-003 | Eleven design weaknesses in Confluence's threat model stay open past their due dates, so the documentation platform runs with gaps in its logging, hardening, key handling, and incident response testing. | Other, POAM-2028-005, the eleven Confluence threat model findings still open | Platform Team | Low (2 x 3) | The PMO ISSE | 2029-06-26 | None | 0 | None yet | Refused |
 | ACC-2029-004 | Deleted or corrupted Entra ID user objects and their authentication methods cannot be restored after the 30-day deleted-items window, so affected users wait to be re-created from the personnel feeds and re-enroll. | Other, Backup coverage strategy gap SG-003, Entra ID directory objects | Security Team | Low (2 x 3) | The PMO ISSE | 2030-01-29 | 2031-01-28 | 0 | 2030-06-25, continue | Granted |
 <!-- acceptances:end -->

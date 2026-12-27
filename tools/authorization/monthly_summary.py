@@ -128,6 +128,9 @@ def iatt_as_of(iatt, last):
         for s in c['plan']:
             if s.get('status') == 'done' and later(s.get('done'), last):
                 s['status'] = 'open'
+        # A condition sent to the AO after the month awaited no answer in it.
+        if c.get('awaiting_ao') and later(c['awaiting_ao'].get('sent'), last):
+            c.pop('awaiting_ao')
         conds.append(c)
     return dict(iatt, decision=d, conditions=conds)
 
@@ -218,7 +221,15 @@ def summary(cycle):
     for c in iatt['conditions']:
         nxt = next((s for s in c.get('plan') or [] if s.get('status') == 'open'), None)
         status = f"Closed {c['closed']}" if c['status'] == 'Closed' else 'Open'
-        L.append(f"| {c['id']} | {c['due']} | {status} | {nxt['action'] + ', by ' + str(nxt['due']) if nxt and c['status'] == 'Open' else 'None'} |")
+        aw = c.get('awaiting_ao') if c['status'] == 'Open' else None
+        if nxt and c['status'] == 'Open':
+            step = f"{nxt['action']}, by {nxt['due']}"
+        elif aw:
+            status = f"Open, awaiting the AO since {aw['sent']}"
+            step = f"Every step is done. The program awaits {aw['awaits'][0].lower() + aw['awaits'][1:]}"
+        else:
+            step = 'None'
+        L.append(f"| {c['id']} | {c['due']} | {status} | {step} |")
     # (6)
     by_key = {e['key']: e for e in reg.get('conditions') or []}
     st = [(r, by_key.get(r['key']) or {}) for r in rows]

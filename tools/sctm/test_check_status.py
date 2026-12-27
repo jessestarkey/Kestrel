@@ -8,6 +8,8 @@ Run from the repository root: python tools/sctm/test_check_status.py
 """
 import copy, os, re, shutil, subprocess, sys, tempfile
 
+import yaml
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
@@ -47,6 +49,14 @@ CASES = {
     'an Implemented row written in future tense': PAGE.replace(row(IMPL), row(IMPL).replace(' | Implemented | ', ' | Implemented | KESTREL will do this. ', 1)),
     'a gap register that drops a named owner': PAGE.replace('| SA-5 | AI-5.8, AI-6.2 (Partial) | DI-6.1 |', '| SA-5 | AI-5.8, AI-6.2 (Partial) | None |'),
 }
+# (5) The first standing determination, read from its file so the cases follow each delivery.
+DETS = yaml.safe_load(open(os.path.join(HERE, 'determinations.yaml'), encoding='utf-8'))
+DET = (DETS.get('determinations') or [None])[0]
+if DET:
+    CASES['a row that drops its Other Than Satisfied determination'] = PAGE.replace(
+        row(DET['control']), re.sub(r' \*\*Assessment:\*\*.*?Tracked by [^|]*?\.(?= |$)', '', row(DET['control'])))
+    CASES['a row that drops an item tracking its determination'] = PAGE.replace(
+        row(DET['control']), row(DET['control']).replace(DET['tracked_by'][-1], 'POAM-2099-999'))
 
 failed = []
 tmp = tempfile.mkdtemp()
@@ -60,16 +70,38 @@ try:
         if r.returncode == 0:
             failed.append(name)
         print(f"{'rejected' if r.returncode else 'ACCEPTED'}: {name}")
+    if DET:
+        # A determination whose delivery is not filed.
+        dets = copy.deepcopy(DETS)
+        dets['determinations'][0]['record'] = 'evidence/CO-2.3.2/delivery-never-filed.md'
+        dpath = os.path.join(tmp, 'determinations.yaml')
+        with open(dpath, 'w', encoding='utf-8') as f:
+            yaml.safe_dump(dets, f, sort_keys=False)
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'check_status.py'), os.path.join(ROOT, 'docs', '05-sctm', 'index.md'), dpath],
+                           capture_output=True, text=True)
+        if r.returncode == 0:
+            failed.append('a determination resting on no filed delivery')
+        print(f"{'rejected' if r.returncode else 'ACCEPTED'}: a determination resting on no filed delivery")
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
 # The rules on their own records. A reported full test, and every baseline system bound
 # and restore-tested, each clear the gap, so CP-9 reads Implemented once the backups land.
+# The no-report case runs on an edited copy with every engagement set back to scheduled,
+# so it holds whether or not a test has since reported.
 reg = operating._y('tools', 'pentest', 'pentest.yaml')
-if not operating.pentest(reg):
-    failed.append('the real penetration test register shows no report yet, so a gap is expected')
-done = copy.deepcopy(reg)
-done['engagements'][0].update(kind='full', status='reported')
+unreported = copy.deepcopy(reg)
+for e in unreported['engagements']:
+    e['status'] = 'scheduled'
+if not operating.pentest(unreported):
+    failed.append('a register with no reported test shows no gap')
+pending = copy.deepcopy(reg)
+for e in pending['engagements']:
+    e['counts_toward_ca8'] = 'Pending, for the AO to judge'
+if not operating.pentest(pending):
+    failed.append('a reported test the AO has not yet judged clears the gap')
+done = copy.deepcopy(unreported)
+done['engagements'][0].update(kind='full', status='reported', counts_toward_ca8='Yes')
 if operating.pentest(done):
     failed.append('a reported full test still leaves a gap')
 cov = operating._y('infra', 'backup', 'coverage.yaml')

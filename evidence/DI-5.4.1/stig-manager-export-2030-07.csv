@@ -1,0 +1,64 @@
+asset,class,stig,rules,not_a_finding,not_applicable,open_cat_i,open_cat_ii,open_cat_iii,not_reviewed,open_items,keys_tier,reviewed_by,accepted_on
+dc-dns-01,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Priya Raman,2030-07-23
+dc-dns-02,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Priya Raman,2030-07-23
+alt-dns-01,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Kendra Voss,2030-07-23
+dc-app-01,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Priya Raman,2030-07-23
+dc-app-02,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Priya Raman,2030-07-23
+dc-kvm-01,RHEL 9 servers,RHEL 9 STIG V2R10,445,418,21,5,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036,no,Priya Raman,2030-07-23
+dc-kvm-02,RHEL 9 servers,RHEL 9 STIG V2R10,445,418,21,5,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036,no,Priya Raman,2030-07-23
+dc-kvm-03,RHEL 9 servers,RHEL 9 STIG V2R10,445,418,21,5,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036,no,Priya Raman,2030-07-23
+dc-kvm-04,RHEL 9 servers,RHEL 9 STIG V2R10,445,418,21,5,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036,no,Priya Raman,2030-07-23
+alt-kvm-01,RHEL 9 servers,RHEL 9 STIG V2R10,445,418,21,5,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036,no,Kendra Voss,2030-07-23
+alt-kvm-02,RHEL 9 servers,RHEL 9 STIG V2R10,445,418,21,5,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036,no,Kendra Voss,2030-07-23
+dc-vhr-01,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Priya Raman,2030-07-23
+alt-vhr-01,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Kendra Voss,2030-07-23
+dc-acas-01,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Priya Raman,2030-07-23
+dc-acas-t0-01,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Priya Raman,2030-07-23
+dmz-stage-01,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Priya Raman,2030-07-23
+dmz-stage-02,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Priya Raman,2030-07-23
+dc-imagebuild-01,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Priya Raman,2030-07-23
+dc-emu-01,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Priya Raman,2030-07-23
+dc-rfs-01,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,yes,Priya Raman,2030-07-23
+alt-rfs-01,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,yes,Kendra Voss,2030-07-23
+dc-aapdb-01,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Priya Raman,2030-07-23
+dc-splunk-sh-01,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Priya Raman,2030-07-23
+dc-splunk-es-01,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Priya Raman,2030-07-23
+dc-splunk-cm-01,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Priya Raman,2030-07-23
+dc-splunk-idx-01,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Priya Raman,2030-07-23
+dc-splunk-idx-02,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Priya Raman,2030-07-23
+dc-splunk-idx-03,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Priya Raman,2030-07-23
+dc-splunk-ds-01,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Priya Raman,2030-07-23
+dc-splunk-hf-01,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Priya Raman,2030-07-23
+dc-splunk-hf-02,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Priya Raman,2030-07-23
+alt-splunk-hf-01,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Kendra Voss,2030-07-23
+alt-splunk-hf-02,RHEL 9 servers,RHEL 9 STIG V2R10,445,417,21,6,1,0,0,POAM-2030-033 POAM-2030-034 POAM-2030-036 POAM-2030-035,no,Kendra Voss,2030-07-23
+dc-pvwa-01,Windows Server 2022 servers,Windows Server 2022 STIG,273,249,19,0,1,4,0,POAM-2030-034,no,Priya Raman,2030-07-24
+dc-adds-01,Windows Server 2022 servers,Windows Server 2022 STIG,273,249,19,0,1,4,0,POAM-2030-034,no,Priya Raman,2030-07-24
+dc-adds-02,Windows Server 2022 servers,Windows Server 2022 STIG,273,249,19,0,1,4,0,POAM-2030-034,no,Priya Raman,2030-07-24
+alt-adds-01,Windows Server 2022 servers,Windows Server 2022 STIG,273,249,19,0,1,4,0,POAM-2030-034,no,Priya Raman,2030-07-24
+dc-adfs-01,Windows Server 2022 servers,Windows Server 2022 STIG,273,249,19,0,1,4,0,POAM-2030-034,no,Priya Raman,2030-07-24
+dc-adfs-02,Windows Server 2022 servers,Windows Server 2022 STIG,273,249,19,0,1,4,0,POAM-2030-034,no,Priya Raman,2030-07-24
+alt-adfs-01,Windows Server 2022 servers,Windows Server 2022 STIG,273,249,19,0,1,4,0,POAM-2030-034,no,Priya Raman,2030-07-24
+dc-sync-01,Windows Server 2022 servers,Windows Server 2022 STIG,273,249,19,0,1,4,0,POAM-2030-034,no,Priya Raman,2030-07-24
+alt-sync-01,Windows Server 2022 servers,Windows Server 2022 STIG,273,249,19,0,1,4,0,POAM-2030-034,no,Priya Raman,2030-07-24
+dc-ca-01,Windows Server 2022 servers,Windows Server 2022 STIG,273,249,19,0,1,4,0,POAM-2030-034,yes,Priya Raman,2030-07-24
+dc-ca-02,Windows Server 2022 servers,Windows Server 2022 STIG,273,249,19,0,1,4,0,POAM-2030-034,yes,Priya Raman,2030-07-24
+dc-cm-01,Windows Server 2022 servers,Windows Server 2022 STIG,273,249,19,0,1,4,0,POAM-2030-034,no,Priya Raman,2030-07-24
+dc-vbr-01,Windows Server 2022 servers,Windows Server 2022 STIG,273,249,19,0,1,4,0,POAM-2030-034,no,Priya Raman,2030-07-24
+dc-vault-01,Windows Server 2022 servers,Windows Server 2022 STIG,273,249,19,0,1,4,0,POAM-2030-034,yes,Priya Raman,2030-07-24
+alt-vault-01,Windows Server 2022 servers,Windows Server 2022 STIG,273,249,19,0,1,4,0,POAM-2030-034,yes,Priya Raman,2030-07-24
+vm-hub-fw-01,Palo Alto firewalls and Panorama,Palo Alto Networks NDM STIG V3R3,34,31,2,0,0,1,0,,no,Kendra Voss,2030-07-25
+vm-hub-fw-02,Palo Alto firewalls and Panorama,Palo Alto Networks NDM STIG V3R3,34,31,2,0,0,1,0,,no,Kendra Voss,2030-07-25
+dc-hub-fw-01,Palo Alto firewalls and Panorama,Palo Alto Networks NDM STIG V3R3,34,31,2,0,0,1,0,,no,Kendra Voss,2030-07-25
+dc-hub-fw-02,Palo Alto firewalls and Panorama,Palo Alto Networks NDM STIG V3R3,34,31,2,0,0,1,0,,no,Kendra Voss,2030-07-25
+alt-fw-01,Palo Alto firewalls and Panorama,Palo Alto Networks NDM STIG V3R3,34,31,2,0,0,1,0,,no,Kendra Voss,2030-07-25
+dc-panorama-01,Palo Alto firewalls and Panorama,Palo Alto Networks NDM STIG V3R3,34,31,2,0,0,1,0,,no,Kendra Voss,2030-07-25
+dc-panorama-02,Palo Alto firewalls and Panorama,Palo Alto Networks NDM STIG V3R3,34,31,2,0,0,1,0,,no,Kendra Voss,2030-07-25
+dc-nios-gm-01,Infoblox NIOS,Infoblox NIOS 9.x STIG V1R1,52,48,3,0,0,1,0,,no,Kendra Voss,2030-07-25
+dc-nios-01,Infoblox NIOS,Infoblox NIOS 9.x STIG V1R1,52,48,3,0,0,1,0,,no,Kendra Voss,2030-07-25
+dc-nios-02,Infoblox NIOS,Infoblox NIOS 9.x STIG V1R1,52,48,3,0,0,1,0,,no,Kendra Voss,2030-07-25
+alt-nios-01,Infoblox NIOS,Infoblox NIOS 9.x STIG V1R1,52,48,3,0,0,1,0,,no,Kendra Voss,2030-07-25
+dc-apic-01,ACI fabric,Cisco ACI NDM STIG V1R2,31,28,2,0,0,1,0,,no,Kendra Voss,2030-07-25
+dc-sg-admin-01,StorageGRID,General Purpose Operating System SRG,198,171,26,0,0,1,0,,no,Priya Raman,2030-07-26
+dc-kc-01,Backup key manager,General Purpose Operating System SRG,198,166,32,0,0,0,0,,yes,Priya Raman,2030-07-24
+alt-kc-01,Backup key manager,General Purpose Operating System SRG,198,166,32,0,0,0,0,,yes,Priya Raman,2030-07-24

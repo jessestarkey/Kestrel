@@ -51,6 +51,8 @@ def sctm_status(text=None):
 def sources():
     return dict(register=y('tools', 'risk', 'register.yaml'), poam=y('tools', 'poam', 'poam.yaml').get('items') or [],
                 iatt=y('tools', 'authorization', 'iatt.yaml'), sctm=sctm_status(),
+                # The authorization in force: the ATO from 2030-08-30, the interim one before.
+                ato=y('tools', 'authorization', 'ato.yaml') if os.path.exists(os.path.join(ROOT, 'tools', 'authorization', 'ato.yaml')) else None,
                 clock=dt.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of']))
 
 
@@ -103,7 +105,7 @@ def check(s):
             if last < done:
                 errors.append(f"(5) {r['id']} is still treating, but every POA&M item behind it completed by {done} with no update since")
     # (4)
-    for c in s['iatt'].get('conditions') or []:
+    for c in (s.get('ato') or s['iatt']).get('conditions') or []:
         if c.get('status') == 'Open' and c.get('poam') and c['poam'] not in seen:
             errors.append(f"(4) condition {c['id']} rests on {c['poam']}, which no open risk links to")
     return errors

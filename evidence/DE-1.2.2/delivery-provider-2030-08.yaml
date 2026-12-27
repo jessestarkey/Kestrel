@@ -1,0 +1,100 @@
+# Notional. KESTREL is fictional, and so is the provider and everyone it names.
+# Structured facts from provider-2030-08.md for the program to record.
+provider:
+  name: Greywater Range Security Testing (Notional)
+  account_lead: Odile Brannock (notional)
+  lead_operator: Callum Ferreira (notional)
+  records_custodian: Anneke Holloway (notional)
+  supplier: pentest
+  contract: C28
+record_date: 2030-08-23
+received_by: Marcus Oyelaran, ISSM, through the C28 contracting officer
+answers:
+  - evidence/DE-1.2.2/c28-provider-answer-2030-07.md
+  - { request: 2030-08-08, asked: Log and notes copy and certification }
+  - { request: 2030-08-12, asked: PT-2029-01 answers }
+  - { request: 2030-08-22, asked: Backup expiry certification }
+
+execution_log_and_notes:
+  due: 2030-08-07
+  moved_by: Marcus Oyelaran
+  moved_on: 2030-07-25
+  condition: A copy reaches the program before the provider destroys its own
+  copy:
+    delivered: 2030-08-23
+    days_late: 16
+    medium: One encrypted drive with a FIPS 140-3 validated module, hand-carried to the C28 contracting officer, passphrase sent separately to the ISSM
+    files:
+      - { name: EMU-2030-01 execution log revision 2, redacted: false }
+      - { name: Operator notes of Callum Ferreira, pages: 31, period: 2030-05-05 to 2030-05-22, redacted: false }
+      - { name: Capture server record for step 3, date: 2030-05-05, redacted: typed password only, page_reached: 2030-05-05T09:41Z, form_posted: 2030-05-05T09:43Z, bears_on: DEF-0002 }
+  receipt_confirmation_requested_from: Marcus Oyelaran, ISSM
+  destruction:
+    state: not done
+    method: Cryptographic erase under NIST SP 800-88
+    due: Two business days after the ISSM confirms receipt
+    certification_due: Three business days after destruction
+  backups:
+    rotation_days: 35
+    expire: 35 days after primary destruction
+    certification_due: Two business days after expiry
+  certified: false
+
+certification_1_backups:
+  holdings: [ROE-2029-01, PT-2029-01 architecture extracts, ROE-EMU-2030-01, TA-01 emulation plan]
+  due: 2030-08-21
+  delivered: 2030-08-23
+  days_late: 2
+  backups_expired: 2030-08-19
+  method: Backup set encryption key purged on expiry
+  catalog_checked: { date: 2030-08-20, by: Anneke Holloway (notional), result: No set names any of the four holdings }
+  certification_1_complete: true
+
+pt_2029_01:
+  promised: 2030-08-09
+  answered: 2030-08-23
+  days_late: 14
+  ran: false
+  testing_traffic_to_kestrel: none
+  reason: The firm moved the three rostered testers to another customer's engagement in January 2029, named no replacements, and did not tell the program
+  report: none exists and none will come
+  findings_or_evidence_held: none
+  requests_unanswered: [2029-07-09, 2029-10-15, 2030-02-19]
+  why_unanswered: The requests reached an unmonitored former contracts mailbox after a mid-2029 staff change
+  invoiced: false
+  pt_2029_02: Never scheduled, for the same staffing reason
+  agrees_with: evidence/AP-3.5.1/2029-correction.md
+
+cmmc:
+  status: Conditional Level 2 (C3PAO)
+  score: 107
+  max_score: 110
+  status_date: 2030-06-24
+  requirement_3_1_10:
+    state: open
+    target: 2030-08-30
+    progress_on: 2030-08-23
+    endpoints_enforced: 41
+    endpoints_total: 46
+    lock_after_minutes: 15
+    remaining: Five lab hosts running unattended test jobs, being moved to a service account
+    own_review_done: false
+    next_report: 2030-08-30
+  c3pao_verification_booked: 2030-09-17
+  final_certificate: not issued
+  closeout_result_due: Within five business days of the verification, and by 2030-12-21
+  new_cui_received_since_stop: false
+  cui_stop_accepted: true
+
+open_items_owed_by_provider:
+  - { item: Execution log and notes destruction certification, due: Five business days after the ISSM confirms receipt of the copy, original_due: 2030-08-07, state: late }
+  - { item: Execution log and notes backup expiry certification, due: Two business days after backups expire, 35 days after destruction }
+  - { item: Requirement 3.1.10 status report, due: 2030-08-30 }
+  - { item: C3PAO closeout result, due: 2030-12-21 }
+
+asks_of_program:
+  - { ask: Confirm in writing that the drive arrived and all three files read, owner: Marcus Oyelaran, ISSM }
+
+related_findings:
+  - { id: SCRM-28, severity: Moderate, owner: Supply chain lead, due: 2030-12-21, state: open, decision: GOV-2030-032 }
+  - { id: DEF-0002, technique: T1566.001, owner: Security Team, due: 2030-09-26, state: open }

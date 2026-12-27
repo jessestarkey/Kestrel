@@ -136,7 +136,7 @@ for flag, why in (('--host-group "$host_group"', 'its build VM is not placed on 
         errors.append(f'build-vdi-image.sh: {why}')
 if 'Get-FileHash' not in vdi_ps or 'throw' not in vdi_ps or '/g' not in vdi_ps:
     errors.append('harden-vdi.ps1: it must check each checksum and apply the GPOs with LGPO')
-for k in ('gpo_package', 'lgpo'):
+for k in ('gpo_package', 'lgpo', 'endpoint_package'):
     if not re.fullmatch(r'[0-9a-f]{64}', vdi_json[k]['sha256']) or not vdi_json[k]['url'].startswith('https://' + runners['registry'] + '/'):
         errors.append(f'vdi-image.json: {k} must come from Artifactory with a SHA-256 checksum')
 if not vdi_json['gpos']:

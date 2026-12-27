@@ -132,7 +132,11 @@ gaps:
     # extension. The funds were obligated in March, and the contracting officer is drafting
     # the award to one of the two assessed resellers. No server purchase falls before the
     # award, so nothing is bought outside an assessed channel meanwhile.
-    due: 2030-07-31
+    # Moved again from 2030-07-31 on 2030-07-30 at the 2030-07 decision log review, its
+    # sixth extension, under CCB-2027-210. The award is drafted but not signed, so no
+    # contract can enter the Security Implementation Plan yet. No server purchase falls
+    # before the award, so nothing is bought outside an assessed channel meanwhile.
+    due: 2030-10-31
 
 # Purchases outside the approved channels, for a sole-source or obsolete part. Each needs
 # the SCRM team's approval, a risk acceptance under RK-1.4, and heightened inspection.

@@ -6,9 +6,9 @@ This plan sets what KESTREL monitors, how often each control is checked and asse
 
 **NIST Control Mapping:** CA-1 (partial), CA-7 (partial), CA-7(3) (partial), and PM-31 (partial), held through CO-2.1.
 
-> **Interim plan in Phase 1.** The interim authorization to test runs from the first build, so this plan takes effect in two steps. The AO approves it as the interim ConMon plan in Phase 1, covering the metrics marked Phase 1 below. The AO approves the full plan in Phase 2, when the remaining metrics and the trend analysis begin. A metric marked Phase 2 or Phase 3 starts when its producing outcome is built.
+> **The full plan.** This is version 2.0, the full Continuous Monitoring Plan. The government AO approved it on 2030-06-26 under condition C12 of the decision on IATT-2028-EXT2, in [`decision-c12-conmon-plan.md`](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.7.3/decision-c12-conmon-plan.md). It replaces the interim plan of 2027-11-27 and governs every metric, frequency, and report below.
 
-> **The plan in force.** Version 1.0, which the AO approved as the interim plan on 2027-11-27, is the plan in force until the AO decides the full plan. Versions 1.1 to 1.4, the 2030 paragraph in Section 3, and the twelve changes in [`reviews.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/conmon/reviews.yaml) are proposed, not approved. The ISSM sent them to the AO as one decision on 2030-06-12, under condition C12 of the decision on IATT-2028-EXT2.
+> **The plan in force.** Version 2.0 is in force from 2030-07-01, so the July 2030 monthly summary is the first one it governs. Version 1.0 was the plan in force through 2030-06-30. Version 2.0 holds versions 1.1 to 1.4, the twelve changes in [`reviews.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/conmon/reviews.yaml), amendments A1 to A4, and the AO's own change CMR-2030-05.
 
 ---
 
@@ -17,13 +17,14 @@ This plan sets what KESTREL monitors, how often each control is checked and asse
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ConMon Version | 1.4.1 |
-| Date | 2030-06-10 |
+| ConMon Version | 2.0 |
+| Date | 2030-07-08 |
 | Prepared By | KESTREL ISSM, with the Platform Team and the Security Team as owners of the monitoring tools |
-| Approved By | The AO, as the interim plan, on 2027-11-27 |
+| Approved By | The AO, as the full plan, on 2030-06-26, effective 2030-07-01 |
 | Source SADD Version | 1.0 |
-| Source SIP Version | 0.18 |
-| Source SCTM Version | 0.49. The assessment tiers were rechecked against it, and every control family it holds has a tier. |
+| Source SIP Version | 1.4 |
+| Source SCTM Version | 0.103. The assessment tiers were rechecked against it, and every control family it holds has a tier. |
+| Source CCSD Version | 1.2. Rows 6, 8, 10, and 13 remain its High rows, the rows Sections 2 and 3 name. |
 | Classification / Handling | CUI |
 
 ### Version History
@@ -37,6 +38,7 @@ This plan sets what KESTREL monitors, how often each control is checked and asse
 | 1.3 | 2029-02-17 | KESTREL ISSM | Added the evidence completeness and quality review to Section 4 |
 | 1.4 | 2029-06-22 | KESTREL ISSM | Added the review of proposed evidence-to-control mappings to Section 4 |
 | 1.4.1 | 2030-06-10 | KESTREL ISSM | The 2030 annual review, with no change to the text. Version 1.0 stays the plan in force until the AO decides the full plan under C12. The review proposed CMR-2030-01 to CMR-2030-04, which went to the AO with the full plan on 2030-06-12 |
+| 2.0 | 2030-07-08 | KESTREL ISSM | The full plan, approved by the AO on 2030-06-26 and in force from 2030-07-01. Holds CMR-2028-01 to CMR-2030-04, amendments A1 to A4, and CMR-2030-05. Published under condition K1, and recorded by the board in CCB-2027-206 |
 
 ---
 
@@ -59,6 +61,7 @@ KESTREL monitors what would change a decision. Each metric below names the decis
 | Identity | Standing privileged role assignments outside break-glass | ID-4.3 | Any | Platform Team | Phase 1 |
 | Identity | Break-glass account use | ID-4.6 | Any use | ISSM | Phase 1 |
 | Identity | AI agent tool approvals past their expiry | ID-3.3 | Any still in use | Owning team lead | Phase 3 |
+| Identity | Unused grants still in place 14 days after their removal proposal | ID-1.7 | Any | IT Operations | Phase 1 |
 | Device and Infrastructure | Critical and high vulnerabilities past their VPMP deadline | DI-4.8 | Any | Owning team | Phase 1 |
 | Device and Infrastructure | Unapproved configuration drift on Tier 0 or DMZ assets | DI-4.4 | Any | Platform Team | Phase 2 |
 | Device and Infrastructure | Agentable hosts without a reporting EDR sensor | DI-5.4 | Any for more than 24 hours | Platform Team | Phase 1 |
@@ -68,10 +71,12 @@ KESTREL monitors what would change a decision. Each metric below names the decis
 | Network and Environment | Public access re-enabled on a managed service | NE-2.1 | Any | Platform Team | Phase 1 |
 | Network and Environment | Reachable services missing from the PPSM baseline | NE-2.12 | Any | Security Team | Phase 1 |
 | Network and Environment | Rogue access points or unauthorized radios | NE-1.8 | Any | Security Team | Phase 2 |
+| Network and Environment | Sessions outside the conduit model, at the IT/OT DMZ from Phase 2 and at the sites from Phase 3 | NE-1.6 | Any | Security Team | Phase 2 |
 | Application | Pipeline gate overrides | AP-4.5 | Any without a recorded approval | PMO ISSE | Phase 1 |
 | Application | Fielded dependencies with critical vulnerabilities past deadline | AP-5.12 | Any | Owning team | Phase 1 |
 | Application | Unsigned images admitted to a cluster | AP-2.13 | Any | Platform Team | Phase 1 |
 | AI | Model drift past its certified threshold | AI-9.1 | Any | ML Team | Phase 3 |
+| AI | Production models with no drift check inside their window | AI-9.1 | Any | ML Team | Phase 3 |
 | AI | Canary prompt failures | AI-9.5 | Any | ML Team | Phase 3 |
 | AI | Agent actions outside approved scope | AI-8.7 | Any | Owning team lead | Phase 3 |
 | Data | Certificates within 30 days of expiry without a renewal | DA-3.9 | Any | Platform Team | Phase 1 |
@@ -80,8 +85,10 @@ KESTREL monitors what would change a decision. Each metric below names the decis
 | Detection | Telemetry feed to the CSSP stalled | RS-1.7 | Any for more than 1 hour | Platform Team | Phase 1 |
 | Detection | Time drift between the cloud and the data center | DE-3.4 | More than 1 second | Platform Team | Phase 1 |
 | Response | Incidents acknowledged within the IRP's deadlines | RS-2.5 | Below 95 percent in a month | ISSM | Phase 2 |
-| Recovery | Tier 1 backup jobs missed or failed | RC-1.6 | Any | IT Operations | Phase 1 |
-| Recovery | Restore tests failed | RC-3.2 | Any | IT Operations | Phase 2 |
+| Recovery | Tier 1 backup jobs missed or failed | RC-1.6 | Any | Each backup job's owning team, escalated to the Platform Team lead | Phase 1 |
+| Recovery | Tier 1 systems in the backup coverage baseline with no matching job, or with no restore test inside its window, from 2030-07-01 | RC-1.7 | Any | Platform Team | Phase 2 |
+| Recovery | Restore tests failed | RC-3.2 | Any | Platform Team | Phase 2 |
+| Recovery | Restore results outside their recovery objective with no disposition after 30 days | RC-3.2 | Any | Program manager | Phase 2 |
 | Governance | Expired exceptions still in effect | GV-2.2 | Any | ISSM | Phase 1 |
 | Governance | Accounts with lapsed training or rules of behavior still enabled | GV-2.3 | Any | Platform Team | Phase 1 |
 | Governance | CCSD tailoring action 3's date | GV-5.10 | The replacement payload processing workstation not fielded by 2028-12-31 | PMO ISSE | Phase 1 |
@@ -125,7 +132,7 @@ KESTREL monitors what would change a decision. Each metric below names the decis
 | SC, apart from the key, signing, and datalink controls | Year 1 of each cycle | Boundary and transmission protection |
 | Inherited controls | When each provider's assessment renews | Accepted on the provider's current assessment under Inherited Control Validation (`GV-5.12`) |
 
-The first cycle starts after the ATO decision on 2029-06-30. Before then, the SCA assesses every control for the ATO itself.
+The first three-year cycle started on 2029-07-01, as the [assessment calendar](https://github.com/jessestarkey/Kestrel/blob/main/tools/compliance/assessments.yaml) holds it. The cycle does not restart on a later ATO decision, so no control waits longer for its assessment. Version 1.4.1 said the first cycle starts after the ATO decision on 2029-06-30, the date that decision was then due. No decision came by then, and amendment A3 holds the start at 2029-07-01.
 
 The Security Team has confirmed it can staff these frequencies. A frequency nobody can resource is raised before approval, never missed afterward.
 
@@ -144,7 +151,7 @@ The Security Team has confirmed it can staff these frequencies. A frequency nobo
 | PMO ISSE | Weekly | Pipeline gate results, and findings against the security design | A gate override, or a finding that changes the SADD |
 | CSSP | Continuous | All telemetry, through Splunk | A stalled feed |
 
-**Filing the monthly summary.** Each monthly summary to the AO is its own record in eMASS, filed in the evidence repository beside that month's POA&M review. It states the metrics breached, open POA&M items by severity, accepted risks, each authorization condition, and which components carry test traffic. Condition C5 of the AO's decision on IATT-2028-EXT requires this from 2030-01, and a check fails any month that has ended without its summary.
+**Filing the monthly summary.** Each monthly summary to the AO is its own record in eMASS, filed in the evidence repository beside that month's POA&M review. It states the metrics breached, open POA&M items by severity, accepted risks, and each authorization condition. It also reports each component's test traffic standing from the [open board conditions register](https://github.com/jessestarkey/Kestrel/blob/main/tools/authorization/board-conditions.yaml), as condition C4 of IATT-2028-EXT2 reads. A summary is kept as sent, and a correction to it is filed beside it as its own dated record, as condition C5 of IATT-2028-EXT2 reads. A check fails any month that has ended without its summary.
 
 **One picture for the AO.** The ISSM builds every AO report from the Splunk posture dashboard and eMASS, not from each tool's own report. The quarterly report is also the authorization status report under Periodic Authorization Status Reporting (`GV-5.10.3`). The AO therefore receives one consistent picture.
 
@@ -172,7 +179,7 @@ The Security Team has confirmed it can staff these frequencies. A frequency nobo
 
 **Checking the evidence first.** *Traces to CO-1.3.3.* At least 30 days before each cycle in the assessment calendar opens, an ISSO runs the [completeness report](https://github.com/jessestarkey/Kestrel/blob/main/tools/evidence/completeness.py) for the cycle's controls. It lists controls with no evidence apart from controls whose evidence has passed its window. A missing control is a collection gap, sent to the activity that should have filed, and a stale one is a cadence problem, sent to the cycle that should have run. Automation cannot tell whether a record shows what it is tagged as showing, so the ISSO then samples at least five of the cycle's records by hand. A record that does not show its control becomes a follow-up task. Each review is filed in [`quality.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/evidence/quality.yaml), and a check fails a cycle whose review is late. The first reviews fall due 2029-06-01, ahead of the cycles opening on 2029-07-01.
 
-**Mapping new evidence to controls.** *Traces to CO-1.3.5.* Between the SCA's assessments, the compliance review assistant reads each new evidence record and each control the record does not yet show. It runs as the alert triage assistant's evidence-mapping task, through the AI gateway, and proposes each control a record demonstrates with a quoted passage. A proposal that cites nothing in its request is dropped before anyone reads it. An ISSO accepts or rejects every proposal within 30 days, and only an accepted proposal adds a control to the record's tags. The proposals and decisions are filed in [`mapping.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/evidence/mapping.yaml), and a [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/evidence/mapping.py) fails a decision by anyone else, or an accepted proposal whose control the record still lacks. The assistant never judges whether a control is satisfied, which remains the SCA's call.
+**Mapping new evidence to controls.** *Traces to CO-1.3.5.* Until the compliance review assistant enters use, the ISSOs tag each new evidence record to its controls and read the completeness report by hand. The assistant's procedure below applies only from the day AIUC-006 enters use with a Certification to Field record, as [`use-cases.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/use-cases.yaml) shows. From then, the assistant reads each new evidence record and each control the record does not yet show. It runs as the alert triage assistant's evidence-mapping task, through the AI gateway, and proposes each control a record demonstrates with a quoted passage. A proposal that cites nothing in its request is dropped before anyone reads it. An ISSO accepts or rejects every proposal within 30 days, and only an accepted proposal adds a control to the record's tags. The proposals and decisions are filed in [`mapping.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/evidence/mapping.yaml), and a [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/evidence/mapping.py) fails a decision by anyone else, or an accepted proposal whose control the record still lacks. The assistant never judges whether a control is satisfied, which remains the SCA's call.
 
 **Feeding each assessment.** The ISSM hands the SCA the monitoring results for the cycle's controls. The SCA's Security Assessment Plan then tests what monitoring does not already show, rather than repeating it.
 
@@ -182,7 +189,7 @@ The Security Team has confirmed it can staff these frequencies. A frequency nobo
 
 *Traces to CO-2.1.3.*
 
-**When and who.** The ISSM and the PMO ISSE analyze the monitoring results as a whole every six months. The first analysis falls six months after the full plan's approval in Phase 2. Each analysis, and each yearly review of this plan, is recorded in [`reviews.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/conmon/reviews.yaml). A check fails when a review or an analysis falls overdue.
+**When and who.** The ISSM and the PMO ISSE analyze the monitoring results as a whole every six months. The full plan took effect on 2030-07-01, so the first analysis falls due on 2030-12-31, six months from that date. Each analysis, and each yearly review of this plan, is recorded in [`reviews.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/conmon/reviews.yaml). A check fails when a review or an analysis falls overdue.
 
 **What they look for.**
 
@@ -193,7 +200,7 @@ The Security Team has confirmed it can staff these frequencies. A frequency nobo
 
 Relaxing a frequency is as legitimate as tightening one. Each proposed change goes to the AO for approval under Periodic Review and Revision, and nothing changes until the AO approves it.
 
-**The yearly review.** The ISSM and the PMO ISSE also read every metric against its producing outcome each year, as built. The first review, on 2028-07-17, found every Phase 1 metric reporting. It proposed six changes, which go to the AO with the full plan. Two correct owners to match the Contingency Plan and the backup routing, three add metrics for Phase 2 work, and one rechecks the source versions.
+**The yearly review.** The ISSM and the PMO ISSE also read every metric against its producing outcome each year, as built. Each review's result, the changes it proposed, and the AO's decision on each change are recorded in [`reviews.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/conmon/reviews.yaml). The latest yearly review was held on 2030-06-10, so the next falls due on or before 2031-06-10.
 
 ---
 
@@ -207,9 +214,11 @@ Relaxing a frequency is as legitimate as tightening one. Each proposed change go
 
 **Reviewed By:** The ISSM, and the program manager as system owner.
 
-**Approved By:** The AO, as the interim ConMon plan for the interim authorization to test, version 1.0. Decision [CCB-2027-049](Configuration-Control-Board-Decision-Log) records it. The full plan returns to the AO in Phase 2.
+**Approved By:** The AO, as the full Continuous Monitoring Plan, version 2.0, under condition C12 of IATT-2028-EXT2, in [`decision-c12-conmon-plan.md`](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.7.3/decision-c12-conmon-plan.md). Decision [CCB-2027-206](Configuration-Control-Board-Decision-Log) records it. The AO approved version 1.0 as the interim plan on 2027-11-27, which [CCB-2027-049](Configuration-Control-Board-Decision-Log) records.
 
-**Approval Date:** 2027-11-27.
+**Approval Date:** 2030-06-26, effective 2030-07-01.
+
+A later change to version 2.0 goes to the AO under Periodic Review and Revision below, and nothing changes until the AO approves it. The AO decides each such change within 15 working days of receipt.
 
 ---
 

@@ -1,17 +1,21 @@
 """Prove check_page.py rejects an Interim Authorization to Test page that drifts from its record.
 
-Each case edits a copy of the wiki page, runs the check on the committed record and the
-copy, and expects the check to name the broken rule. Each case finds its row by the
-condition's ID and the table it sits in, so a new date in the record does not stale it.
-The committed page must pass.
+Each case edits a copy of the wiki page, runs the check on a record and the copy, and
+expects the check to name the broken rule. Each case finds its row by the condition's ID
+and the table it sits in, so a new date in the record does not stale it. The committed
+page must pass on the committed record. Since the ATO decision of 2030-08-30 closed every
+condition, the cases edit the record and page as they stood on 2030-08-29, kept under
+fixtures/, so the rules for open conditions and planned steps still have rows to test.
 Run from the repository root: python tools/authorization/test_check_page.py
 """
 import os, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-RECORD = os.path.join(HERE, 'iatt.yaml')
-PAGE = open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'Interim-Authorization-to-Test.md'), encoding='utf-8').read()
+COMMITTED = os.path.join(HERE, 'iatt.yaml')
+COMMITTED_PAGE = open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'Interim-Authorization-to-Test.md'), encoding='utf-8').read()
+RECORD = os.path.join(HERE, 'fixtures', 'iatt-2030-08-29.yaml')
+PAGE = open(os.path.join(HERE, 'fixtures', 'interim-authorization-page-2030-08-29.md'), encoding='utf-8').read()
 CONDS = '| ID | Condition | Owner | Due | POA&M item | Status |'
 STEPS = '| Condition | Step | Owner | Due | Done |'
 
@@ -70,9 +74,9 @@ CASES = {
     'a watch shown as no item': (cell(CONDS, 'C15', 4, lambda t: 'None'), '(6) C15'),
     'a closed condition shown open': (cell(CONDS, 'C18', 5, lambda t: 'Open'), '(7) C18'),
     'an open condition shown closed': (cell(CONDS, 'C13', 5, lambda t: 'Closed on 2030-06-01'), '(7) C13'),
-    'a step left off the table': (drop(STEPS, 'C14'), '(8) the planned steps table'),
+    'a step left off the table': (drop(STEPS, 'C15'), '(8) the planned steps table'),
     'a step with another owner': (cell(STEPS, 'C13', 2, lambda t: 'Platform Team'), '(8) C13'),
-    'an open step shown done': (cell(STEPS, 'C13', 4, lambda t: '2030-06-01'), '(8) C13'),
+    'an open step shown done': (cell(STEPS, 'C4', 4, lambda t: '2030-06-01', 2), '(8) C4'),
     'a done step shown open': (cell(STEPS, 'C4', 4, lambda t: 'Open'), '(8) C4'),
 }
 
@@ -80,14 +84,15 @@ failed = []
 with tempfile.TemporaryDirectory() as tmp:
     path = os.path.join(tmp, 'page.md')
 
-    def run(page):
+    def run(page, record=RECORD):
         open(path, 'w', encoding='utf-8').write(page)
-        return subprocess.run([sys.executable, os.path.join(HERE, 'check_page.py'), RECORD, path], capture_output=True, text=True)
+        return subprocess.run([sys.executable, os.path.join(HERE, 'check_page.py'), record, path], capture_output=True, text=True)
 
-    r = run(PAGE)
-    if r.returncode:
-        failed.append('the committed page')
-        print(f'REJECTED: the committed page\n{r.stdout}')
+    for label, page, record in (('the committed page', COMMITTED_PAGE, COMMITTED), ('the page of 2030-08-29', PAGE, RECORD)):
+        r = run(page, record)
+        if r.returncode:
+            failed.append(label)
+            print(f'REJECTED: {label}\n{r.stdout}')
     for name, (edit, says) in CASES.items():
         page = edit(PAGE)
         assert page != PAGE, f'{name}: the case no longer changes the page'
