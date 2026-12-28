@@ -441,16 +441,6 @@ risk_tracking:
     date: 2028-07-31
     checked_by: Jordan Ellery
 
-  unchecked-deployment@*:
-    status: in-progress
-    justification: >
-      Owner: Platform Team. Due: 2028-12-29. Model the pipeline guard's check of each
-      release's signed manifest on the release runners, and close the finding if the engine
-      accepts it.
-    ticket: PLAT-1361
-    date: 2028-07-31
-    checked_by: Jordan Ellery
-
   unscanned-data-store@*:
     status: in-progress
     justification: >
@@ -478,4 +468,88 @@ risk_tracking:
       the Vulnerability and Patch Management Plan sets the fix timeframes.
     ticket: CCB-2027-125
     date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-agent-exfiltration-path@coding-agent-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Authorization row and the Agent and Tool Constraints row. The
+      agent acts with the developer's rights and pushes only to unprotected branches of the
+      repository it cloned, so a push reaches no one who could not already read that repository,
+      and it merges only through a second person's review. Its sandbox's only egress is the
+      package mirror, read-only, and its Key Vault read is a fixed key.
+    ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  ai-direct-prompt-injection@coding-agent-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Model Input Screening row, since LLM Guard and the
+      deployment's content filters screen each request, file excerpt, and command output before it
+      reaches the model.
+    ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  ai-overreliance-trust-exploitation@coding-agent-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Model Output Validation row, since every change the agent
+      makes reaches a protected branch only through a merge request that a second person reviews,
+      with the pipeline's scans.
+    ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  missing-token-binding@coding-agent-plat-prod:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2030-11-30. The agent's interface session is a bearer token after
+      the identity-aware sign-in. Bind it to the developer's desktop or shorten it under the AMP.
+      The 15-minute idle limit, CAC sign-in, and Conditional Access still apply.
+    ticket: PLAT-1367
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  oauth-illicit-consent-grant@coding-agent-plat-prod:
+    status: false-positive
+    justification: >
+      This asset is not an OAuth authorization server. Entra ID issues the tokens it relies on,
+      and KESTREL turns user consent off, so an application gets delegated access only through the
+      administrator consent workflow (ID-1.6.1).
+    ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  oauth-oidc-vulnerabilities@coding-agent-plat-prod:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2030-11-30. The OAuth, OIDC, and SAML Federation row validates
+      each token's signature, audience, and expiry, but the sign-in's state and redirect URI
+      handling is not recorded. Record both with the session binding.
+    ticket: PLAT-1367
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  overprivileged-workload-identity@coding-agent-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated: the coding agent's workload identity holds no Azure role and no vault grant in
+      the identity register, which the spoke root builds from and check_workloads.py tests, and
+      the AI gateway admits it as one named caller (ID-3.1.1, ID-3.1.3). Namespace default service
+      accounts mount no token.
+    ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  ungoverned-third-party-model-api@coding-agent-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated: AISP Section 2 and the vendor API register govern the Azure OpenAI deployment.
+      They name the CCSD Section 2 categories that may be sent to it, retrieved context included,
+      record that the provider stores no prompt and trains on none, and have the ISSM review the
+      supplier's security posture each year (AI-8.3.1, AI-8.3.2, AI-8.3.3).
+    ticket: CCB-2027-216
+    date: 2030-08-31
     checked_by: Jordan Ellery

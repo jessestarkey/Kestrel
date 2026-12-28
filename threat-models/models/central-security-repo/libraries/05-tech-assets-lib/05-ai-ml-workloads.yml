@@ -28,6 +28,7 @@ technical_assets:
     technologies:
     - ai-training-pipeline
     tags:
+      - mgmt:workload-identity-assigned
       - data:payload
       - mgmt:csp-managed
     internet: false
@@ -70,7 +71,6 @@ technical_assets:
     tags:
       - icon:azure-openai
       - icon:azure-private-link
-      - ai:vendor-model-governed
       - mgmt:csp-managed
     internet: false
     machine: serverless

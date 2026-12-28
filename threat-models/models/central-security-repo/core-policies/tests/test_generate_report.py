@@ -82,7 +82,7 @@ class Scoping(unittest.TestCase):
         elements = [e for block in blocks for e in (block.get("design_elements") or [])]
         features = [f for block in blocks for f in (block.get("features") or [])]
         self.assertEqual(len(elements), 30)
-        self.assertEqual(len(features), 24)
+        self.assertEqual(len(features), 31)
         self.assertFalse(any("questions" in block for block in blocks), "the prose questions are retired")
         for element in elements:
             with self.subTest(element=element["name"]):
@@ -178,7 +178,8 @@ class Scoping(unittest.TestCase):
                     with self.subTest(feature=name, option=option):
                         self.assertIn(tag, known)
         rows = report.feature_checklist({"Feature: Content handling": "File uploads, Bulk import or export"})
-        self.assertEqual(rows[0]["tags"], ["feature:file-upload-processing", "feature:import-export", "risk:malware-vector"])
+        self.assertEqual(rows[0]["tags"], ["feature:file-upload-processing", "feature:import-export"])
+        self.assertEqual(rows[0]["fields"], ["risk:malware-vector on the data asset that holds the uploaded content"])
 
     def test_every_checklist_item_has_options_and_a_selection_mode(self):
         for name, item in report.FEATURE_INDEX.items():
@@ -352,6 +353,21 @@ class FindingClasses(unittest.TestCase):
         self.assertEqual([c["slug"] for c in weaknesses], ["w"])
         self.assertEqual([c["slug"] for c in controls], ["c"])
         self.assertEqual([c["slug"] for c in unclassified], ["u"])
+
+
+class BackgroundEdges(unittest.TestCase):
+    def test_a_telemetry_link_is_background_unless_it_is_also_a_mission_flow(self):
+        dfd = report.dfd
+        self.assertTrue(dfd.is_background_edge({"telemetry"}))
+        self.assertTrue(dfd.is_background_edge({"telemetry", "network"}))
+        self.assertFalse(dfd.is_background_edge({"telemetry", "mission"}))
+        self.assertFalse(dfd.is_background_edge({"identity"}))
+
+    def test_a_path_telemetry_tag_makes_a_business_link_background(self):
+        dfd = report.dfd
+        categories = dfd.classify_edge("A", "B", path_tags_by_pair={("A", "B"): {"telemetry"}})
+        self.assertTrue(dfd.is_background_edge(categories))
+        self.assertFalse(dfd.is_background_edge(dfd.classify_edge("A", "C")))
 
 
 if __name__ == "__main__":

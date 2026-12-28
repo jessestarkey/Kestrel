@@ -1,19 +1,25 @@
 {
  "model": "TM-009",
- "engine_commit": "580d152266159e6adb13f0eaaa7eb82e8f107118",
- "run": "2028-07-31",
+ "engine_commit": "c0e9c90052eafb4710d77d9ffb798a8882fd329b",
+ "run": "2030-08-31",
  "risks": [
+  {
+   "id": "ai-agent-exfiltration-path@planning-agent-mt2-prod",
+   "category": "ai-agent-exfiltration-path",
+   "severity": "critical",
+   "title": "Agent Exfiltration Path Risk at Mission Team 2 Prod Mission-Planning Agent"
+  },
   {
    "id": "ai-agent-identity-privilege-abuse@agent-tools",
    "category": "ai-agent-identity-privilege-abuse",
    "severity": "high",
-   "title": "Agent Identity and Privilege Abuse risk at Agent Tool Containers"
+   "title": "<b>Agent Identity and Privilege Abuse</b> risk at <b>Agent Tool Containers</b>"
   },
   {
    "id": "ai-cross-context-bleed@planning-agent-mt2-prod",
    "category": "ai-cross-context-bleed",
    "severity": "high",
-   "title": "Cross-Context Bleed and Over-Broad Context risk at Mission Team 2 Prod Mission-Planning Agent"
+   "title": "<b>Cross-Context Bleed and Over-Broad Context</b> risk at <b>Mission Team 2 Prod Mission-Planning Agent</b>"
   },
   {
    "id": "ai-direct-prompt-injection@planning-agent-mt2-prod",
@@ -25,37 +31,37 @@
    "id": "ai-excessive-agency-tool-misuse@planning-agent-mt2-prod",
    "category": "ai-excessive-agency-tool-misuse",
    "severity": "high",
-   "title": "Excessive Agency and Tool Misuse risk at Mission Team 2 Prod Mission-Planning Agent"
+   "title": "<b>Excessive Agency and Tool Misuse</b> risk at <b>Mission Team 2 Prod Mission-Planning Agent</b>"
   },
   {
    "id": "ai-hidden-context-exposure@planning-agent-mt2-prod",
    "category": "ai-hidden-context-exposure",
    "severity": "high",
-   "title": "Hidden Context Exposure risk at Mission Team 2 Prod Mission-Planning Agent"
+   "title": "<b>Hidden Context Exposure</b> risk at <b>Mission Team 2 Prod Mission-Planning Agent</b>"
   },
   {
    "id": "ai-improper-output-handling@planning-agent-mt2-prod",
    "category": "ai-improper-output-handling",
    "severity": "high",
-   "title": "Improper Output Handling risk at Mission Team 2 Prod Mission-Planning Agent"
+   "title": "<b>Improper Output Handling</b> risk at <b>Mission Team 2 Prod Mission-Planning Agent</b>"
   },
   {
    "id": "ai-indirect-prompt-injection@planning-agent-mt2-prod",
    "category": "ai-indirect-prompt-injection",
    "severity": "high",
-   "title": "Agent Indirect Injection Risk at Mission Team 2 Prod Mission-Planning Agent"
+   "title": "Indirect Prompt Injection Risk at Mission Team 2 Prod Mission-Planning Agent"
   },
   {
    "id": "ai-operational-control-gap@foundation-model",
    "category": "ai-operational-control-gap",
    "severity": "elevated",
-   "title": "AI Operational Control Gap risk at Azure OpenAI Foundation Model"
+   "title": "<b>AI Operational Control Gap</b> risk at <b>Azure OpenAI Foundation Model</b>"
   },
   {
    "id": "ai-operational-control-gap@planning-agent-mt2-prod",
    "category": "ai-operational-control-gap",
-   "severity": "elevated",
-   "title": "AI Operational Control Gap risk at Mission Team 2 Prod Mission-Planning Agent"
+   "severity": "high",
+   "title": "<b>AI Operational Control Gap</b> risk at <b>Mission Team 2 Prod Mission-Planning Agent</b>"
   },
   {
    "id": "ai-ot-actuation-boundary-gap@operator-approval-queue",
@@ -66,7 +72,7 @@
   {
    "id": "ai-ot-actuation-boundary-gap@planning-agent-mt2-prod",
    "category": "ai-ot-actuation-boundary-gap",
-   "severity": "high",
+   "severity": "critical",
    "title": "OT Actuation Boundary Risk at Mission Team 2 Prod Mission-Planning Agent"
   },
   {
@@ -79,31 +85,31 @@
    "id": "ai-sensitive-information-disclosure@planning-agent-mt2-prod",
    "category": "ai-sensitive-information-disclosure",
    "severity": "high",
-   "title": "Sensitive Information Disclosure via Model Output risk at Mission Team 2 Prod Mission-Planning Agent"
+   "title": "<b>Sensitive Information Disclosure via Model Output</b> risk at <b>Mission Team 2 Prod Mission-Planning Agent</b>"
   },
   {
    "id": "ai-supply-chain-compromise@agent-tools",
    "category": "ai-supply-chain-compromise",
    "severity": "critical",
-   "title": "AI Supply Chain Compromise risk at Agent Tool Containers"
+   "title": "<b>AI Supply Chain Compromise</b> risk at <b>Agent Tool Containers</b>"
   },
   {
    "id": "ai-supply-chain-compromise@planning-agent-mt2-prod",
    "category": "ai-supply-chain-compromise",
-   "severity": "high",
-   "title": "AI Supply Chain Compromise risk at Mission Team 2 Prod Mission-Planning Agent"
+   "severity": "critical",
+   "title": "<b>AI Supply Chain Compromise</b> risk at <b>Mission Team 2 Prod Mission-Planning Agent</b>"
   },
   {
    "id": "ai-telemetry-prompt-log-leakage@foundation-model",
    "category": "ai-telemetry-prompt-log-leakage",
    "severity": "high",
-   "title": "AI Telemetry and Prompt-Log Leakage risk at Azure OpenAI Foundation Model"
+   "title": "<b>AI Telemetry and Prompt-Log Leakage</b> risk at <b>Azure OpenAI Foundation Model</b>"
   },
   {
    "id": "ai-telemetry-prompt-log-leakage@planning-agent-mt2-prod",
    "category": "ai-telemetry-prompt-log-leakage",
    "severity": "high",
-   "title": "AI Telemetry and Prompt-Log Leakage risk at Mission Team 2 Prod Mission-Planning Agent"
+   "title": "<b>AI Telemetry and Prompt-Log Leakage</b> risk at <b>Mission Team 2 Prod Mission-Planning Agent</b>"
   },
   {
    "id": "ai-unexpected-code-execution@agent-tools",
@@ -115,91 +121,91 @@
    "id": "ai-unsafe-nl-data-gateway@agent-tools",
    "category": "ai-unsafe-nl-data-gateway",
    "severity": "high",
-   "title": "Unsafe Natural-Language Data Gateway risk at Agent Tool Containers"
+   "title": "<b>Unsafe Natural-Language Data Gateway</b> risk at <b>Agent Tool Containers</b>"
   },
   {
    "id": "ai-unsafe-nl-data-gateway@foundation-model",
    "category": "ai-unsafe-nl-data-gateway",
    "severity": "high",
-   "title": "Unsafe Natural-Language Data Gateway risk at Azure OpenAI Foundation Model"
+   "title": "<b>Unsafe Natural-Language Data Gateway</b> risk at <b>Azure OpenAI Foundation Model</b>"
   },
   {
    "id": "ai-unsafe-nl-data-gateway@planning-agent-mt2-prod",
    "category": "ai-unsafe-nl-data-gateway",
    "severity": "high",
-   "title": "Unsafe Natural-Language Data Gateway risk at Mission Team 2 Prod Mission-Planning Agent"
+   "title": "<b>Unsafe Natural-Language Data Gateway</b> risk at <b>Mission Team 2 Prod Mission-Planning Agent</b>"
   },
   {
    "id": "broken-function-level-authorization@agent-tools",
    "category": "broken-function-level-authorization",
    "severity": "critical",
-   "title": "Broken Function-Level Authorization (BFLA) risk at Agent Tool Containers"
+   "title": "<b>Broken Function-Level Authorization (BFLA)</b> risk at <b>Agent Tool Containers</b>"
   },
   {
    "id": "broken-function-level-authorization@foundation-model",
    "category": "broken-function-level-authorization",
    "severity": "critical",
-   "title": "Broken Function-Level Authorization (BFLA) risk at Azure OpenAI Foundation Model"
+   "title": "<b>Broken Function-Level Authorization (BFLA)</b> risk at <b>Azure OpenAI Foundation Model</b>"
   },
   {
    "id": "broken-function-level-authorization@operator-approval-queue",
    "category": "broken-function-level-authorization",
    "severity": "critical",
-   "title": "Broken Function-Level Authorization (BFLA) risk at Operator Approval Queue"
+   "title": "<b>Broken Function-Level Authorization (BFLA)</b> risk at <b>Operator Approval Queue</b>"
   },
   {
    "id": "broken-function-level-authorization@planning-agent-mt2-prod",
    "category": "broken-function-level-authorization",
    "severity": "critical",
-   "title": "Broken Function-Level Authorization (BFLA) risk at Mission Team 2 Prod Mission-Planning Agent"
+   "title": "<b>Broken Function-Level Authorization (BFLA)</b> risk at <b>Mission Team 2 Prod Mission-Planning Agent</b>"
   },
   {
    "id": "broken-object-level-authorization@agent-tools",
    "category": "broken-object-level-authorization",
    "severity": "high",
-   "title": "Broken Object-Level Authorization (BOLA/IDOR) risk at Agent Tool Containers"
+   "title": "<b>Broken Object-Level Authorization (BOLA/IDOR)</b> risk at <b>Agent Tool Containers</b>"
   },
   {
    "id": "broken-object-level-authorization@foundation-model",
    "category": "broken-object-level-authorization",
    "severity": "high",
-   "title": "Broken Object-Level Authorization (BOLA/IDOR) risk at Azure OpenAI Foundation Model"
+   "title": "<b>Broken Object-Level Authorization (BOLA/IDOR)</b> risk at <b>Azure OpenAI Foundation Model</b>"
   },
   {
    "id": "broken-object-level-authorization@operator-approval-queue",
    "category": "broken-object-level-authorization",
    "severity": "high",
-   "title": "Broken Object-Level Authorization (BOLA/IDOR) risk at Operator Approval Queue"
+   "title": "<b>Broken Object-Level Authorization (BOLA/IDOR)</b> risk at <b>Operator Approval Queue</b>"
   },
   {
    "id": "broken-object-level-authorization@planning-agent-mt2-prod",
    "category": "broken-object-level-authorization",
    "severity": "high",
-   "title": "Broken Object-Level Authorization (BOLA/IDOR) risk at Mission Team 2 Prod Mission-Planning Agent"
+   "title": "<b>Broken Object-Level Authorization (BOLA/IDOR)</b> risk at <b>Mission Team 2 Prod Mission-Planning Agent</b>"
   },
   {
    "id": "broken-object-property-level-authorization@agent-tools",
    "category": "broken-object-property-level-authorization",
    "severity": "high",
-   "title": "Broken Object Property Level Authorization (Mass Assignment) risk at Agent Tool Containers"
+   "title": "<b>Broken Object Property Level Authorization (Mass Assignment)</b> risk at <b>Agent Tool Containers</b>"
   },
   {
    "id": "broken-object-property-level-authorization@foundation-model",
    "category": "broken-object-property-level-authorization",
    "severity": "high",
-   "title": "Broken Object Property Level Authorization (Mass Assignment) risk at Azure OpenAI Foundation Model"
+   "title": "<b>Broken Object Property Level Authorization (Mass Assignment)</b> risk at <b>Azure OpenAI Foundation Model</b>"
   },
   {
    "id": "broken-object-property-level-authorization@operator-approval-queue",
    "category": "broken-object-property-level-authorization",
    "severity": "high",
-   "title": "Broken Object Property Level Authorization (Mass Assignment) risk at Operator Approval Queue"
+   "title": "<b>Broken Object Property Level Authorization (Mass Assignment)</b> risk at <b>Operator Approval Queue</b>"
   },
   {
    "id": "broken-object-property-level-authorization@planning-agent-mt2-prod",
    "category": "broken-object-property-level-authorization",
    "severity": "high",
-   "title": "Broken Object Property Level Authorization (Mass Assignment) risk at Mission Team 2 Prod Mission-Planning Agent"
+   "title": "<b>Broken Object Property Level Authorization (Mass Assignment)</b> risk at <b>Mission Team 2 Prod Mission-Planning Agent</b>"
   },
   {
    "id": "business-flow-abuse@operator-approval-queue",
@@ -211,61 +217,61 @@
    "id": "cluster-control-plane-audit-gap@shared-runtime:pool-mt2-prod-apps",
    "category": "cluster-control-plane-audit-gap",
    "severity": "high",
-   "title": "Container Orchestrator Control-Plane Audit Logging Gap risk at Mission Team 2 Prod Apps Node Pool"
+   "title": "<b>Container Orchestrator Control-Plane Audit Logging Gap</b> risk at <b>Mission Team 2 Prod Apps Node Pool</b>"
   },
   {
    "id": "cross-site-request-forgery@operator-approval-queue@agent-tools>draft-submission",
    "category": "cross-site-request-forgery",
-   "severity": "elevated",
-   "title": "Cross-Site Request Forgery (CSRF) risk at Operator Approval Queue via Draft Submission from Agent Tool Containers"
+   "severity": "high",
+   "title": "<b>Cross-Site Request Forgery (CSRF)</b> risk at <b>Operator Approval Queue</b> via <b>Draft Submission</b> from <b>Agent Tool Containers</b>"
   },
   {
    "id": "cross-site-request-forgery@operator-approval-queue@istio-ingress-mt2-prod>queue-route",
    "category": "cross-site-request-forgery",
-   "severity": "elevated",
-   "title": "Cross-Site Request Forgery (CSRF) risk at Operator Approval Queue via Queue Route from Mission Team 2 Prod Istio Ingress Gateway"
+   "severity": "high",
+   "title": "<b>Cross-Site Request Forgery (CSRF)</b> risk at <b>Operator Approval Queue</b> via <b>Queue Route</b> from <b>Mission Team 2 Prod Istio Ingress Gateway</b>"
   },
   {
    "id": "cross-site-scripting@operator-approval-queue",
    "category": "cross-site-scripting",
    "severity": "high",
-   "title": "Cross-Site Scripting (XSS) risk at Operator Approval Queue"
+   "title": "<b>Cross-Site Scripting (XSS)</b> risk at <b>Operator Approval Queue</b>"
   },
   {
    "id": "cui-telemetry-spillage@istio-ingress-mt2-prod",
    "category": "cui-telemetry-spillage",
    "severity": "elevated",
-   "title": "CUI Telemetry Spillage risk at Mission Team 2 Prod Istio Ingress Gateway"
+   "title": "<b>CUI Telemetry Spillage</b> risk at <b>Mission Team 2 Prod Istio Ingress Gateway</b>"
   },
   {
    "id": "cui-telemetry-spillage@operator-approval-queue",
    "category": "cui-telemetry-spillage",
    "severity": "high",
-   "title": "CUI Telemetry Spillage risk at Operator Approval Queue"
+   "title": "<b>CUI Telemetry Spillage</b> risk at <b>Operator Approval Queue</b>"
   },
   {
    "id": "dangerous-container-capabilities@istio-ingress-mt2-prod",
    "category": "dangerous-container-capabilities",
-   "severity": "medium",
-   "title": "Dangerous Container Linux Capabilities risk at Mission Team 2 Prod Istio Ingress Gateway"
+   "severity": "elevated",
+   "title": "<b>Dangerous Container Linux Capabilities</b> risk at <b>Mission Team 2 Prod Istio Ingress Gateway</b>"
   },
   {
    "id": "dangerous-container-capabilities@operator-approval-queue",
    "category": "dangerous-container-capabilities",
    "severity": "high",
-   "title": "Dangerous Container Linux Capabilities risk at Operator Approval Queue"
+   "title": "<b>Dangerous Container Linux Capabilities</b> risk at <b>Operator Approval Queue</b>"
   },
   {
    "id": "dangerous-container-capabilities@planning-agent-mt2-prod",
    "category": "dangerous-container-capabilities",
    "severity": "high",
-   "title": "Dangerous Container Linux Capabilities risk at Mission Team 2 Prod Mission-Planning Agent"
+   "title": "<b>Dangerous Container Linux Capabilities</b> risk at <b>Mission Team 2 Prod Mission-Planning Agent</b>"
   },
   {
    "id": "data-store-audit-detection-gap@law-kestrel-security",
    "category": "data-store-audit-detection-gap",
    "severity": "medium",
-   "title": "Data Store Audit Logging and Anomalous Access Detection Gap risk at Security Log Analytics Workspace"
+   "title": "<b>Data Store Audit Logging and Anomalous Access Detection Gap</b> risk at <b>Security Log Analytics Workspace</b>"
   },
   {
    "id": "deprecated-tls-weak-ciphers@istio-ingress-mt2-prod",
@@ -283,31 +289,31 @@
    "id": "dos-risky-access-across-trust-boundary@agent-tools@planning-agent-mt2-prod@planning-agent-mt2-prod>tool-calls->",
    "category": "dos-risky-access-across-trust-boundary",
    "severity": "medium",
-   "title": "Denial-of-Service risky access of Agent Tool Containers by Mission Team 2 Prod Mission-Planning Agent via Tool Calls"
+   "title": "<b>Denial-of-Service</b> risky access of <b>Agent Tool Containers</b> by <b>Mission Team 2 Prod Mission-Planning Agent</b> via <b>Tool Calls</b>"
   },
   {
    "id": "dos-risky-access-across-trust-boundary@foundation-model@planning-agent-mt2-prod@planning-agent-mt2-prod>completion->",
    "category": "dos-risky-access-across-trust-boundary",
    "severity": "medium",
-   "title": "Denial-of-Service risky access of Azure OpenAI Foundation Model by Mission Team 2 Prod Mission-Planning Agent via Completion"
+   "title": "<b>Denial-of-Service</b> risky access of <b>Azure OpenAI Foundation Model</b> by <b>Mission Team 2 Prod Mission-Planning Agent</b> via <b>Completion</b>"
   },
   {
    "id": "dos-risky-access-across-trust-boundary@operator-approval-queue@agent-tools@agent-tools>draft-submission->",
    "category": "dos-risky-access-across-trust-boundary",
-   "severity": "medium",
-   "title": "Denial-of-Service risky access of Operator Approval Queue by Agent Tool Containers via Draft Submission"
+   "severity": "elevated",
+   "title": "<b>Denial-of-Service</b> risky access of <b>Operator Approval Queue</b> by <b>Agent Tool Containers</b> via <b>Draft Submission</b>"
   },
   {
    "id": "dos-risky-access-across-trust-boundary@operator-approval-queue@agw-dmz-edge@agw-dmz-edge>mission-team-2-gateway->istio-ingress-mt2-prod>queue-route",
    "category": "dos-risky-access-across-trust-boundary",
-   "severity": "medium",
-   "title": "Denial-of-Service risky access of Operator Approval Queue by DMZ Application Gateway via Mission Team 2 Gateway forwarded via Mission Team 2 Prod Istio Ingress Gateway"
+   "severity": "elevated",
+   "title": "<b>Denial-of-Service</b> risky access of <b>Operator Approval Queue</b> by <b>DMZ Application Gateway</b> via <b>Mission Team 2 Gateway</b> forwarded via <b>Mission Team 2 Prod Istio Ingress Gateway</b>"
   },
   {
    "id": "dos-risky-access-across-trust-boundary@planning-agent-mt2-prod@agw-dmz-edge@agw-dmz-edge>mission-team-2-gateway->istio-ingress-mt2-prod>agent-route",
    "category": "dos-risky-access-across-trust-boundary",
-   "severity": "medium",
-   "title": "Denial-of-Service risky access of Mission Team 2 Prod Mission-Planning Agent by DMZ Application Gateway via Mission Team 2 Gateway forwarded via Mission Team 2 Prod Istio Ingress Gateway"
+   "severity": "elevated",
+   "title": "<b>Denial-of-Service</b> risky access of <b>Mission Team 2 Prod Mission-Planning Agent</b> by <b>DMZ Application Gateway</b> via <b>Mission Team 2 Gateway</b> forwarded via <b>Mission Team 2 Prod Istio Ingress Gateway</b>"
   },
   {
    "id": "fips-non-compliant-cryptography@istio-ingress-mt2-prod",
@@ -325,264 +331,336 @@
    "id": "hardcoded-credentials-secrets-sprawl@operator-approval-queue",
    "category": "hardcoded-credentials-secrets-sprawl",
    "severity": "high",
-   "title": "Hardcoded Credentials and Secrets Sprawl risk at Operator Approval Queue"
+   "title": "<b>Hardcoded Credentials and Secrets Sprawl</b> risk at <b>Operator Approval Queue</b>"
   },
   {
    "id": "insecure-session-management@operator-approval-queue",
    "category": "insecure-session-management",
    "severity": "high",
-   "title": "Insecure Session Management risk at Operator Approval Queue"
+   "title": "<b>Insecure Session Management</b> risk at <b>Operator Approval Queue</b>"
   },
   {
    "id": "insufficient-audit-logging@agent-tools",
    "category": "insufficient-audit-logging",
    "severity": "elevated",
-   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Agent Tool Containers"
+   "title": "<b>Insufficient Security Event Logging (AU-2 / AU-6 Gap)</b> risk at <b>Agent Tool Containers</b>"
   },
   {
    "id": "insufficient-audit-logging@foundation-model",
    "category": "insufficient-audit-logging",
    "severity": "elevated",
-   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Azure OpenAI Foundation Model"
+   "title": "<b>Insufficient Security Event Logging (AU-2 / AU-6 Gap)</b> risk at <b>Azure OpenAI Foundation Model</b>"
   },
   {
    "id": "insufficient-audit-logging@istio-ingress-mt2-prod",
    "category": "insufficient-audit-logging",
-   "severity": "medium",
-   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Mission Team 2 Prod Istio Ingress Gateway"
+   "severity": "elevated",
+   "title": "<b>Insufficient Security Event Logging (AU-2 / AU-6 Gap)</b> risk at <b>Mission Team 2 Prod Istio Ingress Gateway</b>"
   },
   {
    "id": "insufficient-audit-logging@operator-approval-queue",
    "category": "insufficient-audit-logging",
-   "severity": "elevated",
-   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Operator Approval Queue"
+   "severity": "high",
+   "title": "<b>Insufficient Security Event Logging (AU-2 / AU-6 Gap)</b> risk at <b>Operator Approval Queue</b>"
   },
   {
    "id": "insufficient-audit-logging@planning-agent-mt2-prod",
    "category": "insufficient-audit-logging",
-   "severity": "elevated",
-   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Mission Team 2 Prod Mission-Planning Agent"
+   "severity": "high",
+   "title": "<b>Insufficient Security Event Logging (AU-2 / AU-6 Gap)</b> risk at <b>Mission Team 2 Prod Mission-Planning Agent</b>"
   },
   {
    "id": "mishandling-exceptional-conditions@agent-tools",
    "category": "mishandling-exceptional-conditions",
    "severity": "elevated",
-   "title": "Mishandling of Exceptional Conditions risk at Agent Tool Containers"
+   "title": "<b>Mishandling of Exceptional Conditions</b> risk at <b>Agent Tool Containers</b>"
   },
   {
    "id": "mishandling-exceptional-conditions@foundation-model",
    "category": "mishandling-exceptional-conditions",
    "severity": "elevated",
-   "title": "Mishandling of Exceptional Conditions risk at Azure OpenAI Foundation Model"
+   "title": "<b>Mishandling of Exceptional Conditions</b> risk at <b>Azure OpenAI Foundation Model</b>"
   },
   {
    "id": "mishandling-exceptional-conditions@operator-approval-queue",
    "category": "mishandling-exceptional-conditions",
-   "severity": "elevated",
-   "title": "Mishandling of Exceptional Conditions risk at Operator Approval Queue"
+   "severity": "high",
+   "title": "<b>Mishandling of Exceptional Conditions</b> risk at <b>Operator Approval Queue</b>"
   },
   {
    "id": "mishandling-exceptional-conditions@planning-agent-mt2-prod",
    "category": "mishandling-exceptional-conditions",
-   "severity": "elevated",
-   "title": "Mishandling of Exceptional Conditions risk at Mission Team 2 Prod Mission-Planning Agent"
+   "severity": "high",
+   "title": "<b>Mishandling of Exceptional Conditions</b> risk at <b>Mission Team 2 Prod Mission-Planning Agent</b>"
   },
   {
    "id": "missing-build-infrastructure",
    "category": "missing-build-infrastructure",
    "severity": "none",
-   "title": "Missing Build Infrastructure in the threat model"
+   "title": "<b>Missing Build Infrastructure</b> in the threat model"
   },
   {
    "id": "missing-cloud-hardening@aks-mt2-prod-prod",
    "category": "missing-cloud-hardening",
    "severity": "elevated",
-   "title": "Missing Cloud Hardening risk at Mission Team 2 Prod AKS Cluster"
+   "title": "<b>Missing Cloud Hardening</b> risk at <b>Mission Team 2 Prod AKS Cluster</b>"
+  },
+  {
+   "id": "missing-cloud-hardening@aks-plat-prod-prod",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod AKS Cluster</b>"
   },
   {
    "id": "missing-cloud-hardening@azure-government",
    "category": "missing-cloud-hardening",
    "severity": "elevated",
-   "title": "Missing Cloud Hardening risk at Azure Government"
+   "title": "<b>Missing Cloud Hardening</b> risk at <b>Azure Government</b>"
   },
   {
    "id": "missing-cloud-hardening@azure-paas-services",
    "category": "missing-cloud-hardening",
    "severity": "elevated",
-   "title": "Missing Cloud Hardening risk at Azure PaaS Services"
+   "title": "<b>Missing Cloud Hardening</b> risk at <b>Azure PaaS Services</b>"
   },
   {
    "id": "missing-cloud-hardening@kestrel-cloud",
    "category": "missing-cloud-hardening",
    "severity": "elevated",
-   "title": "Missing Cloud Hardening risk at KESTREL Cloud Boundary"
+   "title": "<b>Missing Cloud Hardening</b> risk at <b>KESTREL Cloud Boundary</b>"
   },
   {
    "id": "missing-cloud-hardening@pool-mt2-prod-apps",
    "category": "missing-cloud-hardening",
    "severity": "elevated",
-   "title": "Missing Cloud Hardening risk at Mission Team 2 Prod Apps Node Pool"
+   "title": "<b>Missing Cloud Hardening</b> risk at <b>Mission Team 2 Prod Apps Node Pool</b>"
+  },
+  {
+   "id": "missing-cloud-hardening@pool-plat-prod-runners",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod Runners Node Pool</b>"
   },
   {
    "id": "missing-cloud-hardening@snet-dmz-edge",
    "category": "missing-cloud-hardening",
    "severity": "elevated",
-   "title": "Missing Cloud Hardening risk at DMZ Edge Subnet"
+   "title": "<b>Missing Cloud Hardening</b> risk at <b>DMZ Edge Subnet</b>"
   },
   {
    "id": "missing-cloud-hardening@snet-mt2-prod-agent-tools",
    "category": "missing-cloud-hardening",
    "severity": "elevated",
-   "title": "Missing Cloud Hardening risk at Mission Team 2 Prod Agent Tools Subnet"
+   "title": "<b>Missing Cloud Hardening</b> risk at <b>Mission Team 2 Prod Agent Tools Subnet</b>"
   },
   {
    "id": "missing-cloud-hardening@snet-mt2-prod-aks",
    "category": "missing-cloud-hardening",
    "severity": "elevated",
-   "title": "Missing Cloud Hardening risk at Mission Team 2 Prod AKS Subnet"
+   "title": "<b>Missing Cloud Hardening</b> risk at <b>Mission Team 2 Prod AKS Subnet</b>"
+  },
+  {
+   "id": "missing-cloud-hardening@snet-plat-prod-aks",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod AKS Subnet</b>"
+  },
+  {
+   "id": "missing-cloud-hardening@snet-plat-prod-workloads",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod Workloads Subnet</b>"
   },
   {
    "id": "missing-cloud-hardening@vnet-dmz",
    "category": "missing-cloud-hardening",
    "severity": "elevated",
-   "title": "Missing Cloud Hardening risk at DMZ VNet"
+   "title": "<b>Missing Cloud Hardening</b> risk at <b>DMZ VNet</b>"
   },
   {
    "id": "missing-cloud-hardening@vnet-mt2-prod",
    "category": "missing-cloud-hardening",
    "severity": "elevated",
-   "title": "Missing Cloud Hardening risk at Mission Team 2 Prod VNet"
+   "title": "<b>Missing Cloud Hardening</b> risk at <b>Mission Team 2 Prod VNet</b>"
+  },
+  {
+   "id": "missing-cloud-hardening@vnet-plat-prod",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod VNet</b>"
   },
   {
    "id": "missing-data-retention-schedule@law-kestrel-security",
    "category": "missing-data-retention-schedule",
    "severity": "medium",
-   "title": "Missing Data Retention and Disposition Schedule risk at Security Log Analytics Workspace"
+   "title": "<b>Missing Data Retention and Disposition Schedule</b> risk at <b>Security Log Analytics Workspace</b>"
   },
   {
    "id": "missing-hardening@agent-tools",
    "category": "missing-hardening",
    "severity": "elevated",
-   "title": "Missing Hardening risk at Agent Tool Containers"
+   "title": "<b>Missing Hardening</b> risk at <b>Agent Tool Containers</b>"
   },
   {
    "id": "missing-hardening@planning-agent-mt2-prod",
    "category": "missing-hardening",
    "severity": "elevated",
-   "title": "Missing Hardening risk at Mission Team 2 Prod Mission-Planning Agent"
+   "title": "<b>Missing Hardening</b> risk at <b>Mission Team 2 Prod Mission-Planning Agent</b>"
   },
   {
    "id": "missing-identity-propagation@agent-tools>draft-submission@agent-tools@operator-approval-queue",
    "category": "missing-identity-propagation",
-   "severity": "elevated",
-   "title": "Missing End User Identity Propagation over communication link Draft Submission from Agent Tool Containers to Operator Approval Queue"
+   "severity": "high",
+   "title": "<b>Missing End User Identity Propagation</b> over communication link <b>Draft Submission</b> from <b>Agent Tool Containers</b> to <b>Operator Approval Queue</b>"
   },
   {
    "id": "missing-identity-store",
    "category": "missing-identity-store",
    "severity": "none",
-   "title": "Missing Identity Store in the threat model"
+   "title": "<b>Missing Identity Store</b> in the threat model"
   },
   {
    "id": "missing-network-segmentation@planning-agent-mt2-prod",
    "category": "missing-network-segmentation",
    "severity": "elevated",
-   "title": "Missing Network Segmentation to further encapsulate and protect Mission Team 2 Prod Mission-Planning Agent against unrelated lower protected assets in the same network segment, which might be easier to compromise by attackers"
+   "title": "<b>Missing Network Segmentation</b> to further encapsulate and protect <b>Mission Team 2 Prod Mission-Planning Agent</b> against unrelated lower protected assets in the same network segment, which might be easier to compromise by attackers"
+  },
+  {
+   "id": "missing-pqc-migration-plan",
+   "category": "missing-pqc-migration-plan",
+   "severity": "medium",
+   "title": "Missing PQC Migration Plan Risk for Planning Agent System"
   },
   {
    "id": "missing-vault",
    "category": "missing-vault",
    "severity": "elevated",
-   "title": "Missing Vault (Secret Storage) in the threat model"
+   "title": "<b>Missing Vault (Secret Storage)</b> in the threat model"
   },
   {
    "id": "missing-waf@operator-approval-queue",
    "category": "missing-waf",
-   "severity": "elevated",
-   "title": "Missing Web Application Firewall (WAF) risk at Operator Approval Queue"
+   "severity": "high",
+   "title": "<b>Missing Web Application Firewall (WAF)</b> risk at <b>Operator Approval Queue</b>"
   },
   {
    "id": "mixed-targets-on-shared-runtime@pool-mt2-prod-apps",
    "category": "mixed-targets-on-shared-runtime",
    "severity": "medium",
-   "title": "Mixed Targets on Shared Runtime named Mission Team 2 Prod Apps Node Pool might enable attackers moving from one less valuable target to a more valuable one"
+   "title": "<b>Mixed Targets on Shared Runtime</b> named <b>Mission Team 2 Prod Apps Node Pool</b> might enable attackers moving from one less valuable target to a more valuable one"
   },
   {
    "id": "mutable-container-filesystem@istio-ingress-mt2-prod",
    "category": "mutable-container-filesystem",
-   "severity": "medium",
-   "title": "Mutable Container Filesystem risk at Mission Team 2 Prod Istio Ingress Gateway"
+   "severity": "elevated",
+   "title": "<b>Mutable Container Filesystem</b> risk at <b>Mission Team 2 Prod Istio Ingress Gateway</b>"
   },
   {
    "id": "mutable-container-filesystem@operator-approval-queue",
    "category": "mutable-container-filesystem",
-   "severity": "elevated",
-   "title": "Mutable Container Filesystem risk at Operator Approval Queue"
+   "severity": "high",
+   "title": "<b>Mutable Container Filesystem</b> risk at <b>Operator Approval Queue</b>"
   },
   {
    "id": "mutable-container-filesystem@planning-agent-mt2-prod",
    "category": "mutable-container-filesystem",
+   "severity": "high",
+   "title": "<b>Mutable Container Filesystem</b> risk at <b>Mission Team 2 Prod Mission-Planning Agent</b>"
+  },
+  {
+   "id": "network-ids-blind-spot@istio-ingress-mt2-prod",
+   "category": "network-ids-blind-spot",
    "severity": "elevated",
-   "title": "Mutable Container Filesystem risk at Mission Team 2 Prod Mission-Planning Agent"
+   "title": "Network IDS Blind Spot Risk at Mission Team 2 Prod Istio Ingress Gateway"
+  },
+  {
+   "id": "network-ids-blind-spot@operator-approval-queue",
+   "category": "network-ids-blind-spot",
+   "severity": "elevated",
+   "title": "Network IDS Blind Spot Risk at Operator Approval Queue"
+  },
+  {
+   "id": "network-ids-blind-spot@planning-agent-mt2-prod",
+   "category": "network-ids-blind-spot",
+   "severity": "high",
+   "title": "Network IDS Blind Spot Risk at Mission Team 2 Prod Mission-Planning Agent"
   },
   {
    "id": "os-command-injection@agent-tools",
    "category": "os-command-injection",
    "severity": "critical",
-   "title": "OS Command Injection risk at Agent Tool Containers"
+   "title": "<b>OS Command Injection</b> risk at <b>Agent Tool Containers</b>"
   },
   {
    "id": "os-command-injection@operator-approval-queue",
    "category": "os-command-injection",
    "severity": "critical",
-   "title": "OS Command Injection risk at Operator Approval Queue"
+   "title": "<b>OS Command Injection</b> risk at <b>Operator Approval Queue</b>"
   },
   {
    "id": "os-command-injection@planning-agent-mt2-prod",
    "category": "os-command-injection",
    "severity": "critical",
-   "title": "OS Command Injection risk at Mission Team 2 Prod Mission-Planning Agent"
+   "title": "<b>OS Command Injection</b> risk at <b>Mission Team 2 Prod Mission-Planning Agent</b>"
+  },
+  {
+   "id": "overprivileged-workload-identity@agent-tools",
+   "category": "overprivileged-workload-identity",
+   "severity": "critical",
+   "title": "Workload Identity Overprivilege Risk at Agent Tool Containers"
+  },
+  {
+   "id": "overprivileged-workload-identity@operator-approval-queue",
+   "category": "overprivileged-workload-identity",
+   "severity": "critical",
+   "title": "Workload Identity Overprivilege Risk at Operator Approval Queue"
+  },
+  {
+   "id": "overprivileged-workload-identity@planning-agent-mt2-prod",
+   "category": "overprivileged-workload-identity",
+   "severity": "critical",
+   "title": "Workload Identity Overprivilege Risk at Mission Team 2 Prod Mission-Planning Agent"
   },
   {
    "id": "security-control-tamper-resistance-gap@law-kestrel-security",
    "category": "security-control-tamper-resistance-gap",
    "severity": "medium",
-   "title": "Security Control Tamper Resistance Gap risk at Security Log Analytics Workspace"
+   "title": "<b>Security Control Tamper Resistance Gap</b> risk at <b>Security Log Analytics Workspace</b>"
   },
   {
    "id": "server-side-request-forgery@agent-tools@mission-data-lake@agent-tools>report-and-request-reads",
    "category": "server-side-request-forgery",
    "severity": "high",
-   "title": "Server-Side Request Forgery (SSRF) risk at Agent Tool Containers server-side web-requesting the target Mission Data Lake via Report and Request Reads"
+   "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Agent Tool Containers</b> server-side web-requesting the target <b>Mission Data Lake</b> via <b>Report and Request Reads</b>"
   },
   {
    "id": "server-side-request-forgery@agent-tools@operator-approval-queue@agent-tools>draft-submission",
    "category": "server-side-request-forgery",
    "severity": "high",
-   "title": "Server-Side Request Forgery (SSRF) risk at Agent Tool Containers server-side web-requesting the target Operator Approval Queue via Draft Submission"
+   "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Agent Tool Containers</b> server-side web-requesting the target <b>Operator Approval Queue</b> via <b>Draft Submission</b>"
   },
   {
    "id": "server-side-request-forgery@operator-approval-queue@ground-control-stations@operator-approval-queue>approved-plan-delivery",
    "category": "server-side-request-forgery",
    "severity": "high",
-   "title": "Server-Side Request Forgery (SSRF) risk at Operator Approval Queue server-side web-requesting the target Ground Control Stations via Approved Plan Delivery"
+   "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Operator Approval Queue</b> server-side web-requesting the target <b>Ground Control Stations</b> via <b>Approved Plan Delivery</b>"
   },
   {
    "id": "server-side-request-forgery@planning-agent-mt2-prod@agent-tools@planning-agent-mt2-prod>tool-calls",
    "category": "server-side-request-forgery",
    "severity": "high",
-   "title": "Server-Side Request Forgery (SSRF) risk at Mission Team 2 Prod Mission-Planning Agent server-side web-requesting the target Agent Tool Containers via Tool Calls"
+   "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Mission Team 2 Prod Mission-Planning Agent</b> server-side web-requesting the target <b>Agent Tool Containers</b> via <b>Tool Calls</b>"
   },
   {
    "id": "server-side-request-forgery@planning-agent-mt2-prod@foundation-model@planning-agent-mt2-prod>completion",
    "category": "server-side-request-forgery",
    "severity": "high",
-   "title": "Server-Side Request Forgery (SSRF) risk at Mission Team 2 Prod Mission-Planning Agent server-side web-requesting the target Azure OpenAI Foundation Model via Completion"
+   "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Mission Team 2 Prod Mission-Planning Agent</b> server-side web-requesting the target <b>Azure OpenAI Foundation Model</b> via <b>Completion</b>"
   },
   {
    "id": "undocumented-containment-disposition@agent-tools",
    "category": "undocumented-containment-disposition",
-   "severity": "medium",
+   "severity": "elevated",
    "title": "Containment Disposition Gap Risk at Agent Tool Containers"
   },
   {
@@ -612,20 +690,26 @@
   {
    "id": "undocumented-containment-disposition@planning-agent-mt2-prod",
    "category": "undocumented-containment-disposition",
-   "severity": "elevated",
+   "severity": "high",
    "title": "Containment Disposition Gap Risk at Mission Team 2 Prod Mission-Planning Agent"
   },
   {
    "id": "unencrypted-asset@operator-approval-queue",
    "category": "unencrypted-asset",
    "severity": "elevated",
-   "title": "Unencrypted Technical Asset named Operator Approval Queue"
+   "title": "<b>Unencrypted Technical Asset</b> named <b>Operator Approval Queue</b>"
+  },
+  {
+   "id": "ungoverned-third-party-model-api@planning-agent-mt2-prod",
+   "category": "ungoverned-third-party-model-api",
+   "severity": "high",
+   "title": "Third-Party Model API Risk at Mission Team 2 Prod Mission-Planning Agent"
   },
   {
    "id": "unscanned-data-store@law-kestrel-security",
    "category": "unscanned-data-store",
    "severity": "medium",
-   "title": "Unclassified or Unscanned Data Store risk at Security Log Analytics Workspace"
+   "title": "<b>Unclassified or Unscanned Data Store</b> risk at <b>Security Log Analytics Workspace</b>"
   },
   {
    "id": "untested-incident-response-plan",
@@ -636,38 +720,38 @@
   {
    "id": "untrusted-container-image@istio-ingress-mt2-prod",
    "category": "untrusted-container-image",
-   "severity": "elevated",
-   "title": "Untrusted Container Image Supply Chain risk at Mission Team 2 Prod Istio Ingress Gateway"
+   "severity": "high",
+   "title": "<b>Untrusted Container Image Supply Chain</b> risk at <b>Mission Team 2 Prod Istio Ingress Gateway</b>"
   },
   {
    "id": "untrusted-container-image@operator-approval-queue",
    "category": "untrusted-container-image",
    "severity": "high",
-   "title": "Untrusted Container Image Supply Chain risk at Operator Approval Queue"
+   "title": "<b>Untrusted Container Image Supply Chain</b> risk at <b>Operator Approval Queue</b>"
   },
   {
    "id": "untrusted-container-image@planning-agent-mt2-prod",
    "category": "untrusted-container-image",
    "severity": "high",
-   "title": "Untrusted Container Image Supply Chain risk at Mission Team 2 Prod Mission-Planning Agent"
+   "title": "<b>Untrusted Container Image Supply Chain</b> risk at <b>Mission Team 2 Prod Mission-Planning Agent</b>"
   },
   {
    "id": "vulnerable-outdated-dependency@agent-tools",
    "category": "vulnerable-outdated-dependency",
    "severity": "high",
-   "title": "Vulnerable and Outdated Third-Party Dependency risk at Agent Tool Containers"
+   "title": "<b>Vulnerable and Outdated Third-Party Dependency</b> risk at <b>Agent Tool Containers</b>"
   },
   {
    "id": "vulnerable-outdated-dependency@operator-approval-queue",
    "category": "vulnerable-outdated-dependency",
    "severity": "high",
-   "title": "Vulnerable and Outdated Third-Party Dependency risk at Operator Approval Queue"
+   "title": "<b>Vulnerable and Outdated Third-Party Dependency</b> risk at <b>Operator Approval Queue</b>"
   },
   {
    "id": "vulnerable-outdated-dependency@planning-agent-mt2-prod",
    "category": "vulnerable-outdated-dependency",
    "severity": "high",
-   "title": "Vulnerable and Outdated Third-Party Dependency risk at Mission Team 2 Prod Mission-Planning Agent"
+   "title": "<b>Vulnerable and Outdated Third-Party Dependency</b> risk at <b>Mission Team 2 Prod Mission-Planning Agent</b>"
   }
  ]
 }

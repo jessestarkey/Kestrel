@@ -241,14 +241,6 @@ risk_tracking:
     date: 2028-07-31
     checked_by: Jordan Ellery
 
-  insufficient-audit-logging@it-ot-dmz:
-    status: mitigated
-    justification: >
-      Mitigated in the design by the Logging and Error Handling row.
-    ticket: CCB-2027-125
-    date: 2028-07-31
-    checked_by: Jordan Ellery
-
   insufficient-audit-logging@model-training-cluster:
     status: mitigated
     justification: >
@@ -437,6 +429,15 @@ risk_tracking:
     date: 2028-07-31
     checked_by: Jordan Ellery
 
+  undocumented-containment-disposition@federated-aggregator-ml-devtest:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-12-29. Record each asset's containment disposition in
+      IRP Section 5, with who approves its quarantine.
+    ticket: PLAT-1305
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
   undocumented-containment-disposition@it-ot-dmz:
     status: in-progress
     justification: >
@@ -547,4 +548,42 @@ risk_tracking:
       the Vulnerability and Patch Management Plan sets the fix timeframes.
     ticket: CCB-2027-125
     date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  overprivileged-workload-identity@model-training-cluster:
+    status: mitigated
+    justification: >
+      Mitigated: the training jobs' user-assigned identity holds no Azure role and no vault grant
+      in the identity register, and its data roles name only the snapshots a run declares and that
+      run's own output (AI-7.3.2, ID-3.1.3).
+    ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  self-managed-bmc-compromise@aircraft:
+    status: false-positive
+    justification: >
+      The aircraft carries no out-of-band management controller such as a BMC, iDRAC, or iLO.
+      Fleet Operations maintains it under each manufacturer's hardening guidance, with its
+      approved firmware tracked in the inventory.
+    ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  self-managed-boot-integrity-bypass@aircraft:
+    status: in-progress
+    justification: >
+      Owner: Fleet Operations. Due: 2030-10-31. Test TEE attestation on the spare aircraft, under
+      the CCB-2027-157 condition.
+    ticket: CCB-2027-157
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  self-managed-firmware-persistence-gap@aircraft:
+    status: in-progress
+    justification: >
+      Owner: Fleet Operations. Due: 2030-10-31. Record the running firmware against the approved
+      firmware the inventory tracks, under the CCB-2027-157 condition.
+    ticket: CCB-2027-157
+    date: 2030-08-31
     checked_by: Jordan Ellery

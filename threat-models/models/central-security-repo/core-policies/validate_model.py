@@ -18,16 +18,16 @@ Checks per app folder:
      (generate_report.py only warns about this).
   7. No two communication_links share a (source, target) pair, since the diagram filter bar cannot
      tell them apart.
-  8. No asset uses a retired tag, such as net:internet-reachable, which the internet_reachable
-     field replaced.
+  8. Every tag used is in 03-tags-lib.yml. A tag outside the library does nothing, since no rule
+     reads it, so a retired or misspelled tag fails here.
+  9. No technical asset sets a retired field, such as internet_reachable. The fork rejects it
+     as well, and this check reports it before the pipeline runs.
 
-It also warns, without failing, about two kinds of problem. First, an asset that receives a link
-from an internet-facing asset (internet: true) but sets neither internet nor internet_reachable.
-The author decides, since a link from the edge does not always carry internet traffic onward (see
-docs/risk-methodology.md). Second, a security_design row with an unknown focus area or status, a
-missing name, description, or implementation, a requirement ID that matches no requirement section in the model,
-or a citation of a section marked not applicable. Requirement sections that no row cites are not
-warned about, since a model in progress has many; the report lists them per focus area.
+It also warns, without failing, about a security_design row with an unknown focus area or status, a
+missing name, description, or implementation, a requirement ID that matches no requirement
+section in the model, or a citation of a section marked not applicable. Requirement sections that
+no row cites are not warned about, since a model in progress has many, and the report lists them
+per focus area.
 
 Usage:
   python validate_model.py                  # validate every app folder
@@ -46,6 +46,8 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 APPS_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "..", "modular-apps-repo"))
 LIBRARIES_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "libraries"))
 DESIGN_STATUSES = {"implemented", "inherited", "partial", "planned"}
+FEATURE_PREFIX = "Feature: "
+ANSWER_REQUIRED = "[ANSWER REQUIRED]"
 
 CANONICAL_FRAGMENTS = [
     "01-metadata.yml",
@@ -71,9 +73,10 @@ def deep_merge(a: dict, b: dict) -> dict:
     return a
 
 
-RETIRED_TAGS = {
-    "net:internet-reachable": "set the technical asset's internet_reachable field instead",
-}
+def library_tags() -> set:
+    """Every tag that 03-tags-lib.yml documents."""
+    with open(os.path.join(LIBRARIES_DIR, "03-tags-lib.yml"), encoding="utf-8") as f:
+        return set(yaml.safe_load(f)["tags_available"])
 
 
 def design_library() -> tuple:
@@ -83,6 +86,112 @@ def design_library() -> tuple:
     elements = {e["name"]: " ".join(str(e["description"]).split())
                 for c in categories for e in c.get("design_elements") or []}
     return {c["name"] for c in categories}, elements
+
+
+def checklist_library() -> list:
+    """The feature checklist in 01-metadata-lib.yml, as one dict per item. gated_by names the
+    yes-or-no item that, when answered No, answers this one. Each option is
+    {"option", "tags", "asset_fields"}, where asset_fields lists the field values that some asset
+    must hold when the option is selected."""
+    with open(os.path.join(LIBRARIES_DIR, "01-metadata-lib.yml"), encoding="utf-8") as f:
+        categories = (yaml.safe_load(f) or {}).get("categories") or []
+    items = []
+    for category in categories:
+        for item in category.get("features") or []:
+            options = [o if isinstance(o, dict) else {"option": o} for o in item.get("options") or []]
+            items.append({"feature": item["feature"], "gated_by": item.get("gated_by"), "options": [
+                {"option": o["option"], "tags": list(o.get("tags") or []),
+                 "asset_fields": list(o.get("asset_fields") or [])} for o in options]})
+    return items
+
+
+def asset_matches(asset: dict, field: str, value) -> bool:
+    if field == "technology":
+        # The fork reads both fields and uses every technology they name.
+        return value == asset.get("technology") or value in (asset.get("technologies") or [])
+    return (asset.get(field) or False) == value
+
+
+def checklist_warnings(model: dict, items: list = None) -> list:
+    """Compares the feature checklist's answers with the model, in both directions.
+
+    A selected option must show in the model: each tag it implies must be on something, and each
+    of its asset_fields must hold on some asset. Conversely, a tag or field value that an option
+    implies must not appear in the model while every option that implies it is unselected. Only
+    in-scope assets, with their data and links, count in that second direction, since an outside
+    party's asset says nothing about what this application has."""
+    items = checklist_library() if items is None else items
+    # An unquoted Yes or No is a YAML boolean, so it is read back as the option it names.
+    as_text = lambda value: {True: "Yes", False: "No"}.get(value, value) if isinstance(value, bool) else value or ""
+    answers = {key[len(FEATURE_PREFIX):].strip(): " ".join(str(as_text(value)).split())
+               for key, value in (model.get("questions") or {}).items()
+               if str(key).startswith(FEATURE_PREFIX)}
+    assets = model.get("technical_assets") or {}
+    in_scope = [a for a in assets.values() if not a.get("out_of_scope")]
+    # A selected option is shown by a tag anywhere in the model. A tag that asks for a selection
+    # must belong to the application itself: an in-scope asset, the data one processes or stores,
+    # a link that starts or ends on one, or a boundary or runtime the model uses.
+    in_scope_ids = {a.get("id") for a in in_scope}
+    own_data = {d for a in in_scope
+                for d in (a.get("data_assets_processed") or []) + (a.get("data_assets_stored") or [])}
+    used_tags, own_tags = set(), set()
+    for section in ("technical_assets", "data_assets", "trust_boundaries", "shared_runtimes"):
+        for node in (model.get(section) or {}).values():
+            own = {"technical_assets": not node.get("out_of_scope"),
+                   "data_assets": node.get("id") in own_data}.get(section, True)
+            used_tags.update(node.get("tags") or [])
+            if own:
+                own_tags.update(node.get("tags") or [])
+            for link in (node.get("communication_links") or {}).values():
+                used_tags.update(link.get("tags") or [])
+                if own or link.get("target") in in_scope_ids:
+                    own_tags.update(link.get("tags") or [])
+
+    where = "01-metadata.yml: checklist item"
+    warnings = []
+    selected_tags, selected_fields, implied_tags, implied_fields = set(), set(), {}, {}
+    def chosen_options(feature):
+        return {c.strip().lower() for c in
+                answers[feature].lower().replace(ANSWER_REQUIRED.lower(), "").split(",")} - {""}
+
+    for item in items:
+        feature, gate = item["feature"], item.get("gated_by")
+        # A gate answered No answers the item with nothing selected, so the item may be left out.
+        gate_closed = gate in answers and chosen_options(gate) == {"no"}
+        if feature not in answers and not gate_closed:
+            warnings.append(f"{where} '{feature}' is not answered")
+            continue
+        chosen = chosen_options(feature) if feature in answers else set()
+        if gate_closed and chosen - {"none", "no"}:
+            warnings.append(f"{where} '{feature}' has selections, but '{gate}' is answered No")
+        for option in item["options"]:
+            fields = [(f, v) for predicate in option["asset_fields"] for f, v in predicate.items()]
+            if option["option"].lower() in chosen:
+                selected_tags.update(option["tags"])
+                selected_fields.update(fields)
+                for tag in option["tags"]:
+                    if tag not in used_tags:
+                        warnings.append(f"{where} '{feature}' selects '{option['option']}', but nothing "
+                                        f"in the model carries the tag {tag}")
+                for field, value in fields:
+                    if not any(asset_matches(a, field, value) for a in assets.values()):
+                        warnings.append(f"{where} '{feature}' selects '{option['option']}', but no "
+                                        f"asset has {field}: {str(value).lower() if isinstance(value, bool) else value}")
+            else:
+                for tag in option["tags"]:
+                    implied_tags.setdefault(tag, []).append(f"'{option['option']}' under '{feature}'")
+                for pair in fields:
+                    implied_fields.setdefault(pair, []).append(f"'{option['option']}' under '{feature}'")
+    for tag, sources in sorted(implied_tags.items()):
+        if tag in own_tags and tag not in selected_tags:
+            warnings.append(f"the model carries the tag {tag}, but the checklist does not select "
+                            f"{' or '.join(sources)}")
+    for (field, value), sources in sorted(implied_fields.items(), key=str):
+        if (field, value) not in selected_fields and any(asset_matches(a, field, value) for a in in_scope):
+            shown = str(value).lower() if isinstance(value, bool) else value
+            warnings.append(f"an in-scope asset has {field}: {shown}, but the checklist does not select "
+                            f"{' or '.join(sources)}")
+    return warnings
 
 
 def control_ids(title: str) -> list:
@@ -133,25 +242,23 @@ def security_design_warnings(model: dict, areas: set, elements: dict = None) -> 
     return warnings
 
 
-def internet_reachable_warnings(technical_assets: dict) -> list:
-    """Assets that an internet-facing asset links to over a business link, but that set neither
-    internet nor internet_reachable. A devops link (log forwarding or management) carries no
-    internet traffic onward, so it is skipped."""
-    by_id = {n["id"]: (title, n) for title, n in technical_assets.items() if isinstance(n, dict) and "id" in n}
-    warnings = []
+# Fields this framework has retired, each with what replaced it.
+RETIRED_ASSET_FIELDS = {
+    "internet_reachable": "the engine derives which assets internet traffic reaches from the links",
+}
+
+
+def retired_field_errors(technical_assets: dict) -> list:
+    """An error for each technical asset that sets a retired field."""
+    errors = []
     for title, node in technical_assets.items():
-        if not isinstance(node, dict) or not node.get("internet"):
+        if not isinstance(node, dict):
             continue
-        for link in (node.get("communication_links") or {}).values():
-            if link.get("usage") == "devops":
-                continue
-            target_title, target = by_id.get(link.get("target"), (None, None))
-            if target is None or target.get("out_of_scope") or target.get("internet") or target.get("internet_reachable"):
-                continue
-            warnings.append(f"05-tech-assets.yml: '{target_title}' receives a link from internet-facing "
-                            f"'{title}' but does not set internet_reachable. Set it if internet "
-                            f"traffic reaches this asset through '{title}'.")
-    return sorted(set(warnings))
+        for field, reason in RETIRED_ASSET_FIELDS.items():
+            if field in node:
+                errors.append(f"05-tech-assets.yml: '{title}' sets {field}, which is retired "
+                              f"({reason}). Remove the field.")
+    return sorted(errors)
 
 
 def validate_app(app_dir: str) -> tuple:
@@ -315,12 +422,16 @@ def validate_app(app_dir: str) -> tuple:
                            f"communication_links to '{target}' ({', '.join(names)}) -- the "
                            f"filter-links bar can't tell them apart")
 
-    # 8. No retired tags.
-    for tag in sorted(used & set(RETIRED_TAGS)):
-        errors.append(f"tag '{tag}' is retired: {RETIRED_TAGS[tag]}")
+    # 8. Every tag used is in the tag library.
+    unknown = sorted(used - library_tags())
+    if unknown:
+        errors.append(f"tag(s) not in 03-tags-lib.yml, so no rule or report reads them: {unknown}. Remove "
+                      f"each one, or add it to the library if it is new. A control that is in place is "
+                      f"recorded in risk_tracking, not as a tag.")
 
     areas, elements = design_library()
-    return errors, internet_reachable_warnings(technical_assets) + security_design_warnings(model, areas, elements)
+    errors.extend(retired_field_errors(technical_assets))
+    return errors, security_design_warnings(model, areas, elements) + checklist_warnings(model)
 
 
 def main():

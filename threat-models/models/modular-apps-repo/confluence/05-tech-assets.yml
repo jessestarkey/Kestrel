@@ -232,7 +232,6 @@ technical_assets:
     - icon:azure-waf
     - net:ingress-path
     - net:tls-terminator
-    - net:ids-monitored
     - zone:dmz
     - mgmt:csp-managed
     internet: true
@@ -399,8 +398,6 @@ technical_assets:
     technology: ips
     tags:
     - icon:azure-ngfw
-    - net:ids-monitored
-    - mgmt:self-managed-network-hardened
     internet: false
     machine: virtual
     encryption: none
@@ -482,8 +479,6 @@ technical_assets:
     technology: ips
     tags:
     - icon:azure-ngfw
-    - net:ids-monitored
-    - mgmt:self-managed-network-hardened
     internet: false
     machine: virtual
     encryption: none
@@ -883,7 +878,6 @@ technical_assets:
     technology: tool
     tags:
     - icon:k8s-secret-csi
-    - mgmt:workload-identity-least-privilege
     - mgmt:csp-managed
     internet: false
     machine: container
@@ -1075,7 +1069,6 @@ technical_assets:
     tags:
     - icon:azure-key-vault
     - sec:secrets-broker
-    - compliance:fips-validated
     - mgmt:csp-managed
     internet: false
     machine: serverless
@@ -1623,7 +1616,6 @@ technical_assets:
     technology: monitoring
     tags:
     - icon:splunk
-    - net:ids-monitored
     internet: false
     machine: virtual
     encryption: transparent

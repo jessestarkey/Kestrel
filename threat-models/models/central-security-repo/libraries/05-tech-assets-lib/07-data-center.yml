@@ -22,9 +22,7 @@ technical_assets:
     technology: data-lake
     tags:
       - data:payload
-      - data:provenance-tracked
       - ops:requires-backup
-      - mgmt:self-managed-hardware-hardened
     internet: false
     machine: virtual
     encryption: transparent
@@ -95,8 +93,7 @@ technical_assets:
     justification_out_of_scope:
     size: system
     technology: ldap-server
-    tags:
-      - mgmt:self-managed-identity-hardened
+    tags: []
     internet: false
     machine: virtual
     encryption: transparent
@@ -132,7 +129,6 @@ technical_assets:
     size: system
     technology: vault
     tags:
-      - mgmt:self-managed-pam-hardened
       - sec:secrets-broker
     internet: false
     machine: virtual
@@ -204,9 +200,7 @@ technical_assets:
     justification_out_of_scope:
     size: system
     technology: hsm
-    tags:
-      - compliance:fips-validated
-      - mgmt:self-managed-hardware-hardened
+    tags: []
     internet: false
     machine: physical
     encryption: data-with-asymmetric-shared-key
@@ -243,7 +237,6 @@ technical_assets:
     technology: monitoring
     tags:
       - icon:splunk
-      - net:ids-monitored
     internet: false
     machine: virtual
     encryption: transparent
@@ -279,8 +272,7 @@ technical_assets:
     justification_out_of_scope:
     size: system
     technology: tool
-    tags:
-      - net:ids-monitored
+    tags: []
     internet: false
     machine: virtual
     encryption: none
@@ -315,10 +307,7 @@ technical_assets:
     justification_out_of_scope:
     size: service
     technology: file-server
-    tags:
-      - ops:backup-immutable
-      - ops:backup-admin-segregated
-      - ops:backup-recovery-tested
+    tags: []
     internet: false
     machine: physical
     encryption: data-with-symmetric-shared-key
@@ -353,8 +342,7 @@ technical_assets:
     justification_out_of_scope:
     size: service
     technology: file-server
-    tags:
-      - ir:evidence-handling-documented
+    tags: []
     internet: false
     machine: physical
     encryption: data-with-symmetric-shared-key
@@ -424,8 +412,7 @@ technical_assets:
     justification_out_of_scope:
     size: system
     technology: unknown-technology
-    tags:
-      - mgmt:self-managed-network-hardened
+    tags: []
     internet: false
     machine: physical
     encryption: none
@@ -463,8 +450,6 @@ technical_assets:
     technology: ips
     tags:
       - icon:azure-ngfw
-      - net:ids-monitored
-      - mgmt:self-managed-network-hardened
     internet: false
     machine: physical
     encryption: none
@@ -499,8 +484,7 @@ technical_assets:
     justification_out_of_scope:
     size: system
     technology: unknown-technology
-    tags:
-      - mgmt:self-managed-network-hardened
+    tags: []
     internet: false
     machine: physical
     encryption: none
@@ -535,8 +519,7 @@ technical_assets:
     justification_out_of_scope:
     size: system
     technology: unknown-technology
-    tags:
-      - mgmt:self-managed-hardware-hardened
+    tags: []
     internet: false
     machine: physical
     encryption: transparent
@@ -644,9 +627,7 @@ technical_assets:
     justification_out_of_scope:
     size: service
     technology: unknown-technology
-    tags:
-      - ops:dns-record-reconciled
-      - mgmt:self-managed-network-hardened
+    tags: []
     internet: false
     machine: virtual
     encryption: none
@@ -688,7 +669,6 @@ technical_assets:
       - data:pii
       - data:release-candidate
       - ai:decision-support-output
-      - ai:model-package-signed
     internet: false
     machine: virtual
     encryption: none
@@ -727,9 +707,10 @@ technical_assets:
     technologies:
       - ai-security-agent
     tags:
+      - mgmt:workload-identity-assigned
+      - ai:third-party-model-api
       - ai:indirect-prompt-input
       - ai:decision-support-output
-      - ai:output-confidence-disclosed
     internet: false
     machine: virtual
     encryption: none

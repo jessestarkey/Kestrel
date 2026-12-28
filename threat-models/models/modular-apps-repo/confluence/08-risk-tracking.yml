@@ -262,15 +262,6 @@ risk_tracking:
     date: 2027-12-23
     checked_by: Jordan Ellery
 
-  insufficient-audit-logging@psql-kestrel-confluence:
-    status: in-progress
-    justification: >
-      Owner: Platform Team. Due: 2028-03-31. Confirm the database's diagnostic setting sends
-      its audit logs to the security workspace.
-    ticket: PLAT-1208
-    date: 2027-12-23
-    checked_by: Jordan Ellery
-
   insufficient-audit-logging@aks-plat-prod:
     status: mitigated
     justification: >
@@ -281,34 +272,15 @@ risk_tracking:
     checked_by: Jordan Ellery
 
   insufficient-audit-logging@confluence-plat-prod:
-    status: in-progress
+    status: mitigated
     justification: >
-      Owner: Platform Team. Due: 2028-09-30, moved from 2028-03-31 by CCB-2027-068, since
-      the work is a Phase 2 activity. Collect Confluence's audit, access, and application
-      logs into the security workspace and Splunk, through the container log collection
-      that Container and Orchestration Logging Automation (DE-2.3.4) adds to each cluster.
+      Mitigated: the log shipper beside Confluence sends its file-based audit, access, and
+      application logs to Splunk. Lena Marsh built it on 2030-07-23, which closed PLAT-1218
+      (GV-5.7.3's C8 funded work record), and the container logs already reach the security
+      workspace and Splunk (DE-2.3.4).
     ticket: PLAT-1218
-    date: 2027-12-23
+    date: 2030-08-31
     checked_by: Jordan Ellery
-
-  insufficient-audit-logging@kv-kestrel-plat-prod:
-    status: in-progress
-    justification: >
-      Owner: Platform Team. Due: 2028-03-31. Confirm the vault's diagnostic setting sends its
-      audit events to the security workspace.
-    ticket: PLAT-1208
-    date: 2027-12-23
-    checked_by: Jordan Ellery
-
-  insufficient-audit-logging@stkestrelconfhomeva:
-    status: in-progress
-    justification: >
-      Owner: Platform Team. Due: 2028-03-31. Send the storage account's file logs to the
-      security workspace.
-    ticket: PLAT-1208
-    date: 2027-12-23
-    checked_by: Jordan Ellery
-
   insufficient-audit-logging@entra-id:
     status: mitigated
     justification: >
@@ -909,15 +881,6 @@ risk_tracking:
     date: 2028-01-30
     checked_by: Jordan Ellery
 
-  insufficient-audit-logging@stkestrelbackupaz:
-    status: mitigated
-    justification: >
-      Mitigated: the kestrel-log-storage-blob policy deploys the account's blob logs to the
-      security workspace, as it does for the evidence repository.
-    ticket: PLAT-1221
-    date: 2028-01-30
-    checked_by: Jordan Ellery
-
   insufficient-audit-logging@confluence-backup-plat-prod:
     status: mitigated
     justification: >
@@ -1084,4 +1047,90 @@ risk_tracking:
       Verification (AP-2.23.1) now does, and close the finding if the engine accepts it.
     ticket: PLAT-1246
     date: 2028-06-30
+    checked_by: Jordan Ellery
+
+  network-ids-blind-spot@confluence-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated: the hub firewalls' Threat Prevention inspects every flow to and from this asset,
+      since each one crosses the hub. Inbound, circuit, and outbound paths block critical, high,
+      and medium matches, and east-west paths have blocked them since 2029-01-31. Every match goes
+      to Splunk in the firewall's threat log, where the network intrusion detections alert the SOC
+      (NE-3.2.3, NE-3.2.4, DE-1.7.1).
+    ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  network-ids-blind-spot@istio-ingress-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated: the hub firewalls' Threat Prevention inspects every flow to and from this asset,
+      since each one crosses the hub. Inbound, circuit, and outbound paths block critical, high,
+      and medium matches, and east-west paths have blocked them since 2029-01-31. Every match goes
+      to Splunk in the firewall's threat log, where the network intrusion detections alert the SOC
+      (NE-3.2.3, NE-3.2.4, DE-1.7.1).
+    ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  network-ids-blind-spot@lb-hub-firewalls:
+    status: mitigated
+    justification: >
+      Mitigated: this asset is part of the hub firewall pair that runs Threat Prevention on every
+      flow the spokes, the circuits, and the internet send through the hub. It blocks critical,
+      high, and medium matches and sends each one to Splunk in its threat log, where the network
+      intrusion detections alert the SOC (NE-3.2.3, NE-3.2.4, DE-1.7.1).
+    ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  network-ids-blind-spot@vm-hub-fw1:
+    status: mitigated
+    justification: >
+      Mitigated: this asset is part of the hub firewall pair that runs Threat Prevention on every
+      flow the spokes, the circuits, and the internet send through the hub. It blocks critical,
+      high, and medium matches and sends each one to Splunk in its threat log, where the network
+      intrusion detections alert the SOC (NE-3.2.3, NE-3.2.4, DE-1.7.1).
+    ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  network-ids-blind-spot@vm-hub-fw2:
+    status: mitigated
+    justification: >
+      Mitigated: this asset is part of the hub firewall pair that runs Threat Prevention on every
+      flow the spokes, the circuits, and the internet send through the hub. It blocks critical,
+      high, and medium matches and sends each one to Splunk in its threat log, where the network
+      intrusion detections alert the SOC (NE-3.2.3, NE-3.2.4, DE-1.7.1).
+    ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  network-ids-blind-spot@entra-id:
+    status: mitigated
+    justification: >
+      Inherited from Azure Government. Microsoft monitors the network that carries Entra ID under
+      its FedRAMP High and DoD IL5 authorizations, and KESTREL configures only its tenant.
+    ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  network-ids-blind-spot@agw-dmz-edge:
+    status: in-discussion
+    justification: >
+      Owner: Security Team. Due: 2030-11-30. The WAF policy inspects each request, and Threat
+      Prevention inspects what the gateway forwards to the hub, but no network intrusion detection
+      sees the internet traffic that reaches the gateway itself. Decide whether to place a sensor
+      on that path or accept the gap under the Risk Acceptance Process.
+    ticket: PLAT-1364
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  missing-pqc-migration-plan:
+    status: mitigated
+    justification: >
+      Mitigated: KMP Section 1 carries KESTREL's dated CNSA 2.0 transition plan, with its waves
+      and milestones, built from the cryptographic inventory (KMP 1.7, CCB-2027-150).
+    ticket: CCB-2027-216
+    date: 2030-08-31
     checked_by: Jordan Ellery

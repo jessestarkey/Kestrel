@@ -41,7 +41,6 @@ data_assets:
     usage: business
     tags:
     - data:payload
-    - data:provenance-tracked
     origin: The aircraft, through the mission storage modules and the IT/OT DMZ
     owner: Mission Team 1
     quantity: very-many
@@ -114,7 +113,6 @@ data_assets:
     usage: business
     tags:
     - data:release-candidate
-    - data:provenance-tracked
     origin: Model training and Certification to Field
     owner: ML Team
     quantity: many
@@ -139,7 +137,6 @@ data_assets:
     usage: business
     tags:
     - data:payload
-    - data:provenance-tracked
     origin: The aircraft, through the mission storage modules and the IT/OT DMZ
     owner: Mission Team 2
     quantity: very-many
@@ -187,7 +184,6 @@ data_assets:
     usage: devops
     tags:
     - data:release-candidate
-    - data:provenance-tracked
     origin: The pipeline
     owner: Platform Team
     quantity: very-many
@@ -225,6 +221,28 @@ data_assets:
 
       '
 
+  # Source library: 03-software-supply-chain.yml
+  Source Code and Infrastructure as Code:
+    id: source-code
+    description: 'Every team''s source code, pipeline definitions, and infrastructure as code in GitLab.
+
+      '
+    usage: devops
+    tags: []
+    origin: Developers, through merge requests
+    owner: Each owning team
+    quantity: very-many
+    confidentiality: confidential
+    integrity: mission-critical
+    availability: important
+    justification_cia_rating: 'Confidentiality (Confidential): Code reveals how KESTREL works and defends itself.
+
+      Integrity (Mission-Critical): A malicious change ships to production or the aircraft.
+
+      Availability (Important): Work pauses, but running systems continue.
+
+      '
+
   # Source library: 01-mission-data.yml
   Labeled Training Sets:
     id: training-sets
@@ -234,7 +252,6 @@ data_assets:
     usage: business
     tags:
     - data:payload
-    - data:provenance-tracked
     origin: The Data Team, from each team zone
     owner: Data Team
     quantity: very-many

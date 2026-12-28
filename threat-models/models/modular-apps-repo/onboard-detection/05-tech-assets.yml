@@ -24,8 +24,8 @@ technical_assets:
     size: service
     technology: iot-device
     tags:
+    - mgmt:self-managed-hardware
     - ai:ot-adjacent-output
-    - ai:model-package-signed
     internet: false
     machine: physical
     encryption: none
@@ -111,7 +111,6 @@ technical_assets:
     - ai-model-serving
     tags:
     - ai:decision-support-output
-    - ai:model-package-signed
     internet: false
     machine: physical
     encryption: data-with-symmetric-shared-key
@@ -335,9 +334,7 @@ technical_assets:
     technology: data-lake
     tags:
     - data:payload
-    - data:provenance-tracked
     - ops:requires-backup
-    - mgmt:self-managed-hardware-hardened
     internet: false
     machine: virtual
     encryption: transparent
@@ -404,6 +401,7 @@ technical_assets:
     technologies:
     - ai-training-pipeline
     tags:
+    - mgmt:workload-identity-assigned
     - data:payload
     - mgmt:csp-managed
     internet: false
@@ -562,9 +560,43 @@ technical_assets:
     - model-packages
     - signed-artifacts
     - workload-tokens
+    - source-code
     data_assets_stored: []
     data_formats_accepted: []
     communication_links:
+      Pipeline Source:
+        target: gitlab
+        description: Clones the training and release pipeline definitions with the ML Team's team-scoped pipeline
+          identity, which reaches only the team's own repositories.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: true
+        readonly: true
+        usage: devops
+        data_assets_sent:
+        - workload-tokens
+        data_assets_received:
+        - source-code
+      Model Publish:
+        target: artifactory
+        description: Publishes each certified, counter-signed edge package with its AI-BOM and certification record
+          to the model registry.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: true
+        readonly: false
+        usage: devops
+        data_assets_sent:
+        - model-packages
+        - signed-artifacts
+        - workload-tokens
+        data_assets_received: []
       Trained Model Collection:
         target: model-training-cluster
         description: Collects each trained artifact from ML Dev/Test (F24) with the team-scoped pipeline identity,
@@ -630,9 +662,7 @@ technical_assets:
       the KMP and assessed in their own records. This model covers only the counter-signature of edge packages.
     size: system
     technology: hsm
-    tags:
-    - compliance:fips-validated
-    - mgmt:self-managed-hardware-hardened
+    tags: []
     internet: false
     machine: physical
     encryption: data-with-asymmetric-shared-key
@@ -698,5 +728,96 @@ technical_assets:
     - security-logs
     data_assets_stored:
     - security-logs
+    data_formats_accepted: []
+    communication_links: {}
+
+  # Source library: 04-platform-applications.yml
+  # component: Source repository and CI/CD pipeline
+  GitLab:
+    id: gitlab
+    description: 'GitLab Ultimate in Platform Prod, holding source code and pipeline definitions, with protected branches
+      and second-person review.
+
+      '
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: true
+    justification_out_of_scope: GitLab has its own register entry, TM-002. This model covers only the training and
+      release pipeline definitions the ML Team's release jobs run from.
+    size: system
+    technology: sourcecode-repository
+    tags:
+    - feature:admin-panel
+    - feature:webhook-receiver
+    - feature:background-jobs
+    - mgmt:self-managed-identity
+    internet: false
+    machine: virtual
+    encryption: transparent
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: mission-critical
+    availability: critical
+    justification_cia_rating: 'Confidentiality (Confidential): Holds every team''s source code and infrastructure
+      as code.
+
+      Integrity (Mission-Critical): A changed merge or pipeline ships code to the aircraft.
+
+      Availability (Critical): Builds and releases stop without it.
+
+      '
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed:
+    - source-code
+    data_assets_stored:
+    - source-code
+    data_formats_accepted: []
+    communication_links: {}
+
+  # Source library: 04-platform-applications.yml
+  # component: Artifact and model registry
+  Artifactory:
+    id: artifactory
+    description: 'JFrog Artifactory in Platform Prod, storing signed container images, packages, and trained models
+      with their SBOM and signature attestations.
+
+      '
+    type: datastore
+    usage: devops
+    used_as_client_by_human: false
+    out_of_scope: true
+    justification_out_of_scope: Artifactory has its own register entry, TM-003. This model covers only the certified
+      edge packages the release jobs publish before they stage them for the fleet.
+    size: service
+    technology: artifact-registry
+    technologies:
+    - ai-model-registry
+    tags:
+    - feature:file-upload-processing
+    - mgmt:self-managed-identity
+    internet: false
+    machine: virtual
+    encryption: transparent
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: mission-critical
+    availability: critical
+    justification_cia_rating: 'Confidentiality (Confidential): Holds signed images, packages, and model versions.
+
+      Integrity (Mission-Critical): A replaced artifact runs in production or aboard the aircraft.
+
+      Availability (Critical): Deployments stop without it.
+
+      '
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed:
+    - signed-artifacts
+    data_assets_stored:
+    - signed-artifacts
     data_formats_accepted: []
     communication_links: {}

@@ -126,6 +126,51 @@ data_assets:
 
       '
 
+  # Source library: 03-software-supply-chain.yml
+  Signed Artifacts:
+    id: signed-artifacts
+    description: 'Container images, packages, and model packages, with their Cosign signatures and attestations.
+
+      '
+    usage: devops
+    tags:
+    - data:release-candidate
+    origin: The pipeline
+    owner: Platform Team
+    quantity: very-many
+    confidentiality: internal
+    integrity: mission-critical
+    availability: critical
+    justification_cia_rating: 'Confidentiality (Internal): Artifacts carry little that is sensitive on their own.
+
+      Integrity (Mission-Critical): A replaced artifact runs wherever it is deployed.
+
+      Availability (Critical): Deployments stop without them.
+
+      '
+
+  # Source library: 03-software-supply-chain.yml
+  Source Code and Infrastructure as Code:
+    id: source-code
+    description: 'Every team''s source code, pipeline definitions, and infrastructure as code in GitLab.
+
+      '
+    usage: devops
+    tags: []
+    origin: Developers, through merge requests
+    owner: Each owning team
+    quantity: very-many
+    confidentiality: confidential
+    integrity: mission-critical
+    availability: important
+    justification_cia_rating: 'Confidentiality (Confidential): Code reveals how KESTREL works and defends itself.
+
+      Integrity (Mission-Critical): A malicious change ships to production or the aircraft.
+
+      Availability (Important): Work pauses, but running systems continue.
+
+      '
+
   # Source library: 07-business-content.yml
   User Input:
     id: user-input

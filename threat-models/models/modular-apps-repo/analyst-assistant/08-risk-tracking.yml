@@ -415,3 +415,56 @@ risk_tracking:
     ticket: CCB-2027-125
     date: 2028-07-31
     checked_by: Jordan Ellery
+
+  ai-overreliance-trust-exploitation@llm-assistant-mt1-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Model Output Validation row, since each answer cites the
+      reports it drew on, and the analyst reads them before relying on it, as the board's first
+      condition on AIUC-004 requires.
+    ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  ai-agent-memory-poisoning@mission-report-index:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Model Input Screening row, since the indexer takes only
+      finished reports from the shared report zone, marks IL6 releases as untrusted, and LLM Guard
+      screens every retrieved excerpt before the prompt is built.
+    ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  overprivileged-workload-identity@llm-assistant-mt1-prod:
+    status: in-progress
+    justification: >
+      Owner: Mission Team 1. Due: 2030-11-30. The AI gateway admits the assistant by its workload
+      identity's client ID, but the identity register does not list that identity or its index
+      role, so check_workloads.py cannot hold it to its grants. Register it with only the gateway
+      admission and the index read it needs.
+    ticket: PLAT-1365
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  overprivileged-workload-identity@report-index-mt1-prod:
+    status: in-progress
+    justification: >
+      Owner: Mission Team 1. Due: 2030-11-30. The AI gateway admits the indexer by its workload
+      identity's client ID, but the identity register does not list that identity or its index
+      write role, so check_workloads.py cannot hold it to its grants. Register it with only the
+      gateway admission and the index write it needs.
+    ticket: PLAT-1365
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  ungoverned-third-party-model-api@llm-assistant-mt1-prod:
+    status: mitigated
+    justification: >
+      Mitigated: AISP Section 2 and the vendor API register govern the Azure OpenAI deployment.
+      They name the CCSD Section 2 categories that may be sent to it, retrieved context included,
+      record that the provider stores no prompt and trains on none, and have the ISSM review the
+      supplier's security posture each year (AI-8.3.1, AI-8.3.2, AI-8.3.3).
+    ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery

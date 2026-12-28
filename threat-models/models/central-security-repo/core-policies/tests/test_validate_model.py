@@ -1,5 +1,5 @@
-"""Tests for validate_model.py's internet_reachable checks: the warning for an asset behind an
-internet-facing one, and the error for the retired net:internet-reachable tag."""
+"""Tests for validate_model.py: the error for a retired asset field, the security design
+warnings, and the error for a tag outside the tag library, such as a retired one."""
 import os
 import sys
 import tempfile
@@ -19,24 +19,21 @@ def link(target, usage="business"):
     return {"target": target, "usage": usage}
 
 
-class InternetReachableWarnings(unittest.TestCase):
-    def test_an_asset_behind_the_edge_without_the_field_is_flagged(self):
+class RetiredFields(unittest.TestCase):
+    def test_an_asset_that_sets_a_retired_field_is_an_error(self):
         assets = {"Gateway": asset("gw", internet=True, communication_links={"App": link("app")}),
-                  "App": asset("app")}
-        warnings = validate_model.internet_reachable_warnings(assets)
-        self.assertEqual(len(warnings), 1)
-        self.assertIn("'App' receives a link from internet-facing 'Gateway'", warnings[0])
+                  "App": asset("app", internet_reachable=True)}
+        errors = validate_model.retired_field_errors(assets)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("'App' sets internet_reachable, which is retired", errors[0])
 
-    def test_the_field_or_a_devops_link_silences_the_warning(self):
-        assets = {"Gateway": asset("gw", internet=True, communication_links={
-                      "App": link("app"), "Logs": link("logs", usage="devops")}),
-                  "App": asset("app", internet_reachable=True),
-                  "Logs": asset("logs")}
-        self.assertEqual(validate_model.internet_reachable_warnings(assets), [])
+    def test_the_field_set_to_false_is_still_an_error(self):
+        errors = validate_model.retired_field_errors({"App": asset("app", internet_reachable=False)})
+        self.assertEqual(len(errors), 1)
 
-    def test_links_from_assets_that_are_not_internet_facing_are_ignored(self):
-        assets = {"App": asset("app", communication_links={"Db": link("db")}), "Db": asset("db")}
-        self.assertEqual(validate_model.internet_reachable_warnings(assets), [])
+    def test_an_asset_without_the_field_passes(self):
+        assets = {"Gateway": asset("gw", internet=True), "App": asset("app")}
+        self.assertEqual(validate_model.retired_field_errors(assets), [])
 
 
 class SecurityDesignWarnings(unittest.TestCase):
@@ -74,20 +71,155 @@ class SecurityDesignWarnings(unittest.TestCase):
             self.assertIn(expected, warnings)
 
 
-class RetiredTags(unittest.TestCase):
-    def test_the_retired_tag_fails_validation(self):
+class TagsOutsideTheLibrary(unittest.TestCase):
+    def test_a_tag_outside_the_library_fails_validation(self):
         with tempfile.TemporaryDirectory() as app:
             fragments = {name: {} for name in validate_model.CANONICAL_FRAGMENTS}
-            fragments["03-tags.yml"] = {"tags_available": ["net:internet-reachable"]}
+            fragments["03-tags.yml"] = {"tags_available": ["net:internet-reachable", "net:tls-terminator"]}
             fragments["05-tech-assets.yml"] = {"technical_assets": {
-                "App": asset("app", out_of_scope=True, tags=["net:internet-reachable"])}}
+                "App": asset("app", out_of_scope=True, tags=["net:internet-reachable", "net:tls-terminator"])}}
             for name, data in fragments.items():
                 with open(os.path.join(app, name), "w", encoding="utf-8") as f:
                     yaml.safe_dump(data, f)
             errors, _ = validate_model.validate_app(app)
-        self.assertEqual(errors, ["tag 'net:internet-reachable' is retired: set the technical "
-                                  "asset's internet_reachable field instead"])
+        self.assertEqual(len(errors), 1)
+        self.assertIn("['net:internet-reachable']", errors[0], "the retired tag, and not the library's own")
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ChecklistWarnings(unittest.TestCase):
+    ITEMS = [
+        {"feature": "Content handling", "options": [
+            {"option": "File uploads", "tags": ["feature:file-upload-processing"], "asset_fields": []},
+            {"option": "None", "tags": [], "asset_fields": []}]},
+        {"feature": "Compute", "options": [
+            {"option": "Containers", "tags": [], "asset_fields": [{"machine": "container"}]},
+            {"option": "Secrets vault", "tags": [], "asset_fields": [{"technology": "vault"}]},
+            {"option": "Virtual machines", "tags": [], "asset_fields": [{"machine": "virtual"}]}]},
+    ]
+
+    def warnings(self, answers, assets):
+        model = {"questions": {f"Feature: {k}": v for k, v in answers.items()},
+                 "technical_assets": assets}
+        return validate_model.checklist_warnings(model, self.ITEMS)
+
+    def test_answers_that_match_the_model_pass(self):
+        assets = {"App": {"machine": "container", "tags": ["feature:file-upload-processing"]},
+                  "Vault": {"machine": "container", "technologies": ["vault"]}}
+        self.assertEqual([], self.warnings(
+            {"Content handling": "File uploads", "Compute": "containers, Secrets vault [ANSWER REQUIRED]"},
+            assets))
+
+    def test_a_selected_option_must_show_in_the_model(self):
+        found = self.warnings({"Content handling": "File uploads", "Compute": "Containers"},
+                              {"App": {"machine": "virtual"}})
+        self.assertEqual(3, len(found))
+        self.assertIn("nothing in the model carries the tag feature:file-upload-processing", found[0])
+        self.assertIn("no asset has machine: container", found[1])
+        self.assertIn("'Virtual machines' under 'Compute'", found[2])
+
+    def test_a_tag_or_field_in_the_model_must_be_selected(self):
+        assets = {"App": {"machine": "virtual", "technology": "vault",
+                          "communication_links": {"x": {"tags": ["feature:file-upload-processing"]}}}}
+        found = self.warnings({"Content handling": "None", "Compute": "Virtual machines"}, assets)
+        self.assertEqual(2, len(found))
+        self.assertIn("the model carries the tag feature:file-upload-processing", found[0])
+        self.assertIn("an in-scope asset has technology: vault", found[1])
+
+    def test_an_out_of_scope_asset_does_not_require_a_selection(self):
+        assets = {"Partner": {"machine": "container", "out_of_scope": True},
+                  "App": {"machine": "virtual"}}
+        self.assertEqual([], self.warnings({"Content handling": "None", "Compute": "Virtual machines"},
+                                           assets))
+
+    def test_an_out_of_scope_assets_tags_do_not_require_a_selection(self):
+        assets = {"Partner": {"id": "partner", "out_of_scope": True, "tags": ["feature:file-upload-processing"],
+                              "communication_links": {"x": {"target": "partner",
+                                                            "tags": ["feature:file-upload-processing"]}}},
+                  "App": {"id": "app", "machine": "virtual"}}
+        self.assertEqual([], self.warnings({"Content handling": "None", "Compute": "Virtual machines"},
+                                           assets))
+
+    def test_a_link_into_the_application_requires_a_selection(self):
+        assets = {"Partner": {"id": "partner", "out_of_scope": True,
+                              "communication_links": {"x": {"target": "app",
+                                                            "tags": ["feature:file-upload-processing"]}}},
+                  "App": {"id": "app", "machine": "virtual"}}
+        found = self.warnings({"Content handling": "None", "Compute": "Virtual machines"}, assets)
+        self.assertEqual(1, len(found))
+        self.assertIn("the model carries the tag feature:file-upload-processing", found[0])
+
+    def test_a_technology_counts_from_either_field(self):
+        self.assertTrue(validate_model.asset_matches({"technology": "vault", "technologies": ["hsm"]},
+                                                     "technology", "vault"))
+        self.assertTrue(validate_model.asset_matches({"technology": "vault", "technologies": ["hsm"]},
+                                                     "technology", "hsm"))
+        self.assertFalse(validate_model.asset_matches({"technology": "vault"}, "technology", "hsm"))
+
+    def test_an_unanswered_item_is_reported_once(self):
+        found = self.warnings({"Compute": "Virtual machines"},
+                              {"App": {"machine": "virtual", "tags": ["feature:file-upload-processing"]}})
+        self.assertEqual(["01-metadata.yml: checklist item 'Content handling' is not answered"], found)
+
+
+class ChecklistLibrary(unittest.TestCase):
+    ASSET_FIELDS = {"machine", "technology", "multi_tenant", "internet", "custom_developed_parts"}
+
+    def setUp(self):
+        with open(os.path.join(validate_model.LIBRARIES_DIR, "01-metadata-lib.yml"), encoding="utf-8") as f:
+            self.features = [item for c in yaml.safe_load(f)["categories"] for item in c.get("features") or []]
+
+    def test_option_keys_and_asset_fields_are_known(self):
+        for item in self.features:
+            self.assertIn(item.get("answered_by", "security-engineer"), {"security-engineer"}, item["feature"])
+            for option in item["options"]:
+                if isinstance(option, str):
+                    continue
+                with self.subTest(feature=item["feature"], option=option["option"]):
+                    self.assertLessEqual(set(option), {"option", "ask", "tags", "fields", "asset_fields"})
+                    for predicate in option.get("asset_fields") or []:
+                        self.assertLessEqual(set(predicate), self.ASSET_FIELDS)
+                    if "ask" in option:
+                        self.assertTrue(option["ask"].rstrip(".").count("?") >= 1, "ask is a question")
+
+    def test_the_fixtures_agree_with_their_checklists(self):
+        for app in sorted(os.listdir(validate_model.APPS_ROOT)):
+            with self.subTest(app=app):
+                _, warnings = validate_model.validate_app(os.path.join(validate_model.APPS_ROOT, app))
+                self.assertEqual([], [w for w in warnings if "checklist" in w or "the model carries" in w
+                                      or "an in-scope asset has" in w])
+
+
+class ChecklistGate(unittest.TestCase):
+    ITEMS = [
+        {"feature": "Uses AI", "gated_by": None, "options": [
+            {"option": "Yes", "tags": [], "asset_fields": []}, {"option": "No", "tags": [], "asset_fields": []}]},
+        {"feature": "AI inputs", "gated_by": "Uses AI", "options": [
+            {"option": "Prompts", "tags": ["ai:user-prompt-input"], "asset_fields": []},
+            {"option": "None", "tags": [], "asset_fields": []}]},
+    ]
+
+    def warnings(self, answers, tags=()):
+        model = {"questions": {f"Feature: {k}": v for k, v in answers.items()},
+                 "technical_assets": {"App": {"tags": list(tags)}}}
+        return validate_model.checklist_warnings(model, self.ITEMS)
+
+    def test_a_closed_gate_answers_the_items_behind_it(self):
+        self.assertEqual([], self.warnings({"Uses AI": "No"}))
+        self.assertEqual([], self.warnings({"Uses AI": False}), "an unquoted No is a YAML boolean")
+        self.assertEqual([], self.warnings({"Uses AI": "No", "AI inputs": "None"}))
+
+    def test_an_open_gate_still_needs_each_answer(self):
+        self.assertEqual(["01-metadata.yml: checklist item 'AI inputs' is not answered"],
+                         self.warnings({"Uses AI": "Yes"}))
+
+    def test_a_closed_gate_conflicts_with_a_selection_or_a_tag(self):
+        found = self.warnings({"Uses AI": "No", "AI inputs": "Prompts"}, tags=["ai:user-prompt-input"])
+        self.assertEqual(1, len(found))
+        self.assertIn("has selections, but 'Uses AI' is answered No", found[0])
+        found = self.warnings({"Uses AI": "No"}, tags=["ai:user-prompt-input"])
+        self.assertEqual(1, len(found))
+        self.assertIn("the model carries the tag ai:user-prompt-input", found[0])

@@ -1,7 +1,7 @@
 {
  "model": "TM-001",
- "engine_commit": "580d152266159e6adb13f0eaaa7eb82e8f107118",
- "run": "2028-02-01",
+ "engine_commit": "c0e9c90052eafb4710d77d9ffb798a8882fd329b",
+ "run": "2030-08-31",
  "risks": [
   {
    "id": "background-job-security@confluence-backup-plat-prod",
@@ -12,37 +12,37 @@
   {
    "id": "backup-admin-privilege-separation-gap@psql-kestrel-confluence",
    "category": "backup-admin-privilege-separation-gap",
-   "severity": "elevated",
+   "severity": "high",
    "title": "Backup Admin Separation Risk at Confluence Database Server"
   },
   {
    "id": "backup-admin-privilege-separation-gap@stkestrelconfhomeva",
    "category": "backup-admin-privilege-separation-gap",
-   "severity": "elevated",
+   "severity": "high",
    "title": "Backup Admin Separation Risk at Confluence Shared Home"
   },
   {
    "id": "backup-immutability-not-enforced@psql-kestrel-confluence",
    "category": "backup-immutability-not-enforced",
-   "severity": "elevated",
+   "severity": "high",
    "title": "Backup Immutability Risk at Confluence Database Server"
   },
   {
    "id": "backup-immutability-not-enforced@stkestrelconfhomeva",
    "category": "backup-immutability-not-enforced",
-   "severity": "elevated",
+   "severity": "high",
    "title": "Backup Immutability Risk at Confluence Shared Home"
   },
   {
    "id": "backup-integrity-recovery-gap@psql-kestrel-confluence",
    "category": "backup-integrity-recovery-gap",
-   "severity": "medium",
+   "severity": "elevated",
    "title": "Backup Integrity Risk at Confluence Database Server"
   },
   {
    "id": "backup-integrity-recovery-gap@stkestrelconfhomeva",
    "category": "backup-integrity-recovery-gap",
-   "severity": "medium",
+   "severity": "elevated",
    "title": "Backup Integrity Risk at Confluence Shared Home"
   },
   {
@@ -114,19 +114,19 @@
   {
    "id": "cross-site-request-forgery@confluence-plat-prod@gitlab-runners-plat-prod>plan-publishing",
    "category": "cross-site-request-forgery",
-   "severity": "elevated",
+   "severity": "high",
    "title": "<b>Cross-Site Request Forgery (CSRF)</b> risk at <b>Platform Prod Confluence</b> via <b>Plan Publishing</b> from <b>Platform Prod GitLab Runners</b>"
   },
   {
    "id": "cross-site-request-forgery@confluence-plat-prod@istio-ingress-plat-prod>confluence-route",
    "category": "cross-site-request-forgery",
-   "severity": "elevated",
+   "severity": "high",
    "title": "<b>Cross-Site Request Forgery (CSRF)</b> risk at <b>Platform Prod Confluence</b> via <b>Confluence Route</b> from <b>Platform Prod Istio Ingress Gateway</b>"
   },
   {
    "id": "cross-site-request-forgery@confluence-plat-prod@service-desk-plat-prod>knowledge-base-link",
    "category": "cross-site-request-forgery",
-   "severity": "elevated",
+   "severity": "high",
    "title": "<b>Cross-Site Request Forgery (CSRF)</b> risk at <b>Platform Prod Confluence</b> via <b>Knowledge Base Link</b> from <b>Platform Prod Jira</b>"
   },
   {
@@ -216,7 +216,7 @@
   {
    "id": "dangerous-container-capabilities@istio-ingress-plat-prod",
    "category": "dangerous-container-capabilities",
-   "severity": "medium",
+   "severity": "elevated",
    "title": "<b>Dangerous Container Linux Capabilities</b> risk at <b>Platform Prod Istio Ingress Gateway</b>"
   },
   {
@@ -282,7 +282,7 @@
   {
    "id": "dlp-egress-blind-spot@confluence-plat-prod",
    "category": "dlp-egress-blind-spot",
-   "severity": "elevated",
+   "severity": "high",
    "title": "DLP Egress Gap Risk at Platform Prod Confluence"
   },
   {
@@ -294,25 +294,25 @@
   {
    "id": "dos-risky-access-across-trust-boundary@confluence-plat-prod@gitlab-runners-plat-prod@gitlab-runners-plat-prod>plan-publishing->",
    "category": "dos-risky-access-across-trust-boundary",
-   "severity": "medium",
+   "severity": "elevated",
    "title": "<b>Denial-of-Service</b> risky access of <b>Platform Prod Confluence</b> by <b>Platform Prod GitLab Runners</b> via <b>Plan Publishing</b>"
   },
   {
    "id": "dos-risky-access-across-trust-boundary@confluence-plat-prod@service-desk-plat-prod@service-desk-plat-prod>knowledge-base-link->",
    "category": "dos-risky-access-across-trust-boundary",
-   "severity": "medium",
+   "severity": "elevated",
    "title": "<b>Denial-of-Service</b> risky access of <b>Platform Prod Confluence</b> by <b>Platform Prod Jira</b> via <b>Knowledge Base Link</b>"
   },
   {
    "id": "dos-risky-access-across-trust-boundary@confluence-plat-prod@vm-hub-fw1@vm-hub-fw1>platform-prod-gateway->istio-ingress-plat-prod>confluence-route",
    "category": "dos-risky-access-across-trust-boundary",
-   "severity": "medium",
+   "severity": "elevated",
    "title": "<b>Denial-of-Service</b> risky access of <b>Platform Prod Confluence</b> by <b>Hub Firewall FW1</b> via <b>Platform Prod Gateway</b> forwarded via <b>Platform Prod Istio Ingress Gateway</b>"
   },
   {
    "id": "dos-risky-access-across-trust-boundary@confluence-plat-prod@vm-hub-fw2@vm-hub-fw2>platform-prod-gateway->istio-ingress-plat-prod>confluence-route",
    "category": "dos-risky-access-across-trust-boundary",
-   "severity": "medium",
+   "severity": "elevated",
    "title": "<b>Denial-of-Service</b> risky access of <b>Platform Prod Confluence</b> by <b>Hub Firewall FW2</b> via <b>Platform Prod Gateway</b> forwarded via <b>Platform Prod Istio Ingress Gateway</b>"
   },
   {
@@ -330,19 +330,19 @@
   {
    "id": "dos-risky-access-across-trust-boundary@pe-kv-kestrel-plat-prod@gitlab-runners-plat-prod@gitlab-runners-plat-prod>publisher-token->",
    "category": "dos-risky-access-across-trust-boundary",
-   "severity": null,
+   "severity": "none",
    "title": "<b>Denial-of-Service</b> risky access of <b>Platform Prod Key Vault Private Endpoint</b> by <b>Platform Prod GitLab Runners</b> via <b>Publisher Token</b>"
   },
   {
    "id": "dos-risky-access-across-trust-boundary@pe-kv-kestrel-plat-prod@secrets-csi-plat-prod@secrets-csi-plat-prod>spoke-vault->",
    "category": "dos-risky-access-across-trust-boundary",
-   "severity": null,
+   "severity": "none",
    "title": "<b>Denial-of-Service</b> risky access of <b>Platform Prod Key Vault Private Endpoint</b> by <b>Platform Prod Secrets Store CSI Driver</b> via <b>Spoke Vault</b>"
   },
   {
    "id": "dos-risky-access-across-trust-boundary@pe-stkestrelbackupaz@confluence-backup-plat-prod@confluence-backup-plat-prod>backup-copy->",
    "category": "dos-risky-access-across-trust-boundary",
-   "severity": null,
+   "severity": "none",
    "title": "<b>Denial-of-Service</b> risky access of <b>Immutable Backup Store Private Endpoint</b> by <b>Platform Prod Confluence Backup Job</b> via <b>Backup Copy</b>"
   },
   {
@@ -354,13 +354,13 @@
   {
    "id": "dos-risky-access-across-trust-boundary@vm-hub-fw1@agw-dmz-edge@agw-dmz-edge>hub-inspection->lb-hub-firewalls>ha-ports-to-fw1",
    "category": "dos-risky-access-across-trust-boundary",
-   "severity": "medium",
+   "severity": "elevated",
    "title": "<b>Denial-of-Service</b> risky access of <b>Hub Firewall FW1</b> by <b>DMZ Application Gateway</b> via <b>Hub Inspection</b> forwarded via <b>Hub Firewall Load Balancer</b>"
   },
   {
    "id": "dos-risky-access-across-trust-boundary@vm-hub-fw2@agw-dmz-edge@agw-dmz-edge>hub-inspection->lb-hub-firewalls>ha-ports-to-fw2",
    "category": "dos-risky-access-across-trust-boundary",
-   "severity": "medium",
+   "severity": "elevated",
    "title": "<b>Denial-of-Service</b> risky access of <b>Hub Firewall FW2</b> by <b>DMZ Application Gateway</b> via <b>Hub Inspection</b> forwarded via <b>Hub Firewall Load Balancer</b>"
   },
   {
@@ -372,7 +372,7 @@
   {
    "id": "exposed-admin-panel@confluence-plat-prod",
    "category": "exposed-admin-panel",
-   "severity": "high",
+   "severity": "critical",
    "title": "Admin Panel Exposure Risk at Platform Prod Confluence"
   },
   {
@@ -426,50 +426,26 @@
   {
    "id": "insufficient-audit-logging@confluence-plat-prod",
    "category": "insufficient-audit-logging",
-   "severity": "elevated",
+   "severity": "high",
    "title": "<b>Insufficient Security Event Logging (AU-2 / AU-6 Gap)</b> risk at <b>Platform Prod Confluence</b>"
   },
   {
    "id": "insufficient-audit-logging@entra-id",
    "category": "insufficient-audit-logging",
-   "severity": "elevated",
+   "severity": "high",
    "title": "<b>Insufficient Security Event Logging (AU-2 / AU-6 Gap)</b> risk at <b>Entra ID</b>"
   },
   {
    "id": "insufficient-audit-logging@istio-ingress-plat-prod",
    "category": "insufficient-audit-logging",
-   "severity": "medium",
-   "title": "<b>Insufficient Security Event Logging (AU-2 / AU-6 Gap)</b> risk at <b>Platform Prod Istio Ingress Gateway</b>"
-  },
-  {
-   "id": "insufficient-audit-logging@kv-kestrel-plat-prod",
-   "category": "insufficient-audit-logging",
    "severity": "elevated",
-   "title": "<b>Insufficient Security Event Logging (AU-2 / AU-6 Gap)</b> risk at <b>Platform Prod Key Vault</b>"
+   "title": "<b>Insufficient Security Event Logging (AU-2 / AU-6 Gap)</b> risk at <b>Platform Prod Istio Ingress Gateway</b>"
   },
   {
    "id": "insufficient-audit-logging@lb-hub-firewalls",
    "category": "insufficient-audit-logging",
-   "severity": "medium",
+   "severity": "elevated",
    "title": "<b>Insufficient Security Event Logging (AU-2 / AU-6 Gap)</b> risk at <b>Hub Firewall Load Balancer</b>"
-  },
-  {
-   "id": "insufficient-audit-logging@psql-kestrel-confluence",
-   "category": "insufficient-audit-logging",
-   "severity": "elevated",
-   "title": "<b>Insufficient Security Event Logging (AU-2 / AU-6 Gap)</b> risk at <b>Confluence Database Server</b>"
-  },
-  {
-   "id": "insufficient-audit-logging@stkestrelbackupaz",
-   "category": "insufficient-audit-logging",
-   "severity": "elevated",
-   "title": "<b>Insufficient Security Event Logging (AU-2 / AU-6 Gap)</b> risk at <b>Immutable Backup Store</b>"
-  },
-  {
-   "id": "insufficient-audit-logging@stkestrelconfhomeva",
-   "category": "insufficient-audit-logging",
-   "severity": "elevated",
-   "title": "<b>Insufficient Security Event Logging (AU-2 / AU-6 Gap)</b> risk at <b>Confluence Shared Home</b>"
   },
   {
    "id": "key-management-separation-of-duties-violation@kv-kestrel-plat-prod",
@@ -492,19 +468,19 @@
   {
    "id": "malicious-file-parsing@confluence-plat-prod",
    "category": "malicious-file-parsing",
-   "severity": "elevated",
+   "severity": "high",
    "title": "Archive Processing Risk at Platform Prod Confluence"
   },
   {
    "id": "media-sanitization-procedure-gap@vm-hub-fw1",
    "category": "media-sanitization-procedure-gap",
-   "severity": "elevated",
+   "severity": "high",
    "title": "<b>Media Sanitization Procedure Gap</b> risk at <b>Hub Firewall FW1</b>"
   },
   {
    "id": "media-sanitization-procedure-gap@vm-hub-fw2",
    "category": "media-sanitization-procedure-gap",
-   "severity": "elevated",
+   "severity": "high",
    "title": "<b>Media Sanitization Procedure Gap</b> risk at <b>Hub Firewall FW2</b>"
   },
   {
@@ -516,13 +492,13 @@
   {
    "id": "mishandling-exceptional-conditions@confluence-plat-prod",
    "category": "mishandling-exceptional-conditions",
-   "severity": "elevated",
+   "severity": "high",
    "title": "<b>Mishandling of Exceptional Conditions</b> risk at <b>Platform Prod Confluence</b>"
   },
   {
    "id": "mishandling-exceptional-conditions@entra-id",
    "category": "mishandling-exceptional-conditions",
-   "severity": "elevated",
+   "severity": "high",
    "title": "<b>Mishandling of Exceptional Conditions</b> risk at <b>Entra ID</b>"
   },
   {
@@ -714,8 +690,14 @@
   {
    "id": "missing-identity-store",
    "category": "missing-identity-store",
-   "severity": null,
+   "severity": "none",
    "title": "<b>Missing Identity Store</b> in the threat model"
+  },
+  {
+   "id": "missing-pqc-migration-plan",
+   "category": "missing-pqc-migration-plan",
+   "severity": "medium",
+   "title": "Missing PQC Migration Plan Risk for Confluence System"
   },
   {
    "id": "missing-token-binding@entra-id",
@@ -732,7 +714,7 @@
   {
    "id": "missing-waf@confluence-plat-prod",
    "category": "missing-waf",
-   "severity": "elevated",
+   "severity": "high",
    "title": "<b>Missing Web Application Firewall (WAF)</b> risk at <b>Platform Prod Confluence</b>"
   },
   {
@@ -750,13 +732,13 @@
   {
    "id": "mutable-container-filesystem@confluence-plat-prod",
    "category": "mutable-container-filesystem",
-   "severity": "elevated",
+   "severity": "high",
    "title": "<b>Mutable Container Filesystem</b> risk at <b>Platform Prod Confluence</b>"
   },
   {
    "id": "mutable-container-filesystem@istio-ingress-plat-prod",
    "category": "mutable-container-filesystem",
-   "severity": "medium",
+   "severity": "elevated",
    "title": "<b>Mutable Container Filesystem</b> risk at <b>Platform Prod Istio Ingress Gateway</b>"
   },
   {
@@ -764,6 +746,48 @@
    "category": "mutable-container-filesystem",
    "severity": "elevated",
    "title": "<b>Mutable Container Filesystem</b> risk at <b>Platform Prod Secrets Store CSI Driver</b>"
+  },
+  {
+   "id": "network-ids-blind-spot@agw-dmz-edge",
+   "category": "network-ids-blind-spot",
+   "severity": "high",
+   "title": "Network IDS Blind Spot Risk at DMZ Application Gateway"
+  },
+  {
+   "id": "network-ids-blind-spot@confluence-plat-prod",
+   "category": "network-ids-blind-spot",
+   "severity": "high",
+   "title": "Network IDS Blind Spot Risk at Platform Prod Confluence"
+  },
+  {
+   "id": "network-ids-blind-spot@entra-id",
+   "category": "network-ids-blind-spot",
+   "severity": "high",
+   "title": "Network IDS Blind Spot Risk at Entra ID"
+  },
+  {
+   "id": "network-ids-blind-spot@istio-ingress-plat-prod",
+   "category": "network-ids-blind-spot",
+   "severity": "elevated",
+   "title": "Network IDS Blind Spot Risk at Platform Prod Istio Ingress Gateway"
+  },
+  {
+   "id": "network-ids-blind-spot@lb-hub-firewalls",
+   "category": "network-ids-blind-spot",
+   "severity": "elevated",
+   "title": "Network IDS Blind Spot Risk at Hub Firewall Load Balancer"
+  },
+  {
+   "id": "network-ids-blind-spot@vm-hub-fw1",
+   "category": "network-ids-blind-spot",
+   "severity": "high",
+   "title": "Network IDS Blind Spot Risk at Hub Firewall FW1"
+  },
+  {
+   "id": "network-ids-blind-spot@vm-hub-fw2",
+   "category": "network-ids-blind-spot",
+   "severity": "high",
+   "title": "Network IDS Blind Spot Risk at Hub Firewall FW2"
   },
   {
    "id": "oauth-illicit-consent-grant@entra-id",
@@ -798,7 +822,7 @@
   {
    "id": "permissive-cors-framing-policy@entra-id",
    "category": "permissive-cors-framing-policy",
-   "severity": "elevated",
+   "severity": "high",
    "title": "CORS/Framing Policy Gap Risk at Entra ID"
   },
   {
@@ -816,7 +840,7 @@
   {
    "id": "saml-assertion-vulnerabilities@confluence-plat-prod",
    "category": "saml-assertion-vulnerabilities",
-   "severity": "elevated",
+   "severity": "high",
    "title": "SAML Security Risk at Platform Prod Confluence"
   },
   {
@@ -924,13 +948,13 @@
   {
    "id": "undocumented-containment-disposition@confluence-plat-prod",
    "category": "undocumented-containment-disposition",
-   "severity": "elevated",
+   "severity": "high",
    "title": "Containment Disposition Gap Risk at Platform Prod Confluence"
   },
   {
    "id": "undocumented-containment-disposition@entra-id",
    "category": "undocumented-containment-disposition",
-   "severity": "elevated",
+   "severity": "high",
    "title": "Containment Disposition Gap Risk at Entra ID"
   },
   {
@@ -1008,13 +1032,13 @@
   {
    "id": "undocumented-containment-disposition@vm-hub-fw1",
    "category": "undocumented-containment-disposition",
-   "severity": "elevated",
+   "severity": "high",
    "title": "Containment Disposition Gap Risk at Hub Firewall FW1"
   },
   {
    "id": "undocumented-containment-disposition@vm-hub-fw2",
    "category": "undocumented-containment-disposition",
-   "severity": "elevated",
+   "severity": "high",
    "title": "Containment Disposition Gap Risk at Hub Firewall FW2"
   },
   {
@@ -1122,7 +1146,7 @@
   {
    "id": "untrusted-container-image@istio-ingress-plat-prod",
    "category": "untrusted-container-image",
-   "severity": "elevated",
+   "severity": "high",
    "title": "<b>Untrusted Container Image Supply Chain</b> risk at <b>Platform Prod Istio Ingress Gateway</b>"
   },
   {
@@ -1134,25 +1158,25 @@
   {
    "id": "wrong-communication-link-content@confluence-backup-plat-prod@confluence-backup-plat-prod>mounted-token",
    "category": "wrong-communication-link-content",
-   "severity": null,
+   "severity": "none",
    "title": "<b>Wrong Communication Link Content</b> (data assets sent/received not matching the communication link's readonly flag) at <b>Platform Prod Confluence Backup Job</b> regarding communication link <b>Mounted Token</b>"
   },
   {
    "id": "wrong-communication-link-content@confluence-backup-plat-prod@confluence-backup-plat-prod>mounted-token",
    "category": "wrong-communication-link-content",
-   "severity": null,
+   "severity": "none",
    "title": "<b>Wrong Communication Link Content</b> (protocol type \"local-file-access\" does not match target technology type \"tool\": expected \"local-file-system\") at <b>Platform Prod Confluence Backup Job</b> regarding communication link <b>Mounted Token</b>"
   },
   {
    "id": "wrong-communication-link-content@confluence-plat-prod@confluence-plat-prod>mounted-secrets",
    "category": "wrong-communication-link-content",
-   "severity": null,
+   "severity": "none",
    "title": "<b>Wrong Communication Link Content</b> (data assets sent/received not matching the communication link's readonly flag) at <b>Platform Prod Confluence</b> regarding communication link <b>Mounted Secrets</b>"
   },
   {
    "id": "wrong-communication-link-content@confluence-plat-prod@confluence-plat-prod>mounted-secrets",
    "category": "wrong-communication-link-content",
-   "severity": null,
+   "severity": "none",
    "title": "<b>Wrong Communication Link Content</b> (protocol type \"local-file-access\" does not match target technology type \"tool\": expected \"local-file-system\") at <b>Platform Prod Confluence</b> regarding communication link <b>Mounted Secrets</b>"
   }
  ]

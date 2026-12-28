@@ -8,6 +8,8 @@ T1070,ATT&CK,covered,demonstrated,"Host audit log cleared; Change to a log store
 T1078,ATT&CK,covered,asserted,entra-id-protection; defender-identity; Tier 0 account used outside a privileged access workstation; Secret read from outside KESTREL's networks,,,,,
 T1078.004,ATT&CK,covered,asserted,entra-id-protection; defender-resource-manager; Cloud resource changed by a person,,,,,
 T1083,ATT&CK,partial,asserted,defender-endpoint,,,,,
+T1098.001,ATT&CK,covered,asserted,Credential added to an application or service principal; Federated credential added to a managed identity,,,,,
+T1098.003,ATT&CK,covered,asserted,Azure role assigned outside the pipeline; Privileged role assignment changed,,,,,
 T1133,ATT&CK,covered,asserted,Vendor sign-in outside the vendor desktop; Administrative session off the management path; Repeated failed virtual desktop connections,,,,,
 T1189,ATT&CK,partial,asserted,Network or web protection blocked a connection; Host resolved a blocked domain,,,,,
 T1190,ATT&CK,covered,asserted,Malformed or smuggled requests at the edge; Serious intrusion signature at a KESTREL firewall; API calls refused by schema validation,,,,,
@@ -19,6 +21,7 @@ T1498,ATT&CK,covered,asserted,Flood from outside at the hub firewalls; Applicati
 T1499,ATT&CK,partial,asserted,Application flood ceiling reached at the edge; API caller throttled or over quota repeatedly,,,,,
 T1530,ATT&CK,covered,asserted,defender-data-services; Large blob download by one identity,,,,,
 T1539,ATT&CK,uncovered,asserted,,,GAP-12,"Security Team, with the Platform Team",custom-rule,2030-10-31
+T1548.005,ATT&CK,partial,asserted,defender-resource-manager; Privileged activation cites no change or incident record,,,,,
 T1550.001,ATT&CK,partial,asserted,entra-id-protection; Application consent granted,,,,,
 T1550.004,ATT&CK,uncovered,asserted,,,GAP-12,"Security Team, with the Platform Team",custom-rule,2030-10-31
 T1552,ATT&CK,covered,asserted,"Secret found on a machine or in storage; Secret exposed in a job log, ticket, or page; Secret found in a container image",,,,,
@@ -48,6 +51,7 @@ AML.T0040,ATLAS,partial,asserted,AI gateway calls from unadmitted principals or 
 AML.T0043,ATLAS,partial,asserted,AI gateway refusing many malformed requests from one caller,,,,,
 AML.T0043.004,ATLAS,partial,asserted,Training corpus held by the poisoning screen,,,,,
 AML.T0049,ATLAS,partial,asserted,Malformed or smuggled requests at the edge; Serious intrusion signature at a KESTREL firewall,,,,,
+AML.T0051,ATLAS,partial,asserted,Agent tool call parameters carrying instruction text; Agent session escalating calls traced to untrusted content; AI gateway caller crafting prompts against the guards,,,,,
 AML.T0051.000,ATLAS,uncovered,asserted,,,GAP-03,"Security Team, with the ML Team",new-product,2030-11-30
 AML.T0051.001,ATLAS,partial,asserted,Agent tool call parameters carrying instruction text; Agent session escalating calls traced to untrusted content,,,,,
 AML.T0051.002,ATLAS,partial,asserted,Agent session escalating calls traced to untrusted content,,,,,
@@ -68,8 +72,27 @@ AML.T0073,ATLAS,partial,asserted,Agent delegation chain wider than its session's
 AML.T0074,ATLAS,uncovered,asserted,,,GAP-10,"Security Team, with the ML Team",custom-rule,2030-12-31
 AML.T0077,ATLAS,uncovered,asserted,,,GAP-11,"Security Team, with the ML Team",custom-rule,2030-12-31
 AML.T0080,ATLAS,partial,asserted,AI agent memory write attempted from processed content; AI agent memory screen refused a note,,,,,
+AML.T0080.000,ATLAS,partial,asserted,AI agent memory write attempted from processed content; AI agent memory screen refused a note; AI agent memory entry failed its integrity check,,,,,
+AML.T0080.001,ATLAS,uncovered,asserted,,,GAP-10,"Security Team, with the ML Team",custom-rule,2030-12-31
 AML.T0081,ATLAS,partial,asserted,Hosted model deployment changed outside the pipeline,,,,,
+AML.T0083,ATLAS,partial,asserted,"Secret found on a machine or in storage; Secret exposed in a job log, ticket, or page",,,,,
+AML.T0085.003,ATLAS,partial,asserted,AI gateway withheld a response that repeated its system prompt,,,,,
+AML.T0086,ATLAS,partial,asserted,Agent session read a secret and then reached outward; Agent tool parameters carrying encoded or bulk data outward,,,,,
 AML.T0092,ATLAS,uncovered,asserted,,,GAP-10,"Security Team, with the ML Team",custom-rule,2030-12-31
 AML.T0093,ATLAS,uncovered,asserted,,,GAP-09,"Security Team, with the ML Team",custom-rule,2030-12-31
 AML.T0094,ATLAS,uncovered,asserted,,,GAP-10,"Security Team, with the ML Team",custom-rule,2030-12-31
+AML.T0098,ATLAS,partial,asserted,Agent session read a secret and then reached outward,,,,,
+AML.T0099,ATLAS,partial,asserted,Agent tool call parameters carrying instruction text,,,,,
+AML.T0101,ATLAS,partial,asserted,Agent tool call blocked by its action contract; Agent tool call outside its established pattern,,,,,
+AML.T0105,ATLAS,partial,asserted,defender-containers; Container runtime threat,,,,,
+AML.T0109,ATLAS,partial,asserted,"Model refused at intake, promotion, or the base gate; AI agent tool provider held for re-review",,,,,
 AML.T0126,ATLAS,uncovered,asserted,,,GAP-10,"Security Team, with the ML Team",custom-rule,2030-12-31
+AML.T0135,ATLAS,partial,asserted,AI gateway caller exhausting its limits for an hour,,,,,
+AML.T0136,ATLAS,uncovered,asserted,,,GAP-03,"Security Team, with the ML Team",new-product,2030-11-30
+AML.T0137,ATLAS,partial,asserted,AI gateway caller exhausting its limits for an hour,,,,,
+AML.T0137.003,ATLAS,uncovered,asserted,,,GAP-03,"Security Team, with the ML Team",new-product,2030-11-30
+AML.T0144,ATLAS,partial,asserted,AI gateway caller exhausting its limits for an hour,,,,,
+AML.T0145,ATLAS,partial,asserted,Training job differs from its signed definition; Privileged training configuration changed,,,,,
+AML.T0147,ATLAS,partial,asserted,Hosted model deployment changed outside the pipeline; Training job differs from its signed definition,,,,,
+AML.T0154,ATLAS,partial,asserted,Log source gone silent,,,,,
+AML.T0157,ATLAS,partial,asserted,Agent session escalating calls traced to untrusted content,,,,,

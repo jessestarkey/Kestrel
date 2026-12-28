@@ -67,6 +67,8 @@ technical_assets:
     technologies:
     - ai-vector-store
     tags:
+      - feature:search-index
+      - ai:agent-memory
       - icon:azure-private-link
       - mgmt:csp-managed
     internet: false
@@ -106,6 +108,7 @@ technical_assets:
     technologies:
     - ai-tool-server
     tags:
+      - mgmt:workload-identity-assigned
       - ai:code-execution
       - mgmt:csp-managed
     internet: false
@@ -143,6 +146,7 @@ technical_assets:
     size: service
     technology: web-application
     tags:
+      - mgmt:workload-identity-assigned
       - feature:sensitive-business-flow
       - ai:ot-adjacent-output
     internet: false

@@ -48,15 +48,15 @@ classes:
     name: Training data and model poisoning
     scope: all
     rules: [ai-training-data-model-poisoning, ai-rag-corpus-poisoning]
-    atlas: [AML.T0020, AML.T0018.000, AML.T0043.004, AML.T0070, AML.T0059]
-    owasp: [LLM05, ASI06]
+    atlas: [AML.T0020, AML.T0043.004, AML.T0070, AML.T0059, AML.T0071, AML.T0145, AML.T0147]
+    owasp: [LLM05, ASI06, LLM09]
     route: data engineering
     robustness: true
   extraction:
     name: Model extraction and exfiltration, including capture of an aircraft's model
     scope: all
     rules: [ai-model-exfiltration]
-    atlas: [AML.T0024.002, AML.T0025]
+    atlas: [AML.T0025, AML.T0135, AML.T0144]
     owasp: []
     route: serving interface owner
     robustness: false
@@ -72,15 +72,15 @@ classes:
     name: Membership and attribute inference, and training data reconstruction
     scope: all
     rules: [ai-inference-data-reconstruction, ai-synthetic-data-leakage, ai-vector-store-exposure]
-    atlas: [AML.T0024, AML.T0024.000]
-    owasp: []
+    atlas: [AML.T0024, AML.T0025, AML.T0137, AML.T0137.000]
+    owasp: [LLM09]
     route: serving interface owner
     robustness: true
   supply-chain:
     name: Model supply chain compromise
     scope: all
     rules: [ai-supply-chain-compromise, air-gapped-model-package-integrity-gap, ungoverned-third-party-model-api]
-    atlas: [AML.T0010, AML.T0011.000]
+    atlas: [AML.T0010, AML.T0011.000, AML.T0109]
     owasp: [LLM04, ASI04]
     route: selection decision
     robustness: false
@@ -88,8 +88,8 @@ classes:
     name: Direct and indirect prompt injection and jailbreak
     scope: all
     rules: [ai-direct-prompt-injection, ai-indirect-prompt-injection, ai-hidden-context-exposure]
-    atlas: [AML.T0051.000, AML.T0051.001, AML.T0054, AML.T0056, AML.T0066]
-    owasp: [LLM01, ASI01]
+    atlas: [AML.T0051.000, AML.T0051.001, AML.T0054, AML.T0066, AML.T0062, AML.T0065, AML.T0067, AML.T0068, AML.T0069, AML.T0073, AML.T0074, AML.T0085.003, AML.T0093, AML.T0094, AML.T0099, AML.T0136, AML.T0157]
+    owasp: [LLM01, ASI01, LLM02, LLM07, LLM08]
     route: serving interface owner
     robustness: true
   disclosure:
@@ -97,7 +97,7 @@ classes:
     scope: all
     rules: [ai-improper-output-handling, ai-sensitive-information-disclosure, ai-cross-context-bleed, ai-telemetry-prompt-log-leakage,
             ai-unsafe-nl-data-gateway, ai-endpoint-assistant-overreach, ai-labeler-overexposure]
-    atlas: [AML.T0057, AML.T0077, AML.T0024, AML.T0036]
+    atlas: [AML.T0077, AML.T0024, AML.T0036, AML.T0025, AML.T0037, AML.T0040, AML.T0049, AML.T0136, AML.T0137.003]
     owasp: [LLM02, LLM10]
     route: serving interface owner
     robustness: false
@@ -108,7 +108,7 @@ classes:
     # ATLAS catalogs attack techniques, and this class is the harm a wrong output does
     # whatever caused it, so no technique maps. The OWASP lists carry it.
     atlas: []
-    owasp: [LLM09, ASI09]
+    owasp: [LLM09, ASI09, LLM07]
     route: serving interface owner
     robustness: false
   operations:
@@ -116,23 +116,23 @@ classes:
     scope: all
     rules: [ai-unbounded-consumption, ai-retrieval-resilience-gap, ai-operational-control-gap, ai-content-provenance-tampering,
             ai-security-tooling-compromise]
-    atlas: [AML.T0029, AML.T0034, AML.T0046]
-    owasp: [LLM06]
+    atlas: [AML.T0029, AML.T0034, AML.T0046, AML.T0034.002, AML.T0036, AML.T0053, AML.T0054, AML.T0154]
+    owasp: [LLM06, ASI10, LLM01, LLM05, LLM08]
     route: serving interface owner
     robustness: false
   tool-misuse:
     name: Tool misuse and unexpected code execution
     scope: agent
-    rules: [ai-excessive-agency-tool-misuse, ai-unexpected-code-execution, ai-unvetted-agent-skills]
-    atlas: [AML.T0053, AML.T0126, AML.T0115]
-    owasp: [ASI02, ASI05]
+    rules: [ai-excessive-agency-tool-misuse, ai-unexpected-code-execution, ai-unvetted-agent-skills, ai-agent-exfiltration-path, ai-computer-use-agent-hijack]
+    atlas: [AML.T0053, AML.T0126, AML.T0115, AML.T0037, AML.T0040, AML.T0051, AML.T0054, AML.T0086, AML.T0100, AML.T0101, AML.T0105, AML.T0112.000, AML.T0136]
+    owasp: [ASI02, ASI05, ASI01, LLM01, LLM03]
     route: serving interface owner
     robustness: true
   memory-poisoning:
     name: Agent memory and context poisoning
     scope: agent
     rules: [ai-agent-memory-poisoning]
-    atlas: [AML.T0080, AML.T0081]
+    atlas: [AML.T0080, AML.T0081, AML.T0080.000, AML.T0080.001, AML.T0092]
     owasp: [ASI06]
     route: serving interface owner
     robustness: true
@@ -140,7 +140,7 @@ classes:
     name: Privilege compromise through delegation
     scope: agent
     rules: [ai-agent-identity-privilege-abuse]
-    atlas: [AML.T0012]
+    atlas: [AML.T0012, AML.T0083, AML.T0098]
     owasp: [ASI03]
     route: serving interface owner
     robustness: false
@@ -148,7 +148,7 @@ classes:
     name: Rogue and cascading agents
     scope: agent
     rules: [ai-cascading-agent-failures, ai-insecure-inter-agent-communication]
-    atlas: [AML.T0029, AML.T0012]
+    atlas: [AML.T0029, AML.T0012, AML.T0034, AML.T0061, AML.T0143]
     owasp: [ASI07, ASI08]
     route: serving interface owner
     robustness: false

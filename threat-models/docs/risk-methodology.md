@@ -40,7 +40,7 @@ Severity through one shared formula.
 
 | | Built-in rules | Script rules | Custom engine |
 |---|---|---|---|
-| What they are | Threagile's 42 compiled Go rules, in the fork. Seven are model-authoring checks, so 35 are cataloged as threats. | 62 YAML rules in the fork's scripting language, mostly IL5-specific (AI, CDS, container and VM hardening, mission systems) | 86 categories in `09-custom-risks-lib.yml`, injected by `inject_risks.py` |
+| What they are | Threagile's 42 compiled Go rules, in the fork. Seven are model-authoring checks, so 35 are cataloged as threats. | 65 YAML rules in the fork's scripting language, mostly IL5-specific (AI, CDS, container and VM hardening, mission systems) | 89 categories in `09-custom-risks-lib.yml`, injected by `inject_risks.py` |
 | Where they run | Inside the Threagile binary | Inside the Threagile binary | Before Threagile runs, as preprocessing |
 | Baseline | Set in each rule's code | Stated once in each rule's YAML | `baseline_likelihood` and `baseline_impact` on each category |
 | Likelihood steps | RAA step, internet step, rule-specific steps | The same | The same |
@@ -58,90 +58,126 @@ drift tests (see [Drift checks](#drift-checks)).
 ## Relative Attacker Attractiveness (RAA)
 
 RAA estimates how appealing an asset is as a target, relative to the rest of the model, and every
-layer uses it for the Likelihood step. Threagile computes RAA itself, but only after its analysis
-runs (in `technical-assets.json`), which is too late for `inject_risks.py`. Thus,
-`compute_raa_by_id()` computes the same formula independently, replicated from the fork's
-`pkg/model/raa.go` and the rating types it reads. The formula has eight steps.
+layer uses it for the Likelihood step. The fork computes RAA in `pkg/model/raa.go`, and its
+`analyze-raa` command writes the scores to `raa.json` before the custom findings are injected, so
+`inject_risks.py` reads the same values that the fork's rules read. `compute_raa_by_id()` keeps a
+copy of the formula, which runs when no `raa.json` is given, as in the unit tests. The copy does
+not reproduce every step below, so the fork's scores are the authority. An out-of-scope asset
+scores 0 before normalization and takes no pivoting adjustment. For every other asset, the formula
+has eight steps, and each step below gives the term it adds. Together, the eight steps
+reproduce the fork's `raa.json` on both fixtures to within floating-point rounding.
 
-1. **The asset's own ratings.** Each of the asset's Confidentiality, Integrity, and Availability
-   ranks (0 to 4) is looked up in a weight table drawn from the Fibonacci sequence. Because the
-   weights grow non-linearly, the jump from confidential to strictly confidential counts for much
-   more than the jump from public to internal, so the top tier dominates the score. There are six
-   tables, one Confidentiality and Criticality pair for each context a rating can apply in
-   (Criticality covers both Integrity and Availability, since Threagile does not separate them for
-   RAA):
+### Step 1: The asset's own ratings
 
-   | Rank | 0 | 1 | 2 | 3 | 4 |
-   |---|---|---|---|---|---|
-   | `CONF_ASSET`: the asset's own Confidentiality | 8 | 13 | 21 | 34 | 55 |
-   | `CRIT_ASSET`: the asset's own Integrity and Availability | 5 | 8 | 13 | 21 | 34 |
-   | `CONF_PROCESSED_OR_STORED`: a data asset it processes or stores | 5 | 8 | 13 | 21 | 34 |
-   | `CRIT_PROCESSED_OR_STORED`: the same, Integrity and Availability | 3 | 5 | 8 | 13 | 21 |
-   | `CONF_TRANSFERRED`: a data asset sent or received over a link | 2 | 3 | 5 | 8 | 13 |
-   | `CRIT_TRANSFERRED`: the same, Integrity and Availability | 2 | 3 | 5 | 8 | 13 |
+Each of the asset's Confidentiality, Integrity, and Availability ranks (0 to 4) is looked up in a
+weight table drawn from the Fibonacci sequence. The fork first raises each rank to the highest rank
+among the data the asset stores, processes, or carries over its own links, so an asset is never
+rated below its data. Because the weights grow non-linearly, the jump from confidential to strictly
+confidential counts for much more than the jump from public to internal, so the top tier dominates
+the score. There are six tables, one Confidentiality and Criticality pair for each context a rating
+can apply in (Criticality covers both Integrity and Availability, since Threagile does not separate
+them for RAA):
 
-   All six rows are windows onto one sequence (2, 3, 5, 8, 13, 21, 34, 55). An asset's own rating
-   starts three steps further in than data it only transfers, so an asset counts for more than
-   the data passing through it. Additionally, Confidentiality sits one step above Criticality,
-   since RAA mainly measures what makes an asset worth attacking to read or steal. The exception is
-   the transferred tier, where the two are equal, so intercepting data in transit counts the same
-   for disclosure and corruption.
-2. **Data the asset processes or stores.** Each such data asset adds a weighted contribution from
-   the processed-or-stored tables. Confidentiality and Integrity are also multiplied by the data
-   asset's `quantity` (very-few 1, few 2, many 3, very-many 5), while Availability is added at its
-   raw weight. This asymmetry is Threagile's own formula (`raa.go`: "Multiplied by the quantity
-   values of the data asset for C and I (not A)").
-3. **Data the asset transfers.** Each data asset sent or received over the asset's links adds a
-   smaller contribution from the transferred tables, scaled the same way.
-4. **Technology multiplier.** The sum is scaled by the asset's technology. A reverse proxy or load
-   balancer is divided by 5.5 and a monitoring asset by 5, since each is a conduit. In contrast, a
-   database, vault, build pipeline, source repository, or artifact registry is doubled, an
-   identity provider or identity store is multiplied by 2.5, and a container platform by 5. A
-   datastore with no more specific multiplier is doubled.
-5. **Multi-tenancy.** A `multi_tenant` asset is multiplied by 1.5.
-6. **First normalization.** Every raw score is normalized to 0 to 100% against the lowest and
-   highest scores in this model, with a floor of 1%. This pass exists only to give step 7
-   comparable values.
-7. **Pivoting.** An asset inherits up to a third of the gap between its normalized score and that
-   of the most attractive asset it can reach directly over its links. As a result, a plain-looking
-   front-door asset with a path to a vault or identity provider scores higher than its own ratings
-   suggest. The adjustment is added to the raw score from step 5.
-8. **Second normalization.** The adjusted raw scores are normalized again, and this pass gives the
-   final RAA. The double pass is Threagile's own design (`calculatePivotingNeighbourEffectAdjustment()`
-   works on normalized values before `applyRAA()` normalizes again), and it is replicated as is.
+| Rank | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| `CONF_ASSET`: the asset's own Confidentiality | 8 | 13 | 21 | 34 | 55 |
+| `CRIT_ASSET`: the asset's own Integrity and Availability | 5 | 8 | 13 | 21 | 34 |
+| `CONF_PROCESSED_OR_STORED`: a data asset it processes or stores | 5 | 8 | 13 | 21 | 34 |
+| `CRIT_PROCESSED_OR_STORED`: the same, Integrity and Availability | 3 | 5 | 8 | 13 | 21 |
+| `CONF_TRANSFERRED`: a data asset sent or received over a link | 2 | 3 | 5 | 8 | 13 |
+| `CRIT_TRANSFERRED`: the same, Integrity and Availability | 2 | 3 | 5 | 8 | 13 |
 
-**The formula.** Steps 1 to 5 give each technical asset $x$, with own ranks $(c, i, a)$, a raw
-score:
+All six rows are windows onto one sequence (2, 3, 5, 8, 13, 21, 34, 55). An asset's own rating
+starts three steps further in than data it only transfers, so an asset counts for more than the data
+passing through it. Additionally, Confidentiality sits one step above Criticality, since RAA mainly
+measures what makes an asset worth attacking to read or steal. The exception is the transferred
+tier, where the two are equal, so intercepting data in transit counts the same for disclosure and
+corruption.
+
+With $(c, i, a)$ as the asset's raised ranks, $C_A$ as `CONF_ASSET`, and $K_A$ as `CRIT_ASSET`, this
+step contributes:
+
+$$C_A[c] + K_A[i] + K_A[a]$$
+
+### Step 2: Data the asset processes or stores
+
+Each such data asset adds a weighted contribution from the processed-or-stored tables.
+Confidentiality and Integrity are also multiplied by the data asset's `quantity` (very-few 1, few 2,
+many 3, very-many 5), while Availability is added at its raw weight. This asymmetry is Threagile's
+own formula (`raa.go`: "Multiplied by the quantity values of the data asset for C and I (not A)").
+The processed set is wider than the model's `data_assets_processed` list. It also holds every data
+asset the asset stores, every data asset on its own links, and every data asset on a link that
+targets it. A stored data asset therefore counts twice, once as stored and once as processed.
+
+A data asset $d$ has ranks $(c_d, i_d, a_d)$ and quantity factor $q_d$. With $C_{PS}$ as
+`CONF_PROCESSED_OR_STORED` and $K_{PS}$ as `CRIT_PROCESSED_OR_STORED`, its weight is:
+
+$$w_{PS}(d) = q_d \, C_{PS}[c_d] + q_d \, K_{PS}[i_d] + K_{PS}[a_d]$$
+
+With $P(x)$ as the processed set of asset $x$ and $S(x)$ as the data assets it stores, this step
+contributes:
+
+$$\sum_{d \in P(x)} w_{PS}(d) + \sum_{d \in S(x)} w_{PS}(d)$$
+
+### Step 3: Data the asset transfers
+
+Each data asset sent or received over the asset's links adds a smaller contribution from the
+transferred tables, scaled the same way. With $C_T$ as `CONF_TRANSFERRED` and $K_T$ as
+`CRIT_TRANSFERRED`, the weight of data asset $d$ is:
+
+$$w_{T}(d) = q_d \, C_{T}[c_d] + q_d \, K_{T}[i_d] + K_{T}[a_d]$$
+
+With $L(x)$ as the asset's own communication links and $D(e)$ as the data sent and received over
+link $e$, this step contributes:
+
+$$\sum_{e \in L(x)} \sum_{d \in D(e)} w_{T}(d)$$
+
+### Step 4: Technology multiplier
+
+The sum is scaled by the asset's technology. A reverse proxy or load balancer is divided by 5.5 and
+a monitoring asset by 5, since each is a conduit. In contrast, a database, vault, build pipeline,
+source repository, or artifact registry is doubled, an identity provider or identity store is
+multiplied by 2.5, and a container platform by 5. A datastore with no more specific multiplier is
+doubled. The multiplier is written $m(x)$, and it is 1 for an asset that this step does not name.
+
+### Step 5: Multi-tenancy
+
+A `multi_tenant` asset is multiplied by 1.5. This factor is written $t(x)$, and it is 1 otherwise.
+Steps 1 to 5 together give the raw score, which is 0 for an out-of-scope asset:
 
 $$R(x) = \Big[\, C_A[c] + K_A[i] + K_A[a] + \sum_{d \in P(x)} w_{PS}(d) + \sum_{d \in S(x)} w_{PS}(d) + \sum_{e \in L(x)} \sum_{d \in D(e)} w_{T}(d) \,\Big] \cdot m(x) \cdot t(x)$$
 
-$$w_{PS}(d) = q_d \, C_{PS}[c_d] + q_d \, K_{PS}[i_d] + K_{PS}[a_d] \qquad w_{T}(d) = q_d \, C_{T}[c_d] + q_d \, K_{T}[i_d] + K_{T}[a_d]$$
+### Step 6: First normalization
 
-Steps 6 and 8 normalize a set of scores $s$ over every asset $v$ in the model, with the
-denominator taken as 1 when every score is equal:
+Every raw score is normalized to 0 to 100% against the lowest and highest raw scores in this model,
+and a result of 0% becomes 1%. This pass exists only to give step 7 comparable values. The
+normalization of a score $s$ is taken over the raw scores of every asset $v$ in the model, and the
+denominator is 1 when every raw score is equal:
 
-$$N(s)_x = \max\left(100 \cdot \frac{s_x - \min_v s_v}{\max_v s_v - \min_v s_v}, \; 1\right)$$
+$$N(s) = \begin{cases} p & p > 0 \cr 1 & \text{otherwise} \end{cases} \qquad p = 100 \cdot \frac{s - \min_v R(v)}{\max_v R(v) - \min_v R(v)}$$
 
-Step 7 adds the pivoting adjustment, and the second normalization gives the final score:
+### Step 7: Pivoting
 
-$$r_x = N(R)_x \qquad A(x) = \max\left(0, \; \max_{y \in T(x)} \frac{r_y - r_x}{3}\right) \qquad \mathrm{RAA}(x) = N(R + A)_x$$
+An asset inherits up to a third of the gap between its normalized score and that of the most
+attractive asset it can reach directly over its links. As a result, a plain-looking front-door asset
+with a path to a vault or identity provider scores higher than its own ratings suggest. The
+adjustment is added to the raw score from step 5. With $T(x)$ as the assets that the asset's links
+target, the adjustment is as follows, and it is 0 for an asset with no link targets and for an
+out-of-scope asset:
 
-- $C_A$, $K_A$, $C_{PS}$, $K_{PS}$, $C_T$, and $K_T$ are the six weight tables in step 1:
-  `CONF_ASSET`, `CRIT_ASSET`, `CONF_PROCESSED_OR_STORED`, `CRIT_PROCESSED_OR_STORED`,
-  `CONF_TRANSFERRED`, and `CRIT_TRANSFERRED`.
-- $(c_d, i_d, a_d)$ are data asset $d$'s ranks, and $q_d$ is its quantity factor. The factor
-  scales Confidentiality and Integrity only.
-- $P(x)$ and $S(x)$ are the data assets $x$ processes and stores. A data asset on both lists
-  counts in both sums.
-- $L(x)$ is the set of $x$'s communication links, and $D(e)$ is the data sent and received over
-  link $e$.
-- $m(x)$ is the technology multiplier from step 4. It is 2 for a datastore with no more specific
-  multiplier, and 1 for any other asset.
-- $t(x)$ is 1.5 for a `multi_tenant` asset and 1 otherwise.
-- $T(x)$ is the set of assets $x$'s links target. An asset with no link targets has $A(x) = 0$.
+$$A(x) = \max\left(0, \; \max_{y \in T(x)} \frac{N(R(y)) - N(R(x))}{3}\right)$$
 
-$A(x)$ is a difference of normalized scores, so step 7 adds percentage points to a raw score.
-Threagile mixes the two units this way, and the replica keeps it so the two RAA values match.
+$A(x)$ is a difference of normalized scores, so this step adds percentage points to a raw score.
+Threagile mixes the two units this way, and this framework keeps its formula.
+
+### Step 8: Second normalization
+
+The adjusted raw scores are normalized again, against the same lowest and highest raw scores as in
+step 6, and this pass gives the final RAA. The double pass is Threagile's own design
+(`calculatePivotingNeighbourEffectAdjustment()` works on normalized values before `applyRAA()`
+normalizes again), and it is kept as is. The final score is:
+
+$$\mathrm{RAA}(x) = N\big(R(x) + A(x)\big)$$
 
 **Limitation.** Because of that final normalization, RAA is relative to the model rather than an
 absolute scale. For example, "40% or more" means a different absolute attack-worthiness in a
@@ -157,7 +193,7 @@ Likely). With the levels numbered 0 to 3 from Unlikely, a finding on asset $x$ t
 
 $$\ell = \mathrm{clamp}_{[0,3]}\Big( \ell_0 + \delta_{\mathrm{RAA}}(x) + \delta_{\mathrm{net}}(x) + \delta_{\mathrm{rule}} \Big)$$
 
-$$\delta_{\mathrm{RAA}}(x) = \begin{cases} +1 & \mathrm{RAA}(x) \ge 40.0 \\ -1 & \mathrm{RAA}(x) < 15.0 \\ 0 & \text{otherwise} \end{cases} \qquad \delta_{\mathrm{net}}(x) = \begin{cases} +1 & x \text{ sets internet or internet\_reachable} \\ 0 & \text{otherwise} \end{cases}$$
+$$\delta_{\mathrm{RAA}}(x) = \begin{cases} +1 & \mathrm{RAA}(x) \ge 40.0 \cr -1 & \mathrm{RAA}(x) < 15.0 \cr 0 & \text{otherwise} \end{cases} \qquad \delta_{\mathrm{net}}(x) = \begin{cases} +1 & x \text{ sets internet or sits on an open path} \cr 0 & \text{otherwise} \end{cases}$$
 
 - $\ell_0$ is the rule's `baseline_likelihood`.
 - $\delta_{\mathrm{rule}}$ is the sum of any steps a rule takes from model facts, such as $-1$ on a
@@ -171,21 +207,40 @@ Likelihood could only rise as a model grows. Additionally, 15.0 sits well below 
 mirroring it (at 60.0), so an asset must be clearly low-value, not merely below average, to step
 down.
 
-**The internet step.** Two fields mark internet exposure. The native `internet: true` marks the
-edge component that the internet connects to directly, and the fork's `internet_reachable: true`
-marks an asset that internet traffic reaches through that edge, typically the application behind a
-gateway, since most vulnerability classes pass through a WAF untouched. Every layer reads
-either field. The two stay separate because
-several triggers treat an asset with `internet: true` as an internet-side caller, so setting it on
-the application would make the application's own backend calls look like internet traffic. The
-author sets `internet_reachable`, rather than the engine deriving it from the graph, because a
-graph walk produces false positives through shared hops. For example, one ingress controller can
-serve both an internet-facing login flow and a separate internal flow, and a walk cannot tell which
-outbound links continue the internet-facing one. Tracking that provenance would cost as much to
-maintain as the field, so the explicit field is both cheaper and more correct. To catch a missing
-field, `validate_model.py` warns about an asset that an internet-facing asset reaches over a
-business link without setting the field, and the author decides. The step is one-directional, since
-an asset that is not reachable is the ordinary case that the baseline already assumes. Finally,
+**The internet step.** An asset takes the step in two cases. The first is the native
+`internet: true`, which marks the edge component that the internet connects to directly. The second
+is an **open path**: internet traffic reaches the asset through that edge, typically the
+application behind a gateway, since most vulnerability classes pass through a WAF untouched. The
+author sets only `internet`, because several triggers treat an asset with `internet: true` as an
+internet-side caller, so setting it on the application would make the application's own backend
+calls look like internet traffic.
+
+The fork derives the open path from the links, and no field sets it. The walk starts at each asset
+with `internet: true` that either forwards or is an internet-side caller (an external entity or an
+out-of-scope asset), and follows business links. An in-scope application that sets `internet` ends
+its own path, since its backend calls are not internet traffic. An asset is on an open path when (1)
+the walk reaches it through forwarding assets alone, and (2) it is a forwarding asset or the first
+asset on its path that is not one. A forwarding asset is one whose technology the fork marks
+`open_path_forwarding`: a gateway, an AI gateway, an AI guardrail, a load balancer, a reverse proxy,
+a WAF, an IPS, a service mesh, or a private endpoint. That attribute differs from
+`traffic_forwarding`. It adds the gateways, the service mesh, and the guardrail, which act on a
+request and still hand it on, and it leaves out the cross-domain devices and the network encryptor,
+whose far side is another enclave. A guardrail counts because it usually sits inline, like a WAF.
+Where one runs beside the application as a sidecar, the walk marks one asset too many, which is the
+direction this grade is meant to fail in. Authentication on a link does not end the walk, since a
+certificate between a proxy and an application authenticates the proxy, not the party whose request
+it forwards. The fork writes the result with each asset's RAA through its `analyze-raa` command, and
+the custom engine reads that file, so every layer steps on the same values.
+
+On one hand, a derived grade can be too high. One ingress controller can serve both an
+internet-facing login flow and a separate internal flow, and the walk cannot tell which outbound
+links continue the internet-facing one. On the other hand, a declared field fails low: the eight
+models of the first program to use this framework declared it on no asset, and the validator's
+warning did not change that. The grade is derived because an asset graded too high shows a finding
+that a reviewer can close in risk tracking with a reason, while an asset graded too low hides one.
+For the same reason, no field lowers the grade, and both the fork and `validate_model.py` reject a
+model that still sets the retired `internet_reachable`. The step is one-directional, since an
+asset that is not reachable is the ordinary case that the baseline already assumes. Finally,
 `zone:dmz` stays narrower, meaning an asset that directly receives hostile traffic, and the rules
 that need that meaning (such as Missing WAF) read it instead.
 
@@ -201,18 +256,44 @@ instead, as Agent Memory and Context Poisoning does for an outside writer.
 ## Impact
 
 A finding's Impact starts from its rule's baseline and takes one symmetric step from a CIA rank,
-clamped to the four-level scale (Low, Medium, High, Very High):
+clamped to the four-level scale (Low, Medium, High, Very High). With the levels numbered 0 to 3
+from Low, and the asset's rank $k$ on the threatened dimension numbered 0 to 4, a finding takes:
 
-```
-dimension  = STRIDE_TO_CIA_DIMENSION[stride]     (the highest of C, I, and A if unmapped)
-cia_step   = -1  if the rank is public / internal (archive / operational)
-           =  0  if the rank is restricted / important
-           = +1  if the rank is confidential / critical or higher
+$$j = \mathrm{clamp}_{[0,3]}\Big( j_0 + \delta_{\mathrm{CIA}}(k) \Big) \qquad \delta_{\mathrm{CIA}}(k) = \begin{cases} -1 & k \le 1 \cr 0 & k = 2 \cr +1 & k \ge 3 \end{cases}$$
 
-Impact = clamp(baseline + cia_step)
-```
+- $j_0$ is the rule's `baseline_impact`.
+- The threatened dimension is `STRIDE_TO_CIA_DIMENSION[stride]`, and $k$ is the highest of the
+  asset's three ranks where the STRIDE category maps to no dimension.
+- Ranks 0 and 1 are public and internal (archive and operational), rank 2 is restricted
+  (important), and ranks 3 and 4 are confidential and strictly confidential (critical and
+  mission-critical).
 
 Thus, a baseline Impact is the impact on a restricted or important asset, in every layer.
+
+**The rank is the raised rank.** The fork's parser raises each of an asset's three ratings to the
+highest among the data that the asset stores, processes, or carries over its own links, so an
+asset is never rated below its data. A rule that steps on the asset's own ratings uses the raised
+rank in every layer, while a rule that steps on another source is described under "Rating
+sources" below. The fork's rules read the raised rank from the parsed model, and the fork's
+`analyze-raa` command writes it to `raa.json`, where the custom engine reads it. Without that
+file, `raised_cia_ranks()` in `inject_risks.py` applies the same rule, and tests in both
+repositories cover each source of the raise.
+
+On one hand, the raise ignores how an asset handles its data, so an asset that only forwards a
+credential it lists as processed is rated as high as the vault that stores it. On the other hand,
+a declared rating fails low when an author under-rates an asset, and federal categorization takes
+the same high water mark, per security objective, across the information types on a system (FIPS
+199). This framework keeps the raise because it fails high, and applies it per asset, which is
+this framework's extension of a rule written for a whole system.
+
+Having said that, the raise has three limits. First, it flattens a model in which most assets
+touch one highly rated data asset, since their ratings then no longer separate them. Second, it
+counts only the links that an asset initiates, so a client that sends a credential is raised while
+the server that receives it is not. Third, Availability transfers poorly: a credential rated
+critical for Availability raises every asset that consumes it, though that rating describes the
+store that must serve it. Moving the raise after the fork's link processing would resolve the
+second limit, and leaving Availability out of the raise for consumed data would resolve the
+third. Neither is done here, since each changes findings in all three layers.
 
 **One dimension, not the highest of three.** The step uses the dimension that the finding's STRIDE
 category threatens. For instance, a denial-of-service finding steps on Availability alone, so an
@@ -264,7 +345,7 @@ anything higher is Critical. With Likelihood level $\ell$ and Impact level $j$ e
 
 $$p = W[\ell] \cdot W[j], \qquad W = (1, 2, 3, 5)$$
 
-$$\mathrm{Severity} = \begin{cases} \text{Low} & p \le 1 \\ \text{Medium} & 1 < p \le 3 \\ \text{Elevated} & 3 < p \le 6 \\ \text{High} & 6 < p \le 15 \\ \text{Critical} & p > 15 \end{cases}$$
+$$\mathrm{Severity} = \begin{cases} \text{Low} & p \le 1 \cr \text{Medium} & 1 < p \le 3 \cr \text{Elevated} & 3 < p \le 6 \cr \text{High} & 6 < p \le 15 \cr \text{Critical} & p > 15 \end{cases}$$
 
 | | Low (1) | Medium (2) | High (3) | Very-High (5) |
 |---|---|---|---|---|
@@ -328,13 +409,24 @@ Malicious Code chapters for that reason, since their requirements were either ou
 verifiable in an application. Those rules rely on their NIST SP 800-53 or other references instead,
 and the report omits an empty line.
 
-**Custom engine.** `inject_risks.py` matches each technical asset's tags against its categories
+**Custom engine.** `inject_risks.py` matches each technical asset against its categories
 and writes each match into the model's `custom_risk_categories`, with Likelihood, Impact, and
-Severity computed for that asset. Each category's baseline is grounded in CWE's "Likelihood of
-Exploit" or the matching OWASP Top 10 entry where a real mapping exists, and in expert judgment
-where none does. The baseline carries most of the signal, while the steps are small and bounded.
-Some categories also take a one-level rule-specific step from a model fact, such as a guardrail
-on a prompt-injection asset's request path.
+Severity computed for that asset. A category that a tag alone decides states its trigger tags in
+its `triggers` list in `09-custom-risks-lib.yml`, while a category that reads a native field, a
+link, or a trust boundary is a branch in the engine. Each category's baseline is grounded in CWE's
+"Likelihood of Exploit" or the matching OWASP Top 10 entry where a real mapping exists, and in
+expert judgment where none does. The baseline carries most of the signal, while the steps are small
+and bounded. Some categories also take a one-level rule-specific step from a model fact, such as a
+guardrail on a prompt-injection asset's request path.
+
+**No tag stops a finding.** A tag records what an asset is or does, and no tag records that a
+control is in place. A custom finding therefore stays open until a reviewer disposes of it in
+`risk_tracking`, as mitigated where the control is confirmed, which is the same route the script
+rules use. On one hand, a tag that confirms a control keeps a first report shorter. On the other
+hand, such a tag carries no justification, ticket, reviewer, or date, it never expires, and the
+finding it stops leaves no trace in the report. Thus, the framework keeps one mechanism, and a
+confirmed control appears under Closed Risks with its evidence. A wildcard entry (see
+`08-risk-tracking-lib.yml`) covers a control that holds for every asset.
 
 ## Why the layers stay separate
 
@@ -488,7 +580,7 @@ deliberately.
 
 ## Differences from upstream Threagile
 
-The built-in rules come from upstream Threagile, and this framework changes six of them:
+The built-in rules come from upstream Threagile, and this framework changes eight of them:
 - `sql-nosql-injection` counts an HTTP or binary link (meant for REST-based NoSQL databases) only
   into a technology with a query language, such as `database`, rather than into any datastore.
 - `unencrypted-asset` fires when the stored data is rated Confidential or higher for
@@ -501,6 +593,20 @@ The built-in rules come from upstream Threagile, and this framework changes six 
   gateway or firewall, does not count, since an in-scope gateway calling inward is the guarded
   path the rule asks for. The custom direct-admin waiver mirrors the same gate
   (`is_internet_side_caller()`).
+- `server-side-request-forgery` skips an asset that takes in no data, meaning one with (1) no
+  incoming link, and (2) no data received over an outgoing link. The weakness needs input from an
+  upstream component to steer the fetch (CWE-918), and such an asset receives none. A job that
+  pulls documents still counts, since the documents it reads can carry a destination. However,
+  the gate reads `data_assets_received`, so a pulling job whose links list no received data
+  loses the finding.
+- `unchecked-deployment` skips an out-of-scope asset unless it has an outgoing link into an
+  in-scope asset. A shared runner that deploys this program's builds stays, since the scan gates
+  on those builds are this program's practice, while a registry or repository owned elsewhere is
+  left to its owner's model. The link's usage is not read, so a deployment drawn as business
+  usage still counts. Having said that, the gate reads outgoing links only, so an out-of-scope
+  registry that an in-scope asset pulls from is skipped. A program whose repository, pipeline,
+  and DevOps client are all out of scope and pull-based would therefore get neither this
+  finding nor `missing-build-infrastructure`.
 - `cluster-control-plane-audit-gap` is a built-in added by the fork, so it attaches to the shared
   runtime (the cluster) once instead of to every container. It takes the highest Likelihood across
   the cluster's containers.
@@ -512,7 +618,14 @@ The built-in rules come from upstream Threagile, and this framework changes six 
 Several subjects could fall to more than one rule, so each has one owner:
 - **Overlapping subjects.**
   - `insufficient-audit-logging` ("Insufficient Security Event Logging (AU-2 / AU-6 Gap)") covers
-    security event logging.
+    security event logging on app-tier assets, and it leaves a datastore to
+    `data-store-audit-detection-gap`, which raises the same control there.
+  - The built-in `missing-hardening` asks for every layer of a high-RAA asset to be hardened
+    (NIST SP 800-53 CM-6 and CM-7), while `unhardened-os-missing-patch-management` asks every
+    virtual machine for a hardened operating system image and automated patching (SI-2 and CM-6).
+    Both can fire on one virtual machine, where they share the operating system layer. The
+    evidence recorded on the operating system rule answers that layer of `missing-hardening`,
+    which stays open for the layers above it.
   - The built-in `accidental-secret-leak` covers secrets in repositories and registries, and the
     built-in `unencrypted-asset` covers encryption at rest.
   - The built-in `untrusted-deserialization` reads `data_formats_accepted: serialization`, and
@@ -530,7 +643,7 @@ Several subjects could fall to more than one rule, so each has one owner:
     `trusted-thin-client` does not count as a CDS guard.
   - Dangling DNS and the IDS blind spot fire on a public endpoint, meaning an asset with
     `internet: true` that an out-of-scope or external-entity asset calls (the IDS rule also fires
-    on `internet_reachable: true`). As a result, an egress-only device such as a firewall does not
+    on an open path asset). As a result, an egress-only device such as a firewall does not
     qualify.
   - CORS and CSP fire on an asset with a browser caller. The WebSocket finding fires on an
     incoming `ws` or `wss` link, and search-index abuse lands on the modeled search engine, or on
@@ -591,18 +704,42 @@ which sections apply, since a block's triggers are broad. For example, the Ident
 any OAuth or SAML feature, while the password requirements apply only where local passwords exist.
 
 Tailoring is manual, and it rests on a feature checklist. Each focus area in `01-metadata-lib.yml`
-has a few checklist items (24 in all), and for a new model the checklist comes first, since it
-records what the application has before any tags exist. Each item has a fixed list of options, and
-the author selects the ones that apply. An option can imply tags or native model fields, such as
-File uploads implying `feature:file-upload-processing`, or an internet-facing endpoint implying
+has a few checklist items (31 in all), and for a new model the checklist comes first, since it
+records what the application has before any tags exist. The checklist is the only intake: each
+item has a fixed list of options, and an option carries the plain-language question (`ask`) to put
+to whoever knows the application. An option can imply tags or native model fields, such as File
+uploads implying `feature:file-upload-processing`, or an internet-facing endpoint implying
 `internet: true`, and the author places each one on the asset that has the feature. The report
 prints the checklist as a table, with the selected options marked and the implied tags and fields
-listed for a reviewer to check, since nothing checks them automatically.
+listed.
 
-The checklist covers only what the application's developers know. Thus, platform and
-authorization facts (such as the hosting environment, the impact level, and self-managed identity
-or network infrastructure) stay outside it, and their tags are placed per asset as the model is
-built, along with the tags that record evidence of a control, topology, or a policy waiver.
+The checklist can be filled in as a form. `docs/intake-form.html` is generated from the library by
+`build_intake_form.py`, and it is one file with no external resources, so it opens from disk
+without internet access. The page shows each item as a set of choices, reveals a gated item when
+its gate is answered Yes, and writes the answers as the `questions:` block to paste into
+`01-metadata.yml`. A test fails when the page and the library differ, so the page is rebuilt
+whenever the checklist changes.
+
+The validator checks the answers against the model in both directions
+(`checklist_warnings` in `validate_model.py`). First, a selected option must show in the model:
+each tag it implies must be on something, and each field value in its `asset_fields` must hold on
+some asset. Second, a tag or field value that an option implies must not appear on an in-scope
+asset while every option that implies it is unselected. Additionally, a checklist item with no
+answer is reported. Each mismatch is a warning and not an error, since the answer and the model
+can both be defensible, and a reviewer decides which one to change. However, the check cannot tell
+whether a tag sits on the right asset, which remains a review task.
+
+Two items are gates. "AI or machine learning use" is answered first, and when it is No, the five
+other items in the Artificial Intelligence focus area are left out of the model and count as
+answered with nothing selected. "Cross-domain solution use" does the same for the cross-domain
+solution roles item. The validator then warns if the model carries a gated tag or technology all
+the same.
+
+Most items cover what the application's developers know. Three items are marked for the security
+engineer to answer, since developers rarely know them: self-managed identity infrastructure,
+self-managed hardware, and network position and ownership. Other platform and authorization facts
+(such as the hosting environment and the impact level) stay outside the checklist, and so do the
+tags that record topology or a policy waiver, which are placed per asset as the model is built.
 
 The security design records how the application meets the requirements it keeps, in the
 `security_design` section of `02-abuse-and-reqs.yml`, grouped by focus area. Each design element
@@ -648,7 +785,7 @@ V6.2 (Password Security) remains in scope for that account.
 | The fork's shared scoring | `jessestarkey/threagile`: `pkg/types/risk_scoring.go` for the RAA thresholds, CIA steps, and clamping, `pkg/types/model.go`'s `CalculateSeverity()` for the severity thresholds, and the likelihood and impact types for the weights |
 | Built-in rules | The fork's `pkg/risks/builtin/helpers.go` for `computeLikelihood()` and the impact helpers, and each `pkg/risks/builtin/*_rule.go` for that rule's baseline, steps, and detection logic |
 | Built-in report text | `models/central-security-repo/libraries/10-threagile-builtin-risks-lib.yml` |
-| Script rules | The fork's `pkg/risks/scripts/*.yaml` (62 files), with the scoring functions in `pkg/risks/script/common/built-in-scoring.go` |
+| Script rules | The fork's `pkg/risks/scripts/*.yaml` (65 files), with the scoring functions in `pkg/risks/script/common/built-in-scoring.go` |
 | The condensed, report-facing version of this document | The Risk Methodology section of `report.html.jinja` and `report.md.jinja` in `models/central-security-repo/core-policies/templates/` |
 
 ## Keeping this in sync
@@ -667,6 +804,12 @@ generated from library 09, library 10, and the fork's Go and script rules by
 `build_rule_reference.py`. After a change to any rule's text, rerun the script.
 `test_rule_reference.py` fails until the document matches, although it runs only where the fork is
 checked out next to this repository, so CI skips it.
+
+Finally, the rules' MITRE ATLAS citations are checked against the latest ATLAS release by
+`check_atlas_citations.py`, which the `atlas-citation-check.yml` workflow runs monthly. The check
+fails when (1) a cited ID was retired, (2) a cited name changed, or (3) the release adds techniques
+that nobody has reviewed. After a review, update the citations, and set `ATLAS_RELEASE` in the
+script and the note in the Threat Catalog to the release reviewed.
 
 Beyond those, nothing ties this document to the code. Thus, when a threshold, weight, or the
 severity matrix changes, update the number here, and update the reasoning if the change reflects
@@ -728,6 +871,7 @@ catalog's appendix, with the rule's other justifications.
 | Extension (script) | `ai-adversarial-evasion` | G | Possible / Medium | Possible / High → Elevated |
 | Extension (script) | `ai-agent-identity-privilege-abuse` | W | Likely / Medium | Likely / High → High |
 | Extension (script) | `ai-cascading-agent-failures` | W | Possible / Medium | Possible / Medium → Elevated |
+| Extension (script) | `ai-coding-agent-delivery-write-access` | G | Possible / High | Possible / Very High → High |
 | Extension (script) | `ai-content-provenance-tampering` | G | Likely / Medium | Likely / High → High |
 | Extension (script) | `ai-cross-context-bleed` | W | Possible / Medium | Possible / High → Elevated |
 | Extension (script) | `ai-excessive-agency-tool-misuse` | W | Likely / Medium | Likely / High → High |
@@ -741,9 +885,11 @@ catalog's appendix, with the rule's other justifications.
 | Extension (script) | `ai-retrieval-resilience-gap` | G | Unlikely / Low | Unlikely / Medium → Medium |
 | Extension (script) | `ai-security-tooling-compromise` | G | Unlikely / High | Unlikely / Very High → Elevated |
 | Extension (script) | `ai-sensitive-information-disclosure` | W | Likely / Medium | Likely / High → High |
+| Extension (script) | `ai-shared-accelerator-isolation` | G | Unlikely / Medium | Unlikely / High → Medium |
 | Extension (script) | `ai-supply-chain-compromise` | G | Possible / High | Possible / Very High → High |
 | Extension (script) | `ai-synthetic-data-leakage` | W | Possible / Low | Possible / Medium → Elevated |
 | Extension (script) | `ai-telemetry-prompt-log-leakage` | G | Likely / Medium | Likely / High → High |
+| Extension (script) | `ai-third-party-tool-server-trust` | G | Possible / Medium | Possible / High → Elevated |
 | Extension (script) | `ai-training-data-model-poisoning` | G | Unlikely / Medium | Unlikely / High → Medium |
 | Extension (script) | `ai-unbounded-consumption` | W | Likely / Medium | Likely / Medium → Elevated |
 | Extension (script) | `ai-unsafe-nl-data-gateway` | W | Possible / Medium | Possible / High → Elevated |
@@ -787,7 +933,9 @@ catalog's appendix, with the rule's other justifications.
 | Extension (script) | `untrusted-container-image` | G | Likely / Medium | Likely / High → High |
 | Extension (script) | `vulnerability-scanner-credential-exposure` | G | Possible / High | Possible / Very High → High |
 | Extension (script) | `vulnerable-outdated-dependency` | G | Likely / Medium | Likely / High → High |
+| Organization-specific | `ai-agent-exfiltration-path` | W | Likely / High | Likely / Very High → High |
 | Organization-specific | `ai-agent-memory-poisoning` | G | Possible / Medium | Possible / High → Elevated |
+| Organization-specific | `ai-computer-use-agent-hijack` | W | Likely / High | Likely / Very High → High |
 | Organization-specific | `ai-direct-prompt-injection` | W | Very Likely / Medium | Very Likely / High → High |
 | Organization-specific | `ai-endpoint-assistant-overreach` | G | Unlikely / Low | Unlikely / Medium → Medium |
 | Organization-specific | `ai-indirect-prompt-injection` | W | Very Likely / Medium | Very Likely / High → High |
@@ -836,6 +984,7 @@ catalog's appendix, with the rule's other justifications.
 | Organization-specific | `media-downgrade-procedure-gap` | G | Unlikely / Medium | Unlikely / High → Medium |
 | Organization-specific | `missing-data-provenance-chain` | G | Possible / Low | Possible / Medium → Elevated |
 | Organization-specific | `missing-data-rights-management` | G | Likely / Low | Likely / Medium → Elevated |
+| Organization-specific | `missing-pqc-migration-plan` | G | Unlikely / Medium | Unlikely / High → Medium |
 | Organization-specific | `missing-privacy-impact-assessment` | G | Possible / Low | Possible / Medium → Elevated |
 | Organization-specific | `missing-token-binding` | G | Likely / Medium | Likely / High → High |
 | Organization-specific | `network-ids-blind-spot` | G | Possible / Low | Possible / Medium → Elevated |

@@ -187,6 +187,24 @@ assets:
   law-kestrel-security:
     processed: [security-logs]
     stored: [security-logs]
+  gitlab-runners-plat-prod:
+    out_of_scope: >
+      The runners belong to GitLab, which has its own register entry, TM-002. This model covers only
+      the merge request pipeline that scans each change the agent pushes.
+    processed: [source-code, workload-tokens]
+    links:
+      Pipeline Source:
+        to: gitlab
+        does: >
+          Clones each branch the agent pushes, with the owning team's scoped pipeline identity, to
+          run the pipeline's scans before a second person reviews the merge request.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [workload-tokens]
+        recv: [source-code]
+        readonly: true
+        usage: devops
 
 boundaries:
   azure-government: { nested: [kestrel-cloud, azure-paas-services] }
@@ -196,13 +214,15 @@ boundaries:
   vnet-plat-prod: { nested: [snet-plat-prod-aks, snet-plat-prod-workloads] }
   snet-plat-prod-workloads: { inside: [gitlab, package-mirror] }
   snet-plat-prod-aks: { nested: [aks-plat-prod-prod] }
-  aks-plat-prod-prod: { nested: [ns-plat-prod-aks-istio-ingress, ns-plat-prod-coding-agent] }
+  aks-plat-prod-prod: { nested: [ns-plat-prod-aks-istio-ingress, ns-plat-prod-coding-agent, ns-plat-prod-gitlab-runners] }
+  ns-plat-prod-gitlab-runners: { inside: [gitlab-runners-plat-prod] }
   ns-plat-prod-aks-istio-ingress: { inside: [istio-ingress-plat-prod] }
   ns-plat-prod-coding-agent: { inside: [coding-agent-plat-prod, coding-agent-sandboxes] }
   azure-paas-services: { inside: [foundation-model, coding-agent-memory, kv-kestrel-plat-prod, law-kestrel-security] }
 
 runtimes:
   pool-plat-prod-apps: [istio-ingress-plat-prod, coding-agent-plat-prod, coding-agent-sandboxes]
+  pool-plat-prod-runners: [gitlab-runners-plat-prod]
 
 requirements:
   Device and Infrastructure:

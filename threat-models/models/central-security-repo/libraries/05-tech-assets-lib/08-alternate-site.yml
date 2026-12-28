@@ -20,8 +20,7 @@ technical_assets:
     justification_out_of_scope:
     size: service
     technology: ldap-server
-    tags:
-      - mgmt:self-managed-identity-hardened
+    tags: []
     internet: false
     machine: physical
     encryption: transparent
@@ -57,9 +56,7 @@ technical_assets:
     justification_out_of_scope:
     size: service
     technology: hsm
-    tags:
-      - compliance:fips-validated
-      - mgmt:self-managed-hardware-hardened
+    tags: []
     internet: false
     machine: physical
     encryption: none
@@ -94,9 +91,7 @@ technical_assets:
     justification_out_of_scope:
     size: service
     technology: file-server
-    tags:
-      - ops:backup-immutable
-      - ops:backup-admin-segregated
+    tags: []
     internet: false
     machine: physical
     encryption: transparent
@@ -131,8 +126,7 @@ technical_assets:
     justification_out_of_scope:
     size: service
     technology: unknown-technology
-    tags:
-      - mgmt:self-managed-hardware-hardened
+    tags: []
     internet: false
     machine: physical
     encryption: none
@@ -168,8 +162,7 @@ technical_assets:
     justification_out_of_scope:
     size: service
     technology: unknown-technology
-    tags:
-      - ops:dns-record-reconciled
+    tags: []
     internet: false
     machine: physical
     encryption: none
@@ -207,8 +200,6 @@ technical_assets:
     technology: ips
     tags:
       - icon:azure-ngfw
-      - net:ids-monitored
-      - mgmt:self-managed-network-hardened
     internet: false
     machine: physical
     encryption: none
@@ -243,8 +234,7 @@ technical_assets:
     justification_out_of_scope:
     size: service
     technology: unknown-technology
-    tags:
-      - mgmt:self-managed-network-hardened
+    tags: []
     internet: false
     machine: physical
     encryption: none

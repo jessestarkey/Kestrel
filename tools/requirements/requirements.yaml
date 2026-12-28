@@ -313,6 +313,23 @@ threats:
     search-query-injection: { requirements: [APR-011] }
     unchecked-deployment: { outcome: AP-2.13, why: Image signing and admission }
     vulnerable-outdated-dependency: { outcome: AP-2.8, why: Dependency Review blocks a known-vulnerable component before merge }
+    cross-site-request-forgery: { requirements: [APR-009] }
+    malicious-file-parsing: { requirements: [APR-012] }
+    mishandling-exceptional-conditions: { requirements: [APR-017] }
+    saml-assertion-vulnerabilities: { requirements: [APR-002] }
+    backup-admin-privilege-separation-gap: { outcome: RC-2.1, why: Backup Access and Operations Security separates backup administration from production }
+    backup-immutability-not-enforced: { outcome: RC-2.3, why: Backup Immutability and Redundancy }
+    dlp-egress-blind-spot: { outcome: DA-1.5, why: Data Loss Prevention (DLP) and Monitoring }
+    media-sanitization-procedure-gap: { outcome: DA-1.8, why: Media Protection Policy and Procedures sets each medium's sanitization }
+    missing-waf: { outcome: NE-2.6, why: The web application firewall at the DMZ edge }
+    mutable-container-filesystem: { outcome: AP-2.16, why: Container hardening verification requires a read-only root filesystem }
+    network-ids-blind-spot: { outcome: DE-1.7, why: Network/OT Intrusion and Anomaly Detection }
+    overprivileged-workload-identity: { outcome: ID-3.1, why: Each workload identity holds only the grants the identity register lists }
+    self-managed-bmc-compromise: { outcome: DI-3.2, why: Secure Compute Baselines cover out-of-band management }
+    missing-identity-propagation: { outcome: ID-3.3, why: An agent acts under the delegated authority of the person it serves }
+    ungoverned-third-party-model-api: { outcome: AI-8.3, why: Third-Party/Foundation Model API Dependency Governance }
+    ai-agent-exfiltration-path: { outcome: AI-8.7, why: Each tool call is checked against what the user's task authorized }
+    ai-operational-control-gap: { outcome: AI-8.14, why: Rollback/Kill-Switch Mechanism }
 
 baseline:
   version: '1.0'

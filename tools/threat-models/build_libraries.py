@@ -174,7 +174,7 @@ def node_pools():
                 out[f'{prefix}{title(u)} Node Pool'] = {
                     'id': f'pool-{spoke}-{c}-{u}' if many else f'pool-{spoke}-{u}',
                     'description': f'The {c} cluster in {NAMES[spoke]}: {desc}. Every node runs the hardened AKS node image with host encryption, and pods share its kernel.',
-                    'tags': ['scope:ato-boundary', 'zone:restricted', 'compliance:fips-validated'],
+                    'tags': ['scope:ato-boundary', 'zone:restricted'],
                     'technical_assets_running': []}
     return out
 

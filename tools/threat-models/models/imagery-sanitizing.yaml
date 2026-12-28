@@ -24,8 +24,32 @@ assets:
     out_of_scope: >
       The runners belong to GitLab, which has its own register entry, TM-002. This model covers only the release job that
       delivers the certified person-detection model to each zone.
-    processed: [model-packages, signed-artifacts, workload-tokens]
+    processed: [model-packages, signed-artifacts, workload-tokens, source-code]
     links:
+      Pipeline Source:
+        to: gitlab
+        does: >
+          Clones the release pipeline definition with the ML Team's team-scoped pipeline identity,
+          which reaches only the team's own repositories.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [workload-tokens]
+        recv: [source-code]
+        readonly: true
+        usage: devops
+      Certified Model Fetch:
+        to: artifactory
+        does: >
+          Reads the certified person-detection model and its signature from the model registry
+          before it delivers them.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [workload-tokens]
+        recv: [model-packages, signed-artifacts]
+        readonly: true
+        usage: devops
       Certified Model Delivery:
         to: sanitizing-pipeline
         does: >
@@ -104,6 +128,18 @@ assets:
       Splunk has its own register entry, TM-013. This model shows only the pipeline sending its run events to it.
     processed: [security-logs]
     stored: [security-logs]
+  gitlab:
+    out_of_scope: >
+      GitLab has its own register entry, TM-002. This model covers only the release pipeline
+      definition the delivery job runs from.
+    processed: [source-code]
+    stored: [source-code]
+  artifactory:
+    out_of_scope: >
+      Artifactory has its own register entry, TM-003. This model covers only the certified
+      person-detection model the delivery job reads.
+    processed: [signed-artifacts]
+    stored: [signed-artifacts]
 
 boundaries:
   site-data-center: { nested: [seg-dc-mt1-data-lake, seg-dc-security-monitoring] }
@@ -111,7 +147,8 @@ boundaries:
   seg-dc-security-monitoring: { inside: [security-monitoring-platform] }
   azure-government: { nested: [kestrel-cloud] }
   kestrel-cloud: { nested: [vnet-plat-prod, vnet-mt2-prod] }
-  vnet-plat-prod: { nested: [snet-plat-prod-aks] }
+  vnet-plat-prod: { nested: [snet-plat-prod-aks, snet-plat-prod-workloads] }
+  snet-plat-prod-workloads: { inside: [gitlab, artifactory] }
   snet-plat-prod-aks: { nested: [aks-plat-prod-prod] }
   aks-plat-prod-prod: { nested: [ns-plat-prod-gitlab-runners] }
   ns-plat-prod-gitlab-runners: { inside: [gitlab-runners-plat-prod] }

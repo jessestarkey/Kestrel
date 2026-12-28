@@ -8,10 +8,9 @@
 # ==============================================================================
 
 tags_available:
-  - ai:decision-support-output   # Asset's AI-generated output is presented to a human as input to a consequential decision (not just casual/low-stakes chat). Trigger for the ai-overreliance-misinformation risk
+  - ai:decision-support-output   # Asset's AI-generated output is presented to a human as input to a consequential decision (not just casual/low-stakes chat). Trigger for the ai-overreliance-trust-exploitation risk
   - ai:indirect-prompt-input # Asset processes content from third-party/external/user-controlled sources interpreted by an LLM (such as emails, web pages, documents, search results, calendar events)
-  - ai:output-confidence-disclosed # AI-generated output feeding decisions carries citations, confidence indicators, or a mandatory human-verification step before the decision is finalized. Suppresses the ai-overreliance-misinformation risk
-  - ai:vendor-model-governed     # Data-transmission classification restriction, training-use opt-out, credential vaulting, and recurring vendor security-posture review are all confirmed for this vendor model API. Suppresses the ungoverned-third-party-model-api risk
+  - ai:third-party-model-api     # Asset sends requests to a vendor-hosted foundation model API. Trigger for the ungoverned-third-party-model-api risk
   - auth:npe           # Non-Person Entity data: machine-to-machine interactions
   - data:credential    # Authentication material: tokens, passwords, API keys, certificates. Trigger (with sec:secrets-broker) for the credential blast radius risk. Not read by hardcoded-credentials-secrets-sprawl, which fires natively on outgoing links with authentication credentials/client-certificate (see 00-threagile-field-reference.yml)
   - data:payload       # Business/mission content being processed or stored
@@ -22,6 +21,6 @@ tags_available:
   - icon:azure-private-link  # Azure Private Endpoint / Private Link
   - icon:splunk      # Splunk SIEM/logging platform, self-hosted (not the managed Splunk Cloud offering)
   - mgmt:csp-managed   # Boundary where Azure owns the underlying security controls (Shared Responsibility Model)
-  - net:ids-monitored              # Network-based intrusion detection/traffic-anomaly monitoring observes traffic to and from this asset. Suppresses the network-ids-blind-spot risk on internet-reachable/zone:dmz assets
+  - mgmt:workload-identity-assigned        # Asset authenticates to cloud/platform control-plane APIs via its own managed identity, service principal, or service account rather than a human's own credential. Trigger for the over-privileged workload identity risk
   - scope:ato-boundary # Asset is within the formal ATO accreditation boundary. Assets without this tag are external dependencies
   - zone:restricted    # Deep-internal boundary (data tier, private endpoint). Must never have a direct route to the internet

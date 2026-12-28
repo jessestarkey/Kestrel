@@ -14,7 +14,6 @@ data_assets:
     usage: business
     tags:
       - data:payload
-      - data:provenance-tracked
     origin: The aircraft, through the mission storage modules and the IT/OT DMZ
     owner: Mission Team 1
     quantity: very-many
@@ -37,7 +36,6 @@ data_assets:
     usage: business
     tags:
       - data:payload
-      - data:provenance-tracked
     origin: The aircraft, through the mission storage modules and the IT/OT DMZ
     owner: Mission Team 2
     quantity: very-many
@@ -100,7 +98,6 @@ data_assets:
     usage: business
     tags:
       - data:payload
-      - data:provenance-tracked
     origin: Analysts, through the feedback endpoints
     owner: Mission Teams 1 and 2
     quantity: many
@@ -121,7 +118,6 @@ data_assets:
     usage: business
     tags:
       - data:payload
-      - data:provenance-tracked
     origin: The Data Team, from each team zone
     owner: Data Team
     quantity: very-many

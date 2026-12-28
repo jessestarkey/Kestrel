@@ -16,7 +16,6 @@ shared_runtimes:
     tags:
     - scope:ato-boundary
     - zone:restricted
-    - compliance:fips-validated
     technical_assets_running:
     - federated-aggregator-ml-devtest
 
@@ -28,6 +27,5 @@ shared_runtimes:
     tags:
     - scope:ato-boundary
     - zone:restricted
-    - compliance:fips-validated
     technical_assets_running:
     - gitlab-runners-plat-prod

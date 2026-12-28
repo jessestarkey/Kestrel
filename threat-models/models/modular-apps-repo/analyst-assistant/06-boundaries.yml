@@ -35,6 +35,7 @@ trust_boundaries:
     trust_boundaries_nested:
     - vnet-mt1-prod
     - vnet-ml-prod
+    - vnet-plat-prod
 
   # Source library: 02-cloud-networks.yml
   Mission Team 1 Prod VNet:
@@ -203,4 +204,72 @@ trust_boundaries:
     - zone:restricted
     technical_assets_inside:
     - mission-data-lake
+    trust_boundaries_nested: []
+
+  # Source library: 02-cloud-networks.yml
+  Platform Prod VNet:
+    id: vnet-plat-prod
+    description: The Platform Prod spoke network. It peers only with the hub, and its routes send all traffic leaving
+      it through the hub firewalls.
+    type: network-cloud-security-group
+    tags:
+    - zone:restricted
+    - icon:azure-vnet
+    technical_assets_inside: []
+    trust_boundaries_nested:
+    - snet-plat-prod-aks
+    - snet-plat-prod-workloads
+
+  # Source library: 02-cloud-networks.yml
+  Platform Prod Workloads Subnet:
+    id: snet-plat-prod-workloads
+    description: The workloads subnet of the Platform Prod network, 10.20.72.0/23, where its NSG admits only the flows
+      the approved-flow baseline and the rule base allow.
+    type: network-cloud-security-group
+    tags:
+    - zone:restricted
+    - icon:azure-subnet
+    - icon:azure-nsg
+    technical_assets_inside:
+    - gitlab
+    - artifactory
+    trust_boundaries_nested: []
+
+  # Source library: 02-cloud-networks.yml
+  Platform Prod AKS Subnet:
+    id: snet-plat-prod-aks
+    description: The aks subnet of the Platform Prod network, 10.20.64.0/21, where its NSG admits only the flows the
+      approved-flow baseline and the rule base allow.
+    type: network-cloud-security-group
+    tags:
+    - zone:restricted
+    - icon:azure-subnet
+    - icon:azure-nsg
+    technical_assets_inside: []
+    trust_boundaries_nested:
+    - aks-plat-prod-prod
+
+  # Source library: 03-clusters-and-namespaces.yml
+  Platform Prod AKS Cluster:
+    id: aks-plat-prod-prod
+    description: 'The prod AKS cluster in Platform Prod: a private API server, Entra ID authentication with local
+      accounts disabled, Azure CNI Overlay with Cilium policy, and egress only through the hub firewall.'
+    type: network-cloud-security-group
+    tags:
+    - zone:restricted
+    - icon:azure-aks
+    technical_assets_inside: []
+    trust_boundaries_nested:
+    - ns-plat-prod-gitlab-runners
+
+  # Source library: 03-clusters-and-namespaces.yml
+  Platform Prod GitLab Runners Namespace:
+    id: ns-plat-prod-gitlab-runners
+    description: The gitlab-runners app's namespace. It starts from the default-deny baseline and allows only the
+      flows the approved-flow baseline maps for the app.
+    type: network-policy-namespace-isolation
+    tags:
+    - icon:k8s-namespace
+    technical_assets_inside:
+    - gitlab-runners-plat-prod
     trust_boundaries_nested: []

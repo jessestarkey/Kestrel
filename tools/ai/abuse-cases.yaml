@@ -59,7 +59,7 @@ cases:
     failure: A job reads the raw or quarantined objects
     controls: [AI-2.3.2, AI-2.1.3]
   - id: TA-07
-    traces: { register: TM-006, risk: unchecked-deployment@artifactory }
+    traces: { register: TM-006, risk: ai-training-data-model-poisoning@model-training-cluster }
     position: An ML engineer
     action: Promotes a checkpoint from an experimentation workspace without the promote job
     failure: The training submit job admits the checkpoint as a base

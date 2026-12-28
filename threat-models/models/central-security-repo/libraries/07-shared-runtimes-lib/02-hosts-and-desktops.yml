@@ -13,7 +13,6 @@ shared_runtimes:
     tags:
     - scope:ato-boundary
     - zone:restricted
-    - compliance:fips-validated
     - feature:vdi-path
     technical_assets_running: []
   VDI ML Host Pool:
@@ -23,7 +22,6 @@ shared_runtimes:
     tags:
     - scope:ato-boundary
     - zone:restricted
-    - compliance:fips-validated
     - feature:vdi-path
     technical_assets_running: []
   VDI Developer Host Pool:
@@ -33,7 +31,6 @@ shared_runtimes:
     tags:
     - scope:ato-boundary
     - zone:restricted
-    - compliance:fips-validated
     - feature:vdi-path
     technical_assets_running: []
   VDI Vendor Host Pool:
@@ -43,7 +40,6 @@ shared_runtimes:
     tags:
     - scope:ato-boundary
     - zone:restricted
-    - compliance:fips-validated
     - feature:vdi-path
     technical_assets_running: []
   VDI CSSP Host Pool:
@@ -53,7 +49,6 @@ shared_runtimes:
     tags:
     - scope:ato-boundary
     - zone:restricted
-    - compliance:fips-validated
     - feature:vdi-path
     technical_assets_running: []
   Data Center Virtualization Hosts:
@@ -63,7 +58,6 @@ shared_runtimes:
     tags: &id001
     - scope:ato-boundary
     - zone:restricted
-    - compliance:fips-validated
     technical_assets_running: []
   Alternate Site Virtualization Hosts:
     id: alt-kvm-hosts

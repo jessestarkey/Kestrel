@@ -260,6 +260,7 @@ trust_boundaries:
     - icon:azure-subnet
     - icon:azure-nsg
     technical_assets_inside:
+    - gitlab
     - artifactory
     trust_boundaries_nested: []
 

@@ -119,6 +119,19 @@ trust_boundaries:
     trust_boundaries_nested:
     - ns-plat-prod-aks-istio-ingress
     - ns-plat-prod-coding-agent
+    - ns-plat-prod-gitlab-runners
+
+  # Source library: 03-clusters-and-namespaces.yml
+  Platform Prod GitLab Runners Namespace:
+    id: ns-plat-prod-gitlab-runners
+    description: The gitlab-runners app's namespace. It starts from the default-deny baseline and allows only the
+      flows the approved-flow baseline maps for the app.
+    type: network-policy-namespace-isolation
+    tags:
+    - icon:k8s-namespace
+    technical_assets_inside:
+    - gitlab-runners-plat-prod
+    trust_boundaries_nested: []
 
   # Source library: 03-clusters-and-namespaces.yml
   Platform Prod AKS Istio Ingress Namespace:

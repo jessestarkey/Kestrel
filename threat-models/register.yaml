@@ -11,7 +11,7 @@
 engine:
   image: threagile-kestrel
   repository: https://github.com/jessestarkey/threagile
-  commit: 580d152266159e6adb13f0eaaa7eb82e8f107118
+  commit: c0e9c90052eafb4710d77d9ffb798a8882fd329b
 
 models:
   - id: TM-001
@@ -22,7 +22,7 @@ models:
     model: models/modular-apps-repo/confluence
     gate:
       reviewer: Jordan Ellery
-      date: 2030-07-01
+      date: 2030-08-31
       snapshot: gate/TM-001-confluence.json
       decision: returned
       note: >
@@ -71,7 +71,25 @@ models:
         run's findings and dispositions stand. The same two findings stay open under
         POAM-2029-001 and POAM-2029-002, so the gate stays returned. The re-run of the model
         that POAM-2028-005 calls for is that item's own work.
-      open: [missing-authentication@pe-stkestrelconfhomeva>file-share@pe-stkestrelconfhomeva@stkestrelconfhomeva, missing-token-binding@entra-id]
+        Reviewed again on 2030-08-31, after the engine moved to commit c0e9c90 and the
+        methodology to its current release under CCB-2027-216. The run raises 196 findings, 5
+        Critical and 70 High. The fork's raised ratings move 24 Elevated findings to High and
+        one High finding to Critical, the retired suppression tags bring back seven network
+        intrusion detection findings, and the narrowed audit logging rule drops four. The hub
+        firewalls' Threat Prevention mitigates five of the intrusion detection findings, Entra
+        ID inherits a sixth, and the log shipper built on 2030-07-23 mitigates Confluence's
+        audit logging finding. Seven findings stay open: the two before, the four backup
+        separation and immutability findings, now High, that wait on POAM-2028-005, and the DMZ
+        gateway's internet path, which no intrusion detection sees (PLAT-1364). The gate stays
+        returned.
+      open:
+        - backup-admin-privilege-separation-gap@psql-kestrel-confluence
+        - backup-admin-privilege-separation-gap@stkestrelconfhomeva
+        - backup-immutability-not-enforced@psql-kestrel-confluence
+        - backup-immutability-not-enforced@stkestrelconfhomeva
+        - missing-authentication@pe-stkestrelconfhomeva>file-share@pe-stkestrelconfhomeva@stkestrelconfhomeva
+        - missing-token-binding@entra-id
+        - network-ids-blind-spot@agw-dmz-edge
 
   - id: TM-002
     application: GitLab
@@ -138,7 +156,7 @@ models:
     model: models/modular-apps-repo/onboard-detection
     gate:
       reviewer: Jordan Ellery
-      date: 2030-07-22
+      date: 2030-08-31
       snapshot: gate/TM-005-onboard-detection.json
       decision: returned
       note: >
@@ -161,6 +179,13 @@ models:
         from that review's commit finds no change to its facts. The PMO ISSE read the model
         against today's sources, and the run's findings and dispositions stand. The same three
         findings stay open, so the gate stays returned.
+        Reviewed again on 2030-08-31, after the engine moved to commit c0e9c90 and the
+        methodology to its current release under CCB-2027-216. The run raises 90 findings, 24 of
+        them High. The narrowed audit logging rule drops the IT/OT DMZ's finding. The corrected
+        checklist adds the delivery path and marks the aircraft as hardware Fleet Operations
+        administers. The training identity's finding is mitigated, the BMC finding is a false
+        positive, and boot attestation and the firmware record follow the CCB-2027-157
+        condition. The same three findings stay open, so the gate stays returned.
       open:
         - ai-inference-data-reconstruction@onboard-detection-model
         - ai-model-exfiltration@onboard-detection-model
@@ -174,7 +199,7 @@ models:
     model: models/modular-apps-repo/cloud-detection
     gate:
       reviewer: Jordan Ellery
-      date: 2030-07-22
+      date: 2030-08-31
       snapshot: gate/TM-006-cloud-detection.json
       decision: cleared
       note: >
@@ -193,6 +218,14 @@ models:
         from that review's commit finds no change to its facts. The PMO ISSE read the model
         against today's sources, and the run's findings and dispositions stand. The gate stays
         cleared.
+        Reviewed again on 2030-08-31, after the engine moved to commit c0e9c90 and the
+        methodology to its current release under CCB-2027-216. The run raises 79 findings, 2
+        Critical and 17 High. The narrowed unchecked deployment rule drops Artifactory's
+        finding, and the new post-quantum rule adds a Medium finding, which KMP Section 1's CNSA
+        2.0 transition plan mitigates. The corrected checklist marks the serving endpoint as an
+        OAuth resource server and the training jobs' identity: the token binding and consent
+        findings are false positives, and the token handling and identity findings are
+        mitigated. Nothing is open, so the gate stays cleared.
       open: []
 
   - id: TM-007
@@ -203,7 +236,7 @@ models:
     model: models/modular-apps-repo/imagery-sanitizing
     gate:
       reviewer: Jordan Ellery
-      date: 2030-07-23
+      date: 2030-08-31
       snapshot: gate/TM-007-imagery-sanitizing.json
       decision: returned
       note: >
@@ -224,10 +257,14 @@ models:
         from that review's commit finds no change to its facts. The PMO ISSE read the model
         against today's sources, and the run's findings and dispositions stand. The same three
         findings stay open, so the gate stays returned.
+        Reviewed again on 2030-08-31, after the engine moved to commit c0e9c90 and the
+        methodology to its current release under CCB-2027-216. The run raises 39 findings, 1
+        Critical and 10 High. The corrected checklist adds the delivery path, and the larger
+        model moves the pipeline's overreliance and re-identification findings from High to
+        Elevated. Both keep their owners and due dates. One finding stays open, the adversarial
+        evasion test, so the gate stays returned.
       open:
         - ai-adversarial-evasion@sanitizing-pipeline
-        - ai-overreliance-trust-exploitation@sanitizing-pipeline
-        - dataset-reidentification-risk@sanitizing-pipeline
 
   - id: TM-008
     application: LLM analyst assistant with report search
@@ -237,9 +274,9 @@ models:
     model: models/modular-apps-repo/analyst-assistant
     gate:
       reviewer: Jordan Ellery
-      date: 2030-07-23
+      date: 2030-08-31
       snapshot: gate/TM-008-analyst-assistant.json
-      decision: cleared
+      decision: returned
       note: >
         Modeled at data-flow rigor, from the analyst portal's request through the assistant,
         the embedding endpoint, the mission report index, and the foundation model
@@ -256,7 +293,18 @@ models:
         from that review's commit finds no change to its facts. The PMO ISSE read the model
         against today's sources, and the run's findings and dispositions stand. The gate stays
         cleared.
-      open: []
+        Reviewed again on 2030-08-31, after the engine moved to commit c0e9c90 and the
+        methodology to its current release under CCB-2027-216. The run raises 102 findings, 5
+        Critical and 41 High. With the confidence disclosure tag retired, the overreliance
+        finding returns as High, and the Model Output Validation row mitigates it. The corrected
+        checklist marks the vendor model, the workload identities, the search index, and the
+        delivery path. AISP Section 2 mitigates the vendor model finding, and the Model Input
+        Screening row mitigates the index's memory poisoning finding. The assistant's and the
+        indexer's identities are not in the identity register, so their two Critical findings
+        are open (PLAT-1365), and the gate is returned.
+      open:
+        - overprivileged-workload-identity@llm-assistant-mt1-prod
+        - overprivileged-workload-identity@report-index-mt1-prod
 
   - id: TM-009
     application: Mission-planning agent
@@ -266,7 +314,7 @@ models:
     model: models/modular-apps-repo/mission-planning-agent
     gate:
       reviewer: Jordan Ellery
-      date: 2030-07-24
+      date: 2030-08-31
       snapshot: gate/TM-009-mission-planning-agent.json
       decision: returned
       note: >
@@ -291,10 +339,26 @@ models:
         next run. The PMO ISSE read the model against today's sources, and the run's findings
         and dispositions stand. None of the three open findings rests on the route, so they stay
         open, and the gate stays returned.
+        Reviewed again on 2030-08-31, after the engine moved to commit c0e9c90 and the
+        methodology to its current release under CCB-2027-216. The run raises 125 findings, 15
+        Critical and 56 High. The fork's raised ratings move 14 Elevated findings to High and
+        three High findings to Critical. Its derived open path adds the agent exfiltration path,
+        which the Agent and Tool Constraints and Business Logic Abuse Controls rows mitigate.
+        The retired suppression tags bring back three network intrusion detection findings,
+        which Threat Prevention mitigates, and the new post-quantum rule adds a Medium finding,
+        which KMP Section 1 mitigates. The corrected checklist marks the workload identities,
+        the vendor model, and the delivery path. The agent's and the tools' identity findings
+        and the vendor model finding are mitigated. Six findings stay open: the three before,
+        the operator identity on drafts (PLAT-1347), the agent's containment disposition, which
+        IRP Section 5 does not yet hold (PLAT-1344), and the queue's identity, which the
+        identity register does not list (PLAT-1366). The gate stays returned.
       open:
         - ai-ot-actuation-boundary-gap@operator-approval-queue
         - ai-ot-actuation-boundary-gap@planning-agent-mt2-prod
         - ai-overreliance-trust-exploitation@planning-agent-mt2-prod
+        - missing-identity-propagation@agent-tools>draft-submission@agent-tools@operator-approval-queue
+        - overprivileged-workload-identity@operator-approval-queue
+        - undocumented-containment-disposition@planning-agent-mt2-prod
 
   - id: TM-010
     application: AI-assisted alert triage
@@ -304,7 +368,7 @@ models:
     model: models/modular-apps-repo/alert-triage
     gate:
       reviewer: Jordan Ellery
-      date: 2030-07-25
+      date: 2030-08-31
       snapshot: gate/TM-010-alert-triage.json
       decision: cleared
       note: >
@@ -323,6 +387,12 @@ models:
         2030-03-20 and changes no tool, data, or reach of the assistant. The PMO ISSE read the
         model against today's sources, and the run's findings and dispositions stand. The gate
         stays cleared.
+        Reviewed again on 2030-08-31, after the engine moved to commit c0e9c90 and the
+        methodology to its current release under CCB-2027-216. The run raises 32 findings, 2
+        Critical and 14 High. With the confidence disclosure tag retired, the overreliance
+        finding returns as High, and the Model Output Validation row mitigates it. The corrected
+        checklist marks the vendor model and the triage identity, and AISP Section 2 and the
+        identity's single grant mitigate them. Nothing is open, so the gate stays cleared.
       open: []
 
   - id: TM-011
@@ -333,9 +403,9 @@ models:
     model: models/modular-apps-repo/coding-agent
     gate:
       reviewer: Jordan Ellery
-      date: 2030-07-25
+      date: 2030-08-31
       snapshot: gate/TM-011-coding-agent.json
-      decision: cleared
+      decision: returned
       note: >
         Modeled at data-flow rigor, from the developer desktop over F54 through the agent,
         its per-session sandboxes, and its memory index to GitLab, the package mirror, and
@@ -357,7 +427,19 @@ models:
         read the model against today's sources, and the run's findings and dispositions stand.
         The gate stays cleared. The board's condition to update the model once AIUC-007's wider
         scope is decided stays open.
-      open: []
+        Reviewed again on 2030-08-31, after the engine moved to commit c0e9c90 and the
+        methodology to its current release under CCB-2027-216. The run raises 85 findings, 6
+        Critical and 36 High. The derived open path adds the agent exfiltration path as
+        Critical, which the Authorization and Agent and Tool Constraints rows mitigate, and the
+        narrowed unchecked deployment and audit logging rules drop three findings. The corrected
+        checklist marks the developers' prompts, the agent's OIDC sign-in and identity, the
+        vendor model, and the merge request pipeline. The injection, overreliance, identity, and
+        vendor model findings are mitigated, and the consent finding is a false positive. The
+        interface session is a bearer token, and the sign-in's state and redirect handling is
+        not recorded, so two High findings are open (PLAT-1367), and the gate is returned.
+      open:
+        - missing-token-binding@coding-agent-plat-prod
+        - oauth-oidc-vulnerabilities@coding-agent-plat-prod
 
   - id: TM-012
     application: Jira Software and Jira Service Management

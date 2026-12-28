@@ -23,8 +23,11 @@ estate:
       agent: false
       assets:
       - analyst-portal-mt1-prod
+      - artifactory
       - embedding-endpoint-ml-prod
       - foundation-model
+      - gitlab
+      - gitlab-runners-plat-prod
       - kestrel-user-browser
       - law-kestrel-security
       - llm-assistant-mt1-prod
@@ -41,6 +44,7 @@ estate:
       - analyst-portal-mt1-prod
       - artifactory
       - detection-serving-ml-prod
+      - gitlab
       - gitlab-runners-plat-prod
       - istio-ingress-ml-prod-serving
       - law-kestrel-security
@@ -59,6 +63,7 @@ estate:
       - coding-agent-sandboxes
       - foundation-model
       - gitlab
+      - gitlab-runners-plat-prod
       - istio-ingress-plat-prod
       - kv-kestrel-plat-prod
       - law-kestrel-security
@@ -71,7 +76,9 @@ estate:
       - person-detection
       agent: false
       assets:
+      - artifactory
       - coalition-partner-system
+      - gitlab
       - gitlab-runners-plat-prod
       - mission-data-lake
       - partner-api-mt2-prod
@@ -86,7 +93,10 @@ estate:
       assets:
       - agent-tools
       - agw-dmz-edge
+      - artifactory
       - foundation-model
+      - gitlab
+      - gitlab-runners-plat-prod
       - ground-control-stations
       - istio-ingress-mt2-prod
       - kestrel-user-browser
@@ -102,7 +112,9 @@ estate:
       agent: false
       assets:
       - aircraft
+      - artifactory
       - federated-aggregator-ml-devtest
+      - gitlab
       - gitlab-runners-plat-prod
       - ground-control-stations
       - it-ot-dmz
@@ -189,6 +201,9 @@ estate:
       - AIUC-001
       - AIUC-002
       - AIUC-003
+      - AIUC-004
+      - AIUC-005
+      - AIUC-007
     'IL5 cloud: snet-dmz-edge':
       agw-dmz-edge:
       - AIUC-005
@@ -201,8 +216,17 @@ estate:
       - AIUC-005
     'IL5 cloud: snet-plat-prod-workloads':
       artifactory:
+      - AIUC-001
       - AIUC-002
+      - AIUC-003
+      - AIUC-004
+      - AIUC-005
       gitlab:
+      - AIUC-001
+      - AIUC-002
+      - AIUC-003
+      - AIUC-004
+      - AIUC-005
       - AIUC-007
       package-mirror:
       - AIUC-007
@@ -244,15 +268,31 @@ estate:
     analyst-portal-mt1-prod:
     - AIUC-002
     - AIUC-004
+    artifactory:
+    - AIUC-001
+    - AIUC-002
+    - AIUC-003
+    - AIUC-004
+    - AIUC-005
     foundation-model:
     - AIUC-004
     - AIUC-005
     - AIUC-006
     - AIUC-007
+    gitlab:
+    - AIUC-001
+    - AIUC-002
+    - AIUC-003
+    - AIUC-004
+    - AIUC-005
+    - AIUC-007
     gitlab-runners-plat-prod:
     - AIUC-001
     - AIUC-002
     - AIUC-003
+    - AIUC-004
+    - AIUC-005
+    - AIUC-007
     ground-control-stations:
     - AIUC-001
     - AIUC-005
@@ -423,8 +463,8 @@ ranking_evidence:
     register: []
   supply-chain:
     findings:
-      critical: 3
-      high: 6
+      critical: 4
+      high: 9
       elevated: 1
     threat_models:
     - TM-005
@@ -432,6 +472,7 @@ ranking_evidence:
     - TM-007
     - TM-008
     - TM-009
+    - TM-010
     - TM-011
     use_cases:
     - AIUC-001
@@ -439,12 +480,13 @@ ranking_evidence:
     - AIUC-003
     - AIUC-004
     - AIUC-005
+    - AIUC-006
     - AIUC-007
     shared_assets: []
     register: []
   prompt-injection:
     findings:
-      high: 9
+      high: 10
     threat_models:
     - TM-008
     - TM-009
@@ -483,24 +525,31 @@ ranking_evidence:
     register: []
   consequence:
     findings:
+      critical: 1
       high: 6
-      elevated: 1
+      elevated: 3
     threat_models:
     - TM-005
     - TM-006
     - TM-007
+    - TM-008
     - TM-009
+    - TM-010
+    - TM-011
     use_cases:
     - AIUC-001
     - AIUC-002
     - AIUC-003
+    - AIUC-004
     - AIUC-005
+    - AIUC-006
+    - AIUC-007
     shared_assets: []
     register: []
   operations:
     findings:
-      high: 1
-      elevated: 11
+      high: 2
+      elevated: 10
     threat_models:
     - TM-005
     - TM-006
@@ -522,7 +571,7 @@ ranking_evidence:
     register: []
   tool-misuse:
     findings:
-      critical: 2
+      critical: 4
       high: 3
     threat_models:
     - TM-009
@@ -534,11 +583,13 @@ ranking_evidence:
     register: []
   memory-poisoning:
     findings:
-      high: 1
+      high: 2
       elevated: 1
     threat_models:
+    - TM-008
     - TM-011
     use_cases:
+    - AIUC-004
     - AIUC-007
     shared_assets: []
     register: []

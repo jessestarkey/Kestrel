@@ -103,8 +103,20 @@ assets:
     out_of_scope: >
       The runners belong to GitLab, which has its own register entry, TM-002. This model covers only the release jobs that
       collect a trained model and publish it to the registry.
-    processed: [model-packages, signed-artifacts, workload-tokens]
+    processed: [model-packages, signed-artifacts, workload-tokens, source-code]
     links:
+      Pipeline Source:
+        to: gitlab
+        does: >
+          Clones the training and release pipeline definitions with the ML Team's team-scoped
+          pipeline identity, which reaches only the team's own repositories.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [workload-tokens]
+        recv: [source-code]
+        readonly: true
+        usage: devops
       Trained Model Collection:
         to: model-training-cluster
         does: >
@@ -150,6 +162,12 @@ assets:
   law-kestrel-security:
     processed: [security-logs]
     stored: [security-logs]
+  gitlab:
+    out_of_scope: >
+      GitLab has its own register entry, TM-002. This model covers only the training and release
+      pipeline definitions the ML Team's release jobs run from.
+    processed: [source-code]
+    stored: [source-code]
 
 boundaries:
   azure-government: { nested: [kestrel-cloud, azure-paas-services] }
@@ -170,7 +188,7 @@ boundaries:
   vnet-ml-devtest: { nested: [snet-ml-devtest-training] }
   snet-ml-devtest-training: { inside: [model-training-cluster] }
   vnet-plat-prod: { nested: [snet-plat-prod-aks, snet-plat-prod-workloads] }
-  snet-plat-prod-workloads: { inside: [artifactory] }
+  snet-plat-prod-workloads: { inside: [gitlab, artifactory] }
   snet-plat-prod-aks: { nested: [aks-plat-prod-prod] }
   aks-plat-prod-prod: { nested: [ns-plat-prod-gitlab-runners] }
   ns-plat-prod-gitlab-runners: { inside: [gitlab-runners-plat-prod] }

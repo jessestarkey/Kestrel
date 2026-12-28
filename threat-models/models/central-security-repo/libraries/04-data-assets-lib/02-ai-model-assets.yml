@@ -14,7 +14,6 @@ data_assets:
     usage: business
     tags:
       - data:release-candidate
-      - data:provenance-tracked
     origin: Model training and Certification to Field
     owner: ML Team
     quantity: many

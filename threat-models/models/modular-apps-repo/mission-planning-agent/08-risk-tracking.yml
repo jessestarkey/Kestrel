@@ -603,3 +603,101 @@ risk_tracking:
     ticket: CCB-2027-125
     date: 2028-07-31
     checked_by: Jordan Ellery
+
+  ai-agent-exfiltration-path@planning-agent-mt2-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Agent and Tool Constraints row and the Business Logic Abuse
+      Controls row. OPA checks every tool call against the tools and parameters the operator's
+      task authorized, every destination is fixed in configuration, and the tools only read shared
+      reports and add drafts that an operator must approve in the queue.
+    ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  network-ids-blind-spot@planning-agent-mt2-prod:
+    status: mitigated
+    justification: >
+      Mitigated: the hub firewalls' Threat Prevention inspects every flow to and from this asset,
+      since each one crosses the hub. Inbound, circuit, and outbound paths block critical, high,
+      and medium matches, and east-west paths have blocked them since 2029-01-31. Every match goes
+      to Splunk in the firewall's threat log, where the network intrusion detections alert the SOC
+      (NE-3.2.3, NE-3.2.4, DE-1.7.1).
+    ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  network-ids-blind-spot@operator-approval-queue:
+    status: mitigated
+    justification: >
+      Mitigated: the hub firewalls' Threat Prevention inspects every flow to and from this asset,
+      since each one crosses the hub. Inbound, circuit, and outbound paths block critical, high,
+      and medium matches, and east-west paths have blocked them since 2029-01-31. Every match goes
+      to Splunk in the firewall's threat log, where the network intrusion detections alert the SOC
+      (NE-3.2.3, NE-3.2.4, DE-1.7.1).
+    ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  network-ids-blind-spot@istio-ingress-mt2-prod:
+    status: mitigated
+    justification: >
+      Mitigated: the hub firewalls' Threat Prevention inspects every flow to and from this asset,
+      since each one crosses the hub. Inbound, circuit, and outbound paths block critical, high,
+      and medium matches, and east-west paths have blocked them since 2029-01-31. Every match goes
+      to Splunk in the firewall's threat log, where the network intrusion detections alert the SOC
+      (NE-3.2.3, NE-3.2.4, DE-1.7.1).
+    ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  missing-pqc-migration-plan:
+    status: mitigated
+    justification: >
+      Mitigated: KMP Section 1 carries KESTREL's dated CNSA 2.0 transition plan, with its waves
+      and milestones, built from the cryptographic inventory (KMP 1.7, CCB-2027-150).
+    ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  overprivileged-workload-identity@agent-tools:
+    status: mitigated
+    justification: >
+      Mitigated: the container groups' only managed identity unwraps their customer-managed key,
+      with Key Vault Crypto Service Encryption User on that one key, and no tool process holds it
+      (infra/landing-zone/agent-tools, tested in its tftest).
+    ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  overprivileged-workload-identity@operator-approval-queue:
+    status: in-progress
+    justification: >
+      Owner: Mission Team 2. Due: 2030-11-30. The queue reads the plan-signing key with its
+      workload identity, but the identity register does not list that identity or its vault grant,
+      so check_workloads.py cannot hold it to that one key. Register it with only that grant.
+    ticket: PLAT-1366
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  overprivileged-workload-identity@planning-agent-mt2-prod:
+    status: mitigated
+    justification: >
+      Mitigated: the agent's workload identity holds no Azure role and no vault grant in the
+      identity register, which the spoke root builds from and check_workloads.py tests, and the AI
+      gateway admits it as one named caller (ID-3.1.1, ID-3.1.3). Namespace default service
+      accounts mount no token.
+    ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  ungoverned-third-party-model-api@planning-agent-mt2-prod:
+    status: mitigated
+    justification: >
+      Mitigated: AISP Section 2 and the vendor API register govern the Azure OpenAI deployment.
+      They name the CCSD Section 2 categories that may be sent to it, retrieved context included,
+      record that the provider stores no prompt and trains on none, and have the ISSM review the
+      supplier's security posture each year (AI-8.3.1, AI-8.3.2, AI-8.3.3).
+    ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery

@@ -186,10 +186,51 @@ assets:
   law-kestrel-security:
     processed: [security-logs]
     stored: [security-logs]
+  gitlab:
+    out_of_scope: >
+      GitLab has its own register entry, TM-002. This model covers only the agent's, the tools', and
+      the queue's source and pipeline definitions, which Mission Team 2's pipeline builds.
+    processed: [source-code]
+    stored: [source-code]
+  gitlab-runners-plat-prod:
+    out_of_scope: >
+      The runners belong to GitLab, which has its own register entry, TM-002. This model covers only
+      the jobs that build the agent's, the tools', and the queue's images and publish them signed.
+    processed: [source-code, signed-artifacts, workload-tokens]
+    links:
+      Pipeline Source:
+        to: gitlab
+        does: >
+          Clones the agent's, the tools', and the queue's source and pipeline definitions with
+          Mission Team 2's team-scoped pipeline identity, which reaches only the team's own
+          repositories.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [workload-tokens]
+        recv: [source-code]
+        readonly: true
+        usage: devops
+      Image Publish:
+        to: artifactory
+        does: >
+          Publishes each signed image with its SBOM to Mission Team 2's registry namespace, the only
+          namespace its pipeline identity may write.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [signed-artifacts, workload-tokens]
+        usage: devops
+  artifactory:
+    out_of_scope: >
+      Artifactory has its own register entry, TM-003. This model covers only the signed images
+      Mission Team 2's pipeline publishes for the agent, the tools, and the queue.
+    processed: [signed-artifacts]
+    stored: [signed-artifacts]
 
 boundaries:
   azure-government: { nested: [kestrel-cloud, azure-paas-services] }
-  kestrel-cloud: { nested: [vnet-dmz, vnet-mt2-prod] }
+  kestrel-cloud: { nested: [vnet-dmz, vnet-mt2-prod, vnet-plat-prod] }
   vnet-dmz: { nested: [snet-dmz-edge] }
   snet-dmz-edge: { inside: [agw-dmz-edge] }
   vnet-mt2-prod: { nested: [snet-mt2-prod-aks, snet-mt2-prod-agent-tools] }
@@ -203,9 +244,15 @@ boundaries:
   seg-dc-shared-reports: { inside: [mission-data-lake] }
   site-ground-segment: { nested: [seg-os1-stations] }
   seg-os1-stations: { inside: [ground-control-stations] }
+  vnet-plat-prod: { nested: [snet-plat-prod-aks, snet-plat-prod-workloads] }
+  snet-plat-prod-workloads: { inside: [gitlab, artifactory] }
+  snet-plat-prod-aks: { nested: [aks-plat-prod-prod] }
+  aks-plat-prod-prod: { nested: [ns-plat-prod-gitlab-runners] }
+  ns-plat-prod-gitlab-runners: { inside: [gitlab-runners-plat-prod] }
 
 runtimes:
   pool-mt2-prod-apps: [istio-ingress-mt2-prod, planning-agent-mt2-prod, operator-approval-queue]
+  pool-plat-prod-runners: [gitlab-runners-plat-prod]
 
 requirements:
   Device and Infrastructure:

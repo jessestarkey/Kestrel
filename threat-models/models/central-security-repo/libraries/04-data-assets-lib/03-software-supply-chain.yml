@@ -33,7 +33,6 @@ data_assets:
     usage: devops
     tags:
       - data:release-candidate
-      - data:provenance-tracked
     origin: The pipeline
     owner: Platform Team
     quantity: very-many

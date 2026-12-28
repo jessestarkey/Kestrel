@@ -122,9 +122,6 @@ profiles:
         before relying on it.
     ruled_out:
       extraction: KESTREL holds no weights for either model, since both are hosted by the provider in KESTREL's tenant.
-      consequence: >
-        The run raised no overreliance or actuation finding, because the answers are advisory, cite their sources, and
-        reach no system that acts. The charter's AI marking rule covers how analysts treat them.
     basis: { datasets: [], bases: [azure-openai-chat, azure-openai-embedding], reach: [internal], acts: none }
 
   - register: TM-009
@@ -183,8 +180,6 @@ profiles:
       extraction: KESTREL holds no weights, since the provider hosts the model in KESTREL's tenant.
       evasion: Evasion of a language model is prompt injection, which the run raised and the design mitigates.
       inference: The model was not trained on KESTREL data, so no KESTREL record can be inferred from it.
-      supply-chain: The service loads no third-party model or artifact, and the deployment it calls is governed by AISP Section 2's API terms.
-      consequence: The summary changes no alert and reaches no system that acts, so a wrong one is caught by the analyst's own triage.
     basis: { datasets: [], bases: [azure-openai-chat], reach: [internal], acts: none }
 
   - register: TM-011
@@ -218,6 +213,5 @@ profiles:
       poisoning: KESTREL does not train or fine-tune the model. Memory poisoning, the agent's own form of it, is its own class and was raised.
       extraction: KESTREL holds no weights, since the provider hosts the model in KESTREL's tenant.
       evasion: Evasion of a language model is prompt injection and jailbreak, which the run raised and the design mitigates.
-      consequence: Every change merges only through a second person's review, and the agent reaches no fleet or production system.
       rogue-agents: The agent's delegation to its browsing helper is disabled, and it starts no other agent, as the SADD's scoped-out AI-8.16 records.
     basis: { datasets: [], bases: [azure-openai-chat], reach: [internal], acts: proposes }

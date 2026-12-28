@@ -8,17 +8,18 @@
 # ==============================================================================
 
 tags_available:
-  - ai:decision-support-output   # Asset's AI-generated output is presented to a human as input to a consequential decision (not just casual/low-stakes chat). Trigger for the ai-overreliance-misinformation risk
-  - ai:model-package-signed      # Model package (weights, tokenizer, config, manifest) is signed with an externally-held key and verified at every load. Suppresses the air-gapped-model-package-integrity-gap risk
+  - ai:decision-support-output   # Asset's AI-generated output is presented to a human as input to a consequential decision (not just casual/low-stakes chat). Trigger for the ai-overreliance-trust-exploitation risk
   - auth:npe           # Non-Person Entity data: machine-to-machine interactions
-  - compliance:fips-validated # Asset has been confirmed to use FIPS 140-2/3 validated cryptographic modules. Suppresses FIPS risk
   - data:credential    # Authentication material: tokens, passwords, API keys, certificates. Trigger (with sec:secrets-broker) for the credential blast radius risk. Not read by hardcoded-credentials-secrets-sprawl, which fires natively on outgoing links with authentication credentials/client-certificate (see 00-threagile-field-reference.yml)
   - data:payload       # Business/mission content being processed or stored
   - data:pii           # Asset processes or stores personally identifiable information on individuals. Trigger for the missing-privacy-impact-assessment risk
-  - data:provenance-tracked        # Ingested external content is checked against an append-only origin/integrity record at consumption time. Suppresses the missing-data-provenance-chain risk
   - data:release-candidate         # Asset produces files or datasets intended for release or broad sharing outside their originating boundary. Trigger for the re-identification and data-rights-management risks
+  - feature:admin-panel         # Asset exposes an administrative interface for user management, system configuration, or audit log access
+  - feature:background-jobs         # Asset processes jobs from a queue or scheduler where job parameters originate from earlier user-supplied input (distinct from app:async-worker which is the infrastructure label)
   - feature:dynamic-code-execution  # Asset interprets and runs code, scripts, or complex expressions provided by a user (such as template engines, eval(), formula processors)
+  - feature:file-upload-processing  # Asset accepts and parses complex file formats uploaded by users (such as PDFs, Office documents, ZIP files, images)
   - feature:public-api-endpoint     # Asset exposes an API intentionally accessible to the internet for third-party or B2B integration (distinct from internal-only backend APIs)
+  - feature:webhook-receiver        # Asset receives inbound HTTP callbacks from external systems and acts on the payload (such as GitHub webhooks, Stripe events, CI/CD triggers)
   - icon:azure-aks           # AKS cluster boundary
   - icon:azure-management-groups # The outer Azure Government/tenant cloud boundary itself, one level above icon:azure-subscription. Microsoft's own Architecture Icons set has no generic "Azure Cloud" logo, so this real governance concept (Management Groups sit above Subscriptions in Azure's actual hierarchy) is the closest correctly-licensed fit
   - icon:azure-nsg           # Network Security Group applied at this subnet. Tag alongside icon:azure-subnet, not instead of it (both render side by side)
@@ -29,9 +30,7 @@ tags_available:
   - icon:k8s-namespace     # Kubernetes namespace boundary (NetworkPolicy-isolated)
   - icon:splunk      # Splunk SIEM/logging platform, self-hosted (not the managed Splunk Cloud offering)
   - mgmt:csp-managed   # Boundary where Azure owns the underlying security controls (Shared Responsibility Model)
-  - mgmt:self-managed-hardware-hardened # BMC credentials/isolation, firmware patch tracking, and secure boot/measured-boot attestation are confirmed for this physical host. Suppresses the self-managed hardware risks
-  - net:ids-monitored              # Network-based intrusion detection/traffic-anomaly monitoring observes traffic to and from this asset. Suppresses the network-ids-blind-spot risk on internet-reachable/zone:dmz assets
-  - ops:api-abuse-logging-enabled  # Public API logs rate-limit rejections, authorization failures, and object-ID request patterns with caller-identity correlation. Suppresses the API abuse/enumeration logging gap risk
-  - ops:requires-backup            # Asset requires backup for DR/COOP. Presence triggers backup integrity risk
+  - mgmt:self-managed-identity  # Asset relies on a directory/CA/hybrid-sync service the app team operates itself, not the enterprise identity tenant. Trigger for the self-managed directory Tier-0, CA template, and hybrid-sync risks
+  - ops:requires-backup            # Asset requires backup for DR/COOP. Trigger for the backup integrity, admin separation, immutability, key rotation, recovery objective, and restore testing risks
   - scope:ato-boundary # Asset is within the formal ATO accreditation boundary. Assets without this tag are external dependencies
   - zone:restricted    # Deep-internal boundary (data tier, private endpoint). Must never have a direct route to the internet

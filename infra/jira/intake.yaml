@@ -42,7 +42,7 @@ library:
   file: threat-models/models/central-security-repo/libraries/01-metadata-lib.yml
   imported_from:
     repository: https://github.com/jessestarkey/threat-modeling-2
-    commit: 77b9e672de541348f6316743cd77d9be86a86275
+    commit: 02a43119148268243c0fbf32879c727a2057349a
 questions:
   - item: Users and exposure
     source: library
@@ -67,7 +67,7 @@ questions:
   - item: Sensitive data handled
     source: library
     select: multiple
-    options: [Personal information, Credentials or keys, Credentials brokered for other services, Ongoing external data feeds, Files or datasets released outside the boundary, None]
+    options: [Personal information, Credentials or keys, Credentials brokered for other services, Ongoing external data feeds, Files or datasets released outside the boundary, Secrets kept in a dedicated vault, None]
   - item: KESTREL data and contractual scope
     source: kestrel
     select: multiple
@@ -83,7 +83,7 @@ questions:
   - item: Agent capabilities
     source: library
     select: multiple
-    options: [Memory or RAG index, Tool calls, MCP servers, Code execution by the agent, Agent skills, Source citation in output, None]
+    options: [Memory or RAG index, Tool calls, MCP servers, Code execution by the agent, Agent skills, Browser or desktop operated by the agent, Source citation in output, Tool server that another party operates, None]
   - item: Called by AI agents
     source: kestrel
     select: one
@@ -95,7 +95,7 @@ questions:
   - item: Development and delivery
     source: library
     select: multiple
-    options: [Custom-developed code, CI/CD pipeline the team runs, Container images the team builds, Commercial or open-source software only]
+    options: [Custom-developed code, CI/CD pipeline the team runs, Container images the team builds, AI coding agent with access to source or build, Commercial or open-source software only]
   - item: Vendor-hosted or SaaS components
     source: library
     select: one
@@ -131,6 +131,8 @@ routing:
     open: [GV-3.1]
   - when: { item: [AI use and model sourcing, Agent capabilities, AI inputs and outputs], any_but: None }
     open: [AI-1.1, AI-1.7]
+  - when: { item: Development and delivery, any_of: [AI coding agent with access to source or build] }
+    open: [AI-1.7, AI-1.1]
   - when: { item: Interfaces exposed, any_of: [Public or B2B API, Internal or service-to-service API, GraphQL, WebSockets, Webhook receiver] }
     open: [AP-3.4, AP-5.7, DE-2.4]
   - when: { item: APIs it calls, any_of: [Internal services] }

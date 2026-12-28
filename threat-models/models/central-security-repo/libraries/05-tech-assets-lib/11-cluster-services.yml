@@ -99,7 +99,6 @@ technical_assets:
     technology: tool
     tags:
     - icon:k8s-secret-csi
-    - mgmt:workload-identity-least-privilege
     - mgmt:csp-managed
     internet: false
     machine: container
@@ -219,7 +218,6 @@ technical_assets:
     technology: tool
     tags:
     - icon:k8s-secret-csi
-    - mgmt:workload-identity-least-privilege
     - mgmt:csp-managed
     internet: false
     machine: container
@@ -339,7 +337,6 @@ technical_assets:
     technology: tool
     tags:
     - icon:k8s-secret-csi
-    - mgmt:workload-identity-least-privilege
     - mgmt:csp-managed
     internet: false
     machine: container
@@ -459,7 +456,6 @@ technical_assets:
     technology: tool
     tags:
     - icon:k8s-secret-csi
-    - mgmt:workload-identity-least-privilege
     - mgmt:csp-managed
     internet: false
     machine: container
@@ -579,7 +575,6 @@ technical_assets:
     technology: tool
     tags:
     - icon:k8s-secret-csi
-    - mgmt:workload-identity-least-privilege
     - mgmt:csp-managed
     internet: false
     machine: container
@@ -699,7 +694,6 @@ technical_assets:
     technology: tool
     tags:
     - icon:k8s-secret-csi
-    - mgmt:workload-identity-least-privilege
     - mgmt:csp-managed
     internet: false
     machine: container
@@ -819,7 +813,6 @@ technical_assets:
     technology: tool
     tags:
     - icon:k8s-secret-csi
-    - mgmt:workload-identity-least-privilege
     - mgmt:csp-managed
     internet: false
     machine: container
@@ -939,7 +932,6 @@ technical_assets:
     technology: tool
     tags:
     - icon:k8s-secret-csi
-    - mgmt:workload-identity-least-privilege
     - mgmt:csp-managed
     internet: false
     machine: container
@@ -1059,7 +1051,6 @@ technical_assets:
     technology: tool
     tags:
     - icon:k8s-secret-csi
-    - mgmt:workload-identity-least-privilege
     - mgmt:csp-managed
     internet: false
     machine: container
@@ -1179,7 +1170,6 @@ technical_assets:
     technology: tool
     tags:
     - icon:k8s-secret-csi
-    - mgmt:workload-identity-least-privilege
     - mgmt:csp-managed
     internet: false
     machine: container
@@ -1299,7 +1289,6 @@ technical_assets:
     technology: tool
     tags:
     - icon:k8s-secret-csi
-    - mgmt:workload-identity-least-privilege
     - mgmt:csp-managed
     internet: false
     machine: container
@@ -1419,7 +1408,6 @@ technical_assets:
     technology: tool
     tags:
     - icon:k8s-secret-csi
-    - mgmt:workload-identity-least-privilege
     - mgmt:csp-managed
     internet: false
     machine: container
@@ -1539,7 +1527,6 @@ technical_assets:
     technology: tool
     tags:
     - icon:k8s-secret-csi
-    - mgmt:workload-identity-least-privilege
     - mgmt:csp-managed
     internet: false
     machine: container
@@ -1659,7 +1646,6 @@ technical_assets:
     technology: tool
     tags:
     - icon:k8s-secret-csi
-    - mgmt:workload-identity-least-privilege
     - mgmt:csp-managed
     internet: false
     machine: container
@@ -1779,7 +1765,6 @@ technical_assets:
     technology: tool
     tags:
     - icon:k8s-secret-csi
-    - mgmt:workload-identity-least-privilege
     - mgmt:csp-managed
     internet: false
     machine: container
@@ -1899,7 +1884,6 @@ technical_assets:
     technology: tool
     tags:
     - icon:k8s-secret-csi
-    - mgmt:workload-identity-least-privilege
     - mgmt:csp-managed
     internet: false
     machine: container

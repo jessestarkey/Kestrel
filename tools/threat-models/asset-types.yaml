@@ -30,8 +30,6 @@ resources:
       technology: ips
       tags:
       - icon:azure-ngfw
-      - net:ids-monitored
-      - mgmt:self-managed-network-hardened
       internet: false
       machine: virtual
       encryption: none
@@ -110,7 +108,6 @@ resources:
       tags:
       - icon:azure-key-vault
       - sec:secrets-broker
-      - compliance:fips-validated
       - mgmt:csp-managed
       internet: false
       machine: serverless
@@ -150,7 +147,6 @@ resources:
       tags:
       - icon:azure-key-vault
       - icon:azure-private-link
-      - compliance:fips-validated
       - mgmt:csp-managed
       internet: false
       machine: serverless
@@ -305,7 +301,6 @@ resources:
       technology: tool
       tags:
       - icon:k8s-secret-csi
-      - mgmt:workload-identity-least-privilege
       - mgmt:csp-managed
       internet: false
       machine: container
@@ -347,7 +342,6 @@ resources:
       - icon:azure-waf
       - net:ingress-path
       - net:tls-terminator
-      - net:ids-monitored
       - zone:dmz
       - mgmt:csp-managed
       internet: true
@@ -874,6 +868,11 @@ apps:
       - ai:code-execution
       - ai:agent-memory
       - ai:indirect-prompt-input
+      - mgmt:workload-identity-assigned
+      - ai:third-party-model-api
+      - feature:oauth-oidc-provider
+      - ai:user-prompt-input
+      - ai:decision-support-output
       internet: false
       machine: container
       encryption: none
@@ -996,7 +995,7 @@ apps:
       - ai-model-serving
       tags:
       - ai:decision-support-output
-      - ai:model-package-signed
+      - feature:oauth-oidc-provider
       internet: false
       machine: container
       encryption: none
@@ -1031,8 +1030,7 @@ apps:
       technology: ai
       technologies:
       - ai-model-serving
-      tags:
-      - ai:model-package-signed
+      tags: []
       internet: false
       machine: container
       encryption: none
@@ -1180,7 +1178,8 @@ apps:
       - ai:user-prompt-input
       - ai:indirect-prompt-input
       - ai:decision-support-output
-      - ai:output-confidence-disclosed
+      - mgmt:workload-identity-assigned
+      - ai:third-party-model-api
       internet: false
       machine: container
       encryption: none
@@ -1285,7 +1284,6 @@ apps:
       technology: web-service-rest
       tags:
       - feature:public-api-endpoint
-      - ops:api-abuse-logging-enabled
       internet: false
       machine: container
       encryption: none
@@ -1325,6 +1323,9 @@ apps:
       - ai:user-prompt-input
       - ai:ot-adjacent-output
       - ai:decision-support-output
+      - mgmt:workload-identity-assigned
+      - ai:third-party-model-api
+      - ai:indirect-prompt-input
       internet: false
       machine: container
       encryption: none
@@ -1361,7 +1362,8 @@ apps:
       technology: batch-processing
       technologies:
       - ai-rag-ingest-pipeline
-      tags: []
+      tags:
+      - mgmt:workload-identity-assigned
       internet: false
       machine: container
       encryption: none

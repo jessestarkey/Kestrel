@@ -18,10 +18,14 @@
 # use case, model, data path, or interface changes the digest, and the check fails until
 # the baseline is reviewed again. The baseline is also reviewed each year.
 baseline:
-  digest: 66243e357119ffb4872b7c53b304722152804a7beefb00b367ae32f10b3da692
+  digest: a6dd39dc7bd3789a49ab4c0f3c52c014745aa0a07192d114b28c681b3df3e123
   # First reviewed 2028-10-18. Reviewed again on 2029-10-15, when the map's digest was
-  # unchanged, since the year added no use case, model, data path, or interface.
-  reviewed: 2029-10-15
+  # unchanged, since the year added no use case, model, data path, or interface. Reviewed
+  # again on 2030-08-31, under CCB-2027-216, when the corrected models added GitLab, the
+  # GitLab runners, and Artifactory as the delivery path into each use case. GitLab and
+  # Artifactory join the shared assets, and the runners now serve six use cases, not three.
+  # The use cases, zones, and interfaces are unchanged.
+  reviewed: 2030-08-31
   by: Jordan Ellery, PMO ISSE
   note: >-
     The first baseline. It holds seven use cases in 28 trust zones across three sites, and

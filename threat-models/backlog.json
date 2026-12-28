@@ -6,7 +6,7 @@
    "application": "Confluence",
    "kind": "remediation",
    "owner": "Platform Team",
-   "severity": "elevated",
+   "severity": "high",
    "due": "2028-03-31",
    "converted": "2027-12-23",
    "categories": [
@@ -24,7 +24,7 @@
    "application": "Confluence",
    "kind": "remediation",
    "owner": "Platform Team",
-   "severity": "elevated",
+   "severity": "high",
    "due": "2028-03-31",
    "converted": "2027-12-23",
    "categories": [
@@ -148,10 +148,7 @@
     "insufficient-audit-logging"
    ],
    "findings": [
-    "insufficient-audit-logging@istio-ingress-plat-prod",
-    "insufficient-audit-logging@kv-kestrel-plat-prod",
-    "insufficient-audit-logging@psql-kestrel-confluence",
-    "insufficient-audit-logging@stkestrelconfhomeva"
+    "insufficient-audit-logging@istio-ingress-plat-prod"
    ],
    "summary": "Confluence threat model: insufficient-audit-logging"
   },
@@ -201,7 +198,7 @@
    "application": "Confluence",
    "kind": "remediation",
    "owner": "Platform Team",
-   "severity": "medium",
+   "severity": "elevated",
    "due": "2028-03-31",
    "converted": "2027-12-23",
    "categories": [
@@ -333,23 +330,6 @@
    "summary": "Confluence threat model: server-side-request-forgery"
   },
   {
-   "ticket": "PLAT-1218",
-   "model": "TM-001",
-   "application": "Confluence",
-   "kind": "remediation",
-   "owner": "Platform Team",
-   "severity": "elevated",
-   "due": "2028-09-30",
-   "converted": "2027-12-23",
-   "categories": [
-    "insufficient-audit-logging"
-   ],
-   "findings": [
-    "insufficient-audit-logging@confluence-plat-prod"
-   ],
-   "summary": "Confluence threat model: insufficient-audit-logging"
-  },
-  {
    "ticket": "PLAT-1220",
    "model": "TM-001",
    "application": "Confluence",
@@ -372,7 +352,7 @@
    "application": "Confluence",
    "kind": "remediation",
    "owner": "Platform Team",
-   "severity": "medium",
+   "severity": "elevated",
    "due": "2028-12-26",
    "converted": "2028-06-30",
    "categories": [
@@ -431,7 +411,7 @@
    "application": "Confluence",
    "kind": "remediation",
    "owner": "Platform Team",
-   "severity": "medium",
+   "severity": "elevated",
    "due": "2028-12-26",
    "converted": "2028-06-30",
    "categories": [
@@ -453,7 +433,7 @@
    "application": "Confluence",
    "kind": "remediation",
    "owner": "Platform Team",
-   "severity": "medium",
+   "severity": "elevated",
    "due": "2028-12-26",
    "converted": "2028-06-30",
    "categories": [
@@ -499,6 +479,23 @@
    "summary": "Confluence threat model: unchecked-deployment"
   },
   {
+   "ticket": "PLAT-1364",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Security Team",
+   "severity": "high",
+   "due": "2030-11-30",
+   "converted": "2030-08-31",
+   "categories": [
+    "network-ids-blind-spot"
+   ],
+   "findings": [
+    "network-ids-blind-spot@agw-dmz-edge"
+   ],
+   "summary": "Confluence threat model: network-ids-blind-spot"
+  },
+  {
    "ticket": "POAM-2029-001",
    "model": "TM-001",
    "application": "Confluence",
@@ -531,6 +528,25 @@
     "missing-token-binding@entra-id"
    ],
    "summary": "Confluence threat model: missing-token-binding"
+  },
+  {
+   "ticket": "CCB-2027-157",
+   "model": "TM-005",
+   "application": "Onboard detection",
+   "kind": "remediation",
+   "owner": "Fleet Operations",
+   "severity": "elevated",
+   "due": "2030-10-31",
+   "converted": "2030-08-31",
+   "categories": [
+    "self-managed-boot-integrity-bypass",
+    "self-managed-firmware-persistence-gap"
+   ],
+   "findings": [
+    "self-managed-boot-integrity-bypass@aircraft",
+    "self-managed-firmware-persistence-gap@aircraft"
+   ],
+   "summary": "Onboard detection threat model: self-managed-boot-integrity-bypass, self-managed-firmware-persistence-gap"
   },
   {
    "ticket": "PLAT-1301",
@@ -604,6 +620,7 @@
     "missing-cloud-hardening@snet-ml-devtest-aks",
     "missing-cloud-hardening@snet-ml-devtest-training",
     "missing-cloud-hardening@snet-plat-prod-aks",
+    "missing-cloud-hardening@snet-plat-prod-workloads",
     "missing-cloud-hardening@vnet-ml-devtest",
     "missing-cloud-hardening@vnet-plat-prod",
     "missing-data-retention-schedule@it-ot-dmz",
@@ -662,6 +679,7 @@
     "dfars-breach-notification-gap",
     "forensic-chain-of-custody-gap",
     "security-control-tamper-resistance-gap@law-kestrel-security",
+    "undocumented-containment-disposition@federated-aggregator-ml-devtest",
     "undocumented-containment-disposition@it-ot-dmz",
     "undocumented-containment-disposition@law-kestrel-security",
     "undocumented-containment-disposition@model-training-cluster",
@@ -735,7 +753,6 @@
     "missing-hardening@detection-serving-ml-prod",
     "missing-hardening@model-training-cluster",
     "mixed-targets-on-shared-runtime@pool-ml-prod-apps",
-    "unchecked-deployment@artifactory",
     "unchecked-deployment@gitlab-runners-plat-prod"
    ],
    "summary": "Cloud detection threat model: deprecated-tls-weak-ciphers, fips-non-compliant-cryptography, missing-cloud-hardening, missing-hardening, mixed-targets-on-shared-runtime, unchecked-deployment"
@@ -838,7 +855,7 @@
    "application": "Imagery sanitizing",
    "kind": "remediation",
    "owner": "Program Office (foreign disclosure officer)",
-   "severity": "high",
+   "severity": "elevated",
    "due": "2029-03-31",
    "converted": "2028-07-31",
    "categories": [
@@ -894,6 +911,7 @@
     "missing-cloud-hardening@pool-plat-prod-runners",
     "missing-cloud-hardening@snet-mt2-prod-aks",
     "missing-cloud-hardening@snet-plat-prod-aks",
+    "missing-cloud-hardening@snet-plat-prod-workloads",
     "missing-cloud-hardening@vnet-mt2-prod",
     "missing-cloud-hardening@vnet-plat-prod",
     "missing-hardening@sanitizing-pipeline",
@@ -949,7 +967,7 @@
    "owner": "ML Team",
    "severity": "high",
    "due": "2030-09-30",
-   "converted": "2030-07-23",
+   "converted": "2030-08-31",
    "categories": [
     "coverage:extraction",
     "coverage:poisoning"
@@ -982,15 +1000,20 @@
    "findings": [
     "missing-cloud-hardening@aks-ml-prod-serving-cluster",
     "missing-cloud-hardening@aks-mt1-prod-prod",
+    "missing-cloud-hardening@aks-plat-prod-prod",
     "missing-cloud-hardening@azure-government",
     "missing-cloud-hardening@azure-paas-services",
     "missing-cloud-hardening@kestrel-cloud",
     "missing-cloud-hardening@pool-ml-prod-apps",
     "missing-cloud-hardening@pool-mt1-prod-apps",
+    "missing-cloud-hardening@pool-plat-prod-runners",
     "missing-cloud-hardening@snet-ml-prod-aks",
     "missing-cloud-hardening@snet-mt1-prod-aks",
+    "missing-cloud-hardening@snet-plat-prod-aks",
+    "missing-cloud-hardening@snet-plat-prod-workloads",
     "missing-cloud-hardening@vnet-ml-prod",
     "missing-cloud-hardening@vnet-mt1-prod",
+    "missing-cloud-hardening@vnet-plat-prod",
     "missing-hardening@llm-assistant-mt1-prod",
     "missing-hardening@mission-report-index",
     "mixed-targets-on-shared-runtime@pool-mt1-prod-apps"
@@ -1052,12 +1075,30 @@
    "summary": "LLM analyst assistant with report search threat model: missing-data-retention-schedule, unscanned-data-store"
   },
   {
+   "ticket": "PLAT-1365",
+   "model": "TM-008",
+   "application": "LLM analyst assistant with report search",
+   "kind": "remediation",
+   "owner": "Mission Team 1",
+   "severity": "critical",
+   "due": "2030-11-30",
+   "converted": "2030-08-31",
+   "categories": [
+    "overprivileged-workload-identity"
+   ],
+   "findings": [
+    "overprivileged-workload-identity@llm-assistant-mt1-prod",
+    "overprivileged-workload-identity@report-index-mt1-prod"
+   ],
+   "summary": "LLM analyst assistant with report search threat model: overprivileged-workload-identity"
+  },
+  {
    "ticket": "PLAT-1341",
    "model": "TM-009",
    "application": "Mission-planning agent",
    "kind": "remediation",
    "owner": "ML Team",
-   "severity": "high",
+   "severity": "critical",
    "due": "2029-03-31",
    "converted": "2028-07-31",
    "categories": [
@@ -1112,15 +1153,20 @@
     "deprecated-tls-weak-ciphers@istio-ingress-mt2-prod",
     "fips-non-compliant-cryptography@istio-ingress-mt2-prod",
     "missing-cloud-hardening@aks-mt2-prod-prod",
+    "missing-cloud-hardening@aks-plat-prod-prod",
     "missing-cloud-hardening@azure-government",
     "missing-cloud-hardening@azure-paas-services",
     "missing-cloud-hardening@kestrel-cloud",
     "missing-cloud-hardening@pool-mt2-prod-apps",
+    "missing-cloud-hardening@pool-plat-prod-runners",
     "missing-cloud-hardening@snet-dmz-edge",
     "missing-cloud-hardening@snet-mt2-prod-agent-tools",
     "missing-cloud-hardening@snet-mt2-prod-aks",
+    "missing-cloud-hardening@snet-plat-prod-aks",
+    "missing-cloud-hardening@snet-plat-prod-workloads",
     "missing-cloud-hardening@vnet-dmz",
     "missing-cloud-hardening@vnet-mt2-prod",
+    "missing-cloud-hardening@vnet-plat-prod",
     "missing-hardening@agent-tools",
     "missing-hardening@planning-agent-mt2-prod",
     "mixed-targets-on-shared-runtime@pool-mt2-prod-apps"
@@ -1133,7 +1179,7 @@
    "application": "Mission-planning agent",
    "kind": "remediation",
    "owner": "Security Team",
-   "severity": "elevated",
+   "severity": "high",
    "due": "2028-12-29",
    "converted": "2028-07-31",
    "categories": [
@@ -1184,7 +1230,7 @@
    "application": "Mission-planning agent",
    "kind": "remediation",
    "owner": "Mission Team 2",
-   "severity": "medium",
+   "severity": "elevated",
    "due": "2028-12-29",
    "converted": "2028-07-31",
    "categories": [
@@ -1205,7 +1251,7 @@
    "application": "Mission-planning agent",
    "kind": "remediation",
    "owner": "Mission Team 2",
-   "severity": "elevated",
+   "severity": "high",
    "due": "2028-12-29",
    "converted": "2028-07-31",
    "categories": [
@@ -1217,6 +1263,23 @@
     "unencrypted-asset@operator-approval-queue"
    ],
    "summary": "Mission-planning agent threat model: missing-identity-propagation, unencrypted-asset"
+  },
+  {
+   "ticket": "PLAT-1366",
+   "model": "TM-009",
+   "application": "Mission-planning agent",
+   "kind": "remediation",
+   "owner": "Mission Team 2",
+   "severity": "critical",
+   "due": "2030-11-30",
+   "converted": "2030-08-31",
+   "categories": [
+    "overprivileged-workload-identity"
+   ],
+   "findings": [
+    "overprivileged-workload-identity@operator-approval-queue"
+   ],
+   "summary": "Mission-planning agent threat model: overprivileged-workload-identity"
   },
   {
    "ticket": "PLAT-1351",
@@ -1292,8 +1355,7 @@
    "categories": [
     "missing-cloud-hardening",
     "missing-hardening",
-    "mixed-targets-on-shared-runtime",
-    "unchecked-deployment"
+    "mixed-targets-on-shared-runtime"
    ],
    "findings": [
     "missing-cloud-hardening@aks-plat-prod-prod",
@@ -1301,6 +1363,7 @@
     "missing-cloud-hardening@azure-paas-services",
     "missing-cloud-hardening@kestrel-cloud",
     "missing-cloud-hardening@pool-plat-prod-apps",
+    "missing-cloud-hardening@pool-plat-prod-runners",
     "missing-cloud-hardening@snet-plat-prod-aks",
     "missing-cloud-hardening@snet-plat-prod-workloads",
     "missing-cloud-hardening@snet-vdi-pool-developer",
@@ -1308,11 +1371,9 @@
     "missing-cloud-hardening@vnet-vdi",
     "missing-hardening@coding-agent-memory",
     "missing-hardening@coding-agent-plat-prod",
-    "mixed-targets-on-shared-runtime@pool-plat-prod-apps",
-    "unchecked-deployment@gitlab",
-    "unchecked-deployment@package-mirror"
+    "mixed-targets-on-shared-runtime@pool-plat-prod-apps"
    ],
-   "summary": "Coding agent threat model: missing-cloud-hardening, missing-hardening, mixed-targets-on-shared-runtime, unchecked-deployment"
+   "summary": "Coding agent threat model: missing-cloud-hardening, missing-hardening, mixed-targets-on-shared-runtime"
   },
   {
    "ticket": "PLAT-1362",
@@ -1354,6 +1415,25 @@
     "unscanned-data-store@law-kestrel-security"
    ],
    "summary": "Coding agent threat model: missing-data-retention-schedule, unscanned-data-store"
+  },
+  {
+   "ticket": "PLAT-1367",
+   "model": "TM-011",
+   "application": "Coding agent",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "high",
+   "due": "2030-11-30",
+   "converted": "2030-08-31",
+   "categories": [
+    "missing-token-binding",
+    "oauth-oidc-vulnerabilities"
+   ],
+   "findings": [
+    "missing-token-binding@coding-agent-plat-prod",
+    "oauth-oidc-vulnerabilities@coding-agent-plat-prod"
+   ],
+   "summary": "Coding agent threat model: missing-token-binding, oauth-oidc-vulnerabilities"
   }
  ]
 }

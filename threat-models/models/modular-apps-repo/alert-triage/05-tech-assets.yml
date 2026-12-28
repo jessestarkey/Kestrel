@@ -26,7 +26,6 @@ technical_assets:
     technology: monitoring
     tags:
     - icon:splunk
-    - net:ids-monitored
     internet: false
     machine: virtual
     encryption: transparent
@@ -89,9 +88,10 @@ technical_assets:
     technologies:
     - ai-security-agent
     tags:
+    - mgmt:workload-identity-assigned
+    - ai:third-party-model-api
     - ai:indirect-prompt-input
     - ai:decision-support-output
-    - ai:output-confidence-disclosed
     internet: false
     machine: virtual
     encryption: none
@@ -172,7 +172,6 @@ technical_assets:
     tags:
     - icon:azure-openai
     - icon:azure-private-link
-    - ai:vendor-model-governed
     - mgmt:csp-managed
     internet: false
     machine: serverless

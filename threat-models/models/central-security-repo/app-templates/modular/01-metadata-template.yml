@@ -92,26 +92,50 @@ threat_landscape:
 # ------------------------------------------------------------------------------
 # ARCHITECTURE SUMMARY: technical_overview
 # ------------------------------------------------------------------------------
-# PURPOSE: 
-# This section provides a concise technical summary of the application stack, its hosting environment, and its primary integration points. It serves as 
-# the narrative context for the Data Flow Diagram (DFD).
+# PURPOSE:
+# This section states what each flow in the model is meant to do, so a reviewer
+# can judge whether the assets and links describe the system correctly. The
+# report prints it above the data-flow diagram, whose filter bar uses the same
+# four paths (identity, network, mission, and telemetry).
 #
-# REQUIRED CONTENT (BLUF Format):
-# 1. Deployment Model: Where is it hosted? (e.g., AKS on Azure Gov, standalone 
-#    IaaS VMs, multi-region cluster).
-# 2. Tech Stack: What are the core components? (e.g., Java JVM, Nginx Ingress, 
-#    Postgres Database, OIDC/Entra ID).
-# 3. Security Boundary: How is traffic isolated? (e.g., Kubernetes namespaces, 
-#    VNet Peering, Private Endpoints, dedicated secrets vault).
+# REQUIRED CONTENT: one paragraph per item, separated by a blank line, each
+# opening with its label and a colon.
+# 1. Deployment: where the application is hosted, its core components, and who
+#    its users are.
+# 2. Identity: how a user or a calling system authenticates, hop by hop, and
+#    which identity each later call carries.
+# 3. Network: the route a request takes from outside the system to the
+#    workload, and each link that leaves the system.
+# 4. Mission, <flow name>: one paragraph for each business flow, with its hops
+#    in order. An application with several flows has several of these.
+# 5. Telemetry: which components send logs or traces, and where they go.
 #
-# EXAMPLE:
-# "This service is deployed as a microservice on Azure Kubernetes Service (AKS) in the Azure Government IL5 region. It utilizes an Nginx Ingress for traffic 
-# routing and integrates with Entra ID for centralized authentication. Persistent data is hosted on an Azure Managed Postgres instance, accessed 
-# exclusively via Private Endpoints. Security is enforced through strict K8s NetworkPolicies and an CSI Driver for Azure Key Vault secret management."
+# RULES:
+# - Name each asset by its exact title in 05-tech-assets.yml, so the text can
+#   be matched to the diagram and a renamed asset is easy to spot.
+# - Name every technical asset at least once.
+# - State what the model leaves out on purpose, such as a flow that is not
+#   modeled or a component that has no log link.
+# - Keep each paragraph to about five sentences.
+#
+# EXAMPLE (one paragraph):
+# "Mission, page and attachment access: The Nginx Ingress Pod forwards an
+# authenticated request to Confluence. Confluence reads and writes page content
+# in the Postgres Database over an encrypted SQL connection. It reads and
+# writes attachments through the Azure File Store Private Endpoint to the Azure
+# File Store, so that traffic stays off the public internet."
 # ------------------------------------------------------------------------------
 technical_overview:
   description: >
-    [ENTER YOUR TECHNICAL ARCHITECTURE SUMMARY HERE. Follow the guidance above.]
+    Deployment: [WHERE IT IS HOSTED, ITS CORE COMPONENTS, AND ITS USERS.]
+
+    Identity: [HOW AUTHENTICATION WORKS, HOP BY HOP.]
+
+    Network: [THE ROUTE FROM OUTSIDE TO THE WORKLOAD, AND EACH LINK THAT LEAVES THE SYSTEM.]
+
+    Mission, [flow name]: [THE HOPS OF THIS FLOW, IN ORDER. REPEAT FOR EACH FLOW.]
+
+    Telemetry: [WHICH COMPONENTS SEND LOGS OR TRACES, AND WHERE.]
   images:
 #    - custom-image-1.png: Some dummy image 1
 
@@ -136,8 +160,17 @@ technical_overview:
 #   [ANSWER REQUIRED] to a selection that still needs confirming. Answer the
 #   checklist before tagging the assets, since an option can name the tags it
 #   implies. Then, place each implied tag on the asset that has the feature.
-#   The report prints the checklist as a table that marks each selected option
-#   and lists the implied tags, so that a reviewer can check them.
+#   docs/intake-form.html presents the checklist as a form and writes the
+#   answers in the format below. Each option has an `ask` in the library,
+#   which is the question to put to whoever knows the application. An item
+#   marked `answered_by: security-engineer` is for the security engineer. An
+#   item with `gated_by` depends on a yes-or-no item: when that gate is
+#   answered No, leave the gated item out. The report prints the checklist as
+#   a table that marks each selected option and lists the implied tags.
+#   validate_model.py
+#   warns when an answer and the model disagree: a selected option whose tag
+#   or field appears nowhere, or a tag or field on an asset whose option is not
+#   selected.
 #
 # TAILORING THE REQUIREMENTS:
 #   Each checklist item in the library has a `scoping` note that names the

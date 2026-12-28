@@ -21,8 +21,8 @@ technical_assets:
     size: service
     technology: iot-device
     tags:
+      - mgmt:self-managed-hardware
       - ai:ot-adjacent-output
-      - ai:model-package-signed
     internet: false
     machine: physical
     encryption: none
@@ -124,8 +124,7 @@ technical_assets:
     justification_out_of_scope:
     size: service
     technology: unknown-technology
-    tags:
-      - compliance:fips-validated
+    tags: []
     internet: false
     machine: physical
     encryption: none
@@ -160,8 +159,7 @@ technical_assets:
     justification_out_of_scope:
     size: service
     technology: unknown-technology
-    tags:
-      - net:ids-monitored
+    tags: []
     internet: false
     machine: physical
     encryption: none
@@ -196,8 +194,7 @@ technical_assets:
     justification_out_of_scope:
     size: service
     technology: ips
-    tags:
-      - net:ids-monitored
+    tags: []
     internet: false
     machine: physical
     encryption: none
@@ -346,7 +343,6 @@ technical_assets:
       - ai-model-serving
     tags:
       - ai:decision-support-output
-      - ai:model-package-signed
     internet: false
     machine: physical
     encryption: data-with-symmetric-shared-key
