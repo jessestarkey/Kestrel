@@ -94,7 +94,7 @@ An interim authorization to test (`GV-5.7`) covers Phases 1 to 3. Integration du
 
 Each record in Section 4 follows the template's record pattern. Every record cites its SADD outcome by ID rather than restating the design intent or control mapping, which stay in the SADD. Each record also carries a table giving every activity under its outcome its phase and the seven activity-level metadata fields. The metadata is carried from the SABER. It is re-rated only where a governing plan sets a different cadence or a product decision changes the effort, cost, or timing the SABER assumed, and the record marks each re-rated value with its source. An activity that does not apply to KESTREL is marked not applicable with its reason, and the SADD lists the same activities.
 
-Each record's status is its story's status on the board, from the board snapshot taken on 2026-12-22. A story in the backlog or ready to start is Not Started, and a story in progress is In Progress. A Done story is Delivered, and a blocked story is Blocked. The status is refreshed from each snapshot without a new version, since it reports progress rather than changing the plan.
+Each record's status is its story's status on the board, from the board snapshot taken on 2026-12-27. A story in the backlog or ready to start is Not Started, and a story in progress is In Progress. A Done story is Delivered, and a blocked story is Blocked. The status is refreshed from each snapshot without a new version, since it reports progress rather than changing the plan.
 
 ---
 

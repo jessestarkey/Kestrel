@@ -20,7 +20,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Source CCSD Version | 1.2 |
 | Source SADD Version | 1.0 |
 | Source SIP Version | 1.0 |
-| Board Status Snapshot | 2026-12-22, from the project board |
+| Board Status Snapshot | 2026-12-27, from the project board |
 | Classification / Handling | Notional, Unclassified. Distribution is limited as Section 7 sets out. |
 
 ### Version History
@@ -149,7 +149,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 365 in-scope outcomes: 365 currently does. The board snapshot was taken on 2026-12-22.
+**Status today.** 365 in-scope outcomes: 365 currently does. The board snapshot was taken on 2026-12-27.
 
 ---
 
