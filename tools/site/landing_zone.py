@@ -152,13 +152,123 @@ edge_t = open(os.path.join(INFRA, 'landing-zone', 'edge', 'kestrel.auto.tfvars')
 edge = [dict(name=n, **dict(re.findall(r'([a-z_]+)\s*=\s*"?([^",}]+?)"?\s*(?:,|$)', body)))
         for n, body in re.findall(r'^\s*([a-z0-9-]+)\s*=\s*\{\s*(host.*?)\s*\}\s*$', re.search(r'^apps\s*=\s*\{(.*?)^\}', edge_t, re.M | re.S).group(1), re.M)]
 
+# The directory and access views. DI-2.1, ID-1.5, ID-2.1, ID-2.5, ID-4.1 to ID-4.6, ID-1.7.
+# Read from the identity registers, which the Entra root and the Ansible roles build from,
+# and from the conditional access resources in the Entra root, expanded the way their
+# for_each and count arguments expand them.
+IDN = os.path.join(INFRA, 'identity')
+reg = lambda f: yaml.safe_load(open(os.path.join(IDN, f), encoding='utf-8'))
+
+
+def cites(f):
+    """The SABER activities a register's opening comment names."""
+    head = ' '.join(l[2:] for l in open(os.path.join(IDN, f), encoding='utf-8').read().split('\n')[:3] if l.startswith('# '))
+    m = re.search(r'((?:ID|DI|NE|AP)-[\d.]+(?:(?:,| to| and|,? and) (?:ID|DI|NE|AP)-[\d.]+)*)', head)
+    return m.group(1) if m else ''
+
+
+auth, priv, roles_r = reg('authentication.yaml'), reg('privileged.yaml'), reg('roles.yaml')
+adaptive, ents, bg, sess = reg('adaptive-access.yaml'), reg('entitlements.yaml'), reg('break-glass.yaml'), reg('sessions.yaml')
+sso = reg('sso.yaml')
+entra_vars = open(os.path.join(IDN, 'entra', 'kestrel.auto.tfvars'), encoding='utf-8').read()
+units = [{'name': n, 'description': d, 'administered_by': a} for n, d, a in re.findall(
+    r'^\s*"([^"]+)"\s*=\s*\{\s*description\s*=\s*"([^"]+)",\s*administered_by\s*=\s*"([^"]+)"', entra_vars, re.M)]
+quarantine = re.search(r'resource "azurerm_management_group" "quarantine" \{.*?display_name\s*=\s*"([^"]+)"',
+                       open(os.path.join(INFRA, 'landing-zone', 'management', 'quarantine.tf'), encoding='utf-8').read(), re.S).group(1)
+directory = {
+    'quarantine': quarantine,
+    'surfaces': roles_r['surfaces'],
+    'groups': [{k: g.get(k) for k in ('group', 'tier', 'team', 'jit', 'surfaces', 'scope', 'roles')} for g in roles_r['groups']],
+    'unit_scoped_roles': [r.split('/', 1)[1] for r in roles_r['unit_scoped_roles']],
+    'units': units,
+    'tier_model': priv['tier_model'], 'admin_devices': {k: v['description'] for k, v in priv['admin_devices'].items()},
+    'silos': priv['silos'],
+    'cites': {'roles': cites('roles.yaml'), 'privileged': cites('privileged.yaml')},
+}
+
+# Conditional access: each resource, its comment, and what it grants, with one row per
+# instance its for_each or count builds.
+strength = {k: v['display_name'] for k, v in auth['strengths'].items()}
+default_pop = next(x for x in auth['populations'] if not x.get('group'))
+party_titles = dict(re.findall(r'^\s*"?([a-z-]+)"?\s*=\s*"([^"]+)"', re.search(
+    r'party_titles = \{(.*?)\}', open(os.path.join(IDN, 'entra', 'adaptive-access.tf'), encoding='utf-8').read(), re.S).group(1), re.M))
+sso_admins = [k for k, a in sso['applications'].items() if a.get('idp') == 'entra' and not sso['session_classes'][a['session']].get('shared_session', True)]
+def target(body):
+    """Who a policy's users block includes: every user, named sign-in groups, or a role."""
+    m = re.search(r'users \{(.*?)\n    \}', body, re.S)
+    u = m.group(1) if m else ''
+    if re.search(r'included_users\s*=\s*\["All"\]', u):
+        return 'Every user'
+    groups = re.findall(r'sign_in_groups\["(\w+)"\]', u)
+    if groups:
+        return ', '.join(f'The {g} sign-in group' for g in groups)
+    if 'included_roles' in u:
+        return 'Holders of the administrative roles'
+    if 'included_groups' in u:
+        return 'The groups the resource names'
+    return ''
+
+
+policies = []
+for f in sorted(glob.glob(os.path.join(IDN, 'entra', '*.tf'))):
+    text = open(f, encoding='utf-8').read()
+    for m in re.finditer(r'((?:^#[^\n]*\n)*)resource "azuread_conditional_access_policy" "(\w+)" \{\n(.*?)^\}', text, re.M | re.S):
+        comment = ' '.join(l.lstrip('# ').strip() for l in m.group(1).splitlines())
+        name, body = m.group(2), m.group(3)
+        title = re.search(r'display_name\s*=\s*"([^"]+)"', body).group(1)
+        if '"block"' in body:
+            grant = 'Block'
+        elif 'everyTime' in body:
+            grant = 'Sign in again every time'
+        elif 'sign_in_frequency_interval' in body or re.search(r'sign_in_frequency\s*=\s*1\b', body):
+            grant = 'Sign in again hourly'
+        elif 'authentication_strength_policy_id' in body:
+            grant = 'Require the authentication strength'
+        else:
+            grant = (re.search(r'built_in_controls\s*=\s*\[([^\]]*)\]', body) or [None, 'Grant'])[1].replace('"', '')
+        excludes_bg = 'break_glass' in body
+        if name == 'default':
+            rows = [(title.replace('${local.auth.strengths[local.default.strength].display_name}', strength[default_pop['strength']]), default_pop['who'])]
+        elif name == 'population':
+            rows = [(title.replace('${local.auth.strengths[each.value.strength].display_name}', strength[x['strength']]), x['who'])
+                    for x in auth['populations'] if x.get('group')]
+        elif name == 'party_egress':
+            rows = [('KESTREL ' + party_titles[k], f"The {adaptive['parties'][k]['group']} sign-in group") for k in adaptive['parties'] if k in party_titles]
+        elif name == 'admin_origin':
+            rows = [(f'KESTREL {k} administrators only from {t["admin_device"]}',
+                     f"The {t['account_group']} sign-in group, blocked from every device but {priv['admin_devices'][t['admin_device']]['description'][0].lower()}{priv['admin_devices'][t['admin_device']]['description'][1:]}")
+                    for k, t in priv['tier_model'].items() if t['admin_device'] != 'none']
+        elif name == 'block_device_code':
+            rows = [(title, 'Every user')] if auth['risk'].get('block_device_code') else []
+        elif name == 'admin_consoles':
+            rows = [(title, ', '.join(sso_admins))] if sso_admins else []
+        else:
+            rows = [(title, target(body))]
+        risk = re.search(r'(user|sign_in)_risk_levels\s*=\s*local\.auth\.risk\.(\w+)', body)
+        levels = ', '.join(auth['risk'][risk.group(2)]) if risk else ''
+        policies.append({'resource': f"{os.path.basename(f)}: {name}", 'comment': comment, 'grant': grant,
+                         'excludes_break_glass': excludes_bg, 'risk': levels, 'instances': [{'name': a, 'who': b} for a, b in rows],
+                         'note': '' if rows else 'Built only when its count is non-zero, and none is today.'})
+access = {
+    'strengths': auth['strengths'], 'populations': auth['populations'], 'sessions': sess['lifetimes'],
+    'policies': policies, 'decisions': adaptive['decisions'],
+    'pim': {'tiers': priv['tiers'], 'activation': priv['activation'], 'entra_groups': priv['entra_groups'], 'azure_roles': priv['azure_roles']},
+    'two_person': priv['two_person'],
+    'request': ents['request'], 'bundles': [{k: b.get(k) for k in ('id', 'role', 'team', 'group', 'grants', 'approver')} for b in ents['bundles']],
+    'break_glass': [{'name': x['name'], 'phase': x.get('phase'), 'sealed_at': x.get('sealed_at', []),
+                     'accounts': [{'id': a['id'], 'authenticator': a.get('authenticator', '')} for a in x.get('accounts', [])]} for x in bg['sets']],
+    'break_glass_group': bg.get('cloud_group'), 'break_glass_test': bg.get('test_cadence'),
+    'cites': {f: cites(f) for f in ('authentication.yaml', 'adaptive-access.yaml', 'privileged.yaml', 'entitlements.yaml', 'break-glass.yaml', 'sessions.yaml')},
+}
+
 data = {'definitions': defs, 'initiatives': inits, 'assignments': assigns, 'common': common, 'spokes': spokes, 'recovery': recovery, 'tests': tests,
         'hub': hub, 'rulebase': rulebase, 'flows': {f: flows[f] for r in rulebase['rules'] for f in r['flows'] if f in flows},
         'network': network, 'dns': dns, 'services': services, 'edge': edge,
+        'directory': directory, 'access': access,
         'runners': yaml.safe_load(open(os.path.join(INFRA, 'pipeline', 'runners.yaml'), encoding='utf-8')),
         'cmk': yaml.safe_load(open(os.path.join(INFRA, 'crypto', 'keys', 'cmk-register.yaml'), encoding='utf-8'))}
 blob = json.dumps(data, separators=(',', ':'), default=str).replace('</', '<\\/')
 tpl = open(os.path.join(ROOT, 'tools', 'site', 'landing-zone.html'), encoding='utf-8').read()
 os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
 open(OUT, 'w', encoding='utf-8', newline='\n').write(tpl.replace('/*__DATA__*/null', blob))
-print(f"{len(defs)} policies, {len(inits)} initiatives, {len(assigns)} assignments, {len(spokes)} spokes, {len(tests)} tests, {len(rulebase['rules'])} firewall rules")
+print(f"{len(units)} administrative units, {sum(len(x['instances']) for x in policies)} conditional access policies, {len(defs)} policies, {len(inits)} initiatives, {len(assigns)} assignments, {len(spokes)} spokes, {len(tests)} tests, {len(rulebase['rules'])} firewall rules")

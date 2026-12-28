@@ -111,6 +111,10 @@ ul.lines li code { margin-right: 4px; }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 13px; }
 dt { color: var(--ink-3); }
 dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.src { font-size: 12px; color: var(--ink-3); margin: -4px 0 10px; }
+.src a { color: var(--accent); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+.grid2 .card { margin: 0; }
 .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); margin-top: 8px; }
 .legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--edge); vertical-align: middle; margin-right: 5px; }
 @media (max-width: 860px) {
@@ -140,6 +144,9 @@ dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
     <a href="#topology" data-view="topology">Network topology <span class="n" id="n-spk"></span></a>
     <a href="#rules" data-view="rules">Firewall rules <span class="n" id="n-rul"></span></a>
     <a href="#tests" data-view="tests">Guardrail tests <span class="n" id="n-tst"></span></a>
+    <div class="label">Identity</div>
+    <a href="#directory" data-view="directory">Directory <span class="n" id="n-unt"></span></a>
+    <a href="#access" data-view="access">Access <span class="n" id="n-cap"></span></a>
   </nav>
   <main>
     <section id="overview"></section>
@@ -147,6 +154,8 @@ dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
     <section id="topology" hidden></section>
     <section id="rules" hidden></section>
     <section id="tests" hidden></section>
+    <section id="directory" hidden></section>
+    <section id="access" hidden></section>
   </main>
 </div>
 
@@ -484,8 +493,124 @@ $('#tests').innerHTML = `<h1>Guardrail tests</h1>
     <td><pre style="margin:0">${esc(fmt(t.values))}</pre></td><td><span class="badge ${t.expect}">${t.expect}</span></td><td><span class="badge Pass">Pass</span></td></tr>`).join('')}
   </tbody></table></div>`;
 
+// Directory: where things sit. Management groups, the Entra administrative units and the
+// groups that hold privileged roles, and the on-premises tiers. Read from the registers.
+const REPO = 'https://github.com/jessestarkey/Kestrel/blob/main/';
+const src = (path, cites) => `<p class="src">From <a href="${REPO}${path}">${esc(path)}</a>${cites ? `, ${esc(cites)}` : ''}.</p>`;
+const tierName = t => ({ tier0: 'Tier 0', tier1: 'Tier 1', tier2: 'Tier 2' })[t] || t || '';
+function renderDirectory() {
+  const X = D.directory;
+  $('#n-unt').textContent = X.units.length;
+  const bySurface = {};
+  X.groups.forEach(g => (g.surfaces || []).forEach(s => (bySurface[s] = bySurface[s] || []).push(g)));
+  const grp = g => `<span class="chip" title="${esc((g.roles || []).join(', '))}">${esc(g.group.replace(/^KESTREL /, ''))}${g.jit && g.jit !== 'standing' ? ' &middot; JIT' : ''}</span>`;
+  const surfaceRow = s => `<li><div class="node"><span class="kind">${esc(s)}</span> ${esc(X.surfaces[s] || '')}</div>
+    <div class="node" style="margin-top:4px">${(bySurface[s] || []).map(grp).join(' ') || '<span class="muted">No group</span>'}</div></li>`;
+  const cloud = Object.keys(X.surfaces).filter(s => ['tenant', 'hub'].includes(s));
+  const onprem = Object.keys(X.surfaces).filter(s => !cloud.includes(s));
+  const spokeGroups = X.groups.filter(g => (g.surfaces || []).some(s => s.startsWith('spoke:') || s.startsWith('cluster:')));
+  $('#directory').innerHTML = `<h1>Directory</h1>
+    <p class="sub">Where every subscription, account, and administrator sits, and which groups hold privileged roles on each surface. Groups marked JIT hold no standing role and activate through PIM or a CyberArk checkout.</p>
+    <div class="tiles">
+      <div class="tile"><b>2</b><span>management groups under the tenant root</span></div>
+      <div class="tile"><b>${X.units.length}</b><span>administrative units</span></div>
+      <div class="tile"><b>${X.groups.length}</b><span>privileged groups</span></div>
+      <div class="tile"><b>${X.groups.filter(g => g.jit === 'standing').length}</b><span>with a standing role</span></div>
+    </div>
+    <div class="card"><h2>Management groups</h2>${src('infra/landing-zone/management/quarantine.tf', 'NE-3.7.2')}
+      <ul class="tree"><li><div class="node"><span class="kind">Management group</span> <b>Tenant root</b></div><ul>
+        <li><div class="node"><span class="kind">Management group</span> <b>KESTREL</b> <span class="muted">${D.spokes.length} spoke subscriptions, the hub, and both initiatives. See the <a href="#overview">overview</a>.</span></div></li>
+        <li><div class="node"><span class="kind">Management group</span> <b>${esc(X.quarantine)}</b> <span class="badge Deny">Deny all</span></div>
+          <p class="muted" style="margin:4px 0 0">The tenant's default group for new subscriptions. One created outside the landing zone lands here, where every resource is denied until it is enrolled or cancelled.</p></li>
+      </ul></li></ul></div>
+    <div class="grid2">
+      <div class="card"><h2>Entra ID administrative units</h2>${src('infra/identity/entra/kestrel.auto.tfvars', 'ID-4.1.2')}
+        <p class="muted" style="margin:0 0 8px">They mirror the OU tree in Active Directory. ${esc(X.unit_scoped_roles.join(', '))} are granted per unit, never tenant-wide.</p>
+        <div class="tablewrap"><table><thead><tr><th>Unit</th><th>Holds</th><th>Administered by</th></tr></thead><tbody>
+        ${X.units.map(u => `<tr><td><b>${esc(u.name)}</b></td><td class="muted">${esc(u.description)}</td><td>${esc(u.administered_by.replace(/^KESTREL /, ''))}</td></tr>`).join('')}
+        </tbody></table></div></div>
+      <div class="card"><h2>Administrative tiers</h2>${src('infra/identity/privileged.yaml', X.cites.privileged)}
+        ${Object.entries(X.tier_model).map(([k, t]) => `<h2 style="margin-top:10px">${esc(tierName(k))}</h2>
+          <dl><dt>Systems</dt><dd>${esc((t.systems || []).join(', '))}</dd>
+          <dt>Accounts</dt><dd>${t.account_prefix ? `<code>${esc(t.account_prefix)}</code> accounts` : 'Ordinary accounts'}</dd>
+          <dt>Signs in from</dt><dd>${esc(D.directory.admin_devices[t.admin_device] || 'Any managed device')}</dd></dl>`).join('')}
+        ${X.silos.map(si => `<h2 style="margin-top:12px">Authentication policy silo ${esc(si.name)}</h2>
+          <dl><dt>Accounts</dt><dd class="mono">${esc(si.accounts_ou)}</dd><dt>May sign in to</dt><dd class="mono">${si.computers_ous.map(esc).join('<br>')}</dd>
+          <dt>Ticket life</dt><dd>${si.tgt_lifetime_minutes} minutes</dd></dl>`).join('')}</div>
+    </div>
+    <div class="card" style="margin-top:14px"><h2>Privileged groups by surface</h2>${src('infra/identity/roles.yaml', X.cites.roles)}
+      <p class="muted" style="margin:0 0 8px">Hover a group for its roles. A group on more than one surface appears under each.</p>
+      <ul class="tree">${cloud.map(surfaceRow).join('')}
+        <li><div class="node"><span class="kind">spokes and clusters</span> Each spoke subscription and AKS cluster</div>
+          <div class="node" style="margin-top:4px">${spokeGroups.map(grp).join(' ') || '<span class="muted">No group</span>'}</div></li>
+        ${onprem.map(surfaceRow).join('')}</ul></div>`;
+}
+renderDirectory();
+
+// Access: how a person gets in, and how an administrator gets more. Conditional access,
+// authentication strengths, sessions, PIM, two-person actions, access packages, and the
+// break-glass accounts every policy leaves out.
+function renderAccess() {
+  const A = D.access;
+  const nPol = A.policies.reduce((n, p) => n + p.instances.length, 0);
+  $('#n-cap').textContent = nPol;
+  const gbadge = g => `<span class="badge ${g === 'Block' ? 'Deny' : 'Audit'}">${esc(g)}</span>`;
+  const polRows = A.policies.map(p => (p.instances.length ? p.instances : [{ name: '(none built)', who: p.note }]).map((i, k) => `<tr>
+      <td><b>${esc(i.name)}</b>${k === 0 && p.comment ? `<div class="muted" style="font-size:12.5px">${esc(p.comment)}</div>` : ''}</td>
+      <td>${esc(i.who || '')}${p.risk ? `<div class="muted">Risk: ${esc(p.risk)}</div>` : ''}</td>
+      <td>${gbadge(p.grant)}</td>
+      <td>${p.excludes_break_glass ? 'Yes' : '<span class="muted">No</span>'}</td>
+      <td class="mono muted">${esc(p.resource)}</td></tr>`).join('')).join('');
+  const dur = v => String(v).replace(/^PT(\d+)H$/, '$1 hours').replace(/^PT1H$/, '1 hour').replace(/^P(\d+)D$/, '$1 days').replace(/^1 hours$/, '1 hour');
+  $('#access').innerHTML = `<h1>Access</h1>
+    <p class="sub">How a person signs in, what conditional access requires of them, and how an administrator activates a role. Every conditional access policy leaves out the break-glass group, ${esc(A.break_glass_group)}, so a failed identity path cannot lock every administrator out.</p>
+    <div class="tiles">
+      <div class="tile"><b>${nPol}</b><span>conditional access policies</span></div>
+      <div class="tile"><b>${Object.keys(A.strengths).length}</b><span>authentication strengths</span></div>
+      <div class="tile"><b>${A.pim.entra_groups.length + A.pim.azure_roles.length}</b><span>roles and groups under PIM</span></div>
+      <div class="tile"><b>${A.bundles.length}</b><span>access packages</span></div>
+      <div class="tile"><b>${A.break_glass.reduce((n, x) => n + x.accounts.length, 0)}</b><span>break-glass accounts</span></div>
+    </div>
+    <div class="card tablewrap"><h2>Conditional access</h2>${src('infra/identity/entra/', '')}
+      <table><thead><tr><th>Policy</th><th>Applies to</th><th>Grant</th><th>Leaves out break-glass</th><th>Resource</th></tr></thead><tbody>${polRows}</tbody></table></div>
+    <div class="grid2">
+      <div class="card"><h2>Authentication strengths</h2>${src('infra/identity/authentication.yaml', A.cites['authentication.yaml'])}
+        <ul class="lines">${A.populations.map(p => { const st = A.strengths[p.strength]; return `<li><b>${esc(st.display_name)}</b><div class="muted">${esc(p.who)}. ${esc(st.description)}.</div></li>`; }).join('')}</ul></div>
+      <div class="card"><h2>Sessions</h2>${src('infra/identity/sessions.yaml', A.cites['sessions.yaml'])}
+        <div class="tablewrap"><table><thead><tr><th>Session</th><th>Longest</th><th>Idle</th></tr></thead><tbody>
+        ${A.sessions.map(x => `<tr><td>${esc(x.session)}</td><td>${x.max_hours != null ? esc(x.max_hours) + (x.max_hours === 1 ? ' hour' : ' hours') : ''}</td><td>${x.idle_minutes != null ? esc(x.idle_minutes) + ' minutes' : ''}</td></tr>`).join('')}
+        </tbody></table></div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h2>Adaptive access decisions</h2>${src('infra/identity/adaptive-access.yaml', A.cites['adaptive-access.yaml'])}
+      <div class="tablewrap"><table><thead><tr><th>When</th><th>Result</th><th>Enforced by</th></tr></thead><tbody>
+      ${A.decisions.map(x => `<tr><td>${esc(x.condition)}</td><td><span class="badge ${/deny|block/i.test(x.result) ? 'Deny' : 'Audit'}">${esc(x.result)}</span></td><td class="muted">${esc(x.enforced_by)}</td></tr>`).join('')}
+      </tbody></table></div></div>
+    <div class="grid2">
+      <div class="card"><h2>Privileged Identity Management</h2>${src('infra/identity/privileged.yaml', A.cites['privileged.yaml'])}
+        <div class="tablewrap"><table><thead><tr><th>Tier</th><th>Longest activation</th><th>Approval</th><th>Eligibility lasts</th></tr></thead><tbody>
+        ${Object.entries(A.pim.tiers).map(([k, t]) => `<tr><td><b>${esc(tierName(k))}</b></td><td>${esc(dur(t.max_activation))}</td><td>${t.require_approval ? 'Required' : 'None'}</td><td>${esc(dur(t.eligible_expire_after))}</td></tr>`).join('')}
+        </tbody></table></div>
+        <p class="muted" style="font-size:13px">Every activation asks for ${[A.pim.activation.require_justification && 'a justification', A.pim.activation.require_ticket_info && 'a ticket', A.pim.activation.require_multifactor_authentication && 'a fresh certificate sign-in'].filter(Boolean).join(', ')}.</p>
+        <ul class="lines">${A.pim.entra_groups.map(g => `<li><span class="chip">${esc(tierName(g.tier))}</span> ${esc(g.group)}${g.approvers ? `<span class="muted">, approved by ${esc(g.approvers)}</span>` : ''}</li>`).join('')}
+        ${A.pim.azure_roles.map(r => `<li><span class="chip">${esc(tierName(r.tier))}</span> Azure ${esc(r.role)}</li>`).join('')}</ul></div>
+      <div class="card"><h2>Two-person actions</h2>${src('infra/identity/privileged.yaml', '')}
+        <ul class="lines">${A.two_person.map(x => `<li><b>${esc(x.action)}</b><div class="muted">${esc(x.enforced_by)}</div></li>`).join('')}</ul></div>
+    </div>
+    <div class="card tablewrap" style="margin-top:14px"><h2>Access packages</h2>${src('infra/identity/entitlements.yaml', A.cites['entitlements.yaml'])}
+      <p class="muted" style="margin:0 0 8px">Requested in ${esc(A.request.service_desk)}. ${A.request.approver_is_not_provisioner ? 'The approver never provisions their own approval.' : ''} ${A.request.prerequisites ? 'Each request needs ' + esc(A.request.prerequisites.join(' and ').toLowerCase()) + '.' : ''}</p>
+      <table><thead><tr><th>Package</th><th>Team</th><th>Grants</th><th>Approver</th></tr></thead><tbody>
+      ${A.bundles.map(b => `<tr><td><b>${esc(b.role)}</b><div class="muted mono">${esc(b.group || '')}</div></td><td>${esc(b.team || '')}</td><td class="muted">${esc(b.grants || '')}</td><td>${esc(b.approver || '')}</td></tr>`).join('')}
+      </tbody></table></div>
+    <div class="card"><h2>Break-glass accounts</h2>${src('infra/identity/break-glass.yaml', A.cites['break-glass.yaml'])}
+      <p class="muted" style="margin:0 0 8px">Tested ${esc(A.break_glass_test || '')}. Credentials are sealed in two halves held by different custodians.</p>
+      <div class="tablewrap"><table><thead><tr><th>Set</th><th>Accounts</th><th>Sealed at</th></tr></thead><tbody>
+      ${A.break_glass.map(x => `<tr><td><b>${esc(x.name)}</b></td><td>${x.accounts.length ? x.accounts.map(a => `<code>${esc(a.id)}</code> <span class="muted">${esc(a.authenticator)}</span>`).join('<br>') : '<span class="muted">None yet</span>'}</td><td class="muted">${esc((x.sealed_at || []).join(', '))}</td></tr>`).join('')}
+      </tbody></table></div></div>`;
+}
+renderAccess();
+
 // Views by hash, so each can be linked.
-const views = ['overview', 'policies', 'topology', 'rules', 'tests'];
+const views = ['overview', 'policies', 'topology', 'rules', 'tests', 'directory', 'access'];
 function show() {
   const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
   views.forEach(x => { $('#' + x).hidden = x !== v; });

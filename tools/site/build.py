@@ -157,19 +157,40 @@ ato = m.group(1) if m else ''
 stats = [(str(len(outs)), 'outcomes'), (n_controls, 'controls'), (str(len(pairs)), 'dependencies'), (str(len(pages)), 'governing documents')]
 stats_html = ''.join(f'<div class="stat"><b>{v}</b><span>{l}</span></div>' for v, l in stats if v)
 
-# The phase timeline, with the ATO decision placed on it.
-from datetime import date
+# The timeline: the four phases, then the carried work and operations once the build
+# runs past Phase 4, with the interim authorization and the ATO decision placed on it.
+from datetime import date, timedelta
+import yaml
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'github'))
+import issues as I  # noqa: E402
 ph = deps['phases']
-t0, t1 = date.fromisoformat(ph['1']['start']), date.fromisoformat(ph['4']['end'])
+segs = [(v['start'], v['end'], f'p{k}', f'Phase {k}', v['name']) for k, v in sorted(ph.items())]
+carried_to = getattr(I, 'CARRIED_TO', None)
+stops = [d for d, _ in getattr(I, 'OPERATIONS', [])]
+iatt = yaml.safe_load(open(os.path.join(ROOT, 'tools', 'authorization', 'iatt.yaml'), encoding='utf-8'))['decision']
+ato_rec = yaml.safe_load(open(os.path.join(ROOT, 'tools', 'authorization', 'ato.yaml'), encoding='utf-8'))
+decided = ato_rec['decision'].get('decided')
+close_end = stops[-1] if stops else carried_to
+if close_end:
+    segs.append(((date.fromisoformat(ph['4']['end']) + timedelta(days=1)).isoformat(), close_end, 'pc', 'Close-out', 'Carried work and operations'))
+if decided:
+    segs.append((str(ato_rec['decision']['effective']), str(ato_rec['decision']['ends']), 'po', 'ATO term', ato_rec['decision']['id']))
+marks = [(str(iatt['granted']), 'Interim authorization')]
+marks.append((str(decided), f"{ato_rec['decision']['id']} decision") if decided else (ato, 'ATO decision, planned'))
+t0, t1 = date.fromisoformat(segs[0][0]), date.fromisoformat(segs[-1][1])
 span = (t1 - t0).days
 pos = lambda d: 100 * (date.fromisoformat(d) - t0).days / span
 bars = ''.join(
-    f'<div class="phase p{k}" style="left:{pos(v["start"]):.2f}%;width:{pos(v["end"]) - pos(v["start"]):.2f}%">'
-    f'<b>Phase {k}</b><span>{html.escape(v["name"])}</span></div>' for k, v in sorted(ph.items()))
-ato_html = (f'<div class="ato" style="left:{pos(ato):.2f}%"><span>ATO decision<br>{ato}</span></div>' if ato else '')
-timeline = (f'<div class="timeline" aria-label="Phases {ph["1"]["start"]} to {ph["4"]["end"]}, ATO decision {ato}">'
-            f'<div class="track">{bars}{ato_html}</div>'
-            f'<div class="ends"><span>{ph["1"]["start"][:7]}</span><span>{ph["4"]["end"][:7]}</span></div></div>')
+    f'<div class="phase {c}" style="left:{pos(a):.2f}%;width:{pos(b) - pos(a):.2f}%">'
+    f'<b>{html.escape(n)}</b><span>{html.escape(t)}</span></div>' for a, b, c, n, t in segs)
+marks_html = ''.join(
+    f'<div class="ato{" r" if pos(d) > 75 else ""}" style="left:{pos(d):.2f}%"><span>{html.escape(l)}<br>{d}</span></div>'
+    for d, l in marks if d)
+timeline = (f'<div class="timeline" aria-label="From {segs[0][0]} to {segs[-1][1]}: '
+            + ', '.join(f'{n} to {b}' for a, b, c, n, t in segs) + '. '
+            + ', '.join(f'{l} {d}' for d, l in marks if d) + '">'
+            f'<div class="track">{bars}{marks_html}</div>'
+            f'<div class="ends"><span>{segs[0][0][:7]}</span><span>{segs[-1][1][:7]}</span></div></div>')
 
 # A faint picture of the real dependency network: phases as rings, focus areas as sectors.
 fas = list(deps['focus_areas'])
@@ -212,9 +233,12 @@ for f in glob.glob(os.path.join(ROOT, 'evidence', '*', '*', '*', '*', 'README.md
 recs.sort(key=lambda r: (r[0], [int(x) if x.isdigit() else x for x in re.split(r'[.-]', r[1])]), reverse=True)
 latest = [r for r in recs if r[0] == recs[0][0]] if recs else []
 earlier = len(recs) - len(latest)
+SHOWN_LATEST = 10
 items = ''.join(
     f'<li><a href="{REPO_URL}/tree/main/{html.escape(EP.rel(d))}"><span class="rid">{html.escape(i)}</span>'
-    f'<span class="rt">{html.escape(t)}</span></a></li>' for _, i, t, _, d in sorted(latest, key=lambda r: r[1]))
+    f'<span class="rt">{html.escape(t)}</span></a></li>' for _, i, t, _, d in sorted(latest, key=lambda r: r[1])[:SHOWN_LATEST])
+if len(latest) > SHOWN_LATEST:
+    items += f'<li class="more">and {len(latest) - SHOWN_LATEST} more from the same day</li>'
 progress = f"""<section class="progress" aria-labelledby="progress-h">
 <h2 id="progress-h">Progress</h2>
 <p class="lede">Where the build stands on the demo clock, {clock}, read from the board and the evidence records.</p>
@@ -227,6 +251,58 @@ progress = f"""<section class="progress" aria-labelledby="progress-h">
     </div>
     <div class="ends"><span>{ph[cur]['start']}</span><span>Phase {cur}, {html.escape(ph[cur]['name'])}</span><span>{ph[cur]['end']}</span></div>
     <p class="note">The bar is activities done. The marker is how far the clock is into the phase.{f' Includes {len(ahead)} activit{"y" if len(ahead) == 1 else "ies"} from a later phase, finished early.' if ahead else ''}</p>
+  </div>
+  <div class="recent">
+    <p class="big">Latest work, {latest[0][0] if latest else ''}</p>
+    <ul>{items}</ul>
+    <p class="note"><a href="{REPO_URL}/tree/main/evidence">All {len(recs)} evidence records</a>{f', including {earlier} from earlier' if earlier else ''}.</p>
+  </div>
+</div>
+</section>"""
+
+# Once no activity is open, the build is over and the section shows operations instead:
+# the authorization in force, its conditions, the recurring cycles, and the POA&M.
+operating = all(board.get(a) in ('Done', 'Closed') for a in deps['activities'])
+if operating and decided:
+    d = ato_rec['decision']
+    eff, ends = str(d['effective']), str(d['ends'])
+    term = (date.fromisoformat(ends) - date.fromisoformat(eff)).days
+    used = max(0, min(100, 100 * (date.fromisoformat(clock) - date.fromisoformat(eff)).days / term))
+    conds = ato_rec.get('conditions') or []
+    open_c = [c for c in conds if str(c.get('status')).lower() != 'closed']
+    next_due = min((c['due'] for c in open_c if c.get('due')), default=None)
+    excl = sum(x.get('status') == 'in force' for x in ato_rec.get('exclusions') or [])
+    holds = sum(h.get('status') == 'in force' for h in ato_rec.get('hold_points') or [])
+    cyc = json.load(open(os.path.join(ROOT, 'tools', 'github', 'state', 'recurring.json'), encoding='utf-8'))
+    due_now = [v for v in cyc.values() if v['due'] <= clock]
+    on_time = sum(1 for v in due_now if v.get('closed') and v['closed'] <= v['due'])
+    late = sum(1 for v in due_now if v.get('closed') and v['closed'] > v['due'])
+    past_due = sum(1 for v in due_now if not v.get('closed'))
+    poam = [i for i in yaml.safe_load(open(os.path.join(ROOT, 'tools', 'poam', 'poam.yaml'), encoding='utf-8')).get('items') or []
+            if i['status'] != 'Completed']
+    slipped = sum(1 for i in poam if (next((m['due'] for m in i['milestones'] if not m.get('done')), i['scheduled_completion'])) < date.fromisoformat(clock))
+    plural = lambda n, w: f'{n} {w}' + ('' if n == 1 else 's')
+    none = lambda n: str(n) if n else 'none'
+    facts = [
+        (f'{len(open_c)} of {len(conds)}', 'conditions open' + (f', the next due {next_due}' if next_due else '')),
+        (str(excl), ('exclusion' if excl == 1 else 'exclusions') + f' and {plural(holds, "hold point")} in force'),
+        (f'{on_time} of {len(due_now)}', f'recurring cycles closed on time, {late} late, {none(past_due)} past due'),
+        (str(len(poam)), f'open POA&M items, {none(slipped)} past a milestone date'),
+    ]
+    facts_html = ''.join(f'<li><b>{html.escape(v)}</b> {html.escape(t)}</li>' for v, t in facts)
+    progress = f"""<section class="progress" aria-labelledby="progress-h">
+<h2 id="progress-h">Operations</h2>
+<p class="lede">Every activity is done. Where KESTREL stands on the demo clock, {clock}, read from the authorization record, the recurring cycles, and the POA&amp;M.</p>
+<div class="prog">
+  <div class="meter-box">
+    <p class="big"><a href="{REPO_URL}/blob/main/{html.escape(d['record'])}">{html.escape(d['id'])}</a>, {html.escape(d['result'][0].lower() + d['result'][1:]).replace('authorize ', 'authorized ', 1)}</p>
+    <div class="meter" role="img" aria-label="{used:.0f}% of the authorization term used, {eff} to {ends}">
+      <div class="fill" style="width:{max(used, 0.6):.2f}%"></div>
+      <div class="now{' l' if used < 10 else ' r' if used > 90 else ''}" style="left:{used:.2f}%"><span>{clock}</span></div>
+    </div>
+    <div class="ends"><span>{eff}</span><span>Authorization term</span><span>{ends}</span></div>
+    <ul class="facts">{facts_html}</ul>
+    <p class="note">Reauthorization package due {d['reauthorization']['package_due']}, decision by {d['reauthorization']['decision_by']}. <a href="compliance-posture/">Compliance posture</a>.</p>
   </div>
   <div class="recent">
     <p class="big">Latest work, {latest[0][0] if latest else ''}</p>
@@ -321,12 +397,20 @@ h1 small {{ display: block; font-size: 17px; font-weight: 500; letter-spacing: .
 .meter .now span {{ position: absolute; bottom: 20px; left: 0; transform: translateX(-50%); font-size: 11px; color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }}
 .progress .ends {{ display: flex; justify-content: space-between; gap: 8px; color: var(--text-muted); margin-top: 8px; font-size: 12px; }}
 .note {{ color: var(--text-muted); font-size: 12px; margin: 12px 0 0; }}
+.facts {{ list-style: none; padding: 0; margin: 14px 0 0; font-size: 13px; color: var(--text-secondary); }}
+.facts li {{ padding: 4px 0; }} .facts li + li {{ border-top: 1px solid var(--border); }}
+.facts b {{ color: var(--text-primary); font-variant-numeric: tabular-nums; margin-right: 2px; }}
+.big a {{ color: var(--accent); }}
+.pc {{ background: rgba(90,120,150,.18); }} .po {{ background: rgba(227,168,58,.35); }}
+.ato.r span {{ left: auto; right: 6px; text-align: right; }}
+.meter .now.l span {{ transform: none; }} .meter .now.r span {{ transform: translateX(-100%); }}
 .note a {{ color: var(--accent); }}
 .recent ul {{ list-style: none; padding: 0; margin: 0; }}
 .recent li + li {{ border-top: 1px solid var(--border); }}
 .recent li a {{ display: flex; gap: 12px; padding: 6px 0; text-decoration: none; color: var(--text-primary); font-size: 14px; }}
 .recent li a:hover .rt {{ text-decoration: underline; text-underline-offset: 3px; }}
 .recent li a:focus-visible {{ outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }}
+.recent li.more {{ padding: 6px 0; color: var(--text-muted); font-size: 13px; }}
 .rid {{ flex: none; width: 70px; color: var(--text-secondary); font-variant-numeric: tabular-nums; font-size: 13px; }}
 section {{ margin-top: 28px; }}
 h2 {{ font-size: 17px; margin: 0 0 4px; }}
