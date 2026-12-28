@@ -114,7 +114,7 @@ BROKEN = {
     'questions out of the ASP order': ('form', '  - item: Users and exposure\n    source: library\n    select: multiple\n    options: [Internal users, Mission partners, Public users, Internet-facing endpoints]\n  - item: Interfaces exposed\n',
                                        '  - item: Interfaces exposed\n    source: library\n    select: multiple\n    options: [Internal users, Mission partners, Public users, Internet-facing endpoints]\n  - item: Users and exposure\n'),
     'an option holding a comma': ('form', 'options: [Administrative interface, Vendor remote support, None]', "options: [Administrative interface, 'Vendor remote support, or both', None]"),
-    'an import with no commit': ('form', 'commit: 02a43119148268243c0fbf32879c727a2057349a', 'commit: main'),
+    'an import with no commit': ('form', 'commit: 108bc9ee8397bf5297f12b8fc8678b515a9220c1', 'commit: main'),
     'an API with no inventory entry': ('form', '    open: [AP-3.4, AP-5.7, DE-2.4]', '    open: [AP-3.4, DE-2.4]'),
     'a library copy that is not in the repository': ('form', 'file: threat-models/models/central-security-repo/libraries/01-metadata-lib.yml', 'file: threat-models/libraries/01-metadata-lib.yml'),
     'a rigor rule that leaves out agents': ('form', "    - { item: Called by AI agents, any_of: ['Yes'] }\n", ''),
