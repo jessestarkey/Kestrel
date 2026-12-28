@@ -23,7 +23,7 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | Approved By | Configuration Control Board, chaired by the chief engineer, for the interim IRP |
 | Source SADD Version | 1.0 |
 | Source SIP Version | 0.28 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 
@@ -49,7 +49,7 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | 1.15 | 2029-10-22 | KESTREL ISSM | Added deception triggers and the drafted incident timeline to Section 2, and the response metrics dashboard to Section 7 |
 | 1.15.1 | 2030-07-28 | KESTREL ISSM | Restated the Approval section with the board decision for each version through 1.15, answering IA-2030-01-05, under CCB-2027-208. No other text changed. The annual review of 2030-01-30 read version 1.15 |
 
-**Handling.** This plan would help an adversary who obtained it, since it names who acts, how fast, and through which channels. It is marked CUI and kept in a restricted space in KESTREL's Confluence, readable only by the circulation list under Approval and editable only by the ISSM and the ISSOs. Printed copies are not made. Confluence's audit log records every view and change, and a copy exported for the CSSP travels only over the encrypted channel in its service agreement.
+**Handling.** This plan would help an adversary who obtained it, since it names who acts, how fast, and through which channels. A live copy is marked CUI, and this copy is notional and unclassified. The live copy is kept in a restricted space in KESTREL's Confluence, readable only by the circulation list under Approval and editable only by the ISSM and the ISSOs. Printed copies are not made. Confluence's audit log records every view and change, and a copy exported for the CSSP travels only over the encrypted channel in its service agreement.
 
 ---
 

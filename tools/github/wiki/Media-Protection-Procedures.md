@@ -23,7 +23,7 @@ These procedures set which removable media KESTREL permits, how each kind is mar
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
 | Source SIP Version | 1.4 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 

@@ -25,7 +25,7 @@ This plan sets what KESTREL monitors, how often each control is checked and asse
 | Source SIP Version | 1.4 |
 | Source SCTM Version | 0.103. The assessment tiers were rechecked against it, and every control family it holds has a tier. |
 | Source CCSD Version | 1.2. Rows 6, 8, 10, and 13 remain its High rows, the rows Sections 2 and 3 name. |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 

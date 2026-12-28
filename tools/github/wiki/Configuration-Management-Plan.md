@@ -21,7 +21,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
 | Source SIP Version | 1.2 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 
@@ -1058,7 +1058,7 @@ Each item below is living data that a system loads or checks, kept where its too
 
 **Stored In:** KESTREL's Confluence, in the governance space, which only KESTREL's staff and the CSSP can read. The page's version history is the record of each revision.
 
-**Distribution:** The plan is CUI, since it shows how every boundary is configured. It goes to the roles above, the CSSP, the SCA, and the AO, and leaves Confluence only as an export marked CUI.
+**Distribution:** A live copy of the plan is CUI, since it shows how every boundary is configured, and this copy is notional and unclassified. A live copy goes to the roles above, the CSSP, the SCA, and the AO, and leaves Confluence only as an export marked CUI.
 
 **Modification Rights:** Only the Platform Team lead and the authors of the Fleet Operations and IT Operations sections may edit the page. A revision takes effect once the Configuration Control Board approves it and its version history row is added.
 

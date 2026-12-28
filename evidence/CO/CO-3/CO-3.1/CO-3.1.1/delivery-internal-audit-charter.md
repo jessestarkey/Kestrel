@@ -13,7 +13,7 @@
 | Approved by | Harriet Ndiaye, the parent organization's head of internal review (notional), as the Compliance Program Plan's Section 4 requires |
 | Agreed with | Dana Whitfield, KESTREL program manager, on 2030-02-12 |
 | Next review | On or before 2031-02-12, under CO-3.1.4 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ## 1. Purpose
 

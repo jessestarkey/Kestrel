@@ -22,7 +22,7 @@ This assessment records what personal information KESTREL processes, under what 
 | Approved By | The DoD component privacy office, on DD Form 2930 (Notional) |
 | Source SADD Version | 1.0 |
 | Source SIP Version | 1.0 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 

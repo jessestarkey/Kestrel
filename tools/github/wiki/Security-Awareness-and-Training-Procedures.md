@@ -23,7 +23,7 @@ These procedures set the training every KESTREL user completes, the role-based c
 | Approved By | ISSM Marcus Oyelaran |
 | Source SADD Version | 1.0 |
 | Source SIP Version | 1.0 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 

@@ -48,7 +48,7 @@ L = ['> **Notional system.** KESTREL is fictional. This page stands in for the s
      '| Field | Value |', '|---|---|',
      f"| Version | {pol['version']}, signed {pol.get('signed', pol['issued'])} |", f"| Issued | {pol['issued']} |", f"| Signed by | {pol['signed_by']} |",
      f"| Sits beneath | {fw['parent']['name']}, and DoD issuances |",
-     f"| Review | {pol['review']} |", '| Classification / Handling | CUI |', '']
+     f"| Review | {pol['review']} |", '| Classification / Handling | Notional, Unclassified |', '']
 if pol.get('history'):
     L += ['### Version History', '', '| Version | Date | Author | Description of Changes |', '|---|---|---|---|']
     L += [f"| {h['version']} | {h['date']} | {h['author']} | {h['change']} |" for h in pol['history']]
@@ -123,7 +123,7 @@ R = ['> **Notional system.** KESTREL is fictional. This page stands in for the r
      '| Field | Value |', '|---|---|',
      f"| Rules Version | {rob['version']} |", f"| Date | {rob.get('reviewed', rob['approved'])} |", f"| Effective | {rob['effective']} |",
      f"| Prepared By | KESTREL {rob['owner']} |", f"| Approved By | The AO, under {rob['decision']} |",
-     '| Classification / Handling | CUI |', '',
+     '| Classification / Handling | Notional, Unclassified |', '',
      '### Version History', '',
      '| Version | Date | Author | Description of Changes |', '|---|---|---|---|']
 R += [f"| {h['version']} | {h['date']} | {h['author']} | {h['change']} |" for h in rob['history']]

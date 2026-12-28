@@ -21,7 +21,7 @@ This procedure sets how KESTREL records each weakness it will fix, tracks the fi
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
 | Source SIP Version | 0.18 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 

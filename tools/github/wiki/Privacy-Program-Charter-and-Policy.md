@@ -21,7 +21,7 @@ This charter establishes KESTREL's privacy program and states its privacy policy
 | Approved By | Configuration Control Board, chaired by the chief engineer, with the program manager as the official accountable for KESTREL's privacy risk |
 | Source SADD Version | 0.9 |
 | Source SIP Version | 0.8 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 

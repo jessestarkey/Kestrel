@@ -24,7 +24,7 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
 | Source SIP Version | 1.2 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 
@@ -51,7 +51,7 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | 1.6.1 | 2030-06-11 | Platform Team lead, with the ISSM | Correction under CCB-2027-204. The board approved version 1.5 of 2029-12-31 after the fact. Its moved gap dates stand only as version 1.6 later set them |
 | 1.6.2 | 2030-07-14 | Platform Team | Correction under CCB-2027-207. The board approved version 1.6 of 2030-05-12 after the fact, with backup coverage baseline 2.2 and no change to the text |
 
-**Handling.** *Traces to RC-4.1.1.* This plan would help an adversary who obtained it, since it names the critical assets, the restoration order, and who acts during a disruption. It is marked CUI and kept in a restricted space in KESTREL's Confluence, readable only by the holders under Approval. Only the Platform Team lead, Fleet Operations' operations lead for the fleet sections, and the ISSM can edit it. The printed copies are kept locked at each site, and a superseded printed copy is destroyed when its replacement arrives. Confluence's audit log records every view and change.
+**Handling.** *Traces to RC-4.1.1.* This plan would help an adversary who obtained it, since it names the critical assets, the restoration order, and who acts during a disruption. A live copy is marked CUI, and this copy is notional and unclassified. The live copy is kept in a restricted space in KESTREL's Confluence, readable only by the holders under Approval. Only the Platform Team lead, Fleet Operations' operations lead for the fleet sections, and the ISSM can edit it. The printed copies are kept locked at each site, and a superseded printed copy is destroyed when its replacement arrives. Confluence's audit log records every view and change.
 
 ---
 

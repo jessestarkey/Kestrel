@@ -11,7 +11,7 @@
 | Method | Section 1 of the Risk Management Program Charter, version 0.18, and the tiers of its Section 2 |
 | Delivery date | 2030-03-06, two days before the expected date |
 | Delivered to | The government AO, Dana Whitfield as program manager, ISSM Marcus Oyelaran, PMO ISSE Jordan Ellery, and the risk owners the register names |
-| Handling | CUI |
+| Handling | Notional, Unclassified |
 
 ## 1. Summary
 

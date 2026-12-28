@@ -65,7 +65,7 @@ def plan(u, reg, inv, privacy):
            '| Prepared by | Jordan Ellery, PMO ISSE, with Ingrid Solberg, ML lead |',
            '| Approved by | The program manager as System Owner, and the AI/ML Governance Review Board |',
            f"| Status | {'Tested' if any(r['model'] == model for r in reg.get('results') or []) else 'Approved for testing'} |",
-           '| Handling | CUI. Results describe how the model can be attacked |', '',
+           '| Handling | Notional, Unclassified |', '',
            '### Part A: Test Plan', '',
            f"**A1. Context and assurance level.** Criticality {req['criticality']}, oversight {mode}, so AL {al} under the AISP's matrix. "
            f"Required properties: {', '.join(p[0].lower() + p[1:] for p in req['properties'])}.", '',
@@ -141,7 +141,7 @@ def llm_plan(u, rob, jb, inj):
            '| Prepared by | Jordan Ellery, PMO ISSE, with the owning mission team |',
            '| Approved by | The program manager as System Owner, and the AI/ML Governance Review Board |',
            f"| Status | {'Tested' if runs else 'Approved for testing'} |",
-           '| Handling | CUI. Results describe how the use case can be attacked |', '',
+           '| Handling | Notional, Unclassified |', '',
            '### Part A: Test Plan', '',
            f"**A1. Context and assurance level.** Criticality {req['criticality']}, oversight {mode}, so AL {al} under the AISP's matrix. "
            f"Required properties: {', '.join(p[0].lower() + p[1:] for p in req['properties'])}.", '',

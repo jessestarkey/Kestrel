@@ -16972,6 +16972,16 @@
           ],
           "links": [
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AI/AI-10/AI-10.1/AI-10.1.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AI-10.1.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AI/AI-10/AI-10.1/AI-10.1.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AI-10.1.3"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AI/AI-1/AI-1.4/AI-1.4.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for AI-1.4.1"
@@ -16990,16 +17000,6 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AI/AI-1/AI-1.4/AI-1.4.4/README.md",
               "rel": "evidence",
               "text": "Evidence record for AI-1.4.4"
-            },
-            {
-              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AI/AI-10/AI-10.1/AI-10.1.1/README.md",
-              "rel": "evidence",
-              "text": "Evidence record for AI-10.1.1"
-            },
-            {
-              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AI/AI-10/AI-10.1/AI-10.1.3/README.md",
-              "rel": "evidence",
-              "text": "Evidence record for AI-10.1.3"
             },
             {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AI/AI-3/AI-3.2/AI-3.2.1/README.md",
@@ -17665,6 +17665,16 @@
           ],
           "links": [
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE/NE-2/NE-2.13/NE-2.13.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-2.13.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE/NE-2/NE-2.13/NE-2.13.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-2.13.4"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE/NE-2/NE-2.1/NE-2.1.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for NE-2.1.1"
@@ -17688,16 +17698,6 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE/NE-2/NE-2.1/NE-2.1.5/README.md",
               "rel": "evidence",
               "text": "Evidence record for NE-2.1.5"
-            },
-            {
-              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE/NE-2/NE-2.13/NE-2.13.1/README.md",
-              "rel": "evidence",
-              "text": "Evidence record for NE-2.13.1"
-            },
-            {
-              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE/NE-2/NE-2.13/NE-2.13.4/README.md",
-              "rel": "evidence",
-              "text": "Evidence record for NE-2.13.4"
             }
           ],
           "by-components": [

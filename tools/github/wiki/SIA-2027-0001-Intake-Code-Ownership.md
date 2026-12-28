@@ -15,7 +15,7 @@
 | Analyst | ISSM |
 | Date Opened | 2027-11-26 |
 | Status | Closed, verified 2027-11-26 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ---
 

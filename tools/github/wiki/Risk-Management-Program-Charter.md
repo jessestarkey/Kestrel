@@ -23,7 +23,7 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
 | Source SIP Version | 0.4 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 

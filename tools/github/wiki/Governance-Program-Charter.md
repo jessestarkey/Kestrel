@@ -19,7 +19,7 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
 | Source SIP Version | 0.3 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 

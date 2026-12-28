@@ -15,7 +15,7 @@ This SADD is KESTREL's RMF "Step 2.5: Design." It turns the control set the AO a
 | Date | 2027-10-16 |
 | Prepared By | KESTREL PMO ISSE |
 | Approved By | KESTREL Authorizing Official (AO), 2027-10-16 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 | Security Categorization | Confidentiality High, Integrity High, Availability Moderate (see Section 2) |
 
 ### Version History

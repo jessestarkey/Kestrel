@@ -23,7 +23,7 @@ The [Continuous Monitoring Plan](Continuous-Monitoring-Plan) and the [Privacy Pr
 | Approved By | Each section's own authority, as Approval sets out |
 | Source SADD Version | 0.9 |
 | Source SIP Version | 0.8 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 

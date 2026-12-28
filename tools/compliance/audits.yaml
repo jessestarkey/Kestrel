@@ -48,7 +48,8 @@ deliveries:
     party: Internal review office
     delivered: 2030-02-12
     files:
-      - { path: evidence/CO/CO-3/CO-3.1/CO-3.1.1/delivery-internal-audit-charter.md, sha256: f0d63ed060fff567f72420248098f28c44754a8cfc6918fdb0572f8729b2bd55 }
+      # Re-marked from CUI to Notional, Unclassified when the repository became public (outside the demo's timeline). The hash below is the re-marked file's.
+      - { path: evidence/CO/CO-3/CO-3.1/CO-3.1.1/delivery-internal-audit-charter.md, sha256: 894cc411c5e1433c27f3bc2cdbfa9aab51242dbeca5537244fe991e228d0ee12 }
       - { path: evidence/CO/CO-3/CO-3.1/CO-3.1.1/delivery-internal-audit-charter.yaml, sha256: 787f0495f2f2119e4226347d108ec611bae1d87a22978812b3926a35e3a7d48d }
   - id: IA-PLAN-2030-2031
     activity: CO-3.1.2

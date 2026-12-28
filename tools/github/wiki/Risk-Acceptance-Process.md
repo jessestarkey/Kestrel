@@ -21,7 +21,7 @@ This procedure sets how KESTREL decides to carry a residual risk rather than fix
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
 | Source SIP Version | 0.29 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 

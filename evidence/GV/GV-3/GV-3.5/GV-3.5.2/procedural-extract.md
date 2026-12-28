@@ -7,7 +7,7 @@
 | Extracted from | KESTREL SCRM, the version the Configuration Control Board approves under [CCB-2027-146](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Owner | Supply chain lead |
 | Issued to | Procurement staff, the Platform Team's receiving staff, Fleet Operations' logistics and receiving staff, and the ML Team |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 This extract tells staff outside the security organization what to do when they buy, receive, return, or dispose of KESTREL components. It leaves out the plan's supplier findings, tiers, and concentrations, which stay on restricted pages. When this extract and the plan disagree, the plan governs, and the supply chain lead issues a corrected extract.
 

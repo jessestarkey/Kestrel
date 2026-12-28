@@ -19,7 +19,7 @@ delivered_to:
 - Marcus Oyelaran, ISSM
 - Jordan Ellery, PMO ISSE
 - The risk owners in tools/risk/register.yaml
-handling: CUI
+handling: Notional, Unclassified
 build_assessed:
   repository_as_of: '2029-12-31'
   sctm_version: '0.101'

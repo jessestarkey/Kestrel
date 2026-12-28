@@ -18,7 +18,7 @@ This document is KESTREL's RMF Step 2 (Select), built from the SABER's CCSD temp
 | Approved By | KESTREL Authorizing Official (AO) |
 | Authorization Framework | DoD RMF (DoDI 8510.01) |
 | Cloud Impact Level (DoD Cloud Computing SRG) | IL5 |
-| Classification / Handling | CUI. Together, the inventory below shows what KESTREL collects and how it processes it, so the whole document is handled as CUI even where a single entry would not need to be. |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 

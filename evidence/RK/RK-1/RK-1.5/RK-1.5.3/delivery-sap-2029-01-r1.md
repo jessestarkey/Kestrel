@@ -18,7 +18,7 @@
 | Source SADD Version | 1.0 |
 | Source SCTM Version | 0.100, with the scope recorded on 2029-12-21 in `tools/compliance/sap-scope.yaml` |
 | System of Record | eMASS (notional), under KESTREL's system record |
-| Classification / Handling | CUI. Test procedures and results describe how the system can be attacked |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 

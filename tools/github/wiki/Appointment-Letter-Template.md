@@ -19,7 +19,7 @@ This template is the form every ISSM and ISSO appointment letter takes. The prog
 | Date | 2027-12-03 |
 | Prepared By | KESTREL ISSM |
 | Approved By | The program manager, as owner of Section 2 of the Governance Program Charter |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 

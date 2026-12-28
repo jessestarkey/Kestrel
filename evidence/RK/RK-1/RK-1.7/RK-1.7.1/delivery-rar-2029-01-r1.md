@@ -12,7 +12,7 @@
 | Delivered to | The government AO, Dana Whitfield as program manager, Marcus Oyelaran as ISSM, Jordan Ellery as PMO ISSE, and the risk owners named below |
 | Inputs | RAR-2029-01, SAR-2029-01, ASR-2030-01 Revision 1, SCA-2030-06, SCA-2030-07, the PT-2030-01 report of 2030-07-19, the C4 confirmations of 2030-07-29, the addendum of 2030-07-31, the risk register as it stands on 2030-08-28, the POA&M, and the 2030-Q2 threat brief |
 | Method | Section 1 of the Risk Management Program Charter, unchanged from RAR-2029-01 |
-| Handling | CUI |
+| Handling | Notional, Unclassified |
 
 ## 1. Summary
 

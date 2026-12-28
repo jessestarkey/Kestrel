@@ -21,7 +21,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
 | Source SIP Version | 0.17 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 

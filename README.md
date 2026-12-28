@@ -4,7 +4,7 @@
 
 KESTREL is a **notional system** built to show the SABER (Security Architecture and Baseline Engineering Reference) applied in practice. It follows a PMO ISSE through the whole path the SABER is designed to support. That path runs from categorizing a system and tailoring the framework to it, through a Security Architecture and Design Document (SADD), to an issue-tracker Implementation Plan.
 
-> **KESTREL is fictional.** It is not a real program, it holds no real data, and any resemblance to an actual system is coincidental. Its architecture is realistic so that every SABER decision made against it is a decision a real program would face, but nothing here describes an operational capability.
+> **KESTREL is fictional.** It is not a real program, it holds no real data, and any resemblance to an actual system is coincidental. Its architecture is realistic so that every SABER decision made against it is a decision a real program would face, but nothing here describes an operational capability. Wherever a document, record, or tool mentions CUI, as a document marking, a dataset's classification, or a handling rule, it shows what a real program would do. The repository holds no real system data and no CUI or classified information, and every document in it is notional and unclassified.
 
 ## Where things live
 

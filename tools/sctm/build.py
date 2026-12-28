@@ -374,7 +374,7 @@ def main():
           '| Prepared By | KESTREL ISSM, with the PMO ISSE |',
           f"| Source CCSD Version | {SOURCES['CCSD']} |", f"| Source SADD Version | {SOURCES['SADD']} |", f"| Source SIP Version | {SOURCES['SIP']} |",
           '| SSP Validation | Built from the same sources as the SSP, and compared with it control by control on every change, as Review and Update describes. |',
-          '| Classification / Handling | CUI |', '', '### Version History', '',
+          '| Classification / Handling | Notional, Unclassified |', '', '### Version History', '',
           '| Version | Date | Author | Description of Changes |', '|---|---|---|---|',
           '| 0.1 | 2026-11-25 | KESTREL ISSM | Initial matrix, built against the SADD before SSP validation |',
           f'| 0.2 | 2027-02-15 | KESTREL ISSM | Recast as a checklist by control family, with control names, implementation status from the board, and a narrative per control. The OSCAL moved into the SSP. |',

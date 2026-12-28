@@ -15,7 +15,7 @@ This policy is the top tier of KESTREL's security documentation. It states what 
 | Signed by | Program manager, Dana Whitfield |
 | Sits beneath | The parent organization's enterprise cybersecurity policy, notional, and DoD issuances |
 | Review | Each year, and on a boundary change, a re-categorization, the AO's retailoring of the control set, a serious incident, an assessment finding against the policy, or a significant change |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 

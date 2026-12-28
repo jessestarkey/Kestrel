@@ -23,7 +23,7 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 1.0 |
 | Source SIP Version | 0.22 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 

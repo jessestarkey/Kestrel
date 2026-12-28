@@ -21,7 +21,7 @@ This plan sets what data KESTREL holds, how each kind is labeled and protected, 
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
 | Source SIP Version | 1.4 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 
@@ -383,7 +383,7 @@ An exception is requested in Jira with the reason. The zone's data owner and the
 
 **Stored In:** KESTREL's Confluence, in the governance space, which only KESTREL's staff can read. The page's version history is the record of each revision.
 
-**Distribution:** The plan is CUI, since it shows where KESTREL's data sits and how it is protected. It goes to the roles above, the SCA, and the AO, and leaves Confluence only as an export marked CUI.
+**Distribution:** A live copy of the plan is CUI, since it shows where KESTREL's data sits and how it is protected, and this copy is notional and unclassified. A live copy goes to the roles above, the SCA, and the AO, and leaves Confluence only as an export marked CUI.
 
 **Modification Rights:** Only the Data Team lead edits the page. A change to a retention period, a minimization rule, or a schedule citation goes through the same approvers as the first version. It takes effect once the Configuration Control Board approves it and its version history row is added.
 

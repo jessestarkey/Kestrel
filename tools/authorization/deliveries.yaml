@@ -57,8 +57,10 @@ deliveries:
     what: Security Assessment Report SAR-2029-01, under SAP-2029-01 and SAP-2029-01-R1
     activity: RK-1.6.1
     files:
-      evidence/RK/RK-1/RK-1.6/RK-1.6.1/delivery-sar.md: 5315fd1d69297a3ad6b5df85b922b8b3d741758b2c6bcaf8d854e01a7381eb62
-      evidence/RK/RK-1/RK-1.6/RK-1.6.1/delivery-sar.yaml: 3d6d3c68bf79757efccb1368a838a65e482e8299d45ed02696d7d34187a76c61
+      # Re-marked from CUI to Notional, Unclassified when the repository became public (outside the demo's timeline). The hash below is the re-marked file's.
+      evidence/RK/RK-1/RK-1.6/RK-1.6.1/delivery-sar.md: cc948e7de9d179c000d459c020cdd52f33754c9fe22ce147bf2bec3c4ae95241
+      # Re-marked from CUI to Notional, Unclassified when the repository became public (outside the demo's timeline). The hash below is the re-marked file's.
+      evidence/RK/RK-1/RK-1.6/RK-1.6.1/delivery-sar.yaml: 637c7a64f8e69581b03f69347eb501221b43c0f459641707e866979eee4528b3
     expected: 2030-02-15
     delivered: 2030-02-13
     received: 2030-02-13
@@ -79,7 +81,8 @@ deliveries:
     what: Risk Assessment Report RAR-2029-01, written from SAR-2029-01
     activity: RK-1.7.1
     files:
-      evidence/RK/RK-1/RK-1.7/RK-1.7.1/delivery-rar.md: 310a579a4a1e000f84ce72cb6d0110610b12c10512f3d87fe725831aac7964c8
+      # Re-marked from CUI to Notional, Unclassified when the repository became public (outside the demo's timeline). The hash below is the re-marked file's.
+      evidence/RK/RK-1/RK-1.7/RK-1.7.1/delivery-rar.md: 02cec572f185ff485f7701556889c509a9aa7f8412794df1f87830ab742bcf4f
       evidence/RK/RK-1/RK-1.7/RK-1.7.1/delivery-rar.yaml: 7952838827558af54ea97182a56ca143648522b54c27c80828afd9aeeab9fd8a
     expected: 2030-03-08
     delivered: 2030-03-06
@@ -126,7 +129,8 @@ deliveries:
     what: Risk Assessment Report RAR-2029-01 Revision 1, reissued with SCA-2030-08
     activity: RK-1.7.1
     files:
-      evidence/RK/RK-1/RK-1.7/RK-1.7.1/delivery-rar-2029-01-r1.md: e674242175568b0dcc9fb43d9925e09d91d4159980191a0cb57788936eb56f4a
+      # Re-marked from CUI to Notional, Unclassified when the repository became public (outside the demo's timeline). The hash below is the re-marked file's.
+      evidence/RK/RK-1/RK-1.7/RK-1.7.1/delivery-rar-2029-01-r1.md: 805f25be4371939aa5789820eb59cd427c17a664522b577b58cff96ec9c4a9ee
       evidence/RK/RK-1/RK-1.7/RK-1.7.1/delivery-rar-2029-01-r1.yaml: 427c95f68979342a72bb63869b78afa1c29d32d010f25c2a4ae85b16b40ec2d6
     expected: 2030-07-24
     delivered: 2030-08-28

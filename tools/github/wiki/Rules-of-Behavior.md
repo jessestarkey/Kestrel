@@ -17,7 +17,7 @@ These rules state what every person with a KESTREL account agrees to do and not 
 | Effective | 2028-06-30 |
 | Prepared By | KESTREL ISSM |
 | Approved By | The AO, under CCB-2027-118 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 

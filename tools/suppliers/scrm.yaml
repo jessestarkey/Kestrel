@@ -23,9 +23,10 @@ team:
   - ML Team lead
 
 # The plan names suppliers, concentrations, and inspection indicators, which together are
-# a targeting aid, so it is held as CUI in a restricted Confluence space.
+# a targeting aid, so a live copy is held as CUI in a restricted Confluence space. This copy
+# is notional and unclassified.
 handling:
-  marking: CUI
+  marking: Notional, Unclassified
   space: SCRM, restricted to the SCRM team, the ISSM, the ISSOs, and the PMO ISSE
   restricted_parts: [The Supplier Register, The Critical Component/Vendor Dependency Map, The Supply Chain Risk Finding Register]
 

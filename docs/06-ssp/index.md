@@ -21,7 +21,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Source SADD Version | 1.0 |
 | Source SIP Version | 1.0 |
 | Board Status Snapshot | 2026-12-22, from the project board |
-| Classification / Handling | CUI. Distribution is limited as Section 7 sets out. |
+| Classification / Handling | Notional, Unclassified. Distribution is limited as Section 7 sets out. |
 
 ### Version History
 

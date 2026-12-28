@@ -17,7 +17,7 @@ This page sets out how KESTREL keeps its authorization current between decisions
 | Date | 2030-08-30 |
 | Prepared By | Marcus Oyelaran, ISSM |
 | Agreed By | The government AO, for the interim authorization to test of 2028-02-04 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 

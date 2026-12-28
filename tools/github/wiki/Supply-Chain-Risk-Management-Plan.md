@@ -22,7 +22,7 @@ This plan sets who KESTREL buys from, what it requires of them, and how it check
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.9 |
 | Source SIP Version | 0.7 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 
@@ -73,7 +73,7 @@ The SCRM team is a standing group that meets each month and whenever a Tier 1 su
 - Tracking every supplier finding to closure
 - Reviewing and revising this plan, under Periodic Review and Revision
 
-**Marking and storage.** This plan is CUI. Read together, its supplier names, concentrations, and inspection indicators would show an adversary where to attack KESTREL's supply chain. It is therefore held in the SCRM Confluence space, which only the SCRM team, the ISSM, the ISSOs, and the PMO ISSE can open. The Supplier Register, the dependency map, and the supply chain risk finding register sit on restricted pages in the same space. Staff outside the security organization receive a procedural extract under Approval, never the plan itself. The plan's [record](https://github.com/jessestarkey/Kestrel/blob/main/tools/suppliers/scrm.yaml) holds the team, the handling, the distribution, and every revision trigger, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/suppliers/check_scrm.py) holds this page to it.
+**Marking and storage.** A live copy of this plan is CUI, and this copy is notional and unclassified. Read together, its supplier names, concentrations, and inspection indicators would show an adversary where to attack KESTREL's supply chain. It is therefore held in the SCRM Confluence space, which only the SCRM team, the ISSM, the ISSOs, and the PMO ISSE can open. The Supplier Register, the dependency map, and the supply chain risk finding register sit on restricted pages in the same space. Staff outside the security organization receive a procedural extract under Approval, never the plan itself. The plan's [record](https://github.com/jessestarkey/Kestrel/blob/main/tools/suppliers/scrm.yaml) holds the team, the handling, the distribution, and every revision trigger, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/suppliers/check_scrm.py) holds this page to it.
 
 ---
 

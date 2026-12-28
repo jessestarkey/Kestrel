@@ -20,7 +20,7 @@ Each AI use case has one AI Cyber T&E Plan and Report. It applies the method in 
 | Prepared by | Jordan Ellery, PMO ISSE, with Ingrid Solberg, ML lead |
 | Approved by | The program manager as System Owner, and the AI/ML Governance Review Board |
 | Status | Approved for testing |
-| Handling | CUI. Results describe how the model can be attacked |
+| Handling | Notional, Unclassified |
 
 ### Part A: Test Plan
 
@@ -90,7 +90,7 @@ None yet, since the model is not fielded.
 | Prepared by | Jordan Ellery, PMO ISSE, with Ingrid Solberg, ML lead |
 | Approved by | The program manager as System Owner, and the AI/ML Governance Review Board |
 | Status | Tested |
-| Handling | CUI. Results describe how the model can be attacked |
+| Handling | Notional, Unclassified |
 
 ### Part A: Test Plan
 
@@ -159,7 +159,7 @@ None yet, since the model is not fielded.
 | Prepared by | Jordan Ellery, PMO ISSE, with Ingrid Solberg, ML lead |
 | Approved by | The program manager as System Owner, and the AI/ML Governance Review Board |
 | Status | Approved for testing |
-| Handling | CUI. Results describe how the model can be attacked |
+| Handling | Notional, Unclassified |
 
 ### Part A: Test Plan
 
@@ -234,7 +234,7 @@ None yet, since the model is not fielded.
 | Prepared by | Jordan Ellery, PMO ISSE, with the owning mission team |
 | Approved by | The program manager as System Owner, and the AI/ML Governance Review Board |
 | Status | Tested |
-| Handling | CUI. Results describe how the use case can be attacked |
+| Handling | Notional, Unclassified |
 
 ### Part A: Test Plan
 
@@ -290,7 +290,7 @@ None yet, since the use case is not certified.
 | Prepared by | Jordan Ellery, PMO ISSE, with the owning mission team |
 | Approved by | The program manager as System Owner, and the AI/ML Governance Review Board |
 | Status | Tested |
-| Handling | CUI. Results describe how the use case can be attacked |
+| Handling | Notional, Unclassified |
 
 ### Part A: Test Plan
 
@@ -345,7 +345,7 @@ None yet, since the use case is not certified.
 | Prepared by | Jordan Ellery, PMO ISSE, with the owning mission team |
 | Approved by | The program manager as System Owner, and the AI/ML Governance Review Board |
 | Status | Tested |
-| Handling | CUI. Results describe how the use case can be attacked |
+| Handling | Notional, Unclassified |
 
 ### Part A: Test Plan
 
@@ -400,7 +400,7 @@ None yet, since the use case is not certified.
 | Prepared by | Jordan Ellery, PMO ISSE, with the owning mission team |
 | Approved by | The program manager as System Owner, and the AI/ML Governance Review Board |
 | Status | Tested |
-| Handling | CUI. Results describe how the use case can be attacked |
+| Handling | Notional, Unclassified |
 
 ### Part A: Test Plan
 

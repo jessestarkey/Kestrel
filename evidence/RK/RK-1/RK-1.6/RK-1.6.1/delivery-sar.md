@@ -11,7 +11,7 @@
 | Build assessed | The repository as of 2029-12-31 on the demo clock, SCTM and SSP version 0.101 |
 | Delivery date | 2030-02-13, two days before the expected date, and eight and a half months after the original due date of 2029-05-31 |
 | Delivered to | The government AO, Dana Whitfield as program manager and system owner, ISSM Marcus Oyelaran, PMO ISSE Jordan Ellery, and the risk owners the risk register names |
-| Handling | CUI. It describes how KESTREL can be attacked |
+| Handling | Notional, Unclassified |
 
 ## 1. Summary
 

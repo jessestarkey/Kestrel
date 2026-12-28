@@ -19,7 +19,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
 | Source SIP Version | 0.2 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 

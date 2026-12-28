@@ -15,7 +15,7 @@
 | Analyst | ISSM |
 | Date Opened | 2026-11-26 |
 | Status | Approved to implement, verification pending in Phase 3 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ---
 

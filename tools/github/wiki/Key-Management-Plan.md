@@ -21,7 +21,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
 | Source SIP Version | 1.2 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 

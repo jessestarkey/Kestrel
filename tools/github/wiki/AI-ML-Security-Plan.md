@@ -22,7 +22,7 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
 | Source SIP Version | 0.18 |
-| Classification / Handling | CUI |
+| Classification / Handling | Notional, Unclassified |
 
 ### Version History
 
@@ -721,7 +721,7 @@ Distillation is not approved. An unlisted technique needs the ISSO's and the rev
 
 **Approval Date:** 2027-12-17.
 
-**Distribution.** The plan is CUI. It goes only to the list above and to the AO and the SCA on request, never outside the program.
+**Distribution.** A live copy of the plan is CUI, and this copy is notional and unclassified. A live copy goes only to the list above and to the AO and the SCA on request, never outside the program.
 
 **Modification rights.** The ML Team lead maintains the plan. The PMO ISSE alone edits Section 3, and mission teams propose changes to their use case rows. Every change after approval goes to the Configuration Control Board as a new version.
 
