@@ -55,7 +55,9 @@ This page sets out how the SCA's Security Assessment Plan is written, reviewed, 
 | Examine and interview | 2029-01-02 | 2029-04-29 |
 | Test | 2029-04-30 | 2029-05-31 |
 
-The recorded scope holds 368 controls KESTREL implements in whole or in part and 49 inherited controls, as the SCTM shows them today. Local procedures cover SR-11(3) and SA-9(5), which the CCSD's tailoring adds.
+The recorded scope holds 372 controls KESTREL implements in whole or in part and 45 inherited controls, as the SCTM shows them today. Local procedures cover SR-11(3) and SA-9(5), which the CCSD's tailoring adds.
+
+Revision SAP-2029-01-R2 was requested on 2030-08-31, with the SCA's delivery due 2030-09-30 and the AO's answer due 2030-10-22. Assess the KESTREL portion of four controls the plan reviewed as inherited, and the controls SABER 2.0's Phase 5 work completes before reauthorization. Until it is approved, the recorded scope above includes the change it names.
 <!-- assessment-plan:end -->
 
 ---

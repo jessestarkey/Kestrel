@@ -2,7 +2,7 @@
 
 > **Notional system.** KESTREL is fictional. The names, dates, and decisions below are invented to show a SADD in progress, and nothing here describes a real program or a real authorization.
 
-This SADD is KESTREL's RMF "Step 2.5: Design." It turns the control set the AO approved in the [CCSD](../02-ccsd.md) into an architecture KESTREL's engineers can build, using the SABER v2.0 (in progress) as the outcome catalog. It is split across files so each focus area can be read and revised on its own. This file holds the document-wide sections, and each focus area's file holds its part of Section 5.
+This SADD is KESTREL's RMF "Step 2.5: Design." It turns the control set the AO approved in the [CCSD](../02-ccsd.md) into an architecture KESTREL's engineers can build, using the SABER 2.0 as the outcome catalog. It is split across files so each focus area can be read and revised on its own. This file holds the document-wide sections, and each focus area's file holds its part of Section 5.
 
 ---
 
@@ -11,10 +11,10 @@ This SADD is KESTREL's RMF "Step 2.5: Design." It turns the control set the AO a
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SADD Version | 1.0 |
-| Date | 2027-10-16 |
+| SADD Version | 1.1 |
+| Date | 2030-08-31 |
 | Prepared By | KESTREL PMO ISSE |
-| Approved By | KESTREL Authorizing Official (AO), 2027-10-16 |
+| Approved By | Submitted to the KESTREL Authorizing Official (AO) on 2030-08-31. Version 1.0, approved by the AO on 2027-10-16, stays the design basis until the AO approves 1.1 |
 | Classification / Handling | Notional, Unclassified |
 | Security Categorization | Confidentiality High, Integrity High, Availability Moderate (see Section 2) |
 
@@ -34,6 +34,7 @@ This SADD is KESTREL's RMF "Step 2.5: Design." It turns the control set the AO a
 | 0.10 | 2026-11-26 | KESTREL PMO ISSE | Took up the 21 claims SABER v2.0 added for controls the design met unclaimed, closed their gap register rows, and recorded portable storage sanitization as not applicable |
 | 0.11 | 2026-11-30 | KESTREL PMO ISSE | Took up the AC-18(5) claim SABER v2.0 added for antenna and transmit power, closing the last unassigned control |
 | 1.0 | 2027-10-16 | KESTREL PMO ISSE | Approved by the AO as KESTREL's design basis, after the AO approved CCSD version 1.1 the same day. The approval came about eleven months after version 0.8 was submitted |
+| 1.1 | 2030-08-31 | KESTREL PMO ISSE | Took up SABER 2.0, adding Inference Session and Cache Isolation (`AI-8.17`), System Restoration and Reconstitution (`RC-3.6`), 14 activities under existing outcomes, the CO-2.3 rename, and the SABER's maturity, text, and claim changes, CCB-2027-217. Submitted to the AO for approval |
 
 ---
 
@@ -115,7 +116,7 @@ KESTREL is a hybrid ISR analytics platform inside one IL5 authorization boundary
 
 Each focus area file follows the SABER template's outcome block. Every in-scope outcome carries six fields, and every activity beneath it carries its description and the SABER's seven activity fields.
 
-- **Carried from the SABER v2.0 (in progress) unchanged:** NIST Control Mapping, Security Impact, and every activity field. Deployment Type and Affected Components are carried as well, but narrowed to the values KESTREL actually fields.
+- **Carried from the SABER 2.0 unchanged:** NIST Control Mapping, Security Impact, and every activity field. Deployment Type and Affected Components are carried as well, but narrowed to the values KESTREL actually fields.
 - **Written for KESTREL:** Design Intent and External Dependencies. Design Intent says what the outcome requires in KESTREL's terms. It overrides an activity's carried description where the two differ, such as an activity that applies to only part of KESTREL's footprint.
 - **Scoped out:** an outcome is dropped when none of its deployment types or affected components are in KESTREL's footprint, or when tailoring removes it. Each focus area file ends with its dropped outcomes and the reason for each.
 
@@ -213,6 +214,8 @@ The coverage table is generated from every in-scope outcome's NIST Control Mappi
 | AC-18(4), MP-6(3), PT-7(1), PT-8 | Selected controls that do not apply. | Not applicable. KESTREL has no wireless LAN users can configure, connects no portable storage, collects no Social Security numbers, and runs no computer matching program. | Closed |
 | AC-2(11), AC-3, AC-4(4), AU-6(5), AU-6(6), CA-3(6), CP-10(2), IR-2(1), IR-2(2), IR-8(1), SA-4(1), SA-4(2), SA-4(5), SA-9(2), SI-4(10), SI-4(20), SI-6, SI-7(2), SI-7(5) | Gaps the SCTM found where an outcome already did the work. | Claimed in SABER v2.0, so Section 7 now lists them under the outcomes that hold them. | Closed |
 | AC-3(14), AU-3(1), AU-3(3), AU-5(2), CM-3(6), MA-2(2), MA-4(3), MA-5(1), PL-9, PT-5, PT-5(2), PT-7, PT-7(2), SA-8(33), SA-16, SA-21, SC-7(24), SI-5(1), SI-18, SI-18(4), SR-9(1) | Controls the SCTM found met but unclaimed. | Claimed in SABER v2.0 under the outcomes that do the work, so Section 7 lists them. SA-16 and SA-21 are added to the SCRM plan's Tier 1 clause set. | Closed |
+| AC-18(1), CM-6(2), SA-5 | The SCTM holds each at an outcome the SABER does not claim it under, and said the next SADD revision would take the claim. | Still held, after review at version 1.1. SABER 2.0 claims AC-18(1) at Wireless Network Access Control (`NE-1.8`), which does not apply since KESTREL has no wireless LAN, so TT&C link security (`NE-2.8`) stays its holder. It claims SA-5 in part at Supply Chain Risk Management (`GV-3.2`) for supplier documentation, while the administrator and user documentation stays with the CMP's configuration item class (`DI-6.1`). CM-6(2) is unchanged. Each is recorded as SABER feedback. | Open |
+| AC-18(4) | SABER 2.0 claims it at Wireless Network Access Control (`NE-1.8`). | Still not applicable, as the row above records, since KESTREL has no wireless LAN users can configure. | Closed |
 | Full selection check | This register was checked only against the claims in Section 7 until the SCTM existed. | The SCTM checked every control in the selection, using NIST's High and privacy baselines as a stand-in for the CNSSI 1253 columns. Its gaps are recorded above. | Closed |
 
 SI-8 is not a gap. The AO removed it in CCSD tailoring action 1, and its one owning outcome dropped out with it.
@@ -221,7 +224,7 @@ SI-8 is not a gap. The AO removed it in CCSD tailoring action 1, and its one own
 
 ## 10. Approval and Periodic Review
 
-**Approved By:** The KESTREL AO approved version 1.0 on 2027-10-16 as KESTREL's design basis, after approving CCSD version 1.1 the same day. The ISSM and the chief engineer reviewed it first.
+**Approved By:** The KESTREL AO approved version 1.0 on 2027-10-16 as KESTREL's design basis, after approving CCSD version 1.1 the same day. The ISSM and the chief engineer reviewed it first. Version 1.1, which takes up SABER 2.0, was submitted to the AO on 2030-08-31 after the same review. Version 1.0 stays the design basis until the AO approves it.
 
 **Next Review:** 2030-10-14. The first annual review was held on 2028-10-16, a year after approval, and the second on 2029-10-14 (GV-5.1.3).
 

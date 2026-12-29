@@ -310,6 +310,8 @@ Finally, the pipeline files every scan result, gate decision, approval, attestat
 
 Even so, runtime protection inside the applications is still in monitor mode. Until an application is promoted, Contrast Protect reports attacks rather than stopping them, and the agent fails open if its server is unreachable. Before then, internet-reachable applications are protected at the edge by the WAF and API Management, and by what the pipeline caught before release. The Vulnerability Disclosure Program also reaches only the edge, since researchers cannot sign in.
 
+In Phase 5, every fielded dependency, framework, and runtime version its maintainer no longer supports will be flagged. Each will be replaced on a set timeline or carried under a recorded risk acceptance.
+
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
 | AP-5.1: Architecture Risk Tracking | Currently Does | RA-7, CA-7(4) | [AP-5.1](../04-sip/05-application.md#ap-51-architecture-risk-tracking) | ASP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#2-security-requirements-and-threat-modeling) |
@@ -323,7 +325,7 @@ Even so, runtime protection inside the applications is still in monitor mode. Un
 | AP-5.9: Runtime Application Self-Protection (RASP) | Currently Does | SI-7(17) | [AP-5.9](../04-sip/05-application.md#ap-59-runtime-application-self-protection-rasp) | ASP [Section 6](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#6-runtime-protection-and-vulnerability-disclosure) |
 | AP-5.10: Vulnerability Disclosure Program | Currently Does | RA-5(11) | [AP-5.10](../04-sip/05-application.md#ap-510-vulnerability-disclosure-program) | ASP [Section 6](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#6-runtime-protection-and-vulnerability-disclosure) |
 | AP-5.11: Compliance Evidence Collection Automation | Currently Does | CA-7(6) | [AP-5.11](../04-sip/05-application.md#ap-511-compliance-evidence-collection-automation) | ASP [Section 6](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#6-runtime-protection-and-vulnerability-disclosure) |
-| AP-5.12: Fielded Dependency Vulnerability Monitoring | Currently Does | SI-2, RA-5 | [AP-5.12](../04-sip/05-application.md#ap-512-fielded-dependency-vulnerability-monitoring) | VPMP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Vulnerability-and-Patch-Management-Plan#1-remediation-timeframes-by-asset-class) |
+| AP-5.12: Fielded Dependency Vulnerability Monitoring | Partially Does | SI-2, RA-5, SA-22 | [AP-5.12](../04-sip/05-application.md#ap-512-fielded-dependency-vulnerability-monitoring) | VPMP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Vulnerability-and-Patch-Management-Plan#1-remediation-timeframes-by-asset-class) |
 
 ## AP-6: Application Security Planning
 

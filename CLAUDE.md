@@ -4,7 +4,7 @@ Guidance for Claude Code when working in this repository.
 
 ## What this repository is
 
-KESTREL is a notional program that shows the SABER applied, from categorization to a System Security Plan and then into the build itself. The SABER lives in a separate repository, `security-framework`, and KESTREL is aligned to its `v2.0` branch, which collects methodology lessons KESTREL teaches. That branch is never merged to main until KESTREL is finished.
+KESTREL is a notional program that shows the SABER applied, from categorization to a System Security Plan and then into the build itself. The SABER lives in a separate repository, `security-framework`, and KESTREL is aligned to SABER 2.0, released on its main branch.
 
 GitHub stands in for the program's self-hosted tools: the project board for Jira, the wiki for Confluence, Pages for the document portal. The README's "Where things live" table is the map.
 
@@ -120,7 +120,7 @@ Comments follow the same voice but are shorter. A comment explains why the code 
 
 - Commit only when asked or when the user has approved the work. Commit messages end with the Co-Authored-By line.
 - When a review turns up problems, report them and ask before applying fixes.
-- Changes to the SABER's methodology go to the `security-framework` repository's `v2.0` branch, recorded in its changelog with the KESTREL lesson behind them.
+- Changes to the SABER's methodology go to the `security-framework` repository's main branch, recorded in its Version History with the KESTREL lesson behind them.
 
 ## Deferred ideas
 

@@ -107,11 +107,13 @@ gaps: []
 # when the SADD's AI and AI governance outcomes change, until the mapping is run again.
 mapping:
   # First run 2028-11-23. Re-run by the PMO ISSE on 2029-10-22 after the re-approval, on
-  # the same policy version and outcomes digest.
-  run: 2029-10-22
+  # the same policy version and outcomes digest. Re-run on 2030-08-31 after SADD 1.1 took up
+  # SABER 2.0 (CCB-2027-217). The new AI outcomes are security controls, so no commitment
+  # gained or lost an outcome.
+  run: 2030-08-31
   by: Jordan Ellery, PMO ISSE
   policy_version: '1.0'
-  outcomes_digest: bf285c3bc7c13d45868bdf70bcd7902dda71549f827b856fcc473fd431f82ca6
+  outcomes_digest: 7783e2999ebec3f2b3079ed3ad8b5397249dab2b2960c9162c9ce9106895167c
 
 # GV-4.3.3. Where the policy is published and how it reaches the people it binds. The
 # check confirms each curriculum and briefing named here carries it.

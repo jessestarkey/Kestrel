@@ -28,6 +28,10 @@ The authorization process runs from the interim authorization to test, granted o
 
 KESTREL's mission processes are defined in the business impact analysis, from flying the aircraft to collecting, analyzing, releasing, and retraining, with how long each can be lost. Each AI use case is defined in the inventory and approved by the review board before work starts.
 
+## PM-13
+
+The DoD cyber workforce program under DoDM 8140.03 sets the qualification each cyber work role requires. KESTREL codes each position that performs cyberspace work to its DCWF work role. Privileged administrators and Security Team members are qualified for their work role before it is granted, and the ISSM confirms each person's qualification in their access request. The training completion record carries each person's work role and qualification date.
+
 ## PM-14
 
 Testing, training, and monitoring are coordinated across the program. The parent organization's internal review office audits each governing plan at least once every two years, checking that its procedures are actually carried out.
@@ -47,6 +51,10 @@ The privacy officer leads KESTREL's privacy program, approving the handling of p
 ## PM-22
 
 The quality of personal information is managed under the privacy program. Users correct the attributes KESTREL holds about them through Jira Service Management, and CAC and partner attributes are corrected at their source.
+
+## PM-25
+
+Component policy limits the personal information used in testing, training, and research. KESTREL applies it through minimization rules in the DMP that the privacy officer approves. Imagery of people is kept out of model training sets unless the AI security plan allows it, and then only blurred or cropped. A check fails when a type holding personal information has no approved rule, or when no rule covers training data.
 
 ## PM-28
 

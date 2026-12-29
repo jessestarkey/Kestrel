@@ -390,6 +390,16 @@ plans:
           - { id: 2, owner: sca, due: 2030-01-15, met: 2030-01-14, action: List the controls whose implementation changed after 2029-05-31 with the method that confirms each non-AI determination against the current build }
           - { id: 3, owner: sca, due: 2030-03-31, met: 2030-03-27, action: Deliver the 2030-Q1 key and privileged access determinations, with the 2029-Q3 and 2029-Q4 ones marked late and examination-only }
           - { id: 4, owner: issm, due: 2029-12-31, met: 2029-12-23, action: Record the approval, the 2029-12-21 scope review, and the new re-approval date in this plan record }
+      # Requested, not yet delivered. SADD 1.1 took up SABER 2.0, which claims four controls
+      # the plan reviewed as inherited at outcomes KESTREL has built, so each is now Hybrid.
+      # The SCA revises the plan, and the AO answers within 15 working days of delivery.
+      - id: SAP-2029-01-R2
+        date: 2030-08-31
+        trigger: design-revision
+        ref: tools/github/wiki/SIA-2030-0001-SABER-2.0-Alignment.md
+        requested: { by: "Marcus Oyelaran, ISSM", date: 2030-08-31, sca_due: 2030-09-30, ao_due: 2030-10-22 }
+        summary: Assess the KESTREL portion of four controls the plan reviewed as inherited, and the controls SABER 2.0's Phase 5 work completes before reauthorization.
+        scope_change: { implemented_add: [IA-12(4), IR-2(3), PM-13, PM-25], inherited_drop: [IA-12(4), IR-2(3), PM-13, PM-25] }
 
 # RK-1.5.3. What makes the SCA revise a plan before its re-approval date. A revision
 # names its trigger and the record behind it, is approved again by the AO, and records
@@ -400,5 +410,6 @@ plan_revision:
     retailoring: The AO retailors the control set, which reaches the plan as a change in the SCTM's scope
     material-change: A change the reauthorization triggers mark as needing reauthorization or notification
     procedure-defect: A previous cycle's report shows a procedure that could not produce a determination, such as a control failed for want of evidence
+    design-revision: A SADD revision changes which controls KESTREL implements in whole or in part, which reaches the plan as a change in the SCTM's scope
   # The plan due within this many days of a cycle's opening must already govern it.
   lookahead_days: 90

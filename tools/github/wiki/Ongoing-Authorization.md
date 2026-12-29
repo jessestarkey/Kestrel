@@ -13,8 +13,8 @@ This page sets out how KESTREL keeps its authorization current between decisions
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Procedure Version | 1.1.2 |
-| Date | 2030-08-30 |
+| Procedure Version | 1.2 |
+| Date | 2030-08-31 |
 | Prepared By | Marcus Oyelaran, ISSM |
 | Agreed By | The government AO, for the interim authorization to test of 2028-02-04 |
 | Classification / Handling | Notional, Unclassified |
@@ -27,6 +27,7 @@ This page sets out how KESTREL keeps its authorization current between decisions
 | 1.1 | 2029-02-17 | ISSM | Added the authorization posture dashboard in Section 3 |
 | 1.1.1 | 2030-07-23 | ISSM | The first review since version 1.1, held on 2030-07-23 under POAM-2030-021. The triggers and the quarterly report still hold under IATT-2028-EXT2, so no text changed |
 | 1.1.2 | 2030-08-30 | ISSM | Recorded that ATO-2030 of 2030-08-30 ended the interim authorization to test, and that the posture in Section 3 now reads the conditions of ATO-2030. No criterion changed |
+| 1.2 | 2030-08-31 | ISSM | Added Section 4, the procedure for ending the authorization and decommissioning KESTREL, which SABER 2.0 added as GV-5.10.4 (CCB-2027-217). No trigger or report changed |
 
 ---
 
@@ -151,11 +152,11 @@ The report leads with exceptions. A condition off track, a trigger met, or a con
 | A19 | Security Team | 2030-11-30 | None | None | Not applicable | Not applicable | On track |
 | A20 | Program Office | 2031-07-15 | None | None | Not applicable | Not applicable | On track |
 
-**Controls touching the basis** (37 of the 368 controls KESTREL implements):
+**Controls touching the basis** (38 of the 372 controls KESTREL implements):
 
 | Control | SCTM | Open POA&M items | Open risks | What touches it |
 |---|---|---|---|---|
-| AC-3 | System-Specific, implemented | POAM-2029-001 | RISK-2028-005 RISK-2029-101 | open POA&M item, risk above tolerance |
+| AC-3 | System-Specific, partially implemented | POAM-2029-001 | RISK-2028-005 RISK-2029-101 | open POA&M item, risk above tolerance |
 | AC-6 | System-Specific, implemented | POAM-2030-032 POAM-2030-037 | RISK-2029-101 RISK-2029-103 RISK-2030-014 | open POA&M item, risk above tolerance |
 | AC-6(5) | System-Specific, implemented | POAM-2030-032 | None | open POA&M item |
 | AU-12 | System-Specific, partially implemented | POAM-2030-043 | RISK-2030-016 | open POA&M item, risk above tolerance |
@@ -169,17 +170,18 @@ The report leads with exceptions. A condition off track, a trigger met, or a con
 | CM-2(7) | System-Specific, partially implemented | None | None | no evidence record |
 | CM-3 | System-Specific, implemented | None | RISK-2028-011 | risk above tolerance |
 | CM-4(2) | System-Specific, implemented | POAM-2030-005 POAM-2030-006 | RISK-2028-011 RISK-2030-011 | open POA&M item, risk above tolerance |
-| CM-6 | System-Specific, implemented | POAM-2030-023 POAM-2030-037 POAM-2030-045 POAM-2030-046 POAM-2030-047 POAM-2030-048 | RISK-2030-009 RISK-2030-014 | open POA&M item, risk above tolerance |
-| CM-7 | System-Specific, implemented | None | RISK-2029-102 | risk above tolerance |
+| CM-6 | System-Specific, partially implemented | POAM-2030-023 POAM-2030-037 POAM-2030-045 POAM-2030-046 POAM-2030-047 POAM-2030-048 | RISK-2030-009 RISK-2030-014 | open POA&M item, risk above tolerance |
+| CM-7 | System-Specific, partially implemented | None | RISK-2029-102 | risk above tolerance |
 | CM-7(5) | System-Specific, implemented | POAM-2030-034 POAM-2030-041 | RISK-2030-015 | open POA&M item, risk above tolerance |
-| CP-10 | System-Specific, implemented | None | RISK-2028-001 RISK-2030-004 | risk above tolerance |
+| CP-10 | System-Specific, partially implemented | None | RISK-2028-001 RISK-2030-004 | risk above tolerance |
 | CP-7 | System-Specific, implemented | None | RISK-2028-001 | risk above tolerance |
 | IA-3 | System-Specific, implemented | POAM-2029-001 | RISK-2028-005 | open POA&M item |
-| IA-5 | System-Specific, implemented | None | RISK-2029-103 | risk above tolerance |
+| IA-5 | System-Specific, partially implemented | None | RISK-2029-103 | risk above tolerance |
+| IR-2(3) | Hybrid, partially implemented | POAM-2030-050 | None | open POA&M item, no evidence record |
 | PL-1 | System-Specific, implemented | POAM-2030-022 POAM-2030-047 | None | open POA&M item |
 | PL-2 | System-Specific, implemented | None | RISK-2030-011 | risk above tolerance |
 | RA-3 | System-Specific, partially implemented | POAM-2028-004 POAM-2028-005 POAM-2030-042 | RISK-2028-003 RISK-2028-004 RISK-2028-010 | open POA&M item, risk above tolerance |
-| RA-5 | System-Specific, implemented | POAM-2030-023 | None | open POA&M item |
+| RA-5 | System-Specific, partially implemented | POAM-2030-023 | None | open POA&M item |
 | RA-7 | System-Specific, implemented | POAM-2030-045 POAM-2030-046 POAM-2030-047 POAM-2030-048 POAM-2030-049 | None | open POA&M item |
 | RA-9 | System-Specific, implemented | POAM-2030-002 | RISK-2030-002 RISK-2030-012 | open POA&M item, risk above tolerance |
 | SA-11 | System-Specific, implemented | POAM-2030-002 POAM-2030-013 POAM-2030-014 POAM-2030-015 POAM-2030-016 | RISK-2028-010 RISK-2030-002 RISK-2030-003 RISK-2030-012 | open POA&M item, risk above tolerance |
@@ -195,6 +197,16 @@ The report leads with exceptions. A condition off track, a trigger met, or a con
 <!-- posture:end -->
 
 ---
+
+## 4. Authorization Termination and Decommissioning
+
+*Traces to GV-5.10.4.*
+
+This section sets out what KESTREL does when its authorization ends. Three events start it: (1) the AO denies or withdraws the authorization, (2) ATO-2030 expires with no new decision, or (3) the program manager retires the system. The AO's decision sets the pace. A denial or withdrawal names what must stop at once and what may wind down, while a planned retirement follows a schedule the program manager approves through the Configuration Control Board.
+
+The ISSM runs the procedure in four steps. First, operations stop or wind down as the decision directs, starting with mission data flows and any interface a partner relies on. Second, the owner of each agreement in the [interconnection register](Interconnection-Agreement-Register) gives its partner the notice the agreement requires, and the connection is terminated. The register records the date of each termination. Third, the authorization package, the POA&M, the risk register, and the evidence records are preserved for their retention periods under the Data Management Plan, and the audit logs for theirs under the Configuration Management Plan's Section 13. Fourth, each component is decommissioned under the Configuration Management Plan's decommissioning procedure (Section 3), which purges or destroys its media, revokes its identities and certificates, and runs the residue check.
+
+The ISSM records each step with its date and reports completion to the AO. The CCSD and the SSP are then marked retired rather than deleted, so the record of what was authorized survives the system.
 
 ## Periodic Review and Revision
 

@@ -57,12 +57,12 @@
 
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
-| DA-1.2.1: Attribute and Policy Schema Definition | 1 (pinned) | Documentation | None | Level 2 | Periodic (Annual) | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
-| DA-1.2.2: Policy Decision Point/Policy Engine Deployment | 2 | Technical | None | Level 2 | Continuous | High | One-Time: High; Recurring: Moderate | Medium-term (3–6 months) |
-| DA-1.2.3: Policy Enforcement Point Integration at Data and Application Access Paths | 2 | Technical | Automate | Level 2 | Continuous | High | One-Time: High; Recurring: Moderate | Medium-term (3–6 months) |
+| DA-1.2.1: Attribute and Policy Schema Definition | 1 (pinned) | Documentation | None | Level 1 | Periodic (Annual) | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
+| DA-1.2.2: Policy Decision Point/Policy Engine Deployment | 2 | Technical | None | Level 1 | Continuous | High | One-Time: High; Recurring: Moderate | Medium-term (3–6 months) |
+| DA-1.2.3: Policy Enforcement Point Integration at Data and Application Access Paths | 2 | Technical | Automate | Level 1 | Continuous | High | One-Time: High; Recurring: Moderate | Medium-term (3–6 months) |
 | DA-1.2.4: Classification-to-Attribute Mapping and Policy Testing | 1 (pinned) | Technical | Automate | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
-| DA-1.2.5: Clearance, Compartment, and Need-to-Know Attribute Integration | 2 | Technical | None | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
-| DA-1.2.6: Compartment Separation and Flow Enforcement | 2 | Technical | Automate | Level 2 | Continuous | High | One-Time: Moderate; Recurring: Moderate | Medium-term (3–6 months) |
+| DA-1.2.5: Clearance, Compartment, and Need-to-Know Attribute Integration | 2 | Technical | None | Level 1 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
+| DA-1.2.6: Compartment Separation and Flow Enforcement | 2 | Technical | Automate | Level 1 | Continuous | High | One-Time: Moderate; Recurring: Moderate | Medium-term (3–6 months) |
 
 **Pinned:** DA-1.2.1 and DA-1.2.4: Prior collection arrives over F28 for training in Phase 2, so the controls that act on it at ingest must exist first.
 
@@ -549,15 +549,15 @@
 
 **Dependencies:** DA-3.3, DA-3.4
 
-**Funding Line:** FY27, FY28, and FY29 O&M, platform and security operations
+**Funding Line:** FY27, FY28, FY29, FY30, and FY31 O&M, platform and security operations, with the Phase 5 share in the SABER 2.0 increment
 
-**Rollout Phase:** Phase 1, Foundation, with work through Phase 2
+**Rollout Phase:** Phase 1, Foundation, with work through Phase 5
 
-**Target Date / Sprint:** 2028-12-31
+**Target Date / Sprint:** 2031-06-30
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C10](index.md#6-contracting-and-procurement-cross-references), [C11](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Delivered
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 
@@ -567,8 +567,9 @@
 | DA-3.5.2: Key Hierarchy and BYOK | 1 (pinned) | Technical | None | Level 2 | Periodic (Event-Driven) | High | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
 | DA-3.5.3: CMK Provisioning and Configuration | 1 | Technical | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Moderate | Short-term (1–3 months) |
 | DA-3.5.4: Key Escrow and Recovery Procedures | 2 | Process | None | Level 2 | Periodic (Annual) | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
+| DA-3.5.5: Key Compromise Response and Destruction Procedures | 5 (pinned) | Process | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
-**Pinned:** DA-3.5.2: KESTREL's design depends on it from the first build, since every cloud key is rooted in the HSMs.
+**Pinned:** DA-3.5.2: KESTREL's design depends on it from the first build, since every cloud key is rooted in the HSMs. DA-3.5.5: SABER 2.0 added it after the ATO decision, so it is scheduled in the SABER 2.0 increment (CCB-2027-217).
 
 ### DA-3.6: Key Access Separation of Duties
 
@@ -648,8 +649,10 @@
 
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
-| DA-3.8.1: Automated Renewal Configuration | 1 | Technical | Automate | Level 1 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
-| DA-3.8.2: Automatic Certificate Binding | 1 | Technical | Automate | Level 1 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
+| DA-3.8.1: Automated Renewal Configuration | 1 (pinned) | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
+| DA-3.8.2: Automatic Certificate Binding | 1 (pinned) | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
+
+**Pinned:** DA-3.8.1 and DA-3.8.2: Delivered in Phase 1 before SABER 2.0 changed its maturity level.
 
 ### DA-3.9: Certificate Lifecycle and Revocation
 
@@ -733,9 +736,9 @@
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
 | DA-3.11.1: Secrets Vault Private Endpoint and Firewall | 1 (pinned) | Technical | None | Level 2 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
-| DA-3.11.2: Public Network Access Disablement | 1 | Technical | None | Level 1 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| DA-3.11.2: Public Network Access Disablement | 1 (pinned) | Technical | None | Level 2 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
-**Pinned:** DA-3.11.1: KESTREL's design depends on it from the first build, since every vault is private.
+**Pinned:** DA-3.11.1: KESTREL's design depends on it from the first build, since every vault is private. DA-3.11.2: Delivered in Phase 1 before SABER 2.0 changed its maturity level.
 
 ### DA-3.12: Secrets Vault Protection and Monitoring
 

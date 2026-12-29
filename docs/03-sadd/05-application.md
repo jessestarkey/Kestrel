@@ -65,7 +65,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the resource determination and budget line item dimensions of the outcome's SA-2 (partial) mapping. It is Level 1 because the control requires a discrete security line item rather than funding absorbed into general engineering. The annual cadence follows the budget cycle, so the roadmap has to be current before the submission window.
+    - **Supplemental Guidance:** This activity carries the outcome's SA-3 (partial) mapping and the resource determination and budget line item dimensions of the outcome's SA-2 (partial) mapping. It is Level 1 because the control requires a discrete security line item rather than funding absorbed into general engineering. The annual cadence follows the budget cycle, so the roadmap has to be current before the submission window.
 
 ### AP-1.2: Application Intake and Onboarding
 
@@ -106,7 +106,7 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** RA-2 and RA-3 are not claimed, since a team's unverified expectation is neither a categorization nor a risk assessment. Mark the answers unverified so an early guess is not later read as an authoritative classification. This activity is Level 2 because the mandatory floor, a reviewed threat model at the design gate, holds whatever a team reported.
+    - **Supplemental Guidance:** RA-2 and RA-3 are not claimed, since a team's unverified expectation is neither a categorization nor a risk assessment. Mark the answers unverified so an early guess is not later read as an authoritative classification. This activity is Level 2 because the reviewed threat model at the design gate checks whatever a team reported.
 
 - **AP-1.2.3: Intake Review and Onboarding Approval**
     - **Description:** Review each submitted request with the PMO ISSE, confirm that the ownership and reported scope are complete and plausible enough to plan against, and record an approval, rejection, or request for more information as the decision that admits the project into the secure development lifecycle.
@@ -160,7 +160,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This mapping runs controls to numbered requirements for engineers, at a finer grain than the introduction's outcome-level mapping. It records design intent and is not the Security Controls Traceability Matrix. Changes to the tailored baseline or the application's control allocation trigger it.
+    - **Supplemental Guidance:** This activity carries the outcome's SA-17 (partial) mapping and the derivation step of its SA-4 (partial) mapping. It runs controls to numbered requirements for engineers, at a finer grain than the introduction's outcome-level mapping. It records design intent and is not the Security Controls Traceability Matrix. Changes to the tailored baseline or the application's control allocation trigger it.
 
 - **AP-1.3.2: Non-Functional Security Requirements Definition**
     - **Description:** Specify the authentication, authorization, session management, input validation, output encoding, logging, and cryptographic behavior the application must exhibit, in terms concrete enough that a test case can be written directly from each requirement, and document the resulting requirements in the ASP.
@@ -171,7 +171,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** Testability is the acceptance criterion, so name the algorithm, key length, key source, and data classes rather than "encrypt data at rest." Derive the set from OWASP ASVS at the selected verification level and write it to consume the program's identity, cryptographic, and logging services. Logging requirements point at Web Application Activities Logging rather than inventing an event list per application.
+    - **Supplemental Guidance:** This activity carries the outcome's SA-2, SA-4, and SA-8 (partial) mappings. Testability is the acceptance criterion, so name the algorithm, key length, key source, and data classes rather than "encrypt data at rest." Derive the set from OWASP ASVS at the selected verification level and write it to consume the program's identity, cryptographic, and logging services. Logging requirements point at Web Application Activities Logging rather than inventing an event list per application.
 
 - **AP-1.3.3: Requirements Validation Against Threat Model**
     - **Description:** Check the drafted requirement set against the threats and design weaknesses Application Threat Modeling produced, and add or revise requirements wherever a modeled threat has no requirement that mitigates it.
@@ -248,7 +248,7 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's SA-15 (partial) mapping for how rigorously the process applies to a project. Triage sizes the review, choosing between a champion-facilitated session and a security-engineering deep dive. It never lowers the floor, since every new application and trust-boundary change still needs a reviewed model.
+    - **Supplemental Guidance:** This activity carries the outcome's SA-15 (partial) mapping for how rigorously the process applies to a project. Triage sizes the review, choosing between a champion-facilitated session and a security-engineering deep dive. It never removes the review, since every new application and trust-boundary change still needs a reviewed model.
 
 - **AP-1.4.4: Threat Model Creation at Design-Review Gate**
     - **Description:** Make a completed, reviewed threat model a condition of passing the design review gate for every new application and for every change to an existing application's trust boundaries, authentication paths, or data flows.
@@ -259,7 +259,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Moderate
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the threat modeling half of the outcome's SA-11(2) (partial) mapping and is where the practice becomes non-optional. The gate is a human design review, so it carries no Automate tag. Scoping the trigger to trust boundary, authentication, and data flow changes keeps it proportionate.
+    - **Supplemental Guidance:** This activity carries the threat modeling half of the outcome's SA-11(2) (partial) mapping and is where the practice becomes a gate. The gate is a human design review, so it carries no Automate tag. Scoping the trigger to trust boundary, authentication, and data flow changes keeps it proportionate. The review also confirms that the model and the initiation triage agree on data classification, exposure, and any AI components, since a disagreement means one of them is wrong and either can mis-size the review.
 
 - **AP-1.4.5: COTS/Third-Party Integration Boundary Threat Modeling**
     - **Description:** Model the trust boundaries, data flows, and failure modes of the connections the program builds around a self-hosted third-party or COTS deployment routed here by Application Intake and Onboarding, covering identity federation, first-party API calls into the product, data exchanged with program-owned stores, and its network path, while treating the product's own internal design as an opaque boundary this activity does not reason about.
@@ -335,7 +335,7 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** Distribute through managed configuration rather than self-installation, so coverage is measurable. Language and framework coverage outweighs every other selection criterion.
+    - **Supplemental Guidance:** This activity carries the outcome's SA-11(1) (partial) mapping. Distribute through managed configuration rather than self-installation, so coverage is measurable. Language and framework coverage outweighs every other selection criterion.
 
 - **AP-2.1.2: AI-Powered Code Security Assistant Deployment**
     - **Description:** Deploy the AI-assisted code security assistant into the developer's editor so that vulnerable patterns are flagged inline as code is typed and a candidate remediation is offered with each flag.
@@ -346,7 +346,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** A suggested fix is a draft the developer stays accountable for. Govern the assistant under AI Assistance in Security Functions, since a vendor-hosted model cannot reach an air-gapped enclave without an accredited in-enclave deployment. It is Level 3 because SAST meets the mandatory static analysis obligation.
+    - **Supplemental Guidance:** A suggested fix is a draft the developer stays accountable for. Govern the assistant under AI Assistance in Security Functions, since a vendor-hosted model cannot reach an air-gapped enclave without an accredited in-enclave deployment. It is Level 3 because SAST already performs the static analysis.
 
 - **AP-2.1.3: Developer Real-Time Finding Triage Workflow**
     - **Description:** Define how a developer confirms, fixes, or dismisses an inline finding, and require that every dismissal be recorded with a stated reason rather than silently cleared from the editor.
@@ -480,7 +480,7 @@
     - **Description:** Tune the scanner's ruleset to the program's languages, frameworks, and coding patterns, and record each confirmed false positive in a reviewed baseline so that it is suppressed with justification rather than ignored by habit.
     - **Control Type:** Process
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
+    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
     - **ConMon Activity:** Periodic (Quarterly)
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
@@ -491,7 +491,7 @@
     - **Description:** Set the finding severity and count at which the pipeline fails the build rather than warning, and enforce that threshold automatically so a build carrying findings above it cannot produce a promotable artifact.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** Automate
-    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
+    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
     - **ConMon Activity:** Continuous
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
@@ -893,7 +893,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** Enrichment answers whether a new vulnerability affects anything fielded. Re-correlating stored SBOMs as advisories publish carries the lasting value. It is Level 2 because generation alone satisfies the mandatory obligation.
+    - **Supplemental Guidance:** Enrichment answers whether a new vulnerability affects anything fielded. Re-correlating stored SBOMs as advisories publish carries the lasting value. It is Level 2 because it adds analysis on top of an inventory that already exists.
 
 - **AP-2.11.3: Vulnerability Exploitability eXchange (VEX) Statement Production**
     - **Description:** Record the program's exploitability determination for each vulnerability the enrichment correlation matches against a component the program ships, and publish the result as a machine-readable exploitability statement keyed to the same artifact digest the bill of materials describes.
@@ -910,7 +910,7 @@
     - **Description:** Store every generated bill of materials in a retrievable repository keyed to the artifact it describes, and establish how it is distributed to the Government customer, downstream consumers, and assessors on request.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
+    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
     - **ConMon Activity:** Continuous
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
@@ -1098,7 +1098,7 @@
     - **Description:** Tune the scanner's policy rules to the program's approved baseline configurations, and record each accepted deviation in a reviewed misconfiguration baseline so that a suppression carries a justification and an owner.
     - **Control Type:** Process
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
+    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
     - **ConMon Activity:** Periodic (Quarterly)
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
@@ -1235,7 +1235,7 @@
 
 - **CM-3(1) (partial):** claimed for automatically blocking non-compliant deployments and recording exceptions, shared with Pre-Merge Sensitive Repo File Change Detection's repository slice.
 - **SA-15 (partial):** claimed for documenting and controlling changes to tool configuration through version-controlled policy rules, one subject slice alongside Application Threat Modeling and others.
-- **PL-9 (partial):** claimed for managing machine-enforceable controls centrally, since each policy rule is written once in version control and enforced at every gate and admission point. Policy Lifecycle Management holds the written policies.
+- **PL-9 (partial):** claimed for managing machine-enforceable controls centrally, since each policy rule is written once in version control and enforced at every gate and admission point. It is partial because only machine-enforceable controls are managed this way.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid
 
@@ -1308,10 +1308,10 @@
     - **Level of Effort:** High
     - **Cost:** One-Time: Moderate; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** Detection depends on the machine-readable model repository Threat Modeling Tool Selection and Deployment established. Check the same three change categories the design-review gate uses. It is tagged Automate for the tool-driven comparison.
+    - **Supplemental Guidance:** This activity carries the outcome's SA-11(2) (partial) mapping. Detection depends on the machine-readable model repository Threat Modeling Tool Selection and Deployment established. Check the same three change categories the design-review gate uses. It is tagged Automate for the tool-driven comparison.
 
 - **AP-2.20.2: Staleness Alerting and Re-Review Trigger**
-    - **Description:** Alert the owning team and open a re-review item whenever the diff exceeds the program's divergence threshold or the model has gone unreviewed longer than the program's defined interval.
+    - **Description:** Alert the owning team and open a re-review item when the diff exceeds the program's divergence threshold, the model outlives its review interval, or a modeling tool or rule set change alters its findings.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** Automate
     - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
@@ -1319,7 +1319,7 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** The age trigger catches threat changes the diff cannot see. Record both the divergence threshold and the maximum model age with the methodology. It is tagged Automate, while the re-review itself is human work under Application Threat Modeling.
+    - **Supplemental Guidance:** The age trigger catches threat changes the diff cannot see. A new engine or rule base release can change the findings of a model whose architecture never moved, so rerun every model on such a release and re-review only those whose findings differ. Record both the divergence threshold and the maximum model age with the methodology. It is tagged Automate, while the re-review itself is human work under Application Threat Modeling.
 
 ### AP-2.21: Ephemeral/Isolated Build Environments
 
@@ -1329,7 +1329,7 @@
 
 - **CM-2(6) (partial):** the known runner image is the build environment's own baseline, maintained separately from operational baselines. It is partial because downstream test environments are provisioned by other outcomes.
 - **SA-3(1) (partial):** claimed for isolating and disposing of the build environment as a protected preproduction environment. Least-Privilege CI/Build Infrastructure Access and CI Credential and Secrets Management hold the access and credential dimensions, and the Artificial Intelligence focus area holds its own environment classes.
-- **SC-39 (partial):** a separate execution focus area per build job is process isolation, cited at the base because neither enhancement describes container-level job isolation. It is tracked jointly with the Artificial Intelligence focus area's other environment-isolation claims.
+- **SC-39 (partial):** a separate execution domain per build job is process isolation, cited at the base because neither enhancement describes container-level job isolation. It is tracked jointly with the Artificial Intelligence focus area's other environment-isolation claims.
 - **Declined:** SC-7(21) isolates components at the network layer, while this outcome isolates concurrent processes on shared compute, which SC-39 names precisely.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid
@@ -1351,7 +1351,7 @@
     - **Level of Effort:** High
     - **Cost:** One-Time: High; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity carries the outcome's SA-3(1) (partial) mapping. Put the runner image through this capability's scanning and hardening gates. Where a persistent cache is granted for speed, make it content-addressed and read-only to the job.
+    - **Supplemental Guidance:** This activity carries the outcome's CM-2(6) (partial) mapping and its SA-3(1) (partial) mapping. Put the runner image through this capability's scanning and hardening gates. Where a persistent cache is granted for speed, make it content-addressed and read-only to the job.
 
 - **AP-2.21.2: Build Environment Isolation and Teardown Enforcement**
     - **Description:** Enforce that concurrent build jobs cannot reach each other's processes, filesystems, or networks, and that each environment and its storage are destroyed when the job ends whether it succeeded or failed.
@@ -1371,7 +1371,7 @@
 **NIST Control Mapping:**
 
 - **AC-6 (partial):** claimed for least-privilege scoping of build-system service identities, alongside the Identity focus area's claims. The base is cited because no enhancement addresses scoping a service identity to its pipeline's targets.
-- **CM-5 (partial):** claimed for restricting who and what may change the system through the build path. It is one of four slices tracked jointly, with Branch Protection Policy Report holding the source-branch surface.
+- **CM-5 (partial):** claimed for restricting who and what may change the system through the build path. It is one of five slices tracked jointly, with Branch Protection Policy Report holding the source-branch surface.
 - **CM-5(5) (partial):** claimed for limiting production-path change privileges and re-evaluating them on a cycle.
 - **SA-3(1) (partial):** claimed for the access dimension of protecting the build environment, while Ephemeral/Isolated Build Environments holds the other dimensions.
 - **Declined:** AC-6(7) is not re-claimed, since the review runs as a campaign inside Access Reviews, which holds AC-6(7) in full.
@@ -1395,7 +1395,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity carries the outcome's AC-6 and CM-5 (partial) mappings. Replace the single organization-wide build identity, the default that lets one compromised pipeline reach every target. Carry production write access on the short-lived credentials CI Credential and Secrets Management issues.
+    - **Supplemental Guidance:** This activity carries the outcome's CM-5(5), SA-3(1), AC-6, and CM-5 (partial) mappings. Replace the single organization-wide build identity, the default that lets one compromised pipeline reach every target. Carry production write access on the short-lived credentials CI Credential and Secrets Management issues.
 
 - **AP-2.22.2: Build Infrastructure Access Review**
     - **Description:** Review the human administrative access to the CI platform, build runners, and artifact registries alongside the standing service account grants, and remove every entitlement the reviewer cannot justify against a current need.
@@ -1406,7 +1406,7 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** Run this review as a campaign inside the Identity focus area's Access Reviews, which is why it opens no AC-6(7) claim. Hold CI administrative access through the privileged access path rather than as a standing role. The semi-annual cadence reflects how quickly build access changes.
+    - **Supplemental Guidance:** This activity carries the re-evaluation part of the outcome's CM-5(5) (partial) mapping and sustains its AC-6 (partial) mapping. Run this review as a campaign inside the Identity focus area's Access Reviews, which is why it opens no AC-6(7) claim. Hold CI administrative access through the privileged access path rather than as a standing role. The semi-annual cadence reflects how quickly build access changes.
 
 ### AP-2.23: Signed/Verified Pipeline Definitions
 
@@ -1436,7 +1436,7 @@
     - **Level of Effort:** High
     - **Cost:** One-Time: Moderate; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity carries the outcome's CM-14 and SA-10 (partial) mappings. Use the signing identity Signing Key Management and Infrastructure established, and keep the key out of reach of the CI system itself. It is Level 2 because the reviewed merge path meets the mandatory obligation.
+    - **Supplemental Guidance:** This activity carries the outcome's CM-14 and SA-10 (partial) mappings. Use the signing identity Signing Key Management and Infrastructure established, and keep the key out of reach of the CI system itself. It is Level 2 because Unauthorized Pipeline Modification Detection catches unapproved pipeline changes.
 
 - **AP-2.23.2: Unauthorized Pipeline Modification Detection**
     - **Description:** Compare the pipeline definitions the CI system is actually configured to run against the approved, version-controlled definitions, and alert on any divergence that did not arrive through the reviewed merge path.
@@ -1520,7 +1520,7 @@
     - **Level of Effort:** High
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity carries the outcome's IA-5(6) (partial) mapping. Design it together with the scoping in Least-Privilege CI/Build Infrastructure Access, since neither works alone. Prefer federation with the identity platform over vault-issued tokens, because it removes the bootstrap secret.
+    - **Supplemental Guidance:** This activity carries the outcome's SA-3(1) (partial) mapping and its IA-5(6) (partial) mapping. Design it together with the scoping in Least-Privilege CI/Build Infrastructure Access, since neither works alone. Prefer federation with the identity platform over vault-issued tokens, because it removes the bootstrap secret.
 
 - **AP-2.25.2: CI Secrets Vault Integration**
     - **Description:** Integrate the pipeline with the program's secrets vault so that every secret a job needs is retrieved at run time and none is written into pipeline definitions, CI platform variables, or the repository.
@@ -1606,7 +1606,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Moderate
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's SA-11(8) and RA-5 (partial) mappings. Run a bounded scan on every build and a full scan on a schedule, since a full crawl does not fit a deployment window.
+    - **Supplemental Guidance:** This activity carries the outcome's SA-11 (partial) mapping and its SA-11(8) and RA-5 (partial) mappings. Run a bounded scan on every build and a full scan on a schedule, since a full crawl does not fit a deployment window.
 
 - **AP-3.2.2: Interactive Application Security Testing (IAST) Instrumentation**
     - **Description:** Instrument the deployed scan target with an interactive analysis agent so the dynamic scan's traffic is observed from inside the running process, reporting the code path, data flow, and query each request actually reached rather than only the response it produced.
@@ -1691,7 +1691,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Moderate
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** Halt the promotion, since an open finding that reaches production becomes a POA&M item in STIG Risk Tracking. The threshold is a documented PMO ISSE risk decision. Record accepted deviations in the ASD STIG Checklist Mapping to Application Controls deviation record with an expiration, while vulnerability acceptances route to the Exception and Risk Acceptance Workflow.
+    - **Supplemental Guidance:** Halt the promotion, since an open finding that reaches production becomes a POA&M item in STIG Risk Tracking. The PMO ISSE recommends the threshold, and it is set at the tier Tolerance-to-Acceptance-Authority Tier Alignment names. Record accepted deviations in the ASD STIG Checklist Mapping to Application Controls deviation record with an expiration, while vulnerability acceptances route to the Exception and Risk Acceptance Workflow.
 
 ### AP-3.4: API Security Testing
 
@@ -1757,7 +1757,7 @@
     - **Level of Effort:** High
     - **Cost:** One-Time: Moderate; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity carries the outcome's SA-11(2) (partial) mapping and turns threat models into tests for flaws where every request is valid but the sequence is not. Cover skipped steps, concurrent double-spend, replayed approvals, and unchecked client-supplied values, re-running when workflows change. It is Level 2 but mandatory where the baseline includes the enhancement.
+    - **Supplemental Guidance:** This activity carries the outcome's SA-11(2) (partial) mapping and turns threat models into tests for flaws where every request is valid but the sequence is not. Cover skipped steps, concurrent double-spend, replayed approvals, and unchecked client-supplied values, re-running when workflows change.
 
 ### AP-3.5: Penetration Testing
 
@@ -1766,7 +1766,7 @@
 **NIST Control Mapping:**
 
 - **CA-8 (full):** Penetration Test Scoping and Scheduling sets the frequency and targets, while tracking and retest carry the corrective action. Findings enter the Plan of Action and Milestones (POA&M), and unremediable ones go through the Exception and Risk Acceptance Workflow.
-- **CA-8(1) (partial):** the independent testing agent the scoping activity requires, with the contracting share held by the Manage pillar.
+- **CA-8(1) (full):** Penetration Test Scoping and Scheduling requires an independent testing agent or team for every test.
 - **SA-11(5) (partial):** the testing the program commissions against its fielded system, with performer obligations flowed down through the Manage pillar. It is tracked jointly with the Artificial Intelligence focus area's Red Teaming and Red-Team Findings Sign-Off.
 - **Declined:** CA-8(2) is adversary emulation measuring detection and response, which belongs to the Operate pillar. CA-8(3) covers facility testing the PSO owns.
 
@@ -1789,7 +1789,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: High; Recurring: High
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the frequency and target dimensions of the outcome's CA-8 (full) mapping and the independence requirement of its CA-8(1) (partial) mapping. Write rules of engagement that include production, credential theft, and key integrations, or the test measures a system the program does not run. Treat the annual cadence as a floor and retest after major authentication or interface changes.
+    - **Supplemental Guidance:** This activity carries the outcome's SA-11(5) (partial) mapping, the frequency and target dimensions of its CA-8 (full) mapping, and the independence requirement of its CA-8(1) (full) mapping. Write rules of engagement that include production, credential theft, and key integrations, or the test measures a system the program does not run. Treat the annual cadence as a floor and retest after major authentication or interface changes.
 
 - **AP-3.5.2: Findings Remediation Tracking and Validation**
     - **Description:** Convert every accepted penetration test finding into a tracked item carrying an owner, a severity, and a remediation date, and validate each proposed fix against the technique that produced the finding rather than against its written description.
@@ -1806,7 +1806,7 @@
     - **Description:** Have the tester re-execute the original attack path against the remediated system, and close the finding only on a documented failed exploitation attempt.
     - **Control Type:** Process
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
+    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
     - **ConMon Activity:** Periodic (Event-Driven)
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Moderate
@@ -1861,7 +1861,7 @@
 
 **NIST Control Mapping:**
 
-- **CM-5 (partial):** claimed for restricting who and what may change the program's source branches. It is one of four slices tracked jointly, with Least-Privilege CI/Build Infrastructure Access holding the build-infrastructure boundary.
+- **CM-5 (partial):** claimed for restricting who and what may change the program's source branches. It is one of five slices tracked jointly, with Least-Privilege CI/Build Infrastructure Access holding the build-infrastructure boundary.
 - **CM-5(1) (partial):** the source platform's automated enforcement and its record, shared with Application Rollback, Progressive Delivery, and Feature Flag Governance for the flag platform.
 - **Declined:** CM-3(1) stays with Pre-Merge Sensitive Repo File Change Detection, and this outcome supplies the enforcement that makes its hold unavoidable.
 
@@ -1908,6 +1908,17 @@
     - **Time Estimation:** Short-term (1–3 months)
     - **Supplemental Guidance:** Report deviation age, since a percentage alone cannot show whether the same repositories keep failing. Retain each report as evidence that restrictions held across the assessment period.
 
+- **AP-4.1.4: Signed Commit Enforcement**
+    - **Description:** Require every commit to a protected branch to carry a signature that resolves to an enrolled developer credential, and reject commits that are unsigned or whose signature cannot be verified.
+    - **Control Type:** Technical
+    - **Cross-Cutting Discipline:** Automate
+    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
+    - **ConMon Activity:** Continuous
+    - **Level of Effort:** Low
+    - **Cost:** One-Time: Low; Recurring: Low
+    - **Time Estimation:** Short-term (1–3 months)
+    - **Supplemental Guidance:** This activity carries part of the outcome's CM-5 (partial) mapping by refusing any change that does not come from an enrolled developer credential. Issue signing keys under the KMP and revoke them with the developer's account. It is Level 2 because review and branch rules already restrict who can merge, and signing adds attribution on top.
+
 ### AP-4.2: Artifact Bundle Integrity Verification
 
 **Design Intent:** The digest of every member of a release bundle is recorded when the bundle is assembled. Each digest is checked again at deployment to every release target, at staging for the IL6 transfer, and at loading on a ground control station. A bundle that fails any check is stopped and reported to the Security Team.
@@ -1942,7 +1953,7 @@
     - **Description:** Halt the deployment on any digest mismatch, missing member, or unexpected addition, and raise the failure as a security event routed into the program's incident response process rather than as a pipeline error.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** Automate
-    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
+    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
     - **ConMon Activity:** Continuous
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
@@ -1955,7 +1966,7 @@
 
 **NIST Control Mapping:**
 
-- **AC-5 (partial):** enforces that the identity approving a change is not its author. Defining the full set of separated duties is a governance obligation, and Key Access Separation of Duties holds a further slice tracked jointly.
+- **AC-5 (partial):** enforces that the identity approving a change is not its author. The Identity focus area's Separation of Duties Determination defines the full set of separated duties.
 - **CM-5(4) (partial):** enforces dual authorization at the merge, while AC-5 carries the separation determination. It is partial because it covers only merges to protected source branches.
 - **AU-12 (partial):** audit records for code review and approval events, a narrow event class, while the Operate pillar holds audit generation generally.
 - **AU-9(3) (partial):** cryptographic protection of those records against platform administrators, shared with Training Job Audit Logging for training records.
@@ -2021,7 +2032,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** State each entry as a setting with a required value that a check can evaluate. Derive from the platform baseline, container benchmark, and ASD STIG, adding only application-specific settings. Revise when architecture, platform, or adopted standards change.
+    - **Supplemental Guidance:** This activity carries the outcome's CM-2 (partial) mapping. State each entry as a setting with a required value that a check can evaluate. Derive from the platform baseline, container benchmark, and ASD STIG, adding only application-specific settings. Revise when architecture, platform, or adopted standards change.
 
 - **AP-4.4.2: Pre-Deployment Baseline Conformance Check**
     - **Description:** Evaluate each candidate release as composed for deployment against the runtime baseline, and fail the certification gate on any deviation the program has not formally accepted.
@@ -2085,7 +2096,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Moderate
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the risk-tolerance dimension of the outcome's RA-7 (partial) mapping. A sanctioned override keeps the threshold from being lowered. Acceptances expire and become POA&M items if they persist, and the PMO ISSE or above approves them, never the blocked engineer.
+    - **Supplemental Guidance:** This activity carries the risk-tolerance dimension of the outcome's RA-7 (partial) mapping. A sanctioned override keeps the threshold from being lowered. Acceptances expire and become POA&M items if they persist, and each is decided at the tier Tolerance-to-Acceptance-Authority Tier Alignment names, never by the blocked engineer.
 
 ### AP-4.6: Application Rollback, Progressive Delivery, and Feature Flag Governance
 
@@ -2094,7 +2105,7 @@
 **NIST Control Mapping:**
 
 - **CP-10(4) (partial):** restoring a fielded application to a signed, attested prior release within a defined time. It is tracked jointly with the Artificial Intelligence focus area's Rollback/Kill-Switch Mechanism and Rollback/Kill-Switch Readiness Check.
-- **CM-5 (partial):** access restrictions on the runtime feature flag, the one change path reaching production without passing any other. It is one of four slices tracked jointly, with Branch Protection Policy Report holding the source branch.
+- **CM-5 (partial):** access restrictions on the runtime feature flag, the one change path reaching production without passing any other. It is one of five slices tracked jointly, with Branch Protection Policy Report holding the source branch.
 - **CM-5(1) (partial):** the flag platform's automated enforcement and change record, while Branch Protection Policy Report holds the source-platform share.
 - **Declined:** the CP-10 base belongs to the Operate pillar's recovery focus area. CP-12 does not apply, since a rollback runs a certified configuration. CM-3 and CM-3(2) stay with Asset Lifecycle Change Control. SI-2 belongs to Patch Testing, Staged Rollout, and Rollback. CM-2(3) stays with Registry Hygiene Report.
 
@@ -2128,7 +2139,7 @@
     - **Level of Effort:** High
     - **Cost:** One-Time: Moderate; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** Name security signals explicitly in the promotion criteria, since an authorization failure produces no errors or latency. Design stages to be representative and large enough to signal, and share one reversal mechanism with the rollback path. It is Level 2 because the sibling rollback meets the mandatory obligation.
+    - **Supplemental Guidance:** Name security signals explicitly in the promotion criteria, since an authorization failure produces no errors or latency. Design stages to be representative and large enough to signal, and share one reversal mechanism with the rollback path. It is Level 2 because the sibling rollback already reverses a bad release.
 
 - **AP-4.6.3: Security-Relevant Feature Flag Change Control**
     - **Description:** Classify which flags alter security-relevant behavior, restrict who may change those flags in a fielded environment, require the same review and approval a code change to that behavior would receive, and record every change with its actor, prior value, new value, and justification.
@@ -2170,7 +2181,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's CM-8(1) (partial) mapping. Have the deployment write the record, since it already holds every value and asking teams leaves gaps. Link the record to the source repository and build, so an incident can find which running applications contain a component. Mark the record retired at decommissioning rather than deleting it.
+    - **Supplemental Guidance:** This activity carries the outcome's CM-8 (partial) mapping and its CM-8(1) (partial) mapping. Have the deployment write the record, since it already holds every value and asking teams leaves gaps. Link the record to the source repository and build, so an incident can find which running applications contain a component. Mark the record retired at decommissioning rather than deleting it.
 
 - **AP-4.7.2: Inventory Record Enrichment**
     - **Description:** Populate each application record with its accountable owner, mission criticality, and the classification of the data it processes, drawing those values from the taxonomies the program already maintains rather than defining new ones.
@@ -2220,7 +2231,7 @@
     - **Description:** Report how the register's architecture entries move on a fixed cadence, showing what opened, what closed, and what has aged past its review date, and escalate any entry that crosses the program's documented tolerance through the register's own escalation route to the PMO ISSE and the AO.
     - **Control Type:** Process
     - **Cross-Cutting Discipline:** Visualize
-    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
     - **ConMon Activity:** Periodic (Quarterly)
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
@@ -2233,7 +2244,7 @@
 
 **NIST Control Mapping:**
 
-- **CA-5 (partial):** cited at the base because CA-5(1) was withdrawn into PM-4. This outcome owns the application-layer STIG register and its POA&M linkage, tracked jointly with the Manage pillar's Plan of Action and Milestones (POA&M).
+- **CA-5 (partial):** cited at the base, since the Risk focus area's Risk Register and Tracking holds CA-5(1). This outcome owns the application-layer STIG register and its POA&M linkage, tracked jointly with the Manage pillar's Plan of Action and Milestones (POA&M).
 - **CA-7(3) (partial):** trend analysis over successive STIG results, telling the program whether implementations or check cadence need to change. Unified Vulnerability Dashboard holds the cross-tool RA-5(6) comparison.
 - **Declined:** CM-6 and CM-6(1) stay with ASD STIG Compliance, whose machine-readable output feeds this register.
 
@@ -2303,7 +2314,7 @@
     - **Description:** Alert the security organization whenever a workload resolves to a registry outside the approved list, identifying the image, the namespace or host running it, and the identity that deployed it.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** Automate
-    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
+    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
     - **ConMon Activity:** Continuous
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
@@ -2524,7 +2535,7 @@
     - **Description:** Close each audit finding by rotating and revoking the exposed credential through the program's vault, moving the consuming workload onto a vault-issued reference, and retiring the credentials the usage audit shows nothing is calling.
     - **Control Type:** Process
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
+    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
     - **ConMon Activity:** Periodic (Event-Driven)
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Moderate
@@ -2600,7 +2611,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's RA-5(11) (full) mapping. Include a safe-harbor statement, or researchers will not report. Publish a security.txt file at the well-known path, and settle scope and authorization language with counsel and the PSO first.
+    - **Supplemental Guidance:** This activity carries the outcome's RA-5(11) (full) mapping. Include a safe-harbor statement, or researchers will not report, and publish a security.txt file at the well-known path. A DoW program with a public-facing footprint normally inherits the Department's Vulnerability Disclosure Program for its policy and intake channel, and builds only the routing into Reported Finding Triage and Disposition Workflow. Settle scope and authorization language with counsel and the PSO first.
 
 - **AP-5.10.2: Reported Finding Triage and Disposition Workflow**
     - **Description:** Validate each received report against the fielded system within a defined acknowledgment and triage window, rate it using the program's existing severity scheme, and route confirmed findings into the same remediation and POA&M path an internally discovered finding takes.
@@ -2684,6 +2695,7 @@
 
 - **SI-2 (partial):** covers third-party libraries embedded in first-party code, a population Vulnerability and Patch Management leaves silent. It is partial because deployment and program-wide exception handling remain with that outcome.
 - **RA-5 (partial):** the fielded dependency scanning surface, held alongside Dependency Review and Container Scanning and disjoint by lifecycle stage. The base is cited for the reason those slices give.
+- **SA-22 (partial):** Unsupported Dependency and Runtime Detection finds fielded components past vendor or maintainer support and routes each to replacement or acceptance. End-of-Life and End-of-Support Refresh Planning holds the infrastructure slice.
 - **Declined:** SR-3 and SR-5(2) stay with Dependency Review, since this outcome re-scans already admitted components.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
@@ -2717,6 +2729,17 @@
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
     - **Supplemental Guidance:** This activity carries the outcome's SI-2 (partial) mapping by setting the remediation period Continuous Dependency Vulnerability Rescanning findings are measured against. It parallels Patch/Vulnerability Remediation SLA Policy, using the same remediation tiers so a fielded dependency and an infrastructure flaw with the same inputs get the same clock.
+
+- **AP-5.12.3: Unsupported Dependency and Runtime Detection**
+    - **Description:** Flag every fielded dependency, framework, and runtime version that its vendor or maintainer no longer supports, and route each one to replacement on a defined timeline or to a recorded risk acceptance.
+    - **Control Type:** Technical
+    - **Cross-Cutting Discipline:** Automate
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
+    - **ConMon Activity:** Continuous
+    - **Level of Effort:** Moderate
+    - **Cost:** One-Time: Low; Recurring: Low
+    - **Time Estimation:** Short-term (1–3 months)
+    - **Supplemental Guidance:** This activity carries the outcome's SA-22 (partial) mapping. It is tagged Automate because end-of-life data is matched against the resolved dependency set on every rescan. Treat a project with no maintainer activity for an extended period as unsupported, not only one with an announced end of life.
 
 ## AP-6: Application Security Planning
 

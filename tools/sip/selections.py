@@ -4,7 +4,7 @@ CAP sets the default for every in-scope outcome in a capability. OUT overrides
 any field for one outcome. Fields:
   tools      product keys from catalog.PRODUCTS
   team       the accountable team
-  phase      rollout phase (1 to 4), see PHASES in build.py
+  phase      rollout phase (1 to 5), see PHASES in build.py
   deps       outcome IDs or Section 6 dependencies this one waits on
   tailoring  how the choice differs across cloud, data center, alternate site, and fleet
 """
@@ -663,6 +663,9 @@ OUT = {
                 tailoring="Each fielded model and use case is re-tested each quarter against new jailbreak, injection, and evasion techniques, and the mission-planning agent each month. It is also re-tested whenever the provider changes a foundation model underneath it. Results go to the PMO ISSE, and a failure reopens certification. A change to an agent's tools, memory, or input trust also triggers a re-test."),
 'AI-10.1': dict(tools=['confluence'], phase=1, deps="The SADD's Artificial Intelligence design decisions, GV-1.5, GV-4.4",
                  tailoring="The ML Team authors the AISP in late Phase 1, with mission team sections for their use cases and the PMO ISSE's T&E methodology. The review board reviews it and the Configuration Control Board approves it. It is revised each year and whenever a threshold, the catalog, or a foundation model changes."),
+# SABER 2.0 added AI-8.17 after the ATO decision (CCB-2027-217).
+'AI-8.17': dict(tools=['apim', 'kserve'], phase=5, deps='AI-8.1, AI-8.2, ID-3.3',
+                 tailoring="The AI gateway and KServe key each prompt cache, semantic cache, and conversation store to the calling principal, and clear a session's state when it ends or its token is revoked. The ML Team determines whether batched inference on the ML Prod GPU node pools mixes principals or classification levels, and dedicates node pools where that separation cannot otherwise be shown."),
 # Data
 'DA-1.2': dict(tools=['opa', 'entra', 'storagegrid', 'aisearch'], deps='ID-2.4, DA-1.1',
                 tailoring='An OPA policy decision service, with a replica on each side of the circuit that fails closed, decides data access from team, vendor rights, role, partner nation, and labels. Applications, the partner API, and the report index call it directly. StorageGRID enforces bucket policies generated from the same OPA policy, one set per data lake zone.'),
@@ -845,6 +848,10 @@ OUT = {
                 through=3,
                 deps='RC-3.1',
                 tailoring='Stations fly on local smart card sign-in, and aircraft keep recordings on their storage modules until the lake returns. The program manager authorizes entering and ending fallback. Fleet drills start when the fleet integrates in Phase 3.'),
+# SABER 2.0 added RC-3.6 after the ATO decision (CCB-2027-217). KESTREL already restores and
+# validates under the CP, so RC-3.6.1 and RC-3.6.2 are recorded as delivered in Phase 2.
+'RC-3.6': dict(tools=['veeam', 'opentofu'], deps='RC-3.1, RC-4.1, RC-1.2, RS-3.6',
+                tailoring="Veeam restores the data center's systems, and OpenTofu rebuilds the cloud spokes, in the recovery tier order CP Section 3 sets, from the copy Pre-Restoration Clean-State Verification released after a security incident. Each restored system is validated against the CP's known state before it returns to service. Transaction log replay onto a restored database is planned for Phase 5."),
 # Governance
 # Risk
 # Compliance
@@ -1259,6 +1266,21 @@ PINS = {
     'DE-3.4.2': (1, BUILD + '. Logs collected before it cannot be correlated reliably.'),
     'DE-3.4.3': (1, BUILD + '. Logs collected before it cannot be correlated reliably.'),
 }
+
+# SABER 2.0 added these activities after the ATO decision, and KESTREL had not performed them
+# (CCB-2027-217). They run in Phase 5, and the Level 1 ones are exempt from the rule that Level 1
+# work lands by Phase 3.
+SABER2 = 'SABER 2.0 added it after the ATO decision, so it is scheduled in the SABER 2.0 increment (CCB-2027-217).'
+for _aid in ('DI-3.2.7', 'AP-5.12.3', 'AI-6.7.3', 'DA-3.5.5', 'DE-2.4.9', 'RC-3.6.3'):
+    PINS[_aid] = (5, SABER2)
+POST_ATO = {'DI-3.2.7', 'AP-5.12.3', 'AI-6.7.3', 'DA-3.5.5', 'DE-2.4.9', 'RC-3.6.3', 'AI-8.17.1', 'AI-8.17.2'}
+
+# Delivered before SABER 2.0 changed their maturity level, so each keeps the phase it was
+# delivered in rather than the one its new level defaults to (CCB-2027-217).
+for _aid, _p in (('ID-3.1.3', 1), ('ID-3.2.5', 1), ('ID-4.3.2', 1), ('AP-2.3.2', 1), ('AP-2.3.3', 1),
+                 ('AP-2.11.4', 1), ('AP-2.15.2', 1), ('AP-4.2.2', 1), ('DA-3.8.1', 1), ('DA-3.8.2', 1),
+                 ('DA-3.11.2', 1), ('DE-3.4.5', 2)):
+    PINS.setdefault(_aid, (_p, f'Delivered in Phase {_p} before SABER 2.0 changed its maturity level.'))
 
 # Activities that do not apply to KESTREL, each with its reason. The SADD's
 # Section 5 records the same list.

@@ -98,7 +98,7 @@ IT Operations validates the evidence at enrollment. Each CAC is checked against 
 
 ## IA-12(4)
 
-DoD validates each person's identity evidence in person when it issues their CAC. KESTREL relies on that step and does not repeat it.
+A DoD ID card office validates each person's identity evidence in person when it issues their CAC, and KESTREL relies on that step rather than repeating it. KESTREL's part is to accept only those cards. It proofs no one remotely, and a person without a CAC holds no KESTREL account.
 
 ## IA-12(5)
 

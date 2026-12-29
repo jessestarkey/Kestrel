@@ -669,7 +669,7 @@
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
 | AI-4.8.1: IaC Scanning Tool Integration for Training Infrastructure | 2 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
-| AI-4.8.2: Misconfiguration Policy Baseline and Gating | 2 | Process | None | Level 1 | Periodic (Quarterly) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| AI-4.8.2: Misconfiguration Policy Baseline and Gating | 2 | Process | None | Level 2 | Periodic (Quarterly) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 ### AI-4.9: Training Pipeline Fuzz Testing
 
@@ -858,7 +858,7 @@
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
 | AI-4.15.1: Automated AI-BOM Generation | 2 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
-| AI-4.15.2: AI-BOM Storage and Distribution | 2 | Technical | None | Level 1 | Continuous | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| AI-4.15.2: AI-BOM Storage and Distribution | 2 | Technical | None | Level 2 | Continuous | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 ### AI-4.16: Training Job Audit Logging
 
@@ -912,7 +912,7 @@
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
 | AI-4.17.1: Privileged Training-Config Change Detection Rules | 2 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
-| AI-4.17.2: Privileged Config Change Alert Routing and Review Workflow | 2 | Process | None | Level 1 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| AI-4.17.2: Privileged Config Change Alert Routing and Review Workflow | 2 | Process | None | Level 2 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 ### AI-4.18: Hyperparameter Change Alerting
 
@@ -1183,7 +1183,7 @@
 
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
-| AI-5.8.1: Automated Model Card Generation from Validation/Test Artifacts | 3 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
+| AI-5.8.1: Automated Model Card Generation from Validation/Test Artifacts | 3 | Technical | Automate | Level 1 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
 | AI-5.8.2: Model Card Review and Publication Workflow | 3 | Process | None | Level 2 | Periodic (Event-Driven) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 ## AI-6: Certification to Field (CtF)
@@ -1349,7 +1349,7 @@
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
 | AI-6.6.1: Rollback/Kill-Switch Mechanism Validation | 3 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
-| AI-6.6.2: Rollback Readiness Sign-Off | 3 | Documentation | None | Level 1 | Periodic (Event-Driven) | Low | One-Time: Low; Recurring: Low | Immediate (less than one sprint) |
+| AI-6.6.2: Rollback Readiness Sign-Off | 3 | Documentation | None | Level 2 | Periodic (Event-Driven) | Low | One-Time: Low; Recurring: Low | Immediate (less than one sprint) |
 
 ### AI-6.7: Model Registration and Inventory Logging
 
@@ -1361,15 +1361,15 @@
 
 **Dependencies:** AP-4.7
 
-**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29, FY30, and FY31 RDT&E, mission and ML, with the Phase 3 share pending approval, with the Phase 5 share in the SABER 2.0 increment
 
-**Rollout Phase:** Phase 3, Mission, AI, and Fleet
+**Rollout Phase:** Phase 3, Mission, AI, and Fleet, with work through Phase 5
 
-**Target Date / Sprint:** 2029-04-30
+**Target Date / Sprint:** 2031-06-30
 
 **Contracting / Procurement Reference:** [C05](index.md#6-contracting-and-procurement-cross-references), [C03](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Delivered
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 
@@ -1377,6 +1377,9 @@
 |---|---|---|---|---|---|---|---|---|
 | AI-6.7.1: Model Registration in Authoritative Inventory | 3 | Technical | Automate | Level 1 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
 | AI-6.7.2: Model Inventory Record Enrichment | 3 | Documentation | None | Level 1 | Periodic (Event-Driven) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| AI-6.7.3: Model Classification and Releasability Determination | 5 (pinned) | Process | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+
+**Pinned:** AI-6.7.3: SABER 2.0 added it after the ATO decision, so it is scheduled in the SABER 2.0 increment (CCB-2027-217).
 
 ### AI-6.8: Model Optimization Governance
 
@@ -1599,7 +1602,7 @@
 |---|---|---|---|---|---|---|---|---|
 | AI-8.3.1: Third-Party Model API Data Governance | 2 (pinned) | Documentation | None | Level 2 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | AI-8.3.2: Vendor Model API Credential Management and Rotation | 2 (pinned) | Technical | Automate | Level 1 | Continuous | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
-| AI-8.3.3: Vendor Security Posture Monitoring | 3 | Process | None | Level 2 | Periodic (Annual) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| AI-8.3.3: Vendor Security Posture Monitoring | 3 | Process | None | Level 1 | Periodic (Annual) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 **Pinned:** AI-8.3.1 and AI-8.3.2: The dev/test foundation model deployment is built in Phase 2, so Phase 3 testing does not wait on it.
 
@@ -1944,6 +1947,33 @@
 | AI-8.15.2: Memory Write Authorization and Provenance Labeling | 3 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
 | AI-8.15.3: Memory Content Screening and Poisoning Detection | 3 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Moderate | Medium-term (3–6 months) |
 
+### AI-8.17: Inference Session and Cache Isolation
+
+**Selected Tool / Product / Service:** Azure API Management, KServe
+
+**Environment-Specific Tailoring:** The AI gateway and KServe key each prompt cache, semantic cache, and conversation store to the calling principal, and clear a session's state when it ends or its token is revoked. The ML Team determines whether batched inference on the ML Prod GPU node pools mixes principals or classification levels, and dedicates node pools where that separation cannot otherwise be shown.
+
+**Accountable Team:** ML Team
+
+**Dependencies:** AI-8.1, AI-8.2, ID-3.3
+
+**Funding Line:** FY30 and FY31 RDT&E, mission and ML, with the Phase 5 share in the SABER 2.0 increment
+
+**Rollout Phase:** Phase 5, SABER 2.0 Increment
+
+**Target Date / Sprint:** 2031-06-30
+
+**Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), plus open source components
+
+**Status:** Not Started
+
+**Activity-Level Metadata:**
+
+| Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
+|---|---|---|---|---|---|---|---|---|
+| AI-8.17.1: Per-Principal Session and Cache Keying | 5 | Technical | None | Level 1 | Continuous | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| AI-8.17.2: Shared Accelerator Memory Isolation | 5 | Technical | None | Level 2 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Moderate | Short-term (1–3 months) |
+
 ## AI-9: Operations and Continuous Monitoring
 
 ### AI-9.1: Model Drift Detection and Alerting
@@ -2106,7 +2136,7 @@
 
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
-| AI-9.6.1: Model Registry Source Validation | 3 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
+| AI-9.6.1: Model Registry Source Validation | 3 | Technical | Automate | Level 1 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
 | AI-9.6.2: Non-Trusted Model Source Usage Detection and Alerting | 3 | Technical | Automate | Level 1 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 ### AI-9.7: Model Registry Hygiene Report

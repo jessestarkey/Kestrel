@@ -723,6 +723,18 @@
           "finding"
         ],
         "collected": "2030-08-30T00:00:00Z"
+      },
+      {
+        "uuid": "f3323994-b38c-5b22-83bd-20ffcf984324",
+        "title": "POAM-2030-050: how the weakness was found",
+        "description": "Found by review from Requirement gap, SIA-2030-0001 and SCTM 0.104, under CCB-2027-217.",
+        "methods": [
+          "EXAMINE"
+        ],
+        "types": [
+          "finding"
+        ],
+        "collected": "2030-08-31T00:00:00Z"
       }
     ],
     "risks": [
@@ -4670,6 +4682,49 @@
             "observation-uuid": "cebb6cbd-31e7-5133-9558-3c62426b38ce"
           }
         ]
+      },
+      {
+        "uuid": "643ad879-9d4e-5c91-b495-6232ab777b60",
+        "title": "POAM-2030-050",
+        "description": "KESTREL's responder training modules do not include a breach of personal information, so KESTREL's part of IR-2(3), which SABER 2.0 claims at the response team's training, is not met",
+        "statement": "Affects IR-2(3). Severity Low on the VPMP's scale. Owner: Security Team.",
+        "status": "open",
+        "deadline": "2030-11-30T00:00:00Z",
+        "remediations": [
+          {
+            "uuid": "eb5d322c-67e9-5f2e-82cc-93353af26c1d",
+            "lifecycle": "planned",
+            "title": "POAM-2030-050 remediation",
+            "description": "Marcus Oyelaran, ISSM, with the privacy officer for the scenario",
+            "tasks": [
+              {
+                "uuid": "5073c156-02be-532f-b294-196c4b6f16e3",
+                "type": "milestone",
+                "title": "Add a breach of personal information to the leading an incident module, as a simulated incident the privacy officer reviews",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-10-31T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "b75f0396-808a-5a3c-a53f-a6f5977ef9f9",
+                "type": "milestone",
+                "title": "Record each incident lead's completion of the revised module in the Training Completion request type",
+                "timing": {
+                  "on-date": {
+                    "date": "2030-11-30T00:00:00Z"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "f3323994-b38c-5b22-83bd-20ffcf984324"
+          }
+        ]
       }
     ],
     "poam-items": [
@@ -6049,6 +6104,27 @@
         "related-risks": [
           {
             "risk-uuid": "2d621143-2aeb-5b7d-9ee4-79fe0f7b3cbb"
+          }
+        ]
+      },
+      {
+        "uuid": "702c7bbf-365a-589e-8cef-7f5691354713",
+        "title": "POAM-2030-050",
+        "description": "KESTREL's responder training modules do not include a breach of personal information, so KESTREL's part of IR-2(3), which SABER 2.0 claims at the response team's training, is not met",
+        "props": [
+          {
+            "name": "POAM-ID",
+            "value": "POAM-2030-050"
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "f3323994-b38c-5b22-83bd-20ffcf984324"
+          }
+        ],
+        "related-risks": [
+          {
+            "risk-uuid": "643ad879-9d4e-5c91-b495-6232ab777b60"
           }
         ]
       }

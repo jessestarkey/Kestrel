@@ -130,7 +130,7 @@ Each Veeam backup job is encrypted under its own key pair in Entrust KeyControl,
 
 ## CP-10
 
-Systems are restored to a known state: their last backup from before the disruption, or before the compromise if an incident caused it. A restored system returns to service only after its image and configuration match their signed baselines, a compliance scan passes, and its logs reach Splunk. The restoration order is agreed in advance.
+Systems are restored to a known state: their last backup from before the disruption, or before the compromise if an incident caused it. A restored system returns to service only after its image and configuration match their signed baselines, a compliance scan passes, and its logs reach Splunk. The restoration order is agreed in advance, by recovery tier. Each database behind a mission application or the service desk will also be brought to its latest consistent point by replaying its transaction logs onto the restored copy, then reconciled against its source records.
 
 ## CP-10(2)
 

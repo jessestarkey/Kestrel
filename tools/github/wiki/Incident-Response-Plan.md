@@ -17,8 +17,8 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| IRP Version | 1.15.1 |
-| Date | 2030-07-28 |
+| IRP Version | 1.16 |
+| Date | 2030-08-31 |
 | Prepared By | KESTREL ISSM, with Fleet Operations, the ML Team, the CSSP, the PSO, and program counsel |
 | Approved By | Configuration Control Board, chaired by the chief engineer, for the interim IRP |
 | Source SADD Version | 1.0 |
@@ -48,6 +48,7 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | 1.14 | 2029-06-22 | KESTREL ISSM | Added the review of patterns across incidents and exercises to Section 7 |
 | 1.15 | 2029-10-22 | KESTREL ISSM | Added deception triggers and the drafted incident timeline to Section 2, and the response metrics dashboard to Section 7 |
 | 1.15.1 | 2030-07-28 | KESTREL ISSM | Restated the Approval section with the board decision for each version through 1.15, answering IA-2030-01-05, under CCB-2027-208. No other text changed. The annual review of 2030-01-30 read version 1.15 |
+| 1.16 | 2030-08-31 | KESTREL ISSM | Added triaging a finding to Section 2: the queue's owner and hours, the time allowed at each severity, and the dispositions an analyst closes a finding with, which SABER 2.0 added as DE-3.1.7 (CCB-2027-217) |
 
 **Handling.** This plan would help an adversary who obtained it, since it names who acts, how fast, and through which channels. A live copy is marked CUI, and this copy is notional and unclassified. The live copy is kept in a restricted space in KESTREL's Confluence, readable only by the circulation list under Approval and editable only by the ISSM and the ISSOs. Printed copies are not made. Confluence's audit log records every view and change, and a copy exported for the CSSP travels only over the encrypted channel in its service agreement.
 
@@ -147,6 +148,13 @@ No incident moves by mail. Splunk SOAR opens the record through Jira Service Man
 - A Defender for Cloud finding selects a runbook.
 - A network or OT anomaly meets an adjudication rule below.
 - The finding comes from a decoy or canary credential, under the deception rules below.
+
+**Triaging a finding.** *Traces to DE-3.1.7.* The Security Team owns the triage queue in Jira Service Management. The on-call analyst rotation covers it at every hour for findings that could be severity 1 or 2, and in business hours for the rest. An analyst triages each finding within the acknowledge time its severity sets in the table above. The analyst closes it with one of four dispositions:
+
+- **Incident:** it meets a criterion above, or the analyst confirms a compromise, so it becomes an incident record.
+- **Explained:** the activity is real but has a business reason, which the analyst records.
+- **False positive:** the detection fired on activity it should not match, so the Security Team tunes it.
+- **Duplicate:** an open incident or triage request already covers it, which the analyst links.
 
 The record opens with the source findings, their entities, and the discovered time, which is the earliest finding's time and starts the reporting clocks. Enrichment adds the asset's owner, team, mission criticality, and containment disposition from Assets, along with the data classification, network segment, identity record, prior incidents from the last 180 days, and recent changes. An asset with no owner opens an inventory defect in the Platform Team's Assets queue rather than leaving the field blank. The on-call analyst confirms and declares the incident, or closes the record with a reason.
 
@@ -516,8 +524,9 @@ Each runbook is versioned against the IRP version it was last reviewed with, and
 | 1.13 | [CCB-2027-174](Configuration-Control-Board-Decision-Log), [CCB-2027-175](Configuration-Control-Board-Decision-Log) |
 | 1.14 | [CCB-2027-188](Configuration-Control-Board-Decision-Log) |
 | 1.15 | [CCB-2027-190](Configuration-Control-Board-Decision-Log) |
+| 1.16 | [CCB-2027-217](Configuration-Control-Board-Decision-Log) |
 
-Version 1.15 is the plan in force. Its Sections 4, 5, and 7 entered the plan through these decisions. No decision has approved the whole plan as one document, so the plan has no version 2.0. This restatement answers IA-2030-01-05 under POAM-2030-022, and [CCB-2027-208](Configuration-Control-Board-Decision-Log) records it.
+Version 1.16 is the plan in force. Its Sections 4, 5, and 7 entered the plan through these decisions. No decision has approved the whole plan as one document, so the plan has no version 2.0. This restatement answers IA-2030-01-05 under POAM-2030-022, and [CCB-2027-208](Configuration-Control-Board-Decision-Log) records it.
 
 **Circulated To:** the Security Team, the Platform Team, IT Operations, the Data Team, the ML Team, Fleet Operations, every team lead, the PSO, the privacy officer, the foreign disclosure officer, program counsel, and the CSSP.
 

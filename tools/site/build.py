@@ -62,6 +62,7 @@ DESC = {
     'Security-Awareness-and-Training-Procedures': 'The baseline courses, the role-based curricula, and how completion is tracked and enforced.',
     'SIA-2026-0001-Coding-Agent-Memory': 'Security impact analysis of persistent memory for the coding agent.',
     'SIA-2027-0001-Intake-Code-Ownership': 'Security impact analysis of placing the application intake request type under code owner review.',
+    'SIA-2030-0001-SABER-2.0-Alignment': 'Security impact analysis of aligning KESTREL to SABER 2.0 after the ATO decision.',
     'Provider-Authorization-Register': 'Every provider KESTREL inherits from, its authorization, and what KESTREL still needs a provider to confirm.',
     'Plan-of-Action-and-Milestones': 'How KESTREL tracks each weakness it will fix, escalates a slip, and closes an item only on proof.',
     'Appointment-Letter-Template': 'The form every ISSM and ISSO appointment letter takes, and how letters are issued, tracked, and reissued.',
@@ -164,7 +165,8 @@ import yaml
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'github'))
 import issues as I  # noqa: E402
 ph = deps['phases']
-segs = [(v['start'], v['end'], f'p{k}', f'Phase {k}', v['name']) for k, v in sorted(ph.items())]
+# Phase 5 runs inside the ATO term, so it is named on the ATO term's bar rather than drawn over it.
+segs = [(v['start'], v['end'], f'p{k}', f'Phase {k}', v['name']) for k, v in sorted(ph.items()) if k != '5']
 carried_to = getattr(I, 'CARRIED_TO', None)
 stops = [d for d, _ in getattr(I, 'OPERATIONS', [])]
 iatt = yaml.safe_load(open(os.path.join(ROOT, 'tools', 'authorization', 'iatt.yaml'), encoding='utf-8'))['decision']
@@ -174,7 +176,8 @@ close_end = stops[-1] if stops else carried_to
 if close_end:
     segs.append(((date.fromisoformat(ph['4']['end']) + timedelta(days=1)).isoformat(), close_end, 'pc', 'Close-out', 'Carried work and operations'))
 if decided:
-    segs.append((str(ato_rec['decision']['effective']), str(ato_rec['decision']['ends']), 'po', 'ATO term', ato_rec['decision']['id']))
+    segs.append((str(ato_rec['decision']['effective']), str(ato_rec['decision']['ends']), 'po', 'ATO term',
+                 ato_rec['decision']['id'] + (', with Phase 5, ' + ph['5']['name'] if '5' in ph else '')))
 marks = [(str(iatt['granted']), 'Interim authorization')]
 marks.append((str(decided), f"{ato_rec['decision']['id']} decision") if decided else (ato, 'ATO decision, planned'))
 t0, t1 = date.fromisoformat(segs[0][0]), date.fromisoformat(segs[-1][1])
@@ -198,16 +201,18 @@ pill = {'Protect': '#8fb0cf', 'Operate': '#e07a4f', 'Manage': '#e3a83a'}
 by = {}
 for o in deps['outcomes']:
     by.setdefault((o['fa'], o['start']), []).append(o['id'])
+# Ring spacing shrinks when a fifth phase is drawn, so the outer ring stays inside the view box.
+STEP = 52 if len(ph) <= 4 else 42
 xy = {}
 for (fa, p), ids in by.items():
     i = fas.index(fa)
     for j, oid in enumerate(ids):
         a = (i + (j + 0.5) / len(ids) * 0.86 + 0.07) / len(fas) * 2 * math.pi - math.pi / 2
-        r = 70 + p * 52 + (j % 3) * 9
+        r = 70 + p * STEP + (j % 3) * 9
         xy[oid] = (300 + r * math.cos(a), 300 + r * math.sin(a))
 lines = ''.join(f'<line x1="{xy[a][0]:.1f}" y1="{xy[a][1]:.1f}" x2="{xy[b][0]:.1f}" y2="{xy[b][1]:.1f}"/>' for a, b in sorted(pairs))
 dots = ''.join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.6" fill="{pill[deps["focus_areas"][outs[k]["fa"]]["pillar"]]}"/>' for k, (x, y) in xy.items())
-rings = ''.join(f'<circle cx="300" cy="300" r="{70 + p * 52 + 9}" />' for p in (1, 2, 3, 4))
+rings = ''.join(f'<circle cx="300" cy="300" r="{70 + p * STEP + 9}" />' for p in sorted(int(k) for k in ph))
 art = (f'<svg class="art" viewBox="0 0 600 600" aria-hidden="true"><g class="rings">{rings}</g>'
        f'<g class="links">{lines}</g><g>{dots}</g></svg>')
 
@@ -260,9 +265,10 @@ progress = f"""<section class="progress" aria-labelledby="progress-h">
 </div>
 </section>"""
 
-# Once no activity is open, the build is over and the section shows operations instead:
-# the authorization in force, its conditions, the recurring cycles, and the POA&M.
-operating = all(board.get(a) in ('Done', 'Closed') for a in deps['activities'])
+# Once no activity through Phase 4 is open, the build is over and the section shows operations
+# instead: the authorization in force, its conditions, the recurring cycles, and the POA&M.
+# Phase 5 holds work the SABER added after the ATO decision, which runs during operations.
+operating = all(board.get(a) in ('Done', 'Closed') for a, v in deps['activities'].items() if v['phase'] != 5)
 if operating and decided:
     d = ato_rec['decision']
     eff, ends = str(d['effective']), str(d['ends'])
@@ -290,9 +296,13 @@ if operating and decided:
         (str(len(poam)), f'open POA&M items, {none(slipped)} past a milestone date'),
     ]
     facts_html = ''.join(f'<li><b>{html.escape(v)}</b> {html.escape(t)}</li>' for v, t in facts)
+    later = sum(1 for v in deps['activities'].values() if v['phase'] == 5)
+    done_line = ('Every activity through Phase 4 is done, and '
+                 f"{(str(later) + (' activity' if later == 1 else ' activities'))} the SABER added after the ATO decision {'is' if later == 1 else 'are'} planned in Phase 5."
+                 if later else 'Every activity is done.')
     progress = f"""<section class="progress" aria-labelledby="progress-h">
 <h2 id="progress-h">Operations</h2>
-<p class="lede">Every activity is done. Where KESTREL stands on the demo clock, {clock}, read from the authorization record, the recurring cycles, and the POA&amp;M.</p>
+<p class="lede">{done_line} Where KESTREL stands on the demo clock, {clock}, read from the authorization record, the recurring cycles, and the POA&amp;M.</p>
 <div class="prog">
   <div class="meter-box">
     <p class="big"><a href="{REPO_URL}/blob/main/{html.escape(d['record'])}">{html.escape(d['id'])}</a>, {html.escape(d['result'][0].lower() + d['result'][1:]).replace('authorize ', 'authorized ', 1)}</p>

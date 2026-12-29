@@ -14,7 +14,7 @@ Virtualization-based security isolates the EDR agent and the credential stores o
 
 ## SC-4
 
-Information does not carry over between users of shared resources. Each training run gets its own containers, and its scratch storage is destroyed when it ends, so cached data and tensors cannot reach the next job. Pipeline jobs run on fresh runner pods that are destroyed afterward.
+Information does not carry over between users of shared resources. Each training run gets its own containers, and its scratch storage is destroyed when it ends, so cached data and tensors cannot reach the next job. Pipeline jobs run on fresh runner pods that are destroyed afterward. In the cloud, KESTREL's virtual machines and node pools run on Azure Dedicated Hosts that each subscription holds for itself, so no other tenant shares their hardware. The AI gateway and the model serving runtime will key each prompt cache, semantic cache, and conversation store to the calling person or workload, and clear a session's state when it ends. Where batched inference would mix callers or classification levels on one GPU node pool, that pool will be dedicated.
 
 ## SC-5
 

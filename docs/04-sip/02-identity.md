@@ -62,7 +62,7 @@
 |---|---|---|---|---|---|---|---|---|
 | ID-1.2.1: External PKI Trust Chain Management | 1 (pinned) | Technical | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
 | ID-1.2.2: External Credential Validation and Revocation Checking | 1 (pinned) | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
-| ID-1.2.3: Partner Identity Provider Federation Trust Management | 3 | Technical | None | Level 2 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
+| ID-1.2.3: Partner Identity Provider Federation Trust Management | 3 | Technical | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
 | ID-1.2.4: External User Sponsorship and Local Identity Binding | 1 (pinned) | Process | None | Level 2 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Moderate | Short-term (1–3 months) |
 | ID-1.2.5: External User Access Authorization Mapping | 1 (pinned) | Process | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | ID-1.2.6: External User Access Review and Revocation | 1 (pinned) | Process | None | Level 1 | Periodic (Quarterly) (re-rated) | Moderate | One-Time: Low; Recurring: Moderate | Short-term (1–3 months) |
@@ -308,7 +308,7 @@
 |---|---|---|---|---|---|---|---|---|
 | ID-1.10.1: PACS-to-Identity Platform Integration | 2 | Technical | None | Level 2 | One-Time | High | One-Time: High; Recurring: Moderate | Medium-term (3–6 months) |
 | ID-1.10.2: Physical Access Provisioning and Deprovisioning | 3 (pinned) | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
-| ID-1.10.3: Physical-Logical Access Correlation | 3 (pinned) | Technical | Automate | Level 3 | Continuous | Moderate | One-Time: Moderate; Recurring: Moderate | Medium-term (3–6 months) |
+| ID-1.10.3: Physical-Logical Access Correlation | 3 (pinned) | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Moderate | Medium-term (3–6 months) |
 | ID-1.10.4: Physical Access Reconciliation and Audit | 3 (pinned) | Process | None | Level 2 | Periodic (Quarterly) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 **Pinned:** ID-1.10.2: Moved later to even out the Security Team, which carries most of Phase 2. Provisioning badges from identity follows the Phase 2 integration that identity threat detection needs. ID-1.10.3: The AMP alerts on an operator signed in at a station without a badge-in, so the correlation must run before the ATO decision. ID-1.10.4: Moved later to even out the Security Team, which carries most of Phase 2. Reconciliation follows the Phase 2 integration and needs records to reconcile.
@@ -536,8 +536,10 @@
 |---|---|---|---|---|---|---|---|---|
 | ID-3.1.1: Cloud Workload Identity Selection | 1 | Process | None | Level 1 | Periodic (Event-Driven) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | ID-3.1.2: Cloud Workload Identity Permissions | 2 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Moderate | Medium-term (3–6 months) |
-| ID-3.1.3: Cloud Workload Identity Code Authentication Integration | 1 | Technical | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
+| ID-3.1.3: Cloud Workload Identity Code Authentication Integration | 1 (pinned) | Technical | None | Level 2 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
 | ID-3.1.4: Native/Local Credential Elimination | 2 | Technical | None | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
+
+**Pinned:** ID-3.1.3: Delivered in Phase 1 before SABER 2.0 changed its maturity level.
 
 ### ID-3.2: Application and Service Account Identities
 
@@ -567,10 +569,10 @@
 | ID-3.2.2: Service Account Least Privilege | 2 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Moderate | Medium-term (3–6 months) |
 | ID-3.2.3: Certificate-Based Credentials | 1 (pinned) | Technical | None | Level 2 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
 | ID-3.2.4: Client Secret Fallback | 1 | Technical | None | Level 1 | Periodic (Event-Driven) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
-| ID-3.2.5: Service Account Code Authentication Integration | 1 | Technical | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
+| ID-3.2.5: Service Account Code Authentication Integration | 1 (pinned) | Technical | None | Level 2 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
 | ID-3.2.6: Non-Person Entity Account Recertification | 2 (pinned) | Process | None | Level 1 | Periodic (Semi-Annual) | Moderate | One-Time: Low; Recurring: Moderate | Short-term (1–3 months) |
 
-**Pinned:** ID-3.2.3: Certificate credentials are the preferred method, so they must exist before the client-secret fallback that starts in Phase 1. ID-3.2.6: The first access review follows a quarter of live accounts, so it starts in Phase 2.
+**Pinned:** ID-3.2.3: Certificate credentials are the preferred method, so they must exist before the client-secret fallback that starts in Phase 1. ID-3.2.5: Delivered in Phase 1 before SABER 2.0 changed its maturity level. ID-3.2.6: The first access review follows a quarter of live accounts, so it starts in Phase 2.
 
 ### ID-3.3: AI Agent Identities
 
@@ -751,6 +753,7 @@
 | ID-4.1.1: Platform-Defined Privileged Roles | 1 | Technical | None | Level 1 | Periodic (Event-Driven) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | ID-4.1.2: Custom Privileged Roles | 2 | Technical | None | Level 2 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Medium-term (3–6 months) |
 | ID-4.1.3: Privileged Group Access Control (GBAC) Baseline | 1 | Technical | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Medium-term (3–6 months) |
+| ID-4.1.4: Separation of Duties Determination | 1 | Process | None | Level 1 | Periodic (Annual) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 ### ID-4.2: Privileged Access Workstations and Administrative Tiering
 
@@ -808,11 +811,11 @@
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
 | ID-4.3.1: Privileged Access Management Tool Deployment | 1 | Technical | None | Level 1 | Periodic (Event-Driven) | High | One-Time: Moderate; Recurring: High | Medium-term (3–6 months) |
-| ID-4.3.2: Time-Bound Role Eligibility Configuration | 1 | Technical | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| ID-4.3.2: Time-Bound Role Eligibility Configuration | 1 (pinned) | Technical | None | Level 2 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | ID-4.3.3: Activation Workflows | 1 (pinned) | Technical | None | Level 2 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | ID-4.3.4: Automatic Expiration | 1 (pinned) | Technical | Automate | Level 2 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
-**Pinned:** ID-4.3.3 and ID-4.3.4: KESTREL's design depends on it from the first build, since no privilege is standing.
+**Pinned:** ID-4.3.2: Delivered in Phase 1 before SABER 2.0 changed its maturity level. ID-4.3.3 and ID-4.3.4: KESTREL's design depends on it from the first build, since no privilege is standing.
 
 ### ID-4.4: Privileged Credential Vaulting and Session Brokering
 
@@ -839,8 +842,8 @@
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
 | ID-4.4.1: Privileged Credential Vaulting and Checkout | 1 | Technical | None | Level 1 | Continuous | High | One-Time: Moderate; Recurring: Moderate | Medium-term (3–6 months) |
-| ID-4.4.2: Privileged Session Brokering | 1 (pinned) | Technical | None | Level 2 | Continuous | High | One-Time: Moderate; Recurring: Moderate | Medium-term (3–6 months) |
-| ID-4.4.3: Privileged Session Recording and Monitoring | 1 (pinned) | Technical | None | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Moderate | Medium-term (3–6 months) |
+| ID-4.4.2: Privileged Session Brokering | 1 (pinned) | Technical | None | Level 1 | Continuous | High | One-Time: Moderate; Recurring: Moderate | Medium-term (3–6 months) |
+| ID-4.4.3: Privileged Session Recording and Monitoring | 1 (pinned) | Technical | None | Level 1 | Continuous | Moderate | One-Time: Moderate; Recurring: Moderate | Medium-term (3–6 months) |
 | ID-4.4.4: Two-Person Integrity for Designated Privileged Actions | 1 (pinned) | Technical | None | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
 
 **Pinned:** ID-4.4.2: KESTREL's design depends on it from the first build, since every privileged session is brokered. ID-4.4.3: KESTREL's design depends on it from the first build, since every privileged session is recorded. ID-4.4.4: KESTREL's design depends on it from the first build, since HSM key generation and root CA work in Phase 1 need a second person.

@@ -58,7 +58,9 @@ CASES = {
     'an entry due before the SIP finishes it': (lambda d: entry(d, 'ZT-07').update(target=datetime.date(2029, 6, 30)), 'but the SIP finishes'),
     'an unfunded entry with no risk': (lambda d: entry(d, 'ZT-08').update(funded=False), 'names no risk register entry'),
     'a broken rank': (lambda d: entry(d, 'ZT-10').update(rank=12), 'ranks must run from 1'),
-    'a dependent ranked first': (lambda d: (entry(d, 'ZT-02').update(rank=3), entry(d, 'ZT-03').update(rank=2)), 'ZT-03 ranks before ZT-02'),
+    # Only open entries are ordered, so the case reopens the two it swaps.
+    'a dependent ranked first': (lambda d: (entry(d, 'ZT-02').update(rank=3), entry(d, 'ZT-03').update(rank=2),
+                                            entry(d, 'ZT-02').pop('closed'), entry(d, 'ZT-03').pop('closed')), 'ZT-03 ranks before ZT-02'),
     'a delivered entry left open': (lambda d: entry(d, 'ZT-02').pop('closed'), "ZT-02's outcomes are all Done"),
     'tracking with no committee': (lambda d: d['reg']['tracking'].pop('report_to'), '(5) the tracking names no committee'),
     'a SIP record missing an entry': (lambda d: d['src'].update(sip=d['src']['sip'].replace('| ZT-09 |', '| ZT-9 |')), "does not carry ZT-09"),

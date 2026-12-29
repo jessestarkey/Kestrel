@@ -184,6 +184,7 @@
 | DI-2.2.3: Pre-Implementation Change Testing and Validation | 1 | Technical | None | Level 1 | Periodic (Event-Driven) | High | One-Time: High; Recurring: Moderate | Medium-term (3–6 months) |
 | DI-2.2.4: Post-Change Configuration Validation | 1 | Technical | Automate | Level 1 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
 | DI-2.2.5: Emergency Change Process | 1 | Process | None | Level 1 | Periodic (Event-Driven) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| DI-2.2.6: Change Access Restriction Enforcement | 1 | Technical | None | Level 1 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
 
 ### DI-2.3: Resource Decommissioning Governance
 
@@ -288,15 +289,15 @@
 
 **Dependencies:** DI-3.1
 
-**Funding Line:** FY27 and FY28 O&M, platform and security operations
+**Funding Line:** FY27, FY28, FY30, and FY31 O&M, platform and security operations, with the Phase 5 share in the SABER 2.0 increment
 
-**Rollout Phase:** Phase 1, Foundation
+**Rollout Phase:** Phase 1, Foundation, with work through Phase 5
 
-**Target Date / Sprint:** 2028-06-30
+**Target Date / Sprint:** 2031-06-30
 
 **Contracting / Procurement Reference:** [C21](index.md#6-contracting-and-procurement-cross-references), [C01](index.md#6-contracting-and-procurement-cross-references), plus government-furnished, open source, and source-available components
 
-**Status:** Delivered
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 
@@ -307,6 +308,10 @@
 | DI-3.2.3: Container Golden Images | 1 | Technical | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
 | DI-3.2.4: Container Orchestration Secure Baselines | 1 | Technical | None | Level 1 | Periodic (Event-Driven) | High | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
 | DI-3.2.5: Baseboard Management Controller (BMC) Hardening | 1 | Technical | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| DI-3.2.6: Managed Endpoint and Mobile Device Baselines | 1 | Technical | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
+| DI-3.2.7: Hypervisor and Virtualization Host Baselines | 5 (pinned) | Technical | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
+
+**Pinned:** DI-3.2.7: SABER 2.0 added it after the ATO decision, so it is scheduled in the SABER 2.0 increment (CCB-2027-217).
 
 ### DI-3.3: Secure Storage Baselines
 
@@ -374,11 +379,11 @@
 
 **Dependencies:** DI-1.2.1, DI-1.2.2, NE-1.6
 
-**Funding Line:** FY28 and FY29 RDT&E, fleet integration
+**Funding Line:** FY28 and FY29 RDT&E, fleet integration, with the Phase 3 share pending approval
 
-**Rollout Phase:** Phase 2, Protect and Operate
+**Rollout Phase:** Phase 2, Protect and Operate, with work through Phase 3
 
-**Target Date / Sprint:** 2028-12-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C26](index.md#6-contracting-and-procurement-cross-references), [C03](index.md#6-contracting-and-procurement-cross-references), [C08](index.md#6-contracting-and-procurement-cross-references)
 
@@ -391,6 +396,7 @@
 | DI-3.5.1: OT/ICS Vendor Hardening Guide Adoption | 2 (pinned) | Documentation | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | DI-3.5.2: Compensating Control Baseline Definition | 2 (pinned) | Documentation | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | DI-3.5.3: Firmware Version and Patch-Level Baseline Tracking | 2 (pinned) | Documentation | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| DI-3.5.4: OT/ICS Change Approval | 3 | Process | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Moderate | Short-term (1–3 months) |
 
 **Pinned:** DI-3.5.1, DI-3.5.2, and DI-3.5.3: Fleet baselines are written and tried on the spare stations and the simulator in Phase 2, before the fleet integrates.
 
@@ -507,7 +513,7 @@
 
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
-| DI-4.4.1: Compute Baseline Drift Detection and Alerting | 2 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
+| DI-4.4.1: Compute Baseline Drift Detection and Alerting | 2 | Technical | Automate | Level 1 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
 | DI-4.4.2: Compute Configuration Compliance Dashboard/Reporting | 2 | Technical | Visualize | Level 2 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 ### DI-4.5: Storage Configuration Monitoring
@@ -534,7 +540,7 @@
 
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
-| DI-4.5.1: Storage Baseline Drift Detection and Alerting | 2 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
+| DI-4.5.1: Storage Baseline Drift Detection and Alerting | 2 | Technical | Automate | Level 1 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
 | DI-4.5.2: Storage Configuration Compliance Dashboard/Reporting | 2 | Technical | Visualize | Level 2 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 ### DI-4.6: Platform Services and Application Configuration Monitoring
@@ -561,7 +567,7 @@
 
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
-| DI-4.6.1: Platform/Application Baseline Drift Detection and Alerting | 2 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
+| DI-4.6.1: Platform/Application Baseline Drift Detection and Alerting | 2 | Technical | Automate | Level 1 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
 | DI-4.6.2: Platform/Application Configuration Compliance Dashboard/Reporting | 2 | Technical | Visualize | Level 2 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 ### DI-4.7: OT Baseline Configuration Drift Detection

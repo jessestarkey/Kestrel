@@ -132,7 +132,7 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 <!-- risk-controls:start -->
 | Control | SCTM designation and status | Open risks | Open POA&M items |
 |---|---|---|---|
-| AC-3 | System-Specific, implemented | RISK-2028-005, RISK-2029-101 | POAM-2029-001 |
+| AC-3 | System-Specific, partially implemented | RISK-2028-005, RISK-2029-101 | POAM-2029-001 |
 | AC-6 | System-Specific, implemented | RISK-2029-101, RISK-2029-103, RISK-2030-014 | POAM-2030-032, POAM-2030-037 |
 | AC-6(5) | System-Specific, implemented | None | POAM-2030-032 |
 | AU-12 | System-Specific, partially implemented | RISK-2030-016 | POAM-2030-043 |
@@ -145,19 +145,20 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 | CA-8(1) | System-Specific, partially implemented | RISK-2030-001 | None |
 | CM-3 | System-Specific, implemented | RISK-2028-011 | None |
 | CM-4(2) | System-Specific, implemented | RISK-2028-011, RISK-2030-011 | POAM-2030-005, POAM-2030-006 |
-| CM-6 | System-Specific, implemented | RISK-2030-009, RISK-2030-014 | POAM-2030-023, POAM-2030-037, POAM-2030-045, POAM-2030-046, POAM-2030-047, POAM-2030-048 |
-| CM-7 | System-Specific, implemented | RISK-2029-102 | None |
+| CM-6 | System-Specific, partially implemented | RISK-2030-009, RISK-2030-014 | POAM-2030-023, POAM-2030-037, POAM-2030-045, POAM-2030-046, POAM-2030-047, POAM-2030-048 |
+| CM-7 | System-Specific, partially implemented | RISK-2029-102 | None |
 | CM-7(5) | System-Specific, implemented | RISK-2030-015 | POAM-2030-034, POAM-2030-041 |
-| CP-10 | System-Specific, implemented | RISK-2028-001, RISK-2030-004 | None |
+| CP-10 | System-Specific, partially implemented | RISK-2028-001, RISK-2030-004 | None |
 | CP-7 | System-Specific, implemented | RISK-2028-001 | None |
 | CP-9 | System-Specific, implemented | RISK-2030-004 | None |
 | IA-2 | System-Specific, implemented | RISK-2028-006 | None |
 | IA-3 | System-Specific, implemented | RISK-2028-005 | POAM-2029-001 |
-| IA-5 | System-Specific, implemented | RISK-2029-103 | None |
+| IA-5 | System-Specific, partially implemented | RISK-2029-103 | None |
+| IR-2(3) | Hybrid, partially implemented | None | POAM-2030-050 |
 | PL-1 | System-Specific, implemented | None | POAM-2030-022, POAM-2030-047 |
 | PL-2 | System-Specific, implemented | RISK-2030-011 | None |
 | RA-3 | System-Specific, partially implemented | RISK-2028-003, RISK-2028-004, RISK-2028-010 | POAM-2028-004, POAM-2028-005, POAM-2030-042 |
-| RA-5 | System-Specific, implemented | None | POAM-2030-023 |
+| RA-5 | System-Specific, partially implemented | None | POAM-2030-023 |
 | RA-7 | System-Specific, implemented | None | POAM-2030-045, POAM-2030-046, POAM-2030-047, POAM-2030-048, POAM-2030-049 |
 | RA-9 | System-Specific, implemented | RISK-2030-002, RISK-2030-012 | POAM-2030-002 |
 | SA-11 | System-Specific, implemented | RISK-2028-010, RISK-2030-002, RISK-2030-003, RISK-2030-012 | POAM-2030-002, POAM-2030-013, POAM-2030-014, POAM-2030-015, POAM-2030-016 |

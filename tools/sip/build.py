@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
 import saberlib as S
 from saberlib import REPO, PILLAR, parse, scope
 from catalog import PRODUCTS, CONTRACTS, GOV, OSS, SRC
-from selections import CAP, OUT, PINS, NA, RERATE, ONE, SHARED, STRICT, EXCEPT, REVIEW
+from selections import CAP, OUT, PINS, NA, RERATE, ONE, SHARED, STRICT, EXCEPT, REVIEW, POST_ATO
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--framework', default=os.path.join(os.path.dirname(REPO), 'security-framework'))
@@ -29,11 +29,13 @@ PHASES = {
     2: ('Protect and Operate', '2028-07-01', '2028-12-31', 'Funded (FY28 and FY29 base RDT&E and O&M)'),
     3: ('Mission, AI, and Fleet', '2029-01-01', '2029-06-30', 'Pending approval (FY29 RDT&E and O&M increment)'),
     4: ('Maturity', '2029-07-01', '2029-12-31', 'Unfunded (FY29 and FY30 request)'),
+    # Added under CCB-2027-217 for the activities SABER 2.0 added after the ATO decision.
+    5: ('SABER 2.0 Increment', '2030-09-01', '2031-06-30', 'Funded (FY30 and FY31 base O&M)'),
 }
 # Re-baselined on 2027-09-30, decision CCB-2027-019: Phase 1 extended nine months, and
 # the later phases and the ATO decision moved with it.
 # Fiscal years each phase spans. The federal fiscal year starts on 1 October.
-FY = {1: ['FY27', 'FY28'], 2: ['FY28', 'FY29'], 3: ['FY29'], 4: ['FY29', 'FY30']}
+FY = {1: ['FY27', 'FY28'], 2: ['FY28', 'FY29'], 3: ['FY29'], 4: ['FY29', 'FY30'], 5: ['FY30', 'FY31']}
 # Work due by the ATO decision must be ready two months early, so the SCA can assess it.
 ASSESS_READY = '2029-04-30'
 # Each record carries its story's status from the board snapshot, in the template's
@@ -93,7 +95,8 @@ def funding(team, fys, phases):
     else:
         line = 'O&M, platform and security operations'
     return (f"{series(fys)} {line}" + (', with the Phase 3 share pending approval' if 3 in phases else '')
-            + (', with the Phase 4 share unfunded' if 4 in phases else ''))
+            + (', with the Phase 4 share unfunded' if 4 in phases else '')
+            + (', with the Phase 5 share in the SABER 2.0 increment' if 5 in phases else ''))
 
 
 def contracting(keys):
@@ -176,13 +179,15 @@ for fname in sorted(os.listdir(S.FW)):
                 p = {1: base, 2: max(base, 2), 3: 4}.get(lv, base)
                 if aid in PINS:
                     p = PINS[aid][0]; used_pins.add(aid)
-                if lv == 1 and p > 3:
+                # The SABER added the POST_ATO activities after the ATO decision, so they cannot be due by it.
+                if lv == 1 and p > 3 and aid not in POST_ATO:
                     sys.exit(f'{aid} is Maturity Level 1, required for ATO, but lands in Phase {p}')
                 aph[aid] = p; act_phase[aid] = p
                 graph['activities'][aid] = {'title': a['title'].split(':', 1)[1].strip(), 'phase': p, 'level': lv}
                 act_count[p] += 1
-                # A yearly review pinned past the first build does not hold up dependents.
-                if lv == 1 and PINS.get(aid, (0, ''))[1] != REVIEW:
+                # A yearly review pinned past the first build does not hold up dependents, and
+                # neither does an activity the SABER added after its dependents were delivered.
+                if lv == 1 and PINS.get(aid, (0, ''))[1] != REVIEW and aid not in POST_ATO:
                     l1_last[oid] = max(l1_last.get(oid, 0), p)
             phase = min(aph.values())
             starts[oid] = phase; dep_refs[oid] = re.findall(r'\b([A-Z]{2}-\d+(?:\.\d+){0,2})\b', sel['deps'])
@@ -269,6 +274,7 @@ RATIONALE = {
     2: 'Needs Phase 1 identity, keys, pipeline, and logging. Hardens and watches the estate, and adds application security gates, data protection, the remaining backups and recovery, detection content, and incident response. Stands up the data curation path and the training pipeline.',
     3: 'Needs Phase 2 gates and detection. Runs AI Cyber T&E and Certification to Field for the first models. Builds serving guardrails, retraining, and the fleet and ground segment controls. Ends with the SCA assessment and the ATO decision.',
     4: 'Needs a fielded system to tune against. Adds the Level 3 maturity outcomes, such as deception, breach and attack simulation, and RASP.',
+    5: 'Needs the authorized system. Builds the activities SABER 2.0 added after the ATO decision that KESTREL had not already performed, two months ahead of ATO-2030 ending, so the SCA can assess them before reauthorization.',
 }
 for p, (name, start, end, fund) in PHASES.items():
     major = ', '.join(f'{c} ({phase_fa[p][c]})' for c in codes if phase_fa[p][c])

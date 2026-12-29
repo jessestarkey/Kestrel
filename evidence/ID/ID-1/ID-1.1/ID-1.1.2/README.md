@@ -10,7 +10,8 @@
 | Issue | [#5](https://github.com/jessestarkey/Kestrel/issues/5) |
 | Performed by | IT Operations, with the Program Office for sponsorship |
 | Approved by | Configuration Control Board, [CCB-2027-110](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
-| Controls supported | IA-12 (partial), IA-12(1) (full), IA-12(2) (partial), IA-12(3) (partial) |
+| Controls supported | IA-12 (partial), IA-12(1) (full), IA-12(2) (partial), IA-12(3) (partial), IA-12(4) (partial) |
+| Revised | 2030-08-31, by Kendra Voss, ISSO. IA-12(4) (partial) was added to Controls supported under CCB-2027-217, since SABER 2.0 claims it at this activity. KESTREL proofs no one remotely and accepts only a CAC, whose evidence a DoD ID card office validates in person, so the in-person validation itself is inherited. The work and its date above are unchanged |
 
 ## What Was Done
 

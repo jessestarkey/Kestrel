@@ -41,7 +41,7 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** Keep standards and procedures distinct, since a standard states an assessable mandatory value while a procedure states steps. Machine-enforceable policy belongs to Policy-as-Code Implementation for Machine-Enforceable Policies Where Applicable.
+    - **Supplemental Guidance:** This activity carries the outcome's PM-1 (partial) mapping. Keep standards and procedures distinct, since a standard states an assessable mandatory value while a procedure states steps. Machine-enforceable policy belongs to Policy-as-Code Implementation for Machine-Enforceable Policies Where Applicable.
 
 - **GV-1.1.2: Policy-to-Control Mapping**
     - **Description:** Map each policy and standard in the framework to the AO-approved tailored control families and controls it satisfies, and record the mapping so that a change to the tailored control set identifies the policies that must change with it.
@@ -52,7 +52,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This mapping starts at the AO-tailored control set and asks which policy covers each family, so a family with no policy surfaces as a gap. Re-run it when the AO retailors the control set or applies an overlay.
+    - **Supplemental Guidance:** This activity carries the policy tier of the outcome's AC-1, AT-1, AU-1, CA-1, CM-1, CP-1, IA-1, IR-1, MA-1, MP-1, PL-1, RA-1, SA-1, SC-1, SI-1, and SR-1 (partial) mappings. It starts at the AO-tailored control set and asks which policy covers each family, so a family with no policy surfaces as a gap. Re-run it when the AO retailors the control set or applies an overlay.
 
 - **GV-1.1.3: Policy Taxonomy and Scope/Applicability Definition**
     - **Description:** Classify every document in the framework under a defined taxonomy, and write the scope and applicability statement that names which systems, enclaves, environments, and personnel populations each policy binds.
@@ -73,7 +73,8 @@
 
 - **PM-1 (partial):** claimed for the clause requiring the program plan to identify and assign roles and coordination, which Security Policy Framework's PM-1 claim leaves here while it holds the rest.
 - **PM-2 (partial):** claimed for defining and assigning roles, while ISSO/ISSM Appointment Letters issues the instrument that confers them. Neither satisfies the control alone, so the other slice is held there.
-- **Declined:** PS-2 belongs to the PSO, since position risk designation is not what this outcome records.
+- **PM-13 (partial):** Cyber Workforce Role Coding and Qualification Tracking identifies the qualification each security role requires and tracks who holds it. It is partial because workforce development runs through Role-Based Specialized Training under AT-3 rather than a separate program.
+- **Declined:** PS-2 belongs to the PSO, since position risk designation is not what this outcome records. PS-9 also stays with the PSO, though the role definitions here are its input.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
 
@@ -94,7 +95,7 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** Define what each role decides, such as which of the ISSM and the ISSE signs off on a design change. Roles the PSO owns are named here only as interfaces.
+    - **Supplemental Guidance:** This activity carries the outcome's PM-1 (partial) and PM-2 (partial) mappings. Define what each role decides, such as which of the ISSM and the ISSE signs off on a design change. Roles the PSO owns are named here only as interfaces.
 
 - **GV-1.2.2: Role Assignment and RACI/Responsibility-Matrix Documentation**
     - **Description:** Bind every defined security function to a named position in a responsibility matrix that separates who performs each activity from who approves, is consulted on, and is informed of it.
@@ -117,6 +118,17 @@
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Immediate (less than one sprint)
     - **Supplemental Guidance:** Look for unowned activities that fell between positions during a reorganization. A gap that reassignment cannot close goes to the Risk focus area's risk register.
+
+- **GV-1.2.4: Cyber Workforce Role Coding and Qualification Tracking**
+    - **Description:** Code each position that performs cyberspace work to its DoD Cyber Workforce Framework work role, identify the qualification DoDM 8140.03 requires for each role, and track every assigned person's qualification status so no one performs a role before qualifying.
+    - **Control Type:** Process
+    - **Cross-Cutting Discipline:** None
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
+    - **ConMon Activity:** Continuous
+    - **Level of Effort:** Moderate
+    - **Cost:** One-Time: Low; Recurring: Moderate
+    - **Time Estimation:** Medium-term (3–6 months)
+    - **Supplemental Guidance:** This activity carries the outcome's PM-13 (partial) mapping by applying DoD qualification policy to the roles this outcome defines, while Role-Based Specialized Training holds AT-3. Programs outside DoD can apply the same structure to their own role definitions. Track qualification against the positions in the responsibility matrix rather than a separate roster.
 
 ### GV-1.3: ISSO/ISSM Appointment Letters
 
@@ -239,11 +251,11 @@
 
 **NIST Control Mapping:**
 
-- **CM-3 (partial):** claimed for the coordination clause, a board that oversees configuration change control at a defined frequency. Asset Lifecycle Change Control, Network Resource Configuration Governance, and System Prompt Governance hold the other clauses, namely review and approval for their asset classes, so one board coordinates all three.
+- **CM-3 (partial):** claimed for the coordination clause, a board that oversees configuration change control at a defined frequency. Asset Lifecycle Change Control, OT/ICS Change Approval, Network Resource Configuration Governance, and System Prompt Governance hold the other clauses, namely review and approval for their asset classes, so one board coordinates all four.
 
-**Deployment Type:** Cloud, On-Premises, Hybrid
+**Deployment Type:** Cloud, On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
 
-**Affected Components:** Compute, Storage/Database, Application/API, Routing/Switching Fabric, Network Firewall, Prompt/Instruction Layer
+**Affected Components:** Compute, Storage/Database, Application/API, Routing/Switching Fabric, Network Firewall, Prompt/Instruction Layer, OT/ICS Device, Identity Platform, Device/Workstation
 
 **External Dependencies:** None outside the boundary.
 
@@ -263,7 +275,7 @@
     - **Supplemental Guidance:** State membership by position, and include the asset owners and technical leads alongside the ISSM or ISSE. Set the escalation threshold so the board neither rubber-stamps program-wide risk nor refers routine changes upward.
 
 - **GV-1.5.2: Meeting Cadence and Coordination Scope Definition**
-    - **Description:** Set the board's standing meeting cadence and the out-of-cycle path for changes routed through the Emergency Change Process, and name the asset-scoped review processes that route their changes through the board's coordination, including Asset Lifecycle Change Control, Network Resource Configuration Governance, and the Artificial Intelligence focus area's System Prompt Governance.
+    - **Description:** Set the board's standing meeting cadence and the out-of-cycle path for changes routed through the Emergency Change Process, and name the asset-scoped review processes that route their changes through the board's coordination, including Asset Lifecycle Change Control, OT/ICS Change Approval, Network Resource Configuration Governance, the Artificial Intelligence focus area's System Prompt Governance, and every other change class Security Impact Analysis (SIA) routes to the board.
     - **Control Type:** Process
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -487,7 +499,7 @@
 - **AT-3 (full):** the program's general role-based training obligation, which the Response focus area's Incident Response Team Structure and Training and other pillars' specialized instruction feed.
 - **AT-4 (full):** covers documenting, monitoring, and retaining individual training activity.
 - **AT-1 (partial):** the procedures half, held through the curricula, cadence, and enforcement documented here, while Security Policy Framework holds the policy tier.
-- **Declined:** AT-2(5) and AT-2(6), if tailored in, add content to this curriculum. AT-3(1) and AT-3(2) belong to the PSO. AT-3(3) runs under the Response focus area's IR-3(3) claim. AT-3(5) belongs to the Compliance focus area's Privacy Program Management.
+- **Declined:** AT-2(5), AT-2(6), and IR-9(2), if tailored in, add content to this curriculum, the last as spill awareness for the wider cleared population. AT-3(1) and AT-3(2) belong to the PSO. AT-3(3), if tailored in, adds practical exercises to the role-based curricula, which the Response focus area's IR-2(1) claim already supplies for responders. AT-3(5) belongs to the Compliance focus area's Privacy Program Management.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
 
@@ -541,7 +553,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's AT-4 (full) mapping. Reconcile completions against the access roster, not the learning platform's roster, to find people who never enrolled. Enforce non-completion through account suspension in the Identity focus area's account lifecycle machinery.
+    - **Supplemental Guidance:** This activity carries the outcome's AT-4 (full) mapping and the procedures half of its AT-1 (partial) mapping. Reconcile completions against the access roster, not the learning platform's roster, to find people who never enrolled. Enforce non-completion through account suspension in the Identity focus area's account lifecycle machinery.
 
 ### GV-2.4: Rules of Behavior and Acceptable Use Policy
 
@@ -550,6 +562,7 @@
 **NIST Control Mapping:**
 
 - **PL-4 (full):** Rules of Behavior Drafting and Publication establishes the rules, and User Acknowledgment Collection and Tracking collects acknowledgments before access and on revision. Policy Lifecycle Management sets the review cadence.
+- **AC-2(5) (partial):** the rules state the user's duty to log out before an expected absence, and the Identity focus area's Continuous Authentication ends idle sessions.
 - **PL-4(1) (full):** the acceptable use half covers social media, external sites, public posting, and use of organizational identifiers on external accounts. Drop the claim if the rules omit that content.
 - **Declined:** PS-6 and PS-8 belong to the PSO, while PL-4, claimed above, covers the rules themselves. AC-8 is claimed by the Identity focus area's User Authentication Controls through System Use Notification Banner Configuration. PL-1 is held by Security Policy Framework.
 
@@ -564,7 +577,7 @@
 **Activities:**
 
 - **GV-2.4.1: Rules of Behavior Drafting and Publication**
-    - **Description:** Write the rules of behavior and their acceptable use provisions, stating the responsibilities and expected behavior for information and system usage, the restrictions on external sites, social media, and public posting, and the prohibition on reusing organization-issued identifiers and authenticators elsewhere, then publish them where every bound population can reach them.
+    - **Description:** Write the rules of behavior and their acceptable use provisions, stating the responsibilities and expected behavior for information and system usage, the restrictions on external sites, social media, and public posting, the prohibition on reusing organization-issued identifiers and authenticators elsewhere, and the duty to log out before an expected absence, then publish them where every bound population can reach them.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -572,7 +585,7 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the establish-and-provide element of the outcome's PL-4 (full) mapping and the whole of its PL-4(1) claim. Keep the document short enough that users actually read it. Publish through Policy Lifecycle Management's repository so each acknowledged version can be identified.
+    - **Supplemental Guidance:** This activity carries the establish-and-provide element of the outcome's PL-4 (full) mapping and the whole of its PL-4(1) (full) and AC-2(5) (partial) claims. Keep the document short enough that users actually read it. Publish through Policy Lifecycle Management's repository so each acknowledged version can be identified.
 
 - **GV-2.4.2: User Acknowledgment Collection and Tracking**
     - **Description:** Collect a documented acknowledgment from each individual that they have read, understood, and agree to abide by the rules before their access is authorized, and re-collect it on the program's defined cycle and whenever the rules are revised.
@@ -671,6 +684,7 @@
 
 - **SA-1 (partial):** the acquisition family's procedures half, while Security Policy Framework holds the policy tier.
 - **SA-4 (partial):** claimed for the contractual instrument and the documentation, responsibility-allocation, and acceptance-criteria clauses. The Application focus area's Security Requirements Definition and Model Selection and Justification hold the rest, namely the requirement content. Per-acquisition enhancements are tailoring choices in the clause library, and SA-4(8) stays uncited until it carries it as a standing clause.
+- **SA-5 (partial):** the clause library requires developers and vendors to deliver administrator and user documentation. The model card outcomes hold the model documentation slice.
 - **SA-9 (partial):** claimed for provider compliance clauses, oversight roles, and monitoring of the general provider population. Narrower populations are held by the Artificial Intelligence, Application, and Identity focus areas and by Inherited Control Validation.
 - **SR-3(3) (full):** sub-tier flow down is exactly the flow-down verification activity. The base SR-3 is held by Supply Chain Risk Assessment and Dependency Mapping.
 - **SR-5 (partial):** claimed for the contract tools element, while Hardware and Firmware Provenance Verification holds the procurement-methods element.
@@ -706,7 +720,7 @@
     - **Level of Effort:** High
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity carries the outcome's SA-4 (partial), SA-9 (partial), SR-5 (partial), and SR-8 (full) mappings, plus its SA-4(1), SA-4(2), SA-4(5), SA-4(9), SA-4(10), SA-9(2), SA-15(3), SA-16, and SA-21 (full) mappings. Include a right-to-assess clause, and draft clauses with contracting and legal counsel. Tier the library so a clause set matches the acquisition.
+    - **Supplemental Guidance:** This activity carries the outcome's SA-4 (partial), SA-5 (partial), SA-9 (partial), SR-5 (partial), and SR-8 (full) mappings, plus its SA-4(1), SA-4(2), SA-4(5), SA-4(9), SA-4(10), SA-9(2), SA-15(3), SA-16, and SA-21 (full) mappings and the procedures half of its SA-1 (partial) mapping. Include a right-to-assess clause, and draft clauses with contracting and legal counsel. Tier the library so a clause set matches the acquisition.
 
 - **GV-3.2.2: Contract Security Requirement Flow-Down Verification**
     - **Description:** Verify before award, and at each modification, that the executed contract carries the clause set its acquisition tier requires, and that the prime contractor has flowed the same obligations down into its subcontracts.
@@ -728,7 +742,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Moderate
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the monitoring element of the outcome's SA-9 (partial) mapping and the performance half of its SR-8 (full) mapping. The annual cadence covers attestations only, while a supplier compromise notification is handled as an incident through the Response focus area. Record findings in Vendor Security Risk Assessment's remediation register.
+    - **Supplemental Guidance:** This activity carries the monitoring element of the outcome's SA-9 (partial) mapping and the performance half of its SR-8 (full) mapping. The annual cadence covers attestations only, while a supplier compromise notification is handled as an incident through the Response focus area. Record the end date of every certification or attestation the clauses require, sub-tier holders included, and request each renewal early enough for the supplier's assessor to finish before it ends. Record findings in Vendor Security Risk Assessment's remediation register.
 
 - **GV-3.2.4: CUI Protection Requirements for External Systems**
     - **Description:** Require every contractor and external party that processes, stores, or transmits the program's controlled unclassified information on its own systems to protect it to the applicable federal requirements, flow the obligation into contracts and subcontracts, verify compliance before CUI is shared, and document the requirement and its verification method in the SCRM.
@@ -739,7 +753,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's PM-17 (full) mapping. For DoD contractors, DFARS clause 252.204-7012 and NIST SP 800-171 set the requirement. It is Level 2 because PM-17 sits outside the system baselines, but it is mandatory for a program sharing CUI with performers.
+    - **Supplemental Guidance:** This activity carries the outcome's PM-17 (full) mapping. For DoD contractors, DFARS clause 252.204-7012 and NIST SP 800-171 set the requirement. It is Level 2 because PM-17 sits outside the system baselines and applies only to a program sharing CUI with performers.
 
 ### GV-3.3: Supply Chain Risk Assessment and Dependency Mapping
 
@@ -825,7 +839,7 @@
 **Activities:**
 
 - **GV-3.4.1: Trusted Supplier and Authorized Reseller Sourcing Requirements**
-    - **Description:** Define the sourcing requirement that binds procurement to original manufacturers, authorized resellers, and suppliers the program has qualified, name the evidence a supplier provides to establish that status, state the approval path for the exceptions a sole-source or obsolescence situation forces, and record the sourcing requirement in the SCRM.
+    - **Description:** Define the sourcing requirement that binds procurement to original manufacturers, authorized resellers, and suppliers the program has qualified, name the evidence a supplier provides to establish that status, exclude sources that statute or a federal exclusion order prohibits and re-screen when a new order issues, state the approval path for the exceptions a sole-source or obsolescence situation forces, and record the sourcing requirement in the SCRM.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -872,7 +886,7 @@
     - **Description:** Dispose of a hardware or firmware component retired from service or replaced for a supply-chain reason using the defined destruction or disposal technique its classification requires, verify and record that disposition, confirm the component cannot be recovered for counterfeit re-introduction elsewhere in the supply chain or retained for the intelligence value its design and configuration carry, and record the disposal technique-by-classification policy in the SCRM.
     - **Control Type:** Process
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
     - **ConMon Activity:** Periodic (Event-Driven)
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
@@ -910,7 +924,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the plan-development clause of the outcome's SR-2 (full) mapping, the whole of its SR-2(1) (full) mapping, and the protection clause SR-2c requires. Mark and store the plan carefully, since it is a targeting aid. Name SCRM team members by position, drawing on the ISSE, contracting, procurement, logistics, and OT engineering owners.
+    - **Supplemental Guidance:** This activity carries the outcome's PM-30 (partial) mapping and the plan-development clause of the outcome's SR-2 (full) mapping, the whole of its SR-2(1) (full) mapping, the protection clause SR-2c requires, and the procedures half of its SR-1 (partial) mapping. Mark and store the plan carefully, since it is a targeting aid. Name SCRM team members by position, drawing on the ISSE, contracting, procurement, logistics, and OT engineering owners.
 
 - **GV-3.5.2: SCRM Review and Approval**
     - **Description:** Route the drafted SCRM through stakeholder review, secure formal approval from the accountable authority, and distribute the approved plan to the contracting, procurement, logistics, and engineering elements it assigns responsibilities to.
@@ -1021,7 +1035,7 @@
 **Activities:**
 
 - **GV-4.2.1: AI Program Architecture and Trust Zone Mapping**
-    - **Description:** Draw the AI program's system boundaries, data flows, trust zones, and external interfaces from the SADD, document them as the assessment's architecture baseline, and update them whenever a new data focus area, deployment path, or external interface constitutes a material change.
+    - **Description:** Draw the AI program's system boundaries, data flows, trust zones, and external interfaces from the SADD, document them as the assessment's architecture baseline, and update them whenever a new data type, deployment path, or external interface constitutes a material change.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -1174,7 +1188,7 @@
 
 **NIST Control Mapping:**
 
-- **Declined:** no control covers conformance to a framework outside the catalog. PM-1 is already split three ways. CA-2 belongs to Control Assessment Scheduling and Annual Security Review. SI-5 covers security advisories, not AI framework revisions. This outcome holds the AI instruments, while Regulatory Compliance Mapping holds the general set, and the two should feed one register.
+- **Declined:** no control covers conformance to a framework outside the catalog. PM-1 is already split three ways. CA-2 belongs to Control Assessment Scheduling and Security Control Assessment. SI-5 covers security advisories, not AI framework revisions. This outcome holds the AI instruments, while Regulatory Compliance Mapping holds the general set, and the two should feed one register.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
 
@@ -1278,7 +1292,7 @@
 
 **NIST Control Mapping:**
 
-- **Declined:** no SP 800-53 Rev 5 control covers how a security function may rely on AI assistance, so the outcome is unmapped. RA-3 stays with AI/ML Use Case Inventory, where each assistant is registered and tiered. AC-4 belongs to the Network and Environment focus area's flow enforcement, and SA-9 to AI/ML Vendor/Model Risk Assessment for a vendor-hosted model.
+- **Declined:** no SP 800-53 Rev 5 control covers how a security function may rely on AI assistance, so the outcome is unmapped. RA-3 stays with AI/ML Use Case Inventory, where each assistant is registered and tiered. AC-4 belongs to the Network and Environment focus area's flow enforcement, and SA-9 to the Artificial Intelligence focus area's Third-Party/Foundation Model API Dependency Governance for a vendor-hosted model.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid
 
@@ -1321,7 +1335,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries no independent control citation, since the flow to a model is enforced by the Network and Environment focus area and a vendor's service is assessed under AI/ML Vendor/Model Risk Assessment. An air-gapped program needs an accredited in-enclave model, or the function runs on its fallback. Exercise the fallback, since a function that has only ever run with the assistant may no longer know how to run without it.
+    - **Supplemental Guidance:** This activity carries no independent control citation, since the flow to a model is enforced by the Network and Environment focus area and a vendor's service is governed under the Artificial Intelligence focus area's Third-Party/Foundation Model API Dependency Governance. An air-gapped program needs an accredited in-enclave model, or the function runs on its fallback. Exercise the fallback, since a function that has only ever run with the assistant may no longer know how to run without it.
 
 - **GV-4.7.4: Assistant Accuracy Measurement**
     - **Description:** Sample each assistant's output against human review on a set cadence, record how often it misses what the reviewer found and how often it asserts what the records do not support, and withdraw it when either rate passes the threshold set in its scope.
@@ -1366,7 +1380,7 @@
     - **Level of Effort:** High
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity carries the development clause of the outcome's PL-8 (full) mapping together with the whole of its PL-8(1) (full) claim. Resolve each control several focus areas partly satisfy into a named owner and contributors, which is why effort is High. Record a tailored control with no outcome as a framework gap here.
+    - **Supplemental Guidance:** This activity carries the outcome's PM-7 (partial) mapping and the development clause of the outcome's PL-8 (full) mapping together with the whole of its PL-8(1) (full) claim. Resolve each control several focus areas partly satisfy into a named owner and contributors, which is why effort is High. Record a tailored control with no outcome as a framework gap here.
 
 - **GV-5.1.2: SADD Review and Approval**
     - **Description:** Put the drafted SADD in front of the performer engineering leads and the ISSM for review, secure approval from the authority the program's policy hierarchy designates, and issue the approved document to the engineers who will build against it.
@@ -1471,7 +1485,7 @@
     - **Level of Effort:** Extensive
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity carries the development and protection clauses of the outcome's PL-2 (full) mapping, so mark and restrict the document. Have whoever built each control write its statement from what was actually delivered, which is why effort is Extensive. Where the program uses OSCAL, render the document from the machine-readable source.
+    - **Supplemental Guidance:** This activity carries the outcome's PL-7 (partial) mapping and the development and protection clauses of the outcome's PL-2 (full) mapping and the procedures half of its PL-1 (partial) mapping, so mark and restrict the document. Have whoever built each control write its statement from what was actually delivered, which is why effort is Extensive. Where the program uses OSCAL, render the document from the machine-readable source.
 
 - **GV-5.3.2: SSP Review and Approval**
     - **Description:** Route the drafted SSP through ISSM and stakeholder review, then have the authorizing official or their designated representative approve it before the plan is implemented, and distribute copies to the personnel and roles the program designates.
@@ -1580,6 +1594,17 @@
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
     - **Supplemental Guidance:** This activity carries the outcome's PL-11 (partial) mapping. Record a rationale for every tailoring action, and build the SADD against the approved set rather than the draft. Cite Rev 5 even where the framework publishes Rev 4 baselines, with reconciliation in the requirements traceability artifact. Where several authorities apply, satisfy each overlay and record mutual acceptance in Inherited Control Validation.
+
+- **GV-5.4.5: Authorization Boundary Definition**
+    - **Description:** Define the authorization boundary before any information type is enumerated, naming the components, interconnections, and external services inside it and the systems it inherits from or connects to, obtain the AO's concurrence, and record it in the CCSD.
+    - **Control Type:** Process
+    - **Cross-Cutting Discipline:** None
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
+    - **ConMon Activity:** Periodic (Event-Driven)
+    - **Level of Effort:** Moderate
+    - **Cost:** One-Time: Low; Recurring: Low
+    - **Time Estimation:** Short-term (1–3 months)
+    - **Supplemental Guidance:** This activity carries no independent control citation, since the SSP records the boundary under PL-2. It is Level 1 because every categorization and control selection depends on it. Complete it before Information Type Identification and Inventory, and carry it unchanged into the SSP. Revisit it through Security Impact Analysis (SIA) whenever a change adds a component or connection the boundary does not name.
 
 ### GV-5.5: Security Categorization
 
@@ -1694,6 +1719,7 @@
 **NIST Control Mapping:**
 
 - **CA-6 (partial):** claimed for assigning the AO, accepting inherited common controls, and authorizing operation and common controls. Ongoing Authorization holds the update element.
+- **CA-1 (partial):** the authorization procedures, which ATO Package Submission defines. The Continuous Monitoring Plan (ConMon) holds the assessment and monitoring procedures.
 - **PM-10 (partial):** claimed for managing system state through an authorization process tied to organizational risk management. Security Roles and Responsibilities and ISSO/ISSM Appointment Letters hold the rest, namely role designation.
 - **Declined:** CA-6(1) assumes multiple AOs within one organization, which the framework does not assume. CA-6(2) is claimed by Inherited Control Validation. CA-5 and PM-4 are reserved for the Risk focus area's Plan of Action and Milestones (POA&M), which this outcome reads. CA-2 is the Compliance focus area's.
 
@@ -1708,7 +1734,7 @@
 **Activities:**
 
 - **GV-5.7.1: ATO Package Submission**
-    - **Description:** Submit the versioned package the sibling Authorization Package Compilation assembled on the program's established path, confirming first that it matches the AO's stated package requirements and that no artifact in it has been superseded since it was packaged.
+    - **Description:** Submit the versioned package the sibling Authorization Package Compilation assembled on the program's established path, confirming first that it matches the AO's stated package requirements and that no artifact in it has been superseded since it was packaged, and document the submission, adjudication, and condition-tracking procedure the program follows in the ConMon.
     - **Control Type:** Process
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -1716,7 +1742,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the state-management element of the outcome's PM-10 (partial) mapping. Assemble against the AO's stated package requirements, and confirm the artifacts agree with each other. Authorization Package Compilation does the collection.
+    - **Supplemental Guidance:** This activity carries the state-management element of the outcome's PM-10 (partial) mapping and its CA-1 (partial) mapping for the authorization procedures. Assemble against the AO's stated package requirements, and confirm the artifacts agree with each other. Authorization Package Compilation does the collection.
 
 - **GV-5.7.2: AO Risk Determination and Adjudication Tracking**
     - **Description:** Track the package through the authorizing official's review to a recorded determination, logging every request for information, every clarification returned, and the terms of the decision including its type, its duration, and any inherited common controls accepted.
@@ -1811,7 +1837,7 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** The attestation records what the program asserts, while the Security Assessment Report (SAR) records what the assessor found. Under JSIG it is the System Validation Letter and is mandatory where the AO requires one. Disclose evidence gaps with dates, and reissue on Ongoing Authorization's trigger criteria.
+    - **Supplemental Guidance:** The attestation records what the program asserts, while the Security Assessment Report (SAR) records what the assessor found. Under JSIG it is the System Validation Letter, which the AO may require. Disclose evidence gaps with dates, and reissue on Ongoing Authorization's trigger criteria.
 
 - **GV-5.8.5: Model Assessment Evidence Annex**
     - **Description:** Attach each fielded model's certification evidence to the authorization package as a model-specific annex to the SSP, namely its AI Cyber T&E Plan, validation report with operational addenda, model card, red team sign-off, and risk acceptances, and replace the annex whenever Certification to Field certifies a new version.
@@ -1937,6 +1963,17 @@
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
     - **Supplemental Guidance:** This activity carries the practical half of the outcome's CA-6 (partial) claim. Report as exceptions against the trigger criteria, drawing figures from the posture view and Compliance focus area reporting. It is not tagged Visualize because it delivers a reported determination.
+
+- **GV-5.10.4: Authorization Termination and System Decommissioning**
+    - **Description:** When the AO denies or withdraws authorization, or the program retires the system, stop or wind down its operation as the decision directs, terminate its interconnections, preserve its compliance records for their retention period, and decommission its components.
+    - **Control Type:** Process
+    - **Cross-Cutting Discipline:** None
+    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
+    - **ConMon Activity:** Periodic (Event-Driven)
+    - **Level of Effort:** Moderate
+    - **Cost:** One-Time: Low; Recurring: Low
+    - **Time Estimation:** Medium-term (3–6 months)
+    - **Supplemental Guidance:** This activity carries no independent control citation, since it sequences outcomes that hold their own, namely Interconnection Agreement Periodic Review and Renewal, Compliance Evidence Collection and Retention, and Resource Decommissioning Governance. It corresponds to the RMF's system disposal task. Report the system's removal so inherited controls, interconnected systems, and the authorization record all reflect it.
 
 ### GV-5.11: Security Impact Analysis (SIA)
 
@@ -2064,4 +2101,4 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's CA-6(2) (partial) mapping. It is Level 2, but mandatory for a system holding both SCI and SAP data. Record the terms before the first change tests them.
+    - **Supplemental Guidance:** This activity carries the outcome's CA-6(2) (partial) mapping. It is Level 2 because it applies only to a system holding both SCI and SAP data. Record the terms before the first change tests them.

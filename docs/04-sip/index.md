@@ -11,11 +11,11 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SIP Version | 1.4 |
-| Date | 2030-01-09 |
+| SIP Version | 1.5 |
+| Date | 2030-08-31 |
 | Prepared By | KESTREL PMO ISSE, with the performer's team leads |
 | Approving Authority | KESTREL program manager, who controls the program's engineering staff, contracts, and budget |
-| Source SADD Version | 1.0, approved by the AO on 2027-10-16 |
+| Source SADD Version | 1.1, submitted to the AO on 2030-08-31. SADD 1.0, approved by the AO on 2027-10-16, stays the design basis until the AO approves 1.1 |
 | Classification / Handling | Notional, Unclassified |
 
 ### Version History
@@ -56,12 +56,13 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | 1.2 | 2028-06-30 | KESTREL PMO ISSE | Moved NE-2.7's just-in-time access to Ansible, since Defender for Servers is held, and recorded ID-2.5's device posture as each party's managed egress, CCB-2027-116 |
 | 1.3 | 2029-04-05 | KESTREL PMO ISSE | Selected the AI gateway in place of GitLab feature flags for AI-8.14, since the feature flag rules admit no security relevant flag, CCB-2027-175 |
 | 1.4 | 2030-01-09 | KESTREL PMO ISSE | Carried the 23 Phase 3 activities that wait on outside parties past their phase, to finish by 2030-05-31, CCB-2027-198 |
+| 1.5 | 2030-08-31 | KESTREL PMO ISSE | Took up SABER 2.0. Recorded the 11 activities it added that KESTREL had already performed in their delivered phases, added Phase 5 for the 8 it had not, and pinned 12 delivered activities to the phase they were delivered in, CCB-2027-217 |
 
 ---
 
 ## 1. Purpose and Source
 
-This plan carries KESTREL's SADD, version 1.0, into RMF Step 3. It records the products and services chosen for each of the SADD's 365 in-scope outcomes and the tailoring each choice needs across the cloud, the data center, the alternate site, and the fleet. It also names the team accountable for delivering each one and places it in a four-phase rollout built around KESTREL's funding, dependencies, and schedule. The AO approved the SADD as version 1.0 on 2027-10-16, and this plan was rebased on it in version 0.15.
+This plan carries KESTREL's SADD, version 1.0, into RMF Step 3. It records the products and services chosen for each of the SADD's 367 in-scope outcomes and the tailoring each choice needs across the cloud, the data center, the alternate site, and the fleet. It also names the team accountable for delivering each one and places it in a four-phase rollout built around KESTREL's funding, dependencies, and schedule. The AO approved the SADD as version 1.0 on 2027-10-16, and this plan was rebased on it in version 0.15.
 
 **Approving authority note:** the AO approves the SADD, but only the program manager commits the staff, contracts, and budget this plan assumes. The program manager therefore approves this plan.
 
@@ -75,18 +76,21 @@ This plan carries KESTREL's SADD, version 1.0, into RMF Step 3. It records the p
 
 ## 2. Rollout Phasing Strategy
 
-The phases follow dependencies first. Identity, keys, the pipeline, and logging come before anything that relies on them, and detection comes after the telemetry it reads. Phases are set per activity, since the activities under one outcome often differ in urgency. An activity's SABER Maturity Level sets its default. Level 1, which the SABER marks as required for ATO, keeps its outcome's place in the dependency sequence. That place is its capability's unless the selections place the outcome separately, and the work must land by the end of Phase 3, when the ATO decision is due. Level 2 waits for Phase 2 at the earliest, and Level 3 waits for Phase 4. A pin moves an activity earlier only where KESTREL's design depends on it from the first build, or where building it in costs far less than retrofitting it. Early pins also cover what the interim authorization to test needs in Phase 1, and fleet work proven on the spare stations and the simulator before the fleet integrates. A pin also brings a scan or check forward to the phase of the gate, alert, or workflow that acts on it. It can also bring work forward to precede the first use it protects, such as fuzzing before the first high-to-low transfer. A pin moves one later only where the work cannot start until the fleet or the components it covers arrive, or cannot be used before Phase 2, such as a first periodic review. Phase 1 runs nine months rather than six, because it holds the foundation every team builds on. Each pin states its reason in its record. Three recovery records, RC-1.1, RC-1.2, and RC-3.1, start in Phase 1 on provisional objectives, ahead of the business impact analysis they depend on. They wait only on the recovery objectives and their provisional figures, not on the full analysis. Where a record needs only part of another outcome, its dependencies name those activities, and the build checks each against that activity's own phase. Records that rely on the interim authorization to test or the interim IRP name those activities in the same way, and run on to the ATO decision and the full IRP. The [dependency graph](https://jessestarkey.github.io/Kestrel/dependencies/) shows every record by the phase it starts in, with what it waits on and what waits on it. A record starts in the phase of its earliest activity and stays open until its last one lands, so one outcome remains one story. Work finishing in Phase 3 is due by 2029-04-30, two months before the ATO decision on 2029-06-30, so the SCA has time to assess it. The assessment's own outputs follow it instead. The SAR and the annual review are due by 2029-05-31, the RAR by 2029-06-09, and the package by 2029-06-15, ahead of the decision on 2029-06-30.
+The phases follow dependencies first. Identity, keys, the pipeline, and logging come before anything that relies on them, and detection comes after the telemetry it reads. Phases are set per activity, since the activities under one outcome often differ in urgency. An activity's SABER Maturity Level sets its default. Level 1, which the SABER marks as required for ATO, keeps its outcome's place in the dependency sequence. That place is its capability's unless the selections place the outcome separately, and the work must land by the end of Phase 3, when the ATO decision is due. Level 2 waits for Phase 2 at the earliest, and Level 3 waits for Phase 4. A pin moves an activity earlier only where KESTREL's design depends on it from the first build, or where building it in costs far less than retrofitting it. Early pins also cover what the interim authorization to test needs in Phase 1, and fleet work proven on the spare stations and the simulator before the fleet integrates. A pin also brings a scan or check forward to the phase of the gate, alert, or workflow that acts on it. It can also bring work forward to precede the first use it protects, such as fuzzing before the first high-to-low transfer. A pin moves one later only where the work cannot start until the fleet or the components it covers arrive, or cannot be used before Phase 2, such as a first periodic review. A pin also holds a delivered activity in the phase it was delivered in when a later SABER release changes its maturity level, so the plan keeps the record of what was built when. Phase 1 runs nine months rather than six, because it holds the foundation every team builds on. Each pin states its reason in its record. Three recovery records, RC-1.1, RC-1.2, and RC-3.1, start in Phase 1 on provisional objectives, ahead of the business impact analysis they depend on. They wait only on the recovery objectives and their provisional figures, not on the full analysis. Where a record needs only part of another outcome, its dependencies name those activities, and the build checks each against that activity's own phase. Records that rely on the interim authorization to test or the interim IRP name those activities in the same way, and run on to the ATO decision and the full IRP. The [dependency graph](https://jessestarkey.github.io/Kestrel/dependencies/) shows every record by the phase it starts in, with what it waits on and what waits on it. A record starts in the phase of its earliest activity and stays open until its last one lands, so one outcome remains one story. Work finishing in Phase 3 is due by 2029-04-30, two months before the ATO decision on 2029-06-30, so the SCA has time to assess it. The assessment's own outputs follow it instead. The SAR and the annual review are due by 2029-05-31, the RAR by 2029-06-09, and the package by 2029-06-15, ahead of the decision on 2029-06-30.
 
 An interim authorization to test (`GV-5.7`) covers Phases 1 to 3. Integration during those phases uses synthetic data, spare aircraft, and the simulator, so no live mission data or flight depends on a system that is not yet authorized. Models train on government-furnished prior collection the AO admits under the interim authorization, plus synthetic and simulator data. They are re-certified once live collection arrives after the ATO.
 
 | Phase | Target Timeframe | Dependencies Satisfied / Rationale | Funding Status | Major Outcomes in This Phase |
 |---|---|---|---|---|
-| Phase 1, Foundation | 2027-01-01 to 2028-06-30 | Builds what everything else assumes, namely the landing zone and hubs, identity and privileged access, keys and PKI, the pipeline, logging into the security monitoring platform, backups on the four-hour recovery objective, an interim IRP, and the governance bodies and core plans. | Funded (FY27 base RDT&E and O&M, and FY28 base for the extension) | 464 activities. 166 records start here: ID (24), DI (18), NE (17), AP (31), AI (3), DA (22), DE (10), RS (2), RC (7), GV (24), RK (5), CO (3) |
-| Phase 2, Protect and Operate | 2028-07-01 to 2028-12-31 | Needs Phase 1 identity, keys, pipeline, and logging. Hardens and watches the estate, and adds application security gates, data protection, the remaining backups and recovery, detection content, and incident response. Stands up the data curation path and the training pipeline. | Funded (FY28 and FY29 base RDT&E and O&M) | 500 activities. 136 records start here: ID (6), DI (9), NE (9), AP (22), AI (37), DA (5), DE (5), RS (18), RC (8), GV (9), RK (4), CO (4) |
-| Phase 3, Mission, AI, and Fleet | 2029-01-01 to 2029-06-30 | Needs Phase 2 gates and detection. Runs AI Cyber T&E and Certification to Field for the first models. Builds serving guardrails, retraining, and the fleet and ground segment controls. Ends with the SCA assessment and the ATO decision. | Pending approval (FY29 RDT&E and O&M increment) | 194 activities. 59 records start here: ID (2), DI (2), NE (2), AP (1), AI (40), DE (2), RC (1), GV (1), RK (5), CO (3) |
+| Phase 1, Foundation | 2027-01-01 to 2028-06-30 | Builds what everything else assumes, namely the landing zone and hubs, identity and privileged access, keys and PKI, the pipeline, logging into the security monitoring platform, backups on the four-hour recovery objective, an interim IRP, and the governance bodies and core plans. | Funded (FY27 base RDT&E and O&M, and FY28 base for the extension) | 470 activities. 166 records start here: ID (24), DI (18), NE (17), AP (31), AI (3), DA (22), DE (10), RS (2), RC (7), GV (24), RK (5), CO (3) |
+| Phase 2, Protect and Operate | 2028-07-01 to 2028-12-31 | Needs Phase 1 identity, keys, pipeline, and logging. Hardens and watches the estate, and adds application security gates, data protection, the remaining backups and recovery, detection content, and incident response. Stands up the data curation path and the training pipeline. | Funded (FY28 and FY29 base RDT&E and O&M) | 503 activities. 137 records start here: ID (6), DI (9), NE (9), AP (22), AI (37), DA (5), DE (5), RS (18), RC (9), GV (9), RK (4), CO (4) |
+| Phase 3, Mission, AI, and Fleet | 2029-01-01 to 2029-06-30 | Needs Phase 2 gates and detection. Runs AI Cyber T&E and Certification to Field for the first models. Builds serving guardrails, retraining, and the fleet and ground segment controls. Ends with the SCA assessment and the ATO decision. | Pending approval (FY29 RDT&E and O&M increment) | 196 activities. 59 records start here: ID (2), DI (2), NE (2), AP (1), AI (40), DE (2), RC (1), GV (1), RK (5), CO (3) |
 | Phase 4, Maturity | 2029-07-01 to 2029-12-31 | Needs a fielded system to tune against. Adds the Level 3 maturity outcomes, such as deception, breach and attack simulation, and RASP. | Unfunded (FY29 and FY30 request) | 36 activities. 4 records start here: AP (1), DE (3) |
+| Phase 5, SABER 2.0 Increment | 2030-09-01 to 2031-06-30 | Needs the authorized system. Builds the activities SABER 2.0 added after the ATO decision that KESTREL had not already performed, two months ahead of ATO-2030 ending, so the SCA can assess them before reauthorization. | Funded (FY30 and FY31 base O&M) | 8 activities. 1 records start here: AI (1) |
 
 **Carried work.** Phase 4 ended on 2029-12-31 with 23 Phase 3 activities still open. Each waits on a party outside the program: the SCA for the SAR, the RAR, and the annual review, the parent organization's internal review office, an external auditor, or Microsoft's approval of modified content filtering. The authorization package waits on the SAR and RAR in turn. Under CCB-2027-198 the program manager carried these activities past their phase, to finish by 2030-05-31. That is the end the government AO granted on 2030-01-08 for the extended interim authorization to test.
+
+**Phase 5.** SABER 2.0 added 19 activities in KESTREL's scope after the ATO decision of 2030-08-30 (CCB-2027-217). KESTREL had already performed 11 of them, so each is recorded in the phase it was delivered in. The other 8 run in Phase 5, the SABER 2.0 Increment, from 2030-09-01 to 2031-06-30. Phase 5 ends two months before ATO-2030 ends on 2031-08-31, so the SCA can assess its work before reauthorization. Level 1 work normally lands by the end of Phase 3, when the ATO decision was due. The seven Level 1 activities in Phase 5 are exempt from that rule, since the SABER did not contain them when the AO decided. Each is named in its record.
 
 ---
 
@@ -94,7 +98,7 @@ An interim authorization to test (`GV-5.7`) covers Phases 1 to 3. Integration du
 
 Each record in Section 4 follows the template's record pattern. Every record cites its SADD outcome by ID rather than restating the design intent or control mapping, which stay in the SADD. Each record also carries a table giving every activity under its outcome its phase and the seven activity-level metadata fields. The metadata is carried from the SABER. It is re-rated only where a governing plan sets a different cadence or a product decision changes the effort, cost, or timing the SABER assumed, and the record marks each re-rated value with its source. An activity that does not apply to KESTREL is marked not applicable with its reason, and the SADD lists the same activities.
 
-Each record's status is its story's status on the board, from the board snapshot taken on 2026-12-27. A story in the backlog or ready to start is Not Started, and a story in progress is In Progress. A Done story is Delivered, and a blocked story is Blocked. The status is refreshed from each snapshot without a new version, since it reports progress rather than changing the plan.
+Each record's status is its story's status on the board, from the board snapshot taken on 2026-12-29. A story in the backlog or ready to start is Not Started, and a story in progress is In Progress. A Done story is Delivered, and a blocked story is Blocked. The status is refreshed from each snapshot without a new version, since it reports progress rather than changing the plan.
 
 ---
 
@@ -102,19 +106,19 @@ Each record's status is its story's status on the board, from the board snapshot
 
 | Pillar | Focus Area | Records | Activities | Not Started | In Progress | Blocked | Delivered |
 |---|---|---|---|---|---|---|---|
-| Protect | [ID: Identity](02-identity.md) | 32 | 141 | 0 | 0 | 0 | 32 |
-| Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 113 | 0 | 0 | 0 | 29 |
+| Protect | [ID: Identity](02-identity.md) | 32 | 142 | 0 | 0 | 0 | 32 |
+| Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 117 | 0 | 1 | 0 | 28 |
 | Protect | [NE: Network and Environment](04-network-and-environment.md) | 28 | 125 | 0 | 0 | 0 | 28 |
-| Protect | [AP: Application](05-application.md) | 55 | 152 | 0 | 0 | 0 | 55 |
-| Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 188 | 0 | 0 | 0 | 80 |
-| Protect | [DA: Data](07-data.md) | 27 | 83 | 0 | 0 | 0 | 27 |
-| Operate | [DE: Detection](08-detection.md) | 20 | 97 | 0 | 0 | 0 | 20 |
+| Protect | [AP: Application](05-application.md) | 55 | 154 | 0 | 1 | 0 | 54 |
+| Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 81 | 191 | 1 | 1 | 0 | 79 |
+| Protect | [DA: Data](07-data.md) | 27 | 84 | 0 | 1 | 0 | 26 |
+| Operate | [DE: Detection](08-detection.md) | 20 | 99 | 0 | 1 | 0 | 19 |
 | Operate | [RS: Response](09-response.md) | 20 | 62 | 0 | 0 | 0 | 20 |
-| Operate | [RC: Recovery](10-recovery.md) | 16 | 41 | 0 | 0 | 0 | 16 |
-| Manage | [GV: Governance](11-governance.md) | 34 | 123 | 0 | 0 | 0 | 34 |
+| Operate | [RC: Recovery](10-recovery.md) | 17 | 44 | 0 | 1 | 0 | 16 |
+| Manage | [GV: Governance](11-governance.md) | 34 | 126 | 0 | 0 | 0 | 34 |
 | Manage | [RK: Risk](12-risk.md) | 14 | 45 | 0 | 0 | 0 | 14 |
 | Manage | [CO: Compliance](13-compliance.md) | 10 | 35 | 0 | 0 | 0 | 10 |
-| | **Total** | **365** | **1205** | **0** | **0** | **0** | **365** |
+| | **Total** | **367** | **1224** | **1** | **6** | **0** | **360** |
 
 ---
 
@@ -141,7 +145,7 @@ Each contract below groups the products bought under one vehicle. The Records co
 
 | Contract | Selected Product / Service | Required Contract Clause(s) | Source | Status | Records |
 |---|---|---|---|---|---|
-| C01 | Microsoft Azure Government (IL5) | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, DFARS 252.239-7010 | Standard Security Clause Library | Open | 132 |
+| C01 | Microsoft Azure Government (IL5) | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, DFARS 252.239-7010 | Standard Security Clause Library | Open | 133 |
 | C02 | Microsoft 365 DoD and Windows enterprise licensing | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, DFARS 252.239-7010 | Standard Security Clause Library | Open | 42 |
 | C03 | Atlassian Data Center (Jira Software, Jira Service Management, Confluence) | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, vulnerability disclosure | Standard Security Clause Library | Open | 128 |
 | C04 | GitLab Ultimate, self-managed | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, vulnerability disclosure | Standard Security Clause Library | Open | 53 |
@@ -155,7 +159,7 @@ Each contract below groups the products bought under one vehicle. The Records co
 | C12 | Infoblox NIOS and Threat Defense | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery | Standard Security Clause Library | Open | 6 |
 | C13 | Nozomi Networks Guardian and Central Management Console | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery | Standard Security Clause Library | Open | 8 |
 | C14 | Corelight sensors | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery | Standard Security Clause Library | Open | 5 |
-| C15 | Veeam Data Platform | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery | Standard Security Clause Library | Open | 14 |
+| C15 | Veeam Data Platform | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery | Standard Security Clause Library | Open | 15 |
 | C16 | NetApp StorageGRID | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, firmware signing | Standard Security Clause Library | Open | 12 |
 | C17 | Acalvio ShadowPlex, on-premises | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery | Standard Security Clause Library | Open | 1 |
 | C18 | AttackIQ Enterprise, on-premises | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery | Standard Security Clause Library | Open | 1 |

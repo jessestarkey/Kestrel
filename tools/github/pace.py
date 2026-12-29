@@ -101,7 +101,7 @@ if len(sys.argv) > 2 and sys.argv[1] == 'next':
 
 print(f'{window[0].upper()}{window[1:]}, {start} to {end}. Clock {clock}.')
 if operating:
-    print(f'Every activity is Done. Operations stops: ' + ', '.join(f'{d} ({w})' for d, w in I.OPERATIONS) + '.')
+    print(f'Every activity through Phase {phase} is Done. Operations stops: ' + ', '.join(f'{d} ({w})' for d, w in I.OPERATIONS) + '.')
 else:
     print(f'{len(done)} of {len(planned)} activities Done, {remaining} remaining in {days_left} days: '
           f'{per_activity:.2f} days per activity.')

@@ -128,11 +128,12 @@ def check(z, src):
             by_outcome.setdefault(o, []).append(e)
     if sorted(e.get('rank', 0) for e in rm) != list(range(1, len(rm) + 1)):
         errors.append('(4) roadmap ranks must run from 1 without a break')
-    for e in rm:
+    # A closed entry met its dependencies when it closed, so only open entries are ordered.
+    for e in [x for x in rm if not x.get('closed')]:
         for o in e.get('outcomes') or []:
             for dep in outs.get(o, {}).get('deps') or []:
                 for other in by_outcome.get(dep, []):
-                    if other is not e and other.get('rank', 0) > e.get('rank', 0):
+                    if other is not e and not other.get('closed') and other.get('rank', 0) > e.get('rank', 0):
                         errors.append(f"(4) {e['id']} ranks before {other['id']}, though {o} depends on {dep} in the SIP")
     # (5) Tracking.
     for e in rm:

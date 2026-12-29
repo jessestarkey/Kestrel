@@ -279,17 +279,17 @@ The approver is never the team whose delivery the requirement blocks. No excepti
 **Tracking.** Progress goes to the steering committee each quarter. An entry closes when its outcomes are Done on the board, and the check fails until the closure is recorded and the capability re-rated. The assessment is re-run each year against the department's current target, since that target moves. The [zero trust register](https://github.com/jessestarkey/Kestrel/blob/main/tools/governance/zero-trust.yaml) holds the mapping, the ratings, and the roadmap, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/governance/check_zero_trust.py) in the Validate infrastructure workflow writes the tables below.
 
 <!-- zero-trust:start -->
-The assessment of 2029-12-31 rated 45 capabilities across the seven pillars. 45 are at target level or beyond, and 0 are below it.
+The assessment of 2030-08-31 rated 45 capabilities across the seven pillars. 43 are at target level or beyond, and 2 are below it.
 
 | Pillar | Capabilities | Advanced | Target | Partial | Not met |
 |---|---|---|---|---|---|
 | User | 9 | 6 | 3 | 0 | 0 |
-| Device | 7 | 5 | 2 | 0 | 0 |
-| Application and Workload | 5 | 4 | 1 | 0 | 0 |
+| Device | 7 | 5 | 1 | 1 | 0 |
+| Application and Workload | 5 | 4 | 0 | 1 | 0 |
 | Data | 7 | 2 | 5 | 0 | 0 |
 | Network and Environment | 4 | 3 | 1 | 0 | 0 |
 | Automation and Orchestration | 7 | 2 | 5 | 0 | 0 |
-| Visibility and Analytics | 6 | 2 | 4 | 0 | 0 |
+| Visibility and Analytics | 6 | 1 | 5 | 0 | 0 |
 
 | Rank | Entry | Capability | Rated | Outcomes to finish | Owner | Target |
 |---|---|---|---|---|---|---|
@@ -303,6 +303,8 @@ The assessment of 2029-12-31 rated 45 capabilities across the seven pillars. 45 
 | 8 | ZT-08 | 6.4 Artificial Intelligence | Target | DE-1.3 | Security Team | 2029-12-31 |
 | 9 | ZT-09 | 7.3 Common Security and Risk Analytics | Target | DE-1.3 | Security Team | 2029-12-31 |
 | 10 | ZT-10 | 7.5 Threat Intelligence Integration | Target | DE-1.3 | Security Team | 2029-12-31 |
+| 11 | ZT-11 | 2.6 Unified Endpoint Management and Mobile Device Management | Partial | DI-3.2 | Platform Team | 2031-06-30 |
+| 12 | ZT-12 | 3.3 Software Risk Management | Partial | AP-5.12 | Platform Team, with the owning teams | 2031-06-30 |
 <!-- zero-trust:end -->
 
 ---

@@ -140,6 +140,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.111 | 2029-12-31 | KESTREL ISSM | Recorded the first Phase 4 batch, covering AI-assisted detection and triage, deception, detection validation and emulation, threat hunting, and response bounds. Recorded the slipped assessment reports and ATO submission, the Security Assessment Plan's annual revision, and the AO's conditions on it |
 | 0.112 | 2030-05-31 | KESTREL ISSM | Recorded the last Phase 3 batch, covering content filtering, the compliance work, and the authorization package, and recorded the IATT extension to 2030-08-31 and the deferred ATO |
 | 0.113 | 2030-08-30 | KESTREL ISSM | Recorded the AO's ATO decision of 2030-08-30, ATO-2030, with its exclusions, hold point, and conditions, and the end of the interim authorization to test the same day |
+| 0.114 | 2030-08-31 | KESTREL ISSM | Took up SABER 2.0 through SADD 1.1 and SIP 1.5, recording the work KESTREL had already performed and the Phase 5 work still planned (CCB-2027-217, SIA-2030-0001). This is an interim version, since SSP 1.0 is due by 2030-09-30 under A13 |
 
 ---
 

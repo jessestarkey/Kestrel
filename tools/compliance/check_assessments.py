@@ -27,7 +27,9 @@ The rules, from Section 2 of the Compliance Program Plan:
       local procedures only for controls KESTREL implements, and names a team that reports
       to the AO with a lead assessor. Its phases fill the ATO window. RK-1.5.1.
   (10) The scope the reviewers recorded is the SCTM's scope today. When the SCTM's scope
-      changes, the plan is revised and the scope recorded again for that revision. RK-1.5.3.
+      changes, the plan is revised and the scope recorded again for that revision. Until the
+      revision is approved, a requested one that names the exact change holds the difference,
+      up to the date the AO's answer is due. RK-1.5.3.
   (11) A plan is re-approved within twelve months of its last approval. Each revision names
       a known trigger and its record and is approved by the AO. Every cycle opening within
       the look-ahead is governed by a plan approved before it opens. RK-1.5.3.
@@ -301,6 +303,10 @@ def check_plans(reg, src):
         # (11) Revisions and re-approval.
         for r in p.get('revisions') or []:
             t, ra = r.get('trigger'), r.get('approved') or {}
+            if r.get('requested') and not ra.get('date'):
+                if t not in (rev.get('triggers') or {}) or not r.get('ref'):
+                    errors.append(f"(11) {pid} revision {r.get('id')} names no known trigger and record")
+                continue
             if t not in (rev.get('triggers') or {}) and t != 'annual':
                 errors.append(f"(11) {pid} revision {r.get('id')} names no known trigger")
             elif t == 'material-change' and r.get('ref') not in src['triggers']:
@@ -319,8 +325,18 @@ def check_plans(reg, src):
     now = scope_now(sctm)
     latest = max(plans, key=lambda p: last_approval(p, clock)[1])
     rec, _, reviewed = last_approval(latest, clock)
+    pending = [r for p in plans for r in p.get('revisions') or []
+               if r.get('requested') and not (r.get('approved') or {}).get('date')]
+    for r in pending:
+        if day(r['requested']['ao_due'], clock) < clock:
+            errors.append(f"(10) revision {r['id']} passed {r['requested']['ao_due']} with no approval by the AO")
+    held = {'implemented': (set(), set()), 'inherited': (set(), set())}
+    for r in pending:
+        ch = r.get('scope_change') or {}
+        held['implemented'][0].update(ch.get('implemented_add') or []); held['implemented'][1].update(ch.get('implemented_drop') or [])
+        held['inherited'][0].update(ch.get('inherited_add') or []); held['inherited'][1].update(ch.get('inherited_drop') or [])
     for k in ('implemented', 'inherited'):
-        got = set(s.get(k) or [])
+        got = (set(s.get(k) or []) | held[k][0]) - held[k][1]
         if got != set(now[k]):
             add, drop = sorted(set(now[k]) - got), sorted(got - set(now[k]))
             errors.append(f'(10) the SCTM\'s {k} scope changed since {s.get("for")} was reviewed, adding {add or "none"} and dropping {drop or "none"}. '
@@ -348,7 +364,13 @@ def render_plan(reg, src):
     lines += ['', '| Phase | Opens | Ends |', '|---|---|---|'] + [f"| {x['name'].capitalize()} | {x['opens']} | {x['ends']} |" for x in p['phases']]
     lines += ['', f"The recorded scope holds {len(now['implemented'])} controls KESTREL implements in whole or in part and "
               f"{len(now['inherited'])} inherited controls, as the SCTM shows them today. "
-              f"Local procedures cover {' and '.join(p['procedures']['local'])}, which the CCSD's tailoring adds.", P_END]
+              f"Local procedures cover {' and '.join(p['procedures']['local'])}, which the CCSD's tailoring adds."]
+    for r in p.get('revisions') or []:
+        if r.get('requested') and not (r.get('approved') or {}).get('date'):
+            q = r['requested']
+            lines += ['', f"Revision {r['id']} was requested on {q['date']}, with the SCA's delivery due {q['sca_due']} and the AO's answer due {q['ao_due']}. "
+                      f"{r['summary']} Until it is approved, the recorded scope above includes the change it names."]
+    lines += [P_END]
     return '\n'.join(lines)
 
 

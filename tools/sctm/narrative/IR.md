@@ -18,7 +18,7 @@ Training runs in the exercise environment, which mirrors production's tools with
 
 ## IR-2(3)
 
-Training on responding to a breach of personal information comes from the DoD component privacy program, which KESTREL inherits.
+Training on responding to a breach of personal information comes from the DoD component privacy program. KESTREL's responders follow the IRP's reporting rule, which tells the privacy officer within 1 hour of a breach. KESTREL's own responder training modules do not yet include a breach of personal information. The leading an incident module will add one by 2030-11-30, under POAM-2030-050.
 
 ## IR-3
 

@@ -12,8 +12,9 @@
 
 - **IA-12 (full):** Identity Assurance Level Determination, Sponsor/Nomination and Identity Verification, and Binding to Authoritative Source deliver the base proofing requirement jointly.
 - **IA-12(1) (full):** Sponsor/Nomination and Identity Verification makes an authorized sponsor a condition of registration.
-- **IA-12(2) (partial):** This claim narrows to the identity-evidence collection step of Sponsor/Nomination and Identity Verification.
-- **IA-12(3) (partial):** This claim narrows to the identity-evidence validation step of the same activity.
+- **IA-12(2) (full):** Sponsor/Nomination and Identity Verification requires identity evidence from every subject before registration.
+- **IA-12(3) (full):** the same activity validates and verifies that evidence before the identity is bound.
+- **IA-12(4) (partial):** Sponsor/Nomination and Identity Verification verifies evidence in person before a designated registration authority for an IAL3 population. It is partial because lower assurance levels may be proofed remotely.
 - **IA-4 (partial):** only the identifier-assignment portion of this outcome, Binding to Authoritative Source, exercises this control.
 - **IA-4(4) (full):** Contractor and Foreign National Identifier Marking marks each identifier with the subject's contractor, foreign national, or non-organizational status.
 - **AC-2(1) (partial):** Provisioning-on-Enrollment Automation automates creating the baseline account when enrollment completes. Account Lifecycle and Identity Data Quality holds the rest of the account lifecycle.
@@ -38,10 +39,10 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** The IAL sets how rigorously the program proves who a subject is, while the AAL sets how strongly that subject authenticates. Assurance-Level-to-Resource-Sensitivity Mapping selects the AAL separately, and both values are recorded side by side in the AMP.
+    - **Supplemental Guidance:** This activity carries part of the outcome's IA-12 (full) mapping. The IAL sets how rigorously the program proves who a subject is, while the AAL sets how strongly that subject authenticates. Assurance-Level-to-Resource-Sensitivity Mapping selects the AAL separately, and both values are recorded side by side in the AMP.
 
 - **ID-1.1.2: Sponsor/Nomination and Identity Verification**
-    - **Description:** Verify each subject's claimed identity through an authorized sponsor or nomination together with corroborating evidence commensurate with the assigned assurance level.
+    - **Description:** Verify each subject's claimed identity through an authorized sponsor or nomination together with corroborating evidence commensurate with the assigned assurance level, examined in person where that level requires it.
     - **Control Type:** Process
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -49,9 +50,10 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Moderate
     - **Time Estimation:** Short-term (1–3 months)
+    - **Supplemental Guidance:** This activity carries the outcome's IA-12(1), IA-12(2), and IA-12(3) (full) mappings, its IA-12(4) (partial) mapping, and part of its IA-12 (full) mapping. For an IAL3 population, verify evidence in person before a designated registration authority. Record the evidence examined and who verified it, so a later re-proofing can compare against it.
 
 - **ID-1.1.3: Binding to Authoritative Source**
-    - **Description:** Bind each vetted identity to the program's authoritative system of record so that every downstream credential and entitlement derives from a single trusted anchor.
+    - **Description:** Bind each vetted identity to the program's authoritative system of record so that every downstream credential and entitlement derives from a single trusted anchor, and prevent an identifier from being reassigned to a different subject for the period the AMP sets.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** Automate
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -59,7 +61,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity is tagged Automate because binding runs as a tool-enforced integration with the authoritative source. If a program binds manually, remove the tag and set Control Type to Process. Authoritative Source Synchronization keeps the anchor current after enrollment.
+    - **Supplemental Guidance:** This activity carries the outcome's IA-4 (partial) mapping and part of its IA-12 (full) mapping. It is tagged Automate because binding runs as a tool-enforced integration with the authoritative source. If a program binds manually, remove the tag and set Control Type to Process. Authoritative Source Synchronization keeps the anchor current after enrollment.
 
 - **ID-1.1.4: Contractor and Foreign National Identifier Marking**
     - **Description:** Mark each individual's identifier with the status characteristics the program must be able to distinguish, such as contractor, foreign national, and non-organizational user, at the moment the identity is bound to the authoritative source, and document the status taxonomy and its marking convention in the AMP.
@@ -81,7 +83,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity mirrors Deprovisioning-on-Termination Automation on the joiner side. It provisions baseline access only, while Identities and Entitlements Lifecycle assigns entitlements beyond that baseline.
+    - **Supplemental Guidance:** This activity carries the outcome's AC-2(1) (partial) mapping and mirrors Deprovisioning-on-Termination Automation on the joiner side. It provisions baseline access only, while Identities and Entitlements Lifecycle assigns entitlements beyond that baseline.
 
 - **ID-1.1.6: Re-Proofing Triggers**
     - **Description:** Define the events and time-based conditions that trigger re-proofing of an identity, such as a role change, an elevation of access sensitivity, or a credential lifecycle milestone, and document them in the AMP.
@@ -112,8 +114,8 @@
 **NIST Control Mapping:**
 
 - **IA-8 (full):** The outcome satisfies non-organizational-user authentication broadly, across both PIV and non-PIV partner-agency credentials.
-- **IA-8(1) (partial):** This claim covers specifically the PIV/CAC federation case named in this outcome's description.
-- **IA-8(2) (partial):** External PKI Trust Chain Management and Partner Identity Provider Federation Trust Management maintain the list of accepted external issuers. The rest, the compliance criteria, comes from Phishing-Resistant Authenticator Selection (PIV/CAC/FIDO2).
+- **IA-8(1) (full):** other agencies' PIV and CAC credentials are accepted and electronically verified through the external PKI trust chain this outcome maintains.
+- **IA-8(2) (full):** External PKI Trust Chain Management and Partner Identity Provider Federation Trust Management maintain the list of accepted external issuers, admitting only authenticators that meet the program's phishing-resistant criteria.
 - **IA-8(4) (full):** Partner Identity Provider Federation Trust Management fixes the identity management profiles for interoperating with mission partners. SSO Protocol Configuration Hardening covers organizational users separately under SI-10.
 - **IA-8(5) (full):** External PKI Trust Chain Management sets the acceptable anchors, including the Federal PKI bridge, and External Credential Validation and Revocation Checking verifies credentials against them.
 - **IA-12(6) (full):** External User Sponsorship and Local Identity Binding accepts the external issuer's proofing at the level Identity Assurance Level Determination sets.
@@ -139,7 +141,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity carries the outcome's IA-8(2) (partial) mapping and the policy half of its IA-8(5) (full) mapping. It decides which external credentials may be presented before External Credential Validation and Revocation Checking verifies any. In an Air-Gapped/Isolated deployment, anchors come from offline-distributed trust material.
+    - **Supplemental Guidance:** This activity carries the outcome's IA-8, IA-8(1), and IA-8(2) (full) mappings and the policy half of its IA-8(5) (full) mapping. It decides which external credentials may be presented before External Credential Validation and Revocation Checking verifies any. In an Air-Gapped/Isolated deployment, anchors come from offline-distributed trust material.
 
 - **ID-1.2.2: External Credential Validation and Revocation Checking**
     - **Description:** Validate externally issued credentials at authentication time by verifying the certificate path to a trusted anchor and confirming revocation status against the issuer's OCSP responder or CRL.
@@ -150,18 +152,18 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity carries the outcome's IA-8(5) (full) mapping together with External PKI Trust Chain Management. It mirrors Credential Status Checking (OCSP/CRL) for externally issued credentials. In an Air-Gapped/Isolated deployment, it falls back to offline CRLs or cached revocation data, as PIV-Denied and Degraded-Connectivity Fallback defines.
+    - **Supplemental Guidance:** This activity carries the outcome's IA-5(2) (partial) mapping and its IA-8(5) (full) mapping together with External PKI Trust Chain Management. It mirrors Credential Status Checking (OCSP/CRL) for externally issued credentials. In an Air-Gapped/Isolated deployment, it falls back to offline CRLs or cached revocation data, as PIV-Denied and Degraded-Connectivity Fallback defines.
 
 - **ID-1.2.3: Partner Identity Provider Federation Trust Management**
     - **Description:** Establish each mission-partner federation trust by exchanging and pinning the partner identity provider's metadata, scheduling its signing-certificate rollover ahead of expiry, transforming the partner's asserted claims into the program's own attribute namespace, and filtering out any claim the partner is not authorized to assert about its own subjects.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
     - **ConMon Activity:** Periodic (Event-Driven)
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity carries the outcome's IA-8(4) (full) mapping and contributes to its IA-8(2) (partial) one. It decides whose assertions the program believes, while External PKI Trust Chain Management decides whose certificates it validates. Partner claims are mapped into a program namespace and anything outside the agreed set is dropped, since a passed-through role claim lets the partner grant access. Signing-certificate rollover is scheduled because an expired partner certificate is the most common way a federation breaks. It does not apply in an Air-Gapped/Isolated deployment, which has no connectivity to a partner identity provider.
+    - **Supplemental Guidance:** This activity carries the outcome's IA-8(4) (full) mapping and contributes to its IA-8(2) (full) one. It decides whose assertions the program believes, while External PKI Trust Chain Management decides whose certificates it validates. Map partner claims into a program namespace and drop anything outside the agreed set, since a passed-through role claim lets the partner grant access, and schedule signing-certificate rollover before a partner certificate expires. It does not apply in an Air-Gapped/Isolated deployment, which has no connectivity to a partner identity provider.
 
 - **ID-1.2.4: External User Sponsorship and Local Identity Binding**
     - **Description:** Require an authorized local sponsor to vouch for each external user and bind the externally authenticated identity to a local identity record in the program's identity platform.
@@ -194,7 +196,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Moderate
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** External-user reviews use the Access Reviews campaign machinery, but monthly rather than quarterly and with sponsor re-attestation, since the program does not administer these subjects directly.
+    - **Supplemental Guidance:** This activity carries the outcome's AC-2 (partial) mapping for external accounts. External-user reviews use the Access Reviews campaign machinery, but monthly rather than quarterly and with sponsor re-attestation, since the program does not administer these subjects directly.
 
 ### ID-1.3: Centralized Identity Platform
 
@@ -225,7 +227,7 @@
     - **Level of Effort:** Extensive
     - **Cost:** One-Time: High; Recurring: High
     - **Time Estimation:** Long-term (6+ months)
-    - **Supplemental Guidance:** Identity Platform Threat Detection and Hardening handles hardening after adoption. Level of Effort is Extensive because consolidating identity stores reaches every system that consumes identity. Recurring Cost is High because the platform license is a standing line item.
+    - **Supplemental Guidance:** This activity carries the outcome's IA-2 (full) and AC-2 (partial) mappings, while Identity Platform Threat Detection and Hardening handles hardening after adoption. Level of Effort is Extensive because consolidating identity stores reaches every system that consumes identity. Recurring Cost is High because the platform license is a standing line item.
 
 - **ID-1.3.2: Identity Organization and Segmentation Strategy**
     - **Description:** Define how identities, tenants, organizational units, and administrative boundaries are structured within the platform to enforce least privilege, delegated administration, and blast-radius containment.
@@ -266,7 +268,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** Session Risk Scoring and the Adaptive, Risk-Based Access Control outcome consume this tooling's risk signals and turn them into access-time enforcement.
+    - **Supplemental Guidance:** This activity carries the outcome's SI-4(2) (partial) mapping. Session Risk Scoring and the Adaptive, Risk-Based Access Control outcome consume this tooling's risk signals and turn them into access-time enforcement.
 
 - **ID-1.4.2: Identity Platform Protection Tool Hardening**
     - **Description:** Harden the identity platform's own configuration against a recognized secure-configuration baseline, covering its authentication and token policies, administrative role assignments, legacy-protocol disablement, and tenant security defaults.
@@ -277,7 +279,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity delivers the hardening Identity Platform Adoption defers to this outcome, scoped to the platform's tenant-level settings. Directory and Tier 0 Infrastructure Hardening covers the on-premises directory, CA, and synchronization servers, so a hybrid program applies two baselines to two systems.
+    - **Supplemental Guidance:** This activity carries the outcome's CM-6 (partial) mapping. It delivers the hardening Identity Platform Adoption defers to this outcome, scoped to the platform's tenant-level settings. Directory and Tier 0 Infrastructure Hardening covers the on-premises directory, CA, and synchronization servers, so a hybrid program applies two baselines to two systems.
 
 ### ID-1.5: Directory and Tier 0 Infrastructure Hardening
 
@@ -425,7 +427,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** These workflows govern standing, longer-lived entitlement changes. The Just in Time Access outcome's Activation Workflows handle time-bound elevation of privileged entitlements separately, outside this standing-access request path.
+    - **Supplemental Guidance:** This activity carries the outcome's AC-2 (partial) mapping, and its workflows govern standing, longer-lived entitlement changes. The Just in Time Access outcome's Activation Workflows handle time-bound elevation of privileged entitlements separately, outside this standing-access request path.
 
 - **ID-1.7.3: Permissions Management**
     - **Description:** Continuously analyze and right-size the effective permissions granted to identities, including cloud infrastructure entitlements (CIEM), removing unused and excessive privileges to enforce least privilege.
@@ -447,7 +449,7 @@
 - **AC-2(1) (partial):** Authoritative Source Synchronization continuously and automatically synchronizes account attributes against the authoritative source. It stays partial, since this outcome owns only the data-quality and hygiene slice of account management.
 - **AC-2(3) (partial):** This outcome automates two of the four disabling conditions, accounts no longer tied to a user and inactive accounts, for human accounts only. Policy-violation disabling stays a human decision, and other outcomes hold the non-person and expired conditions.
 - **IA-4 (partial):** This outcome owns only the duplicate-identity slice. Binding to Authoritative Source holds the identifier-assignment slice.
-- **Declined:** AC-2(4) covers auditing account actions, which the Operate pillar's Identity Change Tracking holds as AC-2(4) partial, so claiming it here would double-count.
+- **Declined:** AC-2(4) covers auditing account actions, which the Operate pillar's Identity Change Tracking holds in full, so claiming it here would double-count.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid
 
@@ -468,7 +470,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** Binding to Authoritative Source sets the initial anchor, and this activity keeps it current for the life of the account. It also feeds Deprovisioning-on-Termination Automation, since a recorded termination drives deprovisioning.
+    - **Supplemental Guidance:** This activity carries the outcome's AC-2(1) (partial) mapping. Binding to Authoritative Source sets the initial anchor, and this activity keeps it current for the life of the account. It also feeds Deprovisioning-on-Termination Automation, since a recorded termination drives deprovisioning.
 
 - **ID-1.8.2: Deprovisioning-on-Termination Automation**
     - **Description:** Automatically disable and revoke a subject's accounts and access the moment a termination or separation is recorded in the authoritative source, without waiting on manual ticket-driven offboarding.
@@ -479,7 +481,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity handles the clean case where a termination is recorded upstream. Orphaned and Dormant Account Remediation catches the accounts that slip past it.
+    - **Supplemental Guidance:** This activity carries part of the outcome's AC-2(3) (partial) mapping. It handles the clean case where a termination is recorded upstream. Orphaned and Dormant Account Remediation catches the accounts that slip past it.
 
 - **ID-1.8.3: Orphaned and Dormant Account Remediation**
     - **Description:** Define the inactivity threshold and detection cadence at which an account is considered dormant and document them in the AMP, then detect accounts with no valid owner or no recent activity against that threshold and disable or remove them on that cadence to shrink the standing attack surface of unused credentials.
@@ -490,7 +492,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity is the safety net beneath Deprovisioning-on-Termination Automation, finding accounts never cleanly deprovisioned by scanning for absent ownership and inactivity. Exclude emergency accounts from the inactivity rule, since they sign in only when tested, and confirm their health through Emergency Account Testing and Maintenance Procedures instead.
+    - **Supplemental Guidance:** This activity carries part of the outcome's AC-2(3) (partial) mapping. It is the safety net beneath Deprovisioning-on-Termination Automation, finding accounts never cleanly deprovisioned by scanning for absent ownership and inactivity. Exclude emergency accounts from the inactivity rule, since they sign in only when tested, and confirm their health through Emergency Account Testing and Maintenance Procedures instead.
 
 - **ID-1.8.4: Duplicate Identity Detection and Reconciliation**
     - **Description:** Detect multiple accounts or identifiers that resolve to the same real-world subject and reconcile them to a single authoritative identity so that entitlements and audit trails are not fragmented across duplicates.
@@ -522,7 +524,7 @@
 
 - **AC-6(7) (full):** this outcome is a direct implementation of periodic privilege recertification.
 - **AC-2 (partial):** Only the review sub-requirement lives here, and other outcomes own the rest. The base control is cited because AC-6(7) carries recertification.
-- **AC-2(7) (partial):** Privileged entitlement campaigns and Access Review Outcome Actions monitor privileged role assignments and revoke inappropriate ones. Privileged Access Control holds the role-based clause, and Identity Change Tracking holds real-time change monitoring.
+- **AC-2(7) (partial):** Privileged entitlement campaigns and Access Review Outcome Actions monitor privileged role assignments and revoke inappropriate ones. Privileged Access Control holds the role-based clause, and the Operate pillar's Identity Change Tracking holds change monitoring.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid
 
@@ -573,6 +575,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Moderate
     - **Time Estimation:** Short-term (1–3 months)
+    - **Supplemental Guidance:** This activity carries the outcome's AC-6(7) (full) mapping and its AC-2 (partial) review mapping. Record each reviewer's decision with its reason, since an approve-all pattern is the finding assessors look for first.
 
 - **ID-1.9.5: Access Review Outcome Actions**
     - **Description:** Act on each review decision by revoking or adjusting the entitlements flagged for removal and confirming the changes were applied, closing the loop on the campaign.
@@ -583,7 +586,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Moderate
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** Revocations run through the request-and-change path Entitlement Lifecycle Workflows establishes, so a review-driven removal is applied and audited like any other change.
+    - **Supplemental Guidance:** This activity carries the removal half of the outcome's AC-6(7) (full) mapping and its AC-2(7) (partial) mapping. Revocations run through the request-and-change path Entitlement Lifecycle Workflows establishes, so a review-driven removal is applied and audited like any other change.
 
 - **ID-1.9.6: Automated Access Review Campaign Generation and Reminders**
     - **Description:** Automatically generate recurring review campaigns from defined scope and reviewer assignments and send reviewers escalating reminders until their evaluations are complete.
@@ -626,7 +629,7 @@
     - **Level of Effort:** High
     - **Cost:** One-Time: High; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This integration builds on the platform that Identity Platform Adoption, under Centralized Identity Platform, stands up. It connects PACS into that authoritative platform rather than establishing a parallel physical-identity store.
+    - **Supplemental Guidance:** This activity carries the outcome's PE-2 (partial) and PE-3 (partial) mappings and builds on the platform Identity Platform Adoption stands up. It connects PACS into that authoritative platform rather than establishing a parallel physical-identity store.
 
 - **ID-1.10.2: Physical Access Provisioning and Deprovisioning**
     - **Description:** Provision and deprovision badge credentials and physical-access rights through the same account lifecycle that governs logical accounts, so that physical access is granted and revoked in lockstep with logical access.
@@ -637,13 +640,13 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity is tagged Automate because it extends Deprovisioning-on-Termination Automation to physical credentials. A recorded separation disables the badge on the same signal that disables logical accounts.
+    - **Supplemental Guidance:** This activity carries the outcome's AC-2 (partial) mapping and is tagged Automate because it extends Deprovisioning-on-Termination Automation to physical credentials. A recorded separation disables the badge on the same signal that disables logical accounts.
 
 - **ID-1.10.3: Physical-Logical Access Correlation**
     - **Description:** Correlate physical-presence events from the PACS against logical-access activity to detect anomalies where the two disagree, such as a logical session from an account whose badge shows the subject off-site.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** Automate
-    - **Maturity Model:** Level 3 (Optimal, best practice beyond minimum ATO requirements)
+    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
     - **ConMon Activity:** Continuous
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Moderate
@@ -673,7 +676,7 @@
 - **IA-2(1) (full):** mandating phishing-resistant authenticators for privileged accounts implements multi-factor authentication for that class, as Centralized Identity Platform defers here.
 - **IA-2(2) (full):** the same mandate applied to non-privileged accounts.
 - **IA-2(8) (partial):** the mandated phishing-resistant authenticators resist replay, while the residual password fallback does not, which keeps this partial. Session and token replay after login falls under SC-23 in Continuous Authentication.
-- **IA-2(12) (partial):** this outcome governs acceptance of internally issued PIV/CAC and derived PIV. Credential Management holds issuance, and External PKI Trust and Sponsorship holds other-agency PIV.
+- **IA-2(12) (full):** this outcome accepts and electronically verifies PIV, CAC, and derived PIV credentials for organizational users, checking status through Credential Status Checking (OCSP/CRL). Issuance is a separate IA-5 obligation, and other agencies' credentials fall under IA-8(1).
 - **IA-5(1) (partial):** only the residual fallback slice of password-based authentication lives here, in the Password Security activity, consistent with the zero-trust phishing-resistant-first posture that minimizes password use.
 - **AC-7 (full), IA-6 (full):** Logon Attempt Limits and Authentication Feedback limits invalid logon attempts and obscures authentication feedback.
 
@@ -696,7 +699,7 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** The outcome's IA-2(1)/IA-2(2) full mappings rest on this decision. Credential Management issues the selected authenticators, and Centralized Identity Platform enforces them at access time.
+    - **Supplemental Guidance:** This activity carries the outcome's IA-2(8) (partial) and IA-2(12) (full) mappings, and the outcome's IA-2(1) and IA-2(2) (full) mappings rest on this decision. Credential Management issues the selected authenticators, and Centralized Identity Platform enforces them at access time.
 
 - **ID-2.1.2: Assurance-Level-to-Resource-Sensitivity Mapping**
     - **Description:** Determine the authenticator assurance level (AAL1/AAL2/AAL3) and phishing-resistant authenticator strength each resource-sensitivity tier requires at access time from the consequences of an authentication failure at that tier, selecting it on its own risk assessment rather than deriving it from the identity assurance level, and document the mapping in the AMP.
@@ -839,7 +842,7 @@
     - **Supplemental Guidance:** This activity operates the internal-issuer side of the outcome's IA-5(2) (partial) mapping, mirroring External Credential Validation and Revocation Checking. A credential revoked under Credential Revocation and Renewal stops authenticating at the next status check.
 
 - **ID-2.2.5: National Security Systems PKI Hardware Token Management**
-    - **Description:** Coordinate the issuance, PIN reset, renewal, and revocation of National Security Systems (NSS) PKI hardware tokens, such as SIPRNet tokens, for every user of a SECRET or higher network through the NSS PKI registration authority process CNSSI 1300 governs, and document the token sponsorship and return procedures in the AMP.
+    - **Description:** Coordinate the issuance, PIN reset, renewal, and revocation of National Security Systems (NSS) PKI hardware tokens, such as SIPRNet tokens, for every user of a SECRET network through the NSS PKI registration authority process CNSSI 1300 governs, and document the token sponsorship and return procedures in the AMP.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
@@ -847,7 +850,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity extends the outcome's IA-5 (partial) mapping to classified networks PIV and CAC do not reach. The NSS PKI is a separate hierarchy serving only classified networks, so an unclassified national security system whose users hold CACs does not use it, while a program with classified users sponsors them to its registration authority and owns local token accountability. A lost or unreturned token is reported to the issuing authority the same day. It is Level 2, but mandatory for any program with users on SECRET or higher networks.
+    - **Supplemental Guidance:** This activity extends the outcome's IA-5 (partial) mapping to classified networks PIV and CAC do not reach. The NSS PKI is a separate hierarchy serving only classified networks, so an unclassified national security system whose users hold CACs does not use it, while a program with classified users sponsors them to its registration authority and owns local token accountability. A lost or unreturned token is reported to the issuing authority the same day. It is Level 2 because the NSS PKI serves only SECRET networks, while Top Secret and SCI networks use the Intelligence Community PKI, whose tokens the program sponsors and accounts for in the same way.
 
 ### ID-2.3: Single Sign on (SSO)
 
@@ -986,7 +989,7 @@
 **NIST Control Mapping:**
 
 - **AC-3(13) (partial):** the policy engine enforces access on subject, device, location, and risk attributes at request time. The Data focus area's Attribute-Based Data and Application Access Enforcement (ABAC) holds the data and application layers.
-- **AC-2(11) (partial):** the risk-based policies restrict when and how each account may be used, by device, location, and risk. Other outcomes set the conditions for privileged and emergency accounts.
+- **AC-2(11) (partial):** the risk-based policies restrict when and how each account may be used, by device, location, and risk. It is partial because privileged and emergency accounts follow their own elevation and break-glass conditions.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid
 
@@ -1028,7 +1031,7 @@
 
 - **AC-12 (partial):** Session/Token Revocation on Risk Change and Session and Token Lifetime Policy terminate sessions on risk or elapsed time, and Continuous Access Evaluation carries termination to the resource. Agentic Session Timeout and Forced Termination holds the AI agent population.
 - **IA-11 (full):** Step-Up Re-Authentication Triggers and the lifetime-driven re-authentication of Session and Token Lifetime Policy require re-authentication under defined circumstances.
-- **SC-23 (partial):** Session and Token Lifetime Policy limits how long a captured token stays useful, and Token Binding and Proof-of-Possession makes it useless away from its client. Application and network session mechanisms hold the rest.
+- **SC-23 (partial):** Session and Token Lifetime Policy limits how long a captured token stays useful, and Token Binding and Proof-of-Possession makes it useless away from its client. It is partial because each application still protects its own session identifiers.
 - **IA-10 (full):** Step-Up Re-Authentication Triggers requires re-proof at a stronger authenticator under the risk circumstances session scoring defines.
 - **AC-11 (full), AC-11(1) (full):** Device Lock locks after inactivity or on request, holds the lock until re-authentication, and conceals the display.
 - **AC-10 (full):** the only claim of the control in the framework, carried by Concurrent Session Limits, which limits the number of concurrent sessions per account and account type.
@@ -1065,7 +1068,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity executes Fallback/Step-Up Authenticator Policy mid-session, as Adaptive, Risk-Based Access Policy Definition does at access time. It is the lower-severity response, demanding re-proof rather than ending the session.
+    - **Supplemental Guidance:** This activity carries the outcome's IA-10 (full) mapping and part of its IA-11 (full) mapping. It executes Fallback/Step-Up Authenticator Policy mid-session, as Adaptive, Risk-Based Access Policy Definition does at access time. It is the lower-severity response, demanding re-proof rather than ending the session.
 
 - **ID-2.6.3: Session/Token Revocation on Risk Change**
     - **Description:** Configure the identity platform to automatically revoke an active session and invalidate its issued tokens when its risk score crosses a severity threshold beyond which step-up re-authentication is no longer sufficient, forcing a full new authentication.
@@ -1098,7 +1101,7 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's SC-23 (partial) mapping, the lifetime-and-idle half of its AC-12 (partial) mapping, and its AC-2(5) (partial) mapping through the idle timeout. Its lifetimes govern both SSO and direct platform sessions. They are also the compensating position wherever Token Binding and Proof-of-Possession cannot be applied.
+    - **Supplemental Guidance:** This activity carries the outcome's SC-23 (partial) mapping, the lifetime-and-idle half of its AC-12 (partial) mapping, its AC-2(5) (partial) mapping through the idle timeout, and the lifetime-driven part of its IA-11 (full) mapping. Its lifetimes govern both SSO and direct platform sessions. They are also the compensating position wherever Token Binding and Proof-of-Possession cannot be applied.
 
 - **ID-2.6.6: Token Binding and Proof-of-Possession**
     - **Description:** Issue session and refresh tokens as proof-of-possession artifacts cryptographically bound to a key the client holds, whether by a client-held key demonstrated at each use, a mutual-TLS-bound certificate, or a device-bound refresh token, so that a token captured in transit or lifted off a compromised host cannot be replayed from anywhere else.
@@ -1131,7 +1134,7 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's AC-10 (full) mapping. It is Level 2 because AC-10 is High-baseline only, and it is mandatory where the program's baseline is High. A second concurrent session is a simple indicator of a shared or stolen credential, so the alert matters as much as the limit.
+    - **Supplemental Guidance:** This activity carries the outcome's AC-10 (full) mapping. It is Level 2 because AC-10 is High-baseline only. A second concurrent session is a simple indicator of a shared or stolen credential, so the alert matters as much as the limit.
 
 ## ID-3: Non-Person Entity Identity Protection
 
@@ -1181,12 +1184,12 @@
     - **Description:** Integrate application code to obtain its identity and access tokens at runtime from the native workload identity mechanism, through the platform's identity SDK or instance metadata endpoint, rather than reading an embedded or configured credential.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
+    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
     - **ConMon Activity:** Periodic (Event-Driven)
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** Once code authenticates through the selected mechanism, Native/Local Credential Elimination can remove the embedded credential. Where instance metadata is the retrieval path, require IMDSv2 or the equivalent session-token mode, set the hop limit to 1, and disable the legacy endpoint after migration. Server-side request forgery against instance metadata is the standard way this credential is stolen.
+    - **Supplemental Guidance:** This activity carries the outcome's IA-9 (partial) mapping. Once code authenticates through the selected mechanism, Native/Local Credential Elimination can remove the embedded credential. Where instance metadata is the retrieval path, require IMDSv2 or the equivalent session-token mode, set the hop limit to 1, and disable the legacy endpoint after migration. Server-side request forgery against instance metadata is the standard way this credential is stolen.
 
 - **ID-3.1.4: Native/Local Credential Elimination**
     - **Description:** Find and remove the embedded, static, and locally stored credentials, such as API keys, connection strings, and passwords, that native workload identity has rendered unnecessary, and confirm each workload authenticates solely through its platform identity.
@@ -1206,6 +1209,7 @@
 **NIST Control Mapping:**
 
 - **IA-9 (partial):** The base is cited since Rev 5 withdrew its enhancements. This outcome owns the service-account slice, while Cloud Workload Identities and Server and Services Authentication hold the rest.
+- **AC-2 (partial):** Service Account Creation governs how service accounts are requested, approved, owned, and recorded. The human account slices sit with the other Identity outcomes.
 - **AC-6 (partial):** Service Account Least Privilege right-sizes service-account permissions, alongside the other right-sizing activities Permissions Management names.
 - **IA-5(2) (partial):** Certificate-Based Credentials makes PKI-backed authentication the preferred service-account credential. Secrets and Credentials Protection holds the residual client-secret path, and Credential Management and External PKI Trust and Sponsorship hold the person-entity slices.
 - **AC-2(3) (partial):** Non-Person Entity Account Recertification disables non-person identities that lost an owner or purpose. This slice is tracked jointly with the human one in Account Lifecycle and Identity Data Quality, since termination signals and dormancy scans never fire for non-person accounts.
@@ -1229,7 +1233,7 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This governed-provisioning decision is the service-account counterpart to Cloud Workload Identity Selection. Service Account Least Privilege then right-sizes these accounts, and Certificate-Based Credentials or Client Secret Fallback credentials them.
+    - **Supplemental Guidance:** This activity carries the outcome's AC-2 (partial) mapping and is the service-account counterpart to Cloud Workload Identity Selection. Service Account Least Privilege then right-sizes these accounts, and Certificate-Based Credentials or Client Secret Fallback credentials them.
 
 - **ID-3.2.2: Service Account Least Privilege**
     - **Description:** Continuously review and trim the entitlements each service account holds, revoking those left unused or exceeding its function so the account retains only the access it genuinely needs.
@@ -1268,12 +1272,12 @@
     - **Description:** Integrate application code to obtain the service account's credential from its certificate store or the secrets vault at runtime, rather than reading an embedded or hard-coded secret from configuration or source.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
+    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
     - **ConMon Activity:** Periodic (Event-Driven)
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity is the fallback-path pair of Cloud Workload Identity Code Authentication Integration. It wires code to the certificate store or vaulted secret, keeping the credential out of configuration and source.
+    - **Supplemental Guidance:** This activity carries the outcome's IA-9 (partial) mapping. It is the fallback-path pair of Cloud Workload Identity Code Authentication Integration. It wires code to the certificate store or vaulted secret, keeping the credential out of configuration and source.
 
 - **ID-3.2.6: Non-Person Entity Account Recertification**
     - **Description:** Re-attest every service account, workload identity, and agent identity on a defined cadence against a named, currently employed owner and a still-valid business purpose, and disable those failing either test rather than waiting for them to fall dormant.
@@ -1652,6 +1656,7 @@
 - **AC-6(5) (full):** the privileged role set and GBAC baseline restrict privileged accounts to organization-defined roles. Just in Time Access handles on-demand granting under AC-2(6).
 - **AC-2(7) (partial):** cited for the first clause, administering privileged accounts under a role-based scheme. Access Reviews and the Operate pillar's Identity Change Tracking hold the rest.
 - **AC-6(10) (partial):** privileged functions are reachable only through the privileged roles and groups defined here. Secure Compute Baselines holds host-level enforcement.
+- **AC-5 (partial):** Separation of Duties Determination identifies the duties no one identity may combine and defines the mutually exclusive roles. Approver and Reviewer Audit Log and Key Access Separation of Duties enforce it for code changes and key operations.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid
 
@@ -1694,7 +1699,18 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This baseline binds privileged roles to resources through groups and carries the group-membership half of the outcome's AC-3(7) (partial) mapping. With the role definitions, it delivers the outcome's AC-6(5) (full) restriction. It also carries the outcome's AC-6(10) (partial) mapping, since accounts outside these groups hold no privileged function.
+    - **Supplemental Guidance:** This activity carries the outcome's AC-2(7) (partial) mapping. This baseline binds privileged roles to resources through groups and carries the group-membership half of the outcome's AC-3(7) (partial) mapping. With the role definitions, it delivers the outcome's AC-6(5) (full) restriction. It also carries the outcome's AC-6(10) (partial) mapping, since accounts outside these groups hold no privileged function.
+
+- **ID-4.1.4: Separation of Duties Determination**
+    - **Description:** Identify the duties that must not be combined in one identity, such as account administration and audit review or change approval and deployment, define the role combinations that are mutually exclusive, and document them in the AMP.
+    - **Control Type:** Process
+    - **Cross-Cutting Discipline:** None
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
+    - **ConMon Activity:** Periodic (Annual)
+    - **Level of Effort:** Low
+    - **Cost:** One-Time: Low; Recurring: Low
+    - **Time Estimation:** Short-term (1–3 months)
+    - **Supplemental Guidance:** This activity carries the outcome's AC-5 (partial) mapping. Build the exclusive combinations into the privileged group baseline so no assignment can grant both roles. Revisit the list whenever a new privileged role or approval step is added.
 
 ### ID-4.2: Privileged Access Workstations and Administrative Tiering
 
@@ -1703,7 +1719,7 @@
 **NIST Control Mapping:**
 
 - **AC-6(2) (full):** an upper-tier credential cannot log on to the tier 2 workstation used for email and browsing, so nonsecurity work needs the separate non-privileged account.
-- **AC-6(3) (partial):** Privileged Access Workstation Deployment and Hardening allows privileged network commands only from dedicated administrative workstations. The rest, documenting each need, is held by the AMP and SSP.
+- **AC-6(3) (partial):** Privileged Access Workstation Deployment and Hardening allows privileged network commands only from dedicated administrative workstations. It is partial because the rationale for each permitted need is recorded in the AMP rather than enforced here.
 - **SC-2 (partial):** Administrative Tier Model Definition and Privileged Access Workstation Deployment and Hardening confine management functions to dedicated workstations and tiers. Authorized Cloud Access Point Integration holds the cloud management path.
 - **Declined:** AC-6(5) stays with Privileged Access Control, which decides which roles hold elevated capability rather than where they are used. CM-2, CM-6, and CM-7 stay with Secure Compute Baselines and Endpoint Security, which produce and defend the PAW image.
 
@@ -1726,7 +1742,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** The tier assignment is the precondition the other activities enforce, made over the roles Privileged Access Control already defined. The identity platform, directory, PAM tooling, and CA sit at tier 0 because their compromise is recoverable only by rebuilding trust. Backup Coverage Strategy uses this assignment to place the identity fabric in its highest consequence tier.
+    - **Supplemental Guidance:** This activity carries the outcome's SC-2 (partial) mapping. The tier assignment is the precondition the other activities enforce, made over the roles Privileged Access Control already defined. The identity platform, directory, PAM tooling, and CA sit at tier 0 because their compromise is recoverable only by rebuilding trust. Backup Coverage Strategy uses this assignment to place the identity fabric in its highest consequence tier.
 
 - **ID-4.2.2: Privileged Access Workstation Deployment and Hardening**
     - **Description:** Issue dedicated privileged access workstations built from a restricted hardened image with email, general web browsing, and unapproved applications removed, and make them the only origin from which tier 0 and tier 1 administration is permitted.
@@ -1788,13 +1804,13 @@
     - **Level of Effort:** High
     - **Cost:** One-Time: Moderate; Recurring: High
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity stands up the mechanism the rest of the outcome configures, on the role model Privileged Access Control defines. Recurring Cost is a range, namely Moderate where the existing identity platform provides it and High where a dedicated PAM platform is procured.
+    - **Supplemental Guidance:** This activity stands up the vault and broker that perform Privileged Credential Vaulting and Session Brokering's IA-5(6) (partial) mapping, which is why it is Level 1. It is also the mechanism the rest of this outcome configures, on the role model Privileged Access Control defines. Recurring Cost is a range, namely Moderate where the existing identity platform provides it and High where a dedicated PAM platform is procured.
 
 - **ID-4.3.2: Time-Bound Role Eligibility Configuration**
     - **Description:** Configure in the PAM tool which identities are eligible to activate which privileged roles and the maximum activation duration each role permits, and document the eligibility and duration policy in the AMP.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
+    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
     - **ConMon Activity:** Periodic (Event-Driven)
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
@@ -1835,8 +1851,9 @@
 - **AC-3(2) (partial):** Two-Person Integrity for Designated Privileged Actions gates dual authorization at the broker, alongside the agent and safety-critical slices other outcomes hold.
 - **AU-14 (partial):** Privileged Session Recording and Monitoring records session content for the privileged sessions this outcome brokers. User Activity Monitoring holds the general user population, and legal-counsel consultation is handled in the AMP.
 - **AU-14(3) (partial):** cited for a reviewer's ability to watch and end a privileged session in progress. It is partial on the same basis as AU-14.
-- **SI-4(20) (partial):** Privileged Session Recording and Monitoring adds monitoring of privileged users beyond what other identities receive. Identity Threat Detection and User/Entity Behavior Analytics (UEBA) / Insider Threat Detection watch the same population by other means.
-- **AC-17(4) (partial):** recorded commands give remote privileged access its assessable evidence, with justifying needs recorded in the AMP. Secure Remote Access holds the network path.
+- **SI-4(20) (partial):** Privileged Session Recording and Monitoring adds monitoring of privileged users beyond what other identities receive. It is partial because it covers brokered sessions only. Privileged calls made outside the broker are logged by the Detection focus area's Control-Plane Activity Log Collection Centralization but receive no added monitoring.
+- **AC-17(4) (partial):** recorded commands give brokered remote privileged access its assessable evidence, and the AMP records the needs that justify it. It is partial because it covers brokered remote privileged access only.
+- **AC-6(9) (partial):** Privileged Session Recording and Monitoring logs every command run in a brokered privileged session. The Detection focus area's Control-Plane Activity Log Collection Centralization records privileged calls made outside the broker.
 - **Declined:** AC-6(3) stays with Privileged Access Workstation Deployment and Hardening, which restricts origin devices. AC-17(3) stays with Private Remote Access, since this broker sits on an internal path. AC-2(6) does not fit, since a checkout releases a credential rather than changing a standing account's privilege.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid
@@ -1864,23 +1881,23 @@
     - **Description:** Route every privileged session to a vaulted account through the privileged access management broker, so the credential is injected into the connection by the broker and never reaches the administrator's workstation, clipboard, or terminal history.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
     - **ConMon Activity:** Continuous
     - **Level of Effort:** High
     - **Cost:** One-Time: Moderate; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity carries the outcome's IA-2(5) (partial) mapping and completes its IA-5(6) (partial) one. The administrator authenticates to the broker with their own phishing-resistant authenticator, and the broker presents the shared credential to the target. A credential the administrator never sees cannot be cached or scraped from their workstation. It is Level 2 because vaulting and checkout already meet the mandatory obligation.
+    - **Supplemental Guidance:** This activity carries the outcome's IA-2(5) (partial) mapping and completes its IA-5(6) (partial) one. The administrator authenticates to the broker with their own phishing-resistant authenticator, and the broker presents the shared credential to the target. A credential the administrator never sees cannot be cached or scraped from their workstation. Privileged Session Recording and Monitoring records the sessions this path brokers.
 
 - **ID-4.4.3: Privileged Session Recording and Monitoring**
     - **Description:** Record each brokered privileged session, capturing the commands and keystrokes issued and the screen content displayed, retain the recordings under the program's audit retention requirements, and give authorized reviewers the ability to watch a session in progress and terminate it.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
     - **ConMon Activity:** Continuous
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity carries the outcome's AU-14 (partial) mapping for recording, its AU-14(3) (partial) mapping for real-time viewing and intervention, and its SI-4(20) (partial) mapping for added monitoring of privileged users. The checkout shows who held the credential, and the recording shows what they did. Retention and integrity draw on the Operate pillar's Log Retention Strategy and Audit Log Integrity Protection. This activity also carries the outcome's AC-17(4) (partial) mapping, so record remote privileged access needs and their rationale in the AMP.
+    - **Supplemental Guidance:** This activity carries the outcome's AC-6(9) (partial) mapping, its AU-14 (partial) mapping for recording, its AU-14(3) (partial) mapping for real-time viewing and intervention, and its SI-4(20) (partial) mapping for added monitoring of privileged users. The checkout shows who held the credential, and the recording shows what they did. Retention and integrity draw on the Operate pillar's Log Retention Strategy and Audit Log Integrity Protection. It also carries the outcome's AC-17(4) (partial) mapping, so record remote privileged access needs and their rationale in the AMP.
 
 - **ID-4.4.4: Two-Person Integrity for Designated Privileged Actions**
     - **Description:** Designate in the AMP the privileged actions the program's authorizing authority requires two authorized individuals to perform, such as security configuration changes, deletion or alteration of audit records, and cryptographic key operations, and enforce a second individual's approval or concurrent presence at the broker before each executes.
@@ -1891,7 +1908,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's AC-3(2) (partial) mapping. It is Level 2, but mandatory where the authorizing authority requires two-person integrity, as in special access programs and some top secret environments. Keep the authority's list of designated actions short enough to enforce. The broker ensures the second individual authenticates separately and is not the requester.
+    - **Supplemental Guidance:** This activity carries the outcome's AC-3(2) (partial) mapping. It is Level 2 because two-person integrity applies only where the authorizing authority requires it, as in special access programs and some top secret environments. Keep the authority's list of designated actions short enough to enforce. The broker ensures the second individual authenticates separately and is not the requester.
 
 ### ID-4.5: OT/Legacy Scheduled Maintenance-Window Access
 
@@ -1904,7 +1921,7 @@
 - **MA-2 (partial):** The maintenance activities schedule, approve, monitor, and review OT and legacy maintenance and verify account disablement afterward. Controlled Maintenance and Support and the PSO hold the rest, namely the off-site dimension, and post-maintenance verification reaches only this outcome's access controls.
 - **MA-3(1) (partial):** cited for inspecting the maintenance tool itself for unauthorized modification. Controlled Maintenance and Support holds the IT estate's tools.
 - **MA-3(2) (partial):** cited for checking a technician's media and diagnostic programs for malicious code before connection. It is partial on the same basis as MA-3(1).
-- **MA-5 (partial):** Window-Bound Access Request and Approval authorizes maintenance personnel per window, and Post-Maintenance Access Review and Audit verifies they stayed in scope. The PSO holds the rest, principally escorting uncleared personnel.
+- **MA-5 (partial):** Window-Bound Access Request and Approval authorizes maintenance personnel per window, and Post-Maintenance Access Review and Audit verifies they stayed in scope. The Device and Infrastructure focus area's Controlled Maintenance and Support holds the IT estate, and the PSO holds escort of uncleared personnel.
 
 **Deployment Type:** On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
 
@@ -2023,7 +2040,7 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** Keep the population as small as possible, and hold every credential under split knowledge. The sealing mechanism must not depend on the identity platform, or the break-glass path fails in the outage it exists for. Use a physical safe under two-person control or a vault with an independent emergency retrieval path. Emergency Account Testing and Maintenance Procedures reseals the credentials after every use.
+    - **Supplemental Guidance:** This activity carries the outcome's CP-13 (partial) mapping and creates the emergency accounts its AC-2(2) (partial) mapping governs, so keep the population as small as possible and hold every credential under split knowledge. The sealing mechanism must not depend on the identity platform, or the break-glass path fails in the outage it exists for. Use a physical safe under two-person control or a vault with an independent emergency retrieval path. Emergency Account Testing and Maintenance Procedures reseals the credentials after every use.
 
 - **ID-4.6.2: Emergency Account Authentication Protections**
     - **Description:** Enforce phishing-resistant multi-factor authentication on every emergency account using the same authenticator-strength policy required of standing privileged accounts, selecting an authenticator that does not depend on the centralized identity platform being reachable.
@@ -2075,8 +2092,8 @@
 
 **NIST Control Mapping:**
 
-- **MA-4 (partial):** Vendor Support Access Approval and Vendor Support Approval Workflows approve nonlocal maintenance, and Vendor Support Access Monitoring and Audit Logging monitors and records it. User Authentication Controls holds the strong-authentication obligation, which keeps this partial.
-- **MA-4(1) (partial):** Vendor Support Access Monitoring and Audit Logging logs each session for anomaly review. The rest, the review itself, sits with the Operate pillar's detection capabilities.
+- **MA-4 (partial):** Vendor Support Access Approval and Vendor Support Approval Workflows approve nonlocal maintenance, and Vendor Support Access Monitoring and Audit Logging monitors and records it. It is partial because strong authentication for the session comes from User Authentication Controls rather than from this outcome.
+- **MA-4(1) (partial):** Vendor Support Access Monitoring and Audit Logging logs each session for anomaly review. It is partial because this outcome produces the records but does not review them.
 - **AC-2(2) (partial):** Vendor Engagement Automatic Deactivation disables the engagement's temporary access at its approved bound. Emergency Access and OT/Legacy Scheduled Maintenance-Window Access hold the other populations.
 - **PS-7 (partial):** This outcome sets and monitors per-engagement access requirements for vendor personnel. The PSO holds the broader external-personnel program.
 - **AC-17(1) (partial):** Vendor Support Access Monitoring and Audit Logging monitors and controls vendor remote sessions. Virtual Desktop Monitoring and Alerting holds general remote sessions as a separate partial.
@@ -2167,7 +2184,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity compiles determinations from all four Identity capabilities, such as Identity Assurance Level Determination and Phishing-Resistant Authenticator Selection (PIV/CAC/FIDO2). It depends on those determinations rather than defining them. AMP Periodic Review and Revision keeps it current.
+    - **Supplemental Guidance:** This activity carries the procedures clause of the outcome's AC-1 (partial) and IA-1 (partial) mappings and compiles determinations from all four Identity capabilities, such as Identity Assurance Level Determination and Phishing-Resistant Authenticator Selection (PIV/CAC/FIDO2). It depends on those determinations rather than defining them. AMP Periodic Review and Revision keeps it current.
 
 - **ID-5.1.2: AMP Review and Approval**
     - **Description:** Route the drafted AMP through stakeholder review and secure formal approval from the accountable authority before it takes effect.
@@ -2188,7 +2205,7 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity supersedes the One-Time issuance produced by AMP Development and Authoring, keeping the plan current as the determinations it consolidates across the focus area's four capabilities change over time.
+    - **Supplemental Guidance:** This activity carries the review-and-update clause of the outcome's AC-1 (partial) and IA-1 (partial) mappings. It supersedes the One-Time issuance produced by AMP Development and Authoring, keeping the plan current as the determinations it consolidates across the focus area's four capabilities change over time.
 
 ### ID-5.2: AMP Compliance Verification
 
@@ -2196,7 +2213,7 @@
 
 **NIST Control Mapping:**
 
-- **CA-7 (partial):** This outcome verifies that AMP determinations hold in the live identity platform and PAM tool. The Operate pillar's ConMon capabilities hold the rest, namely organization-wide monitoring, and supply the telemetry consumed here.
+- **CA-7 (partial):** This outcome verifies that AMP determinations hold in the live identity platform and PAM tool. The Compliance focus area's Continuous Monitoring Plan (ConMon) holds the rest, namely the organization-wide strategy, and the Operate pillar supplies the telemetry consumed here.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid
 
@@ -2217,7 +2234,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity is tagged Automate because a tool-driven reconciliation replaces manual document-by-document comparison of the AMP against live configuration. It runs on a repeatable cadence.
+    - **Supplemental Guidance:** This activity carries the outcome's CA-7 (partial) mapping. It is tagged Automate because a tool-driven reconciliation replaces manual document-by-document comparison of the AMP against live configuration. It runs on a repeatable cadence.
 
 - **ID-5.2.2: AMP Compliance Finding Remediation and Escalation**
     - **Description:** Track each variance AMP-to-Configuration Reconciliation identifies through to remediation, and escalate findings that remain unresolved past a defined threshold to the accountable authority for risk acceptance or corrective action.

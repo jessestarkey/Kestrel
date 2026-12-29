@@ -86,6 +86,9 @@ CASES = {
     'a re-approval date passed': (lambda d: plan(d).update(reapproval_due=ago(1)), 'passed its re-approval date'),
     'an SCTM scope changed since review': (lambda d: d['src']['sctm'].update({'AC-2(99)': 'System-Specific'}), "implemented scope changed"),
     'a scope recorded for another plan': (lambda d: d['src']['scope'].update({'for': 'SAP-2029-09'}), 'must record the scope reviewed'),
+    'a requested revision past the AO due date': (lambda d: plan(d)['revisions'][-1]['requested'].update(ao_due=ago(1)), 'with no approval by the AO'),
+    'a requested revision that names a different change': (lambda d: plan(d)['revisions'][-1]['scope_change'].update(implemented_add=['IA-12(4)']), "implemented scope changed"),
+    'a requested revision with no trigger': (lambda d: plan(d)['revisions'][-1].update(trigger='whim'), 'names no known trigger and record'),
     'a cycle no plan governs': (lambda d: (d['reg']['plan_revision'].update(lookahead_days=400), plan(d).update(reapproval_due=datetime.date(2029, 6, 30))),
                                 'with no approved plan governing it'),
 }

@@ -16,7 +16,7 @@ The rules, from Sections 3 to 5 of the Compliance Program Plan:
       since the plan then ran to its end. A contested route
       names records that exist or are answered, with a dispute date. A closed route
       matches the outside party's own closure.
-  (5) The Annual Security Review's program-side approvals came before fieldwork opened,
+  (5) The Security Control Assessment's program-side approvals came before fieldwork opened,
       from the people the scope names, with the rules of engagement approved by the ISSM
       in office and recorded as the pentest register's engagement approval. CO-2.3.1.
   (6) The internal audit charter reports outside the program, the plan covers every
@@ -163,7 +163,7 @@ def dispose(where, found, disp, first, closures=None):
                 errors.append(f"(4) {fid}: the outside party's report does not show it closed on {x.get('closed')}")
 
 
-# (5) Annual Security Review.
+# (5) Security Control Assessment.
 pentest = {e['id']: e for e in load('tools', 'pentest', 'pentest.yaml')['engagements']}
 issm = {l['holder'] for l in load('tools', 'appointments', 'register.yaml')['letters'] if l['role'] == 'ISSM' and l.get('status') == 'current'}
 for r in reg.get('annual_reviews') or []:
@@ -308,7 +308,7 @@ for x in reg.get('external_audits') or []:
 
 # (8) The plan points here.
 plan = open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'Compliance-Program-Plan.md'), encoding='utf-8').read()
-for num, title in ((3, 'Annual Security Review Scope and Methodology'), (4, 'Internal Audit Program'), (5, 'External Audit Coordination')):
+for num, title in ((3, 'Security Control Assessment Scope and Methodology'), (4, 'Internal Audit Program'), (5, 'External Audit Coordination')):
     sec = re.split(rf'\n## {num}\. {title}\n', plan)
     if len(sec) < 2 or 'tools/compliance/audits.yaml' not in sec[1].split('\n## ', 1)[0]:
         errors.append(f"(8) the Compliance Program Plan's Section {num} does not point to tools/compliance/audits.yaml")

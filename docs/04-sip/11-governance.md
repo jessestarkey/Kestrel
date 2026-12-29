@@ -59,6 +59,7 @@
 | GV-1.2.1: Role Definition for Security Functions | 1 | Documentation | None | Level 1 | One-Time | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | GV-1.2.2: Role Assignment and RACI/Responsibility-Matrix Documentation | 1 | Documentation | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | GV-1.2.3: Roles and Responsibilities Periodic Review | 1 | Process | None | Level 1 | Periodic (Annual) | Low | One-Time: Low; Recurring: Low | Immediate (less than one sprint) |
+| GV-1.2.4: Cyber Workforce Role Coding and Qualification Tracking | 1 | Process | None | Level 1 | Continuous | Moderate | One-Time: Low; Recurring: Moderate | Medium-term (3–6 months) |
 
 ### GV-1.3: ISSO/ISSM Appointment Letters
 
@@ -189,6 +190,8 @@
 | 8 | ZT-08 | 6.4 Artificial Intelligence | DE-1.3 | Security Team | 2029-12-31 |
 | 9 | ZT-09 | 7.3 Common Security and Risk Analytics | DE-1.3 | Security Team | 2029-12-31 |
 | 10 | ZT-10 | 7.5 Threat Intelligence Integration | DE-1.3 | Security Team | 2029-12-31 |
+| 11 | ZT-11 | 2.6 Unified Endpoint Management and Mobile Device Management | DI-3.2 | Platform Team | 2031-06-30 |
+| 12 | ZT-12 | 3.3 Software Risk Management | AP-5.12 | Platform Team, with the owning teams | 2031-06-30 |
 
 ## GV-2: Policy and Awareness
 
@@ -430,7 +433,7 @@
 | GV-3.4.2: Counterfeit and Tamper Detection at Receipt | 1 (pinned) | Process | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Moderate | Short-term (1–3 months) |
 | GV-3.4.3: Periodic Counterfeit Component Rescan | 2 | Process | None | Level 2 | Periodic (Annual) | Moderate | One-Time: Low; Recurring: Moderate | Short-term (1–3 months) |
 | GV-3.4.4: Firmware Provenance and Integrity Verification | 2 | Technical | None | Level 2 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
-| GV-3.4.5: Component Disposal and Sanitization Verification | 2 | Process | None | Level 2 | Periodic (Event-Driven) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| GV-3.4.5: Component Disposal and Sanitization Verification | 2 | Process | None | Level 1 | Periodic (Event-Driven) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 **Pinned:** GV-3.4.1 and GV-3.4.2: Phase 1 receives the HSMs, firewalls, and workstations, so receipt inspection must exist first.
 
@@ -783,6 +786,7 @@
 | GV-5.4.2: Provisional Impact Value Assignment per Information Type | 1 | Documentation | None | Level 1 | One-Time | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | GV-5.4.3: CCSD Periodic Update | 1 | Process | None | Level 1 | Periodic (Event-Driven) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | GV-5.4.4: Control Selection and Tailoring Draft | 1 | Documentation | None | Level 1 | Periodic (Event-Driven) | High | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
+| GV-5.4.5: Authorization Boundary Definition | 1 | Process | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 ### GV-5.5: Security Categorization
 
@@ -961,6 +965,7 @@
 | GV-5.10.1: Continuous Monitoring Data Feed into Authorization Posture | 3 | Process | None | Level 1 | Continuous | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | GV-5.10.2: Risk-Based Reauthorization Trigger Criteria | 1 (pinned) | Documentation | None | Level 1 | Periodic (Annual) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | GV-5.10.3: Periodic Authorization Status Reporting | 1 (pinned) | Process | None | Level 1 | Periodic (Quarterly) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| GV-5.10.4: Authorization Termination and System Decommissioning | 3 | Process | None | Level 2 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Medium-term (3–6 months) |
 
 **Pinned:** GV-5.10.2 and GV-5.10.3: The interim authorization to test runs from Phase 1, so its triggers, including CCSD tailoring action 3's 2028-12-31 date, are watched from then.
 

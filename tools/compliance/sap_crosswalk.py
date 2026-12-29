@@ -14,9 +14,14 @@ Writes:
   - evidence/RK/RK-1/RK-1.5/RK-1.5.3/sap-2029-01-r1-crosswalk.md
 
 Run from the repository root: python tools/compliance/sap_crosswalk.py [--check]
-With --check, it fails when the written file differs from what the sources give.
+
+The crosswalk is frozen. SAP-2029-01-R1 was approved on SADD 1.0's claims, and SADD 1.1 takes up
+SABER 2.0 (CCB-2027-217), so rebuilding would change an approved plan's appendix. With --check, it
+fails when the written file differs from the approved copy's digest. It writes nothing. A new plan
+revision unfreezes it by building its own crosswalk under its own name.
 """
 import collections
+import hashlib
 import os
 import re
 import sys
@@ -27,6 +32,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'sctm'))
 from dispositions import INHERITED, MET_UNCLAIMED, HELD_BY, PROVIDERS  # noqa: E402
 
+# The approved appendix, with its line endings normalized to LF.
+FROZEN = '8c84f844e40cb65616e8f8c94342d7e7651c970b4361317511866621fc6840ae'
 OUT = os.path.join(ROOT, 'evidence', 'RK', 'RK-1', 'RK-1.5', 'RK-1.5.3', 'sap-2029-01-r1-crosswalk.md')
 PLAN = os.path.join(ROOT, 'evidence', 'RK', 'RK-1', 'RK-1.5', 'RK-1.5.3', 'delivery-sap-2029-01-r1.md')
 LOCAL = {'SR-11(3)', 'SA-9(5)'}
@@ -186,20 +193,12 @@ def plan_counts_agree(per_area):
 
 
 def main():
-    text, per_area = build()[:2]
-    if '--check' in sys.argv:
-        errors = plan_counts_agree(per_area)
-        if errors:
-            print('FAIL: ' + '; '.join(errors))
-            sys.exit(1)
-        current = open(OUT, encoding='utf-8', newline='').read().replace('\r\n', '\n') if os.path.exists(OUT) else ''
-        if current != text:
-            print('FAIL: evidence/RK/RK-1/RK-1.5/RK-1.5.3/sap-2029-01-r1-crosswalk.md is stale; run python tools/compliance/sap_crosswalk.py')
-            sys.exit(1)
-        print('OK: the SAP-2029-01-R1 crosswalk matches the recorded scope')
-        return
-    open(OUT, 'w', encoding='utf-8', newline='').write(text.replace('\n', '\r\n'))
-    print(f'Wrote {os.path.relpath(OUT, ROOT)}')
+    """Hold the written appendix to the approved copy. build() stays as the record of how it was made."""
+    current = open(OUT, 'rb').read().replace(b'\r\n', b'\n') if os.path.exists(OUT) else b''
+    if hashlib.sha256(current).hexdigest() != FROZEN:
+        print('FAIL: evidence/RK/RK-1/RK-1.5/RK-1.5.3/sap-2029-01-r1-crosswalk.md differs from the approved SAP-2029-01-R1 appendix')
+        sys.exit(1)
+    print('OK: the SAP-2029-01-R1 crosswalk matches the approved appendix, frozen on SADD 1.0 (CCB-2027-217)')
 
 
 if __name__ == '__main__':

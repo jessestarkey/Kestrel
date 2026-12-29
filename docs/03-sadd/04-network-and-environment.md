@@ -12,6 +12,7 @@
 
 - **CM-2 (partial):** an independent slice scoped to network infrastructure. Firewall Standardization and Routing Management documents the approved firewall and routing baseline, and Centralized Policy Enforcement applies it centrally. Baseline Configuration Standards holds CM-2 for the compute, storage, and platform-service asset classes.
 - **CM-3 (partial):** carried by Network Resource Configuration Governance, which approves changes to network resource configuration. Asset Lifecycle Change Control holds the compute, storage, and platform-service scope, and both defer standing oversight to the Manage pillar's Configuration Control Board.
+- **CM-3(2) (partial):** Network Resource Configuration Governance tests each network change in a lab or emulated environment before approval. Pre-Implementation Change Testing and Validation holds the compute, storage, and platform-service slice.
 - **CM-6(1) (partial):** carried by Firewall/Routing Configuration Drift Detection and Alerting, which automatically scans live firewall and routing configuration against the documented baseline. The compute, storage, platform-service, and end-user-device slices belong to other outcomes.
 - **Declined:** SI-4 is not claimed because network telemetry collection and the posture dashboard belong to Network Telemetry and Security Posture Visualization.
 
@@ -48,7 +49,7 @@
     - **Supplemental Guidance:** This activity carries the define-and-document dimension of the outcome's CM-2 (partial) mapping. It is Documentation because its output is the recorded standard that Centralized Policy Enforcement applies and Firewall/Routing Configuration Drift Detection and Alerting verifies. It is event-driven, revised when the approved configuration changes.
 
 - **NE-1.1.3: Network Resource Configuration Governance**
-    - **Description:** Establish the governance process that routes every change to network resource configuration through documented review and approval before it is applied, and document the process in the CMP.
+    - **Description:** Establish the governance process that routes every change to network resource configuration through documented review, testing in a lab or emulated environment where one exists, and approval before it is applied, and document the process in the CMP.
     - **Control Type:** Process
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -56,7 +57,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's CM-3 (partial) claim, scoped to network resource configuration, and documents its process in the CMP. It is event-driven because approvals happen per change request. It is also the change-control gate for network device patches, which Vulnerability and Patch Management relies on for its SI-2 (partial) claim, though remediation SLAs stay with that outcome.
+    - **Supplemental Guidance:** This activity carries the outcome's CM-3 (partial) and CM-3(2) (partial) claims, scoped to network resource configuration, and documents its process in the CMP. It is event-driven because approvals and tests happen per change request. It is also the change-control gate for network device patches, which Vulnerability and Patch Management relies on for its SI-2 (partial) claim, though remediation SLAs stay with that outcome.
 
 - **NE-1.1.4: Firewall/Routing Configuration Drift Detection and Alerting**
     - **Description:** Continuously scan live firewall and routing configuration against the documented approved baseline and raise an alert whenever a network device's configuration has drifted from that baseline.
@@ -89,7 +90,7 @@
 **Activities:**
 
 - **NE-1.2.1: Network Device Hardening Baseline Definition**
-    - **Description:** Derive a documented hardening baseline for each network device class from the benchmark and STIG content Device and Infrastructure's Configuration Frameworks activity already adopts, and record each baseline together with its approved deviations in the CMP.
+    - **Description:** Derive a documented hardening baseline for each network device class from the benchmark and STIG content Device and Infrastructure's Configuration Frameworks activity already adopts, including the layer 2 and first-hop protections, such as DHCP snooping, dynamic ARP inspection, and port security, that IPv6 and Dual-Stack Disposition extends to IPv6, and record each baseline together with its approved deviations in the CMP.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -482,11 +483,11 @@
 **NIST Control Mapping:**
 
 - **AC-18 (partial):** carried by Wireless Access Policy and Authorization, which sets configuration and connection requirements for each wireless type and authorizes it before use. That spans 802.11, point-to-point links, and embedded radios such as Bluetooth, which the enhancement's mechanism does not address. The other activities here hold the enhancements.
-- **AC-18(1) (partial):** claimed for Wireless Network Authentication (WPA2/3-Enterprise), whose authentication and encryption are exactly the enhancement's mechanism. It is partial alongside the outcome's base and AC-18(3) claims.
+- **AC-18(1) (full):** Wireless Network Authentication (WPA2/3-Enterprise) authenticates users and devices and encrypts the link, which is exactly the enhancement's mechanism.
 - **AC-18(3) (partial):** claimed for the policy activity's rule that components without a wireless use case carry no enabled radio. It is partial because the asset-class baselines from Baseline Configuration Standards apply the actual disable.
 - **AC-18(5) (full):** claimed for Antenna Selection and Transmission Power Calibration, which limits how far each authorized wireless signal carries beyond controlled space.
 - **SI-4(14) (full):** claimed for Rogue Access Point Detection, since the enhancement names a wireless intrusion detection system outright. No other outcome claims it, and no SI-4 base claim covers the radio-frequency environment.
-- **Declined:** AC-18(4) is answered by the Identity focus area's privilege controls.
+- **AC-18(4) (full):** Wireless Access Policy and Authorization names the users explicitly authorized to configure wireless networking, and the Identity focus area's privileged roles enforce it.
 
 **Deployment Type:** On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
 
@@ -499,7 +500,7 @@
 **Activities:**
 
 - **NE-1.8.1: Wireless Access Policy and Authorization**
-    - **Description:** Enumerate every type of wireless access the program permits with the configuration requirements, connection requirements, and implementation guidance governing each, authorize each type before any connection of that type is allowed, require that embedded radios be disabled on components not authorized to use them, and record the resulting wireless policy in the CMP.
+    - **Description:** Enumerate every type of wireless access the program permits with the configuration requirements, connection requirements, and implementation guidance governing each, authorize each type before any connection of that type is allowed, require that embedded radios be disabled on components not authorized to use them, name the users authorized to configure wireless networking, and record the resulting wireless policy in the CMP.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -507,7 +508,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's AC-18 (partial) base mapping and its AC-18(3) (partial) mapping. Its scope includes embedded radios in printers, sensors, management controllers, and OT devices, which programs most often fail to govern. The asset-class baselines apply the disable, and Rogue Access Point Detection finds radios that appear anyway. It is Documentation and event-driven as the wireless footprint changes.
+    - **Supplemental Guidance:** This activity carries the outcome's AC-18 (partial) base mapping, its AC-18(3) (partial) mapping, and its AC-18(4) (full) mapping. Its scope includes embedded radios in printers, sensors, management controllers, and OT devices, which programs most often fail to govern. The asset-class baselines apply the disable, and Rogue Access Point Detection finds radios that appear anyway. It is Documentation and event-driven as the wireless footprint changes.
 
 - **NE-1.8.2: Wireless Network Authentication (WPA2/3-Enterprise)**
     - **Description:** Authenticate wireless network access through WPA2 or WPA3-Enterprise so that devices and users joining over wireless are authenticated via 802.1X/EAP and their traffic is encrypted, rather than admitted through a shared pre-shared key.
@@ -518,7 +519,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's AC-18(1) (partial) mapping. It extends the 802.1X admission model to wireless, using per-user enterprise authentication instead of a shared pre-shared key.
+    - **Supplemental Guidance:** This activity carries the outcome's AC-18(1) (full) mapping. It extends the 802.1X admission model to wireless, using per-user enterprise authentication instead of a shared pre-shared key.
 
 - **NE-1.8.3: Rogue Access Point Detection**
     - **Description:** Deploy wireless intrusion detection sensors and RF spectrum monitoring across the program's facilities to identify unauthorized access points attached to the wired network, ad hoc and peer-to-peer wireless networks, and evil-twin beacons impersonating the program's own SSIDs, and alert on each detection so the transmitter can be located and removed.
@@ -540,7 +541,7 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's AC-18(5) (full) mapping, which is in the High baseline only, so it is mandatory where the baseline is High. A link built to reach beyond controlled space, such as an aircraft datalink, cannot meet the enhancement by containment, so calibrate it to the least power the mission range needs and rely on its link encryption for the rest. Where a manufacturer fixes the settings, confirm and record them rather than changing them. Repeat the survey after any change to an antenna, a power setting, or the facility.
+    - **Supplemental Guidance:** This activity carries the outcome's AC-18(5) (full) mapping, which is in the High baseline only. A link built to reach beyond controlled space, such as an aircraft datalink, cannot meet the enhancement by containment, so calibrate it to the least power the mission range needs and rely on its link encryption for the rest. Where a manufacturer fixes the settings, confirm and record them rather than changing them. Repeat the survey after any change to an antenna, a power setting, or the facility.
 
 ## NE-2: Network Boundary Security
 
@@ -689,7 +690,7 @@
 **NIST Control Mapping:**
 
 - **SC-7 (partial):** claimed at the base for Service Native Firewall Capability Enablement, which turns on the boundary protection each cloud service exposes at its own edge. It sits alongside the network-topology and OT-zone SC-7 claims other outcomes hold.
-- **SC-7(11) (partial):** claimed for Service Firewall Rules and Service Public Access Allow-List Configuration, which permit incoming traffic only from authorized sources. It is partial, shared by those two activities. Private Connectivity removes public access where possible, while this outcome constrains it where it must remain.
+- **SC-7(11) (partial):** Service Firewall Rules and Service Public Access Allow-List Configuration permit incoming traffic to cloud services only from authorized sources. It is partial because on-premises service edges are restricted by Host Firewalls and the perimeter by Firewall Policies and Filtering Rules.
 
 **Deployment Type:** Cloud, Hybrid
 
@@ -745,6 +746,7 @@
 - **SC-7(10) (partial):** claimed for TLS Inspection Advanced Filtering, which decrypts outbound TLS to inspect for policy violations and exfiltration. Training Cluster Network Segmentation and Egress Control holds a disjoint slice for training-cluster egress.
 - **AC-4(4) (partial):** claimed for TLS Inspection Advanced Filtering, which decrypts outbound TLS so the firewall's flow policy applies to its content. Other outcomes hold the remaining encrypted paths.
 - **SI-4(10) (partial):** carried by the same activity, which gives monitoring visibility into outbound encrypted traffic at the shared path.
+- **SC-7(18) (partial):** On-Premises Perimeter Firewall Deployment fails the pair over without dropping the boundary, so a device failure never opens it. Industrial Protocol Filtering (DPI) holds the OT inspection points.
 - **Declined:** SC-8 is not claimed, since TLS inspection terminates encryption rather than protecting it. The peering and routing activities only force traffic to the SC-7(3) access point. CM-2 and CM-6(1) stay with Network Centralization and Standardization, whose baseline the firewall policies build on.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid
@@ -810,7 +812,7 @@
     - **Level of Effort:** High
     - **Cost:** One-Time: High; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity carries the outcome's SC-7(3) (partial) mapping in the on-premises and isolated estate, consolidating each site's external connections through physical topology and routing. In a disconnected enclave, it enforces the perimeters between mission segments, laboratories, and authorized peer enclaves. Its rules come from Firewall Policies and Filtering Rules, and device settings from Network Infrastructure Device Hardening. One-time cost is High because the pair is bought per site.
+    - **Supplemental Guidance:** This activity carries the outcome's SC-7(3) (partial) and SC-7(18) (partial) mappings in the on-premises and isolated estate, consolidating each site's external connections through physical topology and routing. In a disconnected enclave, it enforces the perimeters between mission segments, laboratories, and authorized peer enclaves. Its rules come from Firewall Policies and Filtering Rules, and device settings from Network Infrastructure Device Hardening. One-time cost is High because the pair is bought per site.
 
 - **NE-2.4.6: Firewall Policies and Filtering Rules**
     - **Description:** Author the firewall's network and application rule collections that permit only the approved source, destination, port, and protocol combinations and deny all other traffic at the hub boundary, and document the resulting rule set in the CMP.
@@ -843,7 +845,7 @@
     - **Level of Effort:** High
     - **Cost:** One-Time: High; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity carries the outcome's SC-7(10), AC-4(4), and SI-4(10) (partial) mappings by decrypting TLS so the firewall can inspect for exfiltration before re-encrypting. AC-4(4) and SI-4(10) are mandatory where the baseline is High. SC-8 is not claimed because it terminates encryption. It is Level 2, strengthening the boundary control in Firewall Policies and Filtering Rules.
+    - **Supplemental Guidance:** This activity carries the outcome's SC-7(10), AC-4(4), and SI-4(10) (partial) mappings by decrypting TLS so the firewall can inspect for exfiltration before re-encrypting. SC-8 is not claimed because it terminates encryption. It is Level 2, strengthening the boundary control in Firewall Policies and Filtering Rules.
 
 ### NE-2.5: DDoS Protection
 
@@ -853,7 +855,7 @@
 
 - **SC-5 (partial):** claimed at the base for Application Layer DDoS Protection against request floods, which no capacity-focused enhancement matches. API Abuse Protection and the Web Application Firewall's Bot Management and Request Rate Limiting hold the other two slices, split by mechanism.
 - **SC-5(1) (partial):** claimed for Outbound and Internal Flood Containment, which restricts a compromised host from flooding other systems. It is partial because containment bounds rate and reach rather than removing the ability, and it covers only attack classes a network control can act on.
-- **SC-5(2) (partial):** claimed for Network Layer DDoS Protection, since absorbing layer-3 and layer-4 floods through capacity, bandwidth, and redundancy is this enhancement's mechanism, a partial claim alongside the outcome's other SC-5 slices.
+- **SC-5(2) (full):** Network Layer DDoS Protection absorbs layer-3 and layer-4 floods through capacity, bandwidth, and redundancy, which is this enhancement's mechanism.
 - **SC-5(3) (partial):** claimed for DDoS Protection Monitoring and Alerts, which detects denial-of-service indicators in both directions and watches utilization headroom. Link-Anomaly and Jamming-Indicator Monitoring and Alerting holds the RF link slice.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid
@@ -875,7 +877,7 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Moderate
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's SC-5(2) (partial) mapping by absorbing volumetric floods through capacity, bandwidth, and redundancy. Its applicability is narrower than the outcome's Deployment Type, since an isolated enclave with no public address space relies on its own architectural headroom. It is tagged Automate because the managed service detects and mitigates attacks automatically.
+    - **Supplemental Guidance:** This activity carries the outcome's SC-5(2) (full) mapping by absorbing volumetric floods through capacity, bandwidth, and redundancy. Its applicability is narrower than the outcome's Deployment Type, since an isolated enclave with no public address space relies on its own architectural headroom. It is tagged Automate because the managed service detects and mitigates attacks automatically.
 
 - **NE-2.5.2: Application Layer DDoS Protection**
     - **Description:** Engage application-layer DDoS protection on the program's HTTP and HTTPS endpoints to detect and rate-limit request-flood attacks that mimic legitimate traffic and would exhaust application resources below the volumetric threshold.
@@ -886,7 +888,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Moderate
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's SC-5 (partial) base mapping by protecting application endpoints against request floods the network-layer mechanism misses. It is tagged Automate because it detects and rate-limits anomalous requests automatically. It is Level 2, strengthening the mandatory volumetric protection against lower-rate attacks.
+    - **Supplemental Guidance:** This activity carries the outcome's SC-5 (partial) base mapping by protecting application endpoints against request floods the network-layer mechanism misses. It is tagged Automate because it detects and rate-limits anomalous requests automatically.
 
 - **NE-2.5.3: DDoS Protection Monitoring and Alerts**
     - **Description:** Monitor the DDoS mitigation service and the program's own network telemetry for inbound attack detections, protected-resource utilization, and signs of a denial-of-service condition arising inside the environment, such as internal resource exhaustion, broadcast and multicast storms, or a program host generating flood traffic toward an internal or external target, and alert operators on each so the response and availability impact can be tracked through to mitigation.
@@ -1177,7 +1179,7 @@
     - **Level of Effort:** High
     - **Cost:** One-Time: High; Recurring: Moderate
     - **Time Estimation:** Long-term (6+ months)
-    - **Supplemental Guidance:** This activity carries the ground-to-spacecraft dimension of the outcome's IA-3(1) (partial) mapping and the uplink half of its SC-8 and SC-8(1) (partial) mappings. A spacecraft that executes any frame on its command frequency is commandable by anyone who can reach it. Effort, cost, and timeline are at the top of the scales because the keys and frame logic are built into flight software before launch, so a late start means a costly retrofit.
+    - **Supplemental Guidance:** This activity carries part of the outcome's SC-40 (partial) mapping, the ground-to-spacecraft dimension of its IA-3(1) (partial) mapping, and the uplink half of its SC-8 and SC-8(1) (partial) mappings. A spacecraft that executes any frame on its command frequency is commandable by anyone who can reach it. Effort, cost, and timeline are at the top of the scales because the keys and frame logic are built into flight software before launch, so a late start means a costly retrofit.
 
 - **NE-2.8.2: Telemetry Downlink Authentication and Integrity Protection (CCSDS SDLS)**
     - **Description:** Apply the CCSDS Space Data Link Security Protocol to the telemetry downlink so ground authenticates each telemetry frame as genuinely sourced from its own spacecraft and detects any frame altered or injected in transit, and encrypt downlink content whose sensitivity warrants confidentiality under the same approved algorithm baseline the uplink uses.
@@ -1199,7 +1201,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's SC-5(3) (partial) mapping by monitoring ground receiver signal-quality indicators and alerting on a link denial-of-service condition. It detects rather than defeats jamming, turning a degraded link into a tracked security event with an owner. It is tagged Automate and sits at Level 2.
+    - **Supplemental Guidance:** This activity carries the detection part of the outcome's SC-40 (partial) mapping and its SC-5(3) (partial) mapping by monitoring ground receiver signal-quality indicators and alerting on a link denial-of-service condition. It detects rather than defeats jamming, turning a degraded link into a tracked security event with an owner. It is tagged Automate and sits at Level 2.
 
 ### NE-2.10: Cross Domain Solution (CDS) Transfer Procedures
 
@@ -1215,8 +1217,9 @@
 - **AC-4(17) (partial):** carried by that activity, binding each filter decision to the source and destination domains the request workflow validates, another partial slice of the filter.
 - **AC-4(26) (partial):** claimed for Transfer Audit Logging and Review, which records and audits filtering actions and results for cross-domain transfers.
 - **AC-4(31) (partial):** carried by the inspection activity, whose block, strip, and quarantine outcomes keep failed content out of the receiving domain, a partial slice of the filter. None of these claims reopens the AC-4 base or the AC-4(21) diode claim.
+- **AC-4(20) (full):** CDS Product Selection and Baseline List Compliance selects the solution from the national baseline list and confirms its configuration meets current design requirements.
 - **CA-3(6) (partial):** carried by CDS Transfer Request and Approval Workflow, which verifies that the requester and destination domain are authorized before the CDS releases a transfer. The interconnection agreements set the authorizations it checks.
-- **Declined:** AC-4(14) is not claimed, since the accredited product's own filter definitions fix the format specifications. CDS Accreditation and Periodic Reassessment and CDS Product Selection and Baseline List Compliance carry no citation, since authorization evidence for the SC-46 mechanism belongs in the traceability artifact. SA-4 stays with the Manage pillar and the Application focus area. CA-2(1) is assessment evidence rather than a design-intent control.
+- **Declined:** AC-4(14) is not claimed, since the accredited product's own filter definitions fix the format specifications. CDS Accreditation and Periodic Reassessment carries no citation, since authorization evidence for the SC-46 mechanism belongs in the traceability artifact. SA-4 stays with the Manage pillar and the Application focus area. CA-2(1) is assessment evidence rather than a design-intent control.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid
 
@@ -1237,7 +1240,7 @@
     - **Level of Effort:** High
     - **Cost:** One-Time: High; Recurring: Low
     - **Time Estimation:** Long-term (6+ months)
-    - **Supplemental Guidance:** This activity carries no independent control citation, since product selection and laboratory assessment are authorization evidence. A program must choose from the national cross domain authority's baseline list and pass a laboratory assessment before its own accreditation, which sets this outcome's schedule. Engage early, because a requirement found after the architecture is fixed often forces rework. Its Long-term estimate reflects the authority's calendar.
+    - **Supplemental Guidance:** This activity carries the outcome's AC-4(20) (full) mapping, which DoDI 8540.01 requires of every cross domain solution. A program must choose from the national cross domain authority's baseline list and pass a laboratory assessment before its own accreditation, which sets this outcome's schedule. Engage early, because a requirement found after the architecture is fixed often forces rework. Its Long-term estimate reflects the authority's calendar.
 
 - **NE-2.10.2: CDS Transfer Request and Approval Workflow**
     - **Description:** Route every cross-domain transfer through a request-and-approval workflow in which a human authority validates the requester, the data, and the destination domain against the transfer policy and authorizes the transfer before the CDS releases it.
@@ -1313,7 +1316,7 @@
 
 - **SC-7(17) (partial):** the enhancement names deep packet inspection that verifies application-layer protocol adherence, which industrial protocol inspection does. Protocol-Aware DPI Deployment provides the engine, Allowed Function Code/Command Allow-Listing sets the specification, and Unauthorized Command Blocking and Alerting enforces it. No other outcome claims it, and the SC-7 base is not reopened.
 - **SC-7(18) (partial):** claimed for the deployment activity's per-point failure disposition, decided and recorded with the process owner. It is partial because a conduit whose loss would endanger the process fails open with compensating monitoring.
-- **SI-4(4) (partial):** the function-code allow-list sets the criteria for unauthorized traffic, DPI Rule Tuning and False-Positive Management refines them, and Unauthorized Command Blocking and Alerting monitors and alerts against them. The other SI-4 claims elsewhere do not address traffic criteria.
+- **SI-4(4) (partial):** the function-code allow-list sets the criteria for unauthorized traffic, DPI Rule Tuning and False-Positive Management refines them, and Unauthorized Command Blocking and Alerting monitors and alerts against them. Protocol-Aware DPI Deployment is the monitoring point, and IDPS holds the IT slice.
 - **Declined:** the AC-4 base stays with the segmentation outcomes that admit flows to a conduit. AC-4(8), AC-4(21), and AC-4(26) stay with Cross Domain Solution (CDS) Transfer Procedures and Unidirectional Gateways, while this outcome judges commands inside permitted flows.
 
 **Deployment Type:** On-Premises, Cyber-Physical System (OT/ICS)
@@ -1330,12 +1333,12 @@
     - **Description:** Deploy inline deep packet inspection at each IT/OT conduit and boundary point carrying industrial traffic, loaded with parsers for the specific protocols in use so that every flow can be decoded and evaluated at the application layer rather than by address and port alone.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
     - **ConMon Activity:** Periodic (Event-Driven)
     - **Level of Effort:** High
     - **Cost:** One-Time: High; Recurring: Moderate
     - **Time Estimation:** Long-term (6+ months)
-    - **Supplemental Guidance:** This activity carries the mechanism dimension of the outcome's SC-7(17) (partial) mapping and its SC-7(18) (partial) mapping. Decide each inspection point's fail-open or fail-closed disposition with the process owner and record it in the CMP, since the safe failure mode depends on the process behind it. The timeline is Long-term because each insertion is negotiated against plant outage windows.
+    - **Supplemental Guidance:** This activity carries the mechanism dimension of the outcome's SC-7(17) (partial) mapping, its SC-7(18) (partial) mapping, and the monitoring point of its SI-4(4) (partial) mapping. Decide each inspection point's fail-open or fail-closed disposition with the process owner and record it in the CMP, since the safe failure mode depends on the process behind it. The timeline is Long-term because each insertion is negotiated against plant outage windows.
 
 - **NE-2.11.2: Allowed Function Code/Command Allow-Listing**
     - **Description:** Enumerate per protocol and per source the function codes and commands each communicating party is sanctioned to issue, for example supervisory polling reads without the write, program-download, and device-mode codes, then permit only those and record the resulting allow-list in the CMP.
@@ -1394,23 +1397,23 @@
     - **Description:** Register every port, protocol, and service that crosses a program boundary, record each entry's CAL assurance category together with the mitigation or configuration that category requires, and remediate or retire any entry the CAL restricts or prohibits in the program's usage context.
     - **Control Type:** Process
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
     - **ConMon Activity:** Periodic (Event-Driven)
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity carries the registration dimension of the outcome's CM-7(3) (partial) mapping. It is Process, performed against the enterprise PPSM authority. It is event-driven as boundary crossings are added, changed, or retired.
+    - **Supplemental Guidance:** This activity carries the registration dimension of the outcome's CM-7(3) (partial) mapping, which DoDI 8551.01 makes a precondition of connection approval, while a non-DoD system follows its network owner's equivalent. It is Process, performed against the enterprise PPSM authority. It is event-driven as boundary crossings are added, changed, or retired.
 
 - **NE-2.12.2: PPS Baseline Documentation and Approval**
     - **Description:** Publish the approved PPS baseline listing each registered port, protocol, and service with its boundary, its mission justification, and its approving authority, route it through the program's approval chain, and maintain it in the CMP as the authoritative statement of what may cross.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
     - **ConMon Activity:** Periodic (Event-Driven)
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the approved-baseline dimension of the outcome's CM-7(3) (partial) mapping. Document it in the CMP. It governs what devices may expose across a boundary, while the CM-2 baseline governs how they are configured. It is event-driven as registrations change.
+    - **Supplemental Guidance:** This activity carries the approved-baseline dimension of the outcome's CM-7(3) (partial) mapping, which DoDI 8551.01 requires of every DoD system. Document it in the CMP. It governs what devices may expose across a boundary, while the CM-2 baseline governs how they are configured. It is event-driven as registrations change.
 
 - **NE-2.12.3: Boundary Enforcement Validation Against PPSM**
     - **Description:** Compare the rules actually deployed on the program's firewalls, gateways, and service-edge policies against the approved PPS baseline on a continuous automated cycle, and alert on any port, protocol, or service found reachable at a boundary that the matrix does not authorize.
@@ -1427,12 +1430,12 @@
     - **Description:** Revalidate every PPSM entry on the mandated cycle with its owning system or mission stakeholder, confirming the port, protocol, or service remains required, still satisfies its CAL category's mitigation, and still carries current approval, and remove the entries no longer justified.
     - **Control Type:** Process
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
     - **ConMon Activity:** Periodic (Annual)
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Moderate
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the oversight dimension of the outcome's CM-7(3) (partial) mapping by retiring entries that no longer reflect the mission. It is not a CM-7(1) claim. It needs a stakeholder to confirm each entry, so it is not tagged Automate. Periodic (Annual) is a baseline the AO may shorten for higher-risk boundaries.
+    - **Supplemental Guidance:** This activity carries the oversight dimension of the outcome's CM-7(3) (partial) mapping by retiring entries that no longer reflect the mission, as DoDI 8551.01 requires. It is not a CM-7(1) claim. It needs a stakeholder to confirm each entry, so it is not tagged Automate. Periodic (Annual) is a baseline the AO may shorten for higher-risk boundaries.
 
 ### NE-2.13: Authorized Cloud Access Point Integration
 
@@ -1550,6 +1553,7 @@
 **NIST Control Mapping:**
 
 - **SI-4(1) (partial):** Cloud-Native Firewall Advanced Threat Protection Deployment connects each hub firewall's detection engine into the central telemetry platform, giving one correlated view. IDPS Signature Rules Selection and Signature Fine-Tuning configure its content. No other outcome claims SI-4(1), and Unpatchable/Legacy Asset Compensating Controls inherits this apparatus for virtual patching.
+- **SI-4(4) (partial):** IDPS Signature Rules Selection sets the criteria for unusual or unauthorized IT traffic, and the two sensor deployments monitor inbound and outbound traffic against them. Industrial Protocol Filtering (DPI) holds the OT slice.
 - **SI-4(7) (partial):** claimed for IDPS Mode Configuration, since deny mode drops a malicious session and reports it automatically. Endpoint Detection holds the disjoint host-process slice.
 - **Declined:** SI-4(13) belongs to OT/Legacy Passive Monitoring's baseline profiling. No SC-7 claim is made, since the tier rides the existing hub firewall at the SC-7(3) access point. SI-3 stays with the Device and Infrastructure focus area's host anti-malware.
 
@@ -1567,34 +1571,34 @@
     - **Description:** License and activate the cloud-native firewall's advanced threat protection tier on each hub firewall so the existing boundary gains a signature-based intrusion detection and prevention engine, and connect its detections into the program's central network telemetry platform.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
     - **ConMon Activity:** Continuous
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Moderate
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the mechanism dimension of the outcome's SI-4(1) (partial) mapping by linking each firewall's detection engine into one correlated view. The tier is a licensed add-on, so cost is recurring license and throughput charges. Review throughput before enabling deep inspection on an existing boundary.
+    - **Supplemental Guidance:** This activity carries the IT monitoring dimension of the outcome's SI-4(4) (partial) mapping and the mechanism dimension of its SI-4(1) (partial) mapping by linking each firewall's detection engine into one correlated view. The tier is a licensed add-on, so cost is recurring license and throughput charges. Review throughput before enabling deep inspection on an existing boundary.
 
 - **NE-3.2.2: On-Premises IDPS Sensor Deployment**
     - **Description:** Deploy intrusion detection and prevention sensors at the program's own perimeters and at the interior segment boundaries whose traffic warrants inspection, position each one inline or on a tap according to whether the boundary can tolerate an inline failure, and connect every sensor's detections into the program's central network telemetry platform.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
     - **ConMon Activity:** Continuous
     - **Level of Effort:** High
     - **Cost:** One-Time: High; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity carries the outcome's SI-4(1) (partial) mapping in the on-premises and disconnected estate, where independent sensors must be connected into one system-wide capability. Decide inline or tap per boundary, since an inline sensor's failure on mission traffic becomes an outage. Size coverage against the segmentation model, because interior boundaries are where lateral movement shows.
+    - **Supplemental Guidance:** This activity carries the outcome's SI-4(4) (partial) and SI-4(1) (partial) mappings in the on-premises and disconnected estate, where independent sensors must be connected into one system-wide capability. Decide inline or tap per boundary, since an inline sensor's failure on mission traffic becomes an outage. Size coverage against the segmentation model, because interior boundaries are where lateral movement shows.
 
 - **NE-3.2.3: IDPS Signature Rules Selection**
     - **Description:** Select the signature rule sets the engine evaluates traffic against, scoping them to the operating systems, application protocols, and threat classes the program actually exposes, and record the enabled set as the detection content the boundary is held to.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
     - **ConMon Activity:** Periodic (Event-Driven)
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the configuration dimension of the outcome's SI-4(1) (partial) mapping. Scope rule sets to the deployed technology stack, since signatures for platforms the program does not run only add noise. It is event-driven as exposure and vendor content change.
+    - **Supplemental Guidance:** This activity carries the criteria dimension of the outcome's SI-4(4) (partial) mapping and the configuration dimension of its SI-4(1) (partial) mapping. Scope rule sets to the deployed technology stack, since signatures for platforms the program does not run only add noise. It is event-driven as exposure and vendor content change.
 
 - **NE-3.2.4: IDPS Mode Configuration**
     - **Description:** Decide per rule set whether a signature match is alerted or dropped, promoting rule sets into deny mode once their alert behavior is understood, so that in steady state a matching session is blocked and reported rather than only recorded.
@@ -1624,8 +1628,8 @@
 
 **NIST Control Mapping:**
 
-- **SC-20 (partial):** claimed for Managed DNS Hosted Domains, which returns signed authoritative data and publishes delegation-signer records for the chain of trust. The base is cited because SC-20(2) covers internal queries, which Private DNS Service holds.
-- **SC-21 (partial):** claimed for Secure DNS Deployment Guidelines, which has the resolver verify origin and integrity on responses. SC-21(1) was withdrawn into the base, and it is partial alongside the sibling SC-20 and SC-22 claims.
+- **SC-20 (full):** claimed for Managed DNS Hosted Domains, which returns signed authoritative data and publishes delegation-signer records for the chain of trust. The base is cited because SC-20(2) covers internal queries, which Private DNS Service holds.
+- **SC-21 (full):** Secure DNS Deployment Guidelines has the resolver verify origin and integrity on responses. SC-21(1) was withdrawn into the base.
 - **SC-22 (partial):** claimed for Managed DNS Service Selection, which provisions resolution redundantly and separates authoritative from recursive roles. SC-22 has no enhancements, and Custom DNS for Restricted Resolution holds the enclave slice.
 - **Declined:** Managed DNS Firewall Rules opens no control, since DNS Advanced Protection owns malicious-domain blocking and Network Firewall holds SC-7(8). SI-4 is left to DNS Advanced Protection, the IDPS SI-4(1) view, and the Operate pillar. SC-8 is the Data focus area's, and Insecure Services and Protocols finds remaining cleartext resolution.
 
@@ -1670,7 +1674,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's SC-20 (partial) mapping by signing hosted zones and publishing delegation-signer records. The Key Management Plan (KMP) governs zone-signing keys. It is event-driven as zones and delegations change.
+    - **Supplemental Guidance:** This activity carries the outcome's SC-20 (full) mapping by signing hosted zones and publishing delegation-signer records. The Key Management Plan (KMP) governs zone-signing keys. It is event-driven as zones and delegations change.
 
 - **NE-3.3.4: Secure DNS Deployment Guidelines**
     - **Description:** Enable signature validation on the program's recursive resolvers so every response accepted from an authoritative source is origin-authenticated and integrity-verified, require encrypted resolver transport on the paths that support it, prohibit hosts from bypassing the approved resolver, and record the resulting secure-DNS deployment standard in the CMP.
@@ -1681,7 +1685,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's SC-21 (partial) mapping through resolver validation of authoritative responses. Encrypted transport is the Data focus area's, not an SC-8 claim here. The bypass prohibition keeps hosts from sidestepping the SC-20 and SC-22 posture through an unapproved resolver.
+    - **Supplemental Guidance:** This activity carries the outcome's SC-21 (full) mapping through resolver validation of authoritative responses. Encrypted transport is the Data focus area's, not an SC-8 claim here. The bypass prohibition keeps hosts from sidestepping the SC-20 and SC-22 posture through an unapproved resolver.
 
 ### NE-3.4: Private DNS Service
 
@@ -1861,7 +1865,7 @@
 
 - **SI-4(13) (partial):** Passive Network Baseline Profiling develops traffic profiles, Anomaly Detection Rule/Model Tuning uses them to tune monitoring, and Baseline Re-Profiling After Authorized Change keeps them current. GNSS/PNT Spoofing and Jamming Detection holds the PNT slice.
 - **SI-4(5) (partial):** claimed for Anomaly Alerting and Operator Notification, which alerts personnel without an automated response. SI-4(7) would require terminating the event, which could itself cause a safety consequence on a live process. Endpoint Detection's EDR Passive/Audit Mode and others hold slices for other system classes.
-- **Declined:** SI-4(7) is held elsewhere and would act on a live process. The SI-4 base is not reopened, the same discipline Network Firewall applies to SC-7. SI-4(11) covers outbound traffic at external interfaces rather than interior OT conversations. SI-4(4) stays with Industrial Protocol Filtering (DPI), which enforces inline. CM-6 stays with OT Baseline Configuration Drift Detection, and CM-8 and CM-8(3) with OT/Legacy Passive Protocol-Aware Discovery. AU-6 does not fit an alert raised at detection. This outcome feeds Zone-to-Zone Data Flow Monitoring.
+- **Declined:** SI-4(7) is held elsewhere and would act on a live process. The SI-4 base is not reopened, the same discipline Network Firewall applies to SC-7. SI-4(11) covers outbound traffic at external interfaces rather than interior OT conversations. SI-4(4) stays with Industrial Protocol Filtering (DPI) and IDPS, which enforce inline. CM-6 stays with OT Baseline Configuration Drift Detection, and CM-8 and CM-8(3) with OT/Legacy Passive Protocol-Aware Discovery. AU-6 does not fit an alert raised at detection. This outcome feeds Zone-to-Zone Data Flow Monitoring.
 
 **Deployment Type:** On-Premises, Cyber-Physical System (OT/ICS)
 
@@ -1893,13 +1897,13 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity carries the third part of the outcome's SI-4(13) (partial) mapping, using the profiles to tune monitoring. It sits at Level 2 because the control is outside the Moderate baseline, but an untuned profile detects nothing, so a program relying on this detection treats tuning as mandatory. Set sensitivity with control engineers, since operators ignore a console that cries wolf.
+    - **Supplemental Guidance:** This activity carries the third part of the outcome's SI-4(13) (partial) mapping, using the profiles to tune monitoring. It sits at Level 2 because the control is outside the Moderate baseline, but an untuned profile detects nothing, so a program relying on this detection should tune it. Set sensitivity with control engineers, since operators ignore a console that cries wolf.
 
 - **NE-3.8.3: Anomaly Alerting and Operator Notification**
     - **Description:** Alert the control-room operators and the security operations team whenever observed traffic departs from the profiled baseline, carrying the deviating conversation and its process context in the alert, and take no automated action against the traffic, the device, or the process.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** Automate
-    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
+    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
     - **ConMon Activity:** Continuous
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
@@ -1963,7 +1967,7 @@
     - **Description:** Alert the platform operator and any integrated platform contingency system the moment either the signal-profile check or the cross-source consistency check departs from its baseline, carrying the deviating metric and its magnitude in the alert, and take no automated action against the receiver, the antenna, or the navigation system.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** Automate
-    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
+    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
     - **ConMon Activity:** Continuous
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low

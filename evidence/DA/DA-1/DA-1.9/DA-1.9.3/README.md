@@ -10,7 +10,8 @@
 | Issue | [#1001](https://github.com/jessestarkey/Kestrel/issues/1001) |
 | Performed by | Data Team lead, with the privacy officer |
 | Approved by | Configuration Control Board, [CCB-2027-104](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
-| Controls supported | SI-12(1) (partial), SI-12(2) (partial), SA-8(33) (full) |
+| Controls supported | SI-12(1) (partial), SI-12(2) (partial), SA-8(33) (full), PM-25 (partial) |
+| Revised | 2030-08-31, by Kendra Voss, ISSO. PM-25 (partial) was added to Controls supported under CCB-2027-217, since SABER 2.0 claims it at this activity. The minimization rules the privacy officer approved cover personal information in test, training, and research data, and the component privacy program sets the policy. The work and its date above are unchanged |
 
 ## What Was Done
 

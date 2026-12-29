@@ -25,7 +25,7 @@
    "team": "IT Operations",
    "start": 1,
    "last": 3,
-   "l1": 1,
+   "l1": 3,
    "deps": [
     "ID-1.3",
     "DA-3.7",
@@ -684,7 +684,7 @@
    "cap": "DI-3",
    "team": "Platform Team",
    "start": 1,
-   "last": 1,
+   "last": 5,
    "l1": 1,
    "deps": [
     "DI-3.1"
@@ -729,8 +729,8 @@
    "cap": "DI-3",
    "team": "Fleet Operations",
    "start": 2,
-   "last": 2,
-   "l1": 2,
+   "last": 3,
+   "l1": 3,
    "deps": [
     "DI-1.2.1",
     "DI-1.2.2",
@@ -1295,7 +1295,7 @@
    "team": "Security Team",
    "start": 1,
    "last": 2,
-   "l1": 1,
+   "l1": 2,
    "deps": [
     "NE-1.1"
    ],
@@ -1351,7 +1351,7 @@
    "team": "Platform Team, with the Security Team for signature tuning",
    "start": 1,
    "last": 2,
-   "l1": 1,
+   "l1": 2,
    "deps": [
     "NE-2.4",
     "DE-3.1"
@@ -2293,7 +2293,7 @@
    "cap": "AP-5",
    "team": "Platform Team, with the owning teams",
    "start": 1,
-   "last": 2,
+   "last": 5,
    "l1": 2,
    "deps": [
     "AP-2.11",
@@ -3089,7 +3089,7 @@
    "cap": "AI-6",
    "team": "ML Team",
    "start": 3,
-   "last": 3,
+   "last": 5,
    "l1": 3,
    "deps": [
     "AP-4.7"
@@ -3214,7 +3214,7 @@
    "team": "ML Team",
    "start": 2,
    "last": 3,
-   "l1": 2,
+   "l1": 3,
    "deps": [
     "NE-2.1",
     "AI-1.3",
@@ -3417,6 +3417,23 @@
    "deps_text": "ID-3.3, AI-8.7"
   },
   {
+   "id": "AI-8.17",
+   "title": "Inference Session and Cache Isolation",
+   "fa": "AI",
+   "cap": "AI-8",
+   "team": "ML Team",
+   "start": 5,
+   "last": 5,
+   "l1": 5,
+   "deps": [
+    "AI-8.1",
+    "AI-8.2",
+    "ID-3.3"
+   ],
+   "external": [],
+   "deps_text": "AI-8.1, AI-8.2, ID-3.3"
+  },
+  {
    "id": "AI-9.1",
    "title": "Model Drift Detection and Alerting",
    "fa": "AI",
@@ -3594,7 +3611,7 @@
    "team": "Data Team",
    "start": 1,
    "last": 2,
-   "l1": 1,
+   "l1": 2,
    "deps": [
     "ID-2.4",
     "DA-1.1"
@@ -3849,7 +3866,7 @@
    "cap": "DA-3",
    "team": "Platform Team (Tier 0 administrators)",
    "start": 1,
-   "last": 2,
+   "last": 5,
    "l1": 1,
    "deps": [
     "DA-3.3",
@@ -4196,7 +4213,7 @@
    "cap": "DE-2",
    "team": "Mission teams and ML Team, with the Platform Team",
    "start": 2,
-   "last": 4,
+   "last": 5,
    "l1": 3,
    "deps": [
     "DE-3.1"
@@ -4938,6 +4955,24 @@
    "deps_text": "RC-3.1"
   },
   {
+   "id": "RC-3.6",
+   "title": "System Restoration and Reconstitution",
+   "fa": "RC",
+   "cap": "RC-3",
+   "team": "Platform Team",
+   "start": 2,
+   "last": 5,
+   "l1": 2,
+   "deps": [
+    "RC-3.1",
+    "RC-4.1",
+    "RC-1.2",
+    "RS-3.6"
+   ],
+   "external": [],
+   "deps_text": "RC-3.1, RC-4.1, RC-1.2, RS-3.6"
+  },
+  {
    "id": "RC-4.1",
    "title": "Contingency Plan (CP)",
    "fa": "RC",
@@ -5173,7 +5208,7 @@
    "team": "Platform Team, with Fleet Operations",
    "start": 1,
    "last": 3,
-   "l1": 1,
+   "l1": 2,
    "deps": [
     "GV-3.1",
     "DI-1.1"
@@ -5848,7 +5883,7 @@
   },
   {
    "id": "CO-2.3",
-   "title": "Annual Security Review",
+   "title": "Security Control Assessment",
    "fa": "CO",
    "cap": "CO-2",
    "team": "SCA, with the Security Team (ISSM) for access and evidence",
@@ -6096,7 +6131,7 @@
   "ID-1.2.3": {
    "title": "Partner Identity Provider Federation Trust Management",
    "phase": 3,
-   "level": 2
+   "level": 1
   },
   "ID-1.2.4": {
    "title": "External User Sponsorship and Local Identity Binding",
@@ -6246,7 +6281,7 @@
   "ID-1.10.3": {
    "title": "Physical-Logical Access Correlation",
    "phase": 3,
-   "level": 3
+   "level": 2
   },
   "ID-1.10.4": {
    "title": "Physical Access Reconciliation and Audit",
@@ -6411,7 +6446,7 @@
   "ID-3.1.3": {
    "title": "Cloud Workload Identity Code Authentication Integration",
    "phase": 1,
-   "level": 1
+   "level": 2
   },
   "ID-3.1.4": {
    "title": "Native/Local Credential Elimination",
@@ -6441,7 +6476,7 @@
   "ID-3.2.5": {
    "title": "Service Account Code Authentication Integration",
    "phase": 1,
-   "level": 1
+   "level": 2
   },
   "ID-3.2.6": {
    "title": "Non-Person Entity Account Recertification",
@@ -6578,6 +6613,11 @@
    "phase": 1,
    "level": 1
   },
+  "ID-4.1.4": {
+   "title": "Separation of Duties Determination",
+   "phase": 1,
+   "level": 1
+  },
   "ID-4.2.1": {
    "title": "Administrative Tier Model Definition",
    "phase": 1,
@@ -6606,7 +6646,7 @@
   "ID-4.3.2": {
    "title": "Time-Bound Role Eligibility Configuration",
    "phase": 1,
-   "level": 1
+   "level": 2
   },
   "ID-4.3.3": {
    "title": "Activation Workflows",
@@ -6626,12 +6666,12 @@
   "ID-4.4.2": {
    "title": "Privileged Session Brokering",
    "phase": 1,
-   "level": 2
+   "level": 1
   },
   "ID-4.4.3": {
    "title": "Privileged Session Recording and Monitoring",
    "phase": 1,
-   "level": 2
+   "level": 1
   },
   "ID-4.4.4": {
    "title": "Two-Person Integrity for Designated Privileged Actions",
@@ -6848,6 +6888,11 @@
    "phase": 1,
    "level": 1
   },
+  "DI-2.2.6": {
+   "title": "Change Access Restriction Enforcement",
+   "phase": 1,
+   "level": 1
+  },
   "DI-2.3.1": {
    "title": "Secure Decommissioning Procedures",
    "phase": 2,
@@ -6933,6 +6978,16 @@
    "phase": 1,
    "level": 1
   },
+  "DI-3.2.6": {
+   "title": "Managed Endpoint and Mobile Device Baselines",
+   "phase": 1,
+   "level": 1
+  },
+  "DI-3.2.7": {
+   "title": "Hypervisor and Virtualization Host Baselines",
+   "phase": 5,
+   "level": 1
+  },
   "DI-3.3.1": {
    "title": "Cloud Storage Secure Baselines",
    "phase": 1,
@@ -6976,6 +7031,11 @@
   "DI-3.5.3": {
    "title": "Firmware Version and Patch-Level Baseline Tracking",
    "phase": 2,
+   "level": 1
+  },
+  "DI-3.5.4": {
+   "title": "OT/ICS Change Approval",
+   "phase": 3,
    "level": 1
   },
   "DI-4.1.1": {
@@ -7026,7 +7086,7 @@
   "DI-4.4.1": {
    "title": "Compute Baseline Drift Detection and Alerting",
    "phase": 2,
-   "level": 2
+   "level": 1
   },
   "DI-4.4.2": {
    "title": "Compute Configuration Compliance Dashboard/Reporting",
@@ -7036,7 +7096,7 @@
   "DI-4.5.1": {
    "title": "Storage Baseline Drift Detection and Alerting",
    "phase": 2,
-   "level": 2
+   "level": 1
   },
   "DI-4.5.2": {
    "title": "Storage Configuration Compliance Dashboard/Reporting",
@@ -7046,7 +7106,7 @@
   "DI-4.6.1": {
    "title": "Platform/Application Baseline Drift Detection and Alerting",
    "phase": 2,
-   "level": 2
+   "level": 1
   },
   "DI-4.6.2": {
    "title": "Platform/Application Configuration Compliance Dashboard/Reporting",
@@ -7711,7 +7771,7 @@
   "NE-2.11.1": {
    "title": "Protocol-Aware DPI Deployment",
    "phase": 2,
-   "level": 2
+   "level": 1
   },
   "NE-2.11.2": {
    "title": "Allowed Function Code/Command Allow-Listing",
@@ -7731,12 +7791,12 @@
   "NE-2.12.1": {
    "title": "PPSM Registration and CAL (category assurance list) Alignment",
    "phase": 1,
-   "level": 2
+   "level": 1
   },
   "NE-2.12.2": {
    "title": "PPS Baseline Documentation and Approval",
    "phase": 1,
-   "level": 2
+   "level": 1
   },
   "NE-2.12.3": {
    "title": "Boundary Enforcement Validation Against PPSM",
@@ -7746,7 +7806,7 @@
   "NE-2.12.4": {
    "title": "PPSM Periodic Review and Recertification",
    "phase": 2,
-   "level": 2
+   "level": 1
   },
   "NE-2.13.1": {
    "title": "Designated Access Point Routing Enforcement",
@@ -7781,17 +7841,17 @@
   "NE-3.2.1": {
    "title": "Cloud-Native Firewall Advanced Threat Protection Deployment",
    "phase": 1,
-   "level": 2
+   "level": 1
   },
   "NE-3.2.2": {
    "title": "On-Premises IDPS Sensor Deployment",
    "phase": 2,
-   "level": 2
+   "level": 1
   },
   "NE-3.2.3": {
    "title": "IDPS Signature Rules Selection",
    "phase": 1,
-   "level": 2
+   "level": 1
   },
   "NE-3.2.4": {
    "title": "IDPS Mode Configuration",
@@ -7886,7 +7946,7 @@
   "NE-3.8.3": {
    "title": "Anomaly Alerting and Operator Notification",
    "phase": 3,
-   "level": 1
+   "level": 2
   },
   "NE-3.8.4": {
    "title": "Baseline Re-Profiling After Authorized Change",
@@ -7906,7 +7966,7 @@
   "NE-3.9.3": {
    "title": "Spoofing/Jamming Alerting and Operator Notification",
    "phase": 3,
-   "level": 1
+   "level": 2
   },
   "AP-1.1.1": {
    "title": "Current-State Security Capability Assessment",
@@ -8061,12 +8121,12 @@
   "AP-2.3.2": {
    "title": "Rule/Ruleset Tuning and False-Positive Baseline",
    "phase": 1,
-   "level": 1
+   "level": 2
   },
   "AP-2.3.3": {
    "title": "Build-Gate Threshold Enforcement",
    "phase": 1,
-   "level": 1
+   "level": 2
   },
   "AP-2.4.1": {
    "title": "Secret Scanning Tool Integration Into CI Pipeline",
@@ -8186,7 +8246,7 @@
   "AP-2.11.4": {
    "title": "SBOM Storage and Distribution",
    "phase": 1,
-   "level": 1
+   "level": 2
   },
   "AP-2.12.1": {
    "title": "Vendor SBOM Ingestion and Validation Process",
@@ -8236,7 +8296,7 @@
   "AP-2.15.2": {
    "title": "Policy Rule Tuning and Misconfiguration Baseline",
    "phase": 1,
-   "level": 1
+   "level": 2
   },
   "AP-2.16.1": {
    "title": "CIS/Benchmark Hardening Check Integration",
@@ -8421,7 +8481,7 @@
   "AP-3.5.3": {
    "title": "Retest/Closure Verification",
    "phase": 2,
-   "level": 1
+   "level": 2
   },
   "AP-3.6.1": {
    "title": "Fuzz Testing Tool Integration",
@@ -8448,6 +8508,11 @@
    "phase": 2,
    "level": 2
   },
+  "AP-4.1.4": {
+   "title": "Signed Commit Enforcement",
+   "phase": 2,
+   "level": 2
+  },
   "AP-4.2.1": {
    "title": "Build-to-Deploy Artifact Hash/Signature Verification",
    "phase": 1,
@@ -8456,7 +8521,7 @@
   "AP-4.2.2": {
    "title": "Artifact Bundle Tamper Detection and Blocking",
    "phase": 1,
-   "level": 1
+   "level": 2
   },
   "AP-4.3.1": {
    "title": "Approval/Review Event Capture and Immutable Logging",
@@ -8526,7 +8591,7 @@
   "AP-5.1.2": {
    "title": "Risk Trend Reporting and Escalation",
    "phase": 2,
-   "level": 2
+   "level": 1
   },
   "AP-5.2.1": {
    "title": "STIG Finding Register and Ongoing ConMon POA&M Linkage",
@@ -8546,7 +8611,7 @@
   "AP-5.3.2": {
    "title": "Non-Trusted Registry Usage Detection and Alerting",
    "phase": 2,
-   "level": 1
+   "level": 2
   },
   "AP-5.4.1": {
    "title": "Stale/Orphaned Image Detection and Cleanup",
@@ -8601,7 +8666,7 @@
   "AP-5.8.2": {
    "title": "Audit Finding Remediation and Rotation",
    "phase": 2,
-   "level": 1
+   "level": 2
   },
   "AP-5.9.1": {
    "title": "RASP Agent Deployment and Application Instrumentation",
@@ -8651,6 +8716,11 @@
   "AP-5.12.2": {
    "title": "Dependency Patch Timeframe Policy",
    "phase": 2,
+   "level": 1
+  },
+  "AP-5.12.3": {
+   "title": "Unsupported Dependency and Runtime Detection",
+   "phase": 5,
    "level": 1
   },
   "AP-6.1.1": {
@@ -8961,7 +9031,7 @@
   "AI-4.8.2": {
    "title": "Misconfiguration Policy Baseline and Gating",
    "phase": 2,
-   "level": 1
+   "level": 2
   },
   "AI-4.9.1": {
    "title": "Training Pipeline Fuzz Testing Tool Integration",
@@ -9031,7 +9101,7 @@
   "AI-4.15.2": {
    "title": "AI-BOM Storage and Distribution",
    "phase": 2,
-   "level": 1
+   "level": 2
   },
   "AI-4.16.1": {
    "title": "Training Job Event Capture and Immutable Logging",
@@ -9051,7 +9121,7 @@
   "AI-4.17.2": {
    "title": "Privileged Config Change Alert Routing and Review Workflow",
    "phase": 2,
-   "level": 1
+   "level": 2
   },
   "AI-4.18.1": {
    "title": "Hyperparameter Change Detection and Baseline Diffing",
@@ -9146,7 +9216,7 @@
   "AI-5.8.1": {
    "title": "Automated Model Card Generation from Validation/Test Artifacts",
    "phase": 3,
-   "level": 2
+   "level": 1
   },
   "AI-5.8.2": {
    "title": "Model Card Review and Publication Workflow",
@@ -9216,7 +9286,7 @@
   "AI-6.6.2": {
    "title": "Rollback Readiness Sign-Off",
    "phase": 3,
-   "level": 1
+   "level": 2
   },
   "AI-6.7.1": {
    "title": "Model Registration in Authoritative Inventory",
@@ -9226,6 +9296,11 @@
   "AI-6.7.2": {
    "title": "Model Inventory Record Enrichment",
    "phase": 3,
+   "level": 1
+  },
+  "AI-6.7.3": {
+   "title": "Model Classification and Releasability Determination",
+   "phase": 5,
    "level": 1
   },
   "AI-6.8.1": {
@@ -9321,7 +9396,7 @@
   "AI-8.3.3": {
    "title": "Vendor Security Posture Monitoring",
    "phase": 3,
-   "level": 2
+   "level": 1
   },
   "AI-8.4.1": {
    "title": "Retrieval Corpus Access Control and Source Trust Boundary Definition",
@@ -9488,6 +9563,16 @@
    "phase": 3,
    "level": 2
   },
+  "AI-8.17.1": {
+   "title": "Per-Principal Session and Cache Keying",
+   "phase": 5,
+   "level": 1
+  },
+  "AI-8.17.2": {
+   "title": "Shared Accelerator Memory Isolation",
+   "phase": 5,
+   "level": 2
+  },
   "AI-9.1.1": {
    "title": "Model Performance/Output Drift Monitoring",
    "phase": 3,
@@ -9546,7 +9631,7 @@
   "AI-9.6.1": {
    "title": "Model Registry Source Validation",
    "phase": 3,
-   "level": 2
+   "level": 1
   },
   "AI-9.6.2": {
    "title": "Non-Trusted Model Source Usage Detection and Alerting",
@@ -9621,17 +9706,17 @@
   "DA-1.2.1": {
    "title": "Attribute and Policy Schema Definition",
    "phase": 1,
-   "level": 2
+   "level": 1
   },
   "DA-1.2.2": {
    "title": "Policy Decision Point/Policy Engine Deployment",
    "phase": 2,
-   "level": 2
+   "level": 1
   },
   "DA-1.2.3": {
    "title": "Policy Enforcement Point Integration at Data and Application Access Paths",
    "phase": 2,
-   "level": 2
+   "level": 1
   },
   "DA-1.2.4": {
    "title": "Classification-to-Attribute Mapping and Policy Testing",
@@ -9641,12 +9726,12 @@
   "DA-1.2.5": {
    "title": "Clearance, Compartment, and Need-to-Know Attribute Integration",
    "phase": 2,
-   "level": 2
+   "level": 1
   },
   "DA-1.2.6": {
    "title": "Compartment Separation and Flow Enforcement",
    "phase": 2,
-   "level": 2
+   "level": 1
   },
   "DA-1.3.1": {
    "title": "Data Source/Origin Tracking",
@@ -9913,6 +9998,11 @@
    "phase": 2,
    "level": 2
   },
+  "DA-3.5.5": {
+   "title": "Key Compromise Response and Destruction Procedures",
+   "phase": 5,
+   "level": 1
+  },
   "DA-3.6.1": {
    "title": "Separation of Duties Enforcement",
    "phase": 1,
@@ -9936,12 +10026,12 @@
   "DA-3.8.1": {
    "title": "Automated Renewal Configuration",
    "phase": 1,
-   "level": 1
+   "level": 2
   },
   "DA-3.8.2": {
    "title": "Automatic Certificate Binding",
    "phase": 1,
-   "level": 1
+   "level": 2
   },
   "DA-3.9.1": {
    "title": "Certificate Monitoring and Alerting",
@@ -9976,7 +10066,7 @@
   "DA-3.11.2": {
    "title": "Public Network Access Disablement",
    "phase": 1,
-   "level": 1
+   "level": 2
   },
   "DA-3.12.1": {
    "title": "Secrets Vault Deletion Protection",
@@ -10323,6 +10413,11 @@
    "phase": 3,
    "level": 1
   },
+  "DE-2.4.9": {
+   "title": "Model Inference Request and Response Logging",
+   "phase": 5,
+   "level": 1
+  },
   "DE-2.5.1": {
    "title": "VM Monitoring Agents Deployment",
    "phase": 1,
@@ -10428,6 +10523,11 @@
    "phase": 4,
    "level": 3
   },
+  "DE-3.1.7": {
+   "title": "Alert Triage and Disposition Procedure",
+   "phase": 1,
+   "level": 1
+  },
   "DE-3.2.1": {
    "title": "Tiered Storage Routing",
    "phase": 1,
@@ -10466,12 +10566,12 @@
   "DE-3.4.1": {
    "title": "Windows Time Sync",
    "phase": 1,
-   "level": 2
+   "level": 1
   },
   "DE-3.4.2": {
    "title": "Linux Time Sync",
    "phase": 1,
-   "level": 2
+   "level": 1
   },
   "DE-3.4.3": {
    "title": "Custom NTP Servers",
@@ -10486,7 +10586,7 @@
   "DE-3.4.5": {
    "title": "Time Drift Monitoring",
    "phase": 2,
-   "level": 2
+   "level": 1
   },
   "RS-1.1.1": {
    "title": "Cloud Platform-Native Incident Response Runbook Development",
@@ -10566,7 +10666,7 @@
   "RS-1.6.2": {
    "title": "External Stakeholder and Authority Notification Procedures",
    "phase": 2,
-   "level": 2
+   "level": 1
   },
   "RS-1.6.3": {
    "title": "Vendor and Supply Chain Incident-Handling Coordination",
@@ -10706,7 +10806,7 @@
   "RS-3.2.2": {
    "title": "Account and Access Control Automation",
    "phase": 2,
-   "level": 2
+   "level": 1
   },
   "RS-3.3.1": {
    "title": "OT/Safety-Critical Asset Containment-Action Risk Classification",
@@ -10978,6 +11078,21 @@
    "phase": 2,
    "level": 2
   },
+  "RC-3.6.1": {
+   "title": "Prioritized System Restoration",
+   "phase": 2,
+   "level": 1
+  },
+  "RC-3.6.2": {
+   "title": "Reconstitution Validation and Return to Service",
+   "phase": 2,
+   "level": 1
+  },
+  "RC-3.6.3": {
+   "title": "Transaction-Level Recovery",
+   "phase": 5,
+   "level": 1
+  },
   "RC-4.1.1": {
    "title": "CP Development and Authoring",
    "phase": 2,
@@ -11030,6 +11145,11 @@
   },
   "GV-1.2.3": {
    "title": "Roles and Responsibilities Periodic Review",
+   "phase": 1,
+   "level": 1
+  },
+  "GV-1.2.4": {
+   "title": "Cyber Workforce Role Coding and Qualification Tracking",
    "phase": 1,
    "level": 1
   },
@@ -11256,7 +11376,7 @@
   "GV-3.4.5": {
    "title": "Component Disposal and Sanitization Verification",
    "phase": 2,
-   "level": 2
+   "level": 1
   },
   "GV-3.5.1": {
    "title": "SCRM Development and Authoring",
@@ -11468,6 +11588,11 @@
    "phase": 1,
    "level": 1
   },
+  "GV-5.4.5": {
+   "title": "Authorization Boundary Definition",
+   "phase": 1,
+   "level": 1
+  },
   "GV-5.5.1": {
    "title": "System-Level CIA Impact Determination",
    "phase": 1,
@@ -11577,6 +11702,11 @@
    "title": "Periodic Authorization Status Reporting",
    "phase": 1,
    "level": 1
+  },
+  "GV-5.10.4": {
+   "title": "Authorization Termination and System Decommissioning",
+   "phase": 3,
+   "level": 2
   },
   "GV-5.11.1": {
    "title": "SIA Intake and Change Classification",
@@ -11929,17 +12059,17 @@
    "level": 1
   },
   "CO-2.3.1": {
-   "title": "Annual Review Scope and Methodology Definition",
+   "title": "Assessment Scope and Methodology Definition",
    "phase": 3,
-   "level": 2
+   "level": 1
   },
   "CO-2.3.2": {
-   "title": "Annual Review Execution and Findings Documentation",
+   "title": "Assessment Execution and Findings Documentation",
    "phase": 3,
    "level": 1
   },
   "CO-2.3.3": {
-   "title": "Annual Review Findings Integration into Risk Register/POA&M",
+   "title": "Assessment Findings Integration into Risk Register/POA&M",
    "phase": 3,
    "level": 1
   },
@@ -12039,6 +12169,11 @@
    "name": "Maturity",
    "start": "2029-07-01",
    "end": "2029-12-31"
+  },
+  "5": {
+   "name": "SABER 2.0 Increment",
+   "start": "2030-09-01",
+   "end": "2031-06-30"
   }
  }
 }

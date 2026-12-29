@@ -44,10 +44,11 @@ FILES = {'ID': ('02', 'identity'), 'DI': ('03', 'device-and-infrastructure'), 'N
 PROGRESS = os.path.join(HERE, 'progress.json')
 # Target dates for sub-tasks. Phase 3 work is due two months before the ATO decision, for SCA assessment.
 # Re-baselined on 2027-09-30 under decision CCB-2027-019.
-TARGET = {1: '2028-06-30', 2: '2028-12-31', 3: '2029-04-30', 4: '2029-12-31'}
-PHASE_START = {1: '2027-01-01', 2: '2028-07-01', 3: '2029-01-01', 4: '2029-07-01'}
+TARGET = {1: '2028-06-30', 2: '2028-12-31', 3: '2029-04-30', 4: '2029-12-31', 5: '2031-06-30'}
+PHASE_START = {1: '2027-01-01', 2: '2028-07-01', 3: '2029-01-01', 4: '2029-07-01', 5: '2030-09-01'}
 PHASES = {1: ('Phase 1: Foundation', '2028-06-30'), 2: ('Phase 2: Protect and Operate', '2028-12-31'),
-          3: ('Phase 3: Mission, AI, and Fleet', '2029-06-30'), 4: ('Phase 4: Maturity', '2029-12-31')}
+          3: ('Phase 3: Mission, AI, and Fleet', '2029-06-30'), 4: ('Phase 4: Maturity', '2029-12-31'),
+          5: ('Phase 5: SABER 2.0 Increment', '2031-06-30')}
 def note(kind):
     return (f'> **Notional system.** KESTREL is fictional. This issue stands in for {kind} in a self-hosted Jira, '
             'generated from the Security Implementation Plan.')
@@ -225,7 +226,34 @@ def build_plan(code):
             it['state'] = 'closed'; it['completed'] = True
         elif rec:
             it['progress'] = rec['status']
+    rollup(issues)
     return issues
+
+
+# The last phase whose work is all delivered. A story that runs past its last sub-task into a later
+# phase stays open until that phase is delivered too.
+DELIVERED_THROUGH = 4
+
+
+def rollup(issues):
+    """Close a story, epic, or initiative as completed once every child is closed and one is completed.
+
+    This outranks a stale In Progress record, since a parent with every child Done is Done.
+    """
+    kids = {}
+    for it in issues:
+        kids.setdefault(it['parent'], []).append(it)
+    for level in ('story', 'epic', 'initiative'):
+        for it in issues:
+            if it['type'] != level or it.get('completed'):
+                continue
+            ch = kids.get(it['key'], [])
+            if not ch or not all(k.get('state') == 'closed' for k in ch) or not any(k.get('completed') for k in ch):
+                continue
+            if level == 'story' and it.get('last', 0) > DELIVERED_THROUGH:
+                continue
+            it['state'] = 'closed'; it['completed'] = True
+            it.pop('progress', None)
 
 
 def load_progress():
@@ -791,8 +819,10 @@ def progress(status, keys, as_of=None):
         st = json.load(open(path, encoding='utf-8'))
         if key not in st['issues']:
             sys.exit(f'{key} is not loaded on the board')
-        evidence = EP.record(key, 'README.md')
-        if status == 'Done' and '.' in key[3:] and key.count('.') == 2 and not os.path.exists(evidence):
+        # Only an activity has an evidence folder of its own.
+        is_activity = '.' in key[3:] and key.count('.') == 2
+        evidence = EP.record(key, 'README.md') if is_activity else ''
+        if status == 'Done' and is_activity and not os.path.exists(evidence):
             sys.exit(f'{key} has no evidence record at {EP.rel(key, "README.md")}')
         recs[key] = {'status': status, **({'as_of': as_of} if as_of else {})}
         json.dump(dict(sorted(recs.items())), open(PROGRESS, 'w', encoding='utf-8', newline='\n'), indent=1)
@@ -800,8 +830,7 @@ def progress(status, keys, as_of=None):
                 p=pid, i=st['items'][key], f=sf['id'], v={'singleSelectOptionId': opt[status]})
         number = st['issues'][key]['number']
         if status == 'Done':
-            link = f'{BLOB}/{EP.rel(key, "README.md")}'
-            note_text = (f'Done as of {as_of}. Evidence: [{EP.rel(key)}]({link})' if os.path.exists(evidence)
+            note_text = (f'Done as of {as_of}. Evidence: [{EP.rel(key)}]({BLOB}/{EP.rel(key, "README.md")})' if evidence and os.path.exists(evidence)
                          else f'Done as of {as_of}. Every sub-task in this phase is closed with its evidence.')
             api('POST', f'{repo}/issues/{number}/comments', {'body': note_text})
             api('PATCH', f'{repo}/issues/{number}', {'state': 'closed', 'state_reason': 'completed'})

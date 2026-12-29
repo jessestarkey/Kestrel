@@ -17,8 +17,8 @@ The [Continuous Monitoring Plan](Continuous-Monitoring-Plan) and the [Privacy Pr
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Plan Version | 0.2.3 |
-| Date | 2030-08-30 |
+| Plan Version | 0.2.4 |
+| Date | 2030-08-31 |
 | Prepared By | PMO ISSE, with the ISSM, the parent organization's internal review office, and program legal counsel |
 | Approved By | Each section's own authority, as Approval sets out |
 | Source SADD Version | 0.9 |
@@ -34,6 +34,7 @@ The [Continuous Monitoring Plan](Continuous-Monitoring-Plan) and the [Privacy Pr
 | 0.2.1 | 2030-07-24 | PMO ISSE, with the ISSM | The first review since version 0.2, held on 2030-07-24 under POAM-2030-021, with no section text changed. Each section still goes to its own authority under POAM-2030-022 |
 | 0.2.2 | 2030-08-14 | PMO ISSE, with the ISSM | Recorded the ISSM's approval of Sections 1 and 5 on 2030-08-14, and each other section's request to its authority, in Approval, with no section text changed |
 | 0.2.3 | 2030-08-30 | PMO ISSE, with the ISSM | Recorded in Approval the head of internal review's approval of Section 4 with changes S4-1 to S4-5 on 2030-08-27. Recorded the government AO's approval of Sections 2 and 3 with changes CP-1 to CP-5 in ATO-2030 on 2030-08-30, with no section text changed. The changes land by 2030-09-30 under POAM-2030-022 |
+| 0.2.4 | 2030-08-31 | PMO ISSE | Renamed Section 3 to Security Control Assessment Scope and Methodology, the name SABER 2.0 gives CO-2.3 (CCB-2027-217), with no other text changed. The AO's approval of Section 3 stands |
 
 ---
 
@@ -113,26 +114,26 @@ The ISSM confirms these each quarter under the inherited control check, and the 
 | quarterly-keys | SC-8, SC-8(1), SC-12, SC-12(1), SC-13, SC-17, SC-23 | Every quarter | The Security Control Assessor (SCA) | 2029-09-30 |
 | quarterly-privileged | AC-6(1), AC-6(2), AC-6(5), AC-6(9), AC-6(10), IA-2(1) | Every quarter | The Security Control Assessor (SCA) | 2029-09-30 |
 | quarterly-change | CM-2, CM-3, CM-3(2), CM-6, CM-7, SI-2, SI-2(2) | Every quarter by self-assessment, and in Year 2 by the SCA | The ISSOs, with the SCA in Year 2 | 2029-09-30 |
-| year-1 | 105 controls in AC, IA, AU, PE, PS, PT | Year 1 of each cycle | The Security Control Assessor (SCA) | 2030-06-30 |
+| year-1 | 106 controls in AC, IA, AU, PE, PS, PT | Year 1 of each cycle | The Security Control Assessor (SCA) | 2030-06-30 |
 | year-1-sc | 31 controls in SC | Year 1 of each cycle | The Security Control Assessor (SCA) | 2030-06-30 |
 | year-2 | 135 controls in CM, SI, RA, SA, SR, MA, MP | Year 2 of each cycle | The Security Control Assessor (SCA) | 2031-06-30 |
-| year-3 | 97 controls in CP, IR, AT, PL, PM, CA | Year 3 of each cycle | The Security Control Assessor (SCA) | 2032-06-30 |
-| inherited | 49 inherited controls | When each provider's assessment renews | Each provider's own assessor | When each provider renews |
+| year-3 | 100 controls in CP, IR, AT, PL, PM, CA | Year 3 of each cycle | The Security Control Assessor (SCA) | 2032-06-30 |
+| inherited | 45 inherited controls | When each provider's assessment renews | Each provider's own assessor | When each provider renews |
 
 | Cycle | Opens | Due | Assessor | Scope |
 |---|---|---|---|---|
-| ato-2029 | 2029-01-02 | 2029-05-31 | The Security Control Assessor (SCA) | All 368 controls KESTREL implements, for the ATO |
-| year-1-2029 | 2029-07-01 | 2030-06-30 | The Security Control Assessor (SCA) | 105 controls |
+| ato-2029 | 2029-01-02 | 2029-05-31 | The Security Control Assessor (SCA) | All 372 controls KESTREL implements, for the ATO |
+| year-1-2029 | 2029-07-01 | 2030-06-30 | The Security Control Assessor (SCA) | 106 controls |
 | year-1-sc-2029 | 2029-07-01 | 2030-06-30 | The Security Control Assessor (SCA) | 31 controls |
 | year-2-2030 | 2030-07-01 | 2031-06-30 | The Security Control Assessor (SCA) | 135 controls |
-| year-3-2031 | 2031-07-01 | 2032-06-30 | The Security Control Assessor (SCA) | 97 controls |
+| year-3-2031 | 2031-07-01 | 2032-06-30 | The Security Control Assessor (SCA) | 100 controls |
 
 The three quarterly tiers each run 12 cycles, due on the last day of each quarter from 2029-09-30 to 2032-06-30. The inherited tier follows each provider's own renewal, which the provider authorization status check confirms each quarter.
 <!-- assessment-calendar:end -->
 
 ---
 
-## 3. Annual Security Review Scope and Methodology
+## 3. Security Control Assessment Scope and Methodology
 
 *Traces to CO-2.3.1 and CO-2.3.3. From Phase 3.*
 
@@ -212,7 +213,7 @@ Each item below is living data, kept where the people who use it work.
 
 **Assessment Completion Tracking** *(CO-2.2.3, from Phase 2)*: Each cycle's progress in Jira, recorded in the calendar register and reported each quarter by `check_assessments.py --report`. It is shown on the compliance dashboard in Splunk from Phase 3.
 
-**Annual Security Review Determination Record** *(CO-2.3.2, from Phase 3)*: The SCA's determination for every control in scope, in the SAR in eMASS. Each report is filed unchanged in the evidence repository, and the [assessment and audit register](https://github.com/jessestarkey/Kestrel/blob/main/tools/compliance/audits.yaml) records its approvals, evidence, response, and finding routes.
+**Security Control Assessment Determination Record** *(CO-2.3.2, from Phase 3)*: The SCA's determination for every control in scope, in the SAR in eMASS. Each report is filed unchanged in the evidence repository, and the [assessment and audit register](https://github.com/jessestarkey/Kestrel/blob/main/tools/compliance/audits.yaml) records its approvals, evidence, response, and finding routes.
 
 **Audit Schedule** *(CO-3.1.2, from Phase 3)*: The internal review office's dated schedule, in Jira. The register holds its engagements and the coverage of every registered document.
 
@@ -234,7 +235,7 @@ Each section is approved by its own authority.
 |---|---|---|
 | 1. Regulatory and Framework Requirement Mapping | The ISSM | Approved 2030-08-14 |
 | 2. Control Assessment Scheduling and Assessor Coordination | The AO, who accepts each provider's assessment in place of KESTREL's own | Approved 2030-08-30, with changes CP-1 and CP-2, by the government AO in ATO-2030. The approval lapses on 2030-10-01 if the changes have not landed |
-| 3. Annual Security Review Scope and Methodology | The AO | Approved 2030-08-30, with changes CP-3 to CP-5, by the government AO in ATO-2030. The approval lapses on 2030-10-01 if the changes have not landed |
+| 3. Security Control Assessment Scope and Methodology | The AO | Approved 2030-08-30, with changes CP-3 to CP-5, by the government AO in ATO-2030. The approval lapses on 2030-10-01 if the changes have not landed |
 | 4. Internal Audit Program | The parent organization's head of internal review | Approved 2030-08-27, with changes, by the head of internal review. Changes S4-1 to S4-5 are due 2030-09-30, and the approval lapses on 2030-10-01 if they have not landed |
 | 5. External Audit Coordination | The ISSM, with program counsel for releasability | Approved 2030-08-14, with program counsel's releasability review of 2030-08-12 |
 

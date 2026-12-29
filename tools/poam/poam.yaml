@@ -1408,3 +1408,18 @@ items:
     scheduled_completion: 2030-10-31
     status: Ongoing
     rebaselines: []
+  - id: POAM-2030-050
+    weakness: "KESTREL's responder training modules do not include a breach of personal information, so KESTREL's part of IR-2(3), which SABER 2.0 claims at the response team's training, is not met"
+    source: { kind: Requirement gap, ref: "SIA-2030-0001 and SCTM 0.104, under CCB-2027-217" }
+    method: review
+    controls: [IR-2(3)]
+    severity: Low
+    owner: Security Team
+    resources: "Marcus Oyelaran, ISSM, with the privacy officer for the scenario"
+    opened: 2030-08-31
+    milestones:
+      - { due: 2030-10-31, action: "Add a breach of personal information to the leading an incident module, as a simulated incident the privacy officer reviews" }
+      - { due: 2030-11-30, action: "Record each incident lead's completion of the revised module in the Training Completion request type" }
+    scheduled_completion: 2030-11-30
+    status: Ongoing
+    rebaselines: []

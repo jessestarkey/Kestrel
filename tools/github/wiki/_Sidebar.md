@@ -36,6 +36,7 @@
 
 - [SIA-2026-0001: Coding Agent Memory](SIA-2026-0001-Coding-Agent-Memory)
 - [SIA-2027-0001: Intake Code Ownership](SIA-2027-0001-Intake-Code-Ownership)
+- [SIA-2030-0001: SABER 2.0 Alignment](SIA-2030-0001-SABER-2.0-Alignment)
 - [CCB Decision Log](Configuration-Control-Board-Decision-Log)
 - [Provider Authorization Register](Provider-Authorization-Register)
 - [Interconnection Agreement Register](Interconnection-Agreement-Register)

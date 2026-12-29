@@ -564,7 +564,7 @@
 
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
-| NE-2.11.1: Protocol-Aware DPI Deployment | 2 | Technical | None | Level 2 | Periodic (Event-Driven) | High | One-Time: High; Recurring: Moderate | Long-term (6+ months) |
+| NE-2.11.1: Protocol-Aware DPI Deployment | 2 | Technical | None | Level 1 | Periodic (Event-Driven) | High | One-Time: High; Recurring: Moderate | Long-term (6+ months) |
 | NE-2.11.2: Allowed Function Code/Command Allow-Listing | 2 | Documentation | None | Level 1 | Periodic (Event-Driven) | High | One-Time: High; Recurring: Moderate | Medium-term (3–6 months) |
 | NE-2.11.3: Unauthorized Command Blocking and Alerting | 2 | Technical | Automate | Level 1 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
 | NE-2.11.4: DPI Rule Tuning and False-Positive Management | 2 | Process | None | Level 2 | Periodic (Quarterly) | Moderate | One-Time: Moderate; Recurring: Moderate | Short-term (1–3 months) |
@@ -593,10 +593,10 @@
 
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
-| NE-2.12.1: PPSM Registration and CAL (category assurance list) Alignment | 1 (pinned) | Process | None | Level 2 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Moderate | Medium-term (3–6 months) |
-| NE-2.12.2: PPS Baseline Documentation and Approval | 1 (pinned) | Documentation | None | Level 2 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
+| NE-2.12.1: PPSM Registration and CAL (category assurance list) Alignment | 1 (pinned) | Process | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Moderate | Medium-term (3–6 months) |
+| NE-2.12.2: PPS Baseline Documentation and Approval | 1 (pinned) | Documentation | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
 | NE-2.12.3: Boundary Enforcement Validation Against PPSM | 2 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
-| NE-2.12.4: PPSM Periodic Review and Recertification | 2 | Process | None | Level 2 | Periodic (Annual) | Moderate | One-Time: Low; Recurring: Moderate | Short-term (1–3 months) |
+| NE-2.12.4: PPSM Periodic Review and Recertification | 2 | Process | None | Level 1 | Periodic (Annual) | Moderate | One-Time: Low; Recurring: Moderate | Short-term (1–3 months) |
 
 **Pinned:** NE-2.12.1 and NE-2.12.2: The access point connection approved in Phase 1 requires the PPSM registration first.
 
@@ -684,9 +684,9 @@
 
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
-| NE-3.2.1: Cloud-Native Firewall Advanced Threat Protection Deployment | 1 (pinned) | Technical | None | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Moderate | Short-term (1–3 months) |
-| NE-3.2.2: On-Premises IDPS Sensor Deployment | 2 | Technical | None | Level 2 | Continuous | High | One-Time: High; Recurring: Moderate | Medium-term (3–6 months) |
-| NE-3.2.3: IDPS Signature Rules Selection | 1 (pinned) | Technical | None | Level 2 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
+| NE-3.2.1: Cloud-Native Firewall Advanced Threat Protection Deployment | 1 (pinned) | Technical | None | Level 1 | Continuous | Moderate | One-Time: Moderate; Recurring: Moderate | Short-term (1–3 months) |
+| NE-3.2.2: On-Premises IDPS Sensor Deployment | 2 | Technical | None | Level 1 | Continuous | High | One-Time: High; Recurring: Moderate | Medium-term (3–6 months) |
+| NE-3.2.3: IDPS Signature Rules Selection | 1 (pinned) | Technical | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
 | NE-3.2.4: IDPS Mode Configuration | 1 (pinned) | Technical | Automate | Level 2 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | NE-3.2.5: Signature Fine-Tuning | 2 | Process | None | Level 2 | Periodic (Quarterly) | Moderate | One-Time: Moderate; Recurring: Moderate | Short-term (1–3 months) |
 
@@ -834,7 +834,7 @@
 |---|---|---|---|---|---|---|---|---|
 | NE-3.8.1: Passive Network Baseline Profiling | 3 | Technical | Automate | Level 2 | Continuous | High | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
 | NE-3.8.2: Anomaly Detection Rule/Model Tuning | 3 | Technical | None | Level 2 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Moderate | Medium-term (3–6 months) |
-| NE-3.8.3: Anomaly Alerting and Operator Notification | 3 | Technical | Automate | Level 1 | Continuous | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| NE-3.8.3: Anomaly Alerting and Operator Notification | 3 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | NE-3.8.4: Baseline Re-Profiling After Authorized Change | 3 | Process | None | Level 2 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Moderate | Short-term (1–3 months) |
 
 ### NE-3.9: GNSS/PNT Spoofing and Jamming Detection
@@ -863,4 +863,4 @@
 |---|---|---|---|---|---|---|---|---|
 | NE-3.9.1: PNT Signal Profiling and Spoofing/Jamming Indicator Detection | 3 | Technical | Automate | Level 2 | Continuous | High | One-Time: Moderate; Recurring: Moderate | Medium-term (3–6 months) |
 | NE-3.9.2: Cross-Source PNT Consistency Validation | 3 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
-| NE-3.9.3: Spoofing/Jamming Alerting and Operator Notification | 3 | Technical | Automate | Level 1 | Continuous | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| NE-3.9.3: Spoofing/Jamming Alerting and Operator Notification | 3 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |

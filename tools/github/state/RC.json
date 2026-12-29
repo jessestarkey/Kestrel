@@ -309,6 +309,26 @@
    "number": 1345,
    "id": 6524012156,
    "node": "I_kwDOVqDm9M8AAAABhNyGfA"
+  },
+  "RC-3.6": {
+   "number": 2788,
+   "id": 7368956177,
+   "node": "I_kwDOVqDm9M8AAAABtzlZEQ"
+  },
+  "RC-3.6.1": {
+   "number": 2789,
+   "id": 7368956877,
+   "node": "I_kwDOVqDm9M8AAAABtzlbzQ"
+  },
+  "RC-3.6.2": {
+   "number": 2790,
+   "id": 7368957557,
+   "node": "I_kwDOVqDm9M8AAAABtzledQ"
+  },
+  "RC-3.6.3": {
+   "number": 2791,
+   "id": 7368958198,
+   "node": "I_kwDOVqDm9M8AAAABtzlg9g"
   }
  },
  "links": [
@@ -372,7 +392,11 @@
   "RC-4.1.2",
   "RC-4.1.3",
   "RC-4.1.4",
-  "RC-4.1.5"
+  "RC-4.1.5",
+  "RC-3.6",
+  "RC-3.6.1",
+  "RC-3.6.2",
+  "RC-3.6.3"
  ],
  "items": {
   "RC": "PVTI_lAHOCZ5vBc4BrOtizhKpB88",
@@ -436,10 +460,13 @@
   "RC-4.1.2": "PVTI_lAHOCZ5vBc4BrOtizhKpCRE",
   "RC-4.1.3": "PVTI_lAHOCZ5vBc4BrOtizhKpCRc",
   "RC-4.1.4": "PVTI_lAHOCZ5vBc4BrOtizhKpCR0",
-  "RC-4.1.5": "PVTI_lAHOCZ5vBc4BrOtizhKpCSQ"
+  "RC-4.1.5": "PVTI_lAHOCZ5vBc4BrOtizhKpCSQ",
+  "RC-3.6": "PVTI_lAHOCZ5vBc4BrOtizhWS1bw",
+  "RC-3.6.1": "PVTI_lAHOCZ5vBc4BrOtizhWS1c0",
+  "RC-3.6.2": "PVTI_lAHOCZ5vBc4BrOtizhWS1dM",
+  "RC-3.6.3": "PVTI_lAHOCZ5vBc4BrOtizhWS1hE"
  },
  "fields_set": [
-  "RC",
   "RC-1",
   "RC-1.1",
   "RC-1.1.2",
@@ -475,7 +502,6 @@
   "RC-2.3",
   "RC-2.3.1",
   "RC-2.3.2",
-  "RC-3",
   "RC-3.1",
   "RC-3.1.2",
   "RC-3.2",
@@ -500,10 +526,15 @@
   "RC-4.1.4",
   "RC-4.1.5",
   "RC-3.1.1",
-  "RC-1.1.1"
+  "RC-1.1.1",
+  "RC",
+  "RC-3",
+  "RC-3.6",
+  "RC-3.6.1",
+  "RC-3.6.2",
+  "RC-3.6.3"
  ],
  "dates_set": [
-  "RC",
   "RC-1",
   "RC-1.1",
   "RC-1.1.2",
@@ -539,7 +570,6 @@
   "RC-2.3",
   "RC-2.3.1",
   "RC-2.3.2",
-  "RC-3",
   "RC-3.1",
   "RC-3.1.2",
   "RC-3.2",
@@ -564,12 +594,18 @@
   "RC-4.1.4",
   "RC-4.1.5",
   "RC-3.1.1",
-  "RC-1.1.1"
+  "RC-1.1.1",
+  "RC",
+  "RC-3",
+  "RC-3.6",
+  "RC-3.6.1",
+  "RC-3.6.2",
+  "RC-3.6.3"
  ],
  "date_values": {
   "RC": [
    "2027-01-01",
-   "2029-04-30"
+   "2031-06-30"
   ],
   "RC-1": [
    "2027-01-01",
@@ -717,7 +753,7 @@
   ],
   "RC-3": [
    "2027-01-01",
-   "2029-04-30"
+   "2031-06-30"
   ],
   "RC-3.1": [
    "2027-01-01",
@@ -814,6 +850,22 @@
   "RC-4.1.5": [
    "2028-07-01",
    "2028-12-31"
+  ],
+  "RC-3.6": [
+   "2028-07-01",
+   "2031-06-30"
+  ],
+  "RC-3.6.1": [
+   "2028-07-01",
+   "2028-12-31"
+  ],
+  "RC-3.6.2": [
+   "2028-07-01",
+   "2028-12-31"
+  ],
+  "RC-3.6.3": [
+   "2030-09-01",
+   "2031-06-30"
   ]
  },
  "deps": [
@@ -851,10 +903,14 @@
   "RC-1.1<-RK-3.2.1",
   "RC-1.1<-RC-3.1.1",
   "RC-1.2<-RC-3.1.1",
-  "RC-3.1<-RK-3.2.1"
+  "RC-3.1<-RK-3.2.1",
+  "RC-3.6<-RC-3.1",
+  "RC-3.6<-RC-4.1",
+  "RC-3.6<-RC-1.2",
+  "RC-3.6<-RS-3.6"
  ],
  "status": {
-  "RC": "Done",
+  "RC": "Ready",
   "RC-1": "Done",
   "RC-1.1": "Done",
   "RC-1.1.1": "Done",
@@ -891,7 +947,7 @@
   "RC-2.3": "Done",
   "RC-2.3.1": "Done",
   "RC-2.3.2": "Done",
-  "RC-3": "Done",
+  "RC-3": "Ready",
   "RC-3.1": "Done",
   "RC-3.1.1": "Done",
   "RC-3.1.2": "Done",
@@ -915,6 +971,10 @@
   "RC-4.1.2": "Done",
   "RC-4.1.3": "Done",
   "RC-4.1.4": "Done",
-  "RC-4.1.5": "Done"
+  "RC-4.1.5": "Done",
+  "RC-3.6": "In Progress",
+  "RC-3.6.1": "Done",
+  "RC-3.6.2": "Done",
+  "RC-3.6.3": "Backlog"
  }
 }

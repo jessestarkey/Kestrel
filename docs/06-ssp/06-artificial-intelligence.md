@@ -190,6 +190,8 @@ Before fielding, an operator rehearses each candidate's rollback and kill switch
 
 Finally, certification passes only once the gate registers the certified version in the model's record in Jira Service Management Assets. The entry links to the model in Artifactory's model registry by digest, and names the training run, snapshots, and signed definition behind it. It also records the serving configuration certified with it, where it may serve, the use cases that passed their own acceptance testing, and the aircraft carrying an edge version. Each model record names its accountable owner, the classification of its training corpus and of its inference inputs, and its publisher's entry in the approved component catalog. The ML Team lead updates those values on any change, and a check holds every record to these rules.
 
+In Phase 5, each model version's classification, compartments, and releasability will be derived from the most sensitive data it was trained or fine-tuned on. They will be recorded as the access condition on its serving endpoint, and certification will be refused for a use case whose callers are not cleared for them.
+
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
 | AI-6.1: Validation Report Review | Currently Does | SA-11(3), SA-11(7) | [AI-6.1](../04-sip/06-artificial-intelligence.md#ai-61-validation-report-review) | AISP [Section 7](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#7-deployment-risk-and-optimization-governance) |
@@ -198,7 +200,7 @@ Finally, certification passes only once the gate registers the certified version
 | AI-6.4: Risk Acceptance and Approval Log | Currently Does | RA-7, AU-12 | [AI-6.4](../04-sip/06-artificial-intelligence.md#ai-64-risk-acceptance-and-approval-log) | AISP [Section 7](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#7-deployment-risk-and-optimization-governance) |
 | AI-6.5: Model Deployment Risk Threshold Evaluation | Currently Does | RA-3, RA-7 | [AI-6.5](../04-sip/06-artificial-intelligence.md#ai-65-model-deployment-risk-threshold-evaluation) | AISP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#3-robustness-requirements-and-cyber-te-methodology), [Section 7](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#7-deployment-risk-and-optimization-governance) |
 | AI-6.6: Rollback/Kill-Switch Readiness Check | Currently Does | CP-10(4), CP-12 | [AI-6.6](../04-sip/06-artificial-intelligence.md#ai-66-rollbackkill-switch-readiness-check) | AISP [Section 7](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#7-deployment-risk-and-optimization-governance) |
-| AI-6.7: Model Registration and Inventory Logging | Currently Does | CM-8, CM-8(1) | [AI-6.7](../04-sip/06-artificial-intelligence.md#ai-67-model-registration-and-inventory-logging) | AI/ML Governance Charter [Section 8](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Governance-Charter#8-aiml-governance-posture-report) |
+| AI-6.7: Model Registration and Inventory Logging | Partially Does | CM-8, CM-8(1), AC-3 | [AI-6.7](../04-sip/06-artificial-intelligence.md#ai-67-model-registration-and-inventory-logging) | AI/ML Governance Charter [Section 8](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Governance-Charter#8-aiml-governance-posture-report) |
 | AI-6.8: Model Optimization Governance | Currently Does | SA-15 | [AI-6.8](../04-sip/06-artificial-intelligence.md#ai-68-model-optimization-governance) | AISP [Section 7](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#7-deployment-risk-and-optimization-governance), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#appendix-reference-catalogs) |
 
 ## AI-7: Continuous Training
@@ -266,6 +268,8 @@ When something goes wrong, each endpoint can return to its previous certified ve
 
 Several of these protections depend on decisions or tools that are not fully in KESTREL's control. Whether the provider honors the per-call filter configuration in Azure Government is confirmed on the live deployments before the ISR use cases move to it. Prompt screening by LLM Guard and the content filters is statistical, so a new injection technique can pass it. For that reason, agent actions are checked by Open Policy Agent against authorized tools, rather than relying on the model to refuse. A watermark can be weakened by retraining on enough data, so it supports attribution after a loss rather than preventing one.
 
+In Phase 5, the AI gateway and the serving runtime will key each prompt cache, semantic cache, and conversation store to the calling person or workload. They will clear a session's state when it ends or its token is revoked. The ML Team will also find where batched inference places requests from different callers or classification levels on one GPU node pool, and dedicate a node pool wherever their separation cannot otherwise be shown.
+
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
 | AI-8.1: Extraction Abuse Monitoring | Currently Does | SI-4, SI-4(7) | [AI-8.1](../04-sip/06-artificial-intelligence.md#ai-81-extraction-abuse-monitoring) |  |
@@ -283,6 +287,7 @@ Several of these protections depend on decisions or tools that are not fully in 
 | AI-8.13: Offline/Air-Gapped Model Integrity Verification | Currently Does | SI-7(6) | [AI-8.13](../04-sip/06-artificial-intelligence.md#ai-813-offlineair-gapped-model-integrity-verification) |  |
 | AI-8.14: Rollback/Kill-Switch Mechanism | Currently Does | CP-10(4), CP-12 | [AI-8.14](../04-sip/06-artificial-intelligence.md#ai-814-rollbackkill-switch-mechanism) | AISP [Section 7](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#7-deployment-risk-and-optimization-governance) |
 | AI-8.15: Agent Memory Security | Currently Does | AC-3, SI-7(1), SI-12 | [AI-8.15](../04-sip/06-artificial-intelligence.md#ai-815-agent-memory-security) | AISP [Section 9](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#9-agent-memory-scopes-and-retention) |
+| AI-8.17: Inference Session and Cache Isolation | Planned | SC-4 | [AI-8.17](../04-sip/06-artificial-intelligence.md#ai-817-inference-session-and-cache-isolation) |  |
 
 ## AI-9: Operations and Continuous Monitoring
 

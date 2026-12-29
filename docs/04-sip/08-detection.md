@@ -357,15 +357,15 @@
 
 **Dependencies:** DE-3.1
 
-**Funding Line:** FY28, FY29, and FY30 RDT&E, mission and ML, with the Phase 3 share pending approval, with the Phase 4 share unfunded
+**Funding Line:** FY28, FY29, FY30, and FY31 RDT&E, mission and ML, with the Phase 3 share pending approval, with the Phase 4 share unfunded, with the Phase 5 share in the SABER 2.0 increment
 
-**Rollout Phase:** Phase 2, Protect and Operate, with work through Phase 4
+**Rollout Phase:** Phase 2, Protect and Operate, with work through Phase 5
 
-**Target Date / Sprint:** 2029-12-31
+**Target Date / Sprint:** 2031-06-30
 
 **Contracting / Procurement Reference:** [C06](index.md#6-contracting-and-procurement-cross-references), [C01](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
-**Status:** Delivered
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 
@@ -379,8 +379,9 @@
 | DE-2.4.6: APM Telemetry | 4 | Technical | None | Level 3 | Continuous | Moderate | One-Time: Moderate; Recurring: High | Medium-term (3–6 months) |
 | DE-2.4.7: Application Security Event Logging | 2 | Technical | None | Level 1 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
 | DE-2.4.8: Agentic AI Tool-Call and Action Logging | 3 (pinned) | Technical | None | Level 1 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
+| DE-2.4.9: Model Inference Request and Response Logging | 5 (pinned) | Technical | None | Level 1 | Continuous | Moderate | One-Time: Moderate; Recurring: Moderate | Short-term (1–3 months) |
 
-**Pinned:** DE-2.4.8: The mission-planning agent and the coding agent arrive in Phase 3, so their tool-call logging starts with them.
+**Pinned:** DE-2.4.8: The mission-planning agent and the coding agent arrive in Phase 3, so their tool-call logging starts with them. DE-2.4.9: SABER 2.0 added it after the ATO decision, so it is scheduled in the SABER 2.0 increment (CCB-2027-217).
 
 ### DE-2.5: Host and Endpoint Logging
 
@@ -529,6 +530,7 @@
 | DE-3.1.4: Response Action Automation | 2 | Technical | Automate | Level 2 | Continuous | High | One-Time: Moderate; Recurring: Moderate | Medium-term (3–6 months) |
 | DE-3.1.5: Dashboard Monitoring | 2 | Technical | Visualize | Level 2 | Continuous | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | DE-3.1.6: AI-Powered Analysis Integration | 4 | Technical | Automate | Level 3 | Continuous | Moderate | One-Time: Moderate; Recurring: High | Short-term (1–3 months) |
+| DE-3.1.7: Alert Triage and Disposition Procedure | 1 | Process | None | Level 1 | Continuous | Moderate | One-Time: Low; Recurring: High | Short-term (1–3 months) |
 
 ### DE-3.2: Log Retention Strategy
 
@@ -613,10 +615,10 @@
 
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
-| DE-3.4.1: Windows Time Sync | 1 (pinned) | Technical | None | Level 2 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
-| DE-3.4.2: Linux Time Sync | 1 (pinned) | Technical | None | Level 2 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| DE-3.4.1: Windows Time Sync | 1 (pinned) | Technical | None | Level 1 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| DE-3.4.2: Linux Time Sync | 1 (pinned) | Technical | None | Level 1 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | DE-3.4.3: Custom NTP Servers | 1 (pinned) | Technical | None | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
 | DE-3.4.4: Timestamp Format Validation | 2 (pinned) | Technical | None | Level 1 | Continuous | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
-| DE-3.4.5: Time Drift Monitoring | 2 | Technical | None | Level 2 | Continuous | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| DE-3.4.5: Time Drift Monitoring | 2 (pinned) | Technical | None | Level 1 | Continuous | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
-**Pinned:** DE-3.4.1, DE-3.4.2, and DE-3.4.3: Built in when the platform is created, since retrofitting it later costs far more. Logs collected before it cannot be correlated reliably. DE-3.4.4: Coverage follows the data services and log sources, most of which arrive in Phase 2.
+**Pinned:** DE-3.4.1, DE-3.4.2, and DE-3.4.3: Built in when the platform is created, since retrofitting it later costs far more. Logs collected before it cannot be correlated reliably. DE-3.4.4: Coverage follows the data services and log sources, most of which arrive in Phase 2. DE-3.4.5: Delivered in Phase 2 before SABER 2.0 changed its maturity level.

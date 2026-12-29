@@ -229,10 +229,10 @@
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
 | AP-2.3.1: SAST Tool Integration Into CI Pipeline | 1 (pinned) | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Moderate | Short-term (1–3 months) |
-| AP-2.3.2: Rule/Ruleset Tuning and False-Positive Baseline | 1 | Process | None | Level 1 | Periodic (Quarterly) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
-| AP-2.3.3: Build-Gate Threshold Enforcement | 1 | Technical | Automate | Level 1 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| AP-2.3.2: Rule/Ruleset Tuning and False-Positive Baseline | 1 (pinned) | Process | None | Level 2 | Periodic (Quarterly) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| AP-2.3.3: Build-Gate Threshold Enforcement | 1 (pinned) | Technical | Automate | Level 2 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
-**Pinned:** AP-2.3.1: Its build gate runs from the first commit, so the scan it gates must too.
+**Pinned:** AP-2.3.1: Its build gate runs from the first commit, so the scan it gates must too. AP-2.3.2 and AP-2.3.3: Delivered in Phase 1 before SABER 2.0 changed its maturity level.
 
 ### AP-2.4: Secret Scanning
 
@@ -460,9 +460,9 @@
 | AP-2.11.1: Automated SBOM Generation in Build Pipeline | 1 (pinned) | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
 | AP-2.11.2: SBOM Enrichment | 2 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Moderate | Medium-term (3–6 months) |
 | AP-2.11.3: Vulnerability Exploitability eXchange (VEX) Statement Production | 2 | Process | None | Level 2 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Moderate | Medium-term (3–6 months) |
-| AP-2.11.4: SBOM Storage and Distribution | 1 | Technical | None | Level 1 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
+| AP-2.11.4: SBOM Storage and Distribution | 1 (pinned) | Technical | None | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
 
-**Pinned:** AP-2.11.1: Built in when the platform is created, since retrofitting it later costs far more. Releases built before it have no SBOM to match against new flaws.
+**Pinned:** AP-2.11.1: Built in when the platform is created, since retrofitting it later costs far more. Releases built before it have no SBOM to match against new flaws. AP-2.11.4: Delivered in Phase 1 before SABER 2.0 changed its maturity level.
 
 ### AP-2.12: Vendor SBOM Intake
 
@@ -578,9 +578,9 @@
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
 | AP-2.15.1: IaC Scanning Tool Integration Into CI Pipeline | 1 (pinned) | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Moderate | Short-term (1–3 months) |
-| AP-2.15.2: Policy Rule Tuning and Misconfiguration Baseline | 1 | Process | None | Level 1 | Periodic (Quarterly) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| AP-2.15.2: Policy Rule Tuning and Misconfiguration Baseline | 1 (pinned) | Process | None | Level 2 | Periodic (Quarterly) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
-**Pinned:** AP-2.15.1: Built in when the platform is created, since retrofitting it later costs far more. Every infrastructure change after bootstrap goes through the scan.
+**Pinned:** AP-2.15.1: Built in when the platform is created, since retrofitting it later costs far more. Every infrastructure change after bootstrap goes through the scan. AP-2.15.2: Delivered in Phase 1 before SABER 2.0 changed its maturity level.
 
 ### AP-2.16: Container Hardening Verification
 
@@ -1008,7 +1008,7 @@
 |---|---|---|---|---|---|---|---|---|
 | AP-3.5.1: Penetration Test Scoping and Scheduling | 2 | Process | None | Level 2 | Periodic (Annual) | Moderate | One-Time: High; Recurring: High | Short-term (1–3 months) |
 | AP-3.5.2: Findings Remediation Tracking and Validation | 2 | Process | None | Level 2 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Moderate | Short-term (1–3 months) |
-| AP-3.5.3: Retest/Closure Verification | 2 | Process | None | Level 1 | Periodic (Event-Driven) | Low | One-Time: Low; Recurring: Moderate | Short-term (1–3 months) |
+| AP-3.5.3: Retest/Closure Verification | 2 | Process | None | Level 2 | Periodic (Event-Driven) | Low | One-Time: Low; Recurring: Moderate | Short-term (1–3 months) |
 
 ### AP-3.6: Fuzz Testing
 
@@ -1068,6 +1068,7 @@
 | AP-4.1.1: Branch Protection Rule Enforcement Scanning | 1 (pinned) | Technical | Automate | Level 2 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | AP-4.1.2: Non-Compliant Repository Remediation Workflow | 1 | Process | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | AP-4.1.3: Branch Protection Compliance Reporting | 2 | Documentation | Visualize | Level 2 | Periodic (Monthly) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| AP-4.1.4: Signed Commit Enforcement | 2 | Technical | Automate | Level 2 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 **Pinned:** AP-4.1.1: Its remediation workflow runs from Phase 1, so the scan that feeds it must too.
 
@@ -1096,9 +1097,9 @@
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
 | AP-4.2.1: Build-to-Deploy Artifact Hash/Signature Verification | 1 (pinned) | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
-| AP-4.2.2: Artifact Bundle Tamper Detection and Blocking | 1 | Technical | Automate | Level 1 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
+| AP-4.2.2: Artifact Bundle Tamper Detection and Blocking | 1 (pinned) | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
 
-**Pinned:** AP-4.2.1: Its blocking step runs from Phase 1, so the manifest check it acts on must too.
+**Pinned:** AP-4.2.1: Its blocking step runs from Phase 1, so the manifest check it acts on must too. AP-4.2.2: Delivered in Phase 1 before SABER 2.0 changed its maturity level.
 
 ### AP-4.3: Approver and Reviewer Audit Log
 
@@ -1266,7 +1267,7 @@
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
 | AP-5.1.1: Architecture Risk Entry Maintenance | 2 | Documentation | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Moderate | Short-term (1–3 months) |
-| AP-5.1.2: Risk Trend Reporting and Escalation | 2 | Process | Visualize | Level 2 | Periodic (Quarterly) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| AP-5.1.2: Risk Trend Reporting and Escalation | 2 | Process | Visualize | Level 1 | Periodic (Quarterly) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 ### AP-5.2: STIG Risk Tracking
 
@@ -1320,7 +1321,7 @@
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
 | AP-5.3.1: Trusted Registry Source Validation | 2 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
-| AP-5.3.2: Non-Trusted Registry Usage Detection and Alerting | 2 | Technical | Automate | Level 1 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| AP-5.3.2: Non-Trusted Registry Usage Detection and Alerting | 2 | Technical | Automate | Level 2 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 ### AP-5.4: Registry Hygiene Report
 
@@ -1456,7 +1457,7 @@
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
 | AP-5.8.1: Runtime Secrets Inventory and Usage Audit | 2 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
-| AP-5.8.2: Audit Finding Remediation and Rotation | 2 | Process | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Moderate | Short-term (1–3 months) |
+| AP-5.8.2: Audit Finding Remediation and Rotation | 2 | Process | None | Level 2 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Moderate | Short-term (1–3 months) |
 
 ### AP-5.9: Runtime Application Self-Protection (RASP)
 
@@ -1551,15 +1552,15 @@
 
 **Dependencies:** AP-2.11, DI-7.1
 
-**Funding Line:** FY27, FY28, and FY29 O&M, platform and security operations
+**Funding Line:** FY27, FY28, FY29, FY30, and FY31 O&M, platform and security operations, with the Phase 5 share in the SABER 2.0 increment
 
-**Rollout Phase:** Phase 1, Foundation, with work through Phase 2
+**Rollout Phase:** Phase 1, Foundation, with work through Phase 5
 
-**Target Date / Sprint:** 2028-12-31
+**Target Date / Sprint:** 2031-06-30
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
-**Status:** Delivered
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 
@@ -1567,8 +1568,9 @@
 |---|---|---|---|---|---|---|---|---|
 | AP-5.12.1: Continuous Dependency Vulnerability Rescanning | 1 (pinned) | Technical | Automate | Level 1 | Continuous | Moderate | One-Time: Moderate; Recurring: Moderate | Medium-term (3–6 months) |
 | AP-5.12.2: Dependency Patch Timeframe Policy | 2 | Documentation | None | Level 1 | Periodic (Event-Driven) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| AP-5.12.3: Unsupported Dependency and Runtime Detection | 5 (pinned) | Technical | Automate | Level 1 | Continuous | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
-**Pinned:** AP-5.12.1: Releases fielded from Phase 1 need new vulnerabilities matched from the start.
+**Pinned:** AP-5.12.1: Releases fielded from Phase 1 need new vulnerabilities matched from the start. AP-5.12.3: SABER 2.0 added it after the ATO decision, so it is scheduled in the SABER 2.0 increment (CCB-2027-217).
 
 ## AP-6: Application Security Planning
 

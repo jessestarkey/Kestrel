@@ -1,0 +1,5 @@
+## Design Intent
+A system that fails or is compromised is restored in the order the CP's recovery tiers set, from the source the CP designates. After a security incident, that source is the copy Pre-Restoration Clean-State Verification released, never one the incident may have reached. Each restored system is validated against the CP's known state before it returns to service: its security controls are enabled, its configuration matches the approved baseline, and its data is reconciled to the recovery point. A named role makes the return-to-service decision, and each restoration's start and finish are recorded against its recovery time objective. A transaction-based service, today each database behind a mission application or the service desk, is brought to its latest consistent point by replaying its transaction logs onto the restored database, then reconciled against source records.
+
+## External Dependencies
+The IL5 cloud provider, whose point-in-time restore KESTREL relies on for its managed databases. The parent organization, which hosts the alternate site the data center's systems restore to.

@@ -11,7 +11,7 @@
 **NIST Control Mapping:**
 
 - **IR-4 (partial):** the procedure layer of the incident handling capability, split by dimension from the endpoint-mechanism slice Endpoint Response holds. It is partial because live handling, containment, and lessons learned sit with this focus area's later capabilities.
-- **Declined:** IR-4(1), IR-4(4), IR-4(5), and IR-4(12) stay with Endpoint Response. IR-4(11) is claimed by the sibling Incident Response Team Structure and Training outcome. SI-4 and SI-4(2) stay with the Detection focus area's Platform-Native Threat Detection, which enables the provider's detection service.
+- **Declined:** IR-4(1) is split among Automated Incident Creation and Enrichment, SOAR Capabilities, and Endpoint Response, where IR-4(4), IR-4(5), and IR-4(12) also stay. IR-4(11) is claimed by the sibling Incident Response Team Structure and Training outcome. SI-4 and SI-4(2) stay with the Detection focus area's Platform-Native Threat Detection, which enables the provider's detection service.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
 
@@ -66,6 +66,8 @@
 - **IR-4(11) (full):** the integrated response team itself, cited at the enhancement because its subject is the team rather than the handling of any one incident.
 - **IR-2(1) (full):** Develop Team Training builds simulated incidents into responder training. Incident Response Plan Testing and Exercises holds the exercise program under IR-3.
 - **IR-2(2) (full):** the same activity runs that training in an exercise environment built on the program's own tools.
+- **IR-9(2) (partial):** Develop Team Training gives every responder spill response training, since a classified program expects spills. Spill awareness for the wider cleared population belongs in the curriculum of Security Awareness and Training Program.
+- **IR-2(3) (full):** the same training covers identifying and responding to a breach of personally identifiable information, which the privacy baseline adds.
 - **Declined:** AT-3 is not claimed, since IR-2 is the purpose-built control here and the Manage pillar's Role-Based Specialized Training holds general role-based training. IR-4(6) and IR-4(7) cover the insider threat dimension, which splits like IR-9(4) does, with the personnel half at the PSO and the detection half at User/Entity Behavior Analytics (UEBA) / Insider Threat Detection.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
@@ -90,7 +92,7 @@
     - **Supplemental Guidance:** This activity carries the outcome's IR-4(11) (full) mapping. Plan coverage per facility and per enclave, since a responder who cannot be admitted to a facility is not deployable to it. Assign decisions such as isolating a production system or notifying outside the program in advance. IR-4(14) is not claimed, and IR-8 is left to the focus area's Incident Response Plan (IRP) outcome.
 
 - **RS-1.2.2: Develop Team Training**
-    - **Description:** Build and deliver role-specific incident response training against the program's own systems, runbooks, and reporting deadlines, using simulated incidents in an exercise environment, require it of each responder before they take an on-call rotation, and repeat it on the program's defined cycle and whenever the response procedures materially change.
+    - **Description:** Build and deliver role-specific incident response training against the program's own systems, runbooks, and reporting deadlines, using simulated incidents in an exercise environment, include spill and breach response, require it of each responder before they take an on-call rotation, and repeat it on the program's defined cycle and whenever the response procedures materially change.
     - **Control Type:** Process
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -98,7 +100,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Moderate
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's IR-2, IR-2(1), and IR-2(2) (full) mappings. Train responders before they join the rotation rather than at the next annual cycle, and revise the material whenever Incident Response Development revises a runbook. The simulated incidents can share the environment Incident Response Plan Testing and Exercises uses, and IR-2(3) belongs with the Privacy Compliance capability.
+    - **Supplemental Guidance:** This activity carries the outcome's IR-2, IR-2(1), IR-2(2), and IR-2(3) (full) mappings and its IR-9(2) (partial) mapping. Train responders before they join the rotation rather than at the next annual cycle, and revise the material whenever Incident Response Development revises a runbook. The simulated incidents can share the environment Incident Response Plan Testing and Exercises uses.
 
 - **RS-1.2.3: AI Incident Escalation Path and Model Owner Accountability**
     - **Description:** Name the model owner as the accountable role for a model implicated in an incident, extend the response team's escalation path to route an AI-specific incident to the Manage pillar's AI/ML Governance Review Board at the severity threshold the focus area's severity model sets, record the external reporting triggers an AI incident carries beyond the program's standing regulatory obligations, and document the escalation path and accountability role in the IRP.
@@ -163,7 +165,7 @@
     - **Level of Effort:** High
     - **Cost:** One-Time: Moderate; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity carries the remainder of the outcome's IR-3 (full) mapping and the whole of its IR-3(2) (full) mapping, which requires the related-plan owners to take part. A functional exercise finds mechanical failures a tabletop cannot, such as revoked permissions, a redesigned console, or a silently failing paging integration. Seed the scenario into a representative environment rather than production. Exercise a control-system segment in simulator or discussion form only, which is why this activity's live execution does not reach Cyber-Physical System (OT/ICS).
+    - **Supplemental Guidance:** This activity carries the remainder of the outcome's IR-3 (full) mapping and the core of its IR-3(2) (full) mapping, which requires the related-plan owners to take part. A functional exercise finds mechanical failures a tabletop cannot, such as revoked permissions, a redesigned console, or a silently failing paging integration. Seed the scenario into a representative environment rather than production. Exercise a control-system segment in simulator or discussion form only, which is why this activity's live execution does not reach Cyber-Physical System (OT/ICS).
 
 - **RS-1.3.3: Exercise Findings and Plan Update Tracking**
     - **Description:** Record each exercise finding as an owned, dated item against the specific runbook, procedure, or IRP section it changes, drive it to closure, and derive from successive exercises the measures that show whether response performance is improving.
@@ -183,7 +185,7 @@
 **NIST Control Mapping:**
 
 - **IR-7(2) (partial):** a populated and maintained security contact record identifies the team to external protection providers. It is partial because the sibling Cyber Defense Service Provider Alignment holds the fuller service agreement and division of responsibilities.
-- **Declined:** the IR-7 base is not claimed, since a user help-desk resource differs from the provider-facing contact record kept here. It stays available to the focus area's Incident Response Plan (IRP) outcome.
+- **Declined:** the IR-7 base is not claimed, since a user help-desk resource differs from the provider-facing contact record kept here. Automated Notification Workflows and Cyber Defense Service Provider Alignment hold it.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid
 
@@ -224,6 +226,7 @@
 **NIST Control Mapping:**
 
 - **IR-6 (partial):** the first clause, personnel reporting suspected incidents within a defined period, through the intake path fielded here. The sibling Incident Reporting and External Communications outcome holds the second clause, and the IRP records the period.
+- **IR-7 (partial):** the published user contact gives users advice and assistance on handling and reporting a suspected incident. Cyber Defense Service Provider Alignment holds the provider-side resource.
 - **IR-6(1) (full):** the only claim of the enhancement in the framework. These paths carry both internal notification and transmission of the external reports, so it is claimed once here.
 - **Declined:** SI-4(12) stays with the Detection focus area's SIEM Capabilities and the Artificial Intelligence focus area's Production Abuse Monitoring. This outcome routes declared incidents rather than adding a second alerting engine.
 
@@ -238,7 +241,7 @@
 **Activities:**
 
 - **RS-1.5.1: Incident Notification Channel Configuration**
-    - **Description:** Configure the channels each responder role and stakeholder is reachable on, including mail, chat, SMS, and paging, bind each channel to the on-call rotation and escalation tier it serves, and set the acknowledgment and re-escalation behavior that applies when a notification goes unanswered.
+    - **Description:** Configure the channels each responder role and stakeholder is reachable on, including mail, chat, SMS, and paging, bind each channel to the on-call rotation and escalation tier it serves, set the acknowledgment and re-escalation behavior that applies when a notification goes unanswered, and publish the contact through which any user reports a suspected incident and gets advice on handling it.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -246,7 +249,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Moderate
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the whole of the outcome's IR-6 (partial) mapping and part of its IR-6(1) (full) mapping. Build acknowledgment and re-escalation into each channel, since without them it sends a notification rather than a page. Bind each path to a role and rotation rather than to named individuals.
+    - **Supplemental Guidance:** This activity carries the whole of the outcome's IR-6 (partial) and IR-7 (partial) mappings and part of its IR-6(1) (full) mapping. Build acknowledgment and re-escalation into each channel, since without them it sends a notification rather than a page. Bind each path to a role and rotation rather than to named individuals.
 
 - **RS-1.5.2: Monitoring Platform and Event Streaming Integration**
     - **Description:** Integrate the monitoring, SIEM, and event-streaming platforms with the notification service so that an incident record crossing the program's declaration threshold raises the page on its own, and carry the incident identifier through the message so the responder arrives at the record rather than at a description of it.
@@ -269,7 +272,7 @@
 - **IR-6(3) (full):** notifying the affected product's provider and other supply chain organizations, a direction nothing else in this focus area covers.
 - **IR-4(10) (full):** Vendor and Supply Chain Incident-Handling Coordination coordinates joint investigation, eradication, and patch timelines with an implicated vendor. IR-6(3) covers one-way disclosure instead.
 - **IR-4(8) (full):** Cross-Organization Correlation and Incident Information Sharing shares incident information with a cyber defense service provider or ISAC during an active incident. It builds on the IR-7(2) contact relationship from Security Contact Information.
-- **Declined:** IR-6(2) goes to Vulnerability and Patch Management. IR-9 stays with Classified Data Spillage Response. IR-4(15) covers public relations, which is not a reporting obligation of a classified program.
+- **Declined:** IR-6(2) is not claimed, since vulnerability reporting runs through Vulnerability and Patch Management without a separate incident-linked report. IR-9 stays with Classified Data Spillage Response. IR-4(15) covers public relations, which is not a reporting obligation of a classified program.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
 
@@ -296,12 +299,12 @@
     - **Description:** Define who notifies affected mission partners, product and service providers, and organizations in the program's supply chain, what may be disclosed to each at what classification, and who is authorized to speak for the program, and record the procedures in the IRP.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
     - **ConMon Activity:** Periodic (Annual)
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's IR-6(3) (full) mapping. What an uncleared vendor may be told about an incident on a classified system is decided in advance with the PSO and program counsel. The procedure executes against the Contract Security Requirements of the Third-Party and Supply Chain Governance capability. It is Level 2 because the sibling activity's authority-facing workflow meets the mandatory reporting obligation.
+    - **Supplemental Guidance:** This activity carries the outcome's IR-6(3) (full) mapping. What an uncleared vendor may be told about an incident on a classified system is decided in advance with the PSO and program counsel. The procedure executes against the Contract Security Requirements of the Third-Party and Supply Chain Governance capability.
 
 - **RS-1.6.3: Vendor and Supply Chain Incident-Handling Coordination**
     - **Description:** Coordinate active incident-handling activities, including joint investigation scoping, eradication and patch timelines, and the exchange of technical findings, with the implicated vendor or supply-chain organization whose product or service was the entry vector or is otherwise involved in the incident.
@@ -331,10 +334,10 @@
 
 **NIST Control Mapping:**
 
-- **IR-7 (full):** the only claim of the base control in the framework. The designated provider is the support resource offering advice and assistance the program's own team lacks.
+- **IR-7 (partial):** the designated provider is the support resource offering advice and assistance the program's own team lacks. Automated Notification Workflows holds the user-facing help resource.
 - **IR-7(2) (partial):** the direct cooperative relationship with the provider. The sibling Security Contact Information holds the contact record, and the two are tracked jointly.
-- **IR-7(1) (partial):** the automated push and pull of provider advisories and assistance into incident tracking. It is partial because it serves the response team, while the general user help resource is left to the focus area's Incident Response Plan (IRP) outcome.
-- **SI-5(1) (full):** Automated Provider Advisory and Assistance Access distributes the provider's security alerts and advisories through automated mechanisms, the only claim of the enhancement.
+- **IR-7(1) (partial):** the automated push and pull of provider advisories and assistance into incident tracking. It is partial because it serves the response team, while the general user help resource is held by Automated Notification Workflows.
+- **SI-5(1) (partial):** Automated Provider Advisory and Assistance Access distributes the provider's security alerts and advisories through automated mechanisms. It is partial because the broadcast reaches the response team rather than the whole organization.
 - **Declined:** IR-6, IR-6(3), and IR-4(8) are held by Incident Reporting and External Communications. SI-4 stays with the Detection focus area and the boundary security stack, whose telemetry this outcome delivers.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
@@ -356,7 +359,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's IR-7 (full) and IR-7(2) (partial) mappings. State which events each side watches, who declares an incident, and whose direction prevails during one. The provider's responsibilities are inherited controls, so feed them to the Governance focus area's Inherited Control Validation and its SCTM entries.
+    - **Supplemental Guidance:** This activity carries the outcome's IR-7 (partial) and IR-7(2) (partial) mappings. State which events each side watches, who declares an incident, and whose direction prevails during one. The provider's responsibilities are inherited controls, so feed them to the Governance focus area's Inherited Control Validation and its SCTM entries.
 
 - **RS-1.7.2: Telemetry and Sensor Delivery to the Provider**
     - **Description:** Deliver the logs, alerts, and sensor data the service agreement specifies to the provider continuously and in the format it requires, and alert when a feed stops or falls behind.
@@ -389,7 +392,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's IR-7(1) (partial) and SI-5(1) (full) mappings. It qualifies as Automate because it removes the person who would copy advisories into the incident record or phone for help, covering both push and pull. In an isolated enclave the feed may be a scheduled transfer over the telemetry's approved path.
+    - **Supplemental Guidance:** This activity carries the outcome's IR-7(1) (partial) and SI-5(1) (partial) mappings. It qualifies as Automate because it removes the person who would copy advisories into the incident record or phone for help, covering both push and pull. In an isolated enclave the feed may be a scheduled transfer over the telemetry's approved path.
 
 ## RS-2: Incident Detection, Analysis, and Investigation
 
@@ -401,6 +404,7 @@
 
 - **IR-5 (full):** the only claim of the control in the framework. The record raised here, carried through every state change to closure, is the tracking artifact. Production Abuse Monitoring and Network/OT Intrusion and Anomaly Detection both reserve IR-5 for this focus area.
 - **IR-5(1) (full):** likewise claimed nowhere else, since the ticket-creation and enrichment automation tracks incidents and collects their information end to end.
+- **IR-4(1) (partial):** the incident record raised and tracked automatically is an automated mechanism supporting incident handling, the online incident management system the enhancement's discussion gives as its example. SOAR Capabilities holds the orchestration slice.
 - **Declined:** IR-4 is divided among this capability's other outcomes and Incident Preparation's. SI-4(12) stays with the Detection focus area's SIEM Capabilities outcome.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
@@ -422,7 +426,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the creation half of the outcome's IR-5 (full) and IR-5(1) (full) mappings, and is tagged Automate because it replaces manual transcription. Capture the discovery timestamp, since every external reporting deadline is measured from it. Set declaration criteria deliberately, since an over-inclusive trigger trains responders to close records unread. For an OT-sourced correlated alert, the criteria also require confirmation from Anomaly Alert Triage and Escalation Workflow that the named engineer adjudicated the anomaly. A correlated alert with no OT-sourced constituent event opens on the criteria alone.
+    - **Supplemental Guidance:** This activity carries the creation half of the outcome's IR-5 (full) and IR-5(1) (full) mappings and its IR-4(1) (partial) mapping, and is tagged Automate because it replaces manual transcription. Capture the discovery timestamp, since every external reporting deadline is measured from it. Set declaration criteria deliberately, since an over-inclusive trigger trains responders to close records unread. For an OT-sourced correlated alert, the criteria also require confirmation from Anomaly Alert Triage and Escalation Workflow that the named engineer adjudicated the anomaly. A correlated alert with no OT-sourced constituent event opens on the criteria alone.
 
 - **RS-2.1.2: Automated Context/Asset Enrichment**
     - **Description:** Enrich each newly raised record automatically with the affected asset's owner, its criticality rating, its classification and enclave, and the incidents previously raised against it, drawing every field from the authoritative inventory rather than from whoever is on call.
@@ -686,7 +690,7 @@
 
 **NIST Control Mapping:**
 
-- **IR-4(1) (partial):** program-wide orchestration across the endpoint, identity, network, cloud, and ticketing mechanisms at once. Endpoint Response's Automated Investigation and Response holds the single-agent slice, and the two are tracked jointly.
+- **IR-4(1) (partial):** program-wide orchestration across the endpoint, identity, network, cloud, and ticketing mechanisms at once. Automated Incident Creation and Enrichment holds the incident management slice, and Endpoint Response's Automated Investigation and Response the single-agent slice.
 - **Declined:** no IR-4 base claim is opened, since orchestration executes the phases that other outcomes claim. IR-4(9) covers deploying new capabilities in response to an incident, which nothing here fields.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid
@@ -769,7 +773,7 @@
     - **Description:** Disable an account that an incident has established as compromised or whose holder it has identified as a significant risk, revoke its active sessions and refresh tokens, force reauthentication, strip the privileged role assignments an adversary would otherwise retain, and define the reinstatement path each of those actions is reversed through.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** Automate
-    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
     - **ConMon Activity:** Continuous
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
@@ -890,7 +894,7 @@
 - **IR-9 (full):** the only claim of the control in the framework, reserved here by Incident Reporting and External Communications. The four activities carry its clauses in turn: identification, isolation, eradication, and responsibility assignment with out-of-band alerting.
 - **IR-9(3) (full):** keeping personnel impacted by a spill working while contaminated systems are corrected, through the clean replacements the sanitization activity names.
 - **IR-9(4) (partial):** the system-side half, suspending the accounts and access paths that reached the spilled information. The personnel-security half, debriefing and adjudication, is held by the PSO outside the SABER's scope.
-- **Declined:** IR-9(1) is withdrawn in Rev 5 and folded into the base. IR-9(2) training would extend Develop Team Training under IR-2 if the AO tailors it in. MP-6 and MP-6(1) stay with Resource Decommissioning Governance and Media Protection Policy and Procedures, which execute any destruction of contaminated media.
+- **Declined:** IR-9(1) is withdrawn in Rev 5 and folded into the base. IR-9(2) responder training is held by Incident Response Team Structure and Training. MP-6 and MP-6(1) stay with Resource Decommissioning Governance and Media Protection Policy and Procedures, which execute any destruction of contaminated media.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
 
@@ -954,7 +958,7 @@
 
 - **IR-4 (partial):** the recovery phase of the first clause and the whole of the second, coordinating incident handling with contingency planning through a verification gate before restoration. The other partial slices are held by its siblings and the earlier capabilities.
 - **SI-4 (partial):** the clause requiring monitoring levels to change with risk, which no surface-scoped SI-4 slice covers. The other slices are held across both pillars by monitoring surface.
-- **Declined:** CP-2, CP-10, and the rest of the CP family stay with the Recovery focus area, which performs restoration once this outcome approves it. IR-3(2) stays with Incident Preparation, since it covers exercise coordination.
+- **Declined:** CP-2, CP-10, and the rest of the CP family stay with the Recovery focus area, whose System Restoration and Reconstitution performs restoration once this outcome approves it. IR-3(2) stays with Incident Preparation, since it covers exercise coordination.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
 
@@ -967,7 +971,7 @@
 **Activities:**
 
 - **RS-3.6.1: Pre-Restoration Clean-State Verification**
-    - **Description:** Verify before any restoration begins that the backup, image, or rebuild source predates the earliest confirmed adversary activity and carries none of the artifacts the eradication step removed, and gate the Recovery focus area's restoration on that verification rather than letting the two run in parallel.
+    - **Description:** Verify before any restoration begins that the backup, image, or rebuild source predates the earliest confirmed adversary activity and carries none of the artifacts the eradication step removed, and gate the Recovery focus area's System Restoration and Reconstitution on that verification rather than letting the two run in parallel.
     - **Control Type:** Process
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -1049,9 +1053,9 @@
 **NIST Control Mapping:**
 
 - **IR-1 (partial):** the incident-response-specific procedures slice. The Manage pillar's Security Policy Framework holds the family-level policy, and IR-1 has no enhancements in SP 800-53 Rev 5.
-- **IR-8 (full):** claimed full because IR-8's subject is the plan itself, and the three activities cover IR-8a through IR-8d. The plan elements are drawn from determinations the focus area's other capabilities reached, such as Organize Team Structure and Severity Scoring Model Definition.
-- **IR-8(1) (partial):** the plan's procedures cover breaches of personally identifiable information, since the privacy baseline selects the enhancement for any system that processes it. Incident Reporting and External Communications holds the breach notification workflow.
-- **Declined:** The IR-7 base is held in full by Cyber Defense Service Provider Alignment.
+- **IR-8 (full):** claimed full because IR-8's subject is the plan itself, and the three activities cover IR-8a through IR-8e. The plan elements are drawn from determinations the focus area's other capabilities reached, such as Organize Team Structure and Severity Scoring Model Definition.
+- **IR-8(1) (full):** the plan's breach procedures decide whether affected individuals must be notified, assess the harm, and identify the privacy requirements that apply. The privacy baseline selects the enhancement for any system that processes personally identifiable information.
+- **Declined:** The IR-7 base is held by Automated Notification Workflows and Cyber Defense Service Provider Alignment.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
 
@@ -1064,7 +1068,7 @@
 **Activities:**
 
 - **RS-4.1.1: IRP Development and Authoring**
-    - **Description:** Author the incident response plan, consolidating the team structure and authorities, handling and reporting procedures, reportable-incident definitions, criticality and severity models, evidence and retention terms, OT containment rules, and response measures produced across the focus area's other three capabilities into a single governing document, and mark and store it at the classification and access restriction its content requires.
+    - **Description:** Author the incident response plan, consolidating the team structure and authorities, handling and reporting procedures, reportable-incident definitions, criticality and severity models, evidence and retention terms, OT containment rules, breach procedures for personally identifiable information, and response measures produced across the focus area's other three capabilities into a single governing document, and mark and store it at the classification and access restriction its content requires.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -1072,7 +1076,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the plan-development clause of the outcome's IR-8 (full) mapping together with its protection clause, IR-8d, and the IR-8(1) (partial) mapping for breach procedures. Mark, store, and restrict the plan, since it would help an adversary who obtained it. Author it after the determinations it consolidates exist. IRP Periodic Review and Revision keeps it current afterward.
+    - **Supplemental Guidance:** This activity carries the plan-development clause of the outcome's IR-8 (full) mapping together with its protection clause, IR-8e, the IR-8(1) (full) mapping for breach procedures, and the procedures clause of its IR-1 (partial) mapping. Mark, store, and restrict the plan, since it would help an adversary who obtained it. Author it after the determinations it consolidates exist. IRP Periodic Review and Revision keeps it current afterward.
 
 - **RS-4.1.2: IRP Review and Approval**
     - **Description:** Route the drafted IRP through stakeholder review, secure formal approval from the accountable authority, and distribute the approved plan to the response personnel and organizational elements it names.
@@ -1086,7 +1090,7 @@
     - **Supplemental Guidance:** This activity carries IR-8a.9 and IR-8b of the outcome's mapping. Distribute the approved plan to the people who must use it. Approval fixes the approving roles and the frequency IRP Periodic Review and Revision runs on.
 
 - **RS-4.1.3: IRP Periodic Review and Revision**
-    - **Description:** Review the IRP on the cadence its approval fixed and revise it to reflect changes in the response team, the program's reporting obligations, the criticality and severity models, the systems it covers, or problems encountered during an incident, an exercise, or the plan's own execution.
+    - **Description:** Review the IRP on the cadence its approval fixed, revise it for changes in the response team, reporting obligations, criticality and severity models, covered systems, or problems an incident or exercise exposed, and send each revision to everyone holding a copy.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -1094,4 +1098,4 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries IR-8c of the outcome's mapping and supersedes the One-Time issuance produced by IRP Development and Authoring. Treat the annual cadence as a floor, and absorb items from Exercise Findings and Plan Update Tracking and Improvement Implementation Tracking as they arrive. A change to team membership or a reporting deadline also triggers revision.
+    - **Supplemental Guidance:** This activity carries IR-8c and IR-8d of the outcome's mapping and supersedes the One-Time issuance produced by IRP Development and Authoring. Treat the annual cadence as a floor, and absorb items from Exercise Findings and Plan Update Tracking and Improvement Implementation Tracking as they arrive. A change to team membership or a reporting deadline also triggers revision.

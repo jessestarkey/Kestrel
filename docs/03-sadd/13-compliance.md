@@ -10,7 +10,7 @@
 
 **NIST Control Mapping:**
 
-- **Declined:** No SP 800-53 Rev 5 control takes conformance to an obligation outside the catalog as its subject, which is why AI/ML Regulatory Mapping declined every control it examined. PM-1 is not reopened, since its clauses already split across Security Policy Framework and two other outcomes. CA-1 stays with Security Policy Framework, and this outcome writes no assessment procedure. CA-2 and its three enhancements are reserved for Control Assessment Scheduling and Annual Security Review, since a crosswalk is not an assessment result. SI-5 covers vulnerability advisories, and a revised acquisition rule is not one.
+- **Declined:** No SP 800-53 Rev 5 control takes conformance to an obligation outside the catalog as its subject, which is why AI/ML Regulatory Mapping declined every control it examined. PM-1 is not reopened, since its clauses already split across Security Policy Framework and two other outcomes. CA-1 stays with Security Policy Framework, and this outcome writes no assessment procedure. CA-2 and its three enhancements are reserved for Control Assessment Scheduling and Security Control Assessment, since a crosswalk is not an assessment result. SI-5 covers vulnerability advisories, and a revised acquisition rule is not one.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
 
@@ -62,7 +62,7 @@
 **NIST Control Mapping:**
 
 - **CA-7(6) (partial):** claimed for keeping technical control monitoring results accurate, current, and available through automated scheduling, consolidation, and a staleness signal. The Application focus area's Compliance Evidence Collection Automation holds the rest of the enhancement for its own evidence artifacts, and the two are tracked jointly.
-- **Declined:** CM-6, CM-6(1), and CM-6(2) are not reopened, since Device Compliance, the configuration monitoring outcomes, and others already set and check those settings, and this outcome only consumes their results. CA-7 at the base is held in slices by other outcomes, with its strategy elements reserved for the Continuous Monitoring Plan (ConMon), so the scheduling activity follows the ConMon cadence. CA-7(1) goes with the assessor-selection element reserved for Control Assessment Scheduling and Annual Security Review, alongside CA-2 and its three enhancements. CA-7(3) is trend analysis, held by STIG Risk Tracking and the ConMon. CA-7(5) covers determinations about results, which belong to the sibling capability. CA-5 and PM-4 remain the Plan of Action and Milestones (POA&M)'s, so remediation binds to existing POA&M items.
+- **Declined:** CM-6, CM-6(1), and CM-6(2) are not reopened, since Device Compliance, the configuration monitoring outcomes, and others already set and check those settings, and this outcome only consumes their results. CA-7 at the base is held in slices by other outcomes, with its strategy elements reserved for the Continuous Monitoring Plan (ConMon), so the scheduling activity follows the ConMon cadence. CA-7(1) goes with the assessor-selection element reserved for Control Assessment Scheduling and Security Control Assessment, alongside CA-2 and its three enhancements. CA-7(3) is trend analysis, held by STIG Risk Tracking and the ConMon. CA-7(5) covers determinations about results, which belong to the sibling capability. CA-5 and PM-4 remain the Plan of Action and Milestones (POA&M)'s, so remediation binds to existing POA&M items.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
 
@@ -115,7 +115,7 @@
 
 - **SI-12 (partial):** claimed for retaining the program's compliance and assessment evidence, such as assessment reports, scan results, attestations, POA&M history, and audit artifacts, a population no other outcome holds. Policy Lifecycle Management, the Data Management Plan (DMP), and others declined it and named this outcome for program records. The base is cited because SI-12(1), SI-12(2), and SI-12(3) address personal information and disposal techniques, held by the DMP, Inference-Time PII Handling, and Media Sanitization and Destruction Procedures.
 - **PM-6 (partial):** claimed for the dashboard activity, which Security Governance and Steering Committee and other outcomes named as the control-level feeder view. The claims are disjoint by population and tracked together, and PM-6 has no enhancements in Rev 5.
-- **Declined:** AU-11 and AU-11(1) are held in full by Log Retention Strategy over the audit record estate, which is a different store from this evidence repository. CA-7(6) belongs to the sibling Automated Technical Control Compliance Monitoring, which left only the retention half, the SI-12 claim above, to this outcome. CA-2 and its enhancements are reserved for Control Assessment Scheduling and Annual Security Review. AU-9 is not reopened, since Audit Log Integrity Protection holds it for the audit record estate.
+- **Declined:** AU-11 and AU-11(1) are held in full by Log Retention Strategy over the audit record estate, which is a different store from this evidence repository. CA-7(6) belongs to the sibling Automated Technical Control Compliance Monitoring, which left only the retention half, the SI-12 claim above, to this outcome. CA-2 and its enhancements are reserved for Control Assessment Scheduling and Security Control Assessment. AU-9 is not reopened, since Audit Log Integrity Protection holds it for the audit record estate.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
 
@@ -190,11 +190,11 @@
 
 **NIST Control Mapping:**
 
-- **CA-1 (partial):** claimed for the procedures dimension of the assessment, authorization, and monitoring family, which Security Policy Framework left to this plan. It follows the plan-type pattern that pairs AC-1 with the AMP, CM-1 with the CMP, SC-1 with the KMP, IR-1 with the IRP, and CP-1 with the CP. The assessment cadence is documented here, so Control Assessment Scheduling opens no separate CA-1 claim. The authorization-procedures dimension remains a recorded gap, and the review and designated-official clauses are held by Policy Lifecycle Management and Security Roles and Responsibilities.
+- **CA-1 (partial):** claimed for the procedures dimension of the assessment, authorization, and monitoring family, which Security Policy Framework left to this plan. It follows the plan-type pattern that pairs AC-1 with the AMP, CM-1 with the CMP, SC-1 with the KMP, IR-1 with the IRP, and CP-1 with the CP. The assessment cadence is documented here, so Control Assessment Scheduling opens no separate CA-1 claim. Authorization to Operate (ATO) Process holds the authorization-procedures dimension, and the review and designated-official clauses are held by Policy Lifecycle Management and Security Roles and Responsibilities.
 - **CA-7 (partial):** claimed for developing the continuous monitoring strategy, its metrics, and its monitoring and assessment frequencies, as reserved by Ongoing Authorization and two other outcomes. The ongoing-assessment and monitoring elements are held as partial slices by AMP Compliance Verification and other outcomes. This outcome tells those monitors how often to run rather than acting as another one.
 - **CA-7(3) (partial):** claimed for trend analysis over the program's monitoring results as a whole, deciding whether frequencies, metrics, or activity types should change. STIG Risk Tracking holds the application-layer finding slice, and the two are tracked jointly.
 - **PM-31 (partial):** claimed as the organization-level twin of CA-7 for the same three elements plus program-level status reporting. The ongoing-monitoring, correlation, and response clauses are performed by the outcomes this plan directs, so the claim stays partial. PM-31 has no enhancements in SP 800-53 Rev 5.
-- **Declined:** CA-7(4) is Architecture Risk Tracking's, and CA-7(6) is split between Compliance Evidence Collection Automation and Automated Technical Control Compliance Monitoring. CA-7(1) is Control Assessment Scheduling's and CA-7(5) is Annual Security Review's, since the plan neither employs an assessor nor reaches a finding. CA-2 is split between the Security Assessment Plan, the Security Assessment Report (SAR), and the two sibling outcomes below. CA-6 is held by Ongoing Authorization and Authorization to Operate (ATO) Process, which also declined CA-6(1) and CA-6(2). CA-5 and PM-4 remain the Plan of Action and Milestones (POA&M)'s.
+- **Declined:** CA-7(4) is Architecture Risk Tracking's, and CA-7(6) is split between Compliance Evidence Collection Automation and Automated Technical Control Compliance Monitoring. CA-7(1) is Control Assessment Scheduling's and CA-7(5) is Security Control Assessment's, since the plan neither employs an assessor nor reaches a finding. CA-2 is split between the Security Assessment Plan, the Security Assessment Report (SAR), and the two sibling outcomes below. CA-6 is held by Ongoing Authorization and Authorization to Operate (ATO) Process, which also declined CA-6(1) and CA-6(2). CA-5 and PM-4 remain the Plan of Action and Milestones (POA&M)'s.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
 
@@ -237,7 +237,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's CA-7(3) (partial) mapping, covering monitoring results as a whole rather than the application-layer population STIG Risk Tracking holds. Revise downward as readily as upward, since several clean cycles justify relaxing a frequency. The most useful input is a finding learned from an audit, an incident, or a vendor notice, which shows a metric or activity type is missing.
+    - **Supplemental Guidance:** This activity carries the outcome's CA-7(3) (partial) mapping, covering monitoring results as a whole rather than the application-layer population STIG Risk Tracking holds. Revise downward as readily as upward, since several clean cycles justify relaxing a frequency. The most useful input is a finding learned from an audit, an incident, or a vendor notice, which shows a metric or activity type is missing. It is Level 2 because the CA-7(3) trend analysis it applies sits outside the baselines.
 
 ### CO-2.2: Control Assessment Scheduling
 
@@ -245,11 +245,11 @@
 
 **NIST Control Mapping:**
 
-- **CA-2 (partial):** claimed for selecting the assessor or assessment team. The control is split four ways, with Security Assessment Plan holding plan development, Security Assessment Report (SAR) holding reporting, and Annual Security Review holding the assessment itself. All four claims are partial, so treat CA-2 as satisfied only when all four are built. Earlier outcomes such as Zero Trust Maturity Assessment and Roadmap declined CA-2 in favor of this outcome and Annual Security Review.
+- **CA-2 (partial):** claimed for selecting the assessor or assessment team. The control is split four ways, with Security Assessment Plan holding plan development, Security Assessment Report (SAR) holding reporting, and Security Control Assessment holding the assessment itself. All four claims are partial, so treat CA-2 as satisfied only when all four are built. Earlier outcomes such as Zero Trust Maturity Assessment and Roadmap declined CA-2 in favor of this outcome and Security Control Assessment.
 - **CA-2(1) (full):** employing independent assessors, claimed in full because nothing else in the framework employs an assessor.
 - **CA-2(3) (full):** leveraging external assessment results that meet the program's acceptance requirements, claimed in full because nothing else decides whether an external result substitutes for the program's own.
-- **CA-7(1) (full):** employing independent assessors for ongoing monitoring, taken from Automated Technical Control Compliance Monitoring. The assignment activity names assessors for every cycle, including the annual review's, so the enhancement is not split.
-- **Declined:** CA-2(2) is left to Annual Security Review, since choosing which forms of assessment to include is that outcome's methodology decision. CA-7 at the base is the Continuous Monitoring Plan (ConMon)'s, and this outcome only turns its frequencies into dated cycles. CA-1 is discharged at the ConMon, where the calendar is documented as a procedure. CA-5 and PM-4 remain the Plan of Action and Milestones (POA&M)'s.
+- **CA-7(1) (full):** employing independent assessors for ongoing monitoring, taken from Automated Technical Control Compliance Monitoring. The assignment activity names assessors for every cycle, including each security control assessment's, so the enhancement is not split.
+- **Declined:** CA-2(2) is left to Security Control Assessment, since choosing which forms of assessment to include is that outcome's methodology decision. CA-7 at the base is the Continuous Monitoring Plan (ConMon)'s, and this outcome only turns its frequencies into dated cycles. CA-1 is discharged at the ConMon, where the calendar is documented as a procedure. CA-5 and PM-4 remain the Plan of Action and Milestones (POA&M)'s.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
 
@@ -281,7 +281,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Moderate
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's CA-2 (partial), CA-2(1) (full), CA-2(3) (full), and CA-7(1) (full) mappings in full. Independence depends on the reporting line, so record that an assessor does not report to the system owner being assessed. Settle in advance what a leveraged external assessment must contain and how recent it must be, which applies to the inherited and common controls the SCTM records. An engaged independent assessor co-authors the assessment plan.
+    - **Supplemental Guidance:** This activity carries the outcome's CA-2 (partial), CA-2(1) (full), CA-2(3) (full), and CA-7(1) (full) mappings in full. Independence depends on the reporting line, so record that an assessor does not report to the system owner being assessed. Settle in advance what a leveraged external assessment must contain and how recent it must be, which applies to the inherited and common controls the SCTM records. An engaged independent assessor develops the assessment plan on the SCA's behalf.
 
 - **CO-2.2.3: Assessment Completion Tracking and Reporting**
     - **Description:** Track each scheduled cycle from assignment through to a delivered determination, and report cycles completed, slipped, and not started against the calendar so a control that has gone unassessed past its tier's interval is visible as a finding rather than as a blank.
@@ -294,14 +294,14 @@
     - **Time Estimation:** Short-term (1–3 months)
     - **Supplemental Guidance:** Surface any control whose last determination has aged past its tier's interval, since a determination without a date reads like one reached last week. Show it on the Compliance Posture Dashboard rather than a separate tracker. The determinations themselves are delivered through the Security Assessment Report (SAR), while this activity reports only whether each cycle ran.
 
-### CO-2.3: Annual Security Review
+### CO-2.3: Security Control Assessment
 
 **Design Intent:** The SCA conducts the annual security review under the Security Assessment Plan, across the cloud, the data center, the alternate site, and the fleet through spares and the simulator. The ISSM coordinates access and evidence. It confirms that earlier fixes still hold. Determinations are delivered in the SAR, and findings go to the POA&M and the risk register.
 
 **NIST Control Mapping:**
 
-- **CA-2 (partial):** claimed for assessing the controls annually to determine whether they are implemented correctly, operating as intended, and producing the desired outcome. Security Assessment Plan, Security Assessment Report (SAR), and Control Assessment Scheduling hold the other three elements. Findings are reported through the SAR rather than a second report format.
-- **CA-2(2) (full):** including specialized forms of assessment, such as vulnerability scanning and malicious user testing, in the control assessment at a defined frequency. Red Teaming and Adversary Emulation and Detection Validation declined it in favor of this outcome, whose scope activity decides which of their techniques the annual cycle includes.
+- **CA-2 (partial):** claimed for assessing the controls, initially and then annually, to determine whether they are implemented correctly, operating as intended, and producing the desired outcome. Security Assessment Plan, Security Assessment Report (SAR), and Control Assessment Scheduling hold the other three elements. Findings are reported through the SAR rather than a second report format.
+- **CA-2(2) (full):** including specialized forms of assessment, such as vulnerability scanning and malicious user testing, in the control assessment at a defined frequency. Red Teaming and Adversary Emulation and Detection Validation declined it in favor of this outcome, whose scope activity decides which of their techniques each assessment includes.
 - **CA-7(5) (full):** validating that policies are established and controls operate consistently, taken from Automated Technical Control Compliance Monitoring. It is full because that outcome's view is only an input, and nothing else asks whether a control is implemented consistently across enclaves.
 - **Declined:** CA-7 at the base belongs to the Continuous Monitoring Plan (ConMon), and CA-7(1) to Control Assessment Scheduling. CA-7(3) is split between the ConMon and STIG Risk Tracking, CA-7(4) is Architecture Risk Tracking's, and CA-7(6) is split between Compliance Evidence Collection Automation and Automated Technical Control Compliance Monitoring. CA-6 is held by Authorization to Operate (ATO) Process and Ongoing Authorization, which declined CA-6(1) and CA-6(2). CA-5 and PM-4 remain the Plan of Action and Milestones (POA&M)'s, so the integration activity opens items there.
 
@@ -315,19 +315,19 @@
 
 **Activities:**
 
-- **CO-2.3.1: Annual Review Scope and Methodology Definition**
-    - **Description:** Fix which controls the annual cycle covers, which examine, interview, and test methods determine effectiveness for each, and which specialized forms of assessment the cycle includes, such as vulnerability scanning, malicious user testing, and insider threat assessment.
+- **CO-2.3.1: Assessment Scope and Methodology Definition**
+    - **Description:** Fix which controls each assessment covers, whether initial, annual, or change-driven, which examine, interview, and test methods determine effectiveness for each, and which specialized forms of assessment it includes, such as vulnerability scanning, malicious user testing, and insider threat assessment.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
     - **ConMon Activity:** Periodic (Annual)
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the selection half of the outcome's CA-2(2) (full) mapping and defines the actions its CA-7(5) (full) mapping employs. Take the standing procedures from the Security Assessment Plan, and feed any defect back through that plan's revision activity. State any surface that cannot be assessed in the window, since an unstated omission reads as coverage. Choose specialized forms against the program's actual threat picture rather than including all of them.
+    - **Supplemental Guidance:** This activity carries the scope element of the outcome's CA-2 (partial) mapping and the selection half of its CA-2(2) (full) mapping, and it defines the actions its CA-7(5) (full) mapping employs. Take the standing procedures from the Security Assessment Plan, and feed any defect back through that plan's revision activity. State any surface that cannot be assessed in the window, since an unstated omission reads as coverage. Choose specialized forms against the program's actual threat picture rather than including all of them.
 
-- **CO-2.3.2: Annual Review Execution and Findings Documentation**
-    - **Description:** Execute the cycle against the defined scope, recording for every control in scope a determination of whether it is implemented correctly, operating as intended, and producing the intended outcome, along with the evidence examined and the specific weakness behind any determination other than satisfied.
+- **CO-2.3.2: Assessment Execution and Findings Documentation**
+    - **Description:** Execute each assessment against the defined scope, recording for every control in scope a determination of whether it is implemented correctly, operating as intended, and producing the intended outcome, along with the evidence examined and the specific weakness behind any determination other than satisfied.
     - **Control Type:** Process
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -337,8 +337,8 @@
     - **Time Estimation:** Medium-term (3–6 months)
     - **Supplemental Guidance:** This activity carries the assess-the-controls element of the outcome's CA-2 (partial) mapping, the execution half of its CA-2(2) (full) mapping, and the performing half of its CA-7(5) (full) mapping. Reach the consistency determination by comparing implementations across enclaves rather than assessing each in isolation. Record a determination for every control in scope, including satisfied ones, so the record demonstrates coverage. Recurring cost is High because assessment labor is usually the program's largest recurring compliance expense.
 
-- **CO-2.3.3: Annual Review Findings Integration into Risk Register/POA&M**
-    - **Description:** Open a POA&M item for every weakness the cycle recorded that the program intends to remediate and a risk register entry for every one it intends to carry, linking each back to the determination it came from rather than restating it.
+- **CO-2.3.3: Assessment Findings Integration into Risk Register/POA&M**
+    - **Description:** Open a POA&M item for every weakness the assessment recorded that the program intends to remediate and a risk register entry for every one it intends to carry, linking each back to the determination it came from rather than restating it.
     - **Control Type:** Process
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -357,7 +357,7 @@
 **NIST Control Mapping:**
 
 - **PM-14 (full):** claimed because the control's subject is a process ensuring that security and privacy testing, training, and monitoring plans are developed, maintained, executed, and reviewed against the risk management strategy, which is what an audit does. The plans themselves keep their own citations, such as the ConMon's CA-7 and the AT-2, AT-3, AT-4, IR-3, and CP-4 holders. It is full because nothing else oversees the plan population as a whole. The outcome reviews against Risk Assessment Methodology and Risk-Based Remediation Prioritization rather than setting them. PM-14 has no enhancements in SP 800-53 Rev 5.
-- **Declined:** Annual Security Review asks whether controls work, while this outcome asks whether the program follows its own documents, and the two fail independently. CA-2 is split across Security Assessment Plan, Security Assessment Report (SAR), Control Assessment Scheduling, and Annual Security Review. CA-2(1) and CA-2(3) are held full at Control Assessment Scheduling and CA-2(2) at Annual Security Review. CA-7 and its enhancements are already placed, and an audit examines conduct rather than control state. The AU family covers system audit records, which an audit engagement reads as evidence rather than produces. CA-5 and PM-4 remain the Plan of Action and Milestones (POA&M)'s. PM-1 and CA-1 stay with Security Policy Framework and Policy Lifecycle Management, so an outdated policy finding routes to them.
+- **Declined:** Security Control Assessment asks whether controls work, while this outcome asks whether the program follows its own documents, and the two fail independently. CA-2 is split across Security Assessment Plan, Security Assessment Report (SAR), Control Assessment Scheduling, and Security Control Assessment. CA-2(1) and CA-2(3) are held full at Control Assessment Scheduling and CA-2(2) at Security Control Assessment. CA-7 and its enhancements are already placed, and an audit examines conduct rather than control state. The AU family covers system audit records, which an audit engagement reads as evidence rather than produces. CA-5 and PM-4 remain the Plan of Action and Milestones (POA&M)'s. PM-1 and CA-1 stay with Security Policy Framework and Policy Lifecycle Management, so an outdated policy finding routes to them.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
 
@@ -419,7 +419,7 @@
 
 **NIST Control Mapping:**
 
-- **Declined:** No SP 800-53 Rev 5 control covers receiving and answering an audit an external body conducts on the program. CA-2(3) is the reverse direction, consuming someone else's assessment, and is held full at Control Assessment Scheduling with CA-2(1) and CA-7(1). CA-2(2) and CA-7(5) are full at Annual Security Review, and nothing is assessed here to claim CA-2. The AU family covers audit records rather than engagements. PM-14 is Internal Audit Program's. SI-12 stays with Compliance Evidence Collection and Retention, from which this outcome draws a dated subset. SR-8 covers receiving supplier audit results and is Contract Security Requirements'. PM-6 is the Compliance Posture Dashboard's, and CA-5 and PM-4 remain the Plan of Action and Milestones (POA&M)'s. Record any AO-tailored audit-response requirement through gap identification.
+- **Declined:** No SP 800-53 Rev 5 control covers receiving and answering an audit an external body conducts on the program. CA-2(3) is the reverse direction, consuming someone else's assessment, and is held full at Control Assessment Scheduling with CA-2(1) and CA-7(1). CA-2(2) and CA-7(5) are full at Security Control Assessment, and nothing is assessed here to claim CA-2. The AU family covers audit records rather than engagements. PM-14 is Internal Audit Program's. SI-12 stays with Compliance Evidence Collection and Retention, from which this outcome draws a dated subset. SR-8 covers receiving supplier audit results and is Contract Security Requirements'. PM-6 is the Compliance Posture Dashboard's, and CA-5 and PM-4 remain the Plan of Action and Milestones (POA&M)'s. Record any AO-tailored audit-response requirement through gap identification.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
 
@@ -477,10 +477,10 @@
 - **PM-19 (full):** claimed nowhere else, for appointing the privacy official with authority, accountability, and resources. Since no separate privacy appointment outcome exists, one activity defines, assigns, and confers the role. A formal designation letter is filed in ISSO/ISSM Appointment Letters' register without opening a second PM-2 claim. PM-19 has no enhancements in Rev 5.
 - **PM-5(1) (full):** claimed by prior reservation from AI/ML Use Case Inventory, which holds PM-5 partial for AI/ML and left the inventory of systems processing personal information to this outcome. The charter activity establishes the register, PIA Trigger Criteria and Intake Process populates it, and the review activity updates it. The base PM-5 is not reopened.
 - **AT-3(5) (full):** claimed by prior reservation from Security Awareness and Training Program, which holds AT-3 full. This outcome names the personnel who process personal information and the content they need, while Role-Based Specialized Training delivers it. Neither AT-2 nor the AT-3 base is reopened.
-- **PM-22 (full):** claimed for the process to correct or amend inaccurate personal information and propagate the correction to the system of record and every downstream recipient. PII Accuracy and Correction Request Handling runs both clauses, reading recipients from the charter's inventory. It is full because PM-22 has no enhancements in SP 800-53 Rev 5 and no other outcome corrects a value once found wrong.
+- **PM-22 (partial):** claimed for the process to correct or amend inaccurate personal information and propagate the correction to the system of record and every downstream recipient. PII Accuracy and Correction Request Handling runs that process, reading recipients from the charter's inventory. It is partial because no outcome writes the life-cycle review procedure PM-22a asks for, while the privacy official's adjudication of disputed corrections serves as the appeal path.
 - **AC-3(14) (full), SI-18 (full), SI-18(4) (full):** PII Accuracy and Correction Request Handling gives individuals access to their personal information, keeps it accurate, and corrects it on request.
 - **PT-7(2) (full):** the privacy policy bars processing that describes how anyone exercises their First Amendment rights, unless a statute or the individual authorizes it.
-- **Declined:** None of these controls has an activity here. PM-20, PM-21, PM-26, and PM-27 cover a public privacy webpage, disclosure accounting, redress, and oversight reporting. Like PM-20, they are department-level Privacy Act obligations outside SABER scope. PM-21 also sits on the Privacy Act boundary left unclaimed under PT-6. PM-24 applies only to a matching program under PT-8, which nothing establishes. PM-23 needs a data governance body, which no outcome charters. PM-25 stays with Data Minimization Requirement Definition, the single holder of minimization under SI-12(2). PT-4, PT-5, PT-6, PT-7, and PT-8 describe instruments no outcome issues, and Model Card Generation already declined PT-5.
+- **Declined:** None of these controls has an activity here. PM-20, PM-21, PM-26, and PM-27 cover a public privacy webpage, disclosure accounting, redress, and oversight reporting. Like PM-20, they are department-level Privacy Act obligations outside SABER scope. PM-21 also sits on the Privacy Act boundary left unclaimed under PT-6. PM-24 applies only to a matching program under PT-8, which nothing establishes. PM-23 needs a data governance body, which no outcome charters. PM-25 stays with Data Minimization Requirement Definition, the single holder of minimization under SI-12(2). PT-4, PT-6, and PT-8 describe instruments no outcome issues, and PT-5 and PT-7 are held by Privacy Impact Assessments (PIA).
 
 **Deployment Type:** Cloud, On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
 
@@ -523,7 +523,7 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's PM-22 (full), AC-3(14) (full), SI-18 (full), and SI-18(4) (full) mappings. Read the systems to notify from the charter activity's inventory rather than rebuilding a recipient list per request. Route disputed corrections, or ones beyond the steward's authority, to the privacy official for adjudication. Log every request, disposition, and notified system, declines included. A request that questions whether the program should hold the data routes to PIA Trigger Criteria and Intake Process.
+    - **Supplemental Guidance:** This activity carries the outcome's PM-22 (partial), AC-3(14) (full), SI-18 (full), and SI-18(4) (full) mappings. Read the systems to notify from the charter activity's inventory rather than rebuilding a recipient list per request. Route disputed corrections, or ones beyond the steward's authority, to the privacy official, and log every request, disposition, and notified system, declines included. A request that questions whether the program should hold the data routes to PIA Trigger Criteria and Intake Process.
 
 - **CO-4.1.4: Privacy Program Periodic Review**
     - **Description:** Review the charter, the privacy policy and procedures, the role and steward assignments, and the personally identifiable information inventory on the program's defined cadence and after any change in what the program collects or the authority it collects under, correcting whatever no longer matches how the program operates.

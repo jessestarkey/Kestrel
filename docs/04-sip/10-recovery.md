@@ -433,6 +433,36 @@
 | RC-3.5.2: Fail-Safe/Degraded-Mode Operational Training and Drills | 2 | Process | None | Level 1 | Periodic (Annual) | Moderate | One-Time: Low; Recurring: Moderate | Short-term (1–3 months) |
 | RC-3.5.3: Fallback Trigger Criteria and Activation Authority Definition | 2 | Documentation | None | Level 2 | Periodic (Annual) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
+### RC-3.6: System Restoration and Reconstitution
+
+**Selected Tool / Product / Service:** Veeam Data Platform, OpenTofu
+
+**Environment-Specific Tailoring:** Veeam restores the data center's systems, and OpenTofu rebuilds the cloud spokes, in the recovery tier order CP Section 3 sets, from the copy Pre-Restoration Clean-State Verification released after a security incident. Each restored system is validated against the CP's known state before it returns to service. Transaction log replay onto a restored database is planned for Phase 5.
+
+**Accountable Team:** Platform Team
+
+**Dependencies:** RC-3.1, RC-4.1, RC-1.2, RS-3.6
+
+**Funding Line:** FY28, FY29, FY30, and FY31 O&M, platform and security operations, with the Phase 5 share in the SABER 2.0 increment
+
+**Rollout Phase:** Phase 2, Protect and Operate, with work through Phase 5
+
+**Target Date / Sprint:** 2031-06-30
+
+**Contracting / Procurement Reference:** [C15](index.md#6-contracting-and-procurement-cross-references), plus open source components
+
+**Status:** In Progress
+
+**Activity-Level Metadata:**
+
+| Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
+|---|---|---|---|---|---|---|---|---|
+| RC-3.6.1: Prioritized System Restoration | 2 | Process | None | Level 1 | Periodic (Event-Driven) | High | One-Time: Low; Recurring: Moderate | Short-term (1–3 months) |
+| RC-3.6.2: Reconstitution Validation and Return to Service | 2 | Process | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| RC-3.6.3: Transaction-Level Recovery | 5 (pinned) | Technical | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+
+**Pinned:** RC-3.6.3: SABER 2.0 added it after the ATO decision, so it is scheduled in the SABER 2.0 increment (CCB-2027-217).
+
 ## RC-4: Contingency Planning
 
 ### RC-4.1: Contingency Plan (CP)

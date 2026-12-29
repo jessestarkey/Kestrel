@@ -77,34 +77,34 @@
     - **Description:** Define the subject, resource, action, and environmental attributes the program's access policies may reference, fix each attribute's permitted values and authoritative source, and document the schema and its change process in the DMP.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
     - **ConMon Activity:** Periodic (Annual)
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's AC-16(10) and AC-16(7) mappings. Name an authoritative source for every attribute, and admit only attributes the program can actually keep current. Version the schema, because a policy set cannot be reasoned about once its vocabulary shifts underneath it.
+    - **Supplemental Guidance:** This activity carries the outcome's AC-16(10) and AC-16(7) mappings and defines the attributes its AC-21 (partial) sharing check reads. Name an authoritative source for every attribute, and admit only attributes the program can actually keep current. Version the schema, because a policy set cannot be reasoned about once its vocabulary shifts underneath it.
 
 - **DA-1.2.2: Policy Decision Point/Policy Engine Deployment**
     - **Description:** Deploy the policy decision point that evaluates access requests against the attribute schema, and configure it to return an explicit allow or deny decision, with any accompanying obligations, for every request routed to it.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
     - **ConMon Activity:** Continuous
     - **Level of Effort:** High
     - **Cost:** One-Time: High; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity carries the outcome's AC-24 (partial) mapping. Availability and latency decide whether the deployment holds, since every consulting application depends on the engine. Choose fail-closed or fail-open deliberately, and turn on decision logging at deployment so the program can explain why any access was permitted.
+    - **Supplemental Guidance:** This activity carries the outcome's AC-24 (partial) mapping and runs the decisions its AC-21 (partial) sharing check depends on. Availability and latency decide whether the deployment holds, since every consulting application depends on the engine. Choose fail-closed or fail-open deliberately, and turn on decision logging at deployment so the program can explain why any access was permitted.
 
 - **DA-1.2.3: Policy Enforcement Point Integration at Data and Application Access Paths**
     - **Description:** Integrate enforcement points into the program's application entry points, API gateways, and data access layers so that every path reaching a protected resource consults the policy decision point before data is returned.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** Automate
-    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
     - **ConMon Activity:** Continuous
     - **Level of Effort:** High
     - **Cost:** One-Time: High; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity carries the outcome's AC-3(13) and AC-24(1) mappings. Coverage is the whole control, so enumerate access paths such as service accounts with direct database credentials before integrating them. Integrate application and data enforcement together, since an application-only deployment just moves access to the data tier.
+    - **Supplemental Guidance:** This activity carries the outcome's AC-3(13) and AC-24(1) mappings and enforces its AC-21 (partial) sharing decisions at each access path. Coverage is the whole control, so enumerate access paths such as service accounts with direct database credentials before integrating them. Integrate application and data enforcement together, since an application-only deployment just moves access to the data tier.
 
 - **DA-1.2.4: Classification-to-Attribute Mapping and Policy Testing**
     - **Description:** Map each classification label the discovery outcome assigns to the resource attributes the policy schema defines, and test the resulting policies against known allow and deny cases before they take effect.
@@ -115,29 +115,29 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity is tagged Automate for the policy-as-code test suite, and it runs on a change to the policy set, schema, or classification scheme. Write deny cases first, because allow-only tests also pass when policy grants everyone access. Test against the deployed decision point, not a local evaluator.
+    - **Supplemental Guidance:** This activity supplies the label-to-attribute mapping the outcome's AC-21 (partial) sharing check and its enforcement points rely on, and it is tagged Automate for the policy-as-code test suite that runs on any change to the policy set, schema, or classification scheme. Write deny cases first, because allow-only tests also pass when policy grants everyone access. Test against the deployed decision point, not a local evaluator.
 
 - **DA-1.2.5: Clearance, Compartment, and Need-to-Know Attribute Integration**
     - **Description:** Integrate each user's clearance level, compartment and program accesses, and need-to-know determinations from their authoritative records as subject attributes the policy decision point evaluates, and withdraw an attribute as soon as the record withdraws the access it represents.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
     - **ConMon Activity:** Continuous
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity contributes to the outcome's AC-3(13) (partial) mapping. The authoritative records are the PSO's clearance and access records, which the SABER consumes but does not manage. It is Level 2 because AC-3(13) sits outside the system baselines, but it is mandatory wherever the program holds sensitive compartmented information or special access program data. Drive the integration from source events so a revoked read-in leaves the attribute store promptly.
+    - **Supplemental Guidance:** This activity contributes to the outcome's AC-3(13) (partial) mapping and supplies the recipient clearance and need-to-know its AC-21 (partial) sharing check reads. The authoritative records are the PSO's clearance and access records, which the SABER consumes but does not manage. Drive the integration from source events so a revoked read-in leaves the attribute store promptly.
 
 - **DA-1.2.6: Compartment Separation and Flow Enforcement**
     - **Description:** Enforce classification and compartment policy as a non-discretionary rule no user or data owner can override, and block or route for review any flow that would move information into a compartment, program, or classification its labels do not permit.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** Automate
-    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
     - **ConMon Activity:** Continuous
     - **Level of Effort:** High
     - **Cost:** One-Time: Moderate; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity carries the outcome's AC-3(3) (partial) and AC-4(1) (partial) mappings, and also the outcome's AC-21 (partial) mapping for shares to mismatched recipients. Movement between classification levels goes through Cross Domain Solution (CDS) Transfer Procedures instead. It is Level 2 because AC-3(3) and AC-4(1) sit outside the system baselines, but it is mandatory wherever the program holds sensitive compartmented information or special access program data. Write the aggregation combinations the classification guidance identifies into the policy.
+    - **Supplemental Guidance:** This activity carries the outcome's AC-3(3) (partial) and AC-4(1) (partial) mappings, and also the outcome's AC-21 (partial) mapping for shares to mismatched recipients. Movement between classification levels goes through Cross Domain Solution (CDS) Transfer Procedures instead. Its AC-3(3) and AC-4(1) slices sit outside the system baselines but are mandatory wherever the program holds sensitive compartmented information or special access program data. Write the aggregation combinations the classification guidance identifies into the policy.
 
 ### DA-1.3: Data Provenance and Lineage Verification
 
@@ -181,7 +181,7 @@
     - **Level of Effort:** High
     - **Cost:** One-Time: Moderate; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity carries the outcome's SR-4(2) (partial) mapping. Immutability is the substance of the activity, because a record the transforming pipeline can rewrite proves nothing once that pipeline is compromised. Set a long retention for these records in the DMP's disposition schedule.
+    - **Supplemental Guidance:** This activity carries the outcome's AU-9(3) (partial) mapping and its SR-4(2) (partial) mapping. Immutability is the substance of the activity, because a record the transforming pipeline can rewrite proves nothing once that pipeline is compromised. Set a long retention for these records in the DMP's disposition schedule.
 
 - **DA-1.3.3: Provenance Verification at Consumption/Use Points**
     - **Description:** Check the provenance record where data is read for analysis, training, or operational use, and block or flag any record whose chain of custody is missing, incomplete, or unverifiable.
@@ -428,7 +428,7 @@
 
 **NIST Control Mapping:**
 
-- **MP-1 (partial):** the media-protection procedures this outcome issues, while the Manage pillar holds policy issuance and review. MP-1 has no enhancements, and neither do MP-2, MP-3, MP-4, or MP-7.
+- **MP-1 (partial):** the media-protection procedures this outcome issues, while the Manage pillar holds policy issuance and review. MP-1 and MP-3 have no enhancements, and MP-2's are withdrawn.
 - **MP-3 (partial):** carried by the marking activity, with policy obligations held by the Manage pillar.
 - **MP-2 (partial), MP-4 (partial), MP-5 (partial), MP-5(3) (partial):** carried by the handling and transport activity, MP-5(3) for the custodian used when media leaves a controlled area.
 - **MP-7 (partial):** the procedural half of media use restriction, tracked with the Device and Infrastructure focus area's Device Control, which holds the technical half.
@@ -441,6 +441,7 @@
 - **MP-8(4) (partial):** the classified-information case, the usual driver on a multi-enclave program.
 - **SI-12(3) (partial):** disposal techniques applied to information itself, which other focus areas' registry hygiene outcomes declined and left to the Data focus area.
 - **MP-6(3) (full):** Pre-Connection Portable Storage Sanitization applies nondestructive sanitization to portable storage before it connects, under the circumstances it defines.
+- **Declined:** MP-4(2) automates access restriction to media storage areas, which belongs to the PSO's physical controls. MP-7(2) prohibits sanitization-resistant media, which no activity here screens for, so it is left to tailoring.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
 
@@ -461,7 +462,7 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's MP-3 (partial) mapping. Draw marking conventions from the security classification guide, and extend them to media types the guide does not list. State the controlled-area exemption explicitly, because unmarked media inside the area becomes unmarked media outside it.
+    - **Supplemental Guidance:** This activity carries the outcome's MP-3 (partial) mapping and, with the other procedure activities, its MP-1 (partial) mapping. Draw marking conventions from the security classification guide, and extend them to media types the guide does not list. State the controlled-area exemption explicitly, because unmarked media inside the area becomes unmarked media outside it.
 
 - **DA-1.8.2: Removable Media Handling and Transport Controls**
     - **Description:** Specify who may use, store, and transport removable media, under what accountability record, and with what protection in transit, and restrict use to media the program has issued and registered.
@@ -505,7 +506,7 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's MP-6(3) (full) mapping, which is in the High baseline only, so it is mandatory where the baseline is High. Nondestructive sanitization overwrites or reformats a device so it can be reissued. It does not fit media whose contents must be imported, which goes to a scanning station instead. A program that bars portable storage entirely records this activity as not applicable, with that reason.
+    - **Supplemental Guidance:** This activity carries the outcome's MP-6(3) (full) mapping, which is in the High baseline only. Nondestructive sanitization overwrites or reformats a device so it can be reissued. It does not fit media whose contents must be imported, which goes to a scanning station instead. A program that bars portable storage entirely records this activity as not applicable, with that reason.
 
 ### DA-1.9: Data Management Plan (DMP)
 
@@ -517,6 +518,7 @@
 - **SI-12(1) (partial):** the deciding half of limiting retained personal information, tracked with Inference-Time PII Handling, which holds the applying half.
 - **SI-12(2) (partial):** minimizes personal information in test, training, and research data, which the Artificial Intelligence focus area's Privacy Requirements Definition defers to this outcome.
 - **SA-8(33) (full):** Data Minimization Requirement Definition applies the minimization principle, as the framework's single holder of the minimization determination.
+- **PM-25 (partial), SA-15(12) (partial):** Data Minimization Requirement Definition sets the limits on personal information in test, training, and research data, which the Application focus area's Test Data Management and Preproduction Data Controls applies.
 - **Declined:** SI-12(3) is held by Media Sanitization and Destruction Procedures.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid, Cyber-Physical System (OT/ICS)
@@ -560,7 +562,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's SI-12(1), SI-12(2), and SA-8(33) mappings and is the framework's single holder of the data minimization determination. Watch test and training copies, where production extracts land with weaker controls. State what may be collected and kept for a purpose, rather than what must be deleted later.
+    - **Supplemental Guidance:** This activity carries the outcome's SI-12(1), SI-12(2), SA-8(33), PM-25, and SA-15(12) mappings and is the framework's single holder of the data minimization determination. Watch test and training copies, where production extracts land with weaker controls. State what may be collected and kept for a purpose, rather than what must be deleted later.
 
 - **DA-1.9.4: DMP Review and Approval**
     - **Description:** Route the drafted DMP through stakeholder review and secure formal approval from the accountable authority before it takes effect.
@@ -644,7 +646,7 @@
 
 **NIST Control Mapping:**
 
-- **SC-8 (partial):** protects the confidentiality and integrity of data-service sessions, a partial slice split by subject from Secure File Transfer and Management Protocols. The Network and Environment and Identity focus areas declined SC-8 and left it here.
+- **SC-8 (partial):** protects the confidentiality and integrity of data-service sessions, a partial slice split by subject from Secure File Transfer and Management Protocols and from Telemetry, Tracking, and Command (TT&C) Link Security, which holds the space-link slice. The other Network and Environment outcomes and the Identity focus area declined SC-8 and left it here.
 - **SC-8(1) (partial):** the negotiated version, cipher suite, and certificate that provide that protection, on the same partial split. Approved Cryptographic Algorithm/Protocol Baseline Enforcement issues the algorithm baseline.
 - **Declined:** SC-8(2) is not claimed, since the program has no need for confidentiality across interruptions. SC-8(3) and SC-8(4) are not implemented and are rarely selected.
 
@@ -754,7 +756,7 @@
 - **SC-28 (partial):** the framework's single holder of general at-rest protection for the storage tier. It is partial because the label-keyed and rights-bound cases sit with other outcomes in the focus area.
 - **SC-28(1) (partial):** encryption at the volume, disk, and database tier, one of several SC-28(1) slices tracked together, alongside Data Rights Management (DRM).
 - **SC-39(1) (partial):** the confidential-computing half, while the Artificial Intelligence focus area's On-Device Extraction Resistance holds the physically held device case, split by environment.
-- **Declined:** SC-28(2) is a media-handling matter for Media Protection Policy and Procedures. SC-28(3) belongs to HSM and Hardware Root-of-Trust Management. The SC-39 base is held by the Application and Artificial Intelligence focus areas.
+- **Declined:** SC-28(2) is a media-handling matter for Media Protection Policy and Procedures. SC-28(3) belongs to HSM and Hardware Root-of-Trust Management. The SC-39 base is held by the Device and Infrastructure, Application, and Artificial Intelligence focus areas.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid
 
@@ -1017,7 +1019,7 @@
 - **SC-28(3) (full):** the framework's only citation, which the Data Encryption capability reserved here. It is full because the hardware key store this outcome deploys is the protected storage the enhancement asks for.
 - **SC-12(2) (partial), SC-12(3) (partial):** producing symmetric and asymmetric keys inside validated hardware. They are partial because Key Lifecycle Automation holds key control and distribution.
 - **SC-12(6) (partial):** the program's physical retention of keys used by external services, a partial slice tracked with Encryption Key Ownership and Control, which decides where it applies.
-- **IA-7 (partial):** the framework's only citation, for HSM operator authentication and role verification. It is partial because software modules authenticate callers through the identity platform.
+- **IA-7 (full):** HSM operator authentication and role verification meet the module's validated requirements. It is full because the HSM is the only module with its own operator authentication, while software modules and key services authenticate operators through the platform identity.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid
 
@@ -1060,7 +1062,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's IA-7 (partial) mapping. Require quorum (M-of-N) authorization for destructive and configuration operations, with split credentials set at provisioning. Export the module log, since internal logs have finite capacity, and feed it to Key Access Monitoring.
+    - **Supplemental Guidance:** This activity carries the outcome's IA-7 (full) mapping. Require quorum (M-of-N) authorization for destructive and configuration operations, with split credentials set at provisioning. Export the module log, since internal logs have finite capacity, and feed it to Key Access Monitoring.
 
 ### DA-3.5: Key Lifecycle Automation
 
@@ -1126,14 +1128,25 @@
     - **Time Estimation:** Short-term (1–3 months)
     - **Supplemental Guidance:** This activity carries the outcome's SC-12(1) (full) mapping. Rehearse recovery annually against real escrowed material, since an untested procedure is worth nothing when needed. Require multiple named authorities for recovery, under Key Access Separation of Duties, so escrow does not undo the purpose of customer-managed keys. The Operate pillar's Backup Encryption Key Lifecycle Management draws on these procedures.
 
+- **DA-3.5.5: Key Compromise Response and Destruction Procedures**
+    - **Description:** Define the procedure that answers a suspected or confirmed key compromise by revoking the key, re-keying and re-encrypting what it protected, and assessing what it exposed, define how keys are destroyed at the end of their life, and document both in the KMP.
+    - **Control Type:** Process
+    - **Cross-Cutting Discipline:** None
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
+    - **ConMon Activity:** Periodic (Event-Driven)
+    - **Level of Effort:** Moderate
+    - **Cost:** One-Time: Low; Recurring: Low
+    - **Time Estimation:** Short-term (1–3 months)
+    - **Supplemental Guidance:** This activity carries the compromise and destruction part of the outcome's SC-12 (partial) mapping. Revoke any certificate bound to the key through Revocation Procedures, and follow Data Retention and Disposition Schedule Definition where destruction is a disposition action. Report a compromise of key material protecting classified data as an incident under the IRP.
+
 ### DA-3.6: Key Access Separation of Duties
 
 **Design Intent:** Key administrators, key users, and key auditors are separate roles. Tier 0 administrators manage keys, workload identities and Fleet Operations' key loading staff use them, and the Security Team audits them. No identity holds two of these roles. Changing a key service's access policy needs a second Tier 0 approver and alerts the Security Team, and key operations by any other identity alert too.
 
 **NIST Control Mapping:**
 
-- **AC-5 (partial):** separates the identity requesting a key operation from the identity that performs it and the one that audits it. It is partial because Approver and Reviewer Audit Log holds the code-change separation, and roles come from Privileged Access Control.
-- **AC-6(9) (partial):** the framework's only citation, for logging privileged key operations. It is partial because estate-wide privileged logging stays with the Operate pillar.
+- **AC-5 (partial):** separates the identity requesting a key operation from the identity that performs it and the one that audits it. It is partial because the Identity focus area's Separation of Duties Determination defines which duties are separated.
+- **AC-6(9) (partial):** logging privileged key operations. The Identity focus area's Privileged Credential Vaulting and Session Brokering and the Operate pillar's Infrastructure and Identity Logging log the other privileged functions.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid
 
@@ -1229,7 +1242,7 @@
     - **Description:** Configure automated renewal for every certificate the program issues, triggered at a defined interval ahead of expiry through the certificate service's native renewal or an ACME-style agent, so that renewal completes without an operator initiating it.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** Automate
-    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
+    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
     - **ConMon Activity:** Continuous
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
@@ -1240,7 +1253,7 @@
     - **Description:** Configure each service, load balancer, and gateway to pick up its renewed certificate and reload without manual intervention, so that a certificate renewed by the service is also the certificate actually presented on the wire.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** Automate
-    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
+    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
     - **ConMon Activity:** Continuous
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
@@ -1374,7 +1387,7 @@
     - **Description:** Disable the vault's public network access entirely once private connectivity is verified, so the private endpoint is the only path to the service rather than an additional one, and confirm that the public endpoint no longer answers.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** None
-    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
+    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
     - **ConMon Activity:** Continuous
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
@@ -1429,7 +1442,7 @@
 **NIST Control Mapping:**
 
 - **SC-1 (partial):** the cryptographic and key management slice of SC policy and procedures, with the rest held by Network and Environment and governance outcomes. SC-1 has no enhancements.
-- **CM-3(6) (full):** KMP Periodic Review and Revision places every change to cryptographic mechanisms under configuration control, since each algorithm or key-tier change revises this plan through the configuration control process.
+- **CM-3(6) (partial):** KMP Periodic Review and Revision revises the plan through configuration control whenever an algorithm or key tier changes. It is partial because changes to the mechanisms themselves follow the general change process under CM-3.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid
 
@@ -1442,7 +1455,7 @@
 **Activities:**
 
 - **DA-3.13.1: KMP Development and Authoring**
-    - **Description:** Author the Key Management Plan, consolidating the approved algorithm baseline, key ownership and hierarchy decisions, rotation cadences, escrow and recovery procedures, certificate and revocation policy, and vault tier and access arrangements produced across the capability into a single governing document.
+    - **Description:** Author the Key Management Plan, consolidating the approved algorithm baseline, key ownership and hierarchy decisions, rotation cadences, escrow and recovery procedures, compromise response and destruction procedures, certificate and revocation policy, and vault tier and access arrangements produced across the capability into a single governing document.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -1450,7 +1463,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** Author the KMP once the determinations it consolidates exist, such as Approved Cryptographic Algorithm/Protocol Baseline Enforcement and Vault Service Tier Selection. KMP Periodic Review and Revision keeps its One-Time issuance current.
+    - **Supplemental Guidance:** This activity carries the procedures clause of the outcome's SC-1 (partial) mapping. Author the KMP once the determinations it consolidates exist, such as Approved Cryptographic Algorithm/Protocol Baseline Enforcement and Vault Service Tier Selection. KMP Periodic Review and Revision keeps its One-Time issuance current.
 
 - **DA-3.13.2: KMP Review and Approval**
     - **Description:** Route the drafted KMP through stakeholder review and secure formal approval from the accountable authority before it takes effect.
@@ -1471,4 +1484,4 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's CM-3(6) (full) mapping and supersedes the One-Time issuance produced by KMP Development and Authoring. Add an event-driven trigger on any change to the approved algorithm baseline or a post-quantum transition milestone.
+    - **Supplemental Guidance:** This activity carries the review-and-update clause of the outcome's SC-1 (partial) mapping and its CM-3(6) (partial) mapping, and supersedes the One-Time issuance produced by KMP Development and Authoring. Add an event-driven trigger on any change to the approved algorithm baseline or a post-quantum transition milestone.

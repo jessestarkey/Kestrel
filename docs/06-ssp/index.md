@@ -13,14 +13,14 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.113 |
-| Date | 2030-08-30 |
+| SSP Version | 0.114 |
+| Date | 2030-08-31 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.2 |
-| Source SADD Version | 1.0 |
-| Source SIP Version | 1.0 |
-| Board Status Snapshot | 2026-12-27, from the project board |
+| Source SADD Version | 1.1 |
+| Source SIP Version | 1.5 |
+| Board Status Snapshot | 2026-12-29, from the project board |
 | Classification / Handling | Notional, Unclassified. Distribution is limited as Section 7 sets out. |
 
 ### Version History
@@ -140,16 +140,17 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.111 | 2029-12-31 | KESTREL ISSM | Recorded the first Phase 4 batch, covering AI-assisted detection and triage, deception, detection validation and emulation, threat hunting, and response bounds. Recorded the slipped assessment reports and ATO submission, the Security Assessment Plan's annual revision, and the AO's conditions on it |
 | 0.112 | 2030-05-31 | KESTREL ISSM | Recorded the last Phase 3 batch, covering content filtering, the compliance work, and the authorization package, and recorded the IATT extension to 2030-08-31 and the deferred ATO |
 | 0.113 | 2030-08-30 | KESTREL ISSM | Recorded the AO's ATO decision of 2030-08-30, ATO-2030, with its exclusions, hold point, and conditions, and the end of the interim authorization to test the same day |
+| 0.114 | 2030-08-31 | KESTREL ISSM | Took up SABER 2.0 through SADD 1.1 and SIP 1.5, recording the work KESTREL had already performed and the Phase 5 work still planned (CCB-2027-217, SIA-2030-0001). This is an interim version, since SSP 1.0 is due by 2030-09-30 under A13 |
 
 ---
 
 ## 1. Purpose and Source
 
-This SSP records how KESTREL has implemented the tailored control set that SADD version 1.0 designed, and that Security Implementation Plan version 1.0 selected products and sequencing for. KESTREL is not yet built, so every outcome is planned. Each capability's narrative describes the planned implementation in the future tense, and its table names the Security Implementation Plan record that schedules each outcome. As work reaches Done on the board, its outcome's status changes in the table, and the narrative is rewritten in the present tense to describe what was actually built.
+This SSP records how KESTREL has implemented the tailored control set that SADD version 1.1 designed, and that Security Implementation Plan version 1.5 selected products and sequencing for. KESTREL is not yet built, so every outcome is planned. Each capability's narrative describes the planned implementation in the future tense, and its table names the Security Implementation Plan record that schedules each outcome. As work reaches Done on the board, its outcome's status changes in the table, and the narrative is rewritten in the present tense to describe what was actually built.
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 365 in-scope outcomes: 365 currently does. The board snapshot was taken on 2026-12-27.
+**Status today.** 367 in-scope outcomes: 1 planned, 6 partially does, 360 currently does. The board snapshot was taken on 2026-12-29.
 
 ---
 
@@ -633,18 +634,18 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | Focus Area | Outcomes | Planned | Partially Does | Currently Does | Does Not |
 |---|---|---|---|---|---|
 | [ID: Identity](02-identity.md) | 32 | 0 | 0 | 32 | 0 |
-| [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 0 | 0 | 29 | 0 |
+| [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 0 | 1 | 28 | 0 |
 | [NE: Network and Environment](04-network-and-environment.md) | 28 | 0 | 0 | 28 | 0 |
-| [AP: Application](05-application.md) | 55 | 0 | 0 | 55 | 0 |
-| [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 0 | 0 | 80 | 0 |
-| [DA: Data](07-data.md) | 27 | 0 | 0 | 27 | 0 |
-| [DE: Detection](08-detection.md) | 20 | 0 | 0 | 20 | 0 |
+| [AP: Application](05-application.md) | 55 | 0 | 1 | 54 | 0 |
+| [AI: Artificial Intelligence](06-artificial-intelligence.md) | 81 | 1 | 1 | 79 | 0 |
+| [DA: Data](07-data.md) | 27 | 0 | 1 | 26 | 0 |
+| [DE: Detection](08-detection.md) | 20 | 0 | 1 | 19 | 0 |
 | [RS: Response](09-response.md) | 20 | 0 | 0 | 20 | 0 |
-| [RC: Recovery](10-recovery.md) | 16 | 0 | 0 | 16 | 0 |
+| [RC: Recovery](10-recovery.md) | 17 | 0 | 1 | 16 | 0 |
 | [GV: Governance](11-governance.md) | 34 | 0 | 0 | 34 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 0 | 0 | 14 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 0 | 0 | 10 | 0 |
-| **Total** | **365** | **0** | **0** | **365** | **0** |
+| **Total** | **367** | **1** | **6** | **360** | **0** |
 
 ---
 

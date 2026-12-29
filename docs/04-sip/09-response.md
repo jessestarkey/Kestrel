@@ -170,7 +170,7 @@
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
 | RS-1.6.1: Regulatory/AO Incident Reporting Workflow and Timelines | 2 | Documentation | None | Level 1 | Periodic (Annual) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
-| RS-1.6.2: External Stakeholder and Authority Notification Procedures | 2 | Documentation | None | Level 2 | Periodic (Annual) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| RS-1.6.2: External Stakeholder and Authority Notification Procedures | 2 | Documentation | None | Level 1 | Periodic (Annual) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | RS-1.6.3: Vendor and Supply Chain Incident-Handling Coordination | 2 | Process | None | Level 2 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | RS-1.6.4: Cross-Organization Correlation and Incident Information Sharing | 3 (pinned) | Documentation | None | Level 2 | Periodic (Annual) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
@@ -414,7 +414,7 @@
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
 | RS-3.2.1: Network Isolation Automation | 3 (pinned) | Technical | Automate | Level 2 | Continuous | High | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
-| RS-3.2.2: Account and Access Control Automation | 2 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
+| RS-3.2.2: Account and Access Control Automation | 2 | Technical | Automate | Level 1 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
 
 **Pinned:** RS-3.2.1: Moved later to even out the Security Team, which carries most of Phase 2. Phase 2 isolates networks by hand, with device isolation and account automation in place, and network automation follows once the playbooks have run.
 

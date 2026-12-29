@@ -150,7 +150,7 @@
 | CO-2.2.2: Assessor Assignment and Coordination | 2 | Process | None | Level 1 | Periodic (Annual) | Moderate | One-Time: Low; Recurring: Moderate | Short-term (1–3 months) |
 | CO-2.2.3: Assessment Completion Tracking and Reporting | 2 | Process | None | Level 1 | Periodic (Quarterly) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
-### CO-2.3: Annual Security Review
+### CO-2.3: Security Control Assessment
 
 **Selected Tool / Product / Service:** Confluence Data Center, eMASS, Jira Software Data Center
 
@@ -174,9 +174,9 @@
 
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
-| CO-2.3.1: Annual Review Scope and Methodology Definition | 3 | Documentation | None | Level 2 | Periodic (Annual) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
-| CO-2.3.2: Annual Review Execution and Findings Documentation | 3 | Process | None | Level 1 | Periodic (Annual) | High | One-Time: Moderate; Recurring: High | Medium-term (3–6 months) |
-| CO-2.3.3: Annual Review Findings Integration into Risk Register/POA&M | 3 | Process | None | Level 1 | Periodic (Annual) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| CO-2.3.1: Assessment Scope and Methodology Definition | 3 | Documentation | None | Level 1 | Periodic (Annual) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| CO-2.3.2: Assessment Execution and Findings Documentation | 3 | Process | None | Level 1 | Periodic (Annual) | High | One-Time: Moderate; Recurring: High | Medium-term (3–6 months) |
+| CO-2.3.3: Assessment Findings Integration into Risk Register/POA&M | 3 | Process | None | Level 1 | Periodic (Annual) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 ## CO-3: Audit Management
 

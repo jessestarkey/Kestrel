@@ -20,11 +20,11 @@ This space holds KESTREL's working documents, namely the governing plans and the
 | [Security Awareness and Training Procedures](Security-Awareness-and-Training-Procedures) | GV-2.3 | Approved 1.0, 2028-06-30, amended 1.3.1, 2030-06-24, at its annual review |
 | [Key Management Plan (KMP)](Key-Management-Plan) | DA-3.13 | Approved 1.0, 2028-03-01, amended 1.12.3, 2030-08-12 |
 | [Key Escrow and Recovery](Key-Escrow-and-Recovery) | DA-3.5 | Approved 1.0, 2028-07-18, amended 1.0.1, 2030-07-28, reviewed 2030-07-22 |
-| [Incident Response Plan (IRP)](Incident-Response-Plan) | RS-4.1 | Approved 1.0, 2028-02-03, as the interim IRP, amended 1.15.1, 2030-07-28. No decision has approved the whole plan |
+| [Incident Response Plan (IRP)](Incident-Response-Plan) | RS-4.1 | Approved 1.0, 2028-02-03, as the interim IRP, amended 1.16, 2030-08-31. No decision has approved the whole plan |
 | [Contingency Plan (CP)](Contingency-Plan) | RC-4.1 | Approved 1.0, 2028-09-11, amended 1.6.2, 2030-07-14 |
 | [Supply Chain Risk Management Plan (SCRM)](Supply-Chain-Risk-Management-Plan) | GV-3.5 | Approved 1.0, 2028-10-18, amended 1.3.1, 2030-06-11 |
 | [Continuous Monitoring Plan (ConMon)](Continuous-Monitoring-Plan) | CO-2.1 | Approved 2.0 by the government AO, 2030-06-26, as the full plan, in force from 2030-07-01 and published 2030-07-08 under K1. Interim version 1.0 was in force from 2027-11-27 to 2030-06-30 |
-| [Compliance Program Plan](Compliance-Program-Plan) | CO-1.1, CO-2.2, CO-2.3, CO-3 | Draft 0.2.3, 2030-08-30, Sections 1 and 5 approved, Section 4 approved with changes 2030-08-27, and Sections 2 and 3 approved with changes by the government AO 2030-08-30, each change due 2030-09-30 |
+| [Compliance Program Plan](Compliance-Program-Plan) | CO-1.1, CO-2.2, CO-2.3, CO-3 | Draft 0.2.4, 2030-08-31, Sections 1 and 5 approved, Section 4 approved with changes 2030-08-27, and Sections 2 and 3 approved with changes by the government AO 2030-08-30, each change due 2030-09-30 |
 
 ## Charters
 
@@ -46,6 +46,7 @@ This space holds KESTREL's working documents, namely the governing plans and the
 |---|---|---|
 | [SIA-2026-0001: Persistent Memory for the Coding Agent](SIA-2026-0001-Coding-Agent-Memory) | GV-5.11 | Not significant, verification pending in Phase 3 |
 | [SIA-2027-0001: Code Ownership of the Application Intake Request Type](SIA-2027-0001-Intake-Code-Ownership) | GV-5.11 | Not significant, verified and closed |
+| [SIA-2030-0001: Alignment to SABER 2.0](SIA-2030-0001-SABER-2.0-Alignment) | GV-5.11 | Not significant, verification pending in Phase 5 |
 | [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log) | GV-1.5.3 | 215 decisions through 2030-08-27, 164 conditions open |
 | [Provider Authorization Register](Provider-Authorization-Register) | GV-5.12 | Nine providers current as of 2030-07-06, seven items open, each overdue with a follow-up and fallback recorded |
 | [Interconnection Agreement Register](Interconnection-Agreement-Register) | GV-5.6 | Seven agreements signed, two partner MOAs drafted |
@@ -62,7 +63,7 @@ This space holds KESTREL's working documents, namely the governing plans and the
 | [Open Board Conditions](Open-Board-Conditions) | GV-5.7 | Every open board condition with its component and test traffic standing, IATT condition C6 |
 | [Authorization to Operate](Authorization-to-Operate) | GV-5.7 | ATO-2030 granted with conditions on 2030-08-30 by the government AO, ending 2031-08-31, with exclusions E1 to E9, hold point H1, and conditions A1 to A20. PKG-2030-01 was submitted 2030-04-15, the decision deferred on 2030-05-31, and the addendum sent 2030-07-31 |
 | [Security Assessment Plan](Security-Assessment-Plan) | RK-1.5 | SAP-2029-01, approved by the government AO 2028-12-18, assessment 2029-01-02 to 2029-05-31 |
-| [Ongoing Authorization](Ongoing-Authorization) | GV-5.10 | Agreed 1.0 with the AO, 2028-03-01, amended 1.1.2, 2030-08-30, with the posture dashboard reading the conditions of ATO-2030 |
+| [Ongoing Authorization](Ongoing-Authorization) | GV-5.10 | Agreed 1.0 with the AO, 2028-03-01, amended 1.2, 2030-08-31, with the posture dashboard reading the conditions of ATO-2030 and the decommissioning procedure added |
 | [Ports, Protocols, and Services Matrix](Ports-Protocols-and-Services-Matrix) | NE-2.12 | Baseline 1.1, fourteen entries, generated from infra/network/ppsm.yaml |
 | [Appointment Letter Template](Appointment-Letter-Template) | GV-1.3 | Approved 1.0, 2027-12-03, four letters in force |
 | [AO Incident Report Template](AO-Incident-Report-Template) | RS-4.1 | Approved with the interim IRP, 2028-02-03, no reports yet |
