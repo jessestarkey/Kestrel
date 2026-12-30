@@ -35,8 +35,9 @@ review:
     - { date: 2030-06-30, covered: 15, partial: 45, uncovered: 11 }
     # Out of cycle, for T1539, T1550.004, and T1039, which PT-2030-01-F03 showed missing.
     - { date: 2030-07-26, covered: 15, partial: 45, uncovered: 14 }
-    # Out of cycle, for the 23 techniques the engine's rules cite from commit c0e9c90.
-    - { date: 2030-08-31, covered: 17, partial: 63, uncovered: 17 }
+    # Out of cycle, for the 23 techniques the engine's rules cite from commit c0e9c90 and the
+    # four more from commit 65fa33d.
+    - { date: 2030-08-31, covered: 17, partial: 67, uncovered: 17 }
 
 techniques:
   # MITRE ATT&CK
@@ -63,7 +64,7 @@ techniques:
   T1530: { status: covered, by: [defender-data-services, Large blob download by one identity], basis: asserted }
   T1539: { status: uncovered, by: [], basis: asserted, until: The GAP-12 rules over application session records, named_by: "PT-2030-01-F03, TPF-2030-001" }
   T1548.005: { status: partial, by: [defender-resource-manager, Privileged activation cites no change or incident record], basis: asserted }
-  T1550.001: { status: partial, by: [entra-id-protection, Application consent granted], basis: asserted }
+  T1550.001: { status: partial, by: [entra-id-protection, Application consent granted], basis: asserted, named_by: "The gate snapshots before engine commit 65fa33d, whose token binding and consent findings named it" }
   T1550.004: { status: uncovered, by: [], basis: asserted, until: The GAP-12 rules over application session records, named_by: "PT-2030-01-F03, TPF-2030-001" }
   T1552: { status: covered, by: [Secret found on a machine or in storage, "Secret exposed in a job log, ticket, or page", Secret found in a container image], basis: asserted }
   T1552.001: { status: covered, by: [Secret found on a machine or in storage, Secret push protection skipped], basis: asserted }
@@ -91,11 +92,15 @@ techniques:
   AML.T0024: { status: partial, by: [AI gateway caller exhausting its limits for an hour], basis: asserted }
   AML.T0024.002: { status: partial, by: [AI gateway caller exhausting its limits for an hour], basis: asserted, named_by: "The rule reference before engine commit c0e9c90, whose rule now cites AML.T0144" }
   AML.T0025: { status: partial, by: [Training cluster sent a corpus-sized transfer, Training cluster tried a destination outside its allow-list, Large blob download by one identity, Agent session read a secret and then reached outward, Agent tool parameters carrying encoded or bulk data outward], basis: asserted }
+  AML.T0029: { status: partial, by: [AI gateway caller exhausting its limits for an hour], basis: asserted }
+  AML.T0034: { status: partial, by: [AI gateway caller exhausting its limits for an hour], basis: asserted }
+  AML.T0034.002: { status: partial, by: [AI gateway caller exhausting its limits for an hour], basis: asserted }
   AML.T0036: { status: partial, by: [Bulk read from a data lake zone, Data lake zone reached by a new identity or segment], basis: asserted }
   AML.T0037: { status: partial, by: [Agent session read a secret and then reached outward], basis: asserted }
   AML.T0040: { status: partial, by: [AI gateway calls from unadmitted principals or a team throttled across principals], basis: asserted }
   AML.T0043: { status: partial, by: [AI gateway refusing many malformed requests from one caller], basis: asserted }
   AML.T0043.004: { status: partial, by: [Training corpus held by the poisoning screen], basis: asserted }
+  AML.T0046: { status: partial, by: [AI gateway caller exhausting its limits for an hour], basis: asserted }
   AML.T0049: { status: partial, by: [Malformed or smuggled requests at the edge, Serious intrusion signature at a KESTREL firewall], basis: asserted }
   AML.T0051: { status: partial, by: [Agent tool call parameters carrying instruction text, Agent session escalating calls traced to untrusted content, AI gateway caller crafting prompts against the guards], basis: asserted }
   AML.T0051.000: { status: uncovered, by: [], basis: asserted, until: Defender for AI Services once confirmed, and the AI detection rules from Phase 3 }

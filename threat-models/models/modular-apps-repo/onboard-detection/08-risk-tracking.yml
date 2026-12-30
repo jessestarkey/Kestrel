@@ -214,15 +214,6 @@ risk_tracking:
     date: 2028-07-31
     checked_by: Jordan Ellery
 
-  insecure-session-management@aircraft:
-    status: false-positive
-    justification: >
-      The aircraft holds no user session. The station authenticates every uplink command with
-      its certificate, and the downlink carries no session at all.
-    ticket: CCB-2027-125
-    date: 2028-07-31
-    checked_by: Jordan Ellery
-
   insufficient-audit-logging@aircraft:
     status: in-progress
     justification: >

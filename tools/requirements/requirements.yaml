@@ -300,6 +300,7 @@ threats:
     ai-rag-corpus-poisoning: { outcome: AI-8.4, why: RAG and Vector Store Security }
     ai-security-tooling-compromise: { outcome: AI-8.3, why: An AI service in security work holds no action on the tools it serves }
     ai-sensitive-information-disclosure: { outcome: AI-8.8, why: Inference-Time PII Handling, with entitlement-filtered retrieval under AI-8.4 }
+    ai-unbounded-consumption: { outcome: AI-8.2, why: API Abuse Protection sets quotas on inference and model calls }
     ai-supply-chain-compromise: { outcome: AI-1.5, why: Model Provenance and Integrity Verification }
     ai-telemetry-prompt-log-leakage: { requirements: [APR-019], outcome: AI-8.3, why: The provider stores no prompt, and services log no prompt text }
     ai-training-data-model-poisoning: { outcome: AI-2.1, why: Data Poisoning Prevention and Detection }

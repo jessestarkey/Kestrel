@@ -50,7 +50,7 @@ questions:
 
   "Feature: Authentication mechanisms": "Enterprise IdP, Local accounts (including break-glass), MFA, Certificates or hardware keys"
   "Feature: Session model": "Application sessions, Federated login"
-  "Feature: OAuth, OIDC, and SAML roles": "OIDC client, SAML service provider"
+  "Feature: OAuth, OIDC, and SAML roles": "OIDC client, OpenID provider, SAML service provider"
   "Feature: Administrative and support access": "Administrative interface"
   "Feature: Multi-tenancy": "None"
   "Feature: Self-managed identity infrastructure": "None"
@@ -64,7 +64,7 @@ questions:
   "Feature: Browser and VDI access": "Rendered in a browser, Sets cookies"
   "Feature: Code execution and deserialization": "Dynamic code or template execution, Object deserialization"
   "Feature: Interfaces exposed": "Internal or service-to-service API, Search over an index"
-  "Feature: Content handling": "File uploads, Bulk import or export, Server-side PDF generation, Rendering one user's content to others, Email built from user input"
+  "Feature: Content handling": "File uploads, Bulk import or export, Server-side PDF generation, Rendering one user's content to others"
   "Feature: Platform features": "Background jobs built from user input, Third-party plugins"
   "Feature: User-facing flows that could be automated at scale": "No"
   "Feature: Development and delivery": "Commercial or open-source software only"

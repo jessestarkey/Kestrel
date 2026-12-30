@@ -1,6 +1,6 @@
 {
  "model": "TM-008",
- "engine_commit": "c0e9c90052eafb4710d77d9ffb798a8882fd329b",
+ "engine_commit": "65fa33db51cb9c9722f312f6f3ba5303a27963be",
  "run": "2030-08-31",
  "risks": [
   {
@@ -292,12 +292,6 @@
    "title": "<b>Missing Cloud Hardening</b> risk at <b>Mission Team 1 Prod AKS Cluster</b>"
   },
   {
-   "id": "missing-cloud-hardening@aks-plat-prod-prod",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod AKS Cluster</b>"
-  },
-  {
    "id": "missing-cloud-hardening@azure-government",
    "category": "missing-cloud-hardening",
    "severity": "elevated",
@@ -328,12 +322,6 @@
    "title": "<b>Missing Cloud Hardening</b> risk at <b>Mission Team 1 Prod Apps Node Pool</b>"
   },
   {
-   "id": "missing-cloud-hardening@pool-plat-prod-runners",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod Runners Node Pool</b>"
-  },
-  {
    "id": "missing-cloud-hardening@snet-ml-prod-aks",
    "category": "missing-cloud-hardening",
    "severity": "elevated",
@@ -346,18 +334,6 @@
    "title": "<b>Missing Cloud Hardening</b> risk at <b>Mission Team 1 Prod AKS Subnet</b>"
   },
   {
-   "id": "missing-cloud-hardening@snet-plat-prod-aks",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod AKS Subnet</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@snet-plat-prod-workloads",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod Workloads Subnet</b>"
-  },
-  {
    "id": "missing-cloud-hardening@vnet-ml-prod",
    "category": "missing-cloud-hardening",
    "severity": "elevated",
@@ -368,12 +344,6 @@
    "category": "missing-cloud-hardening",
    "severity": "elevated",
    "title": "<b>Missing Cloud Hardening</b> risk at <b>Mission Team 1 Prod VNet</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@vnet-plat-prod",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod VNet</b>"
   },
   {
    "id": "missing-data-retention-schedule@law-kestrel-security",
@@ -490,6 +460,18 @@
    "title": "<b>Security Control Tamper Resistance Gap</b> risk at <b>Security Log Analytics Workspace</b>"
   },
   {
+   "id": "server-side-request-forgery@embedding-endpoint-ml-prod@law-kestrel-security@embedding-endpoint-ml-prod>serving-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>ML Prod Embedding Model Endpoint</b> server-side web-requesting the target <b>Security Log Analytics Workspace</b> via <b>Serving Logs</b>"
+  },
+  {
+   "id": "server-side-request-forgery@foundation-model@law-kestrel-security@foundation-model>deployment-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Azure OpenAI Foundation Model</b> server-side web-requesting the target <b>Security Log Analytics Workspace</b> via <b>Deployment Logs</b>"
+  },
+  {
    "id": "server-side-request-forgery@llm-assistant-mt1-prod@embedding-endpoint-ml-prod@llm-assistant-mt1-prod>question-embedding",
    "category": "server-side-request-forgery",
    "severity": "high",
@@ -502,10 +484,22 @@
    "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Mission Team 1 Prod LLM Analyst Assistant</b> server-side web-requesting the target <b>Azure OpenAI Foundation Model</b> via <b>Completion</b>"
   },
   {
+   "id": "server-side-request-forgery@llm-assistant-mt1-prod@law-kestrel-security@llm-assistant-mt1-prod>application-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Mission Team 1 Prod LLM Analyst Assistant</b> server-side web-requesting the target <b>Security Log Analytics Workspace</b> via <b>Application Logs</b>"
+  },
+  {
    "id": "server-side-request-forgery@llm-assistant-mt1-prod@mission-report-index@llm-assistant-mt1-prod>report-retrieval",
    "category": "server-side-request-forgery",
    "severity": "high",
    "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Mission Team 1 Prod LLM Analyst Assistant</b> server-side web-requesting the target <b>Mission Report Index</b> via <b>Report Retrieval</b>"
+  },
+  {
+   "id": "server-side-request-forgery@mission-report-index@law-kestrel-security@mission-report-index>index-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Mission Report Index</b> server-side web-requesting the target <b>Security Log Analytics Workspace</b> via <b>Index Logs</b>"
   },
   {
    "id": "server-side-request-forgery@report-index-mt1-prod@embedding-endpoint-ml-prod@report-index-mt1-prod>report-embedding",
@@ -528,7 +522,7 @@
   {
    "id": "undocumented-containment-disposition@embedding-endpoint-ml-prod",
    "category": "undocumented-containment-disposition",
-   "severity": "medium",
+   "severity": "elevated",
    "title": "Containment Disposition Gap Risk at ML Prod Embedding Model Endpoint"
   },
   {

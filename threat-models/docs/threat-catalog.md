@@ -56,9 +56,9 @@ so this catalog gives only the starting ratings.
 | Missing Two-Factor Authentication (2FA) | Built-in platform rule | Human-accessed assets with highly sensitive data lack two-factor authentication. | Missing 2FA on sensitive human-accessed assets | Likely | Medium |
 | Missing Identity Propagation | Built-in platform rule | Requests are not authorized against the end user's identity, so a compromised upstream component can reach other users' data. | Authorization ignoring propagated user identity | Possible | Low |
 | Missing Identity Provider Isolation | Built-in platform rule | Identity providers/stores share a trust boundary with other assets, easing a pivot to identity assets. | Identity Provider, Identity Store (co-located) | Possible (same network segment). Likely (same execution environment) | Medium |
-| Missing Identity Store | Built-in platform rule | Model has no identity store, so that component's risks go unseen (model-completeness gap). | Missing Identity Store | Unlikely | Low |
+| Missing Identity Store | Built-in platform rule | Model has no identity store or identity provider, so that component's risks go unseen (model-completeness gap). | Missing Identity Store | Unlikely | Low |
 | Certificate Validation Service Soft-Fail Revocation Checking | Extension rule | Fail-open revocation checks let revoked certificates authenticate, especially in degraded (DDIL) conditions. | OCSP Responder, CRL Distribution Point | Possible | Medium |
-| Insecure Session Management | Extension rule | Front end issues session tokens without secure handling, so stolen tokens grant prolonged access. | Web Application, Client Application | Likely | Medium |
+| Insecure Session Management | Extension rule | A web application issues session tokens without secure handling, so stolen tokens grant prolonged access. | Web Application, Identity Provider | Likely | Medium |
 | Broken Function-Level Authorization (BFLA) | Extension rule | Admin endpoints trust client role claims, so low-privilege users can invoke privileged functions. | Back-End API | Likely | High |
 | Broken Object-Level Authorization (BOLA/IDOR) | Extension rule | Missing per-record access checks let users read, modify or delete others' records by changing IDs. | Back-End API | Likely | Medium |
 | Broken Object Property Level Authorization (Mass Assignment) | Extension rule | Unrestricted field binding lets clients set privileged fields or receive unintended sensitive ones. | Back-End API | Possible | Medium |
@@ -83,7 +83,7 @@ so this catalog gives only the starting ratings.
 
 | Threat | Location | Description | Technology / Attribute / Behavior | Likelihood | Impact |
 |---|---|---|---|---|---|
-| Missing Cloud Hardening | Built-in platform rule | Cloud components not hardened per vendor best practices may be accessed in unintended ways. | Cloud Hosting (AWS, Azure, GCP, OpenShift) | Possible | Low |
+| Missing Cloud Hardening | Built-in platform rule | Cloud components not hardened per vendor best practices may be accessed in unintended ways. | Cloud Hosting (Cloud Trust Boundary) | Possible | Low |
 | Missing Hardening | Built-in platform rule | High-attractiveness assets lack explicit hardening, making high-value targets easier to attack. | High RAA (55%+, 40%+ for data stores) | Unlikely | Low |
 | Mixed Targets on Shared Runtime | Built-in platform rule | Mixing frontend, backend or data store targets on one runtime eases pivots to higher-value targets. | Mixed-Target Shared Runtime | Unlikely | Low |
 | Container Platform Escape | Built-in platform rule | Escaping to the container platform gives control of every container on it. | Container Platform (Kubernetes, OpenShift) | Unlikely | High |
@@ -425,13 +425,13 @@ implementers to fail closed, and A07:2025 maps CWE-295 Improper Certificate Vali
 *Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
 (severity High).*
 
-**Likelihood.** Likely, the cap for a control verification, since the rule fires on every front end.
-The weakness itself would rate Very Likely: CAPEC-593 (Session Hijacking) rates Likelihood High
-because the skill required is Low ("exploiting a poorly protected identity token is a well
-understood attack with many helpful resources available") and the only prerequisite is an
-application that uses sessions. Microsoft reported detecting 147,000 token replay attacks in 2024,
-up 111% year over year, and the 2025 DBIR found token theft was the most common MFA-bypass technique
-(31%) against Microsoft 365 accounts (ATT&CK T1539, T1550.004).
+**Likelihood.** Likely, the cap for a control verification, since the rule fires on every asset that
+serves a web application. The weakness itself would rate Very Likely: CAPEC-593 (Session Hijacking)
+rates Likelihood High because the skill required is Low ("exploiting a poorly protected identity
+token is a well understood attack with many helpful resources available") and the only prerequisite
+is an application that uses sessions. Microsoft reported in 2024 that it had detected 147,000 token
+replay attacks in the previous year, up 111% year over year, and the 2025 DBIR found token theft was
+the most common MFA-bypass technique (31%) against Microsoft 365 accounts (ATT&CK T1539, T1550.004).
 
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since a hijacked session
 carries the victim's full authenticated access. The rating steps on the asset's integrity rating
@@ -485,7 +485,7 @@ confidentiality rating. OWASP A01:2025 maps CWE-639.
 The weakness would rate Likely: OWASP API3:2023 rates exploitability Easy and prevalence Common,
 since excess properties are visible in responses, while hidden writable ones are found by fuzzing,
 which takes more effort though automated tools exist. CWE gives CWE-915 no Likelihood of Exploit
-rating and no CISA KEV entry is tagged CWE-915 (October 2026). The best-known real case is the 2012
+rating and no CISA KEV entry is tagged CWE-915 (December 2026). The best-known real case is the 2012
 GitHub incident, where a researcher used Rails mass assignment to add his key to the Rails
 organization's repository.
 
@@ -499,12 +499,12 @@ on the asset's integrity rating. CWE-915 maps to OWASP A08:2025.
 *Control verification. Starts at Possible / High, and on a typical IL5 asset it is Possible / Very
 High (severity High).*
 
-**Likelihood.** Possible, one level below the weakness itself, since the rule fires on the
-multi-tenant flag alone. The weakness would rate Likely, since tenant isolation is a single shared
-control and cross-tenant flaws occur even on mature platforms. Wiz's 2021 ChaosDB research exposed
-other Azure customers' Cosmos DB primary keys, and Microsoft notified over 30% of Cosmos DB
-customers to rotate them. Cross-tenant access also falls under OWASP A01:2025 Broken Access Control,
-the most prevalent category.
+**Likelihood.** Possible, one level below the weakness itself, since the rule fires on every
+multi-tenant asset with custom-developed parts. The weakness would rate Likely, since tenant
+isolation is a single shared control and cross-tenant flaws occur even on mature platforms. Wiz's
+2021 ChaosDB research exposed other Azure customers' Cosmos DB primary keys, and Microsoft notified
+over 30% of Cosmos DB customers to rotate them. Cross-tenant access also falls under OWASP A01:2025
+Broken Access Control, the most prevalent category.
 
 **Impact.** High at the baseline, and Very High on a typical IL5 asset, since one isolation flaw
 exposes every tenant's data in bulk. The rating sits a level above single-tenant equivalents for
@@ -591,10 +591,11 @@ Severity High, and OWASP A04:2025 maps CWE-347 Improper Verification of Cryptogr
 **Likelihood.** Likely, the cap for a control verification, and the binding control is commonly
 absent in practice. CAPEC-60 (Reusing Session IDs) rates Likelihood High, since its prerequisites
 are just session IDs that control access and lack protection against theft (exactly the condition of
-unbound tokens), and its baseline skill is Low. Microsoft reported detecting 147,000 token replay
-attacks in 2024 (up 111% year over year) and named device-bound tokens as its main countermeasure.
-The 2025 DBIR found 46% of infostealer-infected devices holding corporate credentials were
-unmanaged, a steady supply of exportable tokens (ATT&CK T1528, T1550.001).
+unbound tokens), and its baseline skill is Low. Microsoft reported in 2024 that it had detected
+147,000 token replay attacks in the previous year (up 111% year over year) and named device-bound
+tokens as its main countermeasure. The 2025 DBIR found 46% of infostealer-infected devices holding
+corporate credentials were unmanaged, a steady supply of exportable tokens (ATT&CK T1528,
+T1550.001).
 
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since a replayed token carries
 the full authenticated session without MFA being challenged again. CAPEC-60 rates Typical Severity
@@ -749,7 +750,7 @@ ATT&CK pattern applies because this is a resilience failure, not an attack, and 
 statistic on break-glass failures was found, so the rating is judgment.
 
 **Impact.** Medium, since the consequence is losing administrative recovery during an incident
-(CWE-1008), which lengthens an outage rather than enabling compromise. A recovery gap is the
+(CWE-654), which lengthens an outage rather than enabling compromise. A recovery gap is the
 rubric's anchor for Medium impact. No external data was found to ground it further.
 
 ### Over-Privileged Workload Identity and Cloud Control-Plane Pivot
@@ -880,10 +881,10 @@ Severity Very High, and OWASP A08:2025 maps CWE-345 Insufficient Verification of
 
 **Likelihood.** Possible, since the rule fires on every container without evidence that capabilities
 are dropped, and abusing them needs code execution inside the container first. Permissive privilege
-is common: Sysdig's 2023 report found 76% of container images run as root. ATT&CK T1611's mitigation
-M1026 says containers should not "use unnecessary privileges," and its procedure examples (TeamTNT,
-Doki) show actors using privileged containers and host mounts to escape. No statistic was found for
-these specific capabilities.
+is common: Sysdig's 2022 report found 76% of containers run as root. ATT&CK T1611's mitigation M1026
+says containers should not "use unnecessary privileges," and its procedure examples (TeamTNT, Doki)
+show actors using privileged containers and host mounts to escape. No statistic was found for these
+specific capabilities.
 
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since CAP_SYS_ADMIN and similar
 capabilities give an attacker direct primitives for escaping to the host or stealing credentials.
@@ -1008,8 +1009,8 @@ attacker both access and a target list at once. CAPEC-560 rates Typical Severity
 
 **Likelihood.** Possible, since the exception asserts a container running as root, and exploiting it
 still requires code execution inside the container first (CWE-250). The condition is common:
-Sysdig's 2023 report found 76% of container images run as root (up 31% year over year), and ATT&CK
-T1611's mitigation M1026 says directly to "ensure containers are not running as root by default."
+Sysdig's 2022 report found 76% of containers run as root (up 31% year over year), and ATT&CK T1611's
+mitigation M1026 says directly to "ensure containers are not running as root by default."
 
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since root inside the container
 makes it easier to abuse host mounts and escape, as ATT&CK T1611's examples (TeamTNT, Doki) show.
@@ -1526,8 +1527,8 @@ to OWASP Top 10:2025 A04.
 application link and anti-CSRF protection is not modeled. The weakness would rate about Likely.
 CAPEC-62 rates Likelihood of Attack High because the attacker needs only "the exact representation
 of requests" and a way to get a link in front of a logged-in victim. CWE-352 ranks #3 in the 2025
-CWE Top 25, but CWE itself rates its Likelihood of Exploit only Medium, just 6 of the 1,739 CISA KEV
-entries (October 2026) are tagged CWE-352, and browser SameSite cookie defaults blunt many cases.
+CWE Top 25, but CWE itself rates its Likelihood of Exploit only Medium, just 6 of the 1,870 CISA KEV
+entries (December 2026) are tagged CWE-352, and browser SameSite cookie defaults blunt many cases.
 
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the typical consequence is
 one forged action performed as the victim, a limited direct harm. CAPEC-62's Very High typical
@@ -1561,7 +1562,7 @@ the asset's confidentiality and integrity ratings.
 link. CAPEC-136 rates Likelihood of Attack High, requiring only that unsanitized user input be
 inserted into an LDAP filter, with knowledge of LDAP query syntax and no special resources. Observed
 exploitation is far rarer than SQL injection, though: CWE assigns CWE-90 no Likelihood of Exploit
-and none of the 1,739 CISA KEV entries (October 2026) is tagged CWE-90.
+and none of the 1,870 CISA KEV entries (December 2026) is tagged CWE-90.
 
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since a manipulated filter can
 read or modify directory objects beyond the caller's rights. CAPEC-136 rates Typical Severity High.
@@ -1593,7 +1594,7 @@ security than the systems they build and deploy.
 accept files. The weakness would rate Likely. CAPEC-17 (Using Malicious Files) rates Likelihood of
 Attack High, since its prerequisite is simply a system that lets an attacker upload files that are
 later executed or served, mediated by access controls that "assume a benign environment." CWE rates
-CWE-434's Likelihood of Exploit Medium, yet at least 23 CISA KEV entries (October 2026) are tagged
+CWE-434's Likelihood of Exploit Medium, yet at least 26 CISA KEV entries (December 2026) are tagged
 CWE-434, with ATT&CK T1505.003 (Web Shell) the usual follow-on.
 
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since a malicious upload
@@ -1609,7 +1610,7 @@ non-executable stores, the exposure is malware delivery and parser abuse such as
 **Likelihood.** Likely, the cap for a control verification, since the rule fires on file-serving
 assets. The weakness itself would rate Very Likely. CAPEC-126 rates Likelihood of Attack High, since
 the attacker needs only control over a requested path and simple command-line tools. CWE rates
-CWE-22's Likelihood of Exploit High, at least 83 of 1,819 CISA KEV entries (December 2026) are
+CWE-22's Likelihood of Exploit High, at least 85 of 1,870 CISA KEV entries (December 2026) are
 tagged CWE-22, and CISA and FBI issued a May 2024 Secure by Design alert on directory traversal
 after exploitation of flaws such as ScreenConnect CVE-2024-1708.
 
@@ -1658,7 +1659,7 @@ disclosure of the indexed data, escalating to tampering or code execution in the
 **Likelihood.** Possible, one level below the weakness itself, since the rule fires on outgoing web
 calls. The weakness would rate Likely: CAPEC-664 rates Likelihood of Attack High with no specialized
 resources required, OWASP API7:2023 rates exploitability Easy and prevalence Common because modern
-applications routinely fetch client-supplied URIs, and at least 22 CISA KEV entries (October 2026)
+applications routinely fetch client-supplied URIs, and at least 28 CISA KEV entries (December 2026)
 are tagged CWE-918. Administrative destinations are set by operators rather than callers, so links
 over a DevOps channel skip the RAA and internet steps.
 
@@ -1680,7 +1681,7 @@ and the rating matches server-side PDF generation injection, which reaches the s
 database. The weakness itself would rate Very Likely. CAPEC-66 and CAPEC-676 both rate Likelihood of
 Attack High, and CAPEC-66 notes SQL injection is "fairly simple for someone with basic SQL
 knowledge". CWE-89 is #2 in the 2025 CWE Top 25, OWASP A05:2025 counts more than 14,000 SQL
-injection CVEs, at least 32 CISA KEV entries (October 2026) are tagged CWE-89, and CISA and FBI
+injection CVEs, at least 37 CISA KEV entries (December 2026) are tagged CWE-89, and CISA and FBI
 issued a March 2024 Secure by Design alert after the MOVEit Transfer SQLi (CVE-2023-34362) hit
 thousands of organizations (ATT&CK T1190). Administrative queries are not built from caller input,
 so links over a DevOps channel skip the RAA and internet steps.
@@ -1716,7 +1717,7 @@ High (severity High).*
 technologies and protocols. The weakness would rate Likely. CAPEC-586 (Object Injection) rates
 Likelihood of Attack only Medium and CWE rates CWE-502's Likelihood of Exploit Medium, since the
 target must deserialize before validating and the attacker generally needs a usable gadget chain on
-the classpath. Real exploitation is nonetheless heavy: at least 74 of 1,819 CISA KEV entries
+the classpath. Real exploitation is nonetheless heavy: at least 75 of 1,870 CISA KEV entries
 (December 2026) are tagged CWE-502, including Progress Telerik UI CVE-2019-18935 and Log4Shell.
 
 **Impact.** High at the baseline, and Very High on a typical IL5 asset, since successful
@@ -1734,7 +1735,7 @@ A08:2025.
 The weakness would rate Likely at most. CAPEC-221 (Data Serialization External Entities Blowup)
 publishes no Likelihood of Attack, but the closely related CAPEC-201 (Serialized Data External
 Linking) rates it High, requiring only a parser that follows external references without validation.
-Observed exploitation is moderate: at least 8 CISA KEV entries (October 2026) are tagged CWE-611
+Observed exploitation is moderate: at least 10 CISA KEV entries (December 2026) are tagged CWE-611
 (for example, Adobe Commerce CVE-2024-34102).
 
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since XXE typically reads local
@@ -1820,8 +1821,8 @@ the worst case. Impact steps on the asset's highest CIA rating.
 **Likelihood.** Likely, the cap for a control verification, since the rule fires on custom
 application logic. The weakness itself would rate Very Likely. CAPEC-88 rates Likelihood of Attack
 High, since its only prerequisite is user-controllable input used in an OS command. CWE rates
-CWE-78's Likelihood of Exploit High, it is the second most common CWE tag in CISA's KEV catalog (117
-of 1,819 entries, December 2026), and CISA and FBI issued a July 2024 Secure by Design alert after
+CWE-78's Likelihood of Exploit High, it is the most common CWE tag in CISA's KEV catalog (123 of
+1,870 entries, December 2026), and CISA and FBI issued a July 2024 Secure by Design alert after
 edge-device campaigns exploiting Palo Alto CVE-2024-3400 and Ivanti CVE-2024-21887 (ATT&CK T1059).
 The rule skips external entities.
 
@@ -1854,7 +1855,7 @@ A03:2025 maps CWE-1035, CWE-1104, and CWE-1395.
 **Likelihood.** Likely, the cap for a control verification, since the rule fires on a feature tag.
 The weakness itself would rate Very Likely where user input reaches a template or eval. CAPEC-242
 (Code Injection) rates Likelihood of Attack High, requiring only that user-controlled input reach an
-interpreter "through legitimate data channels." At least 71 CISA KEV entries (October 2026) are
+interpreter "through legitimate data channels." At least 76 CISA KEV entries (December 2026) are
 tagged CWE-94, and Atlassian Confluence alone has two KEV-listed expression and template injection
 flaws exploited in the wild, CVE-2022-26134 (OGNL) and CVE-2023-22527, both through ATT&CK T1190.
 
@@ -1905,7 +1906,7 @@ API7:2023 rates technical impact Moderate, and OWASP A01:2025 maps CWE-918.
 rates Likelihood of Attack High with a minimal skill requirement ("to distribute email"), and
 CAPEC-134 (Email Injection) requires only a user-controllable header field that the application
 fails to sanitize for CRLF separators. Real-world grounding is thin, though: CWE assigns CWE-93 no
-Likelihood of Exploit and only 1 of 1,819 CISA KEV entries (December 2026) is tagged CWE-93, so the
+Likelihood of Exploit and only 1 of 1,870 CISA KEV entries (December 2026) is tagged CWE-93, so the
 evidence reflects ease of exploitation more than observed frequency.
 
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the outcome is mail
@@ -1922,7 +1923,7 @@ A05:2025 maps CWE-93.
 (Signature Spoofing by Improper Validation) rates Likelihood of Attack Low because it assumes
 cryptanalysis of a weak verification algorithm, but an unsigned webhook needs none of that, since
 anyone who learns or guesses the URL can post forged events. CWE gives CWE-347 no Likelihood of
-Exploit, only 6 CISA KEV entries (October 2026) are tagged CWE-347, and no published statistic
+Exploit, only 8 CISA KEV entries (December 2026) are tagged CWE-347, and no published statistic
 specific to webhooks was found.
 
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since a forged event triggers
@@ -1952,9 +1953,9 @@ request discloses or overwrites many records. OWASP A01:2025 maps CWE-862.
 **Likelihood.** Likely, the cap for a control verification, since disabled introspection and depth
 limits are commonly absent in practice. CAPEC-54 (Query System for Information) rates Likelihood of
 Attack High because mapping "does not strictly require authorized access," only interaction and
-time, and open introspection hands over the full schema in one query. Escape's 2022 State of GraphQL
-survey found only 43.2% of respondents had disabled introspection, and OWASP API4:2023 rates
-unrestricted resource consumption prevalence Widespread.
+time, and open introspection hands over the full schema in one query. The 2022 State of GraphQL
+community survey found only 43.2% of respondents had disabled introspection, and OWASP API4:2023
+rates unrestricted resource consumption prevalence Widespread.
 
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since introspection alone is
 reconnaissance (CAPEC-54 Typical Severity Low), while unbounded query depth enables resource
@@ -1987,7 +1988,7 @@ Cross-site WebSocket hijacking is a CSRF variant: browsers send cookies on the h
 Same-Origin Policy does not block cross-origin WebSockets, so CAPEC-62's High Likelihood of Attack
 applies whenever the server skips Origin validation (CWE-1385, CWE-346). Snyk's CVE-2023-0957 in
 Gitpod showed this producing full account takeover from a single visited link, but CWE assigns these
-CWEs no Likelihood of Exploit and no CISA KEV entry is tagged CWE-1385 (October 2026). The finding
+CWEs no Likelihood of Exploit and no CISA KEV entry is tagged CWE-1385 (December 2026). The finding
 fires on an incoming ws or wss link.
 
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the attacker reads and
@@ -2022,8 +2023,8 @@ Severity High. OWASP A02:2025 maps CWE-942, and A06:2025 maps CWE-1021.
 (TOCTOU) rates Likelihood of Attack High but notes the attack "can get sophisticated" because it
 must land in a short window, and a job that reuses permissions captured at enqueue time stretches
 that window to the whole queue delay. CWE rates CWE-863's Likelihood of Exploit High and CWE-367's
-Medium, and at least 18 CISA KEV entries (October 2026) are tagged CWE-863. No statistic specific to
-background jobs was found.
+Medium, and at least 23 CISA KEV entries (December 2026) are tagged CWE-863. No statistic specific
+to background jobs was found.
 
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since one job running with stale
 rights or tampered queue parameters can act on data the requester can no longer access. The
@@ -2138,7 +2139,7 @@ exploiting it needs a compromised or faulty third-party service first. OWASP API
 exploitability Easy and prevalence Common, while noting the attacker must first identify and
 potentially compromise an integrated third-party service, which is usually not trivial. Verizon's
 2025 DBIR found third-party involvement in breaches doubled to 30%, and CWE rates CWE-20's
-Likelihood of Exploit High (it is the most common CWE tag in CISA KEV, 120 of 1,819 entries,
+Likelihood of Exploit High (it is the second most common CWE tag in CISA KEV, 122 of 1,870 entries,
 December 2026).
 
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since an unchecked response can
@@ -2480,8 +2481,8 @@ ATLAS AML.T0085.000 (Data from AI Services: RAG Databases) records RAG data extr
 Studio (AML.CS0037) and EchoLeak (AML.CS0059).
 
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since confidential data is
-disclosed in responses. The rule fires only with confidential data in reach, so that data sets the
-floor for the confidentiality step, and strictly confidential data raises it further.
+disclosed in responses. The rule fires only with confidential data in reach, and the step on the
+asset's confidentiality rating is the same at Confidential and at Strictly Confidential.
 
 ### Shared AI Accelerator Isolation Gap
 
@@ -2505,15 +2506,16 @@ steps on the asset's confidentiality rating.
 High (severity High).*
 
 **Likelihood.** Possible, one level below the weakness itself, since the rule fires on registries,
-serving platforms, and agents. The weakness would rate Likely: public hubs carry real malicious
-content. JFrog found about 100 Hugging Face models with code-execution payloads (February 2024),
-Protect AI reported 352,000 unsafe or suspicious issues across 51,700 models (April 2025), and Unit
-42 (AML.CS0065) showed deleted author namespaces can be reclaimed so unpinned references resolve to
-attacker models. Frameworks and tools have the same history: PyTorch-nightly's torchtriton
-dependency confusion (AML.CS0015, December 2022), Ultralytics PyPI releases 8.3.41 to 8.3.46
-shipping a cryptominer (December 2024), and the postmark-mcp npm package (AML.CS0053, 2025).
-Likelihood steps up one level when the asset pulls from an external source such as a public model
-hub, while callers of the asset do not count.
+serving platforms, agents, and tool servers. The weakness would rate Likely: public hubs carry real
+malicious content. JFrog found about 100 Hugging Face models with code-execution payloads (February
+2024), Protect AI reported 352,000 unsafe or suspicious issues across 51,700 models (April 2025),
+and Unit 42 (AML.CS0065) showed deleted author namespaces can be reclaimed so unpinned references
+resolve to attacker models. Frameworks and tools have the same history: PyTorch-nightly's
+torchtriton dependency confusion (AML.CS0015, December 2022), Ultralytics PyPI releases 8.3.41 to
+8.3.46 shipping a cryptominer (December 2024), and the postmark-mcp npm package (AML.CS0053, 2025).
+Likelihood steps up one level when the asset pulls, through a read-only link, from a source the
+organization does not run (an external entity or an out-of-scope asset, such as a public model hub).
+An in-scope internet-facing asset and callers of the asset do not count.
 
 **Impact.** High at the baseline, and Very High on a typical IL5 asset, since malicious model files
 and frameworks run code on load. ReversingLabs' malicious Hugging Face models (AML.CS0031) opened
@@ -2554,8 +2556,9 @@ chat history and API keys.
 
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since AI observability stores
 hold a full, often weaker-protected copy of the confidential prompts and responses the application
-protects (OWASP LLM02, CWE-532). Strictly confidential data raises it further. Tampering with the
-observability stack to destroy evidence is covered by the security-control tamper-resistance row.
+protects (OWASP LLM02, CWE-532). The step on the asset's confidentiality rating is the same at
+Confidential and at Strictly Confidential. Tampering with the observability stack to destroy
+evidence is covered by the security-control tamper-resistance row.
 
 ### Third-Party Tool Server Trust
 
@@ -2600,10 +2603,10 @@ the integrity rating.
 (severity Elevated).*
 
 **Likelihood.** Likely, since the rule fires where outside callers reach the endpoint or gateway
-directly, and exhaustion needs only request volume. An LLM endpoint reached only through internal
-services, such as an AI gateway, does not fire, and the gateway carries the finding. OWASP API4:2023
-(Unrestricted Resource Consumption) rates prevalence Widespread, CAPEC-125 (Flooding) rates
-Likelihood High, and cost harvesting (AML.T0034) is realized in LLMjacking (AML.CS0030).
+directly, and exhaustion needs only request volume. An endpoint whose every caller, apart from
+monitoring, is an in-scope AI gateway does not fire, and the gateway carries the finding. OWASP
+API4:2023 (Unrestricted Resource Consumption) rates prevalence Widespread, CAPEC-125 (Flooding)
+rates Likelihood High, and cost harvesting (AML.T0034) is realized in LLMjacking (AML.CS0030).
 
 **Impact.** Medium, since the typical harm is outage and spend (Sysdig estimated up to $46,000 a day
 for one model), or chaff that floods human-in-the-loop queues and hides real activity (AML.T0046),
@@ -2932,10 +2935,11 @@ or backups (ATT&CK T1530, Data from Cloud Storage, T1005, Data from Local System
 when the stored data is rated Confidential or higher for confidentiality, or Critical or higher for
 integrity.
 
-**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since encryption at rest is
-defense in depth behind storage access control. Impact steps on the higher of the confidentiality
-and integrity ratings, and the class falls under OWASP Top 10:2025 A04 (Cryptographic Failures, data
-at rest).
+**Impact.** Low at the baseline, and Medium on every finding, since encryption at rest is defense in
+depth behind storage access control. Impact steps on the higher of the confidentiality and integrity
+ratings of the stored data, and the gate already requires one of them at Confidential/Critical or
+above, so the step is always one level up. The class falls under OWASP Top 10:2025 A04
+(Cryptographic Failures, data at rest).
 
 ### CUI Telemetry Spillage
 
@@ -3572,7 +3576,7 @@ Thus, the table a value lands in depends on whether it names a *what*, a *proper
 | CDS Data Diode | The fork's native `cds-data-diode` technology attribute: a one-way (unidirectional) hardware device used in a cross-domain solution to physically enforce data flow in a single direction. | Extension rule |
 | CDS Submitter, CDS Receiver | The general, unqualified terms for the submitting or receiving role on either side of a cross-domain solution: see the Low-Side/High-Side entries below for the specific tagged roles. | Organization-specific category |
 | Client Application | Threagile's native generic client technology types: `browser`, `desktop`, `mobile-app`, `client-system`: as distinct from a full Web Application. | Extension rule |
-| Cloud Hosting (AWS, Azure, GCP, OpenShift) | The built-in Missing Cloud Hardening rule's own detection category: any element hosted on a named cloud platform or technology. | Built-in platform rule |
+| Cloud Hosting (Cloud Trust Boundary) | The built-in Missing Cloud Hardening rule's own detection category: a cloud-type trust boundary that holds an in-scope asset, and a shared runtime that runs an asset inside one. | Built-in platform rule |
 | Container Platform (Kubernetes, OpenShift) | Threagile's native `container-platform` technology type: a container orchestration platform such as AKS, EKS, or OpenShift. | Built-in platform rule |
 | Containerized Workload | The asset's native `machine` field set to `container`: a containerized workload such as an AKS pod or Docker container (also written "Container Deployment" in some rows: the same condition). | Built-in platform rule, Extension rule |
 | Content Provenance Service, Watermarking | Native attribute `ai-content-provenance-service`: a service that attaches or verifies provenance metadata/watermarks on AI-generated content. | Extension rule |
@@ -3667,7 +3671,7 @@ Thus, the table a value lands in depends on whether it names a *what*, a *proper
 | Missing Identity Store | A model-completeness check, not an attacker-exploitable condition: no asset anywhere in the model carries the Identity Provider/Identity Store technology type, so identity-store risks cannot be assessed at all. | Built-in platform rule |
 | Missing Vault (Secrets Storage) | The built-in Missing Vault rule's own detection condition: no Vault technology-type asset exists anywhere in the model to hold configuration secrets. | Built-in platform rule |
 | Mixed-Target Shared Runtime | A Threagile shared runtime whose running-assets list mixes different sensitivity tiers (frontend, backend, data store) on the same underlying compute. | Built-in platform rule |
-| Multi-Tenant Deployment | Threagile's native `multi_tenant` boolean field set true on a technical asset. | Extension rule |
+| Multi-Tenant Deployment | Threagile's native `multi_tenant` boolean field set true on a technical asset that also has `custom_developed_parts` set true. | Extension rule |
 | Network IDS (Missing) | Threagile's native `ids` technology type, assessed as absent on an internet-reachable component. | Organization-specific category |
 | Policy Exception: Container Runs as Root | Tag `exception:runs-as-root`: the container executes as UID 0 or with elevated Linux capabilities, requiring an AO waiver. | Organization-specific category |
 | Policy Exception: Direct Admin Access | Tag `exception:direct-admin-access`: the VM has SSH/RDP exposed directly rather than routed through a bastion host or JIT access, requiring an AO waiver. | Organization-specific category |
@@ -3703,7 +3707,7 @@ Thus, the table a value lands in depends on whether it names a *what*, a *proper
 | Authorization Ignoring Propagated User Identity | "Identity propagation" means passing the original end user's identity through every hop of a call chain so each service authorizes per-user rather than trusting the caller's own service identity. This is the built-in rule firing where that propagation is missing, so a compromised upstream component can act as any user. | Built-in platform rule |
 | Bulk Data Export (No DLP Inspection) | An export path moving data out of the environment in bulk with no Data Loss Prevention inspection against classification labels. | Organization-specific category |
 | Confidential Telemetry Link | An outgoing link from an AI asset to a monitoring or AI observability asset that carries a data asset rated confidential or higher, i.e. prompts, documents or responses sent as telemetry. | Extension rule |
-| Content From Outside the Trust Boundary | Content an asset takes in from outside: an outside caller writes into it through a non-read-only incoming link (an external entity, an internet-facing or out-of-scope asset, or a frontend (web application, reverse proxy, WAF, load balancer, client) in a different network boundary, with execution-environment boundaries looked through to the enclosing network boundary as in Threagile's own rules), or the asset pulls (an outgoing read-only link) from an external asset such as a public model hub. Read-only user queries do not count. | Extension rule |
+| Content From Outside the Trust Boundary | Content an asset takes in from outside: an outside caller writes into it through a non-read-only incoming link (an external entity, an internet-facing or out-of-scope asset, an asset on an open path behind an edge component, or a frontend (web application, reverse proxy, WAF, load balancer, client) in a different network boundary, with execution-environment boundaries looked through to the enclosing network boundary as in Threagile's own rules), or the asset pulls (an outgoing read-only link) from an external asset such as a public model hub. For the corpus poisoning rule, an external asset is an external entity or an internet-facing or out-of-scope asset, while the supply chain rule counts only a source the organization does not run (an external entity or an out-of-scope asset). Read-only user queries do not count. | Extension rule |
 | Bulk Import/Export | A feature of an asset that imports or exports data in bulk rather than one record at a time. | Organization-specific category |
 | Business Flow Automation | A valuable multi-step business process (for example, checkout, account creation) exposed through an API without anti-automation controls. | Organization-specific category |
 | Cross-Boundary Access to Availability-Critical Assets | The built-in DoS-risky Access rule's own detection condition: a communication link crosses a network trust boundary to reach an asset rated highly on Availability. | Built-in platform rule |
@@ -3720,7 +3724,7 @@ Thus, the table a value lands in depends on whether it names a *what*, a *proper
 | Outgoing Web Connection | A communication link originating from an asset and going out to another web service: the condition the built-in SSRF rule checks for manipulation of. | Built-in platform rule |
 | Output Reaches a Consumer | An AI asset whose output is consumed: any asset that calls it (the caller receives the response), except monitoring, or an outgoing link to something other than model or operational infrastructure (LLM endpoint, model serving, AI gateway, guardrail, observability, monitoring). | Extension rule |
 | Push Deployment | The built-in Push instead of Pull Deployment rule's own detection condition: a Build Pipeline asset connects outward to push artifacts onto production targets, rather than those targets pulling from the pipeline. | Built-in platform rule |
-| Request From Outside the Trust Boundary | An asset that is internet-facing, or has an incoming link from an outside caller: an external entity, an internet-facing or out-of-scope asset, or a frontend (web application, reverse proxy, WAF, load balancer, client) in a different network boundary, with execution-environment boundaries looked through to the enclosing network boundary as in Threagile's own rules. Internal services calling across boundaries do not count. | Extension rule |
+| Request From Outside the Trust Boundary | An asset that is internet-facing, or has an incoming link from an outside caller: an external entity, an internet-facing or out-of-scope asset, an asset on an open path behind an edge component, or a frontend (web application, reverse proxy, WAF, load balancer, client) in a different network boundary, with execution-environment boundaries looked through to the enclosing network boundary as in Threagile's own rules. Internal services calling across boundaries do not count. | Extension rule |
 | Security Event Logging, SIEM Forwarding | Whether security-relevant events (failed logins, access denials, rejected input) from an asset are forwarded to a SIEM. | Extension rule |
 | Service-Identity Link | An authenticated outgoing link on which an AI agent, tool server or gateway calls under its own service identity (authorization technical-user or none) rather than propagating the end user's identity. | Extension rule |
 | Self-Service Password Reset, Account Recovery | An application's own self-serve credential-recovery flow: "forgot password" and account recovery implemented by the app itself rather than delegated to the enterprise IdP. | Organization-specific category |
@@ -3729,4 +3733,4 @@ Thus, the table a value lands in depends on whether it names a *what*, a *proper
 | Unproxied Internet Access to Sensitive Assets | The built-in Unguarded Access From Internet rule's own detection condition: a sensitive asset is directly reachable from the internet with no reverse-proxy/load-balancer/gateway/WAF in front of it. | Built-in platform rule |
 | Vendor Remote Support Access | A standing remote-access path granted to a third-party vendor for support or maintenance of an asset. | Organization-specific category |
 | Writable Tool Link | An outgoing link from an AI agent orchestrator or tool server that is not marked read-only and does not go to model or operational infrastructure (LLM endpoint, model serving, AI gateway, guardrail, observability, monitoring): a tool that can change, delete or send data on the asset it reaches. | Extension rule |
-| Written From Outside the Trust Boundary | An incoming link that is not read-only (the source writes into the asset) from an outside caller: an external entity, an internet-facing or out-of-scope asset, or a frontend (web application, reverse proxy, WAF, load balancer, client) in a different network boundary, with execution-environment boundaries looked through to the enclosing network boundary as in Threagile's own rules. | Extension rule |
+| Written From Outside the Trust Boundary | An incoming link that is not read-only (the source writes into the asset) from an outside caller: an external entity, an internet-facing or out-of-scope asset, an asset on an open path behind an edge component, or a frontend (web application, reverse proxy, WAF, load balancer, client) in a different network boundary, with execution-environment boundaries looked through to the enclosing network boundary as in Threagile's own rules. | Extension rule |

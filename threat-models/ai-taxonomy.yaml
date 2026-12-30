@@ -95,7 +95,7 @@ classes:
   disclosure:
     name: Output handling and disclosure through the model
     scope: all
-    rules: [ai-improper-output-handling, ai-sensitive-information-disclosure, ai-cross-context-bleed, ai-telemetry-prompt-log-leakage,
+    rules: [ai-improper-output-handling, ai-sensitive-information-disclosure, ai-cross-context-bleed, ai-shared-accelerator-isolation, ai-telemetry-prompt-log-leakage,
             ai-unsafe-nl-data-gateway, ai-endpoint-assistant-overreach, ai-labeler-overexposure]
     atlas: [AML.T0077, AML.T0024, AML.T0036, AML.T0025, AML.T0037, AML.T0040, AML.T0049, AML.T0136, AML.T0137.003]
     owasp: [LLM02, LLM10]
@@ -123,7 +123,8 @@ classes:
   tool-misuse:
     name: Tool misuse and unexpected code execution
     scope: agent
-    rules: [ai-excessive-agency-tool-misuse, ai-unexpected-code-execution, ai-unvetted-agent-skills, ai-agent-exfiltration-path, ai-computer-use-agent-hijack]
+    rules: [ai-excessive-agency-tool-misuse, ai-unexpected-code-execution, ai-unvetted-agent-skills, ai-agent-exfiltration-path, ai-computer-use-agent-hijack,
+            ai-coding-agent-delivery-write-access, ai-third-party-tool-server-trust]
     atlas: [AML.T0053, AML.T0126, AML.T0115, AML.T0037, AML.T0040, AML.T0051, AML.T0054, AML.T0086, AML.T0100, AML.T0101, AML.T0105, AML.T0112.000, AML.T0136]
     owasp: [ASI02, ASI05, ASI01, LLM01, LLM03]
     route: serving interface owner

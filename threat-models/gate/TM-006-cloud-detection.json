@@ -1,6 +1,6 @@
 {
  "model": "TM-006",
- "engine_commit": "c0e9c90052eafb4710d77d9ffb798a8882fd329b",
+ "engine_commit": "65fa33db51cb9c9722f312f6f3ba5303a27963be",
  "run": "2030-08-31",
  "risks": [
   {
@@ -36,7 +36,7 @@
   {
    "id": "ai-overreliance-trust-exploitation@detection-serving-ml-prod",
    "category": "ai-overreliance-trust-exploitation",
-   "severity": "elevated",
+   "severity": "high",
    "title": "AI Overreliance Risk at ML Prod Detection Model Serving"
   },
   {
@@ -184,24 +184,6 @@
    "title": "<b>Missing Cloud Hardening</b> risk at <b>ML Prod Serving AKS Cluster</b>"
   },
   {
-   "id": "missing-cloud-hardening@aks-mt1-prod-prod",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Mission Team 1 Prod AKS Cluster</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@aks-mt2-prod-prod",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Mission Team 2 Prod AKS Cluster</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@aks-plat-prod-prod",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod AKS Cluster</b>"
-  },
-  {
    "id": "missing-cloud-hardening@azure-government",
    "category": "missing-cloud-hardening",
    "severity": "elevated",
@@ -226,24 +208,6 @@
    "title": "<b>Missing Cloud Hardening</b> risk at <b>ML Prod Serving Apps Node Pool</b>"
   },
   {
-   "id": "missing-cloud-hardening@pool-mt1-prod-apps",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Mission Team 1 Prod Apps Node Pool</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@pool-mt2-prod-apps",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Mission Team 2 Prod Apps Node Pool</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@pool-plat-prod-runners",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod Runners Node Pool</b>"
-  },
-  {
    "id": "missing-cloud-hardening@snet-ml-devtest-training",
    "category": "missing-cloud-hardening",
    "severity": "elevated",
@@ -256,30 +220,6 @@
    "title": "<b>Missing Cloud Hardening</b> risk at <b>ML Prod AKS Subnet</b>"
   },
   {
-   "id": "missing-cloud-hardening@snet-mt1-prod-aks",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Mission Team 1 Prod AKS Subnet</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@snet-mt2-prod-aks",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Mission Team 2 Prod AKS Subnet</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@snet-plat-prod-aks",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod AKS Subnet</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@snet-plat-prod-workloads",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod Workloads Subnet</b>"
-  },
-  {
    "id": "missing-cloud-hardening@vnet-ml-devtest",
    "category": "missing-cloud-hardening",
    "severity": "elevated",
@@ -290,24 +230,6 @@
    "category": "missing-cloud-hardening",
    "severity": "elevated",
    "title": "<b>Missing Cloud Hardening</b> risk at <b>ML Prod VNet</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@vnet-mt1-prod",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Mission Team 1 Prod VNet</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@vnet-mt2-prod",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Mission Team 2 Prod VNet</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@vnet-plat-prod",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod VNet</b>"
   },
   {
    "id": "missing-data-retention-schedule@law-kestrel-security",
@@ -340,12 +262,6 @@
    "title": "Missing PQC Migration Plan Risk for Cloud Detection System"
   },
   {
-   "id": "missing-token-binding@detection-serving-ml-prod",
-   "category": "missing-token-binding",
-   "severity": "high",
-   "title": "Token Binding Gap Risk at ML Prod Detection Model Serving"
-  },
-  {
    "id": "missing-vault",
    "category": "missing-vault",
    "severity": "elevated",
@@ -370,15 +286,9 @@
    "title": "<b>Mutable Container Filesystem</b> risk at <b>ML Prod Serving Istio Ingress Gateway</b>"
   },
   {
-   "id": "oauth-illicit-consent-grant@detection-serving-ml-prod",
-   "category": "oauth-illicit-consent-grant",
-   "severity": "elevated",
-   "title": "OAuth Consent Grant Risk at ML Prod Detection Model Serving"
-  },
-  {
    "id": "oauth-oidc-vulnerabilities@detection-serving-ml-prod",
    "category": "oauth-oidc-vulnerabilities",
-   "severity": "elevated",
+   "severity": "high",
    "title": "OAuth/OIDC Risk at ML Prod Detection Model Serving"
   },
   {
@@ -390,7 +300,7 @@
   {
    "id": "overprivileged-workload-identity@model-training-cluster",
    "category": "overprivileged-workload-identity",
-   "severity": "high",
+   "severity": "critical",
    "title": "Workload Identity Overprivilege Risk at Model Training Cluster"
   },
   {
@@ -404,6 +314,18 @@
    "category": "server-side-request-forgery",
    "severity": "high",
    "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>ML Prod Detection Model Serving</b> server-side web-requesting the target <b>Artifactory</b> via <b>Model Pull</b>"
+  },
+  {
+   "id": "server-side-request-forgery@detection-serving-ml-prod@law-kestrel-security@detection-serving-ml-prod>serving-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>ML Prod Detection Model Serving</b> server-side web-requesting the target <b>Security Log Analytics Workspace</b> via <b>Serving Logs</b>"
+  },
+  {
+   "id": "server-side-request-forgery@model-training-cluster@law-kestrel-security@model-training-cluster>training-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Model Training Cluster</b> server-side web-requesting the target <b>Security Log Analytics Workspace</b> via <b>Training Logs</b>"
   },
   {
    "id": "unchecked-deployment@gitlab-runners-plat-prod",
@@ -420,7 +342,7 @@
   {
    "id": "undocumented-containment-disposition@detection-serving-ml-prod",
    "category": "undocumented-containment-disposition",
-   "severity": "medium",
+   "severity": "elevated",
    "title": "Containment Disposition Gap Risk at ML Prod Detection Model Serving"
   },
   {
@@ -438,7 +360,7 @@
   {
    "id": "undocumented-containment-disposition@model-training-cluster",
    "category": "undocumented-containment-disposition",
-   "severity": "medium",
+   "severity": "elevated",
    "title": "Containment Disposition Gap Risk at Model Training Cluster"
   },
   {

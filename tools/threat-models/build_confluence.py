@@ -35,7 +35,7 @@ def link(target, desc, protocol, authn, authz, sent, recv, readonly=False, ip=Tr
             'tags': list(tags), 'vpn': False, 'ip_filtered': ip, 'readonly': readonly, 'usage': usage,
             'data_assets_sent': sent, 'data_assets_received': recv}
 def logs(desc='Diagnostic logs sent to the security workspace through Azure Monitor.'):
-    return link('law-kestrel-security', desc, 'https', 'token', 'technical-user', [LOGS], [], ip=False, tags=['flow:platform-delivered'], usage='devops')
+    return link('law-kestrel-security', desc, 'https', 'token', 'technical-user', [LOGS], [], ip=False, usage='devops')
 EDGE_DATA = [PAGES, ATT, INPUT, SESS, PAT]
 A = {}  # id -> (processed, stored, links)
 A['kestrel-user-browser'] = ([PAGES, ATT, INPUT, SESS], [], {
@@ -64,7 +64,7 @@ A['gitlab-runners-plat-prod'] = ([PAGES, SEC, WT], [], {
     'Publisher Token': link('pe-kv-kestrel-plat-prod', 'Reads the publisher token from the vault with the runner' + chr(39) + 's federated workload identity.', 'https', 'token', 'technical-user', [WT], [SEC], readonly=True)})
 A['secrets-csi-plat-prod'] = ([SEC, WT], [], {
     'Spoke Vault': link('pe-kv-kestrel-plat-prod', 'Reads Confluence' + chr(39) + 's secrets with its workload identity token.', 'https', 'token', 'technical-user', [WT], [SEC], readonly=True),
-    'Synced Secrets': link('aks-plat-prod', 'Writes the mounted secrets into Kubernetes secrets, which Confluence' + chr(39) + 's pod reads as environment values.', 'https', 'client-certificate', 'technical-user', [SEC], [], tags=['auth:platform-issued'])})
+    'Synced Secrets': link('aks-plat-prod', 'Writes the mounted secrets into Kubernetes secrets, which Confluence' + chr(39) + 's pod reads as environment values.', 'https', 'client-certificate', 'technical-user', [SEC], [])})
 A['aks-plat-prod'] = ([SEC], [SEC], {'Control Plane Logs': logs()})
 A['pe-kv-kestrel-plat-prod'] = ([SEC, WT], [], {'Vault': link('kv-kestrel-plat-prod', 'Carries vault requests over Microsoft' + chr(39) + 's backbone.', 'https', 'token', 'technical-user', [WT], [SEC], readonly=True)})
 A['kv-kestrel-plat-prod'] = ([SEC, CMK], [SEC, CMK], {'Vault Logs': logs()})

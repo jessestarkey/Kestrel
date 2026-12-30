@@ -203,8 +203,7 @@ technical_assets:
         protocol: https
         authentication: token
         authorization: technical-user
-        tags:
-        - flow:platform-delivered
+        tags: []
         vpn: false
         ip_filtered: false
         readonly: false

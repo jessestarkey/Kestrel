@@ -502,26 +502,6 @@ risk_tracking:
     date: 2030-08-31
     checked_by: Jordan Ellery
 
-  missing-token-binding@coding-agent-plat-prod:
-    status: in-progress
-    justification: >
-      Owner: Platform Team. Due: 2030-11-30. The agent's interface session is a bearer token after
-      the identity-aware sign-in. Bind it to the developer's desktop or shorten it under the AMP.
-      The 15-minute idle limit, CAC sign-in, and Conditional Access still apply.
-    ticket: PLAT-1367
-    date: 2030-08-31
-    checked_by: Jordan Ellery
-
-  oauth-illicit-consent-grant@coding-agent-plat-prod:
-    status: false-positive
-    justification: >
-      This asset is not an OAuth authorization server. Entra ID issues the tokens it relies on,
-      and KESTREL turns user consent off, so an application gets delegated access only through the
-      administrator consent workflow (ID-1.6.1).
-    ticket: CCB-2027-216
-    date: 2030-08-31
-    checked_by: Jordan Ellery
-
   oauth-oidc-vulnerabilities@coding-agent-plat-prod:
     status: in-progress
     justification: >
@@ -551,5 +531,24 @@ risk_tracking:
       record that the provider stores no prompt and trains on none, and have the ISSM review the
       supplier's security posture each year (AI-8.3.1, AI-8.3.2, AI-8.3.3).
     ticket: CCB-2027-216
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  server-side-request-forgery@*@law-kestrel-security@*:
+    status: mitigated
+    justification: >
+      Mitigated: Azure Monitor sends this link for the resource through its diagnostic setting,
+      which the landing zone fixes in code, so no caller and no model output chooses where a request
+      on it goes.
+    ticket: CCB-2027-218
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  vdi-clipboard-data-exfiltration@coding-agent-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated: the VDI host pools' RDP properties turn clipboard redirection off
+      (infra/network/remote-access.yaml), and DLP rule DLP-C01 tests that setting.
+    ticket: CCB-2027-218
     date: 2030-08-31
     checked_by: Jordan Ellery

@@ -31,7 +31,6 @@ x-devops-log: &law
   sent: [security-logs]
   ip: false
   usage: devops
-  tags: [flow:platform-delivered]
 
 assets:
   vdi-session-hosts:
@@ -65,7 +64,6 @@ assets:
         authz: end-user-identity-propagation
         sent: [user-input]
         recv: [source-code]
-        tags: [auth:platform-issued]
   coding-agent-plat-prod:
     processed: [user-input, source-code, prompts-and-responses, agent-memory, personal-access-tokens, workload-tokens]
     links:
@@ -150,7 +148,6 @@ assets:
         sent: [security-logs]
         ip: false
         usage: devops
-        tags: [flow:platform-delivered]
   gitlab:
     out_of_scope: >
       GitLab has its own register entry, TM-002. This model covers only the agent's clones and pushes under the
@@ -183,7 +180,6 @@ assets:
         sent: [security-logs]
         ip: false
         usage: devops
-        tags: [flow:platform-delivered]
   law-kestrel-security:
     processed: [security-logs]
     stored: [security-logs]

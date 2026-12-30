@@ -53,7 +53,6 @@ assets:
         authz: end-user-identity-propagation
         sent: [user-input]
         recv: [prompts-and-responses, mission-reports]
-        tags: [auth:platform-issued]
   llm-assistant-mt1-prod:
     processed: [user-input, prompts-and-responses, mission-reports, report-embeddings, workload-tokens]
     links:
@@ -100,7 +99,6 @@ assets:
         sent: [security-logs]
         ip: false
         usage: devops
-        tags: [flow:platform-delivered]
   report-index-mt1-prod:
     processed: [mission-reports, report-embeddings, workload-tokens]
     links:
@@ -147,7 +145,6 @@ assets:
         sent: [security-logs]
         ip: false
         usage: devops
-        tags: [flow:platform-delivered]
   embedding-endpoint-ml-prod:
     processed: [user-input, mission-reports, report-embeddings]
     links:
@@ -160,7 +157,6 @@ assets:
         sent: [security-logs]
         ip: false
         usage: devops
-        tags: [flow:platform-delivered]
   foundation-model:
     processed: [prompts-and-responses, mission-reports]
     links:
@@ -175,7 +171,6 @@ assets:
         sent: [security-logs]
         ip: false
         usage: devops
-        tags: [flow:platform-delivered]
   mission-data-lake:
     out_of_scope: >
       The mission data lake is modeled with the Data Team's applications. This model covers only

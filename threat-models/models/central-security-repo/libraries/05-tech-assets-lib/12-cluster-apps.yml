@@ -149,6 +149,7 @@ technical_assets:
     - feature:oauth-oidc-provider
     - ai:user-prompt-input
     - ai:decision-support-output
+    - feature:vdi-path
     internet: false
     machine: container
     encryption: none

@@ -21,7 +21,7 @@ permissions:
 
 env:
   THREAGILE_REPO: https://github.com/jessestarkey/threagile.git
-  THREAGILE_COMMIT: c0e9c90052eafb4710d77d9ffb798a8882fd329b
+  THREAGILE_COMMIT: 65fa33db51cb9c9722f312f6f3ba5303a27963be
 
 jobs:
   discover:
@@ -78,10 +78,17 @@ jobs:
           d=threat-models/models/modular-apps-repo/${{ matrix.application }}
           yq eval-all '. as $item ireduce ({}; . * $item )' \
             $d/{01-metadata,02-abuse-and-reqs,03-tags,04-data-assets,05-tech-assets,06-boundaries,07-shared-runtimes,08-risk-tracking}.yml > merged_model.yml
-      - name: Inject the KESTREL risks
-        run: python3 threat-models/models/central-security-repo/core-policies/inject_risks.py merged_model.yml
       - name: Build the pinned Threagile image
         run: docker build -t "threagile-kestrel:${THREAGILE_COMMIT:0:7}" "${THREAGILE_REPO}#${THREAGILE_COMMIT}"
+      # The image scores each asset's RAA, internet exposure, and ratings first, so the risk
+      # engine and the image's own rules step on the same values. The container runs as the
+      # runner's user, since the image's own user cannot write to the workspace.
+      - name: Score RAA and exposure
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "${{ github.workspace }}:/app/work" "threagile-kestrel:${THREAGILE_COMMIT:0:7}" \
+            analyze-raa --model /app/work/merged_model.yml --output /app/work
+      - name: Inject the KESTREL risks
+        run: python3 threat-models/models/central-security-repo/core-policies/inject_risks.py merged_model.yml threagile_injected.yml raa.json
       - name: Run Threagile
         run: |
           mkdir -p threagile/output

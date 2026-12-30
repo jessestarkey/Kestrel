@@ -272,7 +272,6 @@
     "missing-cloud-hardening@host-hub-zone2",
     "missing-cloud-hardening@kestrel-cloud",
     "missing-cloud-hardening@pool-plat-prod-apps",
-    "missing-cloud-hardening@pool-plat-prod-runners",
     "missing-cloud-hardening@snet-dmz-edge",
     "missing-cloud-hardening@snet-hub-trust",
     "missing-cloud-hardening@snet-plat-prod-aks",
@@ -611,18 +610,13 @@
    "findings": [
     "media-sanitization-procedure-gap@it-ot-dmz",
     "missing-cloud-hardening@aks-ml-devtest-dev-cluster",
-    "missing-cloud-hardening@aks-plat-prod-prod",
     "missing-cloud-hardening@azure-government",
     "missing-cloud-hardening@azure-paas-services",
     "missing-cloud-hardening@kestrel-cloud",
     "missing-cloud-hardening@pool-ml-devtest-dev-apps",
-    "missing-cloud-hardening@pool-plat-prod-runners",
     "missing-cloud-hardening@snet-ml-devtest-aks",
     "missing-cloud-hardening@snet-ml-devtest-training",
-    "missing-cloud-hardening@snet-plat-prod-aks",
-    "missing-cloud-hardening@snet-plat-prod-workloads",
     "missing-cloud-hardening@vnet-ml-devtest",
-    "missing-cloud-hardening@vnet-plat-prod",
     "missing-data-retention-schedule@it-ot-dmz",
     "missing-hardening@it-ot-dmz",
     "unchecked-deployment@gitlab-runners-plat-prod",
@@ -729,27 +723,14 @@
     "deprecated-tls-weak-ciphers@istio-ingress-ml-prod-serving",
     "fips-non-compliant-cryptography@istio-ingress-ml-prod-serving",
     "missing-cloud-hardening@aks-ml-prod-serving-cluster",
-    "missing-cloud-hardening@aks-mt1-prod-prod",
-    "missing-cloud-hardening@aks-mt2-prod-prod",
-    "missing-cloud-hardening@aks-plat-prod-prod",
     "missing-cloud-hardening@azure-government",
     "missing-cloud-hardening@azure-paas-services",
     "missing-cloud-hardening@kestrel-cloud",
     "missing-cloud-hardening@pool-ml-prod-apps",
-    "missing-cloud-hardening@pool-mt1-prod-apps",
-    "missing-cloud-hardening@pool-mt2-prod-apps",
-    "missing-cloud-hardening@pool-plat-prod-runners",
     "missing-cloud-hardening@snet-ml-devtest-training",
     "missing-cloud-hardening@snet-ml-prod-aks",
-    "missing-cloud-hardening@snet-mt1-prod-aks",
-    "missing-cloud-hardening@snet-mt2-prod-aks",
-    "missing-cloud-hardening@snet-plat-prod-aks",
-    "missing-cloud-hardening@snet-plat-prod-workloads",
     "missing-cloud-hardening@vnet-ml-devtest",
     "missing-cloud-hardening@vnet-ml-prod",
-    "missing-cloud-hardening@vnet-mt1-prod",
-    "missing-cloud-hardening@vnet-mt2-prod",
-    "missing-cloud-hardening@vnet-plat-prod",
     "missing-hardening@detection-serving-ml-prod",
     "missing-hardening@model-training-cluster",
     "mixed-targets-on-shared-runtime@pool-ml-prod-apps",
@@ -855,7 +836,7 @@
    "application": "Imagery sanitizing",
    "kind": "remediation",
    "owner": "Program Office (foreign disclosure officer)",
-   "severity": "elevated",
+   "severity": "high",
    "due": "2029-03-31",
    "converted": "2028-07-31",
    "categories": [
@@ -897,27 +878,15 @@
    "converted": "2028-07-31",
    "categories": [
     "media-sanitization-procedure-gap",
-    "missing-cloud-hardening",
     "missing-hardening",
     "unchecked-deployment"
    ],
    "findings": [
     "media-sanitization-procedure-gap@sanitizing-pipeline",
-    "missing-cloud-hardening@aks-mt2-prod-prod",
-    "missing-cloud-hardening@aks-plat-prod-prod",
-    "missing-cloud-hardening@azure-government",
-    "missing-cloud-hardening@kestrel-cloud",
-    "missing-cloud-hardening@pool-mt2-prod-apps",
-    "missing-cloud-hardening@pool-plat-prod-runners",
-    "missing-cloud-hardening@snet-mt2-prod-aks",
-    "missing-cloud-hardening@snet-plat-prod-aks",
-    "missing-cloud-hardening@snet-plat-prod-workloads",
-    "missing-cloud-hardening@vnet-mt2-prod",
-    "missing-cloud-hardening@vnet-plat-prod",
     "missing-hardening@sanitizing-pipeline",
     "unchecked-deployment@gitlab-runners-plat-prod"
    ],
-   "summary": "Imagery sanitizing threat model: media-sanitization-procedure-gap, missing-cloud-hardening, missing-hardening, unchecked-deployment"
+   "summary": "Imagery sanitizing threat model: media-sanitization-procedure-gap, missing-hardening, unchecked-deployment"
   },
   {
    "ticket": "PLAT-1325",
@@ -1000,20 +969,15 @@
    "findings": [
     "missing-cloud-hardening@aks-ml-prod-serving-cluster",
     "missing-cloud-hardening@aks-mt1-prod-prod",
-    "missing-cloud-hardening@aks-plat-prod-prod",
     "missing-cloud-hardening@azure-government",
     "missing-cloud-hardening@azure-paas-services",
     "missing-cloud-hardening@kestrel-cloud",
     "missing-cloud-hardening@pool-ml-prod-apps",
     "missing-cloud-hardening@pool-mt1-prod-apps",
-    "missing-cloud-hardening@pool-plat-prod-runners",
     "missing-cloud-hardening@snet-ml-prod-aks",
     "missing-cloud-hardening@snet-mt1-prod-aks",
-    "missing-cloud-hardening@snet-plat-prod-aks",
-    "missing-cloud-hardening@snet-plat-prod-workloads",
     "missing-cloud-hardening@vnet-ml-prod",
     "missing-cloud-hardening@vnet-mt1-prod",
-    "missing-cloud-hardening@vnet-plat-prod",
     "missing-hardening@llm-assistant-mt1-prod",
     "missing-hardening@mission-report-index",
     "mixed-targets-on-shared-runtime@pool-mt1-prod-apps"
@@ -1153,20 +1117,13 @@
     "deprecated-tls-weak-ciphers@istio-ingress-mt2-prod",
     "fips-non-compliant-cryptography@istio-ingress-mt2-prod",
     "missing-cloud-hardening@aks-mt2-prod-prod",
-    "missing-cloud-hardening@aks-plat-prod-prod",
     "missing-cloud-hardening@azure-government",
     "missing-cloud-hardening@azure-paas-services",
     "missing-cloud-hardening@kestrel-cloud",
     "missing-cloud-hardening@pool-mt2-prod-apps",
-    "missing-cloud-hardening@pool-plat-prod-runners",
-    "missing-cloud-hardening@snet-dmz-edge",
     "missing-cloud-hardening@snet-mt2-prod-agent-tools",
     "missing-cloud-hardening@snet-mt2-prod-aks",
-    "missing-cloud-hardening@snet-plat-prod-aks",
-    "missing-cloud-hardening@snet-plat-prod-workloads",
-    "missing-cloud-hardening@vnet-dmz",
     "missing-cloud-hardening@vnet-mt2-prod",
-    "missing-cloud-hardening@vnet-plat-prod",
     "missing-hardening@agent-tools",
     "missing-hardening@planning-agent-mt2-prod",
     "mixed-targets-on-shared-runtime@pool-mt2-prod-apps"
@@ -1239,6 +1196,7 @@
    "findings": [
     "dos-risky-access-across-trust-boundary@agent-tools@planning-agent-mt2-prod@planning-agent-mt2-prod>tool-calls->",
     "dos-risky-access-across-trust-boundary@foundation-model@planning-agent-mt2-prod@planning-agent-mt2-prod>completion->",
+    "dos-risky-access-across-trust-boundary@istio-ingress-mt2-prod@kestrel-user-browser@kestrel-user-browser>operator-session->agw-dmz-edge>mission-team-2-gateway",
     "dos-risky-access-across-trust-boundary@operator-approval-queue@agent-tools@agent-tools>draft-submission->",
     "dos-risky-access-across-trust-boundary@operator-approval-queue@agw-dmz-edge@agw-dmz-edge>mission-team-2-gateway->istio-ingress-mt2-prod>queue-route",
     "dos-risky-access-across-trust-boundary@planning-agent-mt2-prod@agw-dmz-edge@agw-dmz-edge>mission-team-2-gateway->istio-ingress-mt2-prod>agent-route"
@@ -1363,12 +1321,8 @@
     "missing-cloud-hardening@azure-paas-services",
     "missing-cloud-hardening@kestrel-cloud",
     "missing-cloud-hardening@pool-plat-prod-apps",
-    "missing-cloud-hardening@pool-plat-prod-runners",
     "missing-cloud-hardening@snet-plat-prod-aks",
-    "missing-cloud-hardening@snet-plat-prod-workloads",
-    "missing-cloud-hardening@snet-vdi-pool-developer",
     "missing-cloud-hardening@vnet-plat-prod",
-    "missing-cloud-hardening@vnet-vdi",
     "missing-hardening@coding-agent-memory",
     "missing-hardening@coding-agent-plat-prod",
     "mixed-targets-on-shared-runtime@pool-plat-prod-apps"
@@ -1426,14 +1380,12 @@
    "due": "2030-11-30",
    "converted": "2030-08-31",
    "categories": [
-    "missing-token-binding",
     "oauth-oidc-vulnerabilities"
    ],
    "findings": [
-    "missing-token-binding@coding-agent-plat-prod",
     "oauth-oidc-vulnerabilities@coding-agent-plat-prod"
    ],
-   "summary": "Coding agent threat model: missing-token-binding, oauth-oidc-vulnerabilities"
+   "summary": "Coding agent threat model: oauth-oidc-vulnerabilities"
   }
  ]
 }

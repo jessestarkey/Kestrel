@@ -1,6 +1,6 @@
 {
  "model": "TM-010",
- "engine_commit": "c0e9c90052eafb4710d77d9ffb798a8882fd329b",
+ "engine_commit": "65fa33db51cb9c9722f312f6f3ba5303a27963be",
  "run": "2030-08-31",
  "risks": [
   {
@@ -170,6 +170,12 @@
    "category": "server-side-request-forgery",
    "severity": "medium",
    "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Alert Triage Service</b> server-side web-requesting the target <b>Splunk</b> via <b>Service Logs</b>"
+  },
+  {
+   "id": "server-side-request-forgery@foundation-model@law-kestrel-security@foundation-model>deployment-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Azure OpenAI Foundation Model</b> server-side web-requesting the target <b>Security Log Analytics Workspace</b> via <b>Deployment Logs</b>"
   },
   {
    "id": "ungoverned-third-party-model-api@alert-triage-service",

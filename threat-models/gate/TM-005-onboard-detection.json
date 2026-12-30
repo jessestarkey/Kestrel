@@ -1,6 +1,6 @@
 {
  "model": "TM-005",
- "engine_commit": "c0e9c90052eafb4710d77d9ffb798a8882fd329b",
+ "engine_commit": "65fa33db51cb9c9722f312f6f3ba5303a27963be",
  "run": "2030-08-31",
  "risks": [
   {
@@ -160,12 +160,6 @@
    "title": "<b>Hardcoded Credentials and Secrets Sprawl</b> risk at <b>IT/OT DMZ Staging Servers</b>"
   },
   {
-   "id": "insecure-session-management@aircraft",
-   "category": "insecure-session-management",
-   "severity": "high",
-   "title": "<b>Insecure Session Management</b> risk at <b>Aircraft</b>"
-  },
-  {
    "id": "insufficient-audit-logging@aircraft",
    "category": "insufficient-audit-logging",
    "severity": "elevated",
@@ -232,12 +226,6 @@
    "title": "<b>Missing Cloud Hardening</b> risk at <b>ML Dev/Test Dev AKS Cluster</b>"
   },
   {
-   "id": "missing-cloud-hardening@aks-plat-prod-prod",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod AKS Cluster</b>"
-  },
-  {
    "id": "missing-cloud-hardening@azure-government",
    "category": "missing-cloud-hardening",
    "severity": "elevated",
@@ -262,12 +250,6 @@
    "title": "<b>Missing Cloud Hardening</b> risk at <b>ML Dev/Test Dev Apps Node Pool</b>"
   },
   {
-   "id": "missing-cloud-hardening@pool-plat-prod-runners",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod Runners Node Pool</b>"
-  },
-  {
    "id": "missing-cloud-hardening@snet-ml-devtest-aks",
    "category": "missing-cloud-hardening",
    "severity": "elevated",
@@ -280,28 +262,10 @@
    "title": "<b>Missing Cloud Hardening</b> risk at <b>ML Dev/Test Training Subnet</b>"
   },
   {
-   "id": "missing-cloud-hardening@snet-plat-prod-aks",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod AKS Subnet</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@snet-plat-prod-workloads",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod Workloads Subnet</b>"
-  },
-  {
    "id": "missing-cloud-hardening@vnet-ml-devtest",
    "category": "missing-cloud-hardening",
    "severity": "elevated",
    "title": "<b>Missing Cloud Hardening</b> risk at <b>ML Dev/Test VNet</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@vnet-plat-prod",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod VNet</b>"
   },
   {
    "id": "missing-data-retention-schedule@it-ot-dmz",
@@ -394,6 +358,12 @@
    "title": "Firmware Persistence Risk at Aircraft"
   },
   {
+   "id": "server-side-request-forgery@federated-aggregator-ml-devtest@law-kestrel-security@federated-aggregator-ml-devtest>aggregator-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>ML Dev/Test Federated Learning Aggregator</b> server-side web-requesting the target <b>Security Log Analytics Workspace</b> via <b>Aggregator Logs</b>"
+  },
+  {
    "id": "server-side-request-forgery@it-ot-dmz@mission-data-lake@it-ot-dmz>data-lake-landing",
    "category": "server-side-request-forgery",
    "severity": "high",
@@ -404,6 +374,12 @@
    "category": "server-side-request-forgery",
    "severity": "elevated",
    "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Model Training Cluster</b> server-side web-requesting the target <b>ML Dev/Test Federated Learning Aggregator</b> via <b>Aggregation Job</b>"
+  },
+  {
+   "id": "server-side-request-forgery@model-training-cluster@law-kestrel-security@model-training-cluster>training-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Model Training Cluster</b> server-side web-requesting the target <b>Security Log Analytics Workspace</b> via <b>Training Logs</b>"
   },
   {
    "id": "unchecked-deployment@federated-aggregator-ml-devtest",

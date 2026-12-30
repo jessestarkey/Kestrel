@@ -385,16 +385,6 @@ risk_tracking:
     date: 2027-12-23
     checked_by: Jordan Ellery
 
-  oauth-illicit-consent-grant@entra-id:
-    status: mitigated
-    justification: >
-      Inherited from Azure Government. Microsoft operates Entra ID under its FedRAMP High and
-      DoD IL5 authorizations, and KESTREL configures only its tenant. User consent to
-      applications is a tenant setting the Tier 0 administrators hold.
-    ticket: CCB-2027-064
-    date: 2027-12-23
-    checked_by: Jordan Ellery
-
   missing-endpoint-security-agents@vm-hub-fw1:
     status: false-positive
     justification: >
@@ -411,18 +401,6 @@ risk_tracking:
       threat logs go to Splunk instead.
     ticket: CCB-2027-064
     date: 2027-12-23
-    checked_by: Jordan Ellery
-
-  missing-token-binding@entra-id:
-    status: in-progress
-    justification: >
-      Owner: Platform Team. Due: 2030-04-30. Bind Confluence's session to the device or
-      shorten it under the AMP, under POAM-2029-002. ACC-2028-002 accepted the finding until
-      it expired on 2029-06-30, and the ISSM's request for its second extension waits on the
-      government AO. The AMP's 15-minute idle limit and CAC sign-in still apply. The PMO
-      ISSE set the due date at the 2029-Q4 acceptance re-review.
-    ticket: POAM-2029-002
-    date: 2029-12-20
     checked_by: Jordan Ellery
 
   search-index-abuse@confluence-plat-prod:
@@ -1133,4 +1111,83 @@ risk_tracking:
       and milestones, built from the cryptographic inventory (KMP 1.7, CCB-2027-150).
     ticket: CCB-2027-216
     date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  server-side-request-forgery@*@law-kestrel-security@*:
+    status: mitigated
+    justification: >
+      Mitigated: Azure Monitor sends this link for the resource through its diagnostic setting,
+      which the landing zone fixes in code, so no caller and no model output chooses where a request
+      on it goes.
+    ticket: CCB-2027-218
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  hardcoded-credentials-secrets-sprawl@secrets-csi-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated: AKS issues and rotates the client certificate on the CSI driver's link to the
+      control plane, so the link holds no static secret that could sit in code or configuration.
+    ticket: CCB-2027-218
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  insecure-session-management@entra-id:
+    status: mitigated
+    justification: >
+      Inherited from Azure Government. Microsoft operates Entra ID under its FedRAMP High and DoD
+      IL5 authorizations, and KESTREL configures only its tenant.
+    ticket: CCB-2027-218
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  dos-risky-access-across-trust-boundary@entra-id@kestrel-user-browser@kestrel-user-browser>entra-sign-in->:
+    status: mitigated
+    justification: >
+      Inherited from Azure Government. Microsoft operates Entra ID under its FedRAMP High and DoD
+      IL5 authorizations, and KESTREL configures only its tenant.
+    ticket: CCB-2027-218
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  dos-risky-access-across-trust-boundary@agw-dmz-edge@kestrel-user-browser@kestrel-user-browser>edge-session->:
+    status: mitigated
+    justification: >
+      Mitigated: the edge's WAF policy for Confluence sets a request ceiling of 5,000 a minute
+      (infra/network/waf.yaml), and the edge root's test holds each application's policy to its own
+      limit.
+    ticket: CCB-2027-218
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  dos-risky-access-across-trust-boundary@agw-dmz-edge@kestrel-user-api-client@kestrel-user-api-client>rest-api->:
+    status: mitigated
+    justification: >
+      Mitigated: the edge's WAF policy for Confluence sets a request ceiling of 5,000 a minute
+      (infra/network/waf.yaml), and the edge root's test holds each application's policy to its own
+      limit.
+    ticket: CCB-2027-218
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  missing-token-binding@entra-id:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2030-04-30. Bind Confluence's session to the device or
+      shorten it under the AMP, under POAM-2029-002. ACC-2028-002 accepted the finding until
+      it expired on 2029-06-30, and the ISSM's request for its second extension waits on the
+      government AO. The AMP's 15-minute idle limit and CAC sign-in still apply. The PMO
+      ISSE set the due date at the 2029-Q4 acceptance re-review.
+    ticket: POAM-2029-002
+    date: 2029-12-20
+    checked_by: Jordan Ellery
+
+  oauth-illicit-consent-grant@entra-id:
+    status: mitigated
+    justification: >
+      Inherited from Azure Government. Microsoft operates Entra ID under its FedRAMP High and
+      DoD IL5 authorizations, and KESTREL configures only its tenant. User consent to
+      applications is a tenant setting the Tier 0 administrators hold.
+    ticket: CCB-2027-064
+    date: 2027-12-23
     checked_by: Jordan Ellery

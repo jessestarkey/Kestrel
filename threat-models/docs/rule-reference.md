@@ -21,19 +21,18 @@ match.
 - [Device and Infrastructure](#device-and-infrastructure) (18 rules)
 - [Network and Environment](#network-and-environment) (28 rules)
 - [Application](#application) (39 rules)
-- [Artificial Intelligence](#artificial-intelligence) (36 rules)
+- [Artificial Intelligence](#artificial-intelligence) (39 rules)
 - [Data](#data) (20 rules)
 - [Detection](#detection) (6 rules)
 - [Response](#response) (5 rules)
 - [Recovery](#recovery) (7 rules)
 - [Governance](#governance) (1 rule)
-- [Uncategorized](#uncategorized) (3 rules)
 
 ## Identity
 
 ### Break-Glass Emergency Access Circular Dependency or Untested Procedure
 
-*`break-glass-circular-dependency-untested`. Custom rule. STRIDE denial of service. CWE-1008.*
+*`break-glass-circular-dependency-untested`. Custom rule. STRIDE denial of service. CWE-654.*
 
 **Description.** Break-glass emergency access for this self-managed asset has one of two problems:
 either (1) it depends on the same primary identity platform that it is meant to provide emergency
@@ -51,6 +50,10 @@ recurring schedule.
   platform does not also block emergency access.
 - Exercise the actual break-glass procedure, not a tabletop review, on a recurring schedule, and
   update the documented steps with anything the exercise reveals to be missing or outdated.
+
+**Detection logic.** Trace where the break-glass credentials are stored and how they are retrieved,
+and confirm that no step depends on the primary identity platform. Then, ask for the date and the
+result of the last exercise of the procedure.
 
 **Risk assessment.** Likelihood starts at Unlikely, and impact starts at Medium. Impact then steps
 on the asset's availability rating, moving one level up at Confidential/Critical or above and one
@@ -370,11 +373,11 @@ NIST SP 800-53 IA-5 (Authenticator Management)
 
 ### Insecure Session Management
 
-*`insecure-session-management`. Script rule. STRIDE spoofing. CWE-613.*
+*`insecure-session-management`. Script rule. STRIDE spoofing. CWE-1462.*
 
-**Description.** The frontend application issues session tokens without enforcing secure handling,
-such as missing Secure or HttpOnly flags, excessive lifetimes, or no re-authentication before
-sensitive actions.
+**Description.** This web application issues session tokens, whose protection depends on secure
+handling: the Secure and HttpOnly flags, bounded lifetimes, and re-authentication before sensitive
+actions.
 
 **Impact.** If this risk remains unmitigated, a stolen or fixated session token grants an attacker
 authenticated access to the application for as long as the token remains valid.
@@ -401,13 +404,12 @@ at Internal/Operational or below. Additionally, likelihood moves with the asset'
 finding rises to High if session tokens have no expiry or are transmitted over HTTP, or if
 administrator sessions are affected.
 
-**False positives.** This rule fires on every in-scope frontend asset by design, so no tag
-suppresses it. Instead, dispose of a confirmed-compliant asset through risk_tracking, logging it as
-mitigated once the session management configuration is confirmed to enforce the Secure, HttpOnly,
-and SameSite flags, idle and absolute timeouts, and token rotation on authentication events.
-Threagile's built-in session-id-using-shared-secret rule may raise a partially overlapping finding.
-However, this category is not a duplicate, since it provides broader, STIG-aligned session
-management coverage, including the timeout and re-authentication requirements.
+**False positives.** This rule fires on every in-scope asset whose technology serves a web
+application (a web application, web server, application server, CMS, ERP, report engine, or identity
+provider), since those are the assets that issue sessions, so no tag suppresses it. Instead, dispose
+of a confirmed-compliant asset through risk_tracking, logging it as mitigated once the session
+management configuration is confirmed to enforce the Secure, HttpOnly, and SameSite flags, idle and
+absolute timeouts, and token rotation on authentication events.
 
 **ASVS.** V7 - Session Management
 
@@ -456,9 +458,9 @@ requests in the access logs that have no authenticated principal.
 highest rating of the data on the unauthenticated link, or of the target asset when the link carries
 no data, moving one level up for a rating of Confidential/Critical or above and one level down for
 Internal/Operational or below. Additionally, likelihood moves one level with the asset's
-attractiveness (RAA) and internet exposure. The rule excludes monitoring callers, in-process calls,
-and load balancers, reverse proxies, WAFs, IDS/IPS, and service registries. Treat any
-unauthenticated path to CUI as High.
+attractiveness (RAA) and internet exposure. The rule excludes monitoring, IDS, and IPS callers, data
+stores as callers, process-local links, and load balancers, reverse proxies, WAFs, IDS/IPS, private
+endpoints, and service registries. Treat any unauthenticated path to CUI as High.
 
 **False positives.** Where authentication genuinely occurs but was not modeled (for example, mutual
 TLS enforced by a service mesh), fix the model rather than accepting the finding. However, assets
@@ -479,9 +481,9 @@ Authentication); MITRE ATT&CK T1190 (Exploit Public-Facing Application); OWASP T
 *`missing-identity-propagation`. Built-in rule. STRIDE elevation of privilege. CWE-284.*
 
 **Description.** This service processes end-user data and receives authenticated requests from
-another in-scope component, but the flow is not authorized by the originating user's identity. Thus,
-the backend trusts the calling service and acts on whatever user or object identifiers it supplies,
-so authorization exists only at the edge.
+another component, in scope or out of scope, but the flow is not authorized by the originating
+user's identity. Thus, the backend trusts the calling service and acts on whatever user or object
+identifiers it supplies, so authorization exists only at the edge.
 
 **Impact.** If this risk remains unmitigated, an attacker who compromises any upstream component can
 call this backend directly and read or change any user's records. A single-component compromise
@@ -516,7 +518,7 @@ classifications.
 
 **False positives.** Two cases can be treated as false positives after review: (1) flows where the
 end-user token is in fact forwarded and validated, in which case the model's authorization field
-should be fixed to enduser-identity-propagation, and (2) assets that serve no user-linked data or
+should be fixed to end-user-identity-propagation, and (2) assets that serve no user-linked data or
 functions.
 
 **ASVS.** V8 - Authorization
@@ -586,9 +588,9 @@ T1003 (OS Credential Dumping); NIST SP 800-53 SC-7, AC-6; NIST SP 800-207
 
 *`missing-identity-store`. Built-in rule. STRIDE spoofing. CWE-287.*
 
-**Description.** The model contains flows authorized by end-user identity, but no in-scope identity
-store or identity provider that authenticates those users and issues their credentials. This is a
-gap in the model's completeness, not proof that identity is insecure.
+**Description.** The model contains flows authorized by end-user identity, but no identity store or
+identity provider that authenticates those users and issues their credentials, in scope or out of
+scope. This is a gap in the model's completeness, not proof that identity is insecure.
 
 **Impact.** If this risk remains unmitigated, the risks to the component that issues every trusted
 identity (credential storage, MFA, signing keys, and federation) are never evaluated. The
@@ -609,7 +611,7 @@ to the threat model, with their data flows to every asset that authorizes by end
 
 **Detection logic.** Check whether the model contains any asset with the identity-provider,
 identity-store-ldap, or identity-store-database technology, and compare that against the
-communication links with the enduser-identity-propagation authorization. Then, confirm which
+communication links with the end-user-identity-propagation authorization. Then, confirm which
 identity provider actually authenticates users, using the application team, the OIDC or SAML
 configuration (issuer URLs and metadata endpoints), and the application settings. Finally, add that
 identity provider to the model.
@@ -650,6 +652,11 @@ that a captured token cannot be replayed from a different host.
 - Reject any syntactically valid token that is presented without the matching proof of possession.
 - Where the identity provider does not yet support proof-of-possession tokens, document this as a
   known gap rather than leaving bearer-token safety as an unstated assumption.
+
+**Detection logic.** Capture an access token and a refresh token from a legitimate session, and
+replay each from a different host. A token that is accepted there is not bound to its client.
+Additionally, review the authorization server configuration for DPoP or mutual TLS sender
+constraints.
 
 **Risk assessment.** Likelihood starts at Likely, and impact starts at Medium. Impact then steps on
 the asset's integrity rating, moving one level up at Confidential/Critical or above and one level
@@ -851,6 +858,10 @@ registered applications.
   broad-scope grants to newly registered or unverified applications.
 - Review consent grants periodically and revoke those for applications no longer in active use.
 
+**Detection logic.** Review the tenant or authorization server consent settings to confirm whether a
+user can consent to applications from unverified publishers. Then, list the existing delegated
+grants and flag any high-privilege scope held by an application that no administrator approved.
+
 **Risk assessment.** Likelihood starts at Possible, and impact starts at Medium. Impact then steps
 on the asset's integrity rating, moving one level up at Confidential/Critical or above and one level
 down at Internal/Operational or below. Additionally, likelihood moves with the asset's
@@ -939,6 +950,11 @@ removed from the identity provider can still sign in here.
 - The local account must have a complex, vault-generated password that is rotated every 30 days.
 - IP restrictions must limit access to the login endpoint.
 
+**Detection logic.** Ask the system owner for the signed AO risk acceptance that covers local
+authentication on this asset, and check its scope and expiry date. Then, compare the local accounts
+on the asset with those the acceptance names, and confirm that their credentials rotate in the vault
+every 30 days and that the login endpoint is restricted by source IP.
+
 **Risk assessment.** Likelihood starts at Likely, and impact starts at Medium. Impact then steps on
 the asset's integrity rating, moving one level up at Confidential/Critical or above and one level
 down at Internal/Operational or below. Additionally, likelihood moves with the asset's
@@ -975,6 +991,10 @@ and rotates the secret without disclosing it to the human operator.
 - Where brokering is not yet available for a given asset class, document direct credential
   disclosure as a known gap with a compensating control, such as individual named accounts where the
   platform supports them, rather than leaving it as an unstated assumption.
+
+**Detection logic.** Review how administrators obtain shared credentials for this asset, and confirm
+whether the privileged access tool injects the secret into the session or shows it to the operator.
+Then, check whether the secret is rotated after each checkout.
 
 **Risk assessment.** Likelihood starts at Likely, and impact starts at High. Impact then steps on
 the highest of the asset's confidentiality, integrity, and availability ratings, moving one level up
@@ -1063,6 +1083,11 @@ privileged subject name.
 - Require manager approval or issuance-policy-gated enrollment for any template that can produce a
   certificate usable for authentication as a privileged identity.
 
+**Detection logic.** Enumerate the certificate templates on this CA (for example, with Certify or
+Certipy), and flag any template that lets the enrollee supply the subject name while low-privileged
+principals hold enrollment rights. Additionally, review who can edit templates and the CA
+configuration.
+
 **Risk assessment.** Likelihood starts at Likely, and impact starts at High. Impact then steps on
 the asset's integrity rating, moving one level up at Confidential/Critical or above and one level
 down at Internal/Operational or below. Additionally, likelihood moves with the asset's
@@ -1104,6 +1129,10 @@ required two-pass procedure.
 - Rotate the krbtgt account password twice in sequence on a recurring schedule, and immediately
   after any suspected compromise. A single rotation is insufficient, because the account retains two
   valid password versions.
+
+**Detection logic.** Run a directory security assessment (for example, PingCastle or BloodHound)
+against this directory. Specifically, check for unconstrained delegation, AdminSDHolder changes,
+trusts without SID filtering, unsigned LDAP, and the age of the krbtgt password.
 
 **Risk assessment.** Likelihood starts at Possible, and impact starts at High. Impact then steps on
 the asset's integrity rating, moving one level up at Confidential/Critical or above and one level
@@ -1148,6 +1177,10 @@ infrastructure it bridges, rather than as ordinary application infrastructure.
   infrastructure.
 - Patch it on an accelerated cadence, given its Tier-0-equivalent blast radius.
 
+**Detection logic.** Review who can log on to the hybrid sync server and who administers it, and
+compare that set with the Tier-0 administrators of the directory. Additionally, check the privileges
+of the sync service account and whether its credential is rotated and monitored.
+
 **Risk assessment.** Likelihood starts at Possible, and impact starts at High. Impact then steps on
 the highest of the asset's confidentiality, integrity, and availability ratings, moving one level up
 at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally,
@@ -1188,6 +1221,10 @@ access workstation tier.
 - High-tier credentials must then be technically prevented from authenticating outside their
   designated tier, rather than merely expected not to by policy.
 
+**Detection logic.** List the standing members of the administrative roles on this asset, and
+confirm whether activation is time-bound and approved. Additionally, review sign-in logs to see
+whether privileged accounts authenticate from ordinary workstations.
+
 **Risk assessment.** Likelihood starts at Likely, and impact starts at High. Impact then steps on
 the highest of the asset's confidentiality, integrity, and availability ratings, moving one level up
 at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally,
@@ -1202,9 +1239,8 @@ governed by the enterprise PAM program.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Access_Control_Cheat_Sheet.html
 
-**References.** NIST SP 800-53 AC-6(1) (Least Privilege — Authorize Access to Security Functions);
-NIST SP 800-53 AC-2(6) (Dynamic Privilege Management); Microsoft/industry privileged access tiering
-guidance
+**References.** NIST SP 800-53 AC-6(1) (Authorize Access to Security Functions); NIST SP 800-53
+AC-2(6) (Dynamic Privilege Management); Microsoft/industry privileged access tiering guidance
 
 ### Third-Party Vendor Remote Support Access Lifecycle Gap
 
@@ -1226,6 +1262,10 @@ deactivate it automatically at case closure or at a defined expiry, whichever co
 - Log every vendor remote access session to the SIEM separately from internal administrative access,
   so that vendor access can be reviewed independently.
 - Audit periodically for any vendor access grant with no associated open support case.
+
+**Detection logic.** List the vendor accounts and remote support channels on this asset, and check
+each for an expiry date and a linked support case. Then, review the access logs for vendor sessions
+that fall outside any open case.
 
 **Risk assessment.** Likelihood starts at Possible, and impact starts at Medium. Impact then steps
 on the highest of the asset's confidentiality, integrity, and availability ratings, moving one level
@@ -1434,9 +1474,10 @@ Endpoint Security Solutions (ESS) implementation guidance
 
 *`missing-cloud-hardening`. Built-in rule. STRIDE tampering. CWE-1008.*
 
-**Description.** This cloud asset, trust boundary, or shared runtime is not marked as hardened
-against its provider's baseline (the CIS Foundations Benchmark or the DISA Cloud Computing SRG).
-Typical gaps are public storage or database endpoints, missing control-plane audit logging,
+**Description.** This cloud trust boundary, or this shared runtime that runs an asset inside one,
+has not been shown to meet its provider's hardening baseline (the CIS Foundations Benchmark or the
+DISA Cloud Computing SRG). The rule fires on every such boundary and runtime that holds an in-scope
+asset. Typical gaps are public storage or database endpoints, missing control-plane audit logging,
 long-lived access keys, IMDSv1, and over-broad role assignments.
 
 **Impact.** If this risk remains unmitigated, an attacker can reach cloud resources through paths
@@ -1472,8 +1513,9 @@ missing diagnostic settings or CloudTrail trails.
 integrity rating of the asset, shared runtime, or trust boundary (meaning its highest-rated
 content), moving one level up for a rating of Confidential/Critical or above and one level down for
 Internal/Operational or below. Additionally, likelihood moves one level with the asset's
-attractiveness (RAA) and internet exposure. Treat any publicly accessible store of CUI as High
-regardless of score.
+attractiveness (RAA) and internet exposure on a finding for a single asset, and stays at Possible on
+a finding for a boundary or a runtime. Treat any publicly accessible store of CUI as High regardless
+of score.
 
 **False positives.** Two kinds of component can be treated as false positives after review: (1)
 cloud components that run no part of the target architecture, and (2) components already scored
@@ -1716,6 +1758,10 @@ and option ROMs), tracked and patched on a defined cadence that is independent o
 - Where the platform supports it, enable firmware-level attestation, so that a below-OS modification
   is detectable rather than silently persistent.
 
+**Detection logic.** Inventory the firmware versions on this host (UEFI or BIOS, TPM, BMC, and
+option ROMs), and compare them with the current vendor releases and advisories. Then, confirm that
+firmware is tracked in patch management on its own cadence.
+
 **Risk assessment.** Likelihood starts at Unlikely, and impact starts at Medium. Impact then steps
 on the asset's integrity rating, moving one level up at Confidential/Critical or above and one level
 down at Internal/Operational or below. Additionally, likelihood moves with the asset's
@@ -1756,6 +1802,10 @@ and verify the attestation results before trusting the host's post-boot state.
 - Treat a host with secure boot disabled or with no TPM as non-compliant, rather than as a silently
   accepted gap.
 
+**Detection logic.** Check the host firmware settings for secure boot and for TPM-backed measured
+boot. Then, confirm that an attestation service evaluates the measurements, and that a host failing
+attestation is kept out of service.
+
 **Risk assessment.** Likelihood starts at Unlikely, and impact starts at Medium. Impact then steps
 on the asset's integrity rating, moving one level up at Confidential/Critical or above and one level
 down at Internal/Operational or below. Additionally, likelihood moves with the asset's
@@ -1794,6 +1844,10 @@ network access to an isolated management network segment.
   available, and unused virtual media features.
 - Place the BMC network interfaces on an isolated out-of-band management network that has no route
   from general application traffic and is reachable only from a dedicated administrative path.
+
+**Detection logic.** Scan the management network for BMC interfaces (IPMI, Redfish, and the web
+console), and test each for default credentials and for services that are not needed. Additionally,
+confirm that the BMC interfaces are reachable only from the isolated management segment.
 
 **Risk assessment.** Likelihood starts at Possible, and impact starts at High. Impact then steps on
 the highest of the asset's confidentiality, integrity, and availability ratings, moving one level up
@@ -1997,9 +2051,8 @@ registry, with digest pinning and admission-controller signature verification en
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html
 
-**References.** DISA Kubernetes STIG; NIST SP 800-53 SA-12 (Supply Chain Protection) and SR-3
-(Supply Chain Controls and Processes); NIST SP 800-218 (SSDF 1.1) PW.4, PS.2; SLSA (Supply-chain
-Levels for Software Artifacts)
+**References.** DISA Kubernetes STIG; NIST SP 800-53 SR-3 (Supply Chain Controls and Processes);
+NIST SP 800-218 (SSDF 1.1) PW.4, PS.2; SLSA (Supply-chain Levels for Software Artifacts)
 
 ### Vulnerability Scanner Privileged Credential Exposure
 
@@ -2330,8 +2383,8 @@ anomalous writes.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Microservices_Security_Cheat_Sheet.html
 
-**References.** NIST SP 800-53 SC-8 (Transmission Integrity); NIST SP 800-53 AC-3 (Access
-Enforcement); NIST SP 800-53 AU-2 (Event Logging); DoD CDS implementation guidance
+**References.** NIST SP 800-53 SC-8 (Transmission Confidentiality and Integrity); NIST SP 800-53
+AC-3 (Access Enforcement); NIST SP 800-53 AU-2 (Event Logging); DoD CDS implementation guidance
 
 ### CDS: Inadvertent Above-Releasable Content Inclusion in Downward Release
 
@@ -2486,9 +2539,9 @@ Reporting)
 
 *`cds-misclassification-audit-gap`. Custom rule. STRIDE repudiation. CWE-778.*
 
-**Description.** Classification correctness on the low-to-high transfer path is a human judgment
-that the application cannot enforce technically. Thus, the application's main contribution to
-spillage prevention is the completeness of the audit trail it produces.
+**Description.** Classification correctness on a cross-domain transfer path, in either direction, is
+a human judgment that the application cannot enforce technically. Thus, the application's main
+contribution to spillage prevention is the completeness of the audit trail it produces.
 
 **Impact.** If this risk remains unmitigated, an incomplete or tampered audit trail prevents a
 spillage event from being reconstructed or attributed after the fact.
@@ -2617,8 +2670,8 @@ origins.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Microservices_Security_Cheat_Sheet.html
 
-**References.** NIST SP 800-53 SC-8 (Transmission Integrity); NIST SP 800-53 AC-3 (Access
-Enforcement); NIST SP 800-53 AU-2 (Event Logging)
+**References.** NIST SP 800-53 SC-8 (Transmission Confidentiality and Integrity); NIST SP 800-53
+AC-3 (Access Enforcement); NIST SP 800-53 AU-2 (Event Logging)
 
 ### CDS: Transfer Interface Covert Channel Exposure
 
@@ -2770,10 +2823,11 @@ to an approved, FIPS-compatible cipher suite list.
 - Configure TLS to support only TLS 1.2 and TLS 1.3, and explicitly disable TLS 1.0, TLS 1.1, and
   SSL 3.0.
 - Restrict cipher suites to those that provide forward secrecy (ECDHE key exchange) and strong
-  symmetric ciphers (AES-128-GCM, AES-256-GCM, and CHACHA20-POLY1305).
+  symmetric ciphers (AES-128-GCM and AES-256-GCM). CHACHA20-POLY1305 is not a FIPS-approved
+  algorithm, so leave it out wherever FIPS 140 validation applies.
 - Disable the RC4, 3DES, NULL, EXPORT, and anonymous DH cipher suites.
-- For Azure Application Gateway and Front Door, apply the predefined TLS policy
-  AppGwSslPolicy20220101S or an equivalent.
+- For Azure Application Gateway, apply the predefined TLS policy AppGwSslPolicy20220101S or an
+  equivalent. For Azure Front Door, set the minimum TLS version to 1.2.
 - Verify the configuration with automated TLS scanning on every deployment.
 
 **Detection logic.** Run testssl.sh or sslyze against every TLS endpoint in the CI/CD pipeline, and
@@ -2906,7 +2960,7 @@ Facility-Related Control Systems); NIST SP 800-82 (Guide to Operational Technolo
 
 ### Missing Network Micro-Segmentation
 
-*`missing-network-micro-segmentation`. Script rule. STRIDE information disclosure. CWE-1008.*
+*`missing-network-micro-segmentation`. Script rule. STRIDE information disclosure. CWE-653.*
 
 **Description.** The workload lacks an explicit, default-deny network policy. As a result, it allows
 unrestricted east-west traffic within the cluster.
@@ -2948,7 +3002,7 @@ Architecture); CIS Kubernetes Benchmark
 
 *`missing-network-segmentation`. Built-in rule. STRIDE elevation of privilege. CWE-1008.*
 
-**Description.** A sensitive, high-attractiveness asset (an RAA of 50% or higher) or a data store
+**Description.** An asset with an RAA of 50% or higher that is either sensitive or a data store
 shares a network segment, with no trust boundary, with lower-trust components that have no
 legitimate direct connection to it, such as clients, web tiers, build pipelines, or monitoring
 hosts.
@@ -3015,6 +3069,10 @@ adjacencies, and register route origin authorizations for its advertised prefixe
   announcements.
 - Apply prefix and max-prefix filtering on peering sessions, as a defense-in-depth backstop against
   both malicious hijacks and operational route leaks.
+
+**Detection logic.** Review the router configuration on each external BGP adjacency for route origin
+validation against an RPKI validator. Then, look up the advertised prefixes in a public RPKI
+validator to confirm that a route origin authorization covers each one.
 
 **Risk assessment.** Likelihood starts at Unlikely, and impact starts at Low. Impact then steps on
 the asset's integrity rating, moving one level up at Confidential/Critical or above and one level
@@ -3108,6 +3166,10 @@ default-deny macro- and micro-segmentation that permits only that mapped baselin
   segments that are distinct from each other and from lower-trust systems, rather than on a shared
   flat network.
 
+**Detection logic.** Compare the firewall and ACL rule base of this network with a map of the
+communication paths it requires. Then, scan from a low-trust segment to confirm that only the mapped
+paths are reachable, and that the default action is deny.
+
 **Risk assessment.** Likelihood starts at Possible, and impact starts at Low. Impact then steps on
 the highest of the asset's confidentiality, integrity, and availability ratings, moving one level up
 at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally,
@@ -3145,6 +3207,10 @@ certificate-validated method, that resists credential harvesting by an impersona
 - With such a method, a client can detect and reject an impersonating access point, whereas a
   credential-harvesting-prone method can be captured by any access point that broadcasts the right
   SSID.
+
+**Detection logic.** Confirm that wireless intrusion detection is deployed and alerts on an
+evil-twin access point, by standing up a test access point with the production SSID. Additionally,
+review the client configuration for server certificate validation under EAP.
 
 **Risk assessment.** Likelihood starts at Unlikely, and impact starts at Medium. Impact then steps
 on the asset's integrity rating, moving one level up at Confidential/Critical or above and one level
@@ -3475,7 +3541,7 @@ at execution time, (2) the job queues are accessible only to the application ser
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
 
 **References.** NIST SP 800-53 AC-3 (Access Enforcement); CWE-367 (TOCTOU Race Condition); NIST SP
-800-53 AU-3 (Audit Record Content)
+800-53 AU-3 (Content of Audit Records)
 
 ### Bulk Import/Export Data Abuse
 
@@ -3523,7 +3589,7 @@ injection, and (3) export size is bounded by a hard per-request limit.
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Injection_Prevention_Cheat_Sheet.html
 
 **References.** OWASP CSV Injection; NIST SP 800-53 AC-3 (Access Enforcement); NIST SP 800-53 SC-5
-(DoS Protection)
+(Denial-of-service Protection)
 
 ### CI/CD Pipeline and Admission-Policy Tampering Outside Repository Trail
 
@@ -3762,6 +3828,10 @@ recurring basis, and remove any DNS record for a resource that has been deprovis
 - Where the platform supports it, use a DNS record type that fails closed (resolves to nothing)
   rather than one that remains claimable when its target is gone.
 
+**Detection logic.** Export the DNS records of this asset, and resolve each CNAME and alias target
+to confirm that the resource behind it still exists and is still owned by the organization. Flag any
+record that points to a deprovisioned or renamed resource.
+
 **Risk assessment.** Likelihood starts at Possible, and impact starts at Low. Impact then steps on
 the asset's integrity rating, moving one level up at Confidential/Critical or above and one level
 down at Internal/Operational or below. Additionally, likelihood moves with the asset's
@@ -3775,8 +3845,8 @@ resources on a recurring schedule.
 
 **Cheat sheet.** https://learn.microsoft.com/en-us/azure/security/fundamentals/subdomain-takeover
 
-**References.** NIST SP 800-53 SC-20 (Secure Name/Address Resolution Service); OWASP Testing Guide
-(Subdomain Takeover)
+**References.** NIST SP 800-53 SC-20 (Secure Name/Address Resolution Service (Authoritative
+Source)); OWASP Testing Guide (Subdomain Takeover)
 
 ### Dependency Confusion via Unclaimed Internal Package Namespace
 
@@ -3917,8 +3987,8 @@ every resolver has been audited for field-level authorization coverage.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/GraphQL_Cheat_Sheet.html
 
-**References.** OWASP GraphQL Cheat Sheet; NIST SP 800-53 SC-5 (DoS Protection); NIST SP 800-53 AC-3
-(Access Enforcement)
+**References.** OWASP GraphQL Cheat Sheet; NIST SP 800-53 SC-5 (Denial-of-service Protection); NIST
+SP 800-53 AC-3 (Access Enforcement)
 
 ### Improper API Inventory Management
 
@@ -4462,7 +4532,7 @@ limits.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html
 
-**References.** NIST SP 800-53 SC-5 (Denial of Service Protection)
+**References.** NIST SP 800-53 SC-5 (Denial-of-service Protection)
 
 ### Push instead of Pull Deployment
 
@@ -4550,7 +4620,7 @@ risk if the raw search endpoint is exposed, or if queries are unbounded.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html
 
-**References.** NIST SP 800-53 SC-5 (Denial of Service Protection)
+**References.** NIST SP 800-53 SC-5 (Denial-of-service Protection)
 
 ### Search-Query Injection
 
@@ -4618,13 +4688,13 @@ or file paths.
 **Impact.** If this risk remains unmitigated, an attacker can use injected HTML or CSS to read local
 files, or to reach the cloud metadata endpoint, from the rendering process.
 
-**Mitigation.** Disable JavaScript execution and external resource loading in the PDF renderer, and
-sanitize all user-supplied content before inserting it into a template.
+**Mitigation.** Disable JavaScript execution in the PDF renderer, block its outbound network access,
+and sanitize all user-supplied content before inserting it into a template.
 
 - Disable JavaScript execution in the PDF renderer's configuration (for wkhtmltopdf,
-  --disable-javascript, and for Puppeteer, javascript=false).
-- Disable external resource loading (for wkhtmltopdf, --no-background and
-  --disable-local-file-access).
+  --disable-javascript, and for Puppeteer, page.setJavaScriptEnabled(false)).
+- Disable local file access (for wkhtmltopdf, --disable-local-file-access). The renderer does not
+  stop remote fetches itself, so the sandbox below is what blocks external resource loading.
 - Sanitize all user-supplied content with a strict HTML sanitizer (for example, DOMPurify) before
   inserting it into the PDF template, and allow only a safe subset of formatting tags.
 - Run the PDF renderer in a network-isolated sandbox with no outbound connectivity and no filesystem
@@ -4703,7 +4773,9 @@ internet exposure.
 
 **False positives.** After code review, servers can be treated as false positives when their
 outgoing request destinations are fixed in server-side configuration, with no caller influence over
-the scheme, host, port, or path. An asset that takes in no data is left out, meaning one with (1) no
+the scheme, host, port, or path. That includes a link that the cloud platform sends on the
+resource's behalf, such as a diagnostic setting that writes logs to a workspace, since the asset
+builds no request for it. An asset that takes in no data is left out, meaning one with (1) no
 incoming link, and (2) no data received over an outgoing link, since nothing upstream can steer its
 fetches (CWE-918).
 
@@ -4849,7 +4921,7 @@ marketplace plugins are present.
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Third_Party_Javascript_Management_Cheat_Sheet.html
 
 **References.** DoD DevSecOps Reference Architecture; NIST SP 800-53 CM-7 (Least Functionality);
-NIST SP 800-53 SA-12 (Supply Chain Protection); NIST SP 800-218 (SSDF 1.1) PW.4
+NIST SP 800-53 SR-3 (Supply Chain Controls and Processes); NIST SP 800-218 (SSDF 1.1) PW.4
 
 ### Unchecked Deployment
 
@@ -4952,7 +5024,7 @@ limits, or step-up authentication) that is distinct from generic API rate limiti
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html
 
 **References.** OWASP API Security Top 10: API6:2023 (Unrestricted Access to Sensitive Business
-Flows); OWASP Automated Threats to Web Applications (OAT); NIST SP 800-53 SC-5 (Denial of Service
+Flows); OWASP Automated Threats to Web Applications (OAT); NIST SP 800-53 SC-5 (Denial-of-service
 Protection)
 
 ### Unsafe Consumption of APIs
@@ -5240,8 +5312,8 @@ independent of cookies, and (3) every connection uses wss://.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html
 
-**References.** NIST SP 800-53 SC-8 (Transmission Integrity); OWASP HTML5 Security Cheat Sheet;
-CWE-346 (Origin Validation Error)
+**References.** NIST SP 800-53 SC-8 (Transmission Confidentiality and Integrity); OWASP HTML5
+Security Cheat Sheet; CWE-346 (Origin Validation Error)
 
 ### XML External Entity (XXE)
 
@@ -5516,8 +5588,11 @@ that lives only within a session, with no persistence across sessions.
 
 **False positives.** The agent uses only context-window memory, with no external persistence layer,
 and discards that memory entirely at the end of the session. Additionally, likelihood is one level
-higher when the memory store is written from outside its trust boundary, namely when it is
-internet-facing or has a non-readonly incoming link from another boundary.
+higher when the memory store is written from outside its trust boundary, namely when it has a
+non-readonly incoming link from (1) an internet-facing, out-of-scope, or external-entity caller, (2)
+a caller on an open path behind an edge component, or (3) a frontend in another network boundary.
+The step does not apply to an asset that is itself internet-exposed, since exposure already raises
+likelihood by one level.
 
 **AISVS.** C8.2 - Embedding Sanitization & Validation / C8.3 - Memory Expiry & Revocation
 
@@ -5526,6 +5601,67 @@ internet-facing or has a non-readonly incoming link from another boundary.
 **References.** MITRE ATLAS AML.T0080 (AI Agent Context Poisoning), AML.T0080.000 (Memory),
 AML.T0080.001 (Thread), AML.T0081 (Modify AI Agent Configuration), AML.T0092 (Manipulate User LLM
 Chat History); OWASP Top 10 for Agentic Applications 2026 ASI06 (Memory and Context Poisoning)
+
+### AI Coding Agent Write Access to Source and Build
+
+*`ai-coding-agent-delivery-write-access`. Script rule. STRIDE tampering. CWE-269.*
+
+**Description.** An AI coding agent can write to a source repository, a build pipeline, or an
+artifact registry. The agent reads content it did not write, such as issues, dependencies, and web
+pages, and any of it can steer what the agent commits or runs. Thus, unless a person reviews each
+change before it is merged or built, injected instructions can reach the software that this system
+ships.
+
+**Impact.** If this risk remains unmitigated, an adversary who influences the agent can add a
+backdoor, weaken a check, change a build step, or publish an altered artifact under the agent's
+identity, and the change then deploys through the organization's own trusted pipeline.
+
+**Mitigation.** Limit each coding agent to proposing changes, and require human review before
+anything it writes is merged, built, or published.
+
+- Give the agent its own identity with the least access its task needs, so that it can open a pull
+  request and cannot push to a protected branch, change pipeline definitions, or publish artifacts.
+- Require review and approval by a person other than the one who started the agent before its change
+  is merged, and enforce this with branch protection.
+- Run the agent in an isolated, ephemeral environment without production credentials or long-lived
+  secrets, and restrict its network access to an allowlist.
+- Treat issues, pull-request comments, dependency content, and web pages as untrusted input to the
+  agent, and review its instruction and rules files like code.
+- Sign commits and artifacts, and record which changes an agent authored, so that its work can be
+  traced and reverted.
+
+**Detection logic.** List the identities that coding agents use and the repositories, pipelines, and
+registries each can write to. Then, check branch protection and pipeline permissions for a path that
+lets an agent merge, build, or publish without human approval, and review the history for
+agent-authored changes that were merged unreviewed.
+
+**Risk assessment.** Likelihood starts at Possible, and impact starts at High. Impact steps on the
+highest integrity rating across the agent and the repositories, pipelines, and registries it can
+write to, moving one level up at Critical or above and one level down at Operational or below.
+Additionally, likelihood moves with the asset's attractiveness (RAA) and internet exposure. Once the
+condition is confirmed, the finding is Critical when the agent can merge or publish with no human
+review. However, it is Medium when the agent can only open pull requests that a person must approve.
+
+**False positives.** This rule fires on an in-scope ai-coding-agent that has an outgoing
+communication link that is not readonly to a sourcecode-repository, a build-pipeline, or an
+artifact-registry. A coding agent whose links to those assets are all readonly does not fire.
+Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is
+confirmed that branch protection and pipeline permissions prevent the agent from merging, building,
+or publishing without human approval.
+
+**ASVS.** V15 - Secure Coding and Architecture
+
+**AISVS.** C9.2 - High-Impact Action Approval and Irreversibility Controls / C9.5 - Agent
+Authorization, Delegation, and Continuous Enforcement
+
+**Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html
+
+**References.** OWASP Top 10 for Agentic Applications 2026 ASI02 (Tool Misuse and Exploitation) and
+ASI04 (Agentic Supply Chain); OWASP LLM Top 10 2026 LLM01 (Prompt Injection) and LLM03 (Excessive
+Agency); OWASP Top 10 CI/CD Security Risks CICD-SEC-1 (Insufficient Flow Control Mechanisms) and
+CICD-SEC-4 (Poisoned Pipeline Execution); MITRE ATLAS AML.T0119 (Exploit Automated Artifact
+Processing Pipeline) and AML.T0112.000 (Local AI Agent); MITRE ATT&CK T1195.002 (Compromise Software
+Supply Chain); NIST SP 800-218 PS.1 and PW.7; CWE-269; NIST SP 800-53 CM-3, CM-5, and SA-10
 
 ### AI Operational Control Gap
 
@@ -5617,6 +5753,10 @@ standing policy that prohibits fully autonomous safety-relevant decisions.
   policy should be checked at system intake and design review, rather than left to individual
   deployment teams to assess for themselves.
 
+**Detection logic.** Trace every path from the AI system output to an OT or safety-critical
+actuator, and confirm that each one passes a human authorization gate that the AI system cannot
+bypass. Then, test the gate by submitting an actuation request without approval.
+
 **Risk assessment.** Likelihood starts at Possible, and impact starts at High. Impact then steps on
 the highest of the asset's confidentiality, integrity, and availability ratings, moving one level up
 at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally,
@@ -5667,12 +5807,12 @@ recovery time objective. Additionally, review the retrieval-health monitoring an
 in a test environment, break retrieval, and confirm that the system reports grounding as unavailable
 instead of answering.
 
-**Risk assessment.** Likelihood starts at Unlikely, and impact starts at Low. Impact steps on the
-asset's availability rating, moving one level up at Confidential/Critical or above and one level
-down at Internal/Operational or below. Additionally, likelihood moves with the asset's
-attractiveness (RAA) and internet exposure. Once the condition is confirmed, the finding is High for
-a mission-critical retrieval capability with no tested rebuild, no retrieval-health monitoring, or a
-fallback that answers without grounding.
+**Risk assessment.** Likelihood starts at Unlikely, and impact starts at Low. The rule fires only on
+an asset whose availability rating is Critical or above, so the availability step always moves
+impact one level up, to Medium. Additionally, likelihood moves with the asset's attractiveness (RAA)
+and internet exposure. Once the condition is confirmed, the finding is High for a mission-critical
+retrieval capability with no tested rebuild, no retrieval-health monitoring, or a fallback that
+answers without grounding.
 
 **False positives.** This rule fires on an in-scope ai-vector-store, ai-feature-store, or
 ai-rag-pipeline whose availability is rated critical or mission-critical, since those are the
@@ -5730,10 +5870,12 @@ finding is High when they are pulled through an internal registry without scanni
 **False positives.** This rule fires on every in-scope ai-model-registry, ai-model-serving,
 ai-agent-orchestrator, and ai-tool-server asset, because each one loads third-party AI components.
 However, likelihood steps up one level when the asset pulls, through an outgoing readonly link, from
-an external asset, namely an external entity, or an internet-facing or out-of-scope asset, such as a
-public model hub or package index. Callers of the asset do not count. Dispose of a
-confirmed-compliant asset through risk_tracking, logging it as mitigated once approved-source
-admission, pinning with verification, scanning, and an AI bill of materials are confirmed.
+a source the organization does not run, namely an external entity or an out-of-scope asset, such as
+a public model hub or package index. An in-scope internet-facing asset is the organization's own and
+does not count, and neither do callers of the asset. The link must set readonly, since a link that
+only sends (a call to a vendor API) pulls no component. Dispose of a confirmed-compliant asset
+through risk_tracking, logging it as mitigated once approved-source admission, pinning with
+verification, scanning, and an AI bill of materials are confirmed.
 
 **ASVS.** V15 - Secure Coding and Architecture
 
@@ -6288,14 +6430,15 @@ if the hidden context embeds a credential or an access-control decision, and Hig
 business logic, internal tool definitions, or guardrail rules. Otherwise, the finding is Medium.
 
 **False positives.** This rule fires on an in-scope ai-llm-endpoint, ai-rag-pipeline, or
-ai-agent-orchestrator that is internet-facing, or that has an incoming link from an outside caller.
-An outside caller is an external entity, an internet-facing or out-of-scope asset, or a frontend (a
-web application, reverse proxy, WAF, load balancer, or client) in a different network boundary. As
-in Threagile's own rules, execution-environment boundaries are looked through to the enclosing
-network boundary. Thus, an asset that only internal services reach does not fire. Dispose of a
-confirmed-compliant asset through risk_tracking, logging it as mitigated once the hidden context is
-confirmed free of secrets and access-control logic, and an output filter for hidden-context echoes
-is active.
+ai-agent-orchestrator that is internet-facing or on an open path behind an edge component, or that
+has an incoming link from an outside caller. An outside caller is an external entity, an
+internet-facing or out-of-scope asset, an asset on an open path behind an edge component, or a
+frontend (a web application, reverse proxy, WAF, load balancer, or client) in a different network
+boundary. As in Threagile's own rules, execution-environment boundaries are looked through to the
+enclosing network boundary. Thus, an asset reached only by internal services that are not on an open
+path does not fire. Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once the hidden context is confirmed free of secrets and access-control logic, and an
+output filter for hidden-context echoes is active.
 
 **ASVS.** V8 - Authorization
 
@@ -6339,12 +6482,13 @@ validation. Then, in a test environment, send injection payloads through the mod
 sink.
 
 **Risk assessment.** Likelihood starts at Likely, and impact starts at Medium. Impact steps on the
-highest integrity rating across the asset, the callers that consume its output, and the assets it
-sends output to, moving one level up at Confidential/Critical or above and one level down at
-Internal/Operational or below. Additionally, likelihood moves with the asset's attractiveness (RAA)
-and internet exposure. Once the condition is confirmed, the finding is Critical when the output
-reaches an unsandboxed interpreter or a broadly privileged API. Otherwise, the finding is High for
-any sink without sink-specific encoding or validation.
+highest integrity rating across the asset, the callers that consume its output directly or through a
+gateway or guardrail (whose own rating is not counted), and the assets it sends output to, moving
+one level up at Confidential/Critical or above and one level down at Internal/Operational or below.
+Additionally, likelihood moves with the asset's attractiveness (RAA) and internet exposure. Once the
+condition is confirmed, the finding is Critical when the output reaches an unsandboxed interpreter
+or a broadly privileged API. Otherwise, the finding is High for any sink without sink-specific
+encoding or validation.
 
 **False positives.** This rule fires on an in-scope ai-llm-endpoint, ai-model-serving,
 ai-agent-orchestrator, or ai-rag-pipeline whose output something consumes. A consumer is any asset
@@ -6467,13 +6611,15 @@ when the model was trained or fine-tuned on confidential data, and its API is re
 the boundary without per-identity budgets. Otherwise, the finding is Medium.
 
 **False positives.** This rule fires on an in-scope ai-llm-endpoint or ai-model-serving asset that
-is internet-facing, or that has an incoming link from an outside caller. An outside caller is an
-external entity, an internet-facing or out-of-scope asset, or a frontend (a web application, reverse
-proxy, WAF, load balancer, or client) in a different network boundary. As in Threagile's own rules,
+is internet-facing or on an open path behind an edge component, or that has an incoming link from an
+outside caller. An outside caller is an external entity, an internet-facing or out-of-scope asset,
+an asset on an open path behind an edge component, or a frontend (a web application, reverse proxy,
+WAF, load balancer, or client) in a different network boundary. As in Threagile's own rules,
 execution-environment boundaries are looked through to the enclosing network boundary. Thus, a model
-reached only through internal services (for example, an agent orchestrator) does not fire. Dispose
-of a confirmed-compliant asset through risk_tracking, logging it as mitigated once authenticated,
-budgeted access, minimal outputs, and privacy-preserving training are confirmed.
+reached only through internal services that are not on an open path (for example, an agent
+orchestrator two hops behind the edge) does not fire. Dispose of a confirmed-compliant asset through
+risk_tracking, logging it as mitigated once authenticated, budgeted access, minimal outputs, and
+privacy-preserving training are confirmed.
 
 **ASVS.** V8 - Authorization
 
@@ -6679,6 +6825,10 @@ disconnected enclave, not only at transfer time.
 - Keep the signing key's custody chain outside the enclave, so that an insider within the enclave
   cannot re-sign a tampered package.
 
+**Detection logic.** Review how the model package is assembled and signed before transfer, and how
+it is verified inside the enclave. Then, alter one file of a test package and confirm that loading
+fails against the pinned key.
+
 **Risk assessment.** Likelihood starts at Unlikely, and impact starts at High. Impact then steps on
 the asset's integrity rating, moving one level up at Confidential/Critical or above and one level
 down at Internal/Operational or below. Additionally, likelihood moves with the asset's
@@ -6723,6 +6873,10 @@ verification before the decision is finalized.
   final.
 - Periodically sample the production outputs that feed real decisions against ground truth, to
   measure the actual hallucination rate in context rather than only in a lab benchmark.
+
+**Detection logic.** Walk through each workflow in which AI-generated output feeds a consequential
+decision, and check whether the interface shows a confidence indicator, a citation, or provenance.
+Then, confirm that the workflow records an explicit human verification step.
 
 **Risk assessment.** Likelihood starts at Likely, and impact starts at Low. Impact then steps on the
 asset's integrity rating, moving one level up at Confidential/Critical or above and one level down
@@ -6786,13 +6940,13 @@ sensitive data. Otherwise, the finding is Medium.
 **False positives.** This rule fires on an in-scope ai-rag-ingest-pipeline or ai-rag-pipeline that
 takes content in from outside, in one of two ways. First, an outside caller writes into it through
 an incoming link that is not readonly. An outside caller is an external entity, an internet-facing
-or out-of-scope asset, or a frontend (a web application, reverse proxy, WAF, load balancer, or
-client) in a different network boundary, and as in Threagile's own rules, execution-environment
-boundaries are looked through to the enclosing network boundary. Second, it pulls from an external
-asset through an outgoing readonly link. Read-only queries from users are not corpus writes, so they
-do not count. Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated
-once approved-source ingest, per-chunk provenance, validation, and trust-level separation are
-confirmed.
+or out-of-scope asset, an asset on an open path behind an edge component, or a frontend (a web
+application, reverse proxy, WAF, load balancer, or client) in a different network boundary, and as
+in Threagile's own rules, execution-environment boundaries are looked through to the enclosing
+network boundary. Second, it pulls from an external asset through an outgoing readonly link.
+Read-only queries from users are not corpus writes, so they do not count. Dispose of a
+confirmed-compliant asset through risk_tracking, logging it as mitigated once approved-source
+ingest, per-chunk provenance, validation, and trust-level separation are confirmed.
 
 **AISVS.** C8.2 - Embedding Sanitization & Validation / C12.5 - Training Data & Model Lifecycle
 Audit
@@ -6846,8 +7000,9 @@ is High for confidential data.
 
 **False positives.** This rule fires on an in-scope ai-llm-endpoint, ai-rag-pipeline, or
 ai-agent-orchestrator that processes a data asset rated confidential or higher, and that is
-internet-facing or has an incoming link from an outside caller. An outside caller is an external
-entity, an internet-facing or out-of-scope asset, or a frontend (a web application, reverse proxy,
+internet-facing, is on an open path behind an edge component, or has an incoming link from an
+outside caller. An outside caller is an external entity, an internet-facing or out-of-scope asset,
+an asset on an open path behind an edge component, or a frontend (a web application, reverse proxy,
 WAF, load balancer, or client) in a different network boundary. As in Threagile's own rules,
 execution-environment boundaries are looked through to the enclosing network boundary. Dispose of a
 confirmed-compliant asset through risk_tracking, logging it as mitigated once retrieval-time
@@ -6865,6 +7020,63 @@ ATLAS AML.T0136 (Exfiltration via AI User Interface), AML.T0137.003 (Extract Mem
 AML.T0024; MAESTRO layers 1, 2, and 5; CWE-200; CWE-201; CWE-359; NIST SP 800-53 AC-3, AC-4, SC-28,
 and SI-4; Mappings from the OWASP GenAI Security Crosswalk 2026-Q3
 (https://github.com/GenAI-Security-Project/crosswalk)
+
+### Shared AI Accelerator Isolation Gap
+
+*`ai-shared-accelerator-isolation`. Script rule. STRIDE information disclosure. CWE-226.*
+
+**Description.** This asset runs model inference or training for more than one tenant on shared
+compute. Tenants then share accelerator memory, and often a prompt or key-value cache, and neither
+is cleared or partitioned by default. Thus, one tenant's workload can read what another tenant's
+workload left behind, or infer it from timing.
+
+**Impact.** If this risk remains unmitigated, one tenant can recover another tenant's prompts,
+responses, intermediate activations, or model parameters from accelerator memory, or learn from
+cache timing what another tenant submitted.
+
+**Mitigation.** Isolate each tenant on the accelerator and in every inference cache, and clear
+accelerator memory between workloads.
+
+- Give each tenant a dedicated accelerator or a hardware-enforced partition, and do not rely on time
+  slicing alone to separate tenants.
+- Clear accelerator memory between workloads, and confirm that the driver and firmware versions in
+  use zero memory on allocation.
+- Scope every prompt cache, key-value cache, and batch to one tenant, so that neither cached content
+  nor response timing crosses a tenant boundary.
+- Run workloads that process the most sensitive data on dedicated hosts or in a trusted execution
+  environment that covers the accelerator.
+- Pin and attest accelerator firmware, and restrict accelerator interconnects to approved endpoints.
+
+**Detection logic.** List the accelerators that serve more than one tenant and how each one is
+shared (dedicated, partitioned, or time sliced). Then, confirm that memory is cleared between
+workloads, and list each prompt cache, key-value cache, and batching layer with the key that scopes
+it to a tenant.
+
+**Risk assessment.** Likelihood starts at Unlikely, and impact starts at Medium. Impact steps on the
+asset's confidentiality rating, moving one level up at Confidential/Critical or above and one level
+down at Internal/Operational or below. Additionally, likelihood moves with the asset's
+attractiveness (RAA) and internet exposure. Once the condition is confirmed, the finding is High
+when tenants at different classification levels or from different organizations share an accelerator
+with no partition. However, it is Medium when tenants share only a cache that is not scoped to a
+tenant.
+
+**False positives.** This rule fires on an in-scope ai-model-serving or ai-training-pipeline asset
+that is multi_tenant, since those are the assets that run on accelerators. A managed model API that
+the provider shares among its customers is not multi_tenant in this sense. Dispose of a
+confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that
+tenants are isolated on the accelerator, that its memory is cleared between workloads, and that
+every inference cache is scoped to one tenant.
+
+**AISVS.** C4.2 - AI Hardware Security / C5.3 - Multi-Tenant Isolation
+
+**Cheat sheet.** https://owasp.org/www-project-top-10-for-large-language-model-applications/
+
+**References.** MITRE ATLAS AML.T0153 (Collect Data from Accelerator Memory) and AML.T0150 (Analyze
+AI Side Channels); OWASP GenAI Data Security 2026 DSGAI11 (Cross-Context Conversation Bleed); Trail
+of Bits, "LeftoverLocals: Listening to LLM responses through leaked GPU local memory" (January
+2024), CVE-2023-4969; Gu et al., "Auditing Prompt Caching in Language Model APIs" (2025); CWE-226;
+CWE-203; CWE-1189; NIST SP 800-53 SC-4 (Information in Shared System Resources) and SC-39 (Process
+Isolation)
 
 ### Synthetic Data and Anonymization Pitfalls
 
@@ -6919,6 +7131,61 @@ MITRE ATLAS AML.T0137.000 (Infer Membership) and AML.T0025; MAESTRO layers 1 and
 CWE-330; NIST SP 800-53 SI-4, RA-5, and CA-7; Mappings from the OWASP GenAI Security Crosswalk
 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
 
+### Third-Party Tool Server Trust
+
+*`ai-third-party-tool-server-trust`. Script rule. STRIDE elevation of privilege. CWE-829.*
+
+**Description.** This agent calls a tool server that another party operates. The agent's model reads
+that server's tool names, descriptions, and results as trusted context, and the operator can change
+them at any time. Thus, a compromised or dishonest server can instruct the agent through its tool
+definitions, with no change to anything this organization deploys.
+
+**Impact.** If this risk remains unmitigated, whoever controls the tool server can steer the agent
+to misuse its other tools, disclose the data in its context, or act on a user's behalf, and a
+definition that was reviewed once can be replaced later without notice.
+
+**Mitigation.** Pin and review the tool definitions of every third-party tool server, and treat its
+definitions and results as untrusted input.
+
+- Record a hash of each third-party tool's full definition (name, description, and schema) at
+  review, and refuse or re-review the tool when the definition changes.
+- Connect only to tool servers on an approved list, and authenticate each one.
+- Treat tool descriptions and tool results as untrusted content: keep them out of the instruction
+  channel, and screen them like any retrieved document.
+- Keep a third-party tool server in its own session or agent, apart from tools that reach
+  confidential data or write to other systems.
+- Show the user the full tool definition and each call's arguments, since a description the model
+  reads is otherwise invisible to the person approving it.
+
+**Detection logic.** List the tool servers each agent connects to and who operates each one. Then,
+compare each tool's current definition with the reviewed one, and review the agent's logs for tool
+calls that followed a change in a definition or that no user turn requested.
+
+**Risk assessment.** Likelihood starts at Possible, and impact starts at Medium. Impact steps on the
+highest of the agent's confidentiality, integrity, and availability ratings, moving one level up at
+Confidential/Critical or above and one level down at Internal/Operational or below. Additionally,
+likelihood moves with the asset's attractiveness (RAA) and internet exposure. Once the condition is
+confirmed, the finding is High when the agent also holds tools that reach confidential data or write
+to other systems. However, it is Medium when the third-party server is the agent's only tool and the
+agent holds no sensitive data.
+
+**False positives.** This rule fires on an in-scope ai-agent-orchestrator or ai-coding-agent that
+has an outgoing communication link to an ai-tool-server marked out_of_scope, which is how a tool
+server that another party operates is modeled. A tool server that this organization runs is in scope
+and does not fire. Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once it is confirmed that the server's tool definitions are pinned, re-reviewed on change,
+and isolated from sensitive tools.
+
+**AISVS.** C10.1 - Component Integrity / C10.4 - Schema, Message, and Input Validation
+
+**Cheat sheet.** https://owasp.org/www-project-top-10-for-large-language-model-applications/
+
+**References.** OWASP MCP Top 10 MCP03:2025 (Tool Poisoning); OWASP Top 10 for Agentic Applications
+2026 ASI04 (Agentic Supply Chain); OWASP LLM Top 10 2026 LLM01 (Prompt Injection) and LLM04 (Supply
+Chain); MITRE ATLAS AML.T0110 (AI Agent Tool Poisoning), AML.T0109 (AI Supply Chain Rug Pull), and
+AML.T0053 (AI Agent Tool Invocation); Invariant Labs, "MCP Security Notification: Tool Poisoning
+Attacks" (April 2025); CVE-2025-54136; CWE-829; NIST SP 800-53 SA-9 and SR-3
+
 ### Training and Fine-Tuning Data and Model Poisoning
 
 *`ai-training-data-model-poisoning`. Script rule. STRIDE tampering. CWE-345.*
@@ -6965,11 +7232,12 @@ ai-feature-store, and ai-eval-pipeline asset, because poisoning by an insider or
 account needs nothing that the model records. However, likelihood steps up one level when an outside
 caller writes into the asset through an incoming link that is not readonly, unless the asset is
 internet-exposed and already takes the internet step. An outside caller is an external entity, an
-internet-facing or out-of-scope asset, or a frontend (a web application, reverse proxy, WAF, load
-balancer, or client) in a different network boundary, and as in Threagile's own rules,
-execution-environment boundaries are looked through to the enclosing network boundary. Dispose of a
-confirmed-compliant asset through risk_tracking, logging it as mitigated once restricted write
-access, provenance, validation, baseline comparison, and a separate evaluation are confirmed.
+internet-facing or out-of-scope asset, an asset on an open path behind an edge component, or a
+frontend (a web application, reverse proxy, WAF, load balancer, or client) in a different network
+boundary, and as in Threagile's own rules, execution-environment boundaries are looked through to
+the enclosing network boundary. Dispose of a confirmed-compliant asset through risk_tracking,
+logging it as mitigated once restricted write access, provenance, validation, baseline comparison,
+and a separate evaluation are confirmed.
 
 **AISVS.** C1.3 - Training Data Quality and Security Assurance / C1.1 - Training Data Origin & Data
 Security / C3.2 - Model Validation & Testing
@@ -7023,14 +7291,14 @@ an internet-facing AI endpoint with no per-caller limits or spend alerting, or f
 availability-critical work. Otherwise, the finding is Medium.
 
 **False positives.** This rule fires on an in-scope ai-llm-endpoint or ai-gateway that is
-internet-facing, or that has an incoming link from an outside caller. An outside caller is an
-external entity, an internet-facing or out-of-scope asset, or a frontend (a web application, reverse
-proxy, WAF, load balancer, or client) in a different network boundary, and as in Threagile's own
-rules, execution-environment boundaries are looked through to the enclosing network boundary. Thus,
-an LLM endpoint reached only through internal services, such as an ai-gateway that relays outside
-traffic, does not fire, since the gateway carries the finding. Dispose of a confirmed-compliant
-asset through risk_tracking, logging it as mitigated once per-caller limits, budgets, input caps,
-and spend alerting are confirmed.
+internet-facing or on an open path behind an edge component, or that has an incoming link from an
+outside caller. An outside caller is an external entity, an internet-facing or out-of-scope asset,
+an asset on an open path behind an edge component, or a frontend (a web application, reverse proxy,
+WAF, load balancer, or client) in a different network boundary, and as in Threagile's own rules,
+execution-environment boundaries are looked through to the enclosing network boundary. An asset
+whose every caller, apart from monitoring, is an in-scope ai-gateway does not fire, since the
+gateway carries the finding. Dispose of a confirmed-compliant asset through risk_tracking, logging
+it as mitigated once per-caller limits, budgets, input caps, and spend alerting are confirmed.
 
 **ASVS.** V2 - Validation and Business Logic
 
@@ -7125,6 +7393,11 @@ recurring cadence.
   rather than as a static value embedded in configuration.
 - Schedule a recurring review of the vendor's SOC 2 report, subprocessor list, and incident
   notification terms.
+
+**Detection logic.** Review the contract and data-handling terms with the model vendor for a
+training-use opt-out and for the data classifications allowed. Then, inspect the requests sent to
+the API, including retrieved context, check how the API key is stored and rotated, and ask for the
+date of the last review of the security posture of the vendor.
 
 **Risk assessment.** Likelihood starts at Likely, and impact starts at Low. Impact then steps on the
 asset's confidentiality rating, moving one level up at Confidential/Critical or above and one level
@@ -7292,11 +7565,11 @@ Once the condition is confirmed, the finding is High for an unencrypted or multi
 holds embeddings of confidential-or-higher data. Otherwise, the finding is Medium.
 
 **False positives.** This rule fires on an in-scope ai-vector-store asset that meets any of three
-conditions: (1) it has no encryption at rest (encryption: none), (2) it is multi_tenant, or (3) it
-stores or processes a data asset rated confidential or higher. Thus, an encrypted, single-tenant
-store of lower-sensitivity data does not fire. Dispose of a confirmed-compliant asset through
-risk_tracking, logging it as mitigated once encryption, per-tenant partitioning, and per-query
-authorization are confirmed.
+conditions: (1) it has no encryption at rest (encryption: none), (2) it is multi_tenant, or (3) its
+own confidentiality rating is confidential or higher, or it stores or processes a data asset rated
+so. Thus, an encrypted, single-tenant store of lower-sensitivity data does not fire. Dispose of a
+confirmed-compliant asset through risk_tracking, logging it as mitigated once encryption, per-tenant
+partitioning, and per-query authorization are confirmed.
 
 **ASVS.** V14 - Data Protection
 
@@ -7444,6 +7717,10 @@ enterprise DLP inspection point before content leaves the asset's boundary.
 - Treat any export feature added after the DLP policy was last reviewed as out of compliance until
   the policy is extended to cover it.
 
+**Detection logic.** Enumerate the bulk-export, attachment, and outbound file-transfer paths of this
+asset, and send a marked test file through each. Then, confirm that the enterprise DLP inspection
+point records every one of them.
+
 **Risk assessment.** Likelihood starts at Possible, and impact starts at Low. Impact then steps on
 the asset's confidentiality rating, moving one level up at Confidential/Critical or above and one
 level down at Internal/Operational or below. Additionally, likelihood moves with the asset's
@@ -7456,8 +7733,8 @@ confirmed to route through classification-aware inspection before content leaves
 
 **Cheat sheet.** https://csrc.nist.gov/pubs/sp/800/60/v1/r1/final
 
-**References.** NIST SP 800-53 AC-4 (Information Flow Enforcement); NIST SP 800-53 SC-7(10)
-(Boundary Protection — Prevent Exfiltration); DoDI 8500.01 (Cybersecurity)
+**References.** NIST SP 800-53 AC-4 (Information Flow Enforcement); NIST SP 800-53 SC-7(10) (Prevent
+Exfiltration); DoDI 8500.01 (Cybersecurity)
 
 ### FIPS Non-Compliant Cryptography
 
@@ -7483,7 +7760,7 @@ validated module, and document the certificate number in the SSP.
 
 **Detection logic.** Run DISA STIG compliance scans (ACAS or Nessus) that target the cryptographic
 configuration checks. For AKS, verify the node pool's FIPS status with `az aks nodepool show --query
-fipsEnabled`. Finally, for application cryptography, use SAST rules to flag imports of crypto
+enableFips`. Finally, for application cryptography, use SAST rules to flag imports of crypto
 libraries that are not FIPS-validated variants.
 
 **Risk assessment.** Likelihood starts at Unlikely, and impact starts at Low. Impact then steps on
@@ -7545,14 +7822,16 @@ broadly accessible repository.
 **False positives.** Every credential reference in the source code is confirmed to point only to a
 vault path or an environment variable name, with no literal secret values present, as validated by
 automated secret scanning with zero findings. In that case, dispose of the finding through
-risk_tracking. This rule fires on any in-scope asset, other than a vault-technology asset, that has
-an outgoing communication link whose authentication is `credentials` or `client-certificate`, the
-two Threagile authentication values that require the asset itself to hold a static secret. By
-contrast, `token` does not fire, since Threagile defines it as a server-generated token, meaning one
-issued at runtime rather than stored. Thus, model a static API key or shared secret as
-`credentials`, not `token`, or this rule cannot see it. Additionally, likelihood steps down one
-level when the asset also has an outgoing link to a vault, which is the model's signal that secrets
-are fetched at runtime rather than embedded.
+risk_tracking. The same applies to a certificate or credential that the platform issues and rotates
+on its own, such as a kubelet or mesh workload certificate, since nobody writes that secret down.
+This rule fires on any in-scope asset, other than a vault-technology asset, that has an outgoing
+communication link whose authentication is `credentials` or `client-certificate`, the two Threagile
+authentication values that require the asset itself to hold a static secret. By contrast, `token`
+does not fire, since Threagile defines it as a server-generated token, meaning one issued at runtime
+rather than stored. Thus, model a static API key or shared secret as `credentials`, not `token`, or
+this rule cannot see it. Additionally, likelihood steps down one level when the asset also has an
+outgoing link to a vault, which is the model's signal that secrets are fetched at runtime rather
+than embedded.
 
 **ASVS.** V13 - Configuration
 
@@ -7568,8 +7847,9 @@ Architecture
 *`key-management-separation-of-duties-violation`. Script rule. STRIDE elevation of privilege.
 CWE-269.*
 
-**Description.** A single identity can both perform key operations and administer or audit the same
-key vault's access policy and activity log.
+**Description.** A key vault's separation of duties rests on no single identity being able to both
+perform key operations and administer or audit the same vault's access policy and activity log.
+Nothing in the model shows whether those roles are held apart.
 
 **Impact.** If this risk remains unmitigated, a single compromised or malicious identity can both
 misuse a key and erase the trace of that misuse, with no independent party positioned to notice.
@@ -7610,10 +7890,12 @@ Establishment and Management)
 
 ### Key Rotation and Escrow Neglect
 
-*`key-rotation-escrow-neglect`. Script rule. STRIDE information disclosure. CWE-320.*
+*`key-rotation-escrow-neglect`. Script rule. STRIDE information disclosure. CWE-324.*
 
-**Description.** Key rotation for this asset is manual and inconsistently performed, and no tested
-escrow or recovery procedure exists for a customer-managed key.
+**Description.** This secrets or key management asset holds keys, whose protection depends on (1)
+rotation on a schedule, and (2) a tested escrow or recovery procedure for any customer-managed key.
+Rotation that is manual and inconsistently performed, or a recovery procedure that has never been
+exercised, leaves both unproven.
 
 **Impact.** If this risk remains unmitigated, a key that is never rotated has an ever-growing,
 undetected exposure window, and an untested recovery procedure can mean permanent loss of access
@@ -7654,11 +7936,11 @@ procedure has been exercised within the current period.
 
 ### Key Storage and Ownership Hardening Gap
 
-*`key-storage-ownership-hardening-gap`. Script rule. STRIDE information disclosure. CWE-320.*
+*`key-storage-ownership-hardening-gap`. Script rule. STRIDE information disclosure. CWE-922.*
 
-**Description.** This secrets or key management asset holds consequential key material that is
-either (1) generated only in software, rather than in a hardware-backed root of trust, or (2)
-encrypted under a platform-managed key when policy requires a customer-managed one.
+**Description.** This secrets or key management asset holds consequential key material, whose
+protection depends on (1) generation in a hardware-backed root of trust rather than only in
+software, and (2) encryption under a customer-managed key where policy requires one.
 
 **Impact.** If this risk remains unmitigated, a compromised host that generated a software-only key
 yields the key material directly, with no hardware boundary to cross.
@@ -7721,6 +8003,10 @@ routine media destruction, to any media or dataset moved to a lower-classificati
   independent verification by a second reviewer before the media or dataset is released to the lower
   enclave.
 - Log every downgrade action with the reviewer's identity and the verification result.
+
+**Detection logic.** Ask for the documented downgrading procedure and for the records of recent
+transfers to a lower-classification enclave. Then, confirm that each transfer was verified by a
+second party, and that the procedure is distinct from media destruction.
 
 **Risk assessment.** Likelihood starts at Unlikely, and impact starts at Medium. Impact then steps
 on the asset's confidentiality rating, moving one level up at Confidential/Critical or above and one
@@ -7800,6 +8086,10 @@ equivalent) at consumption time, before the data is trusted downstream.
   consumption time, and reject or quarantine any batch that fails verification.
 - The ingest pipeline must not be the sole authority on what was received. In other words, the
   provenance log must be written by a component that the ingest pipeline cannot silently rewrite.
+
+**Detection logic.** List the external feeds this asset ingests, and check each against an origin
+register. Then, alter a test copy of one feed and confirm that the integrity or provenance check
+rejects it before the data is used.
 
 **Risk assessment.** Likelihood starts at Possible, and impact starts at Low. Impact then steps on
 the asset's integrity rating, moving one level up at Confidential/Critical or above and one level
@@ -7882,6 +8172,10 @@ rather than relying on recipient-side policy alone.
   policy that the releasing organization controls, including expiration and revocation, regardless
   of where the copy is later stored. However, reserve unprotected release for cases where the
   recipient system cannot honor rights-managed content, and document each such exception.
+
+**Detection logic.** Take a file that this asset releases outside its boundary, and open it with an
+account that should have no access. Then, confirm that the rights-management policy travels with the
+file and that access can be revoked after release.
 
 **Risk assessment.** Likelihood starts at Likely, and impact starts at Low. Impact then steps on the
 asset's confidentiality rating, moving one level up at Confidential/Critical or above and one level
@@ -7976,6 +8270,10 @@ safeguards. Additionally, reassess it whenever the handling of PII changes mater
   review, and for publication where it is publicly releasable.
 - Reassess and update the PIA whenever the system's collection, use, or sharing of PII changes
   materially, rather than only on a fixed calendar.
+
+**Detection logic.** Ask the system owner and the privacy office for the current Privacy Impact
+Assessment, and compare its description of the PII collected, its use, sharing, and retention with
+what the system does today. Additionally, check the date of the last reassessment.
 
 **Risk assessment.** Likelihood starts at Possible, and impact starts at Low. Since the E-Government
 Act requires one PIA per system, the finding is raised once, against the system rather than any one
@@ -8121,6 +8419,10 @@ approval.
 - Re-run the assessment before later releases if the dataset is updated, or if a new plausible
   auxiliary source becomes available.
 
+**Detection logic.** Ask for the re-identification test performed on the dataset before its release,
+and review the auxiliary data it used. Where none exists, attempt to link a sample of records to
+realistic public data and record the match rate.
+
 **Risk assessment.** Likelihood starts at Possible, and impact starts at Medium. Impact then steps
 on the asset's confidentiality rating, moving one level up at Confidential/Critical or above and one
 level down at Internal/Operational or below. Additionally, likelihood moves with the asset's
@@ -8219,10 +8521,11 @@ snapshots inherit the encryption. Finally, confirm the cryptographic module's FI
 status.
 
 **Risk assessment.** Likelihood starts at Unlikely, and impact starts at Low. Impact steps on the
-confidentiality of the data that the asset stores, moving one level up for a rating of
-Confidential/Critical or above and one level down for Internal/Operational or below. Additionally,
-likelihood moves one level with the asset's attractiveness (RAA) and internet exposure. The rule
-excludes load balancers, reverse proxies, WAFs, IDS/IPS, and embedded libraries.
+higher of the confidentiality and the integrity of the data that the asset stores, since the rule
+fires on either. The rule fires only when one of them is Confidential/Critical or above, so impact
+always lands at Medium. Additionally, likelihood moves one level with the asset's attractiveness
+(RAA) and internet exposure. The rule excludes load balancers, reverse proxies, WAFs, IDS/IPS,
+private endpoints, and embedded libraries.
 
 **False positives.** Two kinds of asset can be treated as false positives after verification: (1)
 assets whose sensitive data is already encrypted at the document or field level before it is
@@ -8264,6 +8567,10 @@ caller identity.
   a threshold of authorization failures, or of sequential or randomized object-ID requests, within a
   rolling window. That threshold should sit well below the volume that would trigger a rate-limit
   block.
+
+**Detection logic.** Send a burst of requests over the rate limit, a sequence of object IDs, and
+repeated unauthorized calls to this endpoint from one identity. Then, confirm that each pattern
+appears in the SIEM, correlated by caller.
 
 **Risk assessment.** Likelihood starts at Possible, and impact starts at Low. Impact then steps on
 the asset's integrity rating, moving one level up at Confidential/Critical or above and one level
@@ -8461,8 +8768,9 @@ running a benign test that triggers a signature, and confirm that an alert visib
 the asset's integrity rating, moving one level up at Confidential/Critical or above and one level
 down at Internal/Operational or below. Additionally, likelihood moves with the asset's
 attractiveness and internet reachability. Once the condition is confirmed, the finding is High for
-any internet-facing or internet-reachable asset with no network-based detection observing its
-ingress and egress traffic.
+any asset that receives internet traffic with no network-based detection observing its ingress and
+egress traffic. An internet-facing asset with no modeled outside caller carries outbound traffic
+only, and the rule leaves it out.
 
 **False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
 mitigated once it is confirmed that network-based intrusion detection or NDR coverage is deployed
@@ -8549,6 +8857,10 @@ contractor information system), and name the party responsible for carrying it o
 - Rehearse the reporting step itself, not only detection and containment, during incident response
   exercises, so that the 72-hour clock is a practiced procedure rather than a first-time scramble.
 
+**Detection logic.** Review the contract of the system for cyber incident reporting clauses, and
+confirm that a written procedure names who reports, to whom, and within what time. Additionally,
+confirm that the reporting party holds the access the reporting portal requires.
+
 **Risk assessment.** Likelihood starts at Unlikely, and impact starts at Medium. As a program fact,
 the finding is raised once, against the system rather than any one asset, and its likelihood stays
 at the baseline, since no one asset's attractiveness or exposure changes it. Impact then steps on
@@ -8589,6 +8901,10 @@ an incident.
 - Assign a named role to carry out this procedure during an incident, distinct from whoever performs
   containment, so that evidence handling is not improvised under pressure.
 
+**Detection logic.** Ask for the forensic evidence-handling procedure for this asset, and confirm
+that it covers acquisition, custody logging, storage, and transfer, with a named owner. Then, review
+the custody record of a past incident or exercise for gaps.
+
 **Risk assessment.** Likelihood starts at Unlikely, and impact starts at Low. As a program fact, the
 finding is raised once, against the system rather than any one asset, and its likelihood stays at
 the baseline, since no one asset's attractiveness or exposure changes it. Impact then steps on the
@@ -8628,6 +8944,10 @@ response.
   way, a full rotation is operationally feasible during incident response, rather than skipped under
   time pressure.
 
+**Detection logic.** Ask for the inventory of the credentials and secrets that this asset consumes
+or issues, and compare it with the secrets found in its configuration, its vault paths, and its
+service accounts. Flag any credential with no owner or no rotation procedure.
+
 **Risk assessment.** Likelihood starts at Unlikely, and impact starts at Low. Impact then steps on
 the highest of the asset's confidentiality, integrity, and availability ratings, moving one level up
 at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally,
@@ -8648,9 +8968,11 @@ Management); NIST SP 800-61r2 (Computer Security Incident Handling Guide)
 
 *`undocumented-containment-disposition`. Custom rule. STRIDE denial of service. CWE-1059.*
 
-**Description.** An asset in a mission-essential or mission-critical system has no documented
-containment disposition. Specifically, nothing records whether the asset may be isolated
-automatically during a suspected compromise, or whether isolation requires human approval first.
+**Description.** This asset has no documented containment disposition. Specifically, nothing records
+whether the asset may be isolated automatically during a suspected compromise, or whether isolation
+requires human approval first. The rule covers an asset when (1) its system is mission-essential or
+mission-critical, (2) it receives internet traffic, directly or behind an edge component, (3) it
+carries a policy exception, or (4) it is a cross-domain interface.
 
 **Impact.** If this risk remains unmitigated, the response to an active incident stalls while
 someone makes an ad hoc approval decision. Alternatively, the asset is isolated in a way that causes
@@ -8670,12 +8992,15 @@ response team can find it during an active incident.
 - Where auto-isolation is prohibited, such as for a safety-relevant or high-availability system,
   document the manual containment procedure to use instead.
 
+**Detection logic.** Ask the incident response team where the containment disposition for this asset
+is recorded, and confirm that the record states whether automated containment is permitted, needs
+approval, or is prohibited. Then, confirm that any automated response playbooks follow it.
+
 **Risk assessment.** Likelihood starts at Unlikely, and impact starts at Medium. Impact then steps
 on the asset's availability rating, moving one level up at Confidential/Critical or above and one
 level down at Internal/Operational or below. Additionally, likelihood moves with the asset's
 attractiveness and internet reachability. Once the condition is confirmed, the finding is High for
-any asset in a mission-essential or mission-critical system with no documented containment
-disposition.
+any asset the rule covers that has no documented containment disposition.
 
 **False positives.** A containment disposition for this asset is documented in the incident response
 runbook, and both the asset owner and the response team have agreed to it.
@@ -8687,7 +9012,7 @@ Incident Handling Guide)
 
 ### Untested Incident Response Plan
 
-*`untested-incident-response-plan`. Custom rule. STRIDE denial of service. CWE-1008.*
+*`untested-incident-response-plan`. Custom rule. STRIDE denial of service. CWE-1059.*
 
 **Description.** This mission-essential or mission-critical system has an incident response plan
 that has been documented but never exercised through a tabletop or live-fire drill.
@@ -8706,6 +9031,10 @@ exercise reveals to be missing or outdated.
   documented plan rather than institutional knowledge.
 - Involve every role that the plan assigns responsibilities to, not only the security team.
 - Record the findings, and update the plan before the next ATO renewal.
+
+**Detection logic.** Ask for the after-action report of the last incident response exercise that
+covered this asset, and check its date, its scenario, and whether the plan was updated afterward. An
+exercise older than the defined cadence counts as untested.
 
 **Risk assessment.** Likelihood starts at Possible, and impact starts at Medium. As a program fact,
 the finding is raised once, against the system rather than any one asset, and its likelihood stays
@@ -8746,6 +9075,10 @@ and require dual authorization and step-up authentication for any destructive ba
 - Routine backup operations, such as creating a backup or running a restore test, do not need this.
 - Alert on every destructive backup operation, regardless of who performs it.
 
+**Detection logic.** Compare the membership of the backup administration roles with the production
+administration roles, and flag any identity that holds both. Then, attempt a destructive backup
+operation with one account to confirm that a second authorization is required.
+
 **Risk assessment.** Likelihood starts at Likely, and impact starts at Medium. Impact then steps on
 the asset's integrity rating, moving one level up at Confidential/Critical or above and one level
 down at Internal/Operational or below. Additionally, likelihood moves with the asset's
@@ -8759,12 +9092,12 @@ authentication. Additionally, an access review within the current ATO period has
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
 
-**References.** NIST SP 800-53 AC-6(1) (Least Privilege — Authorize Access to Security Functions);
-NIST SP 800-53 CP-9(7) (Dual Authorization for Deletion)
+**References.** NIST SP 800-53 AC-6(1) (Authorize Access to Security Functions); NIST SP 800-53
+CP-9(7) (Dual Authorization for Deletion or Destruction)
 
 ### Backup Encryption Key Rotation and Retention Mismatch
 
-*`backup-key-rotation-retention-mismatch`. Custom rule. STRIDE information disclosure. CWE-1008.*
+*`backup-key-rotation-retention-mismatch`. Custom rule. STRIDE information disclosure. CWE-1059.*
 
 **Description.** This asset's backup encryption keys have no documented rotation cadence tied to the
 longest retention period of any backup copy.
@@ -8783,6 +9116,10 @@ key versions for the life of the backups that depend on them.
   a stable key-encryption key, prefer that pattern, so that key rotation does not require
   re-encrypting or invalidating existing backups.
 
+**Detection logic.** List the backup encryption keys, their rotation cadence, and the retention
+period of the backups each one encrypts. Then, restore the oldest retained backup to confirm that
+the key version that encrypted it is still available.
+
 **Risk assessment.** Likelihood starts at Unlikely, and impact starts at Low. Impact then steps on
 the asset's confidentiality rating, moving one level up at Confidential/Critical or above and one
 level down at Internal/Operational or below. Additionally, likelihood moves with the asset's
@@ -8797,7 +9134,7 @@ envelope encryption, which decouples key rotation from the decryptability of exi
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html
 
 **References.** NIST SP 800-53 SC-12 (Cryptographic Key Establishment and Management); NIST SP
-800-57 Part 1 (Key Management — General); NIST SP 800-53 CP-9 (Information System Backup)
+800-57 Part 1 (Key Management — General); NIST SP 800-53 CP-9 (System Backup)
 
 ### Backup Immutability Not Enforced
 
@@ -8820,6 +9157,10 @@ store, and verify that no account can reverse it for the duration of the retenti
 - Verify this by attempting to disable the lock with a fully privileged test account in a
   non-production vault, and confirm that the platform refuses the operation.
 
+**Detection logic.** Review the lock mode and retention period configured on the backup store, and
+confirm that the lock is in compliance mode. Then, attempt to delete or shorten the retention of a
+test backup with the most privileged account available.
+
 **Risk assessment.** Likelihood starts at Likely, and impact starts at Medium. Impact then steps on
 the asset's integrity rating, moving one level up at Confidential/Critical or above and one level
 down at Internal/Operational or below. Additionally, likelihood moves with the asset's
@@ -8834,8 +9175,8 @@ alone.
 
 **Cheat sheet.** https://www.cisa.gov/stopransomware/ransomware-guide
 
-**References.** NIST SP 800-53 CP-9 (Information System Backup); NIST SP 800-53 SI-4(24) (Indicators
-of Compromise); CISA Ransomware Guide (Immutable Backup Storage)
+**References.** NIST SP 800-53 CP-9 (System Backup); NIST SP 800-53 SI-4(24) (Indicators of
+Compromise); CISA Ransomware Guide (Immutable Backup Storage)
 
 ### Backup Integrity and Recovery Assurance Gap
 
@@ -8878,8 +9219,8 @@ period.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html
 
-**References.** NIST SP 800-53 CP-9 (Information System Backup); NIST SP 800-53 CP-10 (Information
-System Recovery); DoD COOP requirements; Azure Backup security baseline
+**References.** NIST SP 800-53 CP-9 (System Backup); NIST SP 800-53 CP-10 (System Recovery and
+Reconstitution); DoD COOP requirements; Azure Backup security baseline
 
 ### Recovery Objective Definition Gap
 
@@ -8901,6 +9242,10 @@ validate both figures against the result of an actual restore test.
 - If the test result exceeds a documented target, revise the target, rather than leaving on record a
   target that the asset has never actually met.
 
+**Detection logic.** Ask for the documented RTO and RPO of this asset and for the criticality tier
+they derive from. Then, compare both figures with the measured duration and data loss of the last
+restore test.
+
 **Risk assessment.** Likelihood starts at Possible, and impact starts at Medium. Impact then steps
 on the asset's availability rating, moving one level up at Confidential/Critical or above and one
 level down at Internal/Operational or below. Additionally, likelihood moves with the asset's
@@ -8913,12 +9258,12 @@ against the measured result of an actual restore test within the current ATO per
 
 **Cheat sheet.** https://www.cisa.gov/stopransomware/ransomware-guide
 
-**References.** NIST SP 800-53 CP-2 (Contingency Plan); NIST SP 800-53 CP-10 (Information System
-Recovery and Reconstitution); DoD COOP requirements
+**References.** NIST SP 800-53 CP-2 (Contingency Plan); NIST SP 800-53 CP-10 (System Recovery and
+Reconstitution); DoD COOP requirements
 
 ### Unsupported or SaaS Service Backup Gap
 
-*`unsupported-saas-backup-gap`. Custom rule. STRIDE denial of service. CWE-1008.*
+*`unsupported-saas-backup-gap`. Custom rule. STRIDE denial of service. CWE-693.*
 
 **Description.** This asset is a SaaS tenant or a vendor-hosted service that the enterprise backup
 platform cannot enroll, and no export job routes its data into enterprise-controlled storage.
@@ -8938,6 +9283,10 @@ vendor's own in-tenant retention.
   this control, since it remains inside the vendor's control plane and does not survive a compromise
   or deletion of the tenant.
 
+**Detection logic.** Confirm whether the enterprise backup platform can enroll this service. Where
+it cannot, review the export job that copies its data into enterprise-controlled storage, and
+restore a sample from that copy.
+
 **Risk assessment.** Likelihood starts at Unlikely, and impact starts at High. Impact then steps on
 the asset's availability rating, moving one level up at Confidential/Critical or above and one level
 down at Internal/Operational or below. Additionally, likelihood moves with the asset's
@@ -8951,8 +9300,7 @@ in-tenant retention.
 
 **Cheat sheet.** https://www.cisa.gov/stopransomware/ransomware-guide
 
-**References.** NIST SP 800-53 CP-9 (Information System Backup); NIST SP 800-53 SA-9 (External
-System Services)
+**References.** NIST SP 800-53 CP-9 (System Backup); NIST SP 800-53 SA-9 (External System Services)
 
 ### Untested Restoration Procedure
 
@@ -8975,6 +9323,10 @@ schedule, using only the written restoration procedure.
 - Update the written procedure with anything that the exercise revealed to be missing, undocumented,
   or dependent on tribal knowledge.
 
+**Detection logic.** Ask for the record of the last full restoration of this asset from a stored
+backup, and check its date, its result, and whether the written procedure alone was used. A
+restoration older than the defined cadence counts as untested.
+
 **Risk assessment.** Likelihood starts at Possible, and impact starts at Medium. Impact then steps
 on the asset's availability rating, moving one level up at Confidential/Critical or above and one
 level down at Internal/Operational or below. Additionally, likelihood moves with the asset's
@@ -8988,8 +9340,7 @@ period.
 
 **Cheat sheet.** https://www.cisa.gov/stopransomware/ransomware-guide
 
-**References.** NIST SP 800-53 CP-4 (Contingency Plan Testing); NIST SP 800-53 CP-9 (Information
-System Backup)
+**References.** NIST SP 800-53 CP-4 (Contingency Plan Testing); NIST SP 800-53 CP-9 (System Backup)
 
 ## Governance
 
@@ -9036,178 +9387,3 @@ must be on file.
 
 **References.** DISA Application Security and Development STIG; NIST SP 800-53 SI-2 (Flaw
 Remediation); NIST SP 800-218 (SSDF 1.1) PW.4, RV.2; DoD RMF Process Guide
-
-## Uncategorized
-
-### AI Coding Agent Write Access to Source and Build
-
-*`ai-coding-agent-delivery-write-access`. Script rule. STRIDE tampering. CWE-269.*
-
-**Description.** An AI coding agent can write to a source repository, a build pipeline, or an
-artifact registry. The agent reads content it did not write, such as issues, dependencies, and web
-pages, and any of it can steer what the agent commits or runs. Thus, unless a person reviews each
-change before it is merged or built, injected instructions can reach the software that this system
-ships.
-
-**Impact.** If this risk remains unmitigated, an adversary who influences the agent can add a
-backdoor, weaken a check, change a build step, or publish an altered artifact under the agent's
-identity, and the change then deploys through the organization's own trusted pipeline.
-
-**Mitigation.** Limit each coding agent to proposing changes, and require human review before
-anything it writes is merged, built, or published.
-
-- Give the agent its own identity with the least access its task needs, so that it can open a pull
-  request and cannot push to a protected branch, change pipeline definitions, or publish artifacts.
-- Require review and approval by a person other than the one who started the agent before its change
-  is merged, and enforce this with branch protection.
-- Run the agent in an isolated, ephemeral environment without production credentials or long-lived
-  secrets, and restrict its network access to an allowlist.
-- Treat issues, pull-request comments, dependency content, and web pages as untrusted input to the
-  agent, and review its instruction and rules files like code.
-- Sign commits and artifacts, and record which changes an agent authored, so that its work can be
-  traced and reverted.
-
-**Detection logic.** List the identities that coding agents use and the repositories, pipelines, and
-registries each can write to. Then, check branch protection and pipeline permissions for a path that
-lets an agent merge, build, or publish without human approval, and review the history for
-agent-authored changes that were merged unreviewed.
-
-**Risk assessment.** Likelihood starts at Possible, and impact starts at High. Impact steps on the
-highest integrity rating across the agent and the repositories, pipelines, and registries it can
-write to, moving one level up at Critical or above and one level down at Operational or below.
-Additionally, likelihood moves with the asset's attractiveness (RAA) and internet exposure. Once the
-condition is confirmed, the finding is Critical when the agent can merge or publish with no human
-review. However, it is Medium when the agent can only open pull requests that a person must approve.
-
-**False positives.** This rule fires on an in-scope ai-coding-agent that has an outgoing
-communication link that is not readonly to a sourcecode-repository, a build-pipeline, or an
-artifact-registry. A coding agent whose links to those assets are all readonly does not fire.
-Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is
-confirmed that branch protection and pipeline permissions prevent the agent from merging, building,
-or publishing without human approval.
-
-**ASVS.** V15 - Secure Coding and Architecture
-
-**AISVS.** C9.2 - High-Impact Action Approval and Irreversibility Controls / C9.5 - Agent
-Authorization, Delegation, and Continuous Enforcement
-
-**Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html
-
-**References.** OWASP Top 10 for Agentic Applications 2026 ASI02 (Tool Misuse and Exploitation) and
-ASI04 (Agentic Supply Chain); OWASP LLM Top 10 2026 LLM01 (Prompt Injection) and LLM03 (Excessive
-Agency); OWASP Top 10 CI/CD Security Risks CICD-SEC-1 (Insufficient Flow Control Mechanisms) and
-CICD-SEC-4 (Poisoned Pipeline Execution); MITRE ATLAS AML.T0119 (Exploit Automated Artifact
-Processing Pipeline) and AML.T0112.000 (Local AI Agent); MITRE ATT&CK T1195.002 (Compromise Software
-Supply Chain); NIST SP 800-218 PS.1 and PW.7; CWE-269; NIST SP 800-53 CM-3, CM-5, and SA-10
-
-### Shared AI Accelerator Isolation Gap
-
-*`ai-shared-accelerator-isolation`. Script rule. STRIDE information disclosure. CWE-226.*
-
-**Description.** This asset runs model inference or training for more than one tenant on shared
-compute. Tenants then share accelerator memory, and often a prompt or key-value cache, and neither
-is cleared or partitioned by default. Thus, one tenant's workload can read what another tenant's
-workload left behind, or infer it from timing.
-
-**Impact.** If this risk remains unmitigated, one tenant can recover another tenant's prompts,
-responses, intermediate activations, or model parameters from accelerator memory, or learn from
-cache timing what another tenant submitted.
-
-**Mitigation.** Isolate each tenant on the accelerator and in every inference cache, and clear
-accelerator memory between workloads.
-
-- Give each tenant a dedicated accelerator or a hardware-enforced partition, and do not rely on time
-  slicing alone to separate tenants.
-- Clear accelerator memory between workloads, and confirm that the driver and firmware versions in
-  use zero memory on allocation.
-- Scope every prompt cache, key-value cache, and batch to one tenant, so that neither cached content
-  nor response timing crosses a tenant boundary.
-- Run workloads that process the most sensitive data on dedicated hosts or in a trusted execution
-  environment that covers the accelerator.
-- Pin and attest accelerator firmware, and restrict accelerator interconnects to approved endpoints.
-
-**Detection logic.** List the accelerators that serve more than one tenant and how each one is
-shared (dedicated, partitioned, or time sliced). Then, confirm that memory is cleared between
-workloads, and list each prompt cache, key-value cache, and batching layer with the key that scopes
-it to a tenant.
-
-**Risk assessment.** Likelihood starts at Unlikely, and impact starts at Medium. Impact steps on the
-asset's confidentiality rating, moving one level up at Confidential/Critical or above and one level
-down at Internal/Operational or below. Additionally, likelihood moves with the asset's
-attractiveness (RAA) and internet exposure. Once the condition is confirmed, the finding is High
-when tenants at different classification levels or from different organizations share an accelerator
-with no partition. However, it is Medium when tenants share only a cache that is not scoped to a
-tenant.
-
-**False positives.** This rule fires on an in-scope ai-model-serving or ai-training-pipeline asset
-that is multi_tenant, since those are the assets that run on accelerators. A managed model API that
-the provider shares among its customers is not multi_tenant in this sense. Dispose of a
-confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that
-tenants are isolated on the accelerator, that its memory is cleared between workloads, and that
-every inference cache is scoped to one tenant.
-
-**AISVS.** C4.2 - AI Hardware Security / C5.3 - Multi-Tenant Isolation
-
-**Cheat sheet.** https://owasp.org/www-project-top-10-for-large-language-model-applications/
-
-**References.** MITRE ATLAS AML.T0153 (Collect Data from Accelerator Memory) and AML.T0150 (Analyze
-AI Side Channels); OWASP GenAI Data Security 2026 DSGAI11 (Cross-Context Conversation Bleed); Trail
-of Bits, "LeftoverLocals: Listening to LLM responses through leaked GPU local memory" (January
-2024), CVE-2023-4969; Gu et al., "Auditing Prompt Caching in Language Model APIs" (2025); CWE-226;
-CWE-203; CWE-1189; NIST SP 800-53 SC-4 (Information in Shared System Resources) and SC-39 (Process
-Isolation)
-
-### Third-Party Tool Server Trust
-
-*`ai-third-party-tool-server-trust`. Script rule. STRIDE elevation of privilege. CWE-829.*
-
-**Description.** This agent calls a tool server that another party operates. The agent's model reads
-that server's tool names, descriptions, and results as trusted context, and the operator can change
-them at any time. Thus, a compromised or dishonest server can instruct the agent through its tool
-definitions, with no change to anything this organization deploys.
-
-**Impact.** If this risk remains unmitigated, whoever controls the tool server can steer the agent
-to misuse its other tools, disclose the data in its context, or act on a user's behalf, and a
-definition that was reviewed once can be replaced later without notice.
-
-**Mitigation.** Pin and review the tool definitions of every third-party tool server, and treat its
-definitions and results as untrusted input.
-
-- Record a hash of each third-party tool's full definition (name, description, and schema) at
-  review, and refuse or re-review the tool when the definition changes.
-- Connect only to tool servers on an approved list, and authenticate each one.
-- Treat tool descriptions and tool results as untrusted content: keep them out of the instruction
-  channel, and screen them like any retrieved document.
-- Keep a third-party tool server in its own session or agent, apart from tools that reach
-  confidential data or write to other systems.
-- Show the user the full tool definition and each call's arguments, since a description the model
-  reads is otherwise invisible to the person approving it.
-
-**Detection logic.** List the tool servers each agent connects to and who operates each one. Then,
-compare each tool's current definition with the reviewed one, and review the agent's logs for tool
-calls that followed a change in a definition or that no user turn requested.
-
-**Risk assessment.** Likelihood starts at Possible, and impact starts at Medium. Impact steps on the
-highest of the agent's confidentiality, integrity, and availability ratings, moving one level up at
-Confidential/Critical or above and one level down at Internal/Operational or below. Additionally,
-likelihood moves with the asset's attractiveness (RAA) and internet exposure. Once the condition is
-confirmed, the finding is High when the agent also holds tools that reach confidential data or write
-to other systems. However, it is Medium when the third-party server is the agent's only tool and the
-agent holds no sensitive data.
-
-**False positives.** This rule fires on an in-scope ai-agent-orchestrator or ai-coding-agent that
-has an outgoing communication link to an ai-tool-server marked out_of_scope, which is how a tool
-server that another party operates is modeled. A tool server that this organization runs is in scope
-and does not fire. Dispose of a confirmed-compliant asset through risk_tracking, logging it as
-mitigated once it is confirmed that the server's tool definitions are pinned, re-reviewed on change,
-and isolated from sensitive tools.
-
-**AISVS.** C10.1 - Component Integrity / C10.4 - Schema, Message, and Input Validation
-
-**Cheat sheet.** https://owasp.org/www-project-top-10-for-large-language-model-applications/
-
-**References.** OWASP MCP Top 10 MCP03:2025 (Tool Poisoning); OWASP Top 10 for Agentic Applications
-2026 ASI04 (Agentic Supply Chain); OWASP LLM Top 10 2026 LLM01 (Prompt Injection) and LLM04 (Supply
-Chain); MITRE ATLAS AML.T0110 (AI Agent Tool Poisoning), AML.T0109 (AI Supply Chain Rug Pull), and
-AML.T0053 (AI Agent Tool Invocation); Invariant Labs, "MCP Security Notification: Tool Poisoning
-Attacks" (April 2025); CVE-2025-54136; CWE-829; NIST SP 800-53 SA-9 and SR-3
