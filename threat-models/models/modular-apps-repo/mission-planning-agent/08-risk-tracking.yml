@@ -701,3 +701,39 @@ risk_tracking:
     ticket: CCB-2027-216
     date: 2030-08-31
     checked_by: Jordan Ellery
+
+  ai-hidden-context-exposure@foundation-model:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Model Output Validation row.
+    ticket: CCB-2027-218
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  ai-sensitive-information-disclosure@foundation-model:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Data Protection row.
+    ticket: CCB-2027-218
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  ai-unbounded-consumption@foundation-model:
+    status: mitigated
+    justification: >
+      Mitigated: the AI gateway holds each calling workload to a tokens-per-minute limit and a daily
+      call quota on the foundation model's API (infra/landing-zone/ai-gateway, tested in its
+      tftest).
+    ticket: CCB-2027-218
+    date: 2030-08-31
+    checked_by: Jordan Ellery
+
+  ai-inference-data-reconstruction@foundation-model:
+    status: false-positive
+    justification: >
+      The foundation model is the vendor's Azure OpenAI deployment. AISP Section 2 and the vendor
+      API register record that the provider stores no prompt and trains on none, so the deployment
+      holds no KESTREL training data to reconstruct.
+    ticket: CCB-2027-218
+    date: 2030-08-31
+    checked_by: Jordan Ellery

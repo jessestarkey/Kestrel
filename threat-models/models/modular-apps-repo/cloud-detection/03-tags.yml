@@ -10,7 +10,6 @@
 tags_available:
   - ai:decision-support-output   # Asset's AI-generated output is presented to a human as input to a consequential decision (not just casual/low-stakes chat). Trigger for the ai-overreliance-trust-exploitation risk
   - auth:npe           # Non-Person Entity data: machine-to-machine interactions
-  - auth:platform-issued    # The credential or certificate is issued and rotated by the platform (such as a kubelet or mesh workload certificate). The hardcoded credentials rule skips it
   - data:credential    # Authentication material: tokens, passwords, API keys, certificates. Trigger (with sec:secrets-broker) for the credential blast radius risk. Not read by hardcoded-credentials-secrets-sprawl, which fires natively on outgoing links with authentication credentials/client-certificate (see 00-threagile-field-reference.yml)
   - data:payload       # Business/mission content being processed or stored
   - data:release-candidate         # Asset produces files or datasets intended for release or broad sharing outside their originating boundary. Trigger for the re-identification and data-rights-management risks
@@ -21,7 +20,6 @@ tags_available:
   - feature:oauth-oidc-provider # Asset issues or validates OAuth 2.0/OIDC tokens (IdP, authorization server, or custom token validation middleware,for example, Keycloak, Entra ID app registration)
   - feature:sensitive-business-flow # Asset implements a multi-step business process valuable enough to be worth automating/abusing at scale (bulk account creation, ticket/inventory scalping, loan or claim application submission). Trigger for the business-flow-abuse risk, distinct from the asymmetric-DoS/rate-limiting framing of public-api-endpoint
   - feature:webhook-receiver        # Asset receives inbound HTTP callbacks from external systems and acts on the payload (such as GitHub webhooks, Stripe events, CI/CD triggers)
-  - flow:platform-delivered # The cloud platform sends this link for the resource (such as a diagnostic setting writing logs to a workspace). The server-side request forgery rule skips it
   - icon:azure-aks           # AKS cluster boundary
   - icon:azure-load-balancer # Azure Load Balancer (Standard SKU, internal or public)
   - icon:azure-management-groups # The outer Azure Government/tenant cloud boundary itself, one level above icon:azure-subscription. Microsoft's own Architecture Icons set has no generic "Azure Cloud" logo, so this real governance concept (Management Groups sit above Subscriptions in Azure's actual hierarchy) is the closest correctly-licensed fit
@@ -36,7 +34,7 @@ tags_available:
   - mgmt:self-managed-identity  # Asset relies on a directory/CA/hybrid-sync service the app team operates itself, not the enterprise identity tenant. Trigger for the self-managed directory Tier-0, CA template, and hybrid-sync risks
   - mgmt:workload-identity-assigned        # Asset authenticates to cloud/platform control-plane APIs via its own managed identity, service principal, or service account rather than a human's own credential. Trigger for the over-privileged workload identity risk
   - net:ingress-path   # Asset is part of the traffic inspection and routing chain from the perimeter to the cluster
-  - net:tls-terminator # Asset is where encryption-in-transit is decrypted (plaintext exists in memory here)
+  - net:tls-terminator # Asset is where encryption-in-transit is decrypted (plaintext exists in memory here). Trigger for the weak TLS configuration, FIPS compliance check, and post-quantum migration plan risks
   - ops:requires-backup            # Asset requires backup for DR/COOP. Trigger for the backup integrity, admin separation, immutability, key rotation, recovery objective, and restore testing risks
   - scope:ato-boundary # Asset is within the formal ATO accreditation boundary. Assets without this tag are external dependencies
   - zone:restricted    # Deep-internal boundary (data tier, private endpoint). Must never have a direct route to the internet

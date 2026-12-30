@@ -35,7 +35,6 @@ x-devops-log: &law
   sent: [security-logs]
   ip: false
   usage: devops
-  tags: [flow:platform-delivered]
 
 assets:
   aircraft:

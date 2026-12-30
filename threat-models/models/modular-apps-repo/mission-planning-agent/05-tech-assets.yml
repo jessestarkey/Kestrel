@@ -191,8 +191,7 @@ technical_assets:
         protocol: https
         authentication: client-certificate
         authorization: end-user-identity-propagation
-        tags:
-        - auth:platform-issued
+        tags: []
         vpn: false
         ip_filtered: true
         readonly: false
@@ -210,8 +209,7 @@ technical_assets:
         protocol: https
         authentication: client-certificate
         authorization: end-user-identity-propagation
-        tags:
-        - auth:platform-issued
+        tags: []
         vpn: false
         ip_filtered: true
         readonly: false
@@ -317,8 +315,7 @@ technical_assets:
         protocol: https
         authentication: token
         authorization: technical-user
-        tags:
-        - flow:platform-delivered
+        tags: []
         vpn: false
         ip_filtered: false
         readonly: false
@@ -410,8 +407,7 @@ technical_assets:
         protocol: https
         authentication: token
         authorization: technical-user
-        tags:
-        - flow:platform-delivered
+        tags: []
         vpn: false
         ip_filtered: false
         readonly: false
@@ -486,8 +482,7 @@ technical_assets:
         protocol: https
         authentication: token
         authorization: technical-user
-        tags:
-        - flow:platform-delivered
+        tags: []
         vpn: false
         ip_filtered: false
         readonly: false
@@ -549,8 +544,7 @@ technical_assets:
         protocol: https
         authentication: token
         authorization: technical-user
-        tags:
-        - flow:platform-delivered
+        tags: []
         vpn: false
         ip_filtered: false
         readonly: false

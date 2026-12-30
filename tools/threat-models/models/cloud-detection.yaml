@@ -30,7 +30,6 @@ x-devops-log: &law
   sent: [security-logs]
   ip: false
   usage: devops
-  tags: [flow:platform-delivered]
 
 assets:
   analyst-portal-mt1-prod:
@@ -78,7 +77,6 @@ assets:
         authz: technical-user
         sent: [eo-ir-imagery, rf-recordings]
         recv: [detections]
-        tags: [auth:platform-issued]
   detection-serving-ml-prod:
     processed: [eo-ir-imagery, rf-recordings, detections, model-packages]
     links:

@@ -1,6 +1,6 @@
 {
  "model": "TM-007",
- "engine_commit": "c0e9c90052eafb4710d77d9ffb798a8882fd329b",
+ "engine_commit": "65fa33db51cb9c9722f312f6f3ba5303a27963be",
  "run": "2030-08-31",
  "risks": [
   {
@@ -30,7 +30,7 @@
   {
    "id": "ai-overreliance-trust-exploitation@sanitizing-pipeline",
    "category": "ai-overreliance-trust-exploitation",
-   "severity": "elevated",
+   "severity": "high",
    "title": "AI Overreliance Risk at Data Lake Sanitizing Pipeline"
   },
   {
@@ -48,7 +48,7 @@
   {
    "id": "dataset-reidentification-risk@sanitizing-pipeline",
    "category": "dataset-reidentification-risk",
-   "severity": "elevated",
+   "severity": "high",
    "title": "Re-Identification Risk at Data Lake Sanitizing Pipeline"
   },
   {
@@ -100,75 +100,9 @@
    "title": "<b>Missing Build Infrastructure</b> in the threat model"
   },
   {
-   "id": "missing-cloud-hardening@aks-mt2-prod-prod",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Mission Team 2 Prod AKS Cluster</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@aks-plat-prod-prod",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod AKS Cluster</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@azure-government",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Azure Government</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@kestrel-cloud",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>KESTREL Cloud Boundary</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@pool-mt2-prod-apps",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Mission Team 2 Prod Apps Node Pool</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@pool-plat-prod-runners",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod Runners Node Pool</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@snet-mt2-prod-aks",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Mission Team 2 Prod AKS Subnet</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@snet-plat-prod-aks",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod AKS Subnet</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@snet-plat-prod-workloads",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod Workloads Subnet</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@vnet-mt2-prod",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Mission Team 2 Prod VNet</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@vnet-plat-prod",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod VNet</b>"
-  },
-  {
    "id": "missing-data-rights-management@sanitizing-pipeline",
    "category": "missing-data-rights-management",
-   "severity": "elevated",
+   "severity": "high",
    "title": "Missing DRM Risk at Data Lake Sanitizing Pipeline"
   },
   {
@@ -216,7 +150,7 @@
   {
    "id": "undocumented-containment-disposition@sanitizing-pipeline",
    "category": "undocumented-containment-disposition",
-   "severity": "medium",
+   "severity": "elevated",
    "title": "Containment Disposition Gap Risk at Data Lake Sanitizing Pipeline"
   },
   {

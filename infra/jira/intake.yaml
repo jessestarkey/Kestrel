@@ -42,7 +42,7 @@ library:
   file: threat-models/models/central-security-repo/libraries/01-metadata-lib.yml
   imported_from:
     repository: https://github.com/jessestarkey/threat-modeling-2
-    commit: 108bc9ee8397bf5297f12b8fc8678b515a9220c1
+    commit: 45982e4452c5e0d58873ab0577af4165440dd466
 questions:
   - item: Users and exposure
     source: library

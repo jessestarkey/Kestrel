@@ -155,7 +155,6 @@ profiles:
       poisoning: KESTREL does not train or fine-tune the foundation model, and the agent indexes no corpus of its own.
       extraction: KESTREL holds no weights, since the provider hosts the model in KESTREL's tenant.
       evasion: Evasion of a language model is prompt injection and jailbreak, which the run raised and the design mitigates.
-      inference: The model was not trained on KESTREL data, so no KESTREL record can be inferred from it.
       memory-poisoning: The agent keeps no memory beyond one session, so no entry outlives the content that planted it.
       rogue-agents: The agent starts no sub-agent and exchanges no messages with another agent, as the SADD's scoped-out AI-8.16 records.
     basis: { datasets: [], bases: [azure-openai-chat], reach: [internal], acts: proposes }

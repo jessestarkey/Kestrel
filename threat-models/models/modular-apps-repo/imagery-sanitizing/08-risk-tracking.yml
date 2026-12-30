@@ -149,15 +149,6 @@ risk_tracking:
     date: 2028-07-31
     checked_by: Jordan Ellery
 
-  missing-cloud-hardening@*:
-    status: in-progress
-    justification: >
-      Owner: Platform Team. Due: 2028-12-29. Record the Azure Policy initiatives that cover
-      each network, cluster, and node pool in this model.
-    ticket: PLAT-1324
-    date: 2028-07-31
-    checked_by: Jordan Ellery
-
   missing-data-rights-management@sanitizing-pipeline:
     status: mitigated
     justification: >

@@ -21,7 +21,6 @@ tags_available:
   - feature:dynamic-code-execution  # Asset interprets and runs code, scripts, or complex expressions provided by a user (such as template engines, eval(), formula processors)
   - feature:file-upload-processing  # Asset accepts and parses complex file formats uploaded by users (such as PDFs, Office documents, ZIP files, images)
   - feature:webhook-receiver        # Asset receives inbound HTTP callbacks from external systems and acts on the payload (such as GitHub webhooks, Stripe events, CI/CD triggers)
-  - flow:platform-delivered # The cloud platform sends this link for the resource (such as a diagnostic setting writing logs to a workspace). The server-side request forgery rule skips it
   - icon:azure-aks           # AKS cluster boundary
   - icon:azure-management-groups # The outer Azure Government/tenant cloud boundary itself, one level above icon:azure-subscription. Microsoft's own Architecture Icons set has no generic "Azure Cloud" logo, so this real governance concept (Management Groups sit above Subscriptions in Azure's actual hierarchy) is the closest correctly-licensed fit
   - icon:azure-monitor       # Centralized logging/monitoring workspace

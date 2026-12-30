@@ -11,7 +11,7 @@
 engine:
   image: threagile-kestrel
   repository: https://github.com/jessestarkey/threagile
-  commit: c0e9c90052eafb4710d77d9ffb798a8882fd329b
+  commit: 65fa33db51cb9c9722f312f6f3ba5303a27963be
 
 models:
   - id: TM-001
@@ -82,6 +82,16 @@ models:
         separation and immutability findings, now High, that wait on POAM-2028-005, and the DMZ
         gateway's internet path, which no intrusion detection sees (PLAT-1364). The gate stays
         returned.
+        Reviewed again the same day, after the engine moved to commit 65fa33d and the
+        methodology to its current release under CCB-2027-218. The run raises 203 findings, 5
+        Critical and 70 High. The methodology now marks a token issuer with a tag of its own,
+        which Entra ID carries, so its token binding and consent findings stand as before. With
+        the two platform tags retired, the CSI driver's certificate finding and six request
+        forgery findings on log links return, and the platform's own issuance and its diagnostic
+        settings mitigate them. Entra ID inherits its session management and sign-in
+        availability findings, and the WAF policy's request ceiling mitigates the two
+        availability findings at the DMZ gateway. The same seven findings stay open, and the
+        gate stays returned.
       open:
         - backup-admin-privilege-separation-gap@psql-kestrel-confluence
         - backup-admin-privilege-separation-gap@stkestrelconfhomeva
@@ -186,6 +196,12 @@ models:
         administers. The training identity's finding is mitigated, the BMC finding is a false
         positive, and boot attestation and the firmware record follow the CCB-2027-157
         condition. The same three findings stay open, so the gate stays returned.
+        Reviewed again the same day, after the engine moved to commit 65fa33d and the
+        methodology to its current release under CCB-2027-218. The run raises 86 findings, 23 of
+        them High. The cloud hardening rule no longer fires on a boundary or an asset outside
+        the model's scope, which drops five findings, and the aircraft's session management
+        finding is gone with the narrowed identity rules. The same three findings stay open, so
+        the gate stays returned.
       open:
         - ai-inference-data-reconstruction@onboard-detection-model
         - ai-model-exfiltration@onboard-detection-model
@@ -226,6 +242,14 @@ models:
         OAuth resource server and the training jobs' identity: the token binding and consent
         findings are false positives, and the token handling and identity findings are
         mitigated. Nothing is open, so the gate stays cleared.
+        Reviewed again the same day, after the engine moved to commit 65fa33d and the
+        methodology to its current release under CCB-2027-218. The run raises 66 findings, 3
+        Critical and 17 High. The cloud hardening rule no longer fires on a boundary or an asset
+        outside the model's scope, which drops 13 findings, and the engine no longer raises the
+        token binding and consent findings on the serving endpoint. The risk script now steps on
+        the engine's own attractiveness scores, which raises five findings a level, each already
+        mitigated. The corrected checklist drops four answers that only a neighbouring service
+        backed. Nothing is open, so the gate stays cleared.
       open: []
 
   - id: TM-007
@@ -263,8 +287,17 @@ models:
         model moves the pipeline's overreliance and re-identification findings from High to
         Elevated. Both keep their owners and due dates. One finding stays open, the adversarial
         evasion test, so the gate stays returned.
+        Reviewed again the same day, after the engine moved to commit 65fa33d and the
+        methodology to its current release under CCB-2027-218. The run raises 28 findings, 1
+        Critical and 13 High. The cloud hardening rule no longer fires on a boundary or an asset
+        outside the model's scope, which drops 11 findings. The risk script now steps on the
+        engine's own attractiveness scores, which returns the pipeline's overreliance and re-
+        identification findings to High. Both keep their owners and due dates and join the
+        adversarial evasion test on the open list, so the gate stays returned.
       open:
         - ai-adversarial-evasion@sanitizing-pipeline
+        - ai-overreliance-trust-exploitation@sanitizing-pipeline
+        - dataset-reidentification-risk@sanitizing-pipeline
 
   - id: TM-008
     application: LLM analyst assistant with report search
@@ -302,6 +335,12 @@ models:
         Screening row mitigates the index's memory poisoning finding. The assistant's and the
         indexer's identities are not in the identity register, so their two Critical findings
         are open (PLAT-1365), and the gate is returned.
+        Reviewed again the same day, after the engine moved to commit 65fa33d and the
+        methodology to its current release under CCB-2027-218. The run raises 101 findings, 5
+        Critical and 41 High. The cloud hardening rule no longer fires on a boundary or an asset
+        outside the model's scope, which drops five findings, and four request forgery findings
+        on log links return with the retired platform tag, under the model's existing
+        disposition. The same two findings stay open, so the gate stays returned.
       open:
         - overprivileged-workload-identity@llm-assistant-mt1-prod
         - overprivileged-workload-identity@report-index-mt1-prod
@@ -352,12 +391,22 @@ models:
         the operator identity on drafts (PLAT-1347), the agent's containment disposition, which
         IRP Section 5 does not yet hold (PLAT-1344), and the queue's identity, which the
         identity register does not list (PLAT-1366). The gate stays returned.
+        Reviewed again the same day, after the engine moved to commit 65fa33d and the
+        methodology to its current release under CCB-2027-218. The run raises 127 findings, 16
+        Critical and 61 High. The engine now counts the agent as an outside caller of the
+        foundation model, which adds four High findings there. The Model Output Validation and
+        Data Protection rows and the AI gateway's limits mitigate three, and the fourth is a
+        false positive, since the vendor trains on no KESTREL data. The risk script now steps on
+        the engine's own attractiveness scores, which raises the approval queue's containment
+        disposition to High. It joins the open list under PLAT-1344. Seven findings stay open,
+        so the gate stays returned.
       open:
         - ai-ot-actuation-boundary-gap@operator-approval-queue
         - ai-ot-actuation-boundary-gap@planning-agent-mt2-prod
         - ai-overreliance-trust-exploitation@planning-agent-mt2-prod
         - missing-identity-propagation@agent-tools>draft-submission@agent-tools@operator-approval-queue
         - overprivileged-workload-identity@operator-approval-queue
+        - undocumented-containment-disposition@operator-approval-queue
         - undocumented-containment-disposition@planning-agent-mt2-prod
 
   - id: TM-010
@@ -393,6 +442,11 @@ models:
         finding returns as High, and the Model Output Validation row mitigates it. The corrected
         checklist marks the vendor model and the triage identity, and AISP Section 2 and the
         identity's single grant mitigate them. Nothing is open, so the gate stays cleared.
+        Reviewed again the same day, after the engine moved to commit 65fa33d and the
+        methodology to its current release under CCB-2027-218. The run raises 33 findings, 2
+        Critical and 14 High. One request forgery finding on a log link returns with the retired
+        platform tag, under the model's existing disposition. Nothing is open, so the gate stays
+        cleared.
       open: []
 
   - id: TM-011
@@ -437,8 +491,15 @@ models:
         vendor model findings are mitigated, and the consent finding is a false positive. The
         interface session is a bearer token, and the sign-in's state and redirect handling is
         not recorded, so two High findings are open (PLAT-1367), and the gate is returned.
+        Reviewed again the same day, after the engine moved to commit 65fa33d and the
+        methodology to its current release under CCB-2027-218. The run raises 83 findings, 6
+        Critical and 36 High. The engine no longer raises the token binding and consent findings
+        on the agent, so the interface session's binding leaves the open list. The corrected
+        checklist drops six answers that only a neighbouring service backed and marks the agent
+        as reached through VDI. That adds a clipboard finding, which the host pools' redirection
+        setting mitigates. The sign-in's state and redirect handling stays open (PLAT-1367), so
+        the gate stays returned.
       open:
-        - missing-token-binding@coding-agent-plat-prod
         - oauth-oidc-vulnerabilities@coding-agent-plat-prod
 
   - id: TM-012

@@ -32,7 +32,6 @@ x-devops-log: &law
   sent: [security-logs]
   ip: false
   usage: devops
-  tags: [flow:platform-delivered]
 
 assets:
   kestrel-user-browser:
@@ -78,7 +77,6 @@ assets:
         authz: end-user-identity-propagation
         sent: [user-input, human-session-tokens]
         recv: [prompts-and-responses, flight-plans]
-        tags: [auth:platform-issued]
       Queue Route:
         to: operator-approval-queue
         does: >
@@ -89,7 +87,6 @@ assets:
         authz: end-user-identity-propagation
         sent: [flight-plans, human-session-tokens]
         recv: [flight-plans]
-        tags: [auth:platform-issued]
   planning-agent-mt2-prod:
     processed: [user-input, prompts-and-responses, flight-plans, mission-reports, agent-memory, workload-tokens]
     links:
@@ -169,7 +166,6 @@ assets:
         sent: [security-logs]
         ip: false
         usage: devops
-        tags: [flow:platform-delivered]
   mission-data-lake:
     out_of_scope: >
       The mission data lake has no intake record, since the Data Team builds it as infrastructure

@@ -14,7 +14,6 @@ tags_available:
   - auth:npe           # Non-Person Entity data: machine-to-machine interactions
   - data:credential    # Authentication material: tokens, passwords, API keys, certificates. Trigger (with sec:secrets-broker) for the credential blast radius risk. Not read by hardcoded-credentials-secrets-sprawl, which fires natively on outgoing links with authentication credentials/client-certificate (see 00-threagile-field-reference.yml)
   - data:payload       # Business/mission content being processed or stored
-  - flow:platform-delivered # The cloud platform sends this link for the resource (such as a diagnostic setting writing logs to a workspace). The server-side request forgery rule skips it
   - icon:azure-management-groups # The outer Azure Government/tenant cloud boundary itself, one level above icon:azure-subscription. Microsoft's own Architecture Icons set has no generic "Azure Cloud" logo, so this real governance concept (Management Groups sit above Subscriptions in Azure's actual hierarchy) is the closest correctly-licensed fit
   - icon:azure-monitor       # Centralized logging/monitoring workspace
   - icon:azure-openai        # Azure OpenAI model inference endpoint. Use this rather than icon:azure-database/icon:azure-storage-style generic tags for the actual model-serving PaaS endpoint itself

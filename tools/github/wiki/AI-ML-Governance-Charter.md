@@ -135,18 +135,18 @@ The Azure check runs the Resource Graph query in `tools/ai/discovery.kql`. Each 
 <!-- ai-ranking:start -->
 | Rank | Attack class | Likelihood | Impact | Rating | Findings across the models | Use cases |
 |---|---|---|---|---|---|---|
-| 1 | Direct and indirect prompt injection and jailbreak | 4 | 4 | High | 10 high | AIUC-004, AIUC-005, AIUC-006, AIUC-007 |
+| 1 | Direct and indirect prompt injection and jailbreak | 4 | 4 | High | 11 high | AIUC-004, AIUC-005, AIUC-006, AIUC-007 |
 | 2 | Model supply chain compromise | 3 | 5 | High | 4 critical, 9 high, 1 elevated | AIUC-001, AIUC-002, AIUC-003, AIUC-004, AIUC-005, AIUC-006, AIUC-007 |
 | 3 | Tool misuse and unexpected code execution | 3 | 4 | Moderate | 4 critical, 3 high | AIUC-005, AIUC-007 |
-| 4 | Overreliance and unsafe actuation from a wrong output | 3 | 4 | Moderate | 1 critical, 6 high, 3 elevated | AIUC-001, AIUC-002, AIUC-003, AIUC-004, AIUC-005, AIUC-006, AIUC-007 |
+| 4 | Overreliance and unsafe actuation from a wrong output | 3 | 4 | Moderate | 2 critical, 7 high, 1 elevated | AIUC-001, AIUC-002, AIUC-003, AIUC-004, AIUC-005, AIUC-006, AIUC-007 |
 | 5 | Training data and model poisoning | 3 | 4 | Moderate | 3 high, 1 elevated, 1 medium | AIUC-001, AIUC-002, AIUC-004 |
 | 6 | Adversarial examples and evasion | 4 | 3 | Moderate | 3 high, 1 elevated | AIUC-001, AIUC-002, AIUC-003, AIUC-004 |
-| 7 | Output handling and disclosure through the model | 3 | 3 | Moderate | 32 high, 3 elevated | AIUC-001, AIUC-002, AIUC-003, AIUC-004, AIUC-005, AIUC-006, AIUC-007 |
+| 7 | Output handling and disclosure through the model | 3 | 3 | Moderate | 33 high, 3 elevated | AIUC-001, AIUC-002, AIUC-003, AIUC-004, AIUC-005, AIUC-006, AIUC-007 |
 | 8 | Model extraction and exfiltration, including capture of an aircraft's model | 2 | 4 | Moderate | 4 high | AIUC-001, AIUC-002 |
 | 9 | Privilege compromise through delegation | 2 | 4 | Moderate | 2 high | AIUC-005, AIUC-007 |
-| 10 | Membership and attribute inference, and training data reconstruction | 2 | 3 | Low | 3 high, 2 elevated | AIUC-001, AIUC-002, AIUC-003, AIUC-004, AIUC-007 |
-| 11 | Agent memory and context poisoning | 2 | 3 | Low | 2 high, 1 elevated | AIUC-004, AIUC-007 |
-| 12 | Denial of AI service, cost harvesting, and ungoverned operational change | 3 | 2 | Low | 2 high, 10 elevated | AIUC-001, AIUC-002, AIUC-003, AIUC-004, AIUC-005, AIUC-006, AIUC-007 |
+| 10 | Membership and attribute inference, and training data reconstruction | 2 | 3 | Low | 4 high, 2 elevated | AIUC-001, AIUC-002, AIUC-003, AIUC-004, AIUC-005, AIUC-007 |
+| 11 | Agent memory and context poisoning | 2 | 3 | Low | 3 high | AIUC-004, AIUC-007 |
+| 12 | Denial of AI service, cost harvesting, and ungoverned operational change | 3 | 2 | Low | 3 high, 10 elevated | AIUC-001, AIUC-002, AIUC-003, AIUC-004, AIUC-005, AIUC-006, AIUC-007 |
 | 13 | Rogue and cascading agents | 1 | 3 | Very Low | None | None |
 <!-- ai-ranking:end -->
 

@@ -170,6 +170,7 @@ technical_assets:
     - icon:azure-entra-id
     - mgmt:csp-managed
     - feature:oauth-oidc-provider
+    - feature:oauth-token-issuer
     internet: false
     machine: serverless
     encryption: transparent
@@ -202,8 +203,7 @@ technical_assets:
         protocol: https
         authentication: token
         authorization: technical-user
-        tags:
-        - flow:platform-delivered
+        tags: []
         vpn: false
         ip_filtered: false
         readonly: false
@@ -286,8 +286,7 @@ technical_assets:
         protocol: https
         authentication: token
         authorization: technical-user
-        tags:
-        - flow:platform-delivered
+        tags: []
         vpn: false
         ip_filtered: false
         readonly: false
@@ -924,8 +923,7 @@ technical_assets:
         protocol: https
         authentication: client-certificate
         authorization: technical-user
-        tags:
-        - auth:platform-issued
+        tags: []
         vpn: false
         ip_filtered: true
         readonly: false
@@ -985,8 +983,7 @@ technical_assets:
         protocol: https
         authentication: token
         authorization: technical-user
-        tags:
-        - flow:platform-delivered
+        tags: []
         vpn: false
         ip_filtered: false
         readonly: false
@@ -1102,8 +1099,7 @@ technical_assets:
         protocol: https
         authentication: token
         authorization: technical-user
-        tags:
-        - flow:platform-delivered
+        tags: []
         vpn: false
         ip_filtered: false
         readonly: false
@@ -1218,8 +1214,7 @@ technical_assets:
         protocol: https
         authentication: token
         authorization: technical-user
-        tags:
-        - flow:platform-delivered
+        tags: []
         vpn: false
         ip_filtered: false
         readonly: false
@@ -1331,8 +1326,7 @@ technical_assets:
         protocol: https
         authentication: token
         authorization: technical-user
-        tags:
-        - flow:platform-delivered
+        tags: []
         vpn: false
         ip_filtered: false
         readonly: false
@@ -1545,8 +1539,7 @@ technical_assets:
         protocol: https
         authentication: token
         authorization: technical-user
-        tags:
-        - flow:platform-delivered
+        tags: []
         vpn: false
         ip_filtered: false
         readonly: false

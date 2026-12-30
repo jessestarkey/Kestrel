@@ -36,6 +36,19 @@ class RetiredFields(unittest.TestCase):
         self.assertEqual(validate_model.retired_field_errors(assets), [])
 
 
+class IdCase(unittest.TestCase):
+    def test_two_ids_that_differ_only_by_case_are_an_error(self):
+        model = {"data_assets": {"Records": {"id": "PII"}, "Other records": {"id": "pii"}},
+                 "technical_assets": {"App": asset("pii")}}
+        errors = validate_model.id_case_errors(model)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("04-data-assets.yml: the ids ['PII', 'pii'] differ only by case", errors[0])
+
+    def test_an_id_with_capitals_alone_passes(self):
+        model = {"data_assets": {"Records": {"id": "PII"}}, "technical_assets": {"App": asset("App")}}
+        self.assertEqual(validate_model.id_case_errors(model), [])
+
+
 class SecurityDesignWarnings(unittest.TestCase):
     MODEL = {"security_requirements": {
         "ASVS V6.1: Authentication Documentation": "6.1.1 | Verify ... | 1",
@@ -117,7 +130,7 @@ class ChecklistWarnings(unittest.TestCase):
         found = self.warnings({"Content handling": "File uploads", "Compute": "Containers"},
                               {"App": {"machine": "virtual"}})
         self.assertEqual(3, len(found))
-        self.assertIn("nothing in the model carries the tag feature:file-upload-processing", found[0])
+        self.assertIn("nothing of the application's own carries the tag feature:file-upload-processing", found[0])
         self.assertIn("no asset has machine: container", found[1])
         self.assertIn("'Virtual machines' under 'Compute'", found[2])
 
@@ -142,6 +155,16 @@ class ChecklistWarnings(unittest.TestCase):
                   "App": {"id": "app", "machine": "virtual"}}
         self.assertEqual([], self.warnings({"Content handling": "None", "Compute": "Virtual machines"},
                                            assets))
+
+    def test_an_out_of_scope_assets_tag_does_not_show_a_selection(self):
+        assets = {"Partner": {"id": "partner", "out_of_scope": True, "tags": ["feature:file-upload-processing"]},
+                  "App": {"id": "app", "machine": "virtual"}}
+        answers = {"Content handling": "File uploads", "Compute": "Virtual machines"}
+        found = self.warnings(answers, assets)
+        self.assertEqual(1, len(found), found)
+        self.assertIn("nothing of the application's own carries the tag feature:file-upload-processing", found[0])
+        assets["App"]["tags"] = ["feature:file-upload-processing"]
+        self.assertEqual([], self.warnings(answers, assets))
 
     def test_a_link_into_the_application_requires_a_selection(self):
         assets = {"Partner": {"id": "partner", "out_of_scope": True,
@@ -202,6 +225,73 @@ class ChecklistWarnings(unittest.TestCase):
                     dict({"questions": {f"Feature: {k}": v for k, v in answers.items()},
                           "technical_assets": assets}, **extra), self.ITEMS)
                 self.assertEqual(expected, len(found), found)
+
+    def test_a_finding_tag_off_a_technical_asset_is_reported_when_nothing_raises_its_finding(self):
+        groups = [{"data:pii"}, {"sec:secrets-broker", "data:credential"},
+                  {"cds:submitter"}, {"cds:submitter", "cds:broker"}]
+        data = {"data_assets": {"Records": {"id": "records", "tags": ["data:pii", "data:credential", "auth:human"]}}}
+        tagged = lambda tags: {"tags": tags, "technical_assets_inside": ["app"], "technical_assets_running": ["app"]}
+        for name, assets, extra, expected in (
+                ("no asset carries either tag", {"App": {"id": "app"}}, data, ["data:credential", "data:pii"]),
+                ("an out-of-scope asset carries them",
+                 {"Partner": {"id": "partner", "out_of_scope": True, "tags": ["data:pii", "data:credential"]}},
+                 data, ["data:credential", "data:pii"]),
+                ("an asset carries the tag", {"App": {"id": "app", "tags": ["data:pii", "data:credential"]}}, data, []),
+                ("an asset carries a tag that raises the same finding",
+                 {"App": {"id": "app", "tags": ["data:pii", "sec:secrets-broker"]}}, data, []),
+                ("another tag raises one of the tag's two findings",
+                 {"App": {"id": "app", "tags": ["cds:broker"]}},
+                 {"data_assets": {"Records": {"id": "records", "tags": ["cds:submitter"]}}}, ["cds:submitter"]),
+                ("the tag sits on a link only",
+                 {"App": {"id": "app", "communication_links": {"Send": {"target": "app", "tags": ["data:pii"]}}}},
+                 {}, ["data:pii"]),
+                ("the tag sits on a boundary only", {"App": {"id": "app"}},
+                 {"trust_boundaries": {"Net": tagged(["data:pii"])}}, ["data:pii"]),
+                ("the tag sits on a runtime only", {"App": {"id": "app"}},
+                 {"shared_runtimes": {"Pool": tagged(["data:pii"])}}, ["data:pii"])):
+            with self.subTest(name):
+                model = dict({"technical_assets": assets}, **extra)
+                found = validate_model.inert_tag_warnings(model, groups)
+                self.assertEqual(expected, [w.split()[2] for w in found], found)
+
+    def test_finding_tags_come_from_the_library_triggers_and_the_engine_code(self):
+        import inject_risks
+        tags = set().union(*inject_risks.finding_tag_groups())
+        self.assertIn("data:release-candidate", tags)
+        self.assertIn("feature:websocket", tags)
+
+    def test_a_half_written_entry_is_an_error_that_names_it(self):
+        asset = {"id": "app", "tags": ["zone:dmz"], "communication_links": {"Call": {"target": "app"}}}
+        self.assertEqual([], validate_model.shape_errors(
+            {"technical_assets": {"App": asset}, "data_assets": None, "security_design": {"Identity": [{}]}}))
+        for name, model, expected in (
+                ("an asset with nothing under it", {"technical_assets": {"New": None}}, "'New' has no fields"),
+                ("a section that is a list", {"data_assets": ["x"]}, "'data_assets' must map"),
+                ("tags written as one string", {"technical_assets": {"App": dict(asset, tags="zone:dmz")}},
+                 "'tags' that is not a list"),
+                ("a link with nothing under it",
+                 {"technical_assets": {"App": dict(asset, communication_links={"Call": None})}}, "link 'Call'"),
+                ("a link's data written as one string",
+                 {"technical_assets": {"App": dict(asset, communication_links={
+                     "Call": {"target": "app", "data_assets_sent": "records"}})}}, "'data_assets_sent'"),
+                ("a repeated id", {"technical_assets": {"App": asset, "Copy": dict(asset)}}, "repeats the id 'app'"),
+                ("an id written as a list", {"data_assets": {"Records": {"id": ["records"]}}}, "'id' that is not"),
+                ("a link target written as a list",
+                 {"technical_assets": {"App": dict(asset, communication_links={"Call": {"target": ["app"]}})}},
+                 "'target' is not"),
+                ("a boundary with nothing under it", {"trust_boundaries": {"Net": None}}, "'Net' has no fields"),
+                ("a design row that is a string", {"security_design": {"Identity": ["row"]}}, "must be a list of rows"),
+                ("a design row whose requirements is a string",
+                 {"security_design": {"Identity": [{"requirements": "AC-2"}]}}, "'requirements' is not a list"),
+                ("a design row whose name is a mapping",
+                 {"security_design": {"Identity": [{"name": {"a": "b"}}]}}, "'name' is not text"),
+                ("a tag written as a mapping", {"tags_available": [{"feature": "oauth"}]}, "'tags_available' must be"),
+                ("questions written as a list", {"questions": ["Feature: Compute"]}, "'questions' must map"),
+                ("requirements written as a list", {"security_requirements": ["AC-2"]}, "'security_requirements' must map")):
+            with self.subTest(name):
+                found = validate_model.shape_errors(model)
+                self.assertEqual(1, len(found), found)
+                self.assertIn(expected, found[0])
 
     def test_an_unanswered_item_is_reported_once(self):
         found = self.warnings({"Compute": "Virtual machines"},

@@ -28,6 +28,7 @@ technical_assets:
       - icon:azure-entra-id
       - mgmt:csp-managed
       - feature:oauth-oidc-provider
+      - feature:oauth-token-issuer
     internet: false
     machine: serverless
     encryption: transparent

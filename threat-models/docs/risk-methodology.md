@@ -60,12 +60,10 @@ drift tests (see [Drift checks](#drift-checks)).
 RAA estimates how appealing an asset is as a target, relative to the rest of the model, and every
 layer uses it for the Likelihood step. The fork computes RAA in `pkg/model/raa.go`, and its
 `analyze-raa` command writes the scores to `raa.json` before the custom findings are injected, so
-`inject_risks.py` reads the same values that the fork's rules read. `compute_raa_by_id()` keeps a
-copy of the formula, which runs when no `raa.json` is given, as in the unit tests. The copy does
-not reproduce every step below, so the fork's scores are the authority. An out-of-scope asset
-scores 0 before normalization and takes no pivoting adjustment. For every other asset, the formula
-has eight steps, and each step below gives the term it adds. Together, the eight steps
-reproduce the fork's `raa.json` on both fixtures to within floating-point rounding.
+`inject_risks.py` reads the same values that the fork's rules read. The custom engine keeps no
+copy of the formula, so the fork's scores are the only ones. An out-of-scope asset scores 0 before
+normalization and takes no pivoting adjustment. For every other asset, the formula has eight
+steps, and each step below gives the term it adds.
 
 ### Step 1: The asset's own ratings
 
@@ -80,12 +78,12 @@ them for RAA):
 
 | Rank | 0 | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|---|
-| `CONF_ASSET`: the asset's own Confidentiality | 8 | 13 | 21 | 34 | 55 |
-| `CRIT_ASSET`: the asset's own Integrity and Availability | 5 | 8 | 13 | 21 | 34 |
-| `CONF_PROCESSED_OR_STORED`: a data asset it processes or stores | 5 | 8 | 13 | 21 | 34 |
-| `CRIT_PROCESSED_OR_STORED`: the same, Integrity and Availability | 3 | 5 | 8 | 13 | 21 |
-| `CONF_TRANSFERRED`: a data asset sent or received over a link | 2 | 3 | 5 | 8 | 13 |
-| `CRIT_TRANSFERRED`: the same, Integrity and Availability | 2 | 3 | 5 | 8 | 13 |
+| The asset's own Confidentiality | 8 | 13 | 21 | 34 | 55 |
+| The asset's own Integrity and Availability | 5 | 8 | 13 | 21 | 34 |
+| Confidentiality of a data asset it processes or stores | 5 | 8 | 13 | 21 | 34 |
+| The same, Integrity and Availability | 3 | 5 | 8 | 13 | 21 |
+| Confidentiality of a data asset sent or received over a link | 2 | 3 | 5 | 8 | 13 |
+| The same over a link, Integrity and Availability | 2 | 3 | 5 | 8 | 13 |
 
 All six rows are windows onto one sequence (2, 3, 5, 8, 13, 21, 34, 55). An asset's own rating
 starts three steps further in than data it only transfers, so an asset counts for more than the data
@@ -94,7 +92,7 @@ measures what makes an asset worth attacking to read or steal. The exception is 
 tier, where the two are equal, so intercepting data in transit counts the same for disclosure and
 corruption.
 
-With $(c, i, a)$ as the asset's raised ranks, $C_A$ as `CONF_ASSET`, and $K_A$ as `CRIT_ASSET`, this
+With $(c, i, a)$ as the asset's raised ranks, $C_A$ as the first row, and $K_A$ as the second, this
 step contributes:
 
 $$C_A[c] + K_A[i] + K_A[a]$$
@@ -110,7 +108,7 @@ asset the asset stores, every data asset on its own links, and every data asset 
 targets it. A stored data asset therefore counts twice, once as stored and once as processed.
 
 A data asset $d$ has ranks $(c_d, i_d, a_d)$ and quantity factor $q_d$. With $C_{PS}$ as
-`CONF_PROCESSED_OR_STORED` and $K_{PS}$ as `CRIT_PROCESSED_OR_STORED`, its weight is:
+the third row and $K_{PS}$ as the fourth, its weight is:
 
 $$w_{PS}(d) = q_d \, C_{PS}[c_d] + q_d \, K_{PS}[i_d] + K_{PS}[a_d]$$
 
@@ -122,8 +120,8 @@ $$\sum_{d \in P(x)} w_{PS}(d) + \sum_{d \in S(x)} w_{PS}(d)$$
 ### Step 3: Data the asset transfers
 
 Each data asset sent or received over the asset's links adds a smaller contribution from the
-transferred tables, scaled the same way. With $C_T$ as `CONF_TRANSFERRED` and $K_T$ as
-`CRIT_TRANSFERRED`, the weight of data asset $d$ is:
+transferred tables, scaled the same way. With $C_T$ as the fifth row and $K_T$ as the
+sixth, the weight of data asset $d$ is:
 
 $$w_{T}(d) = q_d \, C_{T}[c_d] + q_d \, K_{T}[i_d] + K_{T}[a_d]$$
 
@@ -134,11 +132,12 @@ $$\sum_{e \in L(x)} \sum_{d \in D(e)} w_{T}(d)$$
 
 ### Step 4: Technology multiplier
 
-The sum is scaled by the asset's technology. A reverse proxy or load balancer is divided by 5.5 and
-a monitoring asset by 5, since each is a conduit. In contrast, a database, vault, build pipeline,
-source repository, or artifact registry is doubled, an identity provider or identity store is
-multiplied by 2.5, and a container platform by 5. A datastore with no more specific multiplier is
-doubled. The multiplier is written $m(x)$, and it is 1 for an asset that this step does not name.
+The sum is scaled by the asset's technology. A reverse proxy, load balancer, or private endpoint is
+divided by 5.5 and a monitoring asset by 5, since each is a conduit. In contrast, a vault, build
+pipeline, source repository, or artifact registry is doubled, an identity provider or identity
+store is multiplied by 2.5, and a container platform by 5. An asset of type datastore with no more
+specific multiplier is doubled. The multiplier is written $m(x)$, and it is 1 for an asset that
+this step does not name.
 
 ### Step 5: Multi-tenancy
 
@@ -207,13 +206,14 @@ Likelihood could only rise as a model grows. Additionally, 15.0 sits well below 
 mirroring it (at 60.0), so an asset must be clearly low-value, not merely below average, to step
 down.
 
-**The internet step.** An asset takes the step in two cases. The first is the native
-`internet: true`, which marks the edge component that the internet connects to directly. The second
-is an **open path**: internet traffic reaches the asset through that edge, typically the
-application behind a gateway, since most vulnerability classes pass through a WAF untouched. The
-author sets only `internet`, because several triggers treat an asset with `internet: true` as an
-internet-side caller, so setting it on the application would make the application's own backend
-calls look like internet traffic.
+**The internet step.** An asset takes the step in two cases. The first is the native `internet:
+true`, which marks the edge component that the internet connects to directly. The second is an
+**open path**: internet traffic reaches the asset through that edge, typically the application
+behind a gateway, since most vulnerability classes pass through a WAF untouched. The author sets
+only `internet`, because several triggers treat an asset with `internet: true` as an internet-side
+caller, so setting it on the application would make every one of its backend calls look like
+internet traffic. The rules that are gated on an outside caller count the first asset on an open
+path as one, since it relays the requests it receives, and they stop there.
 
 The fork derives the open path from the links, and no field sets it. The walk starts at each asset
 with `internet: true` that either forwards or is an internet-side caller (an external entity or an
@@ -534,9 +534,9 @@ depart from that or take their own steps:
   already sits at the G-class cap.
 - `cicd-pipeline-tampering-outside-repo` takes High impact rather than the Medium of a missing
   control, since a tampered pipeline ships attacker code.
-- `missing-authentication` rates the target when its link carries no data, and
-  `unencrypted-communication` steps on the higher of the link data's Confidentiality and Integrity,
-  since it fires on either.
+- `missing-authentication` rates the target when its link carries no data.
+- `unencrypted-communication` and `unencrypted-asset` step on the higher of the Confidentiality
+  and Integrity of the data on the link or in the store, since each fires on either.
 - Custom `ai-unexpected-code-execution` takes its isolation step only on an explicitly physical
   machine.
 - The script `missing-network-micro-segmentation` steps on the highest of C, I, and A, like the
@@ -720,18 +720,26 @@ its gate is answered Yes, and writes the answers as the `questions:` block to pa
 `01-metadata.yml`. A test fails when the page and the library differ, so the page is rebuilt
 whenever the checklist changes.
 
-The validator checks the answers against the model in both directions
-(`checklist_warnings` in `validate_model.py`). First, a selected option must show in the model:
-each tag it implies must be on something, and each field value in its `asset_fields` must hold on
-some asset. Second, a tag or field value that an option implies must not appear on the
-application's own parts while every option that implies it is unselected. A field value counts in
-this second direction when an in-scope asset holds it. A tag counts when it sits on (1) an
-in-scope asset, (2) a link that starts or ends on one, (3) data that such an asset or link
-handles, or (4) a trust boundary or shared runtime that holds one. An out-of-scope asset's own
-tags do not count, since they describe an outside party's system. Additionally, a checklist item
-with no answer is reported. Each mismatch is a warning and not an error, since the answer and the
-model can both be defensible, and a reviewer decides which one to change. However, the check
-cannot tell whether a tag sits on the right asset, which remains a review task.
+The validator checks the answers against the model in both directions (`checklist_warnings` in
+`validate_model.py`). First, a selected option must show in the model: each tag it implies must be
+on one of the application's own parts, and each field value in its `asset_fields` must hold on some
+asset. Second, a tag or field value that an option implies must not appear on the application's own
+parts while every option that implies it is unselected. A field value counts in this second
+direction when an in-scope asset holds it. A tag counts in either direction when it sits on (1) an
+in-scope asset, (2) a link that starts or ends on one, (3) data that such an asset or link handles,
+or (4) a trust boundary or shared runtime that holds one. An out-of-scope asset's own tags do not
+count, since they describe an outside party's system. Additionally, a checklist item with no answer
+is reported. Each mismatch is a warning and not an error, since the answer and the model can both
+be defensible, and a reviewer decides which one to change. However, the check cannot tell whether a
+tag sits on the right asset, which remains a review task.
+
+The validator also warns about a tag that is placed where no rule reads it (`inert_tag_warnings`
+in `validate_model.py`). The custom engine reads a tag from an in-scope technical asset and
+nowhere else. Thus, a tag such as `data:pii` on a data asset alone raises nothing. The warning
+fires when one of the findings that the tag raises has no tag of its own on an in-scope asset. For
+example, `data:credential` and `sec:secrets-broker` raise the same finding, so either one on an
+in-scope asset is enough. A data asset may still carry such a tag as its classification, as long
+as the asset that the finding concerns carries it too.
 
 Two items are gates. "AI or machine learning use" is answered first, and when it is No, the five
 other items in the Artificial Intelligence focus area are left out of the model and count as
@@ -782,8 +790,8 @@ V6.2 (Password Security) remains in scope for that account.
 
 | Topic | Where |
 |---|---|
-| The custom engine's scoring | `models/central-security-repo/core-policies/inject_risks.py`: `compute_likelihood()`, `compute_impact()`, `compute_severity()`, and `compute_raa_by_id()` |
-| RAA weight tables | The same file: `CONF_ASSET`, `CRIT_ASSET`, `CONF_PROCESSED_OR_STORED`, `CRIT_PROCESSED_OR_STORED`, `CONF_TRANSFERRED`, `CRIT_TRANSFERRED`, `QTY_FACTOR`, and `RAA_TECHNOLOGY_MULTIPLIER` |
+| The custom engine's scoring | `models/central-security-repo/core-policies/inject_risks.py`: `compute_likelihood()`, `compute_impact()`, and `compute_severity()` |
+| RAA | `jessestarkey/threagile`: `pkg/model/raa.go` for the formula and the technology multiplier, `pkg/types/confidentiality.go` and `pkg/types/criticality.go` for the weight tables, and `pkg/types/quantity.go` for the quantity factor |
 | The custom engine's thresholds and weights | The same file: `RAA_LIKELIHOOD_THRESHOLD`, `RAA_LIKELIHOOD_LOW_THRESHOLD`, `CIA_RANK_TO_DELTA`, `STRIDE_TO_CIA_DIMENSION`, `WEIGHT`, and `SEVERITY_THRESHOLDS` |
 | Custom baselines | `models/central-security-repo/libraries/09-custom-risks-lib.yml`: each entry's `baseline_likelihood` and `baseline_impact` |
 | The fork's shared scoring | `jessestarkey/threagile`: `pkg/types/risk_scoring.go` for the RAA thresholds, CIA steps, and clamping, `pkg/types/model.go`'s `CalculateSeverity()` for the severity thresholds, and the likelihood and impact types for the weights |
@@ -796,18 +804,21 @@ V6.2 (Password Security) remains in scope for that account.
 
 The drift checks enforce the calibrated ratings, classes, and dimensions (see
 [Drift checks](#drift-checks)), so a change to a baseline, step, or class fails a test until the
-appendix table and the matching test change with it. However, four texts describe the scoring
+appendix table and the matching test change with it. However, five texts describe the scoring
 in prose, and they must be kept to it by hand: (1) each built-in's `RiskAssessment` in the fork,
 (2) each built-in's `risk_assessment` in `10-threagile-builtin-risks-lib.yml` (which
 `test_calibration.py` checks for the approved starting rating), (3) each script rule's
-`risk_assessment` in the fork, and (4) the threat catalog's per-rule justifications and
-calibration notes.
+`risk_assessment` in the fork, (4) the threat catalog's per-rule justifications and calibration
+notes, and (5) the fork's own `docs/risk-methodology.md`. That last text is a short summary of
+this document for a reader of the fork, and a test in the fork holds its thresholds, impact step
+table, and severity matrix to the fork's code.
 
 Additionally, the Rule Reference (`docs/rule-reference.md`) holds the full text of every rule,
 generated from library 09, library 10, and the fork's Go and script rules by
 `build_rule_reference.py`. After a change to any rule's text, rerun the script.
-`test_rule_reference.py` fails until the document matches, although it runs only where the fork is
-checked out next to this repository, so CI skips it.
+`test_rule_reference.py` fails until the document matches. It needs the fork, which the unit-test
+workflow checks out at the commit in `THREAGILE_FORK_REF`, so the reference must match the pinned
+fork and not a newer one.
 
 Finally, the rules' MITRE ATLAS citations are checked against the latest ATLAS release by
 `check_atlas_citations.py`, which the `atlas-citation-check.yml` workflow runs monthly. The check

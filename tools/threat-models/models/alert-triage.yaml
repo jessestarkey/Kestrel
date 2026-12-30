@@ -75,7 +75,6 @@ assets:
         sent: [security-logs]
         ip: false
         usage: devops
-        tags: [flow:platform-delivered]
   law-kestrel-security:
     processed: [security-logs]
     stored: [security-logs]

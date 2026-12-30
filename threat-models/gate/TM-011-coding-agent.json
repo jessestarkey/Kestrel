@@ -1,6 +1,6 @@
 {
  "model": "TM-011",
- "engine_commit": "c0e9c90052eafb4710d77d9ffb798a8882fd329b",
+ "engine_commit": "65fa33db51cb9c9722f312f6f3ba5303a27963be",
  "run": "2030-08-31",
  "risks": [
   {
@@ -18,7 +18,7 @@
   {
    "id": "ai-agent-memory-poisoning@coding-agent-memory",
    "category": "ai-agent-memory-poisoning",
-   "severity": "elevated",
+   "severity": "high",
    "title": "Agent Memory Poisoning Risk at Coding Agent Memory Index"
   },
   {
@@ -304,40 +304,16 @@
    "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod Apps Node Pool</b>"
   },
   {
-   "id": "missing-cloud-hardening@pool-plat-prod-runners",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod Runners Node Pool</b>"
-  },
-  {
    "id": "missing-cloud-hardening@snet-plat-prod-aks",
    "category": "missing-cloud-hardening",
    "severity": "elevated",
    "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod AKS Subnet</b>"
   },
   {
-   "id": "missing-cloud-hardening@snet-plat-prod-workloads",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod Workloads Subnet</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@snet-vdi-pool-developer",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>VDI Pool Developer Subnet</b>"
-  },
-  {
    "id": "missing-cloud-hardening@vnet-plat-prod",
    "category": "missing-cloud-hardening",
    "severity": "elevated",
    "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod VNet</b>"
-  },
-  {
-   "id": "missing-cloud-hardening@vnet-vdi",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>VDI VNet</b>"
   },
   {
    "id": "missing-data-retention-schedule@coding-agent-memory",
@@ -376,12 +352,6 @@
    "title": "<b>Missing Network Segmentation</b> to further encapsulate and protect <b>Coding Agent Memory Index</b> against unrelated lower protected assets in the same network segment, which might be easier to compromise by attackers"
   },
   {
-   "id": "missing-token-binding@coding-agent-plat-prod",
-   "category": "missing-token-binding",
-   "severity": "high",
-   "title": "Token Binding Gap Risk at Platform Prod Coding Agent Service"
-  },
-  {
    "id": "mixed-targets-on-shared-runtime@pool-plat-prod-apps",
    "category": "mixed-targets-on-shared-runtime",
    "severity": "medium",
@@ -398,12 +368,6 @@
    "category": "mutable-container-filesystem",
    "severity": "elevated",
    "title": "<b>Mutable Container Filesystem</b> risk at <b>Coding Agent Sandboxes</b>"
-  },
-  {
-   "id": "oauth-illicit-consent-grant@coding-agent-plat-prod",
-   "category": "oauth-illicit-consent-grant",
-   "severity": "high",
-   "title": "OAuth Consent Grant Risk at Platform Prod Coding Agent Service"
   },
   {
    "id": "oauth-oidc-vulnerabilities@coding-agent-plat-prod",
@@ -426,7 +390,7 @@
   {
    "id": "search-index-abuse@coding-agent-memory",
    "category": "search-index-abuse",
-   "severity": "elevated",
+   "severity": "high",
    "title": "Search Index Risk at Coding Agent Memory Index"
   },
   {
@@ -440,6 +404,12 @@
    "category": "security-control-tamper-resistance-gap",
    "severity": "medium",
    "title": "<b>Security Control Tamper Resistance Gap</b> risk at <b>Security Log Analytics Workspace</b>"
+  },
+  {
+   "id": "server-side-request-forgery@coding-agent-memory@law-kestrel-security@coding-agent-memory>index-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Coding Agent Memory Index</b> server-side web-requesting the target <b>Security Log Analytics Workspace</b> via <b>Index Logs</b>"
   },
   {
    "id": "server-side-request-forgery@coding-agent-plat-prod@coding-agent-memory@coding-agent-plat-prod>notes",
@@ -472,10 +442,22 @@
    "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Platform Prod Coding Agent Service</b> server-side web-requesting the target <b>Platform Prod Key Vault</b> via <b>Note Hash Key</b>"
   },
   {
+   "id": "server-side-request-forgery@coding-agent-plat-prod@law-kestrel-security@coding-agent-plat-prod>agent-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Platform Prod Coding Agent Service</b> server-side web-requesting the target <b>Security Log Analytics Workspace</b> via <b>Agent Logs</b>"
+  },
+  {
    "id": "server-side-request-forgery@coding-agent-sandboxes@package-mirror@coding-agent-sandboxes>package-pulls",
    "category": "server-side-request-forgery",
    "severity": "elevated",
    "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Coding Agent Sandboxes</b> server-side web-requesting the target <b>Package Mirror</b> via <b>Package Pulls</b>"
+  },
+  {
+   "id": "server-side-request-forgery@foundation-model@law-kestrel-security@foundation-model>deployment-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Azure OpenAI Foundation Model</b> server-side web-requesting the target <b>Security Log Analytics Workspace</b> via <b>Deployment Logs</b>"
   },
   {
    "id": "ungoverned-third-party-model-api@coding-agent-plat-prod",
@@ -506,6 +488,12 @@
    "category": "untrusted-container-image",
    "severity": "high",
    "title": "<b>Untrusted Container Image Supply Chain</b> risk at <b>Coding Agent Sandboxes</b>"
+  },
+  {
+   "id": "vdi-clipboard-data-exfiltration@coding-agent-plat-prod",
+   "category": "vdi-clipboard-data-exfiltration",
+   "severity": "elevated",
+   "title": "VDI Risk at Platform Prod Coding Agent Service"
   },
   {
    "id": "vulnerable-outdated-dependency@coding-agent-plat-prod",

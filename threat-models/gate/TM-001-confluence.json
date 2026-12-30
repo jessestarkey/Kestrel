@@ -1,6 +1,6 @@
 {
  "model": "TM-001",
- "engine_commit": "c0e9c90052eafb4710d77d9ffb798a8882fd329b",
+ "engine_commit": "65fa33db51cb9c9722f312f6f3ba5303a27963be",
  "run": "2030-08-31",
  "risks": [
   {
@@ -48,7 +48,7 @@
   {
    "id": "backup-key-rotation-retention-mismatch@psql-kestrel-confluence",
    "category": "backup-key-rotation-retention-mismatch",
-   "severity": "medium",
+   "severity": "elevated",
    "title": "Backup Key Rotation Risk at Confluence Database Server"
   },
   {
@@ -286,6 +286,18 @@
    "title": "DLP Egress Gap Risk at Platform Prod Confluence"
   },
   {
+   "id": "dos-risky-access-across-trust-boundary@agw-dmz-edge@kestrel-user-api-client@kestrel-user-api-client>rest-api->",
+   "category": "dos-risky-access-across-trust-boundary",
+   "severity": "elevated",
+   "title": "<b>Denial-of-Service</b> risky access of <b>DMZ Application Gateway</b> by <b>KESTREL User API Client</b> via <b>REST API</b>"
+  },
+  {
+   "id": "dos-risky-access-across-trust-boundary@agw-dmz-edge@kestrel-user-browser@kestrel-user-browser>edge-session->",
+   "category": "dos-risky-access-across-trust-boundary",
+   "severity": "elevated",
+   "title": "<b>Denial-of-Service</b> risky access of <b>DMZ Application Gateway</b> by <b>KESTREL User Browser</b> via <b>Edge Session</b>"
+  },
+  {
    "id": "dos-risky-access-across-trust-boundary@aks-plat-prod@secrets-csi-plat-prod@secrets-csi-plat-prod>synced-secrets->",
    "category": "dos-risky-access-across-trust-boundary",
    "severity": "medium",
@@ -314,6 +326,12 @@
    "category": "dos-risky-access-across-trust-boundary",
    "severity": "elevated",
    "title": "<b>Denial-of-Service</b> risky access of <b>Platform Prod Confluence</b> by <b>Hub Firewall FW2</b> via <b>Platform Prod Gateway</b> forwarded via <b>Platform Prod Istio Ingress Gateway</b>"
+  },
+  {
+   "id": "dos-risky-access-across-trust-boundary@entra-id@kestrel-user-browser@kestrel-user-browser>entra-sign-in->",
+   "category": "dos-risky-access-across-trust-boundary",
+   "severity": "elevated",
+   "title": "<b>Denial-of-Service</b> risky access of <b>Entra ID</b> by <b>KESTREL User Browser</b> via <b>Entra Sign-In</b>"
   },
   {
    "id": "dos-risky-access-across-trust-boundary@kv-kestrel-plat-prod@gitlab-runners-plat-prod@gitlab-runners-plat-prod>publisher-token->pe-kv-kestrel-plat-prod>vault",
@@ -400,10 +418,22 @@
    "title": "<b>Hardcoded Credentials and Secrets Sprawl</b> risk at <b>Platform Prod Confluence</b>"
   },
   {
+   "id": "hardcoded-credentials-secrets-sprawl@secrets-csi-plat-prod",
+   "category": "hardcoded-credentials-secrets-sprawl",
+   "severity": "high",
+   "title": "<b>Hardcoded Credentials and Secrets Sprawl</b> risk at <b>Platform Prod Secrets Store CSI Driver</b>"
+  },
+  {
    "id": "insecure-session-management@confluence-plat-prod",
    "category": "insecure-session-management",
    "severity": "high",
    "title": "<b>Insecure Session Management</b> risk at <b>Platform Prod Confluence</b>"
+  },
+  {
+   "id": "insecure-session-management@entra-id",
+   "category": "insecure-session-management",
+   "severity": "high",
+   "title": "<b>Insecure Session Management</b> risk at <b>Entra ID</b>"
   },
   {
    "id": "insufficient-audit-logging@agw-dmz-edge",
@@ -556,12 +586,6 @@
    "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod Apps Node Pool</b>"
   },
   {
-   "id": "missing-cloud-hardening@pool-plat-prod-runners",
-   "category": "missing-cloud-hardening",
-   "severity": "elevated",
-   "title": "<b>Missing Cloud Hardening</b> risk at <b>Platform Prod Runners Node Pool</b>"
-  },
-  {
    "id": "missing-cloud-hardening@snet-dmz-edge",
    "category": "missing-cloud-hardening",
    "severity": "elevated",
@@ -686,12 +710,6 @@
    "category": "missing-hardening",
    "severity": "elevated",
    "title": "<b>Missing Hardening</b> risk at <b>Confluence Database Server</b>"
-  },
-  {
-   "id": "missing-identity-store",
-   "category": "missing-identity-store",
-   "severity": "none",
-   "title": "<b>Missing Identity Store</b> in the threat model"
   },
   {
    "id": "missing-pqc-migration-plan",
@@ -880,6 +898,12 @@
    "title": "<b>Security Control Tamper Resistance Gap</b> risk at <b>Hub Firewall FW2</b>"
   },
   {
+   "id": "server-side-request-forgery@aks-plat-prod@law-kestrel-security@aks-plat-prod>control-plane-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Platform Prod AKS Control Plane</b> server-side web-requesting the target <b>Security Log Analytics Workspace</b> via <b>Control Plane Logs</b>"
+  },
+  {
    "id": "server-side-request-forgery@confluence-backup-plat-prod@pe-stkestrelbackupaz@confluence-backup-plat-prod>backup-copy",
    "category": "server-side-request-forgery",
    "severity": "elevated",
@@ -898,6 +922,24 @@
    "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Platform Prod Confluence</b> server-side web-requesting the target <b>Platform Prod Jira</b> via <b>Application Link to the Service Desk</b>"
   },
   {
+   "id": "server-side-request-forgery@entra-id@law-kestrel-security@entra-id>sign-in-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Entra ID</b> server-side web-requesting the target <b>Security Log Analytics Workspace</b> via <b>Sign-In Logs</b>"
+  },
+  {
+   "id": "server-side-request-forgery@kv-kestrel-plat-prod@law-kestrel-security@kv-kestrel-plat-prod>vault-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Platform Prod Key Vault</b> server-side web-requesting the target <b>Security Log Analytics Workspace</b> via <b>Vault Logs</b>"
+  },
+  {
+   "id": "server-side-request-forgery@psql-kestrel-confluence@law-kestrel-security@psql-kestrel-confluence>database-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Confluence Database Server</b> server-side web-requesting the target <b>Security Log Analytics Workspace</b> via <b>Database Logs</b>"
+  },
+  {
    "id": "server-side-request-forgery@secrets-csi-plat-prod@aks-plat-prod@secrets-csi-plat-prod>synced-secrets",
    "category": "server-side-request-forgery",
    "severity": "elevated",
@@ -908,6 +950,18 @@
    "category": "server-side-request-forgery",
    "severity": "elevated",
    "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Platform Prod Secrets Store CSI Driver</b> server-side web-requesting the target <b>Platform Prod Key Vault Private Endpoint</b> via <b>Spoke Vault</b>"
+  },
+  {
+   "id": "server-side-request-forgery@stkestrelbackupaz@law-kestrel-security@stkestrelbackupaz>storage-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Immutable Backup Store</b> server-side web-requesting the target <b>Security Log Analytics Workspace</b> via <b>Storage Logs</b>"
+  },
+  {
+   "id": "server-side-request-forgery@stkestrelconfhomeva@law-kestrel-security@stkestrelconfhomeva>storage-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "<b>Server-Side Request Forgery (SSRF)</b> risk at <b>Confluence Shared Home</b> server-side web-requesting the target <b>Security Log Analytics Workspace</b> via <b>Storage Logs</b>"
   },
   {
    "id": "sql-nosql-injection@confluence-plat-prod@psql-kestrel-confluence@confluence-plat-prod>database",
@@ -1008,7 +1062,7 @@
   {
    "id": "undocumented-containment-disposition@psql-kestrel-confluence",
    "category": "undocumented-containment-disposition",
-   "severity": "medium",
+   "severity": "elevated",
    "title": "Containment Disposition Gap Risk at Confluence Database Server"
   },
   {
@@ -1159,25 +1213,13 @@
    "id": "wrong-communication-link-content@confluence-backup-plat-prod@confluence-backup-plat-prod>mounted-token",
    "category": "wrong-communication-link-content",
    "severity": "none",
-   "title": "<b>Wrong Communication Link Content</b> (data assets sent/received not matching the communication link's readonly flag) at <b>Platform Prod Confluence Backup Job</b> regarding communication link <b>Mounted Token</b>"
-  },
-  {
-   "id": "wrong-communication-link-content@confluence-backup-plat-prod@confluence-backup-plat-prod>mounted-token",
-   "category": "wrong-communication-link-content",
-   "severity": "none",
-   "title": "<b>Wrong Communication Link Content</b> (protocol type \"local-file-access\" does not match target technology type \"tool\": expected \"local-file-system\") at <b>Platform Prod Confluence Backup Job</b> regarding communication link <b>Mounted Token</b>"
+   "title": "<b>Wrong Communication Link Content</b> (data assets sent/received not matching the communication link's readonly flag) and (protocol type \"local-file-access\" does not match target technology type \"tool\": expected \"local-file-system\") at <b>Platform Prod Confluence Backup Job</b> regarding communication link <b>Mounted Token</b>"
   },
   {
    "id": "wrong-communication-link-content@confluence-plat-prod@confluence-plat-prod>mounted-secrets",
    "category": "wrong-communication-link-content",
    "severity": "none",
-   "title": "<b>Wrong Communication Link Content</b> (data assets sent/received not matching the communication link's readonly flag) at <b>Platform Prod Confluence</b> regarding communication link <b>Mounted Secrets</b>"
-  },
-  {
-   "id": "wrong-communication-link-content@confluence-plat-prod@confluence-plat-prod>mounted-secrets",
-   "category": "wrong-communication-link-content",
-   "severity": "none",
-   "title": "<b>Wrong Communication Link Content</b> (protocol type \"local-file-access\" does not match target technology type \"tool\": expected \"local-file-system\") at <b>Platform Prod Confluence</b> regarding communication link <b>Mounted Secrets</b>"
+   "title": "<b>Wrong Communication Link Content</b> (data assets sent/received not matching the communication link's readonly flag) and (protocol type \"local-file-access\" does not match target technology type \"tool\": expected \"local-file-system\") at <b>Platform Prod Confluence</b> regarding communication link <b>Mounted Secrets</b>"
   }
  ]
 }

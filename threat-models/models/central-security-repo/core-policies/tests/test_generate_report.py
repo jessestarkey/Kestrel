@@ -1,11 +1,14 @@
 """Finding-class handling in the report: annotate_finding_classes and split_by_finding_class.
 
-generate_report.py imports WeasyPrint at module level, which needs native GTK libraries that CI
-installs but a developer machine may not; these tests touch only the data handling, so they stub
-that one import.
+generate_report.py keeps its WeasyPrint import commented out with the disabled PDF output. These
+tests touch only the data handling, and they stub that module so that restoring the import does
+not make them need its native libraries.
 """
+import json
+import os
 import re
 import sys
+import tempfile
 import types
 import unittest
 from pathlib import Path
@@ -56,6 +59,19 @@ class AbuseCasePairing(unittest.TestCase):
             _, unmapped = report.pair_abuse_cases(reqs, list((block.get("abuse_cases") or {}).items()))
             with self.subTest(block=block["name"]):
                 self.assertEqual([t for t, _ in unmapped], [])
+
+    def test_two_requirements_with_one_control_id_pair_with_the_right_abuse_case(self):
+        # The first requirement that carries the control ID takes the abuse case, so the order of
+        # the two IR-4 requirements in the library decides the pairing.
+        import yaml
+        library = Path(__file__).resolve().parents[2] / "libraries" / "02-abuse-and-reqs-lib.yml"
+        abuse = "IR-4: Incomplete Credential Rotation After a Breach"
+        block = next(b for b in yaml.safe_load(library.read_text(encoding="utf-8"))["categories"]
+                     if abuse in (b.get("abuse_cases") or {}))
+        titles = list(block["security_requirements"])
+        attached, _ = report.pair_abuse_cases([req(t) for t in titles], list(block["abuse_cases"].items()))
+        paired = next(titles[i] for i, cases in attached.items() if abuse in [t for t, _ in cases])
+        self.assertEqual(paired, "IR-4: Credential Inventory for Incident-Driven Rotation")
 
 
 class Scoping(unittest.TestCase):
@@ -198,6 +214,38 @@ class CustomFocusAreas(unittest.TestCase):
         self.assertLessEqual(set(domains.values()), set(report.DOMAIN_ORDER))
 
 
+class ScoredAssets(unittest.TestCase):
+    def test_the_asset_table_takes_ratings_and_technologies_from_the_fork(self):
+        scored = {"app": {"raa": 41.5, "confidentiality": "restricted", "integrity": "critical",
+                          "availability": "important", "technologies": [{"name": "web-application"}, {"name": "vault"}]},
+                  "bare": {"raa": 1.0, "confidentiality": "public", "integrity": "archive",
+                           "availability": "archive"}}
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, "technical-assets.json").write_text(json.dumps(scored), encoding="utf-8")
+            loaded = report.load_scored_assets(directory)
+        self.assertEqual(loaded["app"], {"raa": 41.5, "confidentiality": "restricted", "integrity": "critical",
+                                         "availability": "important", "technology": "web-application, vault"})
+        self.assertEqual(loaded["bare"]["technology"], "")
+
+    def test_a_tracking_entry_that_matches_no_finding_is_reported(self):
+        model = {"risk_tracking": {"missing-vault@app": {}, "missing-vault@gone": {}, "missing-*@*": {}}}
+        self.assertEqual(report.orphaned_tracking_keys(model, [{"synthetic_id": "missing-vault@app"}]),
+                         ["missing-vault@gone"])
+        self.assertEqual(report.orphaned_tracking_keys({"risk_tracking": None}, []), [])
+
+
+FORK_SCRIPTS = Path(os.environ.get("THREAGILE_FORK", Path(__file__).resolve().parents[5] / "threagile"),
+                    "pkg", "risks", "scripts")
+
+
+class ForkFocusAreas(unittest.TestCase):
+    @unittest.skipUnless(FORK_SCRIPTS.is_dir(), "the Threagile fork is not checked out")
+    def test_every_fork_script_rule_has_a_focus_area(self):
+        # A rule missing from the map prints its findings under the fallback focus area.
+        scripts = {path.stem for path in FORK_SCRIPTS.glob("*.yaml")}
+        self.assertEqual(scripts, set(report.THREAGILE_FORK_SCRIPT_DOMAIN_MAP))
+
+
 class LinkLabels(unittest.TestCase):
     def test_link_shows_its_source_unless_the_source_is_the_row_asset(self):
         titles = {"gw": "App Gateway", "fw": "Azure Firewall", "law": "Log Workspace"}
@@ -205,6 +253,13 @@ class LinkLabels(unittest.TestCase):
                          "App Gateway → Log Forwarding")
         self.assertEqual(report.link_label("fw>log-forwarding", "Log Forwarding", "fw", titles), "Log Forwarding")
         self.assertEqual(report.link_label("", "", "law", titles), "")
+    def test_two_links_between_one_pair_of_assets_keep_their_own_labels(self):
+        dot = ('1 -> 2 [ xlabel="jdbc-encrypted" color="#000000" ];\n'
+               '1 -> 2 [ xlabel="ssh" color="#000000" ];\n'
+               '2 -> 3 [ xlabel="https" ];\n')
+        self.assertEqual(report.dfd.parse_dot_edge_xlabels(dot),
+                         {("1", "2", 0): "jdbc-encrypted", ("1", "2", 1): "ssh", ("2", "3", 0): "https"})
+
 
 class FindingClasses(unittest.TestCase):
     def test_class_comes_from_the_findings_then_the_category_export(self):
@@ -290,6 +345,14 @@ class FindingClasses(unittest.TestCase):
     def test_markdown_cell_stays_on_one_table_row(self):
         self.assertEqual(report.md_cell("Line one.\n  Line | two."), "Line one. Line \\| two.")
         self.assertEqual(report.md_cell(None), "")
+
+    def test_markdown_writes_a_tag_in_model_text_as_text(self):
+        context = {"application_name": "<script>x</script>", "assets": [{"title": "a < b", "rank": 3}]}
+        text = report.md_text(context)
+        self.assertEqual(text["application_name"], "&lt;script>x&lt;/script>")
+        self.assertEqual(text["assets"], [{"title": "a &lt; b", "rank": 3}])
+        self.assertEqual(context["application_name"], "<script>x</script>",
+                         "the HTML report escapes the same context itself, so it stays unchanged")
 
     def test_markdown_mitigation_leads_with_the_action_and_lists_one_step_per_line(self):
         import jinja2
